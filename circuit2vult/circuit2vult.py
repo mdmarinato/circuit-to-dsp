@@ -101,7 +101,7 @@ STAGE_OUTPUTS = {
     Stage.SPICE: "spice",  # directory
     Stage.BLOCKS: "blocks.json",
     Stage.VULTGEN: "vultgen",  # directory
-    Stage.VALIDATE: "validation_report.json",
+    Stage.VALIDATE: "vultgen/validation_report.json",
 }
 
 
@@ -288,6 +288,7 @@ class PipelineRunner:
                         inputs_ok = False
             
             if not inputs_ok:
+                all_success = False
                 if skip_failed:
                     print(f"  Skipping {stage.value} because required inputs are missing")
                     continue

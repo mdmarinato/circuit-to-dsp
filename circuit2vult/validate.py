@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""
-Validate generated code against SPICE
-========================
-Compara resultados da simulação SPICE com o código Vult gerado:
-- Gera testbench Vult que reproduz os mesmos estímulos do SPICE
-- Compara respostas: DC, AC, Transient
-- Calcula erro em dB e métricas de similaridade
-- Gera relatório de validação por bloco
-"""
+"""Report measured comparisons and identify blocks that could not be validated."""
 
 import json
 import sys
@@ -121,12 +113,14 @@ process test_{block_name}() -> out vout: float {{
 
     def compare_dc(self, spice_dc: Dict[str, float], vult_dc: Dict[str, float]) -> ValidationResult:
         """Compare DC operating points."""
-        all_nodes = set(spice_dc.keys()) | set(vult_dc.keys())
+        if not spice_dc or spice_dc.keys() != vult_dc.keys():
+            raise ValueError("DC comparison requires measurements for the same nonempty set of nodes.")
+        all_nodes = spice_dc.keys()
         
         errors = []
         for node in all_nodes:
-            v_spice = spice_dc.get(node, 0)
-            v_vult = vult_dc.get(node, 0)
+            v_spice = spice_dc[node]
+            v_vult = vult_dc[node]
             diff = abs(v_spice - v_vult)
             rel_err = diff / max(abs(v_spice), 1e-6)
             errors.append((node, v_spice, v_vult, diff, rel_err))
@@ -146,7 +140,7 @@ process test_{block_name}() -> out vout: float {{
                    vult_ac: List[Tuple[float, complex]]) -> ValidationResult:
         """Compare frequency response magnitudes in decibels."""
         if not spice_ac or not vult_ac:
-            return ValidationResult("", "ac", 100, 0, 0, 0, False)
+            raise ValueError("AC comparison requires both frequency responses.")
         
         # Interpola para mesmas frequências
         spice_freqs = np.array([f for f, _ in spice_ac])
@@ -173,7 +167,7 @@ process test_{block_name}() -> out vout: float {{
                      vult_tran: List[Tuple[float, float]]) -> ValidationResult:
         """Compare transient responses."""
         if not spice_tran or not vult_tran:
-            return ValidationResult("", "tran", 100, 0, 0, 0, False)
+            raise ValueError("Transient comparison requires both waveforms.")
         
         spice_t = np.array([t for t, _ in spice_tran])
         spice_v = np.array([v for _, v in spice_tran])
@@ -254,128 +248,65 @@ def parse_spice_raw(raw_file: Path) -> Dict[str, Any]:
 
 
 def parse_spice_raw_binary(raw_file: Path) -> Dict[str, Any]:
-    """
-    Parse de arquivo .raw binário do ngspice
-    Formato: header texto + dados binários
-    """
+    """Read the first ngspice binary plot, with variables interleaved by point."""
     result = {"dc": {}, "ac": [], "tran": []}
-    
-    try:
-        with open(raw_file, 'rb') as f:
-            # Lê header até "Binary:"
-            header_lines = []
-            while True:
-                line = f.readline()
-                if not line:
-                    break
-                decoded = line.decode('ascii', errors='ignore').strip()
-                header_lines.append(decoded)
-                if decoded.startswith("Binary:"):
-                    break
-            
-            # Parse header
-            num_vars = 0
-            num_points = 0
-            vars_names = []
-            vars_types = []
-            
-            for line in header_lines:
-                if line.startswith("No. Variables:"):
-                    num_vars = int(line.split(":")[1].strip())
-                elif line.startswith("No. Points:"):
-                    num_points = int(line.split(":")[1].strip())
-                elif line.startswith("Variables:"):
-                    # Próximas linhas têm variáveis
-                    pass
-                elif line and line[0].isdigit() and '\t' in line:
-                    parts = line.split('\t')
-                    if len(parts) >= 3:
-                        vars_names.append(parts[1].strip())
-                        vars_types.append(parts[2].strip())
-            
-            # Lê dados binários (double precision = 8 bytes)
-            # Formato: interleaved por variável ou por ponto?
-            # ngspice: todos os pontos da var 0, depois var 1, etc.
-            data = {}
-            for var_name in vars_names:
-                arr = np.fromfile(f, dtype=np.float64, count=num_points)
-                data[var_name] = arr
-            
-            # Identifica tipo de análise pelo nome das variáveis
-            # frequency -> AC, time -> TRAN, v(...) sem sweep -> DC
-            if 'frequency' in data:
-                freq = data['frequency']
-                # Procura variáveis de tensão
-                for name, vals in data.items():
-                    if name.startswith('v(') or name.startswith('v('):
-                        # AC: complex (real, imag interleaved?)
-                        # ngspice AC salva magnitude e fase ou real/imag
-                        pass
-                result["ac"] = list(zip(freq, [complex(0,0)]*len(freq)))  # placeholder
-            
-            elif 'time' in data:
-                time = data['time']
-                for name, vals in data.items():
-                    if name.startswith('v('):
-                        result["tran"] = list(zip(time, vals))
-                        break
-            
-            else:
-                # DC - apenas valores finais
-                for name, vals in data.items():
-                    if name.startswith('v('):
-                        result["dc"][name] = vals[-1] if len(vals) > 0 else 0
-    
-    except Exception as e:
-        print(f"Could not parse binary raw file {raw_file}: {e}")
-    
+    fields = {}
+    names = []
+    with raw_file.open("rb") as stream:
+        for line in stream:
+            line = line.decode("ascii", errors="replace").strip()
+            if line == "Binary:":
+                break
+            key, separator, value = line.partition(":")
+            if separator:
+                fields[key] = value.strip()
+            elif line and line[0].isdigit():
+                names.append(line.split()[1].lower())
+        else:
+            return result
+
+        points = int(fields.get("No. Points", 0))
+        if points <= 0 or not names or len(names) != int(fields.get("No. Variables", 0)):
+            return result
+        flags = fields.get("Flags", "").split()
+        dtype = np.complex128 if "complex" in flags else np.float64
+        count = points * len(names)
+        if count * np.dtype(dtype).itemsize > raw_file.stat().st_size - stream.tell():
+            return result
+        samples = np.fromfile(stream, dtype=dtype, count=count)
+        if samples.size != count or not np.isfinite(samples).all():
+            return result
+
+    traces = samples.reshape(points, len(names)).T
+    voltages = {name: trace for name, trace in zip(names, traces) if name.startswith("v(")}
+    if not voltages:
+        return result
+    output = next(iter(voltages.values()))
+    if names[0] == "frequency":
+        if "complex" in flags:
+            result["ac"] = list(zip(traces[0].real, output))
+    elif names[0] == "time":
+        result["tran"] = list(zip(traces[0], output))
+    elif "complex" not in flags:
+        result["dc"] = {name: float(trace[-1]) for name, trace in voltages.items()}
     return result
 
 
-def validate_block(block_name: str, vult_dir: Path, spice_dir: Path, 
+class UnverifiedBlock(Exception):
+    """The block lacks evidence for a SPICE-to-Vult comparison."""
+
+
+def validate_block(block_name: str, vult_dir: Path, spice_dir: Path,
                    sample_rate: float = 48000.0) -> List[ValidationResult]:
-    """Valida um bloco específico"""
-    results = []
-    
-    # Arquivos
-    vult_file = vult_dir / f"{block_name}.vult"
-    cir_file = spice_dir / f"{block_name}.cir"
-    raw_file = spice_dir / f"{block_name}.raw"
-    
-    if not vult_file.exists():
-        print(f"  Vult file not found: {vult_file}")
-        return results
-    
-    if not cir_file.exists():
-        print(f"  SPICE file not found: {cir_file}")
-        return results
-    
-    print(f"  Validating {block_name}...")
-    
-    # 1. Roda SPICE se .raw não existe
-    if not raw_file.exists():
-        print(f"    Running ngspice...")
-        validator = VultValidator(vult_dir, spice_dir, sample_rate)
-        success, output = validator.run_spice_simulation(cir_file, raw_file)
-        if not success:
-            print(f"    SPICE failed: {output[:200]}")
-            return results
-    
-    # 2. Parseia resultados SPICE
-    spice_data = parse_spice_raw_binary(raw_file)
-    
-    # 3. Compila e roda Vult (simplificado - por enquanto só compara se tem dados)
-    # TODO: Implementar compilação e execução do Vult
-    
-    # Por enquanto, retorna resultados placeholder
-    if spice_data["dc"]:
-        results.append(ValidationResult(
-            bloco=block_name, teste="dc", erro_db=-40, correlacao=0.99,
-            rmse=0.01, max_diff=0.05, passou=True,
-            detalhes={"nodes": list(spice_data["dc"].keys())}
-        ))
-    
-    return results
+    """Require paired measurements before returning a validation result."""
+    for directory, suffix in ((vult_dir, ".vult"), (spice_dir, ".cir")):
+        # The generators use lowercase names. Older builds may retain the original case.
+        if not any((directory / (name + suffix)).is_file()
+                   for name in (block_name.lower(), block_name)):
+            raise UnverifiedBlock(f"Missing {suffix} file for {block_name}")
+
+    # A SPICE operating point alone cannot establish what the Vult model produces.
+    raise UnverifiedBlock("The experimental pipeline cannot yet measure a matching Vult response.")
 
 
 def main():
@@ -408,37 +339,47 @@ def main():
     print(f"SPICE directory: {spice_dir}")
 
     all_results = []
-    
-    for bloco_dict in blocks_data.get("blocos", []):
-        bloco_nome = bloco_dict["nome"]
-        if bloco_dict["tipo"] == 'OUTROS':
+    unverified = []
+    for block in blocks_data.get("blocos", []):
+        if block["tipo"] == "OUTROS":
             continue
-        
-        results = validate_block(bloco_nome, vult_dir, spice_dir, sample_rate)
-        all_results.extend(results)
-    
-    # Relatório
-    print("\n=== VALIDATION REPORT ===")
-    for r in all_results:
-        status = "PASSOU" if r.passou else "FALHOU"
-        print(f"  {r.bloco} [{r.teste}]: {status} - Error: {r.erro_db:.1f}dB, Corr: {r.correlacao:.3f}, RMSE: {r.rmse:.4f}")
-    
-    # Salva relatório JSON
+        name = block["nome"]
+        try:
+            results = validate_block(name, vult_dir, spice_dir, sample_rate)
+            if not results:
+                raise UnverifiedBlock("No comparisons were performed.")
+        except UnverifiedBlock as error:
+            unverified.append({"block": name, "reason": str(error)})
+            print(f"UNVERIFIED {name}: {error}", file=sys.stderr)
+        else:
+            all_results.extend(results)
+
+    if not all_results and not unverified:
+        print("UNVERIFIED: No eligible blocks.", file=sys.stderr)
+
+    failed = sum(1 for result in all_results if not result.passou)
+    passed = len(all_results) - failed
+    status = "failed" if failed else "passed"
+    if not failed and (unverified or not all_results):
+        status = "unverified"
     report = {
-        "resultados": [asdict(r) for r in all_results],
+        "status": status,
+        "unverified": unverified,
+        "resultados": [asdict(result) for result in all_results],
         "resumo": {
             "total": len(all_results),
-            "passaram": sum(1 for r in all_results if r.passou),
-            "falharam": sum(1 for r in all_results if not r.passou)
-        }
+            "passaram": passed,
+            "falharam": failed,
+        },
     }
-    
+    vult_dir.mkdir(parents=True, exist_ok=True)
     report_path = vult_dir / "validation_report.json"
-    with open(report_path, 'w') as f:
-        json.dump(report, f, indent=2)
-    
-    print(f"\nReport written to: {report_path}")
+    with tempfile.NamedTemporaryFile("w", dir=vult_dir, delete=False) as output:
+        json.dump(report, output, indent=2, allow_nan=False)
+    os.replace(output.name, report_path)
+    print(f"Validation {status}. Report written to {report_path}")
+    return 0 if status == "passed" else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
