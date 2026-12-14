@@ -1,18 +1,5 @@
 #!/usr/bin/env python3
-"""
-Behavioral Templates for Vult (FIXED)
-=====================================
-Templates de código Vult corrigidos baseado na análise:
-
-Fixes aplicados:
-1. mem vars SEM inicializador (persistem entre chamadas)
-2. VCF: SVF trapezoidal com estados bp/lp separados, g = tan(pi*fc/fs)
-3. PT2399: clock 12kHz-136kHz, direção invertida, leitura em write_ptr - delay_samples
-4. LFO conectado ao VCF cutoff via INT depth, modo quadrado usa sinal do triângulo
-5. DC blocker antes do delay, gate suave do ribbon
-6. LFO rate corrigido: removido ×4, range 0.1-30Hz
-7. Mix fixo em 3.2V (0.64), ressonância fixa em 2.5V (Q~2.5)
-"""
+"""Behavioral Vult templates for oscillators, filters, delay and output stages."""
 
 from typing import Dict, List, Optional
 from dataclasses import dataclass
@@ -20,7 +7,7 @@ from dataclasses import dataclass
 
 @dataclass
 class TemplateParam:
-    """Parâmetro de template"""
+    """A configurable template parameter."""
     name: str
     default: float
     min_val: float
@@ -29,13 +16,13 @@ class TemplateParam:
 
 
 class BehavioralTemplates:
-    """Templates comportamentais para blocos complexos (CORRIGIDOS)"""
+    """Behavioral models for complex circuit blocks."""
     
     # ============================================================
     # PT2399 DELAY (FIXED)
     # ============================================================
     PT2399_PARAMS = [
-        TemplateParam("delay_time", 0.1, 0.03, 0.34, "Tempo de delay (segundos)"),
+        TemplateParam("delay_time", 0.1, 0.03, 0.34, "Delay time (seconds)"),
         TemplateParam("feedback", 0.5, 0.0, 0.95, "Feedback amount"),
         TemplateParam("mix", 0.5, 0.0, 1.0, "Dry/wet mix"),
         TemplateParam("clock_freq", 2.0e6, 0.5e6, 6.0e6, "Clock frequency (Hz)"),
@@ -43,7 +30,7 @@ class BehavioralTemplates:
     
     @staticmethod
     def pt2399_delay(instance_name: str = "pt2399") -> str:
-        """Template para PT2399 delay line (CORRIGIDO)"""
+        """Generate a PT2399 delay model."""
         return f'''// PT2399 Digital Delay - Behavioral Model (FIXED)
 // Clock: 12kHz (long delay) to 136kHz (short delay)
 // Inverted: more cv_delay = lower clock = longer delay
@@ -91,19 +78,19 @@ fun {instance_name}_do(audio_in:real, cv_delay:real, cv_feedback:real, cv_mix:re
     # VCO - Voltage Controlled Oscillator (1V/oct) (FIXED)
     # ============================================================
     VCO_PARAMS = [
-        TemplateParam("freq_base", 55.0, 20.0, 2000.0, "Frequência base em A0 (Hz)"),
+        TemplateParam("freq_base", 55.0, 20.0, 2000.0, "Base frequency at A0 (Hz)"),
         TemplateParam("wave_shape", 0.5, 0.0, 1.0, "0=saw, 0.5=tri, 1=pulse"),
-        TemplateParam("pulse_width", 0.5, 0.05, 0.95, "Largura do pulso"),
+        TemplateParam("pulse_width", 0.5, 0.05, 0.95, "Pulse width"),
     ]
     
     @staticmethod
     def vco_1v_oct(instance_name: str = "vco") -> str:
-        """VCO 1V/oct com sawtooth, triangle, pulse (FIXED: mem phase sem inicializador)"""
+        """Generate a 1 V/oct oscillator with saw, triangle and pulse outputs."""
         return f'''// VCO 1V/Oct - Sawtooth/Triangle/Pulse (FIXED)
-// FIX: mem phase; sem inicializador (persiste entre calls)
+// FIX: mem phase; phase persists between calls
 
 fun {instance_name}_do(cv_oct:real, cv_pwm:real, cv_shape:real) : real {{
-  mem phase;           // FIX: sem inicializador
+  mem phase;           // FIX: no initializer
   mem dt = 1.0/48000.0;
   mem freq_base = 55.0;
 
@@ -128,13 +115,13 @@ fun {instance_name}_do(cv_oct:real, cv_pwm:real, cv_shape:real) : real {{
     # ============================================================
     @staticmethod
     def lfo_triangle_square(instance_name: str = "lfo") -> str:
-        """LFO com triângulo e quadrada, taxa controlada por tensão (FIXED)"""
+        """Generate a voltage-controlled low-frequency oscillator."""
         return f'''// LFO - Triangle/Square Wave (FIXED)
 // FIX: phase_inc SEM ×4, range 0.1-30Hz
-// Retorna triangle (square derivado do sinal no caller)
+// Return a triangle wave. The caller derives a square wave from its sign.
 
 fun {instance_name}_do(cv_rate:real, cv_pwm:real) : real {{
-  mem phase;           // FIX: sem inicializador
+  mem phase;           // FIX: no initializer
   mem dt = 1.0/48000.0;
 
   // 0V = 0.1Hz, 5V = 30Hz
@@ -142,7 +129,7 @@ fun {instance_name}_do(cv_rate:real, cv_pwm:real) : real {{
   mem freq_max = 30.0;
   mem freq = freq_min * pow(freq_max/freq_min, cv_rate/5.0);
 
-  mem phase_inc = freq * dt;  // FIX: removido ×4
+  mem phase_inc = freq * dt;  // FIX: removed ×4
 
   phase = phase + phase_inc;
   if (phase >= 1.0) {{ phase = phase - 1.0; }}
@@ -166,16 +153,12 @@ fun {instance_name}_do(cv_rate:real, cv_pwm:real) : real {{
     # ============================================================
     @staticmethod
     def vcf_ms20_style(instance_name: str = "vcf") -> str:
-        """
-        Filtro estilo MS-20 (Korg 35 filter) - CORRIGIDO
-        SVF trapezoidal com estados bp/lp separados, g = tan(pi*fc/fs)
-        LFO modulation input (lfo_mod em semitons)
-        """
+        """Generate a trapezoidal state-variable filter with separate band-pass and low-pass states."""
         return f'''// VCF MS-20 Style - Trapezoidal SVF with LFO Mod (FIXED)
-// FIX: g = tan(pi*fc/fs), estados bp/lp separados, ressonância corrigida
+// FIX: g = tan(pi*fc/fs), separate band-pass and low-pass states, corrected resonance
 
 fun {instance_name}_do(audio_in:real, cv_cutoff:real, cv_resonance:real, cv_drive:real, lfo_mod:real) : real {{
-  // Estados SEM inicializadores (persistem)
+  // Persistent states without initializers
   mem s_bp1;  // Bandpass pole 1
   mem s_lp1;  // Lowpass pole 1
   mem s_bp2;  // Bandpass pole 2
@@ -220,7 +203,7 @@ fun {instance_name}_do(audio_in:real, cv_cutoff:real, cv_resonance:real, cv_driv
     # ============================================================
     @staticmethod
     def tpa6111_amp(instance_name: str = "output_amp") -> str:
-        """Amplificador de saída com controle de volume"""
+        """Generate a volume-controlled output amplifier."""
         return f'''// TPA6111A2 Output Amplifier
 // Gain = 2 (6dB), volume control via VR2
 
@@ -236,7 +219,7 @@ fun {instance_name}_do(audio_in:real, cv_volume:real) : real {{
     # ============================================================
     @staticmethod
     def bias_reference(instance_name: str = "bias_ref") -> str:
-        """Gera referência de bias (VA = VCC/2)"""
+        """Generate a half-supply bias reference."""
         return f'''// Bias Reference Generator
 // VA = VCC/2 = 2.5V (for single-supply op-amps)
 
@@ -249,7 +232,7 @@ fun {instance_name}_do() : real {{
     # ============================================================
     @staticmethod
     def monotron_delay_complete() -> str:
-        """Instrumento completo Monotron Delay em Vult (CORRIGIDO)"""
+        """Generate the complete behavioral Monotron Delay model."""
         parts = [
             "// ============================================================",
             "// MONOTRON DELAY - Complete Vult Implementation (FIXED)",
@@ -303,7 +286,7 @@ fun {instance_name}_do() : real {{
 
 
 def generate_all_templates() -> str:
-    """Gera todos os templates como library"""
+    """Emit all templates as a Vult library."""
     templates = BehavioralTemplates()
     parts = [
         "// Behavioral Templates Library (FIXED)",

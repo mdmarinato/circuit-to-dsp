@@ -1,14 +1,5 @@
 #!/usr/bin/env python3
-"""
-Linear Circuit to Vult Converter
-================================
-Converte circuitos lineares (RC, op-amps com realimentacao) para Vult
-usando Analise Nodal Modificada (MNA) + discretizacao trapezoidal.
-
-Cada capacitor vira uma variavel de estado `mem` no Vult.
-A equacao diferencial: C * dv/dt = i  ->  v[n] = v[n-1] + (T/C) * (i[n] + i[n-1])/2
-Em Vult: mem = mem + (dt/C) * (corrente_atual + corrente_anterior) / 2
-"""
+"""Prototype linear circuit generation using modified nodal analysis and trapezoidal integration."""
 
 import numpy as np
 from typing import Dict, List, Tuple, Optional, Any
@@ -19,40 +10,40 @@ import re
 
 @dataclass
 class LinearComponent:
-    """Componente linear para analise nodal"""
+    """Linear component used in nodal analysis."""
     nome: str
-    tipo: str  # 'R', 'C', 'V', 'I', 'E', 'G', 'H', 'F' (fontes controladas)
-    nos: List[int]  # indices dos nos (0 = GND)
+    tipo: str  # Passive elements and independent or controlled sources
+    nos: List[int]  # Node indices with ground at zero
     valor: float
-    modelo: str = ""  # para fontes controladas: ganho, etc
+    modelo: str = ""  # Control parameters such as gain
 
 
 @dataclass
 class MNASystem:
-    """Sistema MNA: G * x = s, onde x = [v; i_sources]"""
-    G: np.ndarray  # Matriz de condutancia
-    C: np.ndarray  # Matriz de capacitancia (para derivadas)
-    B: np.ndarray  # Matriz de fontes de tensao
-    node_map: Dict[str, int]  # nome do no -> indice
-    voltage_sources: List[str]  # nomes das fontes de tensao
-    capacitor_nodes: List[int]  # nos que tem capacitores para GND
+    """MNA system G x = s with node voltages followed by source currents."""
+    G: np.ndarray  # Conductance matrix
+    C: np.ndarray  # Capacitance matrix
+    B: np.ndarray  # Voltage source matrix
+    node_map: Dict[str, int]  # Node indices by name
+    voltage_sources: List[str]  # Voltage source names
+    capacitor_nodes: List[int]  # Nodes with capacitors to ground
 
 
 class LinearCircuitToVult:
-    """Converte circuito linear para codigo Vult"""
+    """Build a linear circuit and emit experimental Vult code."""
     
     def __init__(self, sample_rate: float = 48000.0):
         self.sample_rate = sample_rate
         self.dt = 1.0 / sample_rate
         self.components: List[LinearComponent] = []
-        self.node_names: List[str] = ["GND"]  # indice 0 = GND
+        self.node_names: List[str] = ["GND"]  # Index zero is ground.
         self.node_to_idx: Dict[str, int] = {"GND": 0, "0": 0}
         self.next_node_idx = 1
         self.v_source_names: List[str] = []
-        self.state_vars: List[str] = []  # nomes das variaveis de estado (capacitores)
+        self.state_vars: List[str] = []  # Capacitor state variables
     
     def add_node(self, name: str) -> int:
-        """Registra no e retorna indice"""
+        """Register a node and return its index."""
         if name not in self.node_to_idx:
             self.node_to_idx[name] = self.next_node_idx
             self.node_names.append(name)
@@ -63,37 +54,35 @@ class LinearCircuitToVult:
         return self.node_to_idx.get(name, self.add_node(name))
     
     def add_resistor(self, name: str, n1: str, n2: str, value: float):
-        """Adiciona resistor: condutancia G = 1/R entre n1 e n2"""
+        """Add conductance 1/R between two nodes."""
         idx1, idx2 = self.get_node_idx(n1), self.get_node_idx(n2)
         self.components.append(LinearComponent(name, 'R', [idx1, idx2], 1.0/value))
     
     def add_capacitor(self, name: str, n1: str, n2: str, value: float):
-        """Adiciona capacitor: capacitancia C entre n1 e n2"""
+        """Add capacitance between two nodes."""
         idx1, idx2 = self.get_node_idx(n1), self.get_node_idx(n2)
         self.components.append(LinearComponent(name, 'C', [idx1, idx2], value))
-        # Registra no para variavel de estado se um terminal for GND
+        # Track the non-ground terminal as a state variable.
         if idx1 == 0 and idx2 != 0:
             self.state_vars.append(f"mem_{name}")
         elif idx2 == 0 and idx1 != 0:
             self.state_vars.append(f"mem_{name}")
     
     def add_vsource(self, name: str, n1: str, n2: str, value: float = 0):
-        """Adiciona fonte de tensao independente"""
+        """Add an independent voltage source."""
         idx1, idx2 = self.get_node_idx(n1), self.get_node_idx(n2)
         self.components.append(LinearComponent(name, 'V', [idx1, idx2], value))
         self.v_source_names.append(name)
     
     def add_isource(self, name: str, n1: str, n2: str, value: float):
-        """Adiciona fonte de corrente independente (n1 -> n2)"""
+        """Add an independent current source from n1 to n2."""
         idx1, idx2 = self.get_node_idx(n1), self.get_node_idx(n2)
         self.components.append(LinearComponent(name, 'I', [idx1, idx2], value))
     
     def add_vcvs(self, name: str, n_out_p: str, n_out_n: str, 
                  n_ctrl_p: str, n_ctrl_n: str, gain: float):
-        """VCVS: Fonte de tensao controlada por tensao (E)"""
-        # No MNA, VCVS e tratada como fonte de tensao com equacao extra
-        # Por simplicidade, modelamos como fonte de corrente controlada (G) com resistencia de saida alta
-        # Ou usamos stamp de VCVS completo
+        """Add a voltage-controlled voltage source."""
+        # A complete MNA model requires an extra constraint.
         self.components.append(LinearComponent(
             name, 'E', 
             [self.get_node_idx(n_out_p), self.get_node_idx(n_out_n),
@@ -103,7 +92,7 @@ class LinearCircuitToVult:
     
     def add_vccs(self, name: str, n_out_p: str, n_out_n: str,
                  n_ctrl_p: str, n_ctrl_n: str, gm: float):
-        """VCCS: Fonte de corrente controlada por tensao (G) - transcondutancia"""
+        """Add a voltage-controlled current source with transconductance gm."""
         self.components.append(LinearComponent(
             name, 'G',
             [self.get_node_idx(n_out_p), self.get_node_idx(n_out_n),
@@ -113,32 +102,27 @@ class LinearCircuitToVult:
     
     def add_opamp_ideal(self, name: str, n_out: str, n_inv: str, n_ninv: str, 
                         vcc: str, vee: str):
-        """
-        Adiciona op-amp ideal como VCVS com ganho infinito (aproximado por 1e6)
-        Na pratica, para circuitos com realimentacao, o ganho alto força V+ = V-
-        """
-        # Modelo simplificado: buffer de tensao com ganho alto
-        # Para analise nodal, usamos ganho finito alto
+        """Approximate an ideal op-amp with a high finite voltage gain."""
         self.add_vcvs(f"{name}_amp", n_out, vee, n_ninv, n_inv, 1e6)
-        # Alimentacao nao modelada no linear (assume rails infinitos)
+        # The linear model assumes unlimited supply rails.
     
     def build_mna(self) -> MNASystem:
-        """Constrói matrizes MNA: [G  B; B^T 0] * [v; i_v] = [i; v_v]"""
-        n_nodes = len(self.node_names) - 1  # exclui GND (indice 0)
+        """Assemble the MNA matrices for node voltages and source currents."""
+        n_nodes = len(self.node_names) - 1  # Exclude ground.
         n_vsrc = len(self.v_source_names)
         
-        # Tamanho total: n_nodes + n_vsrc
+        # One unknown per non-ground node and voltage source.
         N = n_nodes + n_vsrc
         G = np.zeros((N, N))
         C = np.zeros((N, N))
         B = np.zeros((N, n_vsrc))
         
-        # Mapeia nome de fonte de tensao -> indice em B
+        # Index voltage sources in B.
         vsrc_to_idx = {name: i for i, name in enumerate(self.v_source_names)}
         
         for comp in self.components:
             if comp.tipo == 'R':
-                g = comp.valor  # condutancia
+                g = comp.valor  # Conductance
                 n1, n2 = comp.nos
                 if n1 != 0 and n2 != 0:
                     G[n1-1, n1-1] += g
@@ -164,7 +148,7 @@ class LinearCircuitToVult:
                     C[n2-1, n2-1] += c
             
             elif comp.tipo == 'V':
-                # Fonte de tensao: adiciona linha/coluna em B
+                # Stamp the voltage source into B.
                 n1, n2 = comp.nos
                 vsrc_idx = vsrc_to_idx.get(comp.nome, -1)
                 if vsrc_idx >= 0:
@@ -176,8 +160,8 @@ class LinearCircuitToVult:
                         B[n_vsrc + vsrc_idx, n2-1] = -1
             
             elif comp.tipo == 'I':
-                # Fonte de corrente: vetor fonte (lado direito)
-                pass  # Tratado no vetor fonte
+                # Current sources contribute to the right-hand side.
+                pass
             
             elif comp.tipo == 'G':  # VCCS
                 gm = comp.valor
@@ -189,33 +173,25 @@ class LinearCircuitToVult:
                     if out_n != 0 and ctrl_n != 0:
                         G[out_n-1, ctrl_n-1] += sign * gm
                     elif out_n != 0:
-                        pass  # ctrl e GND
+                        pass  # Ground control
             
             elif comp.tipo == 'E':  # VCVS
                 # V_out = gain * (V_ctrl_p - V_ctrl_n)
-                # Tratamento similar a fonte de tensao com equacao controlada
+                # A complete VCVS stamp requires a controlled constraint.
                 gain = comp.valor
                 n_out_p, n_out_n, n_ctrl_p, n_ctrl_n = comp.nos
-                # Para simplificacao, modela como VCCS com R_out muito alta
-                # Ou usa stamp completo de VCVS
+                # Approximate the source using a VCCS.
                 pass
         
         return MNASystem(G, C, B, self.node_to_idx.copy(), self.v_source_names.copy(), 
                          self.state_vars.copy())
     
     def discretize_trapezoidal(self, mna: MNASystem) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """
-        Discretizacao trapezoidal (bilinear transform):
-        C * dv/dt + G * v = B * u
-        -> (C/dt + G/2) * v[n] = (C/dt - G/2) * v[n-1] + B * (u[n] + u[n-1])/2
-        
-        Para variaveis de estado (capacitores), isolamos:
-        v_C[n] = v_C[n-1] + (dt/C) * i_C_avg
-        """
+        """Apply the trapezoidal rule to C dv/dt + G v = B u using the average input over each step."""
         n = mna.G.shape[0]
         dt = self.dt
         
-        # Matrizes do sistema discretizado
+        # Discrete system matrices
         # A * v[n] = A_prev * v[n-1] + B_disc * u_avg
         A = mna.C / dt + mna.G / 2
         A_prev = mna.C / dt - mna.G / 2
@@ -225,36 +201,33 @@ class LinearCircuitToVult:
     
     def generate_vult_code(self, block_name: str, inputs: List[str], outputs: List[str],
                            state_names: List[str]) -> str:
-        """
-        Gera codigo Vult para o bloco linear.
-        Usa a forma de estado: mem = mem + dt * (A * v + B * u)
-        """
+        """Generate a Vult scaffold for a linear block."""
         lines = []
         lines.append(f"// {block_name} - Linear Circuit (Auto-generated)")
         lines.append(f"// Sample rate: {self.sample_rate} Hz")
         lines.append("")
         
-        # Funcao interna
+        # Internal function
         args = ", ".join(inputs)
         if args:
             lines.append(f"fun {block_name}_do({args}) : {', '.join(outputs)} {{")
         else:
             lines.append(f"fun {block_name}_do() : {', '.join(outputs)} {{")
         
-        # Variaveis de estado (mem)
+        # Persistent state
         for state in state_names:
             lines.append(f"  mem {state} = 0.0;")
         
         lines.append("")
-        lines.append("  // Constantes")
+        lines.append("  // Constants")
         lines.append(f"  mem dt = {self.dt:.10f};")
         lines.append("")
-        lines.append("  // Processamento")
-        lines.append("  // TODO: Implementar equacoes de estado baseadas em MNA")
+        lines.append("  // Processing")
+        lines.append("  // TODO: Implement MNA state equations")
         lines.append("  // v[n] = A_inv * (A_prev * v[n-1] + B * u_avg)")
         lines.append("")
         
-        # Placeholder para saidas
+        # Placeholder outputs
         for out in outputs:
             lines.append(f"  mem {out} = 0.0;")
         
@@ -276,13 +249,7 @@ class LinearCircuitToVult:
                                     state_nodes: List[int],
                                     input_names: List[str], output_names: List[str],
                                     state_names: List[str]) -> str:
-        """
-        Gera codigo Vult na forma de espaco de estados:
-        x[n] = Ad * x[n-1] + Bd * u[n]
-        y[n] = Cd * x[n] + Dd * u[n]
-        
-        Onde x sao as tensoes nos nos dos capacitores (variaveis de estado)
-        """
+        """Emit a state-space model with capacitor voltages as state variables."""
         lines = []
         lines.append(f"// {block_name} - State Space (Auto-generated from MNA)")
         lines.append(f"// Sample rate: {self.sample_rate} Hz")
@@ -295,31 +262,31 @@ class LinearCircuitToVult:
         if n_states == 0:
             return self.generate_vult_code(block_name, input_names, output_names, state_names)
         
-        # Extrai submatrizes para estados
-        # Assume que os primeiros n_states nos do sistema MNA sao os estados
-        # (ordem: nos nao-GND, depois fontes de tensao)
+        # Extract state submatrices.
+        # Assume the state nodes come first.
+        # Non-ground nodes precede voltage sources.
         
-        # Para simplificacao, vamos gerar a forma canonica
+        # Use canonical form.
         args = ", ".join(input_names)
         if args:
             lines.append(f"fun {block_name}_do({args}) : {', '.join(output_names)} {{")
         else:
             lines.append(f"fun {block_name}_do() : {', '.join(output_names)} {{")
         
-        # Estado
+        # State
         for sname in state_names:
             lines.append(f"  mem {sname} = 0.0;")
         
         lines.append("")
-        lines.append("  // Matrizes discretizadas (pre-computed)")
+        lines.append("  // Discrete matrices (pre-computed)")
         lines.append(f"  mem dt = {self.dt:.10f};")
         lines.append("")
         
-        # Coeficientes Ad (n_states x n_states)
+        # State transition coefficients
         lines.append("  // Ad matrix")
         for i in range(n_states):
             for j in range(n_states):
-                # Placeholder - calcular A_inv * A_prev
+                # TODO: Compute A_inv times A_prev.
                 val = 0.0 if i != j else 1.0
                 lines.append(f"  mem Ad_{i}_{j} = {val:.6f};")
         
@@ -345,7 +312,7 @@ class LinearCircuitToVult:
                 lines.append(f"  mem Dd_{i}_{j} = {val:.6f};")
         
         lines.append("")
-        lines.append("  // Update de estado")
+        lines.append("  // State update")
         for i, sname in enumerate(state_names):
             expr = f"{sname}"
             # x_new = sum(Ad_ij * x_j) + sum(Bd_ij * u_j)
@@ -360,7 +327,7 @@ class LinearCircuitToVult:
             lines.append(f"  {sname} = {expr};")
         
         lines.append("")
-        lines.append("  // Saidas")
+        lines.append("  // Outputs")
         for i, oname in enumerate(output_names):
             terms = []
             for j in range(n_states):
@@ -387,7 +354,7 @@ class LinearCircuitToVult:
 
 
 def create_rc_filter_example() -> str:
-    """Exemplo: Filtro RC passa-baixa simples"""
+    """Build a first-order RC low-pass example."""
     conv = LinearCircuitToVult(48000)
     
     # Vin -> R -> Vout -> C -> GND
@@ -396,15 +363,14 @@ def create_rc_filter_example() -> str:
     conv.add_resistor("R1", "vin", "vout", 10000)  # 10k
     conv.add_capacitor("C1", "vout", "GND", 100e-9)  # 100nF
     
-    # Gera codigo
     return conv.generate_vult_code("rc_lpf", ["vin"], ["vout"], ["mem_C1"])
 
 
 def create_sallen_key_lpf_example() -> str:
-    """Exemplo: Filtro Sallen-Key passa-baixa 2a ordem"""
+    """Build a second-order Sallen-Key low-pass example."""
     conv = LinearCircuitToVult(48000)
     
-    # No: vin, v1, v2, vout
+    # Nodes are vin, v1, v2 and vout.
     conv.add_node("vin")
     conv.add_node("v1")
     conv.add_node("v2")
@@ -418,8 +384,7 @@ def create_sallen_key_lpf_example() -> str:
     conv.add_resistor("R2", "v1", "v2", 10000)
     # C2: v2 -> vout
     conv.add_capacitor("C2", "v2", "vout", 100e-9)
-    # Op-amp buffer: vout = v2 (ganho 1)
-    # Modelado como VCVS com ganho alto
+    # Approximate a unity-gain buffer with a high-gain VCVS.
     conv.add_vcvs("OA1", "vout", "GND", "v2", "GND", 1e6)
     
     return conv.generate_vult_code("sallen_key_lpf", ["vin"], ["vout"], ["mem_C1", "mem_C2"])

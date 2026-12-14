@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""
-Stage 0: PDF Triagem
-Inspect PDF geometry, extractable text and page metadata.
-"""
+"""Inspect PDF geometry, extractable text and images before conversion."""
 
 import json
 import sys
@@ -38,11 +35,11 @@ def triage_pdf(pdf_path: Path) -> Dict[str, Any]:
             report["num_paginas"] = len(pdf.pages)
 
             for i, page in enumerate(pdf.pages):
-                # Tamanho da página
+                # Page dimensions
                 width, height = page.width, page.height
                 report["tamanho_paginas"].append({"pagina": i + 1, "largura": width, "altura": height})
 
-                # Extração de texto
+                # Extract text.
                 text = page.extract_text()
                 chars = page.chars
                 report["tem_texto"] = report["tem_texto"] or bool(text and text.strip())
@@ -53,8 +50,7 @@ def triage_pdf(pdf_path: Path) -> Dict[str, Any]:
                     "preview": text[:200] if text else ""
                 })
 
-                # Verifica se há elementos vetoriais (linhas, curvas, retângulos)
-                # pdfplumber expõe page.lines, page.curves, page.rects
+                # Check for vector geometry.
                 lines = getattr(page, 'lines', [])
                 curves = getattr(page, 'curves', [])
                 rects = getattr(page, 'rects', [])
@@ -74,7 +70,7 @@ def triage_pdf(pdf_path: Path) -> Dict[str, Any]:
                     "total_vetorial": num_vetorial
                 })
 
-                # Avisos
+                # Warnings
                 if not text or not text.strip():
                     report["avisos"].append(f"Page {i+1}: no extractable text")
                 if num_vetorial == 0 and len(images) == 0:
@@ -86,7 +82,7 @@ def triage_pdf(pdf_path: Path) -> Dict[str, Any]:
         report["erros"].append(f"Could not open PDF: {e}")
         return report
 
-    # Decisão final
+    # Final decision
     if not report["vetorial"] and not report["tem_texto"]:
         report["erros"].append("The staged converter requires vector geometry or text. This PDF appears to contain only scanned images.")
 
@@ -132,7 +128,7 @@ def main():
     if output_json:
         print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
-        # Output legível
+        # Human-readable summary
         print(f"=== PDF inspection: {pdf_path.name} ===")
         print(f"Pages: {report['num_paginas']}")
         print(f"Vector geometry: {'YES' if report['vetorial'] else 'NO'}")
@@ -150,7 +146,7 @@ def main():
             for e in report["erros"]:
                 print(f"  - {e}")
 
-    # Exit code: 0 = OK para prosseguir, 1 = bloqueado
+    # Return zero to proceed or one to stop.
     sys.exit(1 if report["erros"] else 0)
 
 
