@@ -1,23 +1,23 @@
-# circuit2vult
+# Circuit2DSP
 
-Inspect schematics, audition circuits and export Vult DSP with **Circuit2DSP**.
+Inspect schematics, audition circuits and export Vult DSP. The GitHub repository is `circuit-to-vult`.
 
 [Open Circuit2DSP](https://circuit2dsp.mdmarinato.dpdns.org/) · [Download the latest release](https://github.com/mdmarinato/circuit-to-vult/releases/latest) · [Project status](PROJECT.md)
 
 ## Quick start
 
-1. Open Circuit2DSP and pick an example or choose **Convert PDF / image / netlist**. A successful conversion opens **Vult source**. The Barton catalog opens playable examples. The BMC011 manual or a compatible color scan produces a SPICE download, Vult and an audio preview.
+1. Open Circuit2DSP and pick an example or choose **Convert circuit**. A successful conversion opens **Vult source**. The Barton catalog opens playable examples. The BMC011 manual or a compatible color scan produces a SPICE download, Vult and an audio preview.
 2. Change a component value and click **Listen**. Click a node to move the listening probe.
 3. Open **Vult source** to generate code for the circuit output. If automatic conversion needs help with a scan, open **Manual review**, mark the region and anchors, review the values and paths, then choose **Load circuit and export Vult**. [Scan review guide](PROJECT.md#reviewed-rc-netlist)
 
 | Supported input | Try it |
 | --- | --- |
 | Vector schematics | [RC](examples/vector_rc.pdf) · [Series RLC](fixtures/kicad/series_rlc.pdf) · [Sallen-Key](fixtures/kicad/sallen_key.pdf) |
-| Netlists and PDFs with selectable netlist text | [Text netlist](examples/loaded_rc.cir) · [PDF netlist](examples/loaded_rc_multipage.pdf) |
-| Reviewed single-page RC scans | [Low-pass](fixtures/raster/low_pass_scan.pdf) · [High-pass](fixtures/raster/high_pass_scan.pdf) |
+| Netlist text (`.txt`, `.netlist`, `.cir`, `.net`, `.sp`, `.spice`), Markdown and PDFs with selectable netlist text | [Text netlist](examples/loaded_rc.cir) · [PDF netlist](examples/loaded_rc_multipage.pdf) |
+| Reviewed RC scans in PDF, PNG, JPG/JPEG or still GIF | [Low-pass](fixtures/raster/low_pass_scan.pdf) · [High-pass](fixtures/raster/high_pass_scan.pdf) |
 | Audited BMC011 PDF and compatible color scans | [Wave Animator manual](https://www.bartonmusicalcircuits.com/saw/documentation.pdf) · [Module README and validation](database/circuits/bmc011/README.md) |
 
-PDFs can be up to 10 MB and 20 pages. Low-resolution scans may need manual correction or a clearer source. [Tested scan conditions](PROJECT.md#degraded-scan-benchmark) · [Optional local OCR fallback](PROJECT.md#low-resolution-ocr-fallback)
+Files can be up to 10 MB. PDFs are limited to 20 pages and standalone images to 20 megapixels. Markdown can contain one fenced `spice` or `netlist` block, or one `.netlist … .end` block. Convert a board photo using its matching schematic or a verified netlist. Low-resolution schematics may need a clearer source or manual review. [Tested scan conditions](PROJECT.md#degraded-scan-benchmark) · [Optional local OCR fallback](PROJECT.md#low-resolution-ocr-fallback)
 
 ## Run locally
 
@@ -35,13 +35,22 @@ Open **http://127.0.0.1:3000/**. For scan proposals, also install Tesseract and 
 
 ## Releases and reference tests
 
-The release includes the source archive, `poc-00.html` and `SHA256SUMS.txt`. Verify downloads with `sha256sum -c SHA256SUMS.txt`. POC 00 is a standalone behavioral player and one of the Studio reference tests. [Releases](https://github.com/mdmarinato/circuit-to-vult/releases) · [POC 00 audit scope](PROJECT.md#korg-monotron-delay)
+[Release v0.3.1](https://github.com/mdmarinato/circuit-to-vult/releases/tag/v0.3.1) provides `circuit2vult-0.3.1.tar.gz`, `poc-00.html` and `SHA256SUMS.txt`. Download the three files into one directory and run `sha256sum -c SHA256SUMS.txt`. Open `poc-00.html` for the standalone Monotron Delay behavioral player. See the [POC 00 audit scope](PROJECT.md#korg-monotron-delay) and [release workflow](.github/workflows/release.yml).
 
 **Reference tests** also includes the Falstad relaxation oscillator with both simulated output traces and a downloadable Vult model. [Oscillator comparison](PROJECT.md#falstad-relaxation-oscillator)
 
-## Verify and contribute
+## Repository layout
 
-[Current deployment and benchmark](PROJECT.md) · [Rebuild and test](PROJECT.md#verify-and-rebuild) · [Schematic source catalog](database/README.md) · [Plano de conversão e validação](plano.md)
+| Path | Contents |
+| --- | --- |
+| [`app.py`](app.py) and [`web/`](web/) | Studio HTTP server and browser code |
+| [`converter.py`](converter.py) | Conversion entry points used by the Studio |
+| [`circuit2vult/`](circuit2vult/) | Experimental staged schematic conversion CLI |
+| [`database/`](database/) | Schematic source catalog, audits and references |
+| [`examples/`](examples/) and [`fixtures/`](fixtures/) | Sample inputs and regression cases |
+| [`scripts/`](scripts/) and [`tests/`](tests/) | Build, audit and test tools |
+
+[Project status and benchmarks](PROJECT.md) · [Rebuild and test](PROJECT.md#verify-and-rebuild) · [Conversion and validation plan](docs/conversion-plan.md)
 
 ## Attribution and use
 

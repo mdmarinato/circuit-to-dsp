@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Stage 7: Separação em Blocos Funcionais
+Identify functional circuit blocks
 Divide o circuito em blocos baseados em:
 - Rótulos de caixas no esquemático (VCO, LFO, VCF, DELAY, AMP, POWER)
 - Conectividade (componentes que compartilham redes)
@@ -256,7 +256,7 @@ def construir_blocos(comp_para_bloco: Dict[str, str],
 def exportar_subcircuitos_por_bloco(blocos: List[Bloco], 
                                      components_data: Dict, nets_data: Dict,
                                      output_dir: Path) -> Dict[str, Any]:
-    """Exporta netlist SPICE separado para cada bloco"""
+    """Export a separate SPICE netlist for each block."""
     
     output_dir.mkdir(parents=True, exist_ok=True)
     
@@ -301,14 +301,14 @@ def exportar_subcircuitos_por_bloco(blocos: List[Bloco],
             "netlist": netlist
         }
         
-        print(f"  Bloco {bloco.nome}: {len(bloco.componentes)} componentes -> {cir_path}")
+        print(f"  Block {bloco.nome}: {len(bloco.componentes)} components -> {cir_path}")
     
     return resultados
 
 
 def main():
     if len(sys.argv) < 5:
-        print("Uso: python blocks.py <extract.json> <components.json> <nets.json> <saida.json> [--export-dir DIR]")
+        print("Usage: python blocks.py <extract.json> <components.json> <nets.json> <output.json> [--export-dir DIR]")
         sys.exit(1)
 
     extract_path = Path(sys.argv[1])
@@ -324,10 +324,10 @@ def main():
 
     for p in [extract_path, comp_path, nets_path]:
         if not p.exists():
-            print(f"ERRO: Arquivo não encontrado: {p}", file=sys.stderr)
+            print(f"ERROR: File not found: {p}", file=sys.stderr)
             sys.exit(1)
 
-    print(f"Lendo dados...")
+    print(f"Reading input data...")
     with open(extract_path, 'r', encoding='utf-8') as f:
         extract_data = json.load(f)
     with open(comp_path, 'r', encoding='utf-8') as f:
@@ -335,25 +335,25 @@ def main():
     with open(nets_path, 'r', encoding='utf-8') as f:
         nets_data = json.load(f)
 
-    print("Detectando labels de blocos no PDF...")
+    print("Detecting block labels in the PDF...")
     block_labels = detectar_labels_blocos(extract_data)
-    print(f"  Labels encontrados: {[l['keyword'] for l in block_labels]}")
+    print(f"  Labels found: {[l['keyword'] for l in block_labels]}")
 
-    print("Associando componentes a blocos...")
+    print("Assigning components to blocks...")
     comp_para_bloco = associar_componentes_a_blocos(components_data, nets_data, block_labels)
 
-    print("Construindo blocos...")
+    print("Building blocks...")
     blocos = construir_blocos(comp_para_bloco, components_data, nets_data)
 
-    print(f"Blocos identificados: {len(blocos)}")
+    print(f"Blocks identified: {len(blocos)}")
     for bloco in blocos:
         print(f"  {bloco.nome} ({bloco.tipo}): {len(bloco.componentes)} comps, "
-              f"entradas={len(bloco.redes_entradas)}, saídas={len(bloco.redes_saidas)}, "
+              f"inputs={len(bloco.redes_entradas)}, outputs={len(bloco.redes_saidas)}, "
               f"conf={bloco.confianca:.1f}")
 
     # Exporta subcircuitos se pedido
     if export_dir:
-        print(f"Exportando subcircuitos para {export_dir}...")
+        print(f"Exporting subcircuits to {export_dir}...")
         exportar_subcircuitos_por_bloco(blocos, components_data, nets_data, export_dir)
 
     # Salva resultado
@@ -366,7 +366,7 @@ def main():
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(output, f, indent=2, ensure_ascii=False)
 
-    print(f"Salvo em: {out_path}")
+    print(f"Written to: {out_path}")
 
 
 if __name__ == "__main__":

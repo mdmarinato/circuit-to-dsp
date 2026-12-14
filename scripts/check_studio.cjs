@@ -1,8 +1,9 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
+const { createHash } = require("node:crypto");
 const { chromium } = require("playwright");
 
-const { url, spice, rotated_pdf, open_path_pdf, scan_pdf, mixed_pdf, raster_reports, raster_vult } = JSON.parse(fs.readFileSync(0, "utf8"));
+const { url, spice, rotated_pdf, open_path_pdf, scan_pdf, mixed_pdf, raster_reports, raster_vult, image_uploads, image_selection } = JSON.parse(fs.readFileSync(0, "utf8"));
 const rate = 48000;
 const fixture = fs.readFileSync("examples/vector_rc.pdf");
 
@@ -120,6 +121,51 @@ async function main() {
     assert.equal(vultSource.status(), 200);
     assert.match(await vultSource.text(), /fun process/);
     await page.goto(url + "/");
+    const textCircuit = "R1 in out 10k\nC1 out 0 100n\n";
+    for (const [name, data] of [
+      ["example.txt", textCircuit],
+      ["example.netlist", textCircuit],
+      ["example.md", "# Example\r\n\r\n```spice\r\n" + textCircuit.replaceAll("\n", "\r\n") + "```\r\n"],
+    ]) {
+      const upload = page.waitForResponse(result => result.url() === url + "/circuit-graph");
+      await page.locator("#file").setInputFiles({ name, mimeType: "application/octet-stream", buffer: Buffer.from(data) });
+      const response = await upload;
+      assert.equal(response.status(), 200);
+      const { graph } = await response.json();
+      assert.equal(graph.components[0].origin.line, name.endsWith(".md") ? 4 : 1);
+      await page.locator("#vult").getByText(/fun filter_sample/).waitFor();
+      await page.getByRole("button", { name: "Download Vult", exact: true }).waitFor();
+    }
+
+    for (const [extension, encoded] of Object.entries(image_uploads)) {
+      const buffer = Buffer.from(encoded, "base64");
+      const upload = page.waitForResponse(result => result.url() === url + "/circuit-graph");
+      await page.locator("#file").setInputFiles({ name: "scan." + extension, mimeType: "application/octet-stream", buffer });
+      const response = await upload;
+      assert.equal(response.status(), 422);
+      const payload = await response.json();
+      const sha = createHash("sha256").update(buffer).digest("hex");
+      assert.equal(payload.review.pdf_sha256, sha);
+      assert.deepEqual(payload.review.image_size, [1684, 1191]);
+      await page.locator("#msg").getByText(/Open Manual review/).waitFor();
+      assert.equal(await page.locator("#pdf-intake").evaluate(details => details.open), false);
+      await page.locator("#pdf-intake summary").click();
+      await page.locator("#pdf-review img").waitFor();
+
+      if (extension === "png" && raster_reports) {
+        const headers = { "Content-Type": "image/png",
+          "X-Raster-Review": encodeURIComponent(JSON.stringify({ ...image_selection, pdf_sha256: sha })) };
+        const proposed = await page.request.post(url + "/raster-proposal", { data: buffer, headers });
+        assert.equal(proposed.status(), 200);
+        const { draft_review } = await proposed.json();
+        assert.ok(draft_review);
+        headers["X-Raster-Review"] = encodeURIComponent(JSON.stringify({ ...draft_review, confirmed: true }));
+        const exported = await page.request.post(url + "/raster-export", { data: buffer, headers });
+        assert.equal(exported.status(), 200);
+        assert.equal(await exported.text(), raster_vult.high_pass_scan);
+      }
+    }
+
     let maxError = 0;
     const cases = [
       [fixture, 10000, 100e-9, "10k", "100n"],
@@ -129,7 +175,7 @@ async function main() {
     for (const [pdf, r, c, rText, cText] of cases) {
       const uploaded = page.waitForResponse(res => res.url() === url + "/circuit-graph");
       const chooser = page.waitForEvent("filechooser");
-      await page.getByRole("button", { name: "Convert PDF / image / netlist" }).click();
+      await page.getByRole("button", { name: "Convert circuit" }).click();
       await (await chooser).setFiles({ name: "rc.pdf", mimeType: "application/pdf", buffer: pdf });
       const result = await uploaded;
       assert.equal(result.status(), 200);

@@ -2,7 +2,7 @@
 """
 Vult Generator - Main Entry Point
 ==================================
-Orquestra a geração de código Vult a partir dos blocos identificados.
+Generate Vult code for identified circuit blocks.
 Combina:
 - Linear circuits (MNA + trapezoidal)
 - Non-linear models (JFET, diodes, saturation)
@@ -83,7 +83,7 @@ class VultGenerator:
         elif strategy == 'mna':
             return self._generate_from_mna(block_spec, components_data, nets_data)
         else:
-            return f"// Bloco {block_spec.name} ({block_spec.tipo}) - estratégia não implementada\n"
+            return f"// Block {block_spec.name} ({block_spec.tipo}): generation strategy unavailable\n"
     
     def _generate_from_template(self, block_spec: BlockVultSpec) -> str:
         """Gera usando template comportamental"""
@@ -103,14 +103,14 @@ class VultGenerator:
             
             # Adiciona metadados
             header = f"// Block: {block_spec.name} ({block_spec.tipo})\n"
-            header += f"// Componentes: {', '.join(block_spec.componentes)}\n"
-            header += f"// Entradas: {', '.join(block_spec.redes_entradas)}\n"
-            header += f"// Saídas: {', '.join(block_spec.redes_saidas)}\n"
-            header += f"// Confiança: {block_spec.confianca:.1f}\n"
+            header += f"// Components: {', '.join(block_spec.componentes)}\n"
+            header += f"// Inputs: {', '.join(block_spec.redes_entradas)}\n"
+            header += f"// Outputs: {', '.join(block_spec.redes_saidas)}\n"
+            header += f"// Confidence: {block_spec.confianca:.1f}\n"
             
             return header + code
         else:
-            return f"// Template não encontrado para {block_spec.tipo}\n"
+            return f"// Template unavailable for {block_spec.tipo}\n"
     
     def _generate_from_mna(self, block_spec: BlockVultSpec,
                            components_data: Dict, nets_data: Dict) -> str:
@@ -134,7 +134,7 @@ class VultGenerator:
         # Gera cada bloco
         block_codes = {}
         for bloco_dict in blocks_data.get("blocos", []):
-            # Mapeia campos portugueses para ingleses
+            # Read the existing block JSON fields.
             block_spec = BlockVultSpec(
                 name=bloco_dict.get("nome", ""),
                 tipo=bloco_dict.get("tipo", ""),
@@ -228,7 +228,7 @@ def load_json(path: Path) -> Dict:
 
 def main():
     if len(sys.argv) < 4:
-        print("Uso: python generator.py <blocks.json> <components.json> <nets.json> [--out-dir DIR] [--sr RATE]")
+        print("Usage: python generator.py <blocks.json> <components.json> <nets.json> [--out-dir DIR] [--sr RATE]")
         sys.exit(1)
 
     blocks_path = Path(sys.argv[1])
@@ -248,23 +248,23 @@ def main():
 
     for p in [blocks_path, comp_path, nets_path]:
         if not p.exists():
-            print(f"ERRO: Arquivo não encontrado: {p}", file=sys.stderr)
+            print(f"ERROR: File not found: {p}", file=sys.stderr)
             sys.exit(1)
 
-    print(f"Lendo dados...")
+    print(f"Reading input data...")
     blocks_data = load_json(blocks_path)
     components_data = load_json(comp_path)
     nets_data = load_json(nets_path)
 
-    print(f"Gerando código Vult em {output_dir}...")
+    print(f"Writing Vult code to {output_dir}...")
     gen = VultGenerator(sample_rate, output_dir)
     resultados = gen.generate_all(blocks_data, components_data, nets_data)
 
-    print(f"Arquivos gerados: {len(resultados)}")
+    print(f"Files generated: {len(resultados)}")
     for fname in resultados:
         print(f"  {fname}")
 
-    print(f"\nPronto! Arquivo principal: {output_dir}/monotron_delay.vult")
+    print(f"\nMain output: {output_dir}/monotron_delay.vult")
 
 
 if __name__ == "__main__":

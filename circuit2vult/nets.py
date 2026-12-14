@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Stage 3: Reconstrução de Ligações (Nets)
+Stage 3: Reconstruct electrical nets
 A partir das linhas vetoriais do PDF, reconstrói as redes elétricas:
 - Segmentos de linha que se tocam formam uma mesma rede (union-find)
 - Pontos de junção (junction dots) marcam onde fios cruzados realmente se ligam
@@ -306,7 +306,7 @@ def associar_labels_a_redes(redes: List[Net], labels: List[NetLabel], segments: 
         if best_net:
             if best_net.label and best_net.label.nome != label.nome:
                 # Conflito: mesma rede com labels diferentes
-                print(f"  AVISO: Rede {best_net.id} tem labels conflitantes: {best_net.label.nome} vs {label.nome}")
+                print(f"  WARNING: Net {best_net.id} has conflicting labels: {best_net.label.nome} vs {label.nome}")
             best_net.label = label
             best_net.nome = label.nome
 
@@ -346,11 +346,11 @@ def conectar_pinos_a_redes(redes: List[Net], pinos: List[PinRef], segments: List
             best_net.pinos.append(pin)
         else:
             # Pino não conectado - cria rede nova isolada
-            print(f"  AVISO: Pino {pin.designador}.{pin.pin_nome} não conectado a nenhuma rede")
+            print(f"  WARNING: Pin {pin.designador}.{pin.pin_nome} has no net connection")
 
 
 def construir_redes(extract_data: Dict, components_data: Dict) -> List[Net]:
-    """Pipeline principal de reconstrução de redes"""
+    """Reconstruct electrical nets from geometry, labels and pins."""
     all_segments = []
     all_junctions = []
     all_labels = []
@@ -373,14 +373,14 @@ def construir_redes(extract_data: Dict, components_data: Dict) -> List[Net]:
         pins = extrair_pinos_componentes(components_data, page_num)
         all_pins.extend(pins)
     
-    print(f"  Segmentos de fio: {len(all_segments)}")
-    print(f"  Junções detectadas: {len(all_junctions)}")
+    print(f"  Wire segments: {len(all_segments)}")
+    print(f"  Junctions found: {len(all_junctions)}")
     print(f"  Net labels: {len(all_labels)}")
-    print(f"  Pinos de componentes: {len(all_pins)}")
+    print(f"  Component pins: {len(all_pins)}")
     
     # Agrupa segmentos em redes brutas
     grupos_segmentos = agrupar_segmentos_em_redes(all_segments, all_junctions)
-    print(f"  Redes brutas (antes de labels): {len(grupos_segmentos)}")
+    print(f"  Nets before label merging: {len(grupos_segmentos)}")
     
     # Cria objetos Net
     redes = []
@@ -435,14 +435,14 @@ def mesclar_redes_por_label(redes: List[Net]) -> List[Net]:
                 merged.pinos.extend(net.pinos)
             merged.label = nets_com_label[0].label
             resultado.append(merged)
-            print(f"  Mescladas {len(nets_com_label)} redes em '{label_nome}'")
+            print(f"  Merged {len(nets_com_label)} nets into '{label_nome}'")
     
     return resultado
 
 
 def main():
     if len(sys.argv) < 4:
-        print("Uso: python nets.py <extract.json> <components.json> <saida.json>")
+        print("Usage: python nets.py <extract.json> <components.json> <output.json>")
         sys.exit(1)
 
     extract_path = Path(sys.argv[1])
@@ -451,26 +451,26 @@ def main():
 
     for p in [extract_path, components_path]:
         if not p.exists():
-            print(f"ERRO: Arquivo não encontrado: {p}", file=sys.stderr)
+            print(f"ERROR: File not found: {p}", file=sys.stderr)
             sys.exit(1)
 
-    print(f"Lendo extração: {extract_path}")
+    print(f"Reading extracted data: {extract_path}")
     with open(extract_path, 'r', encoding='utf-8') as f:
         extract_data = json.load(f)
 
-    print(f"Lendo componentes: {components_path}")
+    print(f"Reading components: {components_path}")
     with open(components_path, 'r', encoding='utf-8') as f:
         components_data = json.load(f)
 
-    print("Reconstruindo redes...")
+    print("Reconstructing nets...")
     redes = construir_redes(extract_data, components_data)
 
-    # Estatísticas
-    print(f"Redes finais: {len(redes)}")
+    # Summary statistics
+    print(f"Final nets: {len(redes)}")
     for net in redes:
         num_pinos = len(net.pinos)
-        label = net.label.nome if net.label else "sem label"
-        print(f"  {net.nome}: {len(net.segmentos)} segmentos, {num_pinos} pinos, label={label}")
+        label = net.label.nome if net.label else "unlabeled"
+        print(f"  {net.nome}: {len(net.segmentos)} segments, {num_pinos} pins, label={label}")
 
     # Salva
     output = {
@@ -499,7 +499,7 @@ def main():
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(output, f, indent=2, ensure_ascii=False)
 
-    print(f"Salvo em: {out_path}")
+    print(f"Written to: {out_path}")
 
 
 if __name__ == "__main__":

@@ -5,6 +5,7 @@ import ctypes
 from http.server import HTTPServer
 import hashlib
 from importlib.util import find_spec
+from io import BytesIO
 import json
 import shutil
 import math
@@ -20,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 from app import ConverterHandler
 from converter import analyze, analyze_graph, analyze_netlist
-from scripts.review_raster_rc import propose_scan
+from scripts.review_raster_rc import propose_scan, review_image
 from monotron_audit import audit_monotron
 from test_pdf_intake import mixed_pdf, scan_pdf
 from test_vector_topology import vector_fixture
@@ -94,9 +95,18 @@ if __name__ == "__main__":
                 "scan_pdf": base64.b64encode(scan_pdf()).decode("ascii"),
                 "mixed_pdf": base64.b64encode(mixed_pdf()).decode("ascii"),
             }
+            fixtures = ROOT / "fixtures/raster"
+            annotation = json.loads((fixtures / "high_pass_scan_review.json").read_text())
+            scan = fixtures / "high_pass_scan.pdf"
+            annotation["pdf_sha256"] = hashlib.sha256(scan.read_bytes()).hexdigest()
+            request["image_selection"] = {key: annotation[key] for key in ("symbol_region", "net_anchors")}
+            image = review_image(scan, annotation)
+            request["image_uploads"] = {}
+            for extension, encoding in (("png", "PNG"), ("jpeg", "JPEG"), ("gif", "GIF")):
+                output = BytesIO()
+                image.save(output, format=encoding)
+                request["image_uploads"][extension] = base64.b64encode(output.getvalue()).decode("ascii")
             if find_spec("cv2") and shutil.which("tesseract"):
-                fixtures = ROOT / "fixtures/raster"
-                annotation = json.loads((fixtures / "high_pass_scan_review.json").read_text())
                 request["raster_reports"] = {}
                 for variant in ("high_pass_scan", "high_pass_open_scan"):
                     scan = fixtures / f"{variant}.pdf"

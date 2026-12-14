@@ -192,7 +192,7 @@ fun {instance_name}_do(vgs:real, vds:real) : real {{
   }} else {{
     mem vgs_th = vgs - Vth;
     if (vds >= vgs_th) {{
-      // Saturação
+      // Saturation
       return 0.5 * Beta * vgs_th * vgs_th * (1.0 + 0.01 * vds);
     }} else {{
       // Triodo
@@ -219,7 +219,7 @@ fun {instance_name}_do(v:real) : real {{
   
   // Modelo exponencial com Rs
   // I = Is * (exp((V - I*Rs)/(N*Vt)) - 1)
-  // Resolve iterativamente (1 iteração de Newton)
+  // Approximate with one Newton iteration.
   mem i_est = Is * (pow(2.718281828, v / (N * Vt)) - 1.0);
   mem v_drop = i_est * Rs;
   return Is * (pow(2.718281828, (v - v_drop) / (N * Vt)) - 1.0);

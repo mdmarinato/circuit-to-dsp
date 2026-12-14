@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Stage 1: Extração Bruta do PDF
+Stage 1: Extract PDF geometry and text
 Extrai geometria (linhas, curvas, retângulos) e textos com coordenadas.
-Salva tudo em JSON estruturado para as próximas etapas.
+Save the extracted data as structured JSON for the later stages.
 """
 
 import json
@@ -14,7 +14,7 @@ from dataclasses import dataclass, asdict
 try:
     import pdfplumber
 except ImportError:
-    print("ERRO: pdfplumber não instalado. Rode: pip install pdfplumber", file=sys.stderr)
+    print("ERROR: Install pdfplumber with python -m pip install pdfplumber", file=sys.stderr)
     sys.exit(1)
 
 
@@ -89,7 +89,7 @@ class RectElement:
 
 
 def extract_page(page, page_num: int) -> Dict[str, Any]:
-    """Extrai todos os elementos de uma página."""
+    """Extract the elements of one PDF page."""
 
     # Textos
     texts = []
@@ -205,38 +205,38 @@ def extract_pdf(pdf_path: Path) -> Dict[str, Any]:
 
 def main():
     if len(sys.argv) < 3:
-        print("Uso: python extract.py <arquivo.pdf> <saida.json>")
+        print("Usage: python extract.py <schematic.pdf> <output.json>")
         sys.exit(1)
 
     pdf_path = Path(sys.argv[1])
     out_path = Path(sys.argv[2])
 
     if not pdf_path.exists():
-        print(f"ERRO: Arquivo não encontrado: {pdf_path}", file=sys.stderr)
+        print(f"ERROR: File not found: {pdf_path}", file=sys.stderr)
         sys.exit(1)
 
     # Cria diretório de saída se não existir
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    print(f"Extraindo: {pdf_path}")
+    print(f"Extracting: {pdf_path}")
     data = extract_pdf(pdf_path)
 
-    # Estatísticas
+    # Summary statistics
     total_lines = sum(len(p["lines"]) for p in data["paginas"])
     total_curves = sum(len(p["curves"]) for p in data["paginas"])
     total_rects = sum(len(p["rects"]) for p in data["paginas"])
     total_words = sum(len(p["texts_words"]) for p in data["paginas"])
 
-    print(f"  Páginas: {data['num_paginas']}")
-    print(f"  Linhas: {total_lines}")
-    print(f"  Curvas: {total_curves}")
-    print(f"  Retângulos: {total_rects}")
-    print(f"  Palavras de texto: {total_words}")
+    print(f"  Pages: {data['num_paginas']}")
+    print(f"  Lines: {total_lines}")
+    print(f"  Curves: {total_curves}")
+    print(f"  Rectangles: {total_rects}")
+    print(f"  Words: {total_words}")
 
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
 
-    print(f"Salvo em: {out_path}")
+    print(f"Written to: {out_path}")
 
 
 if __name__ == "__main__":

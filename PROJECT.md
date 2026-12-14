@@ -1,8 +1,8 @@
-# Circuit-to-Vult project record
+# Circuit2DSP project record
 
-## Release 0.2.0
+## Current release
 
-Studio extracts RC symbol labels, values and pin connections from a selected region in a single-page scan. The reviewer supplies three net anchors, checks the proposed graph and confirms export. This release improves pale linework, isolates labels touching capacitor plates and cross-checks ambiguous rotated values at multiple OCR scales. A missing Monotron audit crop now returns preparation instructions.
+Version 0.3.1 recognizes 10 of 24 OCR fields at 96 DPI and 0 of 24 at 72 DPI in the three-fixture benchmark. Across 33 cases, 12 drafts match the reference and all 11 open-pin controls withhold the draft. [Release v0.3.1](https://github.com/mdmarinato/circuit-to-vult/releases/tag/v0.3.1) · [Online Studio](https://circuit2dsp.mdmarinato.dpdns.org/) · [Benchmark details](#degraded-scan-benchmark)
 
 ## Current deployment
 
@@ -115,7 +115,7 @@ The Studio page can run from a static host for the built-in examples and text ne
 
 ## Plans
 
-1. Improve OCR for small or blurred labels at 72 and 96 DPI. Track field errors and disconnected pins alongside complete drafts.
+1. Validate OCR on a physical 96 DPI scan of a known RC circuit and compare values and connections with its source schematic. Use the existing three-fixture benchmark to catch regressions in correct drafts, field readings and open-pin rejection. Continue with 72 DPI once the 96 DPI case is measured.
 2. Validate small rotations and handwritten corrections on additional layouts and independent component values.
 3. Extend verified graphs to multi-sheet designs and bounded Pultec and LA-2A stages with reference measurements.
 4. Verify clean offline installation, review, export and audition before the 1.0 release.
@@ -140,6 +140,10 @@ python scripts/build_lab.py --compiler node_modules/.bin/vultc
 The Circuit2DSP check requires Playwright for Node, Chromium and the ngspice shared library. Playwright is pinned in package-lock.json. Chromium defaults to `/usr/bin/chromium` and can be set with `CHROMIUM_PATH`. It compares 48 kHz impulse responses from the browser solver and compiled Vult, and checks gain and phase against ngspice for the loaded RC ladder, the two second-order examples, and the isolated Korg branch. See the [48 kHz verification record](https://github.com/mdmarinato/circuit-to-vult/blob/v0.1.0/PROJECT.md#circuit2dsp-verification-at-48-khz).
 
 The lab build regenerates the tracked `monotron.html` using the locked Vult compiler. It links to the official reference PDF and embeds the exact compiler input and generated JavaScript. Playback requires only the HTML and a browser.
+
+### Experimental CLI validation
+
+The staged CLI writes `vultgen/validation_report.json` under the output directory. A SPICE trace alone leaves the block `unverified`. The generic runner still needs a Vult testbench with matching stimuli and outputs. It exits with a nonzero status when a block lacks measurements, a comparison fails or no eligible blocks run. Only measured comparisons count toward the report totals. Use `scripts/check_studio.py` for the supported Studio models.
 
 ## Project map
 

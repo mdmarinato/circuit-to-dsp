@@ -13,6 +13,28 @@ NETLIST_BLOCK = re.compile(
 )
 
 
+MARKDOWN_FENCE = re.compile(
+    r"^ {0,3}(`{3,}|~{3,})[ \t]*([\w-]*)[^\n]*\n([\s\S]*?)^ {0,3}\1[`~]*[ \t]*$",
+    re.M,
+)
+
+
+def parse_text_netlist(text, *, markdown=False):
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    if markdown:
+        blocks = [block for block in MARKDOWN_FENCE.finditer(text)
+                  if block[2].lower() in {"spice", "netlist", "cir", "net"}]
+        if len(blocks) > 1 or (blocks and NETLIST_BLOCK.search(
+            text[:blocks[0].start()] + text[blocks[0].end():]
+        )):
+            raise ValueError("Use one netlist block in the Markdown file.")
+        if blocks:
+            return parse_netlist(blocks[0][3], first_line=1 + text.count("\n", 0, blocks[0].start(3)))
+        if not NETLIST_BLOCK.search(text):
+            raise ValueError("Markdown needs one spice or netlist code block, or a .netlist … .end block.")
+    return parse_netlist(text)
+
+
 def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
     """Normalize connectivity, keeping PDF coordinates or text line provenance."""
     blocks = list(NETLIST_BLOCK.finditer(text))
