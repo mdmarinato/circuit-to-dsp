@@ -1,6 +1,6 @@
-# circuit2vult
+# Circuit2DSP
 
-Inspect schematics, audition circuits and export Vult DSP with **Circuit2DSP**.
+Inspect schematics, audition circuits and export Vult DSP. The GitHub repository is `circuit-to-vult`.
 
 [Open Circuit2DSP](https://circuit2dsp.mdmarinato.dpdns.org/) · [Download the latest release](https://github.com/mdmarinato/circuit-to-vult/releases/latest) · [Project status](PROJECT.md)
 
