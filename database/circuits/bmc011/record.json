@@ -48,7 +48,7 @@
   },
   "example": {"listed": true, "status": "reference"},
   "validation": {
-    "pin_audit": {"status": "passed", "evidence": "database/circuits/bmc011/README.md#auditoria-pino-a-pino"},
+    "pin_audit": {"status": "passed", "evidence": "database/circuits/bmc011/README.md#pin-level-audit"},
     "simulation": {"status": "passed", "evidence": "scripts/check_bmc011.py"},
     "studio": {"status": "passed", "evidence": "scripts/check_studio.cjs"},
     "automatic_topology": {

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Stage 4: Autocorreção e Validação
+Stage 4: Repair and validate connections
 Aplica regras de consistência e tenta corrigir automaticamente:
 - Componente sem valor ou sem duas pontas ligadas
 - Rede com um único pino
@@ -83,9 +83,9 @@ def validar_componentes(components_data: Dict, nets_data: Dict) -> RelatorioVali
             rel.estatisticas["componentes_sem_valor"] += 1
             rel.add(
                 "COMP_SEM_VALOR", Severidade.AVISO,
-                f"Componente {designador} ({tipo}) sem valor detectado",
+                f"No value detected for component {designador} ({tipo})",
                 componente=designador,
-                sugestao_reparo="Verificar extração de texto perto do designador"
+                sugestao_reparo="Inspect the extracted text near the designator"
             )
         
         # Verifica conexões (componentes de 2 terminais devem ter 2 redes distintas)
@@ -96,18 +96,18 @@ def validar_componentes(components_data: Dict, nets_data: Dict) -> RelatorioVali
                 rel.estatisticas["componentes_com_1_ponta"] += 1
                 rel.add(
                     "COMP_UMA_PONTA", Severidade.AVISO,
-                    f"Componente {designador} ({tipo}) tem apenas 1 conexão (rede: {list(redes_comp)[0]})",
+                    f"Component {designador} ({tipo}) has only one connection (net: {list(redes_comp)[0]})",
                     componente=designador,
                     rede=list(redes_comp)[0],
-                    sugestao_reparo="Procurar fio próximo ao outro terminal não conectado"
+                    sugestao_reparo="Look for a wire near the other unconnected terminal"
                 )
             else:
                 rel.estatisticas["componentes_sem_conexao"] += 1
                 rel.add(
                     "COMP_SEM_CONEXAO", Severidade.ERRO,
-                    f"Componente {designador} ({tipo}) sem nenhuma conexão",
+                    f"Component {designador} ({tipo}) has no connections",
                     componente=designador,
-                    sugestao_reparo="Símbolo pode não ter sido associado; verificar bbox_simbolo"
+                    sugestao_reparo="Inspect bbox_simbolo for a missing symbol association"
                 )
         
         # ICs: verifica pinos de alimentação
@@ -137,10 +137,10 @@ def validar_componentes(components_data: Dict, nets_data: Dict) -> RelatorioVali
                 if faltando:
                     rel.add(
                         "IC_PINO_ALIMENTACAO_FALTANDO", Severidade.AVISO,
-                        f"IC {designador} ({valor}) tem pinos de alimentação não conectados: {sorted(faltando)}",
+                        f"IC {designador} ({valor}) has unconnected power pins: {sorted(faltando)}",
                         componente=designador,
                         detalhes={"pinos_faltando": list(faltando), "pinos_conectados": list(pinos_conectados)},
-                        sugestao_reparo="Conectar pinos de alimentação às redes VCC/VA/GND apropriadas"
+                        sugestao_reparo="Connect the power pins to the appropriate VCC, VA or GND nets"
                     )
     
     return rel
@@ -178,9 +178,9 @@ def validar_redes(nets_data: Dict, components_data: Dict) -> RelatorioValidacao:
         if "VCC" in label and ("GND" in label or "VSS" in label):
             rel.add(
                 "CURTO_VCC_GND", Severidade.ERRO,
-                f"Rede {net['nome']} tem label conflitando VCC e GND: {label}",
+                f"Net {net['nome']} has a label that conflicts with VCC and GND: {label}",
                 rede=net["nome"],
-                sugestao_reparo="Verificar junções que uniram VCC e GND indevidamente"
+                sugestao_reparo="Check for junctions that incorrectly connect VCC and GND"
             )
     
     for net in redes:
@@ -196,18 +196,18 @@ def validar_redes(nets_data: Dict, components_data: Dict) -> RelatorioValidacao:
             rel.estatisticas["redes_sem_pinos"] += 1
             rel.add(
                 "REDE_SEM_PINOS", Severidade.AVISO,
-                f"Rede {net['nome']} não tem nenhum pino de componente conectado",
+                f"Net {net['nome']} has no connected component pins",
                 rede=net["nome"],
-                sugestao_reparo="Pode ser fio órfão ou label solto; verificar geometria"
+                sugestao_reparo="Check the geometry for a dangling wire or detached label"
             )
         elif len(pinos) == 1:
             rel.estatisticas["redes_1_pino"] += 1
             rel.add(
                 "REDE_1_PINO", Severidade.AVISO,
-                f"Rede {net['nome']} (label: {label or 'sem'}) tem apenas 1 pino: {pinos[0]['designador']}.{pinos[0]['pin_nome']}",
+                f"Net {net['nome']} (label: {label or 'none'}) has only one pin: {pinos[0]['designador']}.{pinos[0]['pin_nome']}",
                 rede=net["nome"],
                 componente=pinos[0]['designador'],
-                sugestao_reparo="Conexão incompleta; procurar fio que deveria ligar a outro componente"
+                sugestao_reparo="Look for the wire that should connect this net to another component"
             )
     
     # Verifica labels globais (VCC, GND, VA) - devem aparecer em múltiplas redes que devem ser a mesma
@@ -221,10 +221,10 @@ def validar_redes(nets_data: Dict, components_data: Dict) -> RelatorioValidacao:
             # Se são redes diferentes com mesmo label, DEVEM ser mescladas
             rel.add(
                 "LABEL_DUPLICADO", Severidade.ERRO,
-                f"Label global '{label}' aparece em {len(net_names)} redes separadas: {net_names}",
+                f"Global label '{label}' appears on {len(net_names)} separate nets: {net_names}",
                 rede=",".join(net_names),
                 detalhes={"label": label, "redes": net_names},
-                sugestao_reparo="Mesclar redes (mesmo label = mesma rede elétrica)"
+                sugestao_reparo="Merge nets that share a label"
             )
     
     return rel
@@ -260,17 +260,17 @@ def validar_contagem_pdf(extract_data: Dict, components_data: Dict) -> Relatorio
     for d in sorted(faltando):
         rel.add(
             "COMP_FALTANDO_PDF", Severidade.AVISO,
-            f"Designador '{d}' está no texto do PDF mas não foi detectado como componente",
+            f"Designator '{d}' appears in the PDF text without a detected component",
             componente=d,
-            sugestao_reparo="Verificar se texto foi agrupado corretamente ou se símbolo não foi associado"
+            sugestao_reparo="Check the text grouping and symbol association"
         )
     
     for d in sorted(extras):
         rel.add(
             "COMP_EXTRA", Severidade.INFO,
-            f"Designador '{d}' foi detectado mas não encontrado no texto do PDF",
+            f"Detected designator '{d}' is missing from the PDF text",
             componente=d,
-            sugestao_reparo="Pode ser ruído de OCR ou designador implícito"
+            sugestao_reparo="Check for OCR noise or an implicit designator"
         )
     
     return rel
@@ -302,7 +302,7 @@ def auto_reparar(nets_data: Dict, components_data: Dict, relatorio: RelatorioVal
                 base["pinos"].extend(other["pinos"])
                 # Remove a outra
                 nets["redes"] = [n for n in nets["redes"] if n["id"] != other["id"]]
-            acoes.append(f"Mescladas {len(net_list)} redes com label '{label}'")
+            acoes.append(f"Merged {len(net_list)} nets with label '{label}'")
     
     # Re-indexa IDs
     for i, net in enumerate(nets["redes"]):
@@ -319,7 +319,7 @@ def auto_reparar(nets_data: Dict, components_data: Dict, relatorio: RelatorioVal
 
 
 def calcular_confianca(components_data: Dict, nets_data: Dict, relatorio: RelatorioValidacao) -> Dict[str, float]:
-    """Calcula confiança por componente e por bloco"""
+    """Calculate confidence from component and connection checks."""
     confianca_comp = {}
     componentes = components_data.get("componentes", [])
     
@@ -362,7 +362,7 @@ def calcular_confianca(components_data: Dict, nets_data: Dict, relatorio: Relato
 
 def main():
     if len(sys.argv) < 4:
-        print("Uso: python repair.py <extract.json> <components.json> <nets.json> <saida.json>")
+        print("Usage: python repair.py <extract.json> <components.json> <nets.json> <output.json>")
         sys.exit(1)
 
     extract_path = Path(sys.argv[1])
@@ -372,10 +372,10 @@ def main():
 
     for p in [extract_path, components_path, nets_path]:
         if not p.exists():
-            print(f"ERRO: Arquivo não encontrado: {p}", file=sys.stderr)
+            print(f"ERROR: File not found: {p}", file=sys.stderr)
             sys.exit(1)
 
-    print(f"Lendo dados...")
+    print(f"Reading input data...")
     with open(extract_path, 'r', encoding='utf-8') as f:
         extract_data = json.load(f)
     with open(components_path, 'r', encoding='utf-8') as f:
@@ -383,7 +383,7 @@ def main():
     with open(nets_path, 'r', encoding='utf-8') as f:
         nets_data = json.load(f)
 
-    print("Validando...")
+    print("Validating...")
     rel_total = RelatorioValidacao()
     
     rel_total.problemas.extend(validar_componentes(components_data, nets_data).problemas)
@@ -396,17 +396,17 @@ def main():
         for k, v in rel.estatisticas.items():
             rel_total.estatisticas[k] = rel_total.estatisticas.get(k, 0) + v
 
-    print(f"  Erros: {len(rel_total.erros())}")
-    print(f"  Avisos: {len(rel_total.avisos())}")
-    print(f"  Infos: {len([p for p in rel_total.problemas if p.severidade == Severidade.INFO])}")
+    print(f"  Errors: {len(rel_total.erros())}")
+    print(f"  Warnings: {len(rel_total.avisos())}")
+    print(f"  Notes: {len([p for p in rel_total.problemas if p.severidade == Severidade.INFO])}")
 
-    print("Tentando autocorreção...")
+    print("Attempting automatic repair...")
     nets_corrigido, components_corrigido, acoes = auto_reparar(nets_data, components_data, rel_total)
     
     for acao in acoes:
         print(f"  - {acao}")
 
-    print("Calculando confiança...")
+    print("Calculating confidence scores...")
     confianca = calcular_confianca(components_corrigido, nets_corrigido, rel_total)
     
     # Adiciona confiança aos componentes
@@ -435,7 +435,7 @@ def main():
     with open(report_out, 'w', encoding='utf-8') as f:
         json.dump(output_report, f, indent=2, ensure_ascii=False)
     
-    print(f"Relatório salvo em: {report_out}")
+    print(f"Report written to: {report_out}")
 
     # Salva dados corrigidos (opcional - sobrescreve ou cria novos)
     # Por enquanto salva apenas o relatório; os dados corrigidos podem ser usados pela próxima etapa
@@ -448,8 +448,8 @@ def main():
             json.dump(nets_corrigido, f, indent=2, ensure_ascii=False)
         with open(comp_fixed, 'w', encoding='utf-8') as f:
             json.dump(components_corrigido, f, indent=2, ensure_ascii=False)
-        print(f"Nets corrigidos: {nets_fixed}")
-        print(f"Components corrigidos: {comp_fixed}")
+        print(f"Repaired nets: {nets_fixed}")
+        print(f"Repaired components: {comp_fixed}")
 
 
 if __name__ == "__main__":

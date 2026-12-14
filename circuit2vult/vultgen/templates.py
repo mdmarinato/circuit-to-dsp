@@ -182,7 +182,7 @@ fun {instance_name}_do(audio_in:real, cv_cutoff:real, cv_resonance:real, cv_driv
   mem s_lp2;  // Lowpass pole 2
   mem dt = 1.0/48000.0;
 
-  // Cutoff com modulação LFO: 20Hz-20kHz log
+  // LFO-modulated cutoff from 20 Hz to 20 kHz on a logarithmic scale.
   mem f_min = 20.0;
   mem f_max = 20000.0;
   mem cutoff_base = f_min * pow(f_max/f_min, cv_cutoff/5.0);
@@ -193,7 +193,7 @@ fun {instance_name}_do(audio_in:real, cv_cutoff:real, cv_resonance:real, cv_driv
   mem q_max = 20.0;
   mem q = q_min * pow(q_max/q_min, cv_resonance/5.0);
 
-  // Drive para saturação suave
+  // Drive controls soft saturation.
   mem drive = 1.0 + cv_drive * 4.0;
   mem x = tanh(audio_in * drive) / drive;
 

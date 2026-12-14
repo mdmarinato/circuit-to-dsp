@@ -2,21 +2,21 @@
 """
 circuit2vult - Main CLI Entry Point
 ====================================
-Converte esquemáticos PDF vetoriais (estilo Korg Monotron Delay) 
-em código DSP Vult automaticamente.
+Convert vector PDF schematics, such as the Korg Monotron Delay schematic,
+to Vult DSP code.
 
-Pipeline de 9 etapas:
-  0. triage      - Verifica PDF (vetorial? tem texto?)
-  1. extract     - Extrai geometria e texto (JSON bruto)
-  2. components  - Detecta componentes e valores
-  3. nets        - Reconstrói redes/fios
-  4. repair      - Autocorreção e validação
-  5. spice       - Gera netlist SPICE + simula
-  6. blocks      - Separa em blocos funcionais
-  7. vultgen     - Gera código Vult
-  8. validate    - Valida Vult vs SPICE
+Nine-stage pipeline:
+  0. triage      - Check for vector geometry and text in the PDF
+  1. extract     - Extract geometry and text as raw JSON
+  2. components  - Detect components and values
+  3. nets        - Reconstruct nets and wires
+  4. repair      - Repair and validate connections
+  5. spice       - Generate and simulate a SPICE netlist
+  6. blocks      - Identify functional blocks
+  7. vultgen     - Generate Vult code
+  8. validate    - Validate Vult against SPICE
 
-Uso:
+Usage:
   circuit2vult.py monotron_DELAY_sch.pdf --out build/
   circuit2vult.py monotron_DELAY_sch.pdf --stage extract
   circuit2vult.py --resume build/extract.json
@@ -57,15 +57,15 @@ STAGE_ORDER = [
 ]
 
 STAGE_DESCRIPTIONS = {
-    Stage.TRIAGE: "Verifica PDF (vetorial, texto, páginas)",
-    Stage.EXTRACT: "Extrai geometria e texto bruto",
-    Stage.COMPONENTS: "Detecta componentes e valores",
-    Stage.NETS: "Reconstrói redes/fios",
-    Stage.REPAIR: "Autocorreção e validação",
-    Stage.SPICE: "Gera netlist SPICE e simula",
-    Stage.BLOCKS: "Separa em blocos funcionais",
-    Stage.VULTGEN: "Gera código Vult",
-    Stage.VALIDATE: "Valida Vult contra SPICE",
+    Stage.TRIAGE: "Inspect vector geometry, text and pages",
+    Stage.EXTRACT: "Extract geometry and raw text",
+    Stage.COMPONENTS: "Detect components and values",
+    Stage.NETS: "Reconstruct nets and wires",
+    Stage.REPAIR: "Repair and validate connections",
+    Stage.SPICE: "Generate and simulate a SPICE netlist",
+    Stage.BLOCKS: "Identify functional blocks",
+    Stage.VULTGEN: "Generate Vult code",
+    Stage.VALIDATE: "Validate Vult against SPICE",
 }
 
 STAGE_SCRIPTS = {
@@ -106,17 +106,16 @@ STAGE_OUTPUTS = {
 
 
 class PipelineRunner:
-    """Executa o pipeline completo ou etapas individuais"""
+    """Run the full pipeline or individual stages."""
     
     def __init__(self, pdf_path: Path, out_dir: Path, script_dir: Path):
         self.pdf_path = pdf_path
-        # out_dir é relativo ao diretório do projeto, script_dir é onde estão os .py
-        # Precisamos que out_dir seja absoluto
+        # Resolve the output path before invoking stage scripts in another directory.
         self.out_dir = out_dir.resolve()
         self.script_dir = script_dir
         self.out_dir.mkdir(parents=True, exist_ok=True)
         
-        # Paths de arquivos intermediários - usa caminhos absolutos baseados em out_dir
+        # Intermediate files use absolute paths under the output directory.
         self.paths = {}
         for stage, fname in STAGE_OUTPUTS.items():
             if fname.endswith("/"):
@@ -125,7 +124,7 @@ class PipelineRunner:
             else:
                 self.paths[stage.value] = (out_dir / fname).resolve()
         
-        # Aliases para compatibilidade (garante que existam)
+        # Keep aliases for compatibility.
         self.paths["extract"] = self.paths.get("extract", out_dir / "extract.json")
         self.paths["components"] = self.paths.get("components", out_dir / "components.json")
         self.paths["nets"] = self.paths.get("nets", out_dir / "nets.json")
@@ -135,25 +134,25 @@ class PipelineRunner:
         self.paths["vultgen"] = self.paths.get("vultgen", out_dir / "vultgen")
         self.paths["vult"] = self.paths.get("vult", out_dir / "vult")
         
-        # Cria subdiretórios
+        # Create output subdirectories.
         (out_dir / "spice").mkdir(exist_ok=True)
         (out_dir / "vultgen").mkdir(exist_ok=True)
         (out_dir / "vult").mkdir(exist_ok=True)
     
     def run_stage(self, stage: Stage, extra_args: List[str] = None) -> bool:
-        """Executa uma etapa específica"""
+        """Run one stage."""
         script_name = STAGE_SCRIPTS[stage]
         script_path = self.script_dir / script_name
         
         if not script_path.exists():
-            print(f"ERRO: Script não encontrado: {script_path}")
+            print(f"ERROR: Script not found: {script_path}")
             return False
         
         print(f"\n{'='*60}")
-        print(f"ETAPA: {stage.value.upper()} - {STAGE_DESCRIPTIONS[stage]}")
+        print(f"STAGE: {stage.value.upper()} - {STAGE_DESCRIPTIONS[stage]}")
         print(f"{'='*60}")
         
-        # Constrói comando
+        # Build the command.
         cmd = [sys.executable, str(script_path)]
         
         pdf_abs = self.pdf_path.resolve()
@@ -216,14 +215,14 @@ class PipelineRunner:
                 "--sr", "48000"
             ])
         
-        # Adiciona args extras
+        # Append additional arguments.
         if extra_args:
             cmd.extend(extra_args)
         
-        print(f"Comando: {' '.join(cmd)}")
-        print(f"Diretório: {self.script_dir}")
+        print(f"Command: {' '.join(cmd)}")
+        print(f"Working directory: {self.script_dir}")
         
-        # Executa
+        # Run the stage.
         try:
             result = subprocess.run(
                 cmd, 
@@ -240,23 +239,23 @@ class PipelineRunner:
             
             success = result.returncode == 0
             if success:
-                print(f"[OK] Etapa {stage.value} concluida com sucesso")
+                print(f"[OK] Stage {stage.value} completed")
             else:
-                print(f"[FAIL] Etapa {stage.value} FALHOU (exit code: {result.returncode})")
+                print(f"[FAIL] Stage {stage.value} exited with code {result.returncode}")
             
             return success
             
         except subprocess.TimeoutExpired:
-            print(f"[FAIL] Etapa {stage.value} TIMEOUT (5 min)")
+            print(f"[FAIL] Stage {stage.value} timed out after 5 minutes")
             return False
         except Exception as e:
-            print(f"[FAIL] Etapa {stage.value} ERRO: {e}")
+            print(f"[FAIL] Stage {stage.value}: {e}")
             return False
     
     def run_pipeline(self, start_stage: Stage = Stage.TRIAGE, 
                      end_stage: Stage = Stage.VALIDATE,
                      skip_failed: bool = False) -> bool:
-        """Executa pipeline completo ou parcial"""
+        """Run all stages in the requested range."""
         start_idx = STAGE_ORDER.index(start_stage)
         end_idx = STAGE_ORDER.index(end_stage)
         
@@ -264,7 +263,7 @@ class PipelineRunner:
         print(f"CIRCUIT-TO-VULT PIPELINE")
         print(f"PDF: {self.pdf_path}")
         print(f"Output: {self.out_dir}")
-        print(f"Etapas: {start_stage.value} -> {end_stage.value}")
+        print(f"Stages: {start_stage.value} -> {end_stage.value}")
         print(f"{'#'*60}")
         
         all_success = True
@@ -272,28 +271,28 @@ class PipelineRunner:
         for i in range(start_idx, end_idx + 1):
             stage = STAGE_ORDER[i]
             
-            # Verifica se inputs existem
+            # Check that the required inputs exist.
             inputs_ok = True
             for inp in STAGE_INPUTS[stage]:
                 if inp == "pdf":
                     if not self.pdf_path.exists():
-                        print(f"  ERRO: PDF não encontrado: {self.pdf_path}")
+                        print(f"  ERROR: PDF not found: {self.pdf_path}")
                         inputs_ok = False
                 elif inp in ["vult_dir", "spice_dir"]:
                     if not self.paths[inp].exists():
-                        print(f"  ERRO: Diretório não encontrado: {self.paths[inp]}")
+                        print(f"  ERROR: Directory not found: {self.paths[inp]}")
                         inputs_ok = False
                 else:
                     if not self.paths[inp].exists():
-                        print(f"  ERRO: Input não encontrado: {self.paths[inp]}")
+                        print(f"  ERROR: Input not found: {self.paths[inp]}")
                         inputs_ok = False
             
             if not inputs_ok:
                 if skip_failed:
-                    print(f"  Pulando {stage.value} (inputs faltando)")
+                    print(f"  Skipping {stage.value} because required inputs are missing")
                     continue
                 else:
-                    print(f"  Falha nos pré-requisitos para {stage.value}")
+                    print(f"  Missing prerequisites for {stage.value}")
                     return False
             
             success = self.run_stage(stage)
@@ -301,19 +300,19 @@ class PipelineRunner:
             if not success:
                 all_success = False
                 if not skip_failed:
-                    print(f"\nPipeline interrompido em {stage.value}")
+                    print(f"\nPipeline stopped at {stage.value}")
                     return False
                 else:
-                    print(f"  Continuando apesar da falha...")
+                    print(f"  Continuing after stage failure...")
         
         print(f"\n{'#'*60}")
         if all_success:
-            print(f"PIPELINE CONCLUÍDO COM SUCESSO!")
-            print(f"Resultados em: {self.out_dir}")
+            print(f"PIPELINE COMPLETED")
+            print(f"Results in: {self.out_dir}")
             print(f"  Vult code: {self.paths['vult']}")
             print(f"  SPICE: {self.paths['spice']}")
         else:
-            print(f"PIPELINE CONCLUÍDO COM FALHAS")
+            print(f"PIPELINE COMPLETED WITH FAILURES")
         print(f"{'#'*60}")
         
         return all_success
@@ -324,36 +323,36 @@ def create_argument_parser() -> argparse.ArgumentParser:
         description="circuit2vult - PDF Schematic to Vult DSP Converter",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
-Exemplos:
-  # Pipeline completo
+Examples:
+  # Full pipeline
   python circuit2vult.py schematic.pdf --out build/
   
-  # Apenas extração e detecção de componentes
+  # Extract geometry and detect components
   python circuit2vult.py schematic.pdf --stage extract --stage components --out build/
   
-  # Retoma a partir de etapa intermediária
+  # Resume from an intermediate stage
   python circuit2vult.py --resume build/extract.json --out build/
   
-  # Só gera Vult a partir de blocos já identificados
+  # Generate Vult from previously identified blocks
   python circuit2vult.py --stage vultgen --out build/
         """
     )
     
-    parser.add_argument("pdf", nargs="?", help="Arquivo PDF do esquemático")
-    parser.add_argument("--out", "-o", default="build", help="Diretório de saída")
+    parser.add_argument("pdf", nargs="?", help="Schematic PDF")
+    parser.add_argument("--out", "-o", default="build", help="Output directory")
     parser.add_argument("--stage", "-s", action="append", choices=[s.value for s in Stage],
-                        help="Etapa(s) a executar (pode repetir). Default: all")
+                        help="Stage to run. Repeat the option for multiple stages. Defaults to all.")
     parser.add_argument("--start", choices=[s.value for s in Stage],
-                        help="Etapa inicial (para range)")
+                        help="First stage of the range")
     parser.add_argument("--end", choices=[s.value for s in Stage],
-                        help="Etapa final (para range)")
-    parser.add_argument("--resume", help="Retoma a partir de arquivo JSON intermediário")
+                        help="Last stage of the range")
+    parser.add_argument("--resume", help="Resume from an intermediate JSON file")
     parser.add_argument("--skip-failed", action="store_true", 
-                        help="Continua pipeline mesmo se etapa falhar")
+                        help="Continue when a stage fails")
     parser.add_argument("--list-stages", action="store_true",
-                        help="Lista etapas disponíveis e sai")
+                        help="List available stages and exit")
     parser.add_argument("--verbose", "-v", action="store_true",
-                        help="Saída verbosa")
+                        help="Verbose output")
     
     return parser
 
@@ -363,22 +362,22 @@ def main():
     args = parser.parse_args()
     
     if args.list_stages:
-        print("Etapas disponíveis:")
+        print("Available stages:")
         for stage in STAGE_ORDER:
             print(f"  {stage.value:12} - {STAGE_DESCRIPTIONS[stage]}")
         return 0
     
-    # Determina diretório do script
+    # Locate the stage scripts.
     script_dir = Path(__file__).parent
     
-    # Modo resume
+    # Resume from an intermediate file.
     if args.resume:
         resume_path = Path(args.resume)
         if not resume_path.exists():
-            print(f"ERRO: Arquivo de resume não encontrado: {resume_path}")
+            print(f"ERROR: Resume file not found: {resume_path}")
             return 1
         
-        # Detecta etapa baseada no nome do arquivo
+        # Infer the stage from the filename.
         stage_map = {
             "triage": Stage.TRIAGE,
             "extract": Stage.EXTRACT,
@@ -394,34 +393,34 @@ def main():
                 resume_stage = stage
                 break
         
-        # PDF path - tenta inferir do JSON ou usa padrão
+        # Use the default schematic in the current directory.
         pdf_path = Path("monotron_DELAY_sch.pdf")
         if not pdf_path.exists():
-            print("ERRO: PDF não encontrado. Especifique com --pdf ou coloque no diretório atual.")
+            print("ERROR: Place monotron_DELAY_sch.pdf in the working directory to resume.")
             return 1
         
         out_dir = Path(args.out)
         runner = PipelineRunner(pdf_path, out_dir, script_dir)
         return 0 if runner.run_pipeline(start_stage=resume_stage, skip_failed=args.skip_failed) else 1
     
-    # Modo normal - precisa de PDF
+    # A fresh run requires a schematic PDF.
     if not args.pdf:
-        print("ERRO: Arquivo PDF necessário (ou use --resume)")
+        print("ERROR: Supply a schematic PDF or use --resume.")
         parser.print_help()
         return 1
     
     pdf_path = Path(args.pdf)
     if not pdf_path.exists():
-        print(f"ERRO: PDF não encontrado: {pdf_path}")
+        print(f"ERROR: PDF not found: {pdf_path}")
         return 1
     
     out_dir = Path(args.out)
     runner = PipelineRunner(pdf_path, out_dir, script_dir)
     
-    # Determina etapas
+    # Select the requested stages.
     if args.stage:
         stages = [Stage(s) for s in args.stage]
-        # Executa cada uma individualmente
+        # Run the selected stages individually.
         all_ok = True
         for stage in stages:
             if not runner.run_stage(stage):
@@ -436,7 +435,7 @@ def main():
         return 0 if runner.run_pipeline(start, end, args.skip_failed) else 1
     
     else:
-        # Pipeline completo
+        # Full pipeline
         return 0 if runner.run_pipeline(skip_failed=args.skip_failed) else 1
 
 

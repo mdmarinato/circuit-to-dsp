@@ -35,13 +35,22 @@ Open **http://127.0.0.1:3000/**. For scan proposals, also install Tesseract and 
 
 ## Releases and reference tests
 
-The release includes the source archive, `poc-00.html` and `SHA256SUMS.txt`. Verify downloads with `sha256sum -c SHA256SUMS.txt`. POC 00 is a standalone behavioral player and one of the Studio reference tests. [Releases](https://github.com/mdmarinato/circuit-to-vult/releases) · [POC 00 audit scope](PROJECT.md#korg-monotron-delay)
+[Release v0.3.1](https://github.com/mdmarinato/circuit-to-vult/releases/tag/v0.3.1) provides `circuit2vult-0.3.1.tar.gz`, `poc-00.html` and `SHA256SUMS.txt`. Download the three files into one directory and run `sha256sum -c SHA256SUMS.txt`. Open `poc-00.html` for the standalone Monotron Delay behavioral player. See the [POC 00 audit scope](PROJECT.md#korg-monotron-delay) and [release workflow](.github/workflows/release.yml).
 
 **Reference tests** also includes the Falstad relaxation oscillator with both simulated output traces and a downloadable Vult model. [Oscillator comparison](PROJECT.md#falstad-relaxation-oscillator)
 
-## Verify and contribute
+## Repository layout
 
-[Current deployment and benchmark](PROJECT.md) · [Rebuild and test](PROJECT.md#verify-and-rebuild) · [Schematic source catalog](database/README.md) · [Plano de conversão e validação](plano.md)
+| Path | Contents |
+| --- | --- |
+| [`app.py`](app.py) and [`web/`](web/) | Studio HTTP server and browser code |
+| [`converter.py`](converter.py) | Conversion entry points used by the Studio |
+| [`circuit2vult/`](circuit2vult/) | Experimental staged schematic conversion CLI |
+| [`database/`](database/) | Schematic source catalog, audits and references |
+| [`examples/`](examples/) and [`fixtures/`](fixtures/) | Sample inputs and regression cases |
+| [`scripts/`](scripts/) and [`tests/`](tests/) | Build, audit and test tools |
+
+[Project status and benchmarks](PROJECT.md) · [Rebuild and test](PROJECT.md#verify-and-rebuild) · [Conversion and validation plan](docs/conversion-plan.md)
 
 ## Attribution and use
 

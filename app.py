@@ -206,7 +206,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     self.reply(200, "text/plain; charset=utf-8", result[key].encode(), name)
                 return
             with tempfile.TemporaryDirectory() as work:
-                pdf = Path(work) / "entrada.pdf"
+                pdf = Path(work) / "input.pdf"
                 pdf.write_bytes(data)
                 if self.route in ("/raster-export", "/raster-proposal"):
                     try:

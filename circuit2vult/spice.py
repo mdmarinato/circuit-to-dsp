@@ -237,7 +237,7 @@ class NetlistGenerator:
             nos_spice = [self.get_node(p['net']) for p in pinos_conectados]
             
             if not nos_spice:
-                print(f"  AVISO: {designador} sem conexões - pulando")
+                print(f"  WARNING: Skipping unconnected component {designador}")
                 continue
             
             # Tratamento especial por tipo
@@ -425,7 +425,7 @@ def rodar_ngspice(cir_path: Path, output_path: Path = None) -> Tuple[bool, str]:
             continue
     
     if not ngspice_path:
-        return False, "ngspice não encontrado. Instale e adicione ao PATH."
+        return False, "Install ngspice and add it to PATH."
     
     try:
         out_file = str(output_path) if output_path else "NUL"
@@ -435,11 +435,11 @@ def rodar_ngspice(cir_path: Path, output_path: Path = None) -> Tuple[bool, str]:
     except subprocess.TimeoutExpired:
         return False, "ngspice timeout (60s)"
     except Exception as e:
-        return False, f"Erro ao rodar ngspice: {e}"
+        return False, f"Could not run ngspice: {e}"
 
 
 def parse_ngspice_output(output: str) -> Dict[str, Any]:
-    """Parse básico da saída do ngspice"""
+    """Parse the text output from ngspice."""
     result = {
         "dc_voltages": {},
         "ac_data": [],
@@ -486,7 +486,7 @@ def parse_ngspice_output(output: str) -> Dict[str, Any]:
 
 def main():
     if len(sys.argv) < 4:
-        print("Uso: python spice.py <components.json> <nets.json> <saida.cir> [--sim]")
+        print("Usage: python spice.py <components.json> <nets.json> <output.cir> [--sim]")
         sys.exit(1)
 
     comp_path = Path(sys.argv[1])
@@ -496,34 +496,34 @@ def main():
 
     for p in [comp_path, nets_path]:
         if not p.exists():
-            print(f"ERRO: Arquivo não encontrado: {p}", file=sys.stderr)
+            print(f"ERROR: File not found: {p}", file=sys.stderr)
             sys.exit(1)
 
-    print(f"Lendo componentes: {comp_path}")
+    print(f"Reading components: {comp_path}")
     with open(comp_path, 'r', encoding='utf-8') as f:
         components_data = json.load(f)
 
-    print(f"Lendo redes: {nets_path}")
+    print(f"Reading nets: {nets_path}")
     with open(nets_path, 'r', encoding='utf-8') as f:
         nets_data = json.load(f)
 
-    print("Gerando netlist SPICE...")
+    print("Generating SPICE netlist...")
     gen = NetlistGenerator(components_data, nets_data)
     netlist = gen.gerar_netlist(out_path)
 
-    print(f"Netlist salvo em: {out_path}")
-    print(f"  Componentes: {len(gen.spice_components)}")
-    print(f"  Nós: {gen.next_node - 1}")
+    print(f"Netlist written to: {out_path}")
+    print(f"  Components: {len(gen.spice_components)}")
+    print(f"  Nodes: {gen.next_node - 1}")
 
     if do_sim:
-        print("Rodando ngspice...")
+        print("Running ngspice...")
         raw_out = out_path.with_suffix('.raw')
         success, output = rodar_ngspice(out_path, raw_out)
         
         if success:
-            print("  Simulação OK")
+            print("  Simulation passed")
             parsed = parse_ngspice_output(output)
-            print(f"  Tensões DC: {len(parsed['dc_voltages'])} nós")
+            print(f"  DC voltages: {len(parsed['dc_voltages'])} nodes")
             for node, v in sorted(parsed['dc_voltages'].items()):
                 print(f"    v({node}) = {v:.3f}V")
             
@@ -531,9 +531,9 @@ def main():
             result_path = out_path.with_suffix('.sim.json')
             with open(result_path, 'w') as f:
                 json.dump(parsed, f, indent=2)
-            print(f"  Resultados salvos em: {result_path}")
+            print(f"  Results written to: {result_path}")
         else:
-            print(f"  Simulação FALHOU:")
+            print(f"  Simulation failed:")
             print(output[:500])
 
 

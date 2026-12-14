@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Stage 9: Validação Final
+Validate generated code against SPICE
 ========================
 Compara resultados da simulação SPICE com o código Vult gerado:
 - Gera testbench Vult que reproduz os mesmos estímulos do SPICE
@@ -79,7 +79,7 @@ class VultValidator:
     def compile_vult(self, vult_file: Path, output_c: Path) -> Tuple[bool, str]:
         """Compila arquivo Vult para C"""
         if not self.vultc_path:
-            return False, "vultc não encontrado"
+            return False, "vultc not found"
         
         try:
             cmd = [self.vultc_path, "-o", str(output_c), str(vult_file)]
@@ -91,7 +91,7 @@ class VultValidator:
     def run_spice_simulation(self, cir_file: Path, output_raw: Path) -> Tuple[bool, str]:
         """Roda simulação SPICE"""
         if not self.ngspice_path:
-            return False, "ngspice não encontrado"
+            return False, "ngspice not found"
         
         try:
             cmd = [self.ngspice_path, "-b", "-r", str(output_raw), str(cir_file)]
@@ -105,7 +105,7 @@ class VultValidator:
         Gera testbench Vult que replica os estímulos do SPICE
         """
         # Por enquanto, template genérico
-        return f'''// Testbench para {block_name} - Validação contra SPICE
+        return f'''// SPICE validation testbench for {block_name}
 // Auto-generated
 
 #include "{block_name}.vult"
@@ -114,13 +114,13 @@ process test_{block_name}() -> out vout: float {{
   // Instancia o bloco
   let sig = {block_name}(/* inputs */);
   
-  // Estímulo: impulso para resposta em frequência
+  // Apply an impulse to measure frequency response.
   // ou sweep de frequência
   vout = sig;
 }}'''
 
     def compare_dc(self, spice_dc: Dict[str, float], vult_dc: Dict[str, float]) -> ValidationResult:
-        """Compara pontos de operação DC"""
+        """Compare DC operating points."""
         all_nodes = set(spice_dc.keys()) | set(vult_dc.keys())
         
         errors = []
@@ -144,7 +144,7 @@ process test_{block_name}() -> out vout: float {{
     
     def compare_ac(self, spice_ac: List[Tuple[float, complex]], 
                    vult_ac: List[Tuple[float, complex]]) -> ValidationResult:
-        """Compara resposta em frequência (magnitude em dB)"""
+        """Compare frequency response magnitudes in decibels."""
         if not spice_ac or not vult_ac:
             return ValidationResult("", "ac", 100, 0, 0, 0, False)
         
@@ -171,7 +171,7 @@ process test_{block_name}() -> out vout: float {{
     
     def compare_tran(self, spice_tran: List[Tuple[float, float]], 
                      vult_tran: List[Tuple[float, float]]) -> ValidationResult:
-        """Compara resposta transiente"""
+        """Compare transient responses."""
         if not spice_tran or not vult_tran:
             return ValidationResult("", "tran", 100, 0, 0, 0, False)
         
@@ -205,7 +205,7 @@ process test_{block_name}() -> out vout: float {{
 
 
 def parse_spice_raw(raw_file: Path) -> Dict[str, Any]:
-    """Parse básico de arquivo .raw do ngspice (formato ASCII)"""
+    """Parse an ASCII ngspice raw file."""
     result = {
         "dc": {},
         "ac": [],  # (freq, complex)
@@ -248,7 +248,7 @@ def parse_spice_raw(raw_file: Path) -> Dict[str, Any]:
             # Este parser é apenas para saída texto
     
     except Exception as e:
-        print(f"Erro ao parsear {raw_file}: {e}")
+        print(f"Could not parse {raw_file}: {e}")
     
     return result
 
@@ -327,7 +327,7 @@ def parse_spice_raw_binary(raw_file: Path) -> Dict[str, Any]:
                         result["dc"][name] = vals[-1] if len(vals) > 0 else 0
     
     except Exception as e:
-        print(f"Erro ao parsear raw binário {raw_file}: {e}")
+        print(f"Could not parse binary raw file {raw_file}: {e}")
     
     return result
 
@@ -343,22 +343,22 @@ def validate_block(block_name: str, vult_dir: Path, spice_dir: Path,
     raw_file = spice_dir / f"{block_name}.raw"
     
     if not vult_file.exists():
-        print(f"  Vult file não encontrado: {vult_file}")
+        print(f"  Vult file not found: {vult_file}")
         return results
     
     if not cir_file.exists():
-        print(f"  SPICE file não encontrado: {cir_file}")
+        print(f"  SPICE file not found: {cir_file}")
         return results
     
-    print(f"  Validando {block_name}...")
+    print(f"  Validating {block_name}...")
     
     # 1. Roda SPICE se .raw não existe
     if not raw_file.exists():
-        print(f"    Rodando ngspice...")
+        print(f"    Running ngspice...")
         validator = VultValidator(vult_dir, spice_dir, sample_rate)
         success, output = validator.run_spice_simulation(cir_file, raw_file)
         if not success:
-            print(f"    SPICE falhou: {output[:200]}")
+            print(f"    SPICE failed: {output[:200]}")
             return results
     
     # 2. Parseia resultados SPICE
@@ -380,7 +380,7 @@ def validate_block(block_name: str, vult_dir: Path, spice_dir: Path,
 
 def main():
     if len(sys.argv) < 3:
-        print("Uso: python validate.py <blocks.json> <vult_dir> [--spice-dir DIR] [--sr RATE]")
+        print("Usage: python validate.py <blocks.json> <vult_dir> [--spice-dir DIR] [--sr RATE]")
         sys.exit(1)
 
     blocks_path = Path(sys.argv[1])
@@ -397,15 +397,15 @@ def main():
         sample_rate = float(sys.argv[idx + 1])
 
     if not blocks_path.exists():
-        print(f"ERRO: Arquivo não encontrado: {blocks_path}", file=sys.stderr)
+        print(f"ERROR: File not found: {blocks_path}", file=sys.stderr)
         sys.exit(1)
 
-    print(f"Lendo blocos: {blocks_path}")
+    print(f"Reading blocks: {blocks_path}")
     with open(blocks_path, 'r', encoding='utf-8') as f:
         blocks_data = json.load(f)
 
-    print(f"Diretório Vult: {vult_dir}")
-    print(f"Diretório SPICE: {spice_dir}")
+    print(f"Vult directory: {vult_dir}")
+    print(f"SPICE directory: {spice_dir}")
 
     all_results = []
     
@@ -418,10 +418,10 @@ def main():
         all_results.extend(results)
     
     # Relatório
-    print("\n=== RELATÓRIO DE VALIDAÇÃO ===")
+    print("\n=== VALIDATION REPORT ===")
     for r in all_results:
         status = "PASSOU" if r.passou else "FALHOU"
-        print(f"  {r.bloco} [{r.teste}]: {status} - Erro: {r.erro_db:.1f}dB, Corr: {r.correlacao:.3f}, RMSE: {r.rmse:.4f}")
+        print(f"  {r.bloco} [{r.teste}]: {status} - Error: {r.erro_db:.1f}dB, Corr: {r.correlacao:.3f}, RMSE: {r.rmse:.4f}")
     
     # Salva relatório JSON
     report = {
@@ -437,7 +437,7 @@ def main():
     with open(report_path, 'w') as f:
         json.dump(report, f, indent=2)
     
-    print(f"\nRelatório salvo em: {report_path}")
+    print(f"\nReport written to: {report_path}")
 
 
 if __name__ == "__main__":

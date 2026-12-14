@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Stage 2: Detecção de Componentes
+Stage 2: Detect components
 A partir do JSON bruto (textos + geometria), identifica componentes:
 - Designadores (R1, C5, Q3, IC2, D1, F2, VR3...)
 - Valores com unidade (10k, 100n, 2SK433, LM324...)
@@ -286,7 +286,7 @@ def extrair_pinos_ic(designador: str, bbox_simbolo: List[float],
 
 
 def detectar_componentes(extract_json: Dict[str, Any]) -> List[Component]:
-    """Pipeline principal de detecção de componentes."""
+    """Detect component designators, values, symbols and pins."""
     componentes = []
     designadores_vistos = set()
     
@@ -366,29 +366,29 @@ def detectar_componentes(extract_json: Dict[str, Any]) -> List[Component]:
 
 def main():
     if len(sys.argv) < 3:
-        print("Uso: python components.py <extract.json> <saida.json>")
+        print("Usage: python components.py <extract.json> <output.json>")
         sys.exit(1)
 
     in_path = Path(sys.argv[1])
     out_path = Path(sys.argv[2])
 
     if not in_path.exists():
-        print(f"ERRO: Arquivo não encontrado: {in_path}", file=sys.stderr)
+        print(f"ERROR: File not found: {in_path}", file=sys.stderr)
         sys.exit(1)
 
-    print(f"Lendo extração: {in_path}")
+    print(f"Reading extracted data: {in_path}")
     with open(in_path, 'r', encoding='utf-8') as f:
         extract_data = json.load(f)
 
-    print("Detectando componentes...")
+    print("Detecting components...")
     componentes = detectar_componentes(extract_data)
 
-    # Estatísticas
+    # Summary statistics
     por_tipo = defaultdict(int)
     for c in componentes:
         por_tipo[c.tipo] += 1
 
-    print(f"Componentes encontrados: {len(componentes)}")
+    print(f"Components found: {len(componentes)}")
     for tipo, count in sorted(por_tipo.items()):
         print(f"  {tipo}: {count}")
 
@@ -402,7 +402,7 @@ def main():
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(output, f, indent=2, ensure_ascii=False)
 
-    print(f"Salvo em: {out_path}")
+    print(f"Written to: {out_path}")
 
 
 if __name__ == "__main__":

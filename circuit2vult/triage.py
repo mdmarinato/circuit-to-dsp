@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Stage 0: PDF Triagem
-Verifica se o PDF é vetorial, tem camada de texto, e reporta metadados básicos.
+Inspect PDF geometry, extractable text and page metadata.
 """
 
 import json
@@ -12,13 +12,13 @@ from typing import Dict, Any, List
 try:
     import pdfplumber
 except ImportError:
-    print("ERRO: pdfplumber não instalado. Rode: pip install pdfplumber", file=sys.stderr)
+    print("ERROR: Install pdfplumber with python -m pip install pdfplumber", file=sys.stderr)
     sys.exit(1)
 
 
 def triage_pdf(pdf_path: Path) -> Dict[str, Any]:
     """
-    Analisa o PDF e retorna um relatório de triagem.
+    Inspect the PDF and return a report.
     """
     report = {
         "arquivo": str(pdf_path),
@@ -76,19 +76,19 @@ def triage_pdf(pdf_path: Path) -> Dict[str, Any]:
 
                 # Avisos
                 if not text or not text.strip():
-                    report["avisos"].append(f"Página {i+1}: sem texto extraível")
+                    report["avisos"].append(f"Page {i+1}: no extractable text")
                 if num_vetorial == 0 and len(images) == 0:
-                    report["avisos"].append(f"Página {i+1}: sem elementos vetoriais nem imagens")
+                    report["avisos"].append(f"Page {i+1}: no vector elements or images")
                 if len(images) > 0:
-                    report["avisos"].append(f"Página {i+1}: contém {len(images)} imagem(ns) - pode ser PDF escaneado")
+                    report["avisos"].append(f"Page {i+1}: contains {len(images)} embedded image(s) and may be a scan")
 
     except Exception as e:
-        report["erros"].append(f"Falha ao abrir PDF: {e}")
+        report["erros"].append(f"Could not open PDF: {e}")
         return report
 
     # Decisão final
     if not report["vetorial"] and not report["tem_texto"]:
-        report["erros"].append("PDF parece ser apenas imagem escaneada (sem vetores nem texto). Fora do escopo.")
+        report["erros"].append("The staged converter requires vector geometry or text. This PDF appears to contain only scanned images.")
 
     return report
 
@@ -117,12 +117,12 @@ def summarize_page(page, text):
 
 def main():
     if len(sys.argv) < 2:
-        print("Uso: python triage.py <arquivo.pdf> [--json]")
+        print("Usage: python triage.py <schematic.pdf> [--json]")
         sys.exit(1)
 
     pdf_path = Path(sys.argv[1])
     if not pdf_path.exists():
-        print(f"ERRO: Arquivo não encontrado: {pdf_path}", file=sys.stderr)
+        print(f"ERROR: File not found: {pdf_path}", file=sys.stderr)
         sys.exit(1)
 
     output_json = "--json" in sys.argv
@@ -133,20 +133,20 @@ def main():
         print(json.dumps(report, indent=2, ensure_ascii=False))
     else:
         # Output legível
-        print(f"=== Triagem de PDF: {pdf_path.name} ===")
-        print(f"Páginas: {report['num_paginas']}")
-        print(f"Vetorial: {'SIM' if report['vetorial'] else 'NÃO'}")
-        print(f"Tem texto: {'SIM' if report['tem_texto'] else 'NÃO'}")
+        print(f"=== PDF inspection: {pdf_path.name} ===")
+        print(f"Pages: {report['num_paginas']}")
+        print(f"Vector geometry: {'YES' if report['vetorial'] else 'NO'}")
+        print(f"Text: {'YES' if report['tem_texto'] else 'NO'}")
         print()
         for ep in report["elementos_por_pagina"]:
-            print(f"  Página {ep['pagina']}: {ep['linhas']} linhas, {ep['curvas']} curvas, {ep['retangulos']} retângulos, {ep['imagens']} imagens")
+            print(f"  Page {ep['pagina']}: {ep['linhas']} lines, {ep['curvas']} curves, {ep['retangulos']} rectangles, {ep['imagens']} images")
         print()
         if report["avisos"]:
-            print("Avisos:")
+            print("Warnings:")
             for a in report["avisos"]:
                 print(f"  - {a}")
         if report["erros"]:
-            print("Erros:")
+            print("Errors:")
             for e in report["erros"]:
                 print(f"  - {e}")
 
