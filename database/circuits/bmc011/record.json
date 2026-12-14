@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "studio": {"category": "Wave shaping", "mode": "module"},
   "id": "bmc011",
   "name": "BMC011 Wave Animator",
   "designer": "Barton Musical Circuits",

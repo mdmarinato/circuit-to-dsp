@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "variable-rc",
+  "name": "Two RC + pot (loaded)",
+  "designer": "Circuit2DSP",
+  "type": "analog",
+  "example": {
+    "listed": true,
+    "status": "reference"
+  },
+  "studio": {
+    "category": "Filters",
+    "mode": "simulation",
+    "netlist": ".netlist\nVR1 in a 22k\nC1 a 0 10n\nR2 a out 10k\nC2 out 0 4.7n\n.end",
+    "spice": false
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "rlc-band-pass",
+  "name": "Series RLC band-pass",
+  "designer": "Circuit2DSP",
+  "type": "analog",
+  "example": {
+    "listed": true,
+    "status": "reference"
+  },
+  "studio": {
+    "category": "Filters",
+    "mode": "simulation",
+    "netlist": ".netlist\nL1 in a 100m\nC1 a out 100n\nR1 out 0 300\n.end",
+    "spice": true
+  }
+}

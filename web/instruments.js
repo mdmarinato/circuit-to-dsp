@@ -1,0 +1,349 @@
+// The library contains data only. Playback and validation capabilities are separate.
+const categories = ['All', ...new Set(library.map(item => item.category).sort())];
+let category = 'All';
+const studioRate = 48000;
+let revision = 0, measurementTimer, analysis, validation, compiled, matched, comparisonEvidence;
+function renderLibrary() {
+  const query = $('#search').value.trim().toLowerCase();
+  const entries = $('#entries');
+  entries.scrollTop=0;
+  entries.replaceChildren();
+  for (const group of categories.slice(1)) {
+    if (category !== 'All' && group !== category) continue;
+    const results = library.filter(item => item.category === group &&
+      [item.name, item.id, item.category, item.designer].join(' ').toLowerCase().includes(query));
+    if (!results.length) continue;
+    const heading = document.createElement('h3');
+    heading.textContent = group;
+    entries.append(heading);
+    for (const item of results) {
+      const button = document.createElement(item.mode === 'player' ? 'a' : 'button');
+      button.textContent = item.name;
+      const note = document.createElement('small');
+      note.textContent = {simulation:'Simulation', module:'Model & audio', branch:'Partial model', player:'Open player ↗'}[item.mode];
+      button.append(note);
+      if (item.mode === 'player') {
+        button.href = hostedStudio ? mount + '/' + item.path : item.path;
+        button.target = '_blank';
+        button.rel = 'noopener';
+      } else {
+        button.disabled = !hostedStudio && item.mode === 'module';
+        button.onclick = () => { $('#library').close(); openEntry(item); };
+      }
+      entries.append(button);
+    }
+  }
+  if (!entries.children.length) entries.textContent = 'No results. Try a different category or search.';
+  for (const button of $('#categories').children)
+    button.setAttribute('aria-pressed', String(button.textContent === category));
+}
+for (const name of categories) {
+  const button = document.createElement('button');
+  button.textContent = name;
+  button.onclick = () => { category = name; renderLibrary(); };
+  $('#categories').append(button);
+}
+$('#pre').onclick = () => {
+  $('#search').value = '';
+  category = 'All';
+  renderLibrary();
+  $('#library').showModal();
+};
+$('#search').oninput = renderLibrary;
+$('#dismiss').onclick = () => $('#library').close();
+$('#import-library').onclick = () => { $('#library').close(); $('#file').click(); };
+$('#inspect-checks').onclick = () => $('#validation-tab').click();
+$('#export').onclick = () => {
+  if (downloadableVult || compiled) downloadVult(downloadableVult || compiled.source, 'circuit.vult');
+  else {
+    $('#t3').focus();
+    const token = revision;
+    $('#export').disabled = true;
+    $('#t3').onclick().then(() => {
+      if (token === revision && downloadableVult) downloadVult(downloadableVult, 'circuit.vult');
+      $('#export').disabled = !circuitReady;
+    });
+  }
+};
+async function openEntry(item) {
+  cancelPendingUpload();
+  clearImportState();
+  const version = ++uploadVersion;
+  $('#audit-panel').hidden = true;
+  showPdfIntake();
+  if (item.mode === 'module') {
+    $('#msg').textContent = 'Preparing ' + item.name + '…';
+    try {
+      const response = await fetch(mount + '/studio/circuits/' + encodeURIComponent(item.id));
+      if (!response.ok) throw Error('Model unavailable. Check server dependencies.');
+      const model = await response.json();
+      if (version === uploadVersion) {
+        showReferenceResult(model);
+        $('#msg').textContent = '';
+      }
+    } catch (error) {
+      if (version === uploadVersion) $('#msg').textContent = error.message;
+    }
+    return;
+  }
+  clearReferenceResult();
+  selectTab('overview-tab');
+  $('#measure-tab').click();
+  load(item.netlist, null, null, item.mode === 'branch' ? 'Monotron · R71 / C21' : item.name);
+}
+
+// Use fresh solver state for offline tests. Never disturb the listening probe or live history.
+function isolated(netlist, operation) {
+  const saved = [C, nodes, NI, N, M, Ainv, probe, x, fs, R_];
+  try {
+    fs = studioRate;
+    parse(netlist);
+    return operation();
+  } finally {
+    [C, nodes, NI, N, M, Ainv, probe, x, fs, R_] = saved;
+  }
+}
+function simulate(netlist, input, node = 'OUT') {
+  return isolated(netlist, () => {
+    probe = NI[node.toLowerCase()];
+    if (!probe || N > 32) throw Error('Offline analysis requires a valid probe and at most 32 nodes.');
+    build();
+    const output = Float64Array.from(input, step);
+    if (!output.every(Number.isFinite)) throw Error('Unstable simulation.');
+    return output;
+  });
+}
+function signature(netlist) {
+  return isolated(netlist, () => C.map(c =>
+    [c.n, nodes[c.o], nodes[c.a], nodes[c.b], c.v?.toPrecision(14)].join(':')).sort().join('|'));
+}
+const references = new Map(library.filter(item => item.ac).map(item => [signature(item.netlist), item]));
+const impulse = new Float64Array(8192);
+impulse[0] = 1;
+function spectrum(signal, hz) {
+  const angle = 2 * Math.PI * hz / studioRate;
+  let re = 0, im = 0;
+  for (let i = 0; i < signal.length; i++) {
+    re += signal[i] * Math.cos(angle * i);
+    im -= signal[i] * Math.sin(angle * i);
+  }
+  return {hz, db:20 * Math.log10(Math.max(1e-15, Math.hypot(re, im))), phase:Math.atan2(im, re) * 180 / Math.PI};
+}
+function pitchHz() { return 40 * 100 ** Number($('#freq').value); }
+function pairs(id, rows) {
+  $('#'+id).replaceChildren(...rows.flatMap(([label, value]) => {
+    const term = document.createElement('dt'), data = document.createElement('dd');
+    term.textContent = label;
+    data.textContent = value;
+    return [term, data];
+  }));
+}
+function measureResponse() {
+  if (!circuitReady || dirty || !referenceResult.hidden) return;
+  const net = currentNetlist(), node = nm(probe);
+  try {
+    const out = simulate(net, impulse, node);
+    if (Math.abs(out.at(-1)) > 1e-7) throw Error('Impulse has not settled. Response unavailable.');
+    const response = Array.from({length:121}, (_,i) => spectrum(out, 20 * 1000 ** (i/120)));
+    let latency = 0;
+    for (let i=1; i<out.length; i++) if (Math.abs(out[i]) > Math.abs(out[latency])) latency = i;
+    const threshold = Math.max(...response.map(row => row.db)) - 3.0103;
+    const edges = [];
+    response.slice(1).forEach((b,i) => {
+      const a = response[i];
+      if ((a.db < threshold) !== (b.db < threshold))
+        edges.push(a.hz * (b.hz/a.hz) ** ((threshold-a.db)/(b.db-a.db)));
+    });
+    const tone = Math.round(pitchHz()*8192/studioRate) * studioRate/8192;
+    const sine = Float64Array.from({length:16384}, (_,i)=>Math.sin(2*Math.PI*tone*i/studioRate));
+    const steady = simulate(net, sine, node).subarray(8192);
+    const fundamental = spectrum(steady, tone).db;
+    let distortion = 0;
+    for (let h=2; h<=10 && h*tone<studioRate/2; h++)
+      distortion += 10 ** ((spectrum(steady, h*tone).db-fundamental)/10);
+    const thd = fundamental > -120 ? Math.sqrt(distortion)*100 : null;
+    const atPitch = spectrum(out, pitchHz());
+    analysis = {node, sample_rate_hz:studioRate, impulse_samples:out.length, response,
+      peak_index:latency, minus_3db_hz:edges, thd_percent:thd, sine_hz:tone, at_pitch:atPitch};
+    pairs('readings', [
+      ['Gain at '+Math.round(atPitch.hz)+' Hz', atPitch.db.toFixed(2)+' dB'],
+      ['Phase', atPitch.phase.toFixed(1)+'°'],
+      ['−3 dB from peak', edges.length ? edges.map(Math.round).join(' / ')+' Hz' : 'Outside range'],
+      ['Peak latency', latency+(latency===1?' sample':' samples')],
+      ['THD · '+Math.round(tone)+' Hz', thd === null ? 'Unavailable' : thd < .0001 ? '<0.0001%' : thd.toFixed(4)+'%'],
+      ['DC offset', measurement ? measurement.dc_v.toFixed(5)+' V' : '—']
+    ]);
+    plot(response);
+  } catch (error) { $('#readings').textContent = error.message; }
+}
+function plot(points) {
+  const canvas = $('#response'), g = canvas.getContext('2d');
+  const low = Math.floor(Math.min(-10,...points.map(p=>p.db))/10)*10;
+  const high = Math.ceil(Math.max(0,...points.map(p=>p.db))/10)*10;
+  const width = canvas.clientWidth;
+  if (!width) return;
+  const height = 168, left = 46, right = width - 33;
+  const ratio = devicePixelRatio || 1;
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  g.scale(ratio,ratio);
+  g.font = '11px monospace';
+  g.fillStyle = '#acbed0';
+  g.strokeStyle = '#273646';
+  for (let i=0; i<=4; i++) {
+    const y = 14+i*31;
+    g.textAlign = 'right';
+    g.fillText(+(high-(high-low)*i/4).toFixed(1),left-5,y+4);
+    g.textAlign = 'left';
+    g.fillText(180-90*i,right+4,y+4);
+    g.beginPath(); g.moveTo(left,y); g.lineTo(right,y); g.stroke();
+  }
+  g.textAlign = 'center';
+  for (const hz of (width<450 ? [20,100,1000,20000] : [20,100,500,2000,10000,20000])) {
+    const x = left + (right-left)*Math.log10(hz/20)/3;
+    g.fillText(hz>=1000 ? hz/1000+'k' : hz,x,157);
+    g.beginPath(); g.moveTo(x,14); g.lineTo(x,138); g.stroke();
+  }
+  for (const phase of [false,true]) {
+    g.strokeStyle = phase ? '#53dfc5' : '#b2a4ff';
+    g.lineWidth = 1.8;
+    g.beginPath();
+    points.forEach((p,i) => {
+      const jump = phase && i && Math.abs(p.phase-points[i-1].phase)>180;
+      g[jump?'moveTo':'lineTo'](left+(right-left)*i/(points.length-1),14+124*(phase?(180-p.phase)/360:(high-p.db)/(high-low)));
+    });
+    g.stroke();
+  }
+}
+new ResizeObserver(()=>{ if(analysis) plot(analysis.response); }).observe($('#response'));
+function invalidateAnalysis() {
+  revision++;
+  analysis = validation = compiled = matched = comparisonEvidence = null;
+  clearTimeout(measurementTimer);
+  resetComparison();
+  const graph = $('#response');
+  graph.getContext('2d').clearRect(0,0,graph.width,graph.height);
+  $('#export').disabled = !circuitReady || !!dirty;
+  $('#readings').replaceChildren();
+  $('#verify').disabled = $('#prepare').disabled = $('#report').disabled = !circuitReady || !!dirty;
+  $('#verify-status').textContent = '';
+  $('#comparison-table').hidden = true;
+  $('#gates').replaceChildren();
+  if (!circuitReady || dirty || !referenceResult.hidden) {
+    $('#metadata').replaceChildren();
+    $('#scope-note').textContent='Waiting for a valid circuit.';
+    return;
+  }
+  matched = references.get(signature(currentNetlist()));
+  const title = $('#circuit-name').textContent;
+  const original = library.find(item => item.name===title || (item.mode==='branch' && title==='Monotron · R71 / C21'));
+  pairs('metadata', [['Circuit', title], ['Category', original?.category || 'Custom'],
+    ['Source', original?.designer || 'User netlist or file'], ['Listening probe', nm(probe)],
+    ['Model', original?.mode==='branch' ? 'R71 / C21 branch only' : 'Linear simulation'],
+    ['SPICE reference', matched ? matched.name : 'No matching record']]);
+  $('#scope-note').textContent = matched ? 'Validate OUT against five stored ngspice measurements and freshly compiled Vult at 48 kHz.' :
+    'Validation checks the supported Vult output against the browser solver. No matching SPICE data is available.';
+  if (original?.id==='variable-rc')
+    $('#scope-note').textContent='Simulation only. Replace VR1 with a fixed resistor to use supported export models.';
+  renderGates();
+  configureComparison();
+  measurementTimer = setTimeout(measureResponse,140);
+}
+function gateRows() {
+  const v = validation;
+  return [
+    ['Recognition', 'Review', 'Check part names and values against the original.'],
+    ['Connectivity', 'Review', 'Confirm terminals and nets in Components.'],
+    ['Simulation', v?.simulation || 'Not tested', 'Finite 8,192-sample OUT impulse at 48 kHz.'],
+    ['Compilation', v?.compilation || 'Not tested', 'Vult compiler and filter initialization.'],
+    ['Fidelity', v?.fidelity || 'Not tested', v?.detail || 'Run validation for numerical limits.'],
+    ['Hardware', comparisonEvidence?.mode==='hardware' ? 'Review' : 'Not tested', 'Requires calibrated paired recordings.']
+  ];
+}
+function renderGates() {
+  $('#gates').replaceChildren(...gateRows().map(([label,status,detail]) => {
+    const item = document.createElement('details'), summary = document.createElement('summary');
+    const badge = document.createElement('span');
+    badge.textContent = status;
+    badge.dataset.status = status;
+    summary.textContent = label;
+    summary.append(badge);
+    item.append(summary,detail);
+    return item;
+  }));
+}
+async function sha256Text(text) {
+  if (!crypto.subtle) return null;
+  const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest),byte=>byte.toString(16).padStart(2,'0')).join('');
+}
+async function compileActive(token) {
+  if (compiled) return compiled;
+  const response = await fetch(mount+'/analyze', {method:'POST', body:currentNetlist(), headers:{'Content-Type':'text/plain'}});
+  if (!response.ok) {
+    const error = Error((await response.text()).slice(0,220));
+    error.unsupported = response.status===422;
+    throw error;
+  }
+  const result = await response.json();
+  if (token!==revision) throw Error('Settings changed.');
+  if (!result.kernel) throw Error('No compiled filter available.');
+  // Only run the compiler response from the same-origin converter, never uploaded code.
+  const engine = {};
+  new Function(result.kernel).call(engine);
+  engine.Circuit_filter_sample_init();
+  compiled = {source:result.source, render(input) {
+    const state = engine.Circuit_filter_sample_init();
+    const out = Float64Array.from(input, value=>engine.Circuit_filter_sample(state,value,1));
+    if (!out.every(Number.isFinite)) throw Error('Non-finite Vult output.');
+    return out;
+  }};
+  return compiled;
+}
+$('#verify').onclick = async () => {
+  const token = revision;
+  $('#verify').disabled = true;
+  $('#verify-status').textContent = 'Testing OUT at 48 kHz…';
+  const v = {tested_at:new Date().toISOString(), sample_rate_hz:studioRate, node:'OUT', impulse_samples:8192,
+    simulation:'Not tested', compilation:'Not tested', fidelity:'Not tested'};
+  try {
+    const baseline = simulate(currentNetlist(), impulse);
+    v.simulation = 'Passed';
+    const model = await compileActive(token);
+    if (token!==revision) return;
+    v.compilation = 'Passed';
+    const out = model.render(impulse);
+    v.vult_sha256 = await sha256Text(model.source);
+    v.netlist_sha256 = await sha256Text(currentNetlist());
+    if (token!==revision) return;
+    v.max_impulse_error = baseline.reduce((max,s,i)=>Math.max(max,Math.abs(s-out[i])),0);
+    v.limits = {impulse:1e-6, gain_db:.001, phase_deg:.01};
+    v.matched_reference = matched?.id || null;
+    v.points = (matched?.ac || []).map(([hz,analog_hz,db,phase])=>{
+      const measured = spectrum(out,hz);
+      return {hz,analog_hz,db,phase,vult:measured,delta_db:measured.db-db,delta_deg:(measured.phase-phase+540)%360-180};
+    });
+    v.scope = matched ? 'Browser, compiled Vult and ngspice AC' : 'Browser and compiled Vult only';
+    const ok = v.max_impulse_error<=v.limits.impulse && v.points.every(row=>
+      Math.abs(row.delta_db)<=v.limits.gain_db && Math.abs(row.delta_deg)<=v.limits.phase_deg);
+    v.fidelity = ok ? 'Passed' : 'Failed';
+    v.detail = 'Browser vs Vult · peak impulse error '+v.max_impulse_error.toExponential(2)+' (limit 1e−6). '+
+      (matched ? 'Vult vs ngspice · bilinear-mapped AC limits ±0.001 dB and ±0.01°.' : 'SPICE not tested.');
+    $('#comparison-table').hidden = !matched;
+    $('#comparison-table tbody').replaceChildren(...v.points.map(row=>
+      tableRow([row.hz,row.delta_db.toExponential(2),row.delta_deg.toExponential(2)])));
+  } catch (error) {
+    if (token!==revision) return;
+    if (v.simulation!=='Passed') v.simulation='Failed';
+    else if (v.compilation!=='Passed') v.compilation=error.unsupported?'Unsupported':'Failed';
+    else v.fidelity='Failed';
+    v.detail = error.message;
+  } finally {
+    if (token===revision) {
+      validation = v;
+      $('#verify-status').textContent = v.detail;
+      $('#verify').disabled = false;
+      renderGates();
+    }
+  }
+};

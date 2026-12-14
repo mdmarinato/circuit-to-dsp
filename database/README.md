@@ -8,7 +8,11 @@ Entries marked `unreviewed` are links for consultation. Collection for republica
 
 ## Circuit records
 
-Use `circuits/<id>/record.json` and a dedicated `README.md` for each design revision. Link only the exact manuals, photos and audio used for the module in work. Use the [BMC011 record](circuits/bmc011/record.json) as the version 1 template.
+Use `circuits/<id>/record.json` and a dedicated `README.md` for each design revision. Link only the exact manuals, photos and audio used for the module in work. For a simulation, start with the [RC low-pass record](circuits/rc-low-pass/record.json). Set the functional category and mode under `studio`. Put one complete netlist between `.netlist` and `.end`. Enable `spice` only for reviewed AC decks with an OUT terminal. Place additional models, netlists, validation evidence and redistributable audio in the corresponding circuit directory as needed.
+
+Run `python scripts/build_library.py` in the development environment after editing records. Commit the generated `web/library.js` alongside them. The script measures the marked netlists using libngspice. CI rebuilds the index in memory, compares numerical references and tests each marked model against compiled Vult. The hosted app reads the index without installing ngspice on the server.
+
+For a physical module, use the [BMC011 record](circuits/bmc011/record.json) as the version 1 template.
 
 - **Identity and origin** use separate fields for `id`, `name`, `designer`, `type`, `source_id`, and `site`. Record the official ID, project name, source category and master index in `source_listing`.
 - **Media** use `photo` and `documentation`. Add `reference_audio` only when original demos are available. The example and conversion can run with a generated test input regardless of demo availability. Record each original URL, local relative path, checksum and available reuse terms. Store consultation copies under the circuit's ignored `local/` directory. The Studio links to the originals.

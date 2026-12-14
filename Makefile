@@ -7,6 +7,7 @@ INDEPENDENT_SCAN_REPORT ?= build/independent-scans.json
 .PHONY: verify fidelity-report recognition-report
 verify: fidelity-report recognition-report
 	$(PYTHON) scripts/prepare_reference.py
+	$(PYTHON) scripts/build_library.py --check
 	$(NODE) scripts/check_falstad_oscillator.cjs
 	$(PYTHON) scripts/check_bmc011.py
 	$(PYTHON) -m unittest discover -s tests -v

@@ -61,10 +61,10 @@ async function auditMobileAccessibility(browser) {
       console.log("axe at 320px:", state);
     }
     await check("initial Studio");
-    await page.locator("#audio-comparison summary").press("Enter");
-    await page.locator("#ab-prepare").press("Enter");
-    await check("synthetic comparison");
-    await page.locator("#audio-comparison summary").press("Enter");
+    await page.click("#compare-tab");
+    await page.click("#prepare");
+    await check("active comparison");
+    await page.click("#measure-tab");
     await page.locator("#file").setInputFiles("fixtures/raster/high_pass_open_scan.pdf");
     await page.getByRole("button",{name:"Open Manual review"}).press("Enter");
     await check("manual review");
@@ -88,7 +88,8 @@ async function auditMobileAccessibility(browser) {
         new Set(field.readings.map(item => item.box.join(","))).size);
       await check("scan with unresolved value");
     }
-    await page.locator("#pre").selectOption("catalog:bmc011");
+    await page.click("#pre");
+    await page.getByRole("button",{name:/Wave Animator/}).click();
     await page.getByRole("heading",{name:"Circuit record"}).waitFor();
     await check("BMC011 record");
   } finally {
@@ -111,7 +112,7 @@ async function main() {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(url + "/");
-    await page.locator('#pre option[value="catalog:bmc011"]').waitFor({ state: "attached" });
+    await page.locator("#current").getByText("RC low-pass").waitFor();
     await page.setViewportSize({ width: 320, height: 800 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const probePicker = page.getByRole("combobox", { name: "Listening probe" });
@@ -126,22 +127,24 @@ async function main() {
     assert.equal(await focusedNode.getAttribute("aria-pressed"), "true");
     assert.equal(nodeLabel, "Listen at node " + await probePicker.locator("option:checked").textContent());
     await page.setViewportSize({ width: 1280, height: 720 });
-    const equationsTab = page.getByRole("tab", { name: "Model equations" });
+    const equationsTab = page.getByRole("tab", { name: "Equations" });
+    await equationsTab.click();
     await equationsTab.press("ArrowRight");
     const netlistTab = page.getByRole("tab", { name: "Netlist", selected: true });
     assert.equal(await netlistTab.getAttribute("tabindex"), "0");
     assert.equal(await equationsTab.getAttribute("tabindex"), "-1");
     await page.getByRole("tabpanel", { name: "Netlist" }).getByRole("textbox").waitFor();
-    await netlistTab.press("Home");
+    await netlistTab.press("ArrowLeft");
     assert.equal(await equationsTab.getAttribute("aria-selected"), "true");
 
     assert.equal(await page.locator("#parts tr").count(), 2);
     await page.locator("#capture").click();
     assert.equal(await page.locator("#runs tr").count(), 1);
+    await page.click("#history-tab");
     const logDownload = page.waitForEvent("download");
     await page.locator("#save-log").click();
     const log = JSON.parse(fs.readFileSync(await (await logDownload).path(), "utf8"));
-    assert.equal(log.schema_version, 1);
+    assert.equal(log.schema_version, 2);
     assert.equal(log.runs.length, 1);
     const [snapshot] = log.runs;
     assert.equal(snapshot.independent_comparison, "not_run");
@@ -190,9 +193,10 @@ async function main() {
     await page.getByRole("status").filter({hasText: "Choose a PDF, PNG, JPEG, still GIF, Markdown or text netlist."}).waitFor();
     await page.getByRole("button", {name: "Choose another file"}).waitFor();
     assert.equal(await page.locator("#net").inputValue(), originalNetlist);
-    await page.locator("#catalog summary").click();
-    await page.locator("#catalog").getByRole("heading", { name: "Analog" }).waitFor();
-    await page.locator("#catalog").getByRole("button", { name: "Open example" }).click();
+    await page.click("#pre");
+    await page.fill("#search","Barton");
+    assert.equal(await page.locator("#entries button").count(),1);
+    await page.getByRole("button",{name:/Wave Animator/}).click();
     await page.locator("#reference-result").waitFor({ state: "visible" });
     assert.match(await page.locator("#reference-status").textContent(), /Test reference/);
     assert.equal(await page.locator("#reference-site").getAttribute("href"),
@@ -214,10 +218,20 @@ async function main() {
       assert.equal(cardData[field], createHash("sha256").update(content).digest("hex"));
     }
 
-    const comparison = page.locator("#audio-comparison");
-    await comparison.locator("summary").press("Enter");
-    await comparison.getByRole("button", {name:"Align and level-match"}).press("Enter");
-    await comparison.getByText(/24 samples \(0\.50 ms\).*6\.02 dB.*0\.0000%/).waitFor();
+    await page.click("#pre");
+    await page.locator("#entries button").filter({hasText:"RC low-pass"}).click();
+    await page.click("#validation-tab");
+    await page.click("#verify");
+    await page.waitForFunction(()=>validation?.points?.length===5);
+    assert.equal(await page.evaluate(()=>validation.fidelity),"Passed");
+    await page.click("#compare-tab");
+    for(const mode of ["io","vult","spice"]){
+      await page.selectOption("#mode",mode);
+      await page.click("#prepare");
+      await page.waitForFunction(()=>comparisonEvidence!==null);
+      const diff=await page.evaluate(()=>comparisonEvidence.difference_rms);
+      assert.ok(mode==="io"?diff>.01:diff<1e-6,mode+" difference "+diff);
+    }
     await page.evaluate(() => {
       const start = AudioBufferSourceNode.prototype.start;
       window.comparisonStarts = [];
@@ -226,18 +240,88 @@ async function main() {
         return start.call(this, when);
       };
     });
-    await comparison.getByRole("button", {name:"Play comparison"}).click();
-    await comparison.getByRole("button", {name:"Stop comparison"}).waitFor();
-    await comparison.getByRole("button", {name:"Listen to B"}).press("Enter");
-    await comparison.getByRole("button", {name:"Listen to B",pressed:true}).waitFor();
+    for(const name of ["Listen A","Listen B","Difference"]){
+      const button = page.getByRole("button",{name,exact:true});
+      await button.click();
+      await page.getByRole("button",{name,exact:true,pressed:true}).waitFor();
+    }
     const starts = await page.evaluate(() => window.comparisonStarts);
-    assert.equal(starts.length,2);
-    assert.equal(starts[0],starts[1]);
-    await comparison.getByRole("button", {name:"Stop comparison"}).click();
-    await comparison.locator("summary").press("Enter");
-
-    await page.locator("#pre").selectOption("RC low-pass");
+    assert.equal(starts.length,3);
+    assert.equal(new Set(starts).size,1);
+    await page.click("#stop");
+    await page.selectOption("#mode","hardware");
+    const pendingWav=page.waitForEvent("download");
+    await page.click("#stimulus");
+    const wav=fs.readFileSync(await (await pendingWav).path());
+    assert.equal(wav.readUInt32LE(24),48000);
+    await page.setInputFiles("#recording",{name:"loopback.wav",mimeType:"audio/wav",buffer:wav});
+    await page.click("#prepare");
+    await page.waitForFunction(()=>comparisonEvidence?.mode==="hardware");
+    assert.equal(await page.evaluate(()=>comparisonEvidence.status),"review");
+    await page.click("#capture");
+    await page.locator('#ctl input[data-n="R1"]').press("End");
+    await page.waitForFunction(()=>!dirty && !document.querySelector("#capture").disabled);
+    assert.equal(await page.evaluate(()=>validation),null);
+    assert.ok(await page.locator('#mode option[value="spice"]').evaluate(option=>option.disabled));
+    await page.selectOption("#mode","edit");
+    await page.click("#prepare");
+    assert.ok(await page.evaluate(()=>comparisonEvidence.difference_rms>.01));
+    await page.click("#capture");
+    await page.click("#history-tab");
+    await page.getByLabel("Select run 2").check();
+    await page.getByLabel("Select run 3").check();
+    await page.click("#compare-runs");
+    await page.waitForFunction(()=>comparisonEvidence?.mode==="runs");
+    const reportWait=page.waitForEvent("download");
+    await page.click("#report");
+    const report=JSON.parse(fs.readFileSync(await (await reportWait).path()));
+    assert.deepEqual(report.current.comparison.run_ids,[2,3]);
+    assert.equal(report.runs[1].validation.fidelity,"Passed");
+    assert.equal(report.runs[2].validation,null);
+    assert.ok(report.runs[1].analysis.minus_3db_hz[0]>150);
+    await page.click("#history-tab");
+    const pendingCSV=page.waitForEvent("download");
+    await page.click("#csv");
+    assert.equal(fs.readFileSync(await (await pendingCSV).path(),"utf8").split("\r\n").length,4);
     await page.locator("#reference-result").waitFor({ state: "hidden" });
+    // Every available SPICE baseline must agree with both independent implementations.
+    const referenceNames = await page.evaluate(()=>library.filter(i=>i.ac).map(i=>i.name));
+    assert.ok(referenceNames.length>=8);
+    for (const name of referenceNames) {
+      const result = await page.evaluate(async name=>{
+        await openEntry(library.find(item=>item.name===name));
+        await $('#verify').onclick();
+        return validation;
+      },name);
+      assert.equal(result.points.length,5,name);
+      assert.equal(result.fidelity,"Passed",name);
+    }
+    // A deliberately perturbed AC reference must fail, including in exported evidence.
+    assert.equal(await page.evaluate(async()=>{
+      const row=matched.ac[0], saved=row[2];
+      try {
+        row[2]+=1;
+        await $('#verify').onclick();
+        return validation.fidelity;
+      } finally { row[2]=saved; }
+    }),"Failed");
+    await page.click("#pre");
+    await page.fill("#search","variable-rc");
+    await page.locator("#entries button").click();
+    await page.click("#validation-tab");
+    await page.click("#verify");
+    await page.waitForFunction(()=>validation?.compilation==="Unsupported");
+    assert.equal(await page.evaluate(()=>validation.fidelity),"Not tested");
+    await page.click("#t2");
+    await page.fill("#net","invalid netlist");
+    assert.ok(await page.locator("#capture").isDisabled());
+    assert.ok(await page.locator("#report").isDisabled());
+    await page.click("#pre");
+    await page.fill("#search","RC low-pass");
+    await page.locator("#entries button").first().click();
+    const exportDownload=page.waitForEvent("download");
+    await page.click("#export");
+    assert.match(fs.readFileSync(await (await exportDownload).path(),"utf8"),/fun filter_sample/);
     for (const bmcPdf of [process.env.BMC011_PDF, process.env.BMC011_SCAN_PDF].filter(Boolean)) {
       const original = fs.readFileSync(bmcPdf);
       await page.locator("#file").setInputFiles(bmcPdf);
@@ -284,7 +368,8 @@ async function main() {
       console.log("BMC011 " + bmcPdf + ": verified three downloads, PCM audio, and fallback to scan review");
       await page.goto(url + "/");
     }
-    const oscillatorUrl = await page.locator("#falstad-reference").evaluate(link => link.href);
+    await page.click("#pre");
+    const oscillatorUrl = await page.locator("#entries a").evaluate(link => link.href);
     assert.equal(oscillatorUrl, url + "/references/falstad-oscillator.html");
     await page.goto(oscillatorUrl);
     await page.waitForFunction(() => document.querySelector("#summary").textContent.includes("frequency difference"));

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "rc-ladder",
+  "name": "Loaded RC ladder",
+  "designer": "Circuit2DSP",
+  "type": "analog",
+  "example": {
+    "listed": true,
+    "status": "reference"
+  },
+  "studio": {
+    "category": "Filters",
+    "mode": "simulation",
+    "netlist": ".netlist\nR1 in stage 10k\nR2 stage out 15k\nC1 stage 0 100n\nC2 out 0 47n\nRLOAD out 0 22k\n.end",
+    "spice": true
+  }
+}

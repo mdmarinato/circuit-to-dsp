@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "rlc-low-pass",
+  "name": "RLC resonant",
+  "designer": "Circuit2DSP",
+  "type": "analog",
+  "example": {
+    "listed": true,
+    "status": "reference"
+  },
+  "studio": {
+    "category": "Filters",
+    "mode": "simulation",
+    "netlist": ".netlist\nR1 in a 300\nL1 a out 100m\nC1 out 0 100n\n.end",
+    "spice": true
+  }
+}
