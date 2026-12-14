@@ -53,9 +53,10 @@ class ConverterHandler(BaseHTTPRequestHandler):
         if self.route in ("/", "/studio"):
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/circuit-studio.html").read_bytes())
             return
-        if self.route in ("/studio.css", "/audit.js"):
-            mime = "text/css" if self.route.endswith(".css") else "text/javascript"
-            self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / self.route[1:]).read_bytes())
+        asset = self.route.partition("?")[0]
+        if asset in ("/studio.css", "/audit.js", "/library.js", "/instruments.js", "/comparison.js"):
+            mime = "text/css" if asset.endswith(".css") else "text/javascript"
+            self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
             return
         if self.route == "/studio/circuits":
             self.reply_json(200, [item for item in listed_examples() if item["id"] in self.circuit_examples])

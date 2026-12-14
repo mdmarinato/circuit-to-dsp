@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "relaxation-oscillator",
+  "name": "Relaxation oscillator",
+  "designer": "Falstad",
+  "type": "analog",
+  "example": {
+    "listed": true,
+    "status": "reference"
+  },
+  "studio": {
+    "category": "Oscillators",
+    "mode": "player",
+    "path": "references/falstad-oscillator.html"
+  }
+}

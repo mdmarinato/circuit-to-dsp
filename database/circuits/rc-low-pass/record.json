@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "rc-low-pass",
+  "name": "RC low-pass",
+  "designer": "Circuit2DSP",
+  "type": "analog",
+  "example": {
+    "listed": true,
+    "status": "reference"
+  },
+  "studio": {
+    "category": "Filters",
+    "mode": "simulation",
+    "netlist": ".netlist\nR1 in out 10k\nC1 out 0 100n\n.end",
+    "spice": true
+  }
+}

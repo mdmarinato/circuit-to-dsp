@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "monotron-delay",
+  "name": "Monotron Delay",
+  "designer": "Korg",
+  "type": "analog",
+  "example": {
+    "listed": true,
+    "status": "reference"
+  },
+  "studio": {
+    "category": "Effects",
+    "mode": "branch",
+    "netlist": ".netlist\nR71 in series 4.7k\nC21 series out 3300p\nR73 in out 5.6k\nRLOAD out 0 10k\n.end",
+    "spice": true
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "rlc-high-pass",
+  "name": "Series RLC high-pass",
+  "designer": "Circuit2DSP",
+  "type": "analog",
+  "example": {
+    "listed": true,
+    "status": "reference"
+  },
+  "studio": {
+    "category": "Filters",
+    "mode": "simulation",
+    "netlist": ".netlist\nR1 in a 300\nC1 a out 100n\nL1 out 0 100m\n.end",
+    "spice": true
+  }
+}

@@ -14,7 +14,7 @@ Start from `main` and follow the [contribution guide](../CONTRIBUTING.md). Start
 
 | Status | Work |
 | --- | --- |
-| Delivered | Studio uploads, audition and Vult export for the verified RC, series RLC and ideal Sallen-Key circuits. The BMC011 circuit record and synthetic A/B comparison are available in Studio. [Verified coverage](project.md#verified-coverage) · [Audio comparison](project.md#circuit-record-and-synthetic-audio-comparison) |
+| Delivered | Studio uploads, audition and Vult export for the verified RC, series RLC and ideal Sallen-Key circuits. A searchable library, contextual Inspector and [measurement tools](studio.md) share the active circuit. [Verified coverage](project.md#verified-coverage) · [Audio comparison](project.md#circuit-record-and-audio-comparison) |
 | Delivered | Reviewed export matches the reference on 12/12 independent RC cases. Six controls cover open wiring and conflicting anchors. [Independent scan results](project.md#independent-layout-recognition-baseline) |
 | Delivered | OCR can read labels below or to the left of symbols in the independent offset-label regression at 72 and 96 DPI. A source-grid check withholds an uncorroborated value. [Label placement regression](project.md#labels-below-or-to-the-left-of-a-symbol) |
 | Delivered | Direct source crops recover a missing reference in a small-label RC case at 96 DPI and improve the manually bounded OCR benchmark on a published KiCad drawing. [Source crop results](project.md#direct-source-crops-for-small-labels) |
@@ -90,7 +90,7 @@ Use the existing Barton record for the Studio panel. Derive a shared view for Fa
 | Audit upload and review, and measure the RC reference | Reproducible UI findings and environment. Repeatable report with a control that detects a model change. |
 | Improve upload feedback and establish an independent recognition suite | Clear actions and outcomes for valid RC, BMC011, scan review, open pins, unsupported files, limits, network errors, and cancelation. Reference truth, negative controls, and family-level partitioning for the suite. |
 | Show evidence and the circuit record in Studio | The BMC011 panel links claims to tests or sources. Evidence axes correspond to the catalog. Existing access paths work. |
-| Add audio comparison | Begin with a known synthetic pair. Check switching, gain, and alignment. Apply measurements according to comparability when matched catalog audio becomes available. |
+| Add audio comparison | Check active pairs, synchronized playback, level matching and difference audio. Apply measurements according to comparability when matched catalog audio becomes available. |
 | Expand electrical and recognition coverage | Add a circuit reference, controls, and a report per capability. Address the measured blockers before generalizing. |
 
 Run `make verify` and use `CIRCUIT_PREFIX=1` for public-path Studio checks. Record GitHub Actions results when a PR exists. Current measurements and hardware requirements live in the [project record](project.md) and [physical validation protocol](physical-validation.md).
@@ -118,4 +118,4 @@ Preserve the 33-case controlled scan regression. Use independently drawn layouts
 - **Physical BMC011:** requires a unit, calibrated interface, and paired capture. Demos and generated audio remain available while the Hardware result is pending.
 - A complete circuit can exercise block composition once each block has a reviewed netlist and a verified model. The Monotron R71/C21/R73 audit is an example of validating an isolated branch.
 - A circuit with history-dependent elements can exercise calibration from measured data. An LA-2A T4 cell is one possible example. Use calibrated input/output captures with stepped levels and tone bursts to estimate parameters, then validate on separate stimuli.
-- Add catalog filters, advanced spectrum views, and ABX when a tested workflow calls for them.
+- Add advanced spectrum views, and ABX when a tested workflow calls for them.

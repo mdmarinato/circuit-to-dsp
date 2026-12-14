@@ -11,18 +11,26 @@ def load_record(circuit_id):
     return json.loads((RECORDS / circuit_id / "record.json").read_text())
 
 
-def listed_examples():
+def studio_records():
     records = (load_record(path.parent.name) for path in sorted(RECORDS.glob("*/record.json")))
     return [
         {
             "id": record["id"], "name": record["name"], "status": record["example"]["status"],
-            "category": record["type"], "site": record["site"], "readme": record["readme"],
+            "type": record["type"], "designer": record["designer"], **record["studio"],
         }
         for record in records
-        if record["example"]["listed"] and (
+        if "studio" in record and record["example"]["listed"] and (
             record["example"]["status"] == "reference"
             or record["example"]["status"] == "validated"
             and all(record["validation"].get(gate, {}).get("status") == "passed"
                     for gate in VALIDATION_GATES)
         )
     ]
+
+
+def listed_examples():
+    """Keep the module endpoint compatible with existing clients."""
+    for entry in studio_records():
+        if entry["mode"] == "module":
+            record = load_record(entry["id"])
+            yield {**entry, "category": entry["type"], "site": record["site"], "readme": record["readme"]}

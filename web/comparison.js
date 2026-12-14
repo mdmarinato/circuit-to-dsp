@@ -1,0 +1,229 @@
+// Re-render both sides from zero state with the same deterministic 48 kHz stimulus.
+const modes = {
+  io:['Input','Output','Hear how the circuit changes the selected input at OUT.'],
+  edit:['Original','Modified','Compare the loaded component values with your edits at OUT.'],
+  vult:['Simulation','Compiled Vult','Both models receive the same input at 48 kHz. Listen for differences at OUT.'],
+  spice:['ngspice','Compiled Vult','Five steady-state tones reconstructed from AC gain and phase at bilinear-mapped frequencies.'],
+  hardware:['Recorded output','Compiled Vult','Compare a physical recording with the digital output. Alignment and calibration require review.'],
+  runs:['Earlier run','Later run','Replay both saved netlists with the saved probe and stimulus at 48 kHz.']
+};
+let comparisonToken = 0, comparisonAudio, pair, playback, selectedRuns;
+const modePicker = $('#mode');
+const trackButtons = [...document.querySelectorAll('[data-track]')];
+function stopComparison() {
+  playback?.sources.forEach(node=>node.stop());
+  playback = null;
+  $('#stop').disabled = true;
+  trackButtons.forEach(button=>button.setAttribute('aria-pressed','false'));
+}
+function clearPair() {
+  comparisonToken++;
+  stopComparison();
+  pair = comparisonEvidence = null;
+  $('#comparison-result').textContent = '';
+  $('#prepare').disabled = !circuitReady || !!dirty;
+  trackButtons.forEach(button=>button.disabled=true);
+  for (const side of ['a','b']) $('#trace-'+side).getContext('2d').clearRect(0,0,600,90);
+  renderGates();
+}
+function resetComparison() {
+  clearPair();
+  $('#recording').value = '';
+  $('#setup').value = '';
+  $('#offset').value = 0;
+  $('#calibration').value = 1;
+  selectedRuns = null;
+  modePicker.querySelector('[value=runs]').disabled = true;
+  modePicker.value = 'io';
+}
+function configureComparison() {
+  const canCompile = hostedStudio && !!NI.out && !C.some(c=>c.n.startsWith('VR'));
+  const available = {io:!!NI.out, spice:canCompile && !!matched, edit:!!NI.out && C.some(c=>c.v!==c.v0),
+    runs:!!selectedRuns, vult:canCompile, hardware:canCompile};
+  for (const option of modePicker.options) option.disabled = available[option.value]===false;
+  if (modePicker.selectedOptions[0].disabled) modePicker.value = 'io';
+  describeMode();
+}
+function describeMode() {
+  clearPair();
+  const mode = modePicker.value;
+  const [a,b,info] = modes[mode];
+  $('#label-a').textContent = 'A · '+a;
+  $('#label-b').textContent = 'B · '+b;
+  $('#explain').textContent = info;
+  if (!NI.out && mode!=='runs') {
+    $('#prepare').disabled = true;
+    $('#explain').textContent = 'Name the output node OUT in Netlist to compare audio.';
+  }
+  $('#hardware').hidden = mode!=='hardware';
+  if (mode==='runs') {
+    $('#label-a').textContent += ' #'+selectedRuns[0].id;
+    $('#label-b').textContent += ' #'+selectedRuns[1].id;
+  }
+}
+modePicker.onchange = describeMode;
+for (const id of ['recording','setup','offset','calibration']) $('#'+id).oninput = clearPair;
+function stimulus(wave=$('#wave').value, hz=pitchHz()) {
+  let seed = 41;
+  return Float64Array.from({length:studioRate*2}, (_,i)=>{
+    const phase = i*hz/studioRate%1;
+    const v = wave==='sine' ? Math.sin(2*Math.PI*phase) : wave==='saw' ? 2*phase-1 :
+      wave==='square' ? (phase<.5?1:-1) : (seed=Math.imul(seed,1664525)+1013904223|0)/2147483648;
+    return Math.round(v*8192)/32768;
+  });
+}
+function rms(signal) {
+  return Math.sqrt(signal.reduce((sum,v)=>sum+v*v,0)/signal.length);
+}
+function maxAbs(signal) {
+  return signal.reduce((max,v)=>Math.max(max,Math.abs(v)),0);
+}
+function tones(points) {
+  const audio = new Float64Array(studioRate*2);
+  for (const {hz, db, phase} of points) {
+    const scale = .1 * 10**(db/20);
+    for(let i=0;i<audio.length;i++)
+      audio[i] += scale*Math.sin(2*Math.PI*hz*i/studioRate+phase*Math.PI/180);
+  }
+  return audio;
+}
+$('#stimulus').onclick = () => {
+  const values = stimulus();
+  const bytes = new ArrayBuffer(44+2*values.length), view = new DataView(bytes);
+  for (const [offset,tag] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']])
+    new Uint8Array(bytes,offset,tag.length).set(new TextEncoder().encode(tag));
+  for (const [pos,num] of [[4,bytes.byteLength-8],[16,16],[24,studioRate],[28,studioRate*2],[40,2*values.length]])
+    view.setUint32(pos,num,true);
+  for (const [pos,num] of [[20,1],[22,1],[32,2],[34,16]]) view.setUint16(pos,num,true);
+  values.forEach((v,i)=>view.setInt16(44+i*2,Math.round(v*32768),true));
+  downloadBlob(new Blob([bytes],{type:'audio/wav'}),'stimulus-48k.wav');
+};
+async function hardware(file, offset) {
+  if (!file || file.size>24*1024*1024) throw Error('Select a mono WAV up to 24 MB.');
+  const bytes = await file.arrayBuffer();
+  const view = new DataView(bytes);
+  if (bytes.byteLength<44 || view.getUint32(0)!==0x52494646 || view.getUint32(8)!==0x57415645 ||
+      view.getUint32(12)!==0x666d7420 || view.getUint16(22,true)!==1 || view.getUint32(24,true)!==studioRate)
+    throw Error('Use a standard mono 48 kHz WAV with the format chunk first.');
+  const context = new OfflineAudioContext(1,1,studioRate);
+  const decoded = await context.decodeAudioData(bytes);
+  if (!Number.isInteger(offset) || offset<0 || offset+2*studioRate>decoded.length)
+    throw Error('Keep at least two seconds after the delay.');
+  const ratio = $('#calibration').valueAsNumber;
+  if (!Number.isFinite(ratio) || ratio<=0) throw Error('Enter a positive calibration ratio.');
+  return decoded.getChannelData(0).slice(offset,offset+2*studioRate).map(v=>v*ratio);
+}
+async function prepareSignals(mode,token) {
+  if (mode==='runs') {
+    const {wave,frequency_hz} = selectedRuns[0].stimulus;
+    const signal = stimulus(wave,frequency_hz);
+    return selectedRuns.map(run=>simulate(run.netlist,signal,run.probe));
+  }
+  const net = currentNetlist(), input = stimulus();
+  if (mode==='io') return [input,simulate(net,input)];
+  if (mode==='edit') return [simulate($('#net').value,input), simulate(net,input)];
+  const model = await compileActive(token);
+  if (token!==revision) throw Error('Circuit changed.');
+  if (mode==='spice') {
+    const output = model.render(impulse);
+    const points = matched.ac.map(([hz,,db,phase])=>({hz,db,phase}));
+    return [tones(points),tones(points.map(p=>spectrum(output,p.hz)))];
+  }
+  const a = mode==='hardware' ? await hardware($('#recording').files[0],$('#offset').valueAsNumber) : simulate(net,input);
+  return [a,model.render(input)];
+}
+function drawSignals() {
+  const [a,b] = pair;
+  const gain = $('#match').checked && rms(b)>1e-12 && rms(a)>1e-12 ? rms(a)/rms(b) : 1;
+  const scaled = b.map(v=>v*gain);
+  const scale = Math.max(maxAbs(a),maxAbs(scaled),1e-9);
+  [a,scaled].forEach((signal,index)=>{
+    const g = $(index?'#trace-b':'#trace-a').getContext('2d');
+    g.clearRect(0,0,600,90);
+    g.beginPath();
+    g.strokeStyle = index?'#53dfc5':'#b2a4ff';
+    g.lineWidth = 2;
+    for(let i=0;i<600;i++) g.lineTo(i,45-signal[4800+i*2]*42/scale);
+    g.stroke();
+  });
+  comparisonEvidence.playback_gain_b = gain;
+  $('#comparison-result').textContent = 'Switch A / B during playback. Raw RMS difference '+
+    comparisonEvidence.difference_rms.toPrecision(4)+' · B playback gain ×'+gain.toFixed(3)+
+    (comparisonEvidence.mode==='hardware'?' · Recording scaled to input full scale. Review alignment before interpreting differences.':'');
+  return [a, scaled, a.map((v,i)=>v-scaled[i])];
+}
+$('#match').onchange=()=>{stopComparison();if(pair)drawSignals();};
+$('#prepare').onclick=async()=>{
+  clearPair();
+  const token=comparisonToken, mode=modePicker.value;
+  $('#prepare').disabled=true;
+  $('#comparison-result').textContent='Rendering two seconds at 48 kHz…';
+  try {
+    const signals=await prepareSignals(mode,revision);
+    if(token!==comparisonToken)return;
+    if (!signals.every(s=>s.every(Number.isFinite))) throw Error('Audio contains invalid samples.');
+    const [a,b]=signals;
+    pair=signals;
+    comparisonEvidence={mode,sample_rate_hz:studioRate,samples:a.length,rms_a:rms(a),rms_b:rms(b),
+      difference_rms:rms(a.map((v,i)=>v-b[i])),
+      stimulus:mode==='runs'?selectedRuns[0].stimulus:mode==='spice'?matched.ac.map(row=>row[0]):
+        {wave:$('#wave').value,frequency_hz:pitchHz(),peak_scale:.25,noise_seed:41}};
+    if(mode==='hardware')Object.assign(comparisonEvidence,{file:$('#recording').files[0].name,
+      output_to_input_scale:$('#calibration').valueAsNumber,delay_samples:$('#offset').valueAsNumber,setup:$('#setup').value,status:'review'});
+    if(mode==='runs')comparisonEvidence.run_ids=selectedRuns.map(run=>run.id);
+    drawSignals();
+    renderGates();
+    trackButtons.forEach(button=>button.disabled=false);
+  } catch(error) {
+    if(token===comparisonToken)$('#comparison-result').textContent=error.message;
+  } finally {
+    if(token===comparisonToken)$('#prepare').disabled=false;
+  }
+};
+$('#stop').onclick=stopComparison;
+for (const button of trackButtons) button.onclick=async()=>{
+  if (!pair) return;
+  if (playing) $('#play').click();
+  const token=comparisonToken;
+  comparisonAudio ??= new AudioContext();
+  await comparisonAudio.resume();
+  if(token!==comparisonToken)return;
+  if(!playback) {
+    const channels=drawSignals();
+    const level=.35/Math.max(.35,...channels.map(maxAbs));
+    const gains=[];
+    const sources=channels.map(signal=>{
+      const node=comparisonAudio.createBufferSource();
+      node.buffer=comparisonAudio.createBuffer(1,signal.length,studioRate);
+      node.buffer.copyToChannel(Float32Array.from(signal),0);
+      node.loop=true;
+      const gain=comparisonAudio.createGain();
+      gain.gain.value=0;
+      node.connect(gain).connect(comparisonAudio.destination);
+      gains.push(gain);
+      return node;
+    });
+    const start=comparisonAudio.currentTime+.025;
+    sources.forEach(node=>node.start(start));
+    playback={sources,gains,level};
+  }
+  playback.gains.forEach((gain,i)=>gain.gain.setTargetAtTime(i===Number(button.dataset.track)?playback.level:0,comparisonAudio.currentTime,.005));
+  trackButtons.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+  $('#stop').disabled=false;
+};
+$('#compare-runs').onclick=()=>{
+  selectedRuns=[...document.querySelectorAll('#runs input:checked')].map(input=>runs[Number(input.value)-1]).reverse();
+  if(selectedRuns.length!==2)return;
+  const [a,b]=selectedRuns;
+  if(a.probe!==b.probe || a.sample_rate_hz!==b.sample_rate_hz || JSON.stringify(a.stimulus)!==JSON.stringify(b.stimulus)) {
+    $('#capture-status').textContent='Select runs with matching probes, sample rates and input settings.';
+    resetComparison();
+    configureComparison();
+    return;
+  }
+  modePicker.querySelector('[value=runs]').disabled=false;
+  modePicker.value='runs';
+  $('#compare-tab').click();
+  describeMode();
+  $('#prepare').click();
+};

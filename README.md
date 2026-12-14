@@ -4,11 +4,11 @@ Inspect schematics, audition circuits and export Vult DSP. Start with a built-in
 
 [Open Circuit2DSP](https://circuit2dsp.mdmarinato.dpdns.org/) · [Download the latest release](https://github.com/mdmarinato/circuit-to-vult/releases/latest) · [Project status](docs/project.md)
 
-**Choose a version.** The instructions below describe `main`. The hosted Studio is deployed separately. The latest packaged release is [v0.3.1](https://github.com/mdmarinato/circuit-to-vult/releases/tag/v0.3.1). Run locally for the new test log and component audit.
+**Choose a version.** The instructions below describe `main`. The hosted Studio is deployed separately. The latest packaged release is [v0.3.1](https://github.com/mdmarinato/circuit-to-vult/releases/tag/v0.3.1). [Studio guide](docs/studio.md)
 
 ## Quick start
 
-1. Open Circuit2DSP and pick an example or choose **Convert circuit**. A successful conversion opens **Vult source**. The Barton catalog opens playable examples. The BMC011 manual or a compatible color scan produces a SPICE download, Vult and an audio preview.
+1. Open **Circuit library** and search by name, function or designer or choose **Convert circuit**. A successful conversion opens **Vult source**. The BMC011 manual or a compatible color scan produces a SPICE download, Vult and an audio preview.
 2. Change a component value and click **Listen**. Click a node to move the listening probe.
 3. Open **Vult source** to generate code for the circuit output. If automatic conversion needs help with a scan, open **Manual review**, mark the region and anchors, review the values and paths, then choose **Load circuit and export Vult**. [Scan review guide](docs/project.md#reviewed-rc-netlist)
 
@@ -21,13 +21,14 @@ Inspect schematics, audition circuits and export Vult DSP. Start with a built-in
 
 Files can be up to 10 MB. PDFs are limited to 20 pages and standalone images to 20 megapixels. Markdown can contain one fenced `spice` or `netlist` block, or one `.netlist … .end` block. Convert a board photo using its matching schematic or a verified netlist. Low-resolution schematics may need a clearer source or manual review. [Tested scan conditions](docs/project.md#degraded-scan-benchmark) · [Optional local OCR fallback](docs/project.md#low-resolution-ocr-fallback)
 
-## Audit a circuit on main
+## Audit a circuit
 
-1. Choose **RC low-pass**, set **Input** to **sine** and select **OUT** as the listening probe. Check the connections and original values in **Component audit**.
-2. Choose **Capture run** in **Test log**. Change R1, keep the pitch and probe fixed, then capture again. Compare RMS and peak voltage across the two rows.
-3. Choose **Export JSON** before reloading. Each entry includes a UTC timestamp, stimulus, probe, sample rate, component values, netlist and any generated Vult source. Keep the original schematic and Git revision alongside the log.
+1. Select **RC low-pass**, choose **sine** and listen at **OUT**. Check the original parts in **Inspector → Components**.
+2. Choose **Validation → Run validation** and **Capture run**. Inspect gain, phase and the −3 dB crossing in **Measurements**.
+3. Change R1. In **Compare**, select **Original vs modified**, choose **Prepare audio** and switch between **Listen A**, **Listen B** and **Difference**.
+4. Capture again. Compare the two rows in **Test history** or download the full session with **Export report**. Reloading clears the history.
 
-Each run measures 4,096 browser simulation samples before volume and clipping. The probe can differ from the circuit output used for Vult. The log records `independent_comparison: "not_run"`. Use [automated comparisons](docs/project.md#verify-and-rebuild) for supported models and the [hardware protocol](docs/physical-validation.md) for physical measurements.
+Eight nominal circuits include ngspice measurements. Other supported settings can still be checked against compiled Vult. Hardware comparisons require a paired recording and calibration. [Measurement methods, limits and exports](docs/studio.md) · [Hardware protocol](docs/physical-validation.md)
 
 ## Run locally
 
@@ -47,7 +48,7 @@ Open **http://127.0.0.1:3000/**. For scan proposals, also install Tesseract and 
 
 [Release v0.3.1](https://github.com/mdmarinato/circuit-to-vult/releases/tag/v0.3.1) provides `circuit2vult-0.3.1.tar.gz`, `poc-00.html` and `SHA256SUMS.txt`. Download the three files into one directory and run `sha256sum -c SHA256SUMS.txt`. Open `poc-00.html` for the standalone Monotron Delay behavioral player. See the [POC 00 audit scope](docs/project.md#korg-monotron-delay) and [release workflow](.github/workflows/release.yml).
 
-**Reference tests** also includes the Falstad relaxation oscillator with both simulated output traces and a downloadable Vult model. [Oscillator comparison](docs/project.md#falstad-relaxation-oscillator)
+**Circuit library** includes the Falstad relaxation oscillator with both simulated output traces and a downloadable Vult model. [Oscillator comparison](docs/project.md#falstad-relaxation-oscillator)
 
 ## Repository layout
 

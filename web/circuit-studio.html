@@ -2,15 +2,14 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Circuit2DSP · live circuit to sound</title>
-<link rel="stylesheet" href="studio.css"></head><body>
+<link rel="stylesheet" href="studio.css?v=2"></head><body>
 <a class="skip" href="#circuit-workspace">Skip to circuit</a>
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
-<select id="pre" aria-label="Example circuit"></select>
+<button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
 <button id="convert-file" type="button">Convert circuit</button>
 <input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.md,.markdown" hidden>
 <button id="play" aria-pressed="false">▶ Listen</button>
-<a class="jump" href="#audit-log">Test log</a>
-<a class="jump" href="#references">References</a>
+<button id="export">Export Vult</button>
 </header>
 <section id="import-status" aria-label="Import status">
   <h2 id="import-title" tabindex="-1" hidden></h2>
@@ -25,7 +24,7 @@
 </section>
 <section id="audit-panel" class="card" hidden>
 <button type="button" id="close-audit">Close audit</button><h2>Korg Monotron Delay · R71 / C21</h2>
-<p id="audit-source"></p>
+<a id="reference-player" href="/references/poc-00" target="_blank" rel="noopener">Open full behavioral player ↗</a><p id="audit-source"></p>
 <div style="position:relative;max-width:780px">
   <img id="audit-crop" alt="Korg schematic crop showing R71 and C21 in series, in parallel with R73" style="width:100%;display:block">
   <svg id="audit-markers" aria-hidden="true" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg>
@@ -76,10 +75,6 @@
 <label>Listening probe <select id="probe-node"></select></label>
 </div>
 <div id="ctl"></div>
-<div class="panel-head"><h3>Component audit</h3><span id="edit-count"></span></div>
-<div class="scroll"><table aria-label="Component audit">
-<thead><tr><th>Part</th><th>Connections</th><th>Original</th><th>Current</th></tr></thead>
-<tbody id="parts"></tbody></table></div>
 <details id="graph-evidence" hidden><summary>Component sources</summary><ul id="graph-sources"></ul></details></section>
 <aside class="card"><h2>Inspector</h2>
 <details id="pdf-intake" hidden>
@@ -121,62 +116,102 @@
   </div>
 </figure>
 <div class="tabs" role="tablist" aria-label="Circuit views">
-<button type="button" role="tab" id="t1" class="on" aria-selected="true" aria-controls="equations-panel">Model equations</button>
-<button type="button" role="tab" id="t2" aria-selected="false" aria-controls="netlist-panel" tabindex="-1">Netlist</button>
-<button type="button" role="tab" id="t3" aria-selected="false" aria-controls="vult-panel" tabindex="-1" hidden>Vult source</button>
+<button role="tab" id="overview-tab" aria-controls="overview" aria-selected="true" class="on">Overview</button>
+<button role="tab" id="parts-tab" aria-controls="components" tabindex="-1" aria-selected="false">Components</button>
+<button role="tab" id="t1" aria-controls="equations-panel" tabindex="-1" aria-selected="false">Equations</button>
+<button role="tab" id="t2" aria-controls="netlist-panel" tabindex="-1" aria-selected="false">Netlist</button>
+<button role="tab" id="t3" aria-controls="vult-panel" tabindex="-1" aria-selected="false" hidden>Vult source</button>
+<button role="tab" id="validation-tab" aria-controls="validation" tabindex="-1" aria-selected="false">Validation</button>
 </div>
-<div id="equations-panel" role="tabpanel" aria-labelledby="t1" tabindex="0"><pre id="code"></pre></div>
+<div role="tabpanel" id="overview" aria-labelledby="overview-tab">
+<dl id="metadata" class="readings"></dl>
+<p id="scope-note"></p>
+<button id="inspect-checks">View validation →</button>
+<button id="audit" hidden>Inspect source branch</button>
+</div>
+<div role="tabpanel" id="components" aria-labelledby="parts-tab" hidden><div class="panel-head"><h3>Component audit</h3><span id="edit-count"></span></div>
+<div class="scroll"><table aria-label="Component audit">
+<thead><tr><th>Part</th><th>Connections</th><th>Original</th><th>Current</th></tr></thead>
+<tbody id="parts"></tbody></table></div>
+</div>
+<div role="tabpanel" id="validation" aria-labelledby="validation-tab" hidden>
+<button id="verify">Run validation</button>
+<p id="verify-status" role="status"></p>
+<div id="gates"></div>
+<div class="scroll"><table id="comparison-table" hidden>
+<thead><tr><th>Hz</th><th>Δ dB</th><th>Δ phase °</th></tr></thead><tbody></tbody></table></div>
+</div>
+<div hidden id="equations-panel" role="tabpanel" aria-labelledby="t1" tabindex="0"><pre id="code"></pre></div>
 <div id="netlist-panel" role="tabpanel" aria-labelledby="t2" hidden><textarea id="net" spellcheck="false" hidden aria-label="Netlist"></textarea></div>
 <div id="vult-panel" role="tabpanel" aria-labelledby="t3" tabindex="0" hidden>
 <button id="download-vult" type="button" hidden disabled>Download Vult</button>
 <pre id="vult" hidden></pre></div>
 <p style="color:var(--dim);margin:.6rem 0 0;font-size:12px">Hover a line or a part to link them. The probe follows the selected node. Vult exports the circuit output.</p></aside>
 </main>
-<section id="audit-log" class="card">
-<div class="panel-head"><h2>Test log</h2>
-<button id="capture" type="button" disabled>Capture run</button>
-<button id="save-log" type="button" disabled>Export JSON</button></div>
-<p id="capture-status" role="status">Capture a browser simulation to compare settings. Runs last until you reload this page.</p>
-<div class="scroll"><table aria-label="Recorded browser simulations">
-<thead><tr><th>Time (UTC)</th><th>Circuit</th><th>Stimulus</th><th>Probe</th><th>RMS</th><th>Peak</th><th>Rate</th><th>Vult</th></tr></thead>
-<tbody id="runs"></tbody></table></div>
-</section>
-<section id="references" aria-label="References">
-<details id="catalog" class="card" hidden>
-  <summary>Barton module catalog</summary>
-  <p><a href="https://www.bartonmusicalcircuits.com/synthstuff.html#master">Barton master project list</a></p>
-  <div id="catalog-groups"></div>
-</details>
-<details id="audio-comparison" class="card">
-<summary>Compare audio · synthetic reference</summary>
-<p>A is the original synthetic signal. B has a known delay and lower level. Align and level-match them before comparing. This example uses generated tones.</p>
-<div id="ab-controls">
-  <button id="ab-prepare" type="button">Align and level-match</button>
-  <button id="ab-play" type="button" disabled>Play comparison</button>
-  <button id="ab-a" type="button" aria-pressed="true">Listen to A</button>
-  <button id="ab-b" type="button" aria-pressed="false">Listen to B</button>
+<section id="audit-log" class="card" aria-label="Test bench">
+<div class="panel-head">
+<div class="tabs" role="tablist" aria-label="Test tools">
+<button role="tab" id="measure-tab" aria-controls="measurements" aria-selected="true" class="on">Measurements</button>
+<button role="tab" id="compare-tab" aria-controls="compare" aria-selected="false" tabindex="-1">Compare</button>
+<button role="tab" id="history-tab" aria-controls="history" aria-selected="false" tabindex="-1">Test history <span id="count">0</span></button>
 </div>
-<output id="ab-result" role="status"></output>
-</details>
-<details class="card"><summary>Reference tests</summary>
-<button id="audit" hidden>POC 00 · Korg branch audit</button>
-<a id="reference-player" href="/references/poc-00">POC 00 · Behavioral player</a>
-<a id="falstad-reference" href="references/falstad-oscillator.html">Falstad relaxation oscillator</a>
-</details></section>
+<button id="capture" disabled>Capture run</button>
+<button id="report">Export report</button>
+</div>
+<p id="capture-status" role="status"></p>
+<div role="tabpanel" id="measurements" aria-labelledby="measure-tab">
+<div class="chart-grid">
+<div><div class="legend"><span>Gain · dB</span><span>Phase · degrees</span><small>Frequency · Hz</small></div>
+<canvas id="response" width="960" height="238" role="img" aria-label="Probe response from 20 Hz to 20 kHz"></canvas></div>
+<div><dl class="readings" id="readings"></dl><small>Probe response at 48 kHz using an 8,192-sample impulse. THD uses a coherent sine near the selected pitch. Latency is the impulse peak index.</small></div>
+</div>
+</div>
+<div role="tabpanel" id="compare" aria-labelledby="compare-tab" hidden>
+<div class="actions"><label>Compare <select id="mode">
+<option value="io">Input vs output</option>
+<option value="edit">Original vs modified</option>
+<option value="vult">Simulation vs Vult</option>
+<option value="spice">SPICE vs Vult</option>
+<option value="hardware">Hardware vs Vult</option>
+<option value="runs" disabled>Selected runs</option>
+</select></label>
+<label><input type="checkbox" id="match"> Match RMS for playback</label></div>
+<p id="explain"></p>
+<div id="hardware" hidden>
+<p>Play the stimulus through the physical circuit at a safe calibrated level. Load its mono 48 kHz WAV output, starting at the same sample. Trim leading samples with Delay. Enter the measured ratio between output and input volts per full scale. Files stay in this browser.</p>
+<div class="actions"><button id="stimulus">Save stimulus WAV</button>
+<label>Output WAV <input type="file" id="recording" accept=".wav"></label>
+<label>Delay (samples) <input type="number" id="offset" value="0" min="0" step="1"></label>
+<label>Calibration ratio <input id="calibration" type="number" min="0" step="any" value="1"></label>
+<label>Setup <input id="setup" placeholder="Revision, gain, load"></label></div></div>
+<div class="pair"><div><strong id="label-a"></strong><canvas id="trace-a" width="600" height="90"></canvas></div>
+<div><strong id="label-b"></strong><canvas id="trace-b" width="600" height="90"></canvas></div></div>
+<div class="actions"><button id="prepare">Prepare audio</button>
+<button data-track="0" disabled>Listen A</button><button data-track="1" disabled>Listen B</button>
+<button data-track="2" disabled>Difference</button><button id="stop" disabled>Stop</button></div>
+<p id="comparison-result" role="status"></p>
+</div>
+<div role="tabpanel" id="history" aria-labelledby="history-tab" hidden>
+<div class="actions"><button id="compare-runs" disabled>Compare selected</button>
+<button id="save-log" disabled>Export JSON</button><button id="csv" disabled>Export CSV</button></div>
+<p>Select two runs with the same probe, input and sample rate. Export before reloading.</p>
+<div class="scroll"><table aria-label="Recorded browser simulations">
+<thead><tr><th>Run</th><th>Time (UTC)</th><th>Circuit</th><th>Changes</th><th>Stimulus</th><th>Probe</th><th>RMS</th><th>Peak</th><th>Rate</th><th>Validation</th></tr></thead>
+<tbody id="runs"></tbody></table></div>
+</div>
+</section>
+<dialog id="library" aria-labelledby="library-title">
+<div class="panel-head"><h2 id="library-title">Circuit library</h2><button id="dismiss" aria-label="Close library">×</button></div>
+<input type="search" id="search" placeholder="Search circuits, categories or designers" aria-label="Search circuits" autofocus>
+<div class="actions" id="categories"></div><div id="entries"></div>
+<button id="import-library">Import circuit</button>
+</dialog>
+<script src="library.js?v=2"></script>
 <script>
 const mount=location.pathname.startsWith('/circuit2vult/')?'/circuit2vult':'';
 const hostedStudio=['/', '/studio'].includes(location.pathname.slice(mount.length)) && location.protocol !== 'file:';
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const $=s=>document.querySelector(s),SI={g:1e9,meg:1e6,k:1e3,m:1e-3,u:1e-6,n:1e-9,p:1e-12};
-if(hostedStudio)$('#falstad-reference').href=mount+'/references/falstad-oscillator.html';
-const PRE={
-  "RC low-pass":".netlist\nR1 in out 10k\nC1 out 0 100n\n.end",
-  "Two RC + pot (loaded)":".netlist\nVR1 in a 22k\nC1 a 0 10n\nR2 a out 10k\nC2 out 0 4.7n\n.end",
-  "Sallen-Key low-pass (op-amp)":".netlist\nR1 in a 10k\nR2 a b 10k\nC1 a out 20n\nC2 b 0 5n\nO1 out out b\n.end",
-  "RLC resonant":".netlist\nR1 in a 300\nL1 a out 100m\nC1 out 0 100n\n.end",
-  "Series RLC band-pass":".netlist\nL1 in a 100m\nC1 a out 100n\nR1 out 0 300\n.end",
-  "Series RLC high-pass":".netlist\nR1 in a 300\nC1 a out 100n\nL1 out 0 100m\n.end"
-};
 let C=[],nodes,NI,N,M,Ainv,fs=48000,probe,pos={},x=new Float64Array(1),ctx,proc,playing=0,ph=0,ring=new Float32Array(300),rin=new Float32Array(300),rw=0,dirty=0,ES=[];
 const fmt=v=>{const a=Math.abs(v);for(const[s,u]of[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']])if(a>=s*.9995)return+(v/s).toPrecision(3)+u;return v.toPrecision(3)};
 const val=s=>{const m=/^([\d.]+)(meg|[gkmunp])?$/i.exec(s||'');if(!m)throw Error('Bad value “'+s+'”');const v=+m[1]*(SI[(m[2]||'').toLowerCase()]||1);if(!Number.isFinite(v)||v<=0)throw Error('Value must be finite and positive');return v};
@@ -292,6 +327,7 @@ function moveProbe(node){
 $('#probe-node').addEventListener('change',e=>moveProbe(Number(e.target.value)));
 function gen(){
  resetMeasurement();
+ invalidateAnalysis();
  updateParts();
  $('#circuit-summary').textContent=C.map(c=>c.k==='O'
    ? `${c.n}: output ${nm(c.o)}, negative input ${nm(c.a)}, positive input ${nm(c.b)}`
@@ -386,11 +422,18 @@ function load(t,graph,preview,title="Edited netlist"){
   catch(error){
     [C,nodes,NI,N,M,Ainv,probe,x]=previous;
     circuitReady=false;
+    $('#vult').textContent='Correct the netlist first.';
+    invalidateAnalysis();
     $('#capture-status').textContent='Correct the netlist before recording. The diagram shows the last loaded circuit.';
     $('#msg').textContent=error.message;
     return false;
   }
   circuitReady=true;
+  $('#current').textContent=title;
+  if(title!=='Monotron · R71 / C21')$('#audit-panel').hidden=true;
+  $('#export').hidden=!hostedStudio;
+  $('#audit').hidden=!hostedStudio || title!=='Monotron · R71 / C21';
+  dirty=0;
   $('#circuit-name').textContent=title;
   $('#capture-status').textContent='Browser simulation · 4,096 samples before volume and clipping. Export runs before reloading.';
   draw();gen();controls();
@@ -430,7 +473,7 @@ $('#svg').addEventListener('keydown',event=>{
 });
 const hl=n=>{document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));n.forEach(a=>a&&document.querySelectorAll(`[data-c~="${a}"]`).forEach(e=>e.classList.add('hl')))};
 document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-c]');hl(t?t.dataset.c.split(' '):[])});
-$('#ctl').addEventListener('input',e=>{const c=C.find(c=>c.n==e.target.dataset.n);if(c){c.v=c.v0*Math.pow(10,+e.target.value);e.target.parentNode.querySelector('output').textContent=fmt(c.v)+' · '+(c.v/c.v0).toFixed(2)+'×';dirty=1;resetMeasurement();invalidateVult()}});
+$('#ctl').addEventListener('input',e=>{const c=C.find(c=>c.n==e.target.dataset.n);if(c){c.v=c.v0*Math.pow(10,+e.target.value);e.target.parentNode.querySelector('output').textContent=fmt(c.v)+' · '+(c.v/c.v0).toFixed(2)+'×';dirty=1;resetMeasurement();invalidateAnalysis();invalidateVult()}});
 $('#net').addEventListener('input',()=>{cancelPendingUpload();clearImportState();uploadVersion++;load($('#net').value)});
 $('#freq').oninput=()=>$('#fo').textContent=Math.round(40*Math.pow(100,+$('#freq').value))+' Hz';$('#freq').oninput();
 let vultRevision=0, vultTimer, downloadableVult='';
@@ -456,7 +499,7 @@ function invalidateVult(){
   vultRevision++;
   setVultDownload();
   clearTimeout(vultTimer);
-  if(!$('#vult').hidden){
+  if(!$('#vult').hidden && circuitReady){
     $('#vult').textContent='Updating Vult source…';
     vultTimer=setTimeout(()=>$('#t3').click(),300);
   }
@@ -464,18 +507,26 @@ function invalidateVult(){
 function selectTab(active){
   clearTimeout(vultTimer);
   $('#download-vult').hidden=active!=='t3';
-  for(const [button,panel] of [['t1','code'],['t2','net'],['t3','vult']]){
-    const selected=button===active;
-    const tab=$('#'+button);
+  activateTab($('#'+active));
+  $('#net').hidden=active!=='t2';
+  $('#vult').hidden=active!=='t3';
+}
+function activateTab(active){
+  for(const tab of active.parentElement.querySelectorAll('[role=tab]')){
+    const selected=tab===active;
     tab.classList.toggle('on',selected);
     tab.setAttribute('aria-selected',String(selected));
     tab.tabIndex=selected?0:-1;
     $('#'+tab.getAttribute('aria-controls')).hidden=!selected;
-    $('#'+panel).hidden=!selected;
   }
 }
-$('.tabs').addEventListener('keydown',event=>{
-  const tabs=[...$('.tabs').querySelectorAll('[role="tab"]:not([hidden])')];
+for(const tab of document.querySelectorAll('aside [role=tab]'))tab.onclick=()=>selectTab(tab.id);
+for(const tab of document.querySelectorAll('#audit-log [role=tab]'))tab.onclick=()=>{
+  activateTab(tab);
+  if(tab.id!=='compare-tab')stopComparison();
+};
+for(const group of document.querySelectorAll('.tabs'))group.addEventListener('keydown',event=>{
+  const tabs=[...group.querySelectorAll('[role="tab"]:not([hidden])')];
   const index=tabs.indexOf(event.target);
   const direction={ArrowLeft:-1,ArrowRight:1};
   if(index<0 || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
@@ -491,6 +542,7 @@ if(hostedStudio){
   $('#t3').hidden=false;
   $('#t3').onclick=async()=>{
     selectTab('t3');
+    if(!circuitReady){ $('#vult').textContent='Correct the netlist first.'; return; }
     const revision=++vultRevision;
     setVultDownload();
     $('#vult').textContent='Generating Vult for the circuit output. The listening probe remains independent.';
@@ -513,7 +565,7 @@ function currentNetlist(){
       ? [c.n,nodes[c.o],nodes[c.a],nodes[c.b]].join(' ')
       : [c.n,nodes[c.a],nodes[c.b],c.v.toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:20})].join(' ')).join('\n');
 }
-$('#play').onclick=async()=>{if(playing){proc.disconnect();playing=0;$('#play').setAttribute('aria-pressed','false');$('#play').className='';$('#play').textContent='▶ Listen';return}
+$('#play').onclick=async()=>{stopComparison();if(playing){proc.disconnect();playing=0;$('#play').setAttribute('aria-pressed','false');$('#play').className='';$('#play').textContent='▶ Listen';return}
  ctx=ctx||new AudioContext();await ctx.resume();if(ctx.sampleRate!=fs){fs=ctx.sampleRate;build();gen()}proc=ctx.createScriptProcessor(1024,0,1);proc.onaudioprocess=e=>run(1024,e.outputBuffer.getChannelData(0));proc.connect(ctx.destination);playing=1;$('#play').setAttribute('aria-pressed','true');$('#play').className='on';$('#play').textContent='■ Stop'};
 async function pdfText(f){if(!window.pdfjsLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=()=>no(Error('PDF reader could not load (offline?). Paste the netlist instead.'));document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
  const d=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let t='';for(let i=1;i<=Math.min(d.numPages,20);i++){const c=await(await d.getPage(i)).getTextContent();let y=null;for(const it of c.items){const q=Math.round(it.transform[5]);t+=(y!==null&&q!==y?'\n':' ')+it.str;y=q}t+='\n'}return t}
@@ -548,13 +600,13 @@ async function openAudit(signal,isCurrent=()=>true){
     ?'The wire is removed from the extracted geometry for this test. The image shows the original PDF.'
     :'Simulation uses an ideal input source and a '+audit.test_load+'Ω test load at OUT.';
   $('#audit-simulate').hidden=!audit.netlist;
-  $('#audit-simulate').onclick=()=>load(audit.netlist,audit.graph,null,"Monotron · R71 / C21");
+  $('#audit-simulate').onclick=()=>{load(audit.netlist,audit.graph,null,"Monotron · R71 / C21");selectTab('overview-tab')};
   $('#audit-panel').hidden=false;
   $('#audit-panel').scrollIntoView({block:'start'});
   $('#msg').textContent='';
 }
 if(hostedStudio){
-  $('#audit').hidden=false;
+
   const showAudit=async()=>{
     cancelPendingUpload();
     clearImportState();
@@ -976,7 +1028,7 @@ function clearReferenceResult(){
     referenceAudioUrl=undefined;
   }
   referenceResult.hidden=true;
-  $('#capture').hidden=false;
+  $('#audit-log').hidden=$('#export').hidden=false;
   $('main').hidden=false;
   $('#play').hidden=false;
 }
@@ -1046,7 +1098,9 @@ function showReferenceResult(model, uploaded=false){
   $('main').hidden=true;
   $('#play').hidden=true;
   referenceResult.hidden=false;
-  $('#capture').hidden=true;
+  $('#audit-log').hidden=$('#export').hidden=true;
+  $('#current').textContent=model.title;
+  invalidateAnalysis();
 }
 async function localNetlist(file,type){
   if(type==='application/pdf')return pdfNetlist(file);
@@ -1062,94 +1116,6 @@ async function localNetlist(file,type){
   if(explicit.test(text))return text;
   throw Error('Markdown needs one spice or netlist code block, or a .netlist … .end block.');
 }
-const abRate=48000, abFrames=abRate*2, abTestDelay=24;
-let abSignals, abContext, abPlayback, abSelected=0;
-function syntheticComparison(){
-  const original=Float32Array.from({length:abFrames},(_,i)=>{
-    const t=i/abRate, envelope=Math.sin(Math.PI*i/abFrames)**2;
-    return .35*envelope*(Math.sin(2*Math.PI*(150*t+240*t*t))+.25*Math.sin(2*Math.PI*913*t));
-  });
-  const delayed=Float32Array.from({length:abFrames+abTestDelay},(_,i)=>
-    i>=abTestDelay?.5*original[i-abTestDelay]:0);
-  let bestDelay=0,bestScore=-Infinity;
-  for(let offset=0;offset<=96;offset++){
-    let product=0, aEnergy=0,bEnergy=0;
-    for(let i=0;i<original.length;i+=4){
-      const a=original[i],b=delayed[i+offset]??0;
-      product+=a*b;
-      aEnergy+=a*a;
-      bEnergy+=b*b;
-    }
-    const score=product/Math.sqrt(aEnergy*bEnergy);
-    if(score>bestScore){bestScore=score;bestDelay=offset}
-  }
-  const aligned=Float32Array.from(original,(_,i)=>delayed[i+bestDelay]??0);
-  const energy=signal=>signal.reduce((sum,x)=>sum+x*x,0);
-  const gain=Math.sqrt(energy(original)/energy(aligned));
-  const matched=aligned.map(x=>x*gain);
-  const residual=Math.sqrt(energy(original.map((x,i)=>x-matched[i]))/energy(original));
-  return {signals:[original,matched],delay:bestDelay,gain,residual};
-}
-function stopComparison(){
-  const playback=abPlayback;
-  if(!playback)return;
-  abPlayback=undefined;
-  for(const source of playback.sources)source.stop();
-  $('#ab-play').textContent='Play comparison';
-}
-function selectComparison(index){
-  abSelected=index;
-  $('#ab-a').setAttribute('aria-pressed',String(index===0));
-  $('#ab-b').setAttribute('aria-pressed',String(index===1));
-  abPlayback?.gains.forEach((gain,i)=>gain.gain.setTargetAtTime(i===index?.45:0,abContext.currentTime,.005));
-}
-$('#ab-a').onclick=()=>selectComparison(0);
-$('#ab-b').onclick=()=>selectComparison(1);
-$('#audio-comparison').addEventListener('toggle',event=>{if(!event.target.open)stopComparison()});
-$('#ab-prepare').onclick=()=>{
-  stopComparison();
-  const {signals,delay,gain,residual}=syntheticComparison();
-  abSignals=signals;
-  $('#ab-result').textContent='B aligned by '+delay+' samples ('+(1000*delay/abRate).toFixed(2)+
-    ' ms). B gain: '+(20*Math.log10(gain)).toFixed(2)+' dB. Aligned RMS residual: '+(residual*100).toFixed(4)+'%.';
-  $('#ab-play').disabled=false;
-};
-$('#ab-play').onclick=async()=>{
-  if(abPlayback){stopComparison();return}
-  const button=$('#ab-play');
-  button.disabled=true;
-  try{
-    abContext??=new AudioContext();
-    await abContext.resume();
-    if(!$('#audio-comparison').open)return;
-    const start=abContext.currentTime+.025;
-    const gains=[];
-    const sources=abSignals.map((samples,i)=>{
-      const source=abContext.createBufferSource();
-      source.buffer=abContext.createBuffer(1,samples.length,abRate);
-      source.buffer.copyToChannel(samples,0);
-      const gain=abContext.createGain();
-      gain.gain.value=i===abSelected?.45:0;
-      source.connect(gain).connect(abContext.destination);
-      gains.push(gain);
-      return source;
-    });
-    const playback={sources,gains};
-    abPlayback=playback;
-    sources[0].onended=()=>{
-      if(abPlayback!==playback)return;
-      abPlayback=undefined;
-      button.textContent='Play comparison';
-    };
-    for(const source of sources)source.start(start);
-    button.textContent='Stop comparison';
-  }catch(error){
-    $('#ab-result').textContent='Could not play the comparison. '+error.message;
-  }finally{
-    button.disabled=false;
-  }
-};
-
 let uploadVersion=0, pendingUpload, activeFile;
 const importTitles={
   analyzing:'Analyzing file',
@@ -1225,7 +1191,7 @@ async function openFile(file){
     const type=uploadType(file);
     const model=hostedStudio?await hostedGraph(file,type,request.signal):{netlist:await localNetlist(file,type)};
     if(version!==uploadVersion || request.signal.aborted)return;
-    $('#pre').selectedIndex=-1;
+    $('#audit-panel').hidden=true;
     if(model===null){
       await openAudit(request.signal);
       showPdfIntake();
@@ -1266,83 +1232,12 @@ $('#file').onchange=e=>{
   openFile(file);
 };
 addEventListener('dragover',e=>{e.preventDefault();document.body.id='drop'});addEventListener('dragleave',()=>document.body.id='');addEventListener('drop',e=>{e.preventDefault();document.body.id='';openFile(e.dataTransfer.files[0])});
-const examplePicker=$('#pre');
-examplePicker.innerHTML=Object.keys(PRE).map(k=>`<option>${k}</option>`).join('');
 const repoDocument=path=>'https://github.com/mdmarinato/circuit-to-vult/blob/main/'+path;
-const categoryNames={analog:'Analog',digital:'Digital',hybrid:'Hybrid'};
-async function addCatalogExamples(){
-  const response=await fetch(mount+'/studio/circuits');
-  if(!response.ok)return;
-  const entries=await response.json();
-  if(!entries.length)return;
-  const catalog=$('#catalog');
-  for(const [category,label] of Object.entries(categoryNames)){
-    const modules=entries.filter(entry=>entry.category===category);
-    if(!modules.length)continue;
-    const heading=document.createElement('h3');
-    heading.textContent=label;
-    const group=document.createElement('optgroup');
-    group.label='Catalog · '+label;
-    const grid=document.createElement('div');
-    grid.className='catalog-grid';
-    for(const entry of modules){
-      const value='catalog:'+entry.id;
-      const status=entry.status==='reference'?'Test reference':'Validated';
-      group.append(new Option(entry.name+' · '+status,value));
-      const item=document.createElement('article'),title=document.createElement('h4');
-      item.className='catalog-item';
-      title.textContent=entry.name;
-      const state=document.createElement('p');
-      state.textContent=status;
-      const open=document.createElement('button');
-      open.type='button';
-      open.textContent='Open example';
-      open.onclick=()=>{
-        examplePicker.value=value;
-        examplePicker.onchange();
-        catalog.open=false;
-      };
-      const readme=document.createElement('a');
-      readme.href=repoDocument(entry.readme);
-      readme.textContent='Module README';
-      item.append(title,state,open,' ',readme);
-      grid.append(item);
-    }
-    examplePicker.append(group);
-    $('#catalog-groups').append(heading,grid);
-  }
-  catalog.hidden=false;
-}
-examplePicker.onchange=async()=>{
-  cancelPendingUpload();
-  clearImportState();
-  const version=++uploadVersion;
-  const value=examplePicker.value;
-  clearReferenceResult();
-  $('#audit-panel').hidden=true;
-  showPdfIntake();
-  if(!value.startsWith('catalog:')){
-    load(PRE[value],null,null,value);
-    return;
-  }
-  $('#msg').textContent='Loading circuit example…';
-  try{
-    const id=value.slice('catalog:'.length);
-    const response=await fetch(mount+'/studio/circuits/'+encodeURIComponent(id));
-    if(!response.ok)throw Error('Could not load this circuit example.');
-    const model=await response.json();
-    if(version===uploadVersion){
-      showReferenceResult(model);
-      $('#msg').textContent='';
-    }
-  }catch(error){
-    if(version===uploadVersion)$('#msg').textContent=error.message;
-  }
-};
-if(hostedStudio)addCatalogExamples().catch(error=>console.warn('Could not list circuit examples.',error));
 </script>
-<script src="audit.js"></script>
+<script src="audit.js?v=2"></script>
+<script src="instruments.js?v=2"></script>
+<script src="comparison.js?v=2"></script>
 <script>
-load(PRE["RC low-pass"],null,null,"RC low-pass");
+openEntry(library.find(item=>item.id==="rc-low-pass"));
 frame();
 </script></body></html>

@@ -7,7 +7,7 @@ Pin wiring, simulation, the exact manual, and compatible scans have reproducible
 1. Use a physical unit and an interface rated for the measured input and output voltages. Follow the power requirements for the board revision. Record revision, supply, output, control positions, and load. Measure interface loopback level and noise.
 2. Capture input and output simultaneously. To reproduce the example, use a 110 Hz sine at 3 V peak **at the module**, nominal control settings, and at least 4 seconds of usable audio at 48 kHz. For other conditions, record them and render the model accordingly.
 3. Document calibration, gain, offset, and alignment. Compare calibrated output in volts. Use waveform, spectrum, and LFO metrics when supported by the signals. Keep listening gain separate. Save file hashes and the model version.
-4. Add the trial and its limits to the circuit record. The synthetic Studio comparison verifies the comparison method with a known pair.
+4. Add the trial and its limits to the circuit record. The [Studio WAV tool](studio.md#compare) is limited to supported linear models. Preserve the complete BMC011 recording and analyze it separately.
 
 ## Monotron Delay complete circuit
 

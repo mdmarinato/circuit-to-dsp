@@ -8,6 +8,8 @@ Version 0.3.1 recognizes 10 of 24 OCR fields at 96 DPI and 0 of 24 at 72 DPI in 
 
 The live Circuit2DSP Studio runs on the Oracle VPS behind a Cloudflare Tunnel. The Freeforge Worker routes Studio and API requests to the tunnel. The current public address and the legacy Freeforge path both responded after deployment. [Live Studio](https://circuit2dsp.mdmarinato.dpdns.org/) · [Freeforge Worker](https://github.com/mdmarinato/freeforge) · [Legacy address](https://freeforge.mdmarinato.workers.dev/circuit2vult/)
 
+On December 14, 2026, the VPS moved from `ee3a549` to `bf77678`. The public Studio assets matched the revision and a two-run JSON export passed.
+
 On December 9, 2026, production moved from `ae0e178` to `92333d8` from `codex/circuit2dsp-foundation`. The VPS runs `circuit2vult.service` on loopback port 3010. After deployment, the public API returned the Studio catalog, recognized and exported the intact high-pass RC scan as Vult, and withheld the draft for the open-wire scan. Use the [deployment procedure](#deploy-under-the-freeforge-domain) for future application updates and repeat those public checks. [Deployed commit](https://github.com/mdmarinato/circuit-to-vult/commit/92333d8fa1d8185799a5e031b3ef15a95daaf6db) · [Revision checks](https://github.com/mdmarinato/circuit-to-vult/actions/runs/48396116176)
 
 The origin hostname also accepts public requests. Routing it exclusively through the Worker requires an Access policy and service credentials.
@@ -152,7 +154,7 @@ For scanned PDFs, PNG, JPEG or still GIF images, select the symbol region, then 
 
 ## Falstad relaxation oscillator
 
-Select **Falstad relaxation oscillator** under **Reference tests** in Studio. The reference overlays CircuitJS and compiled Vult traces, reports their frequency difference and links the Vult source and original CircuitJS circuit. [Falstad circuit data](../fixtures/falstad/relaxation-oscillator.ctz) · [Vult model](../web/references/falstad_oscillator.vult) · [Measurements](../web/references/falstad-oscillator.json)
+Select **Relaxation oscillator** in **Circuit library** in Studio. The reference overlays CircuitJS and compiled Vult traces, reports their frequency difference and links the Vult source and original CircuitJS circuit. [Falstad circuit data](../fixtures/falstad/relaxation-oscillator.ctz) · [Vult model](../web/references/falstad_oscillator.vult) · [Measurements](../web/references/falstad-oscillator.json)
 
 The circuit is a 5 V Schmitt trigger with a 100 kΩ / 10 kΩ positive-feedback divider. A 1 kΩ series resistor and the 99.5 kΩ active side of the potentiometer drive the 39 nF timing capacitor. The capacitor returns to the loaded midpoint of the 10 kΩ / 10 kΩ divider. The second op-amp buffers the timing node. The Vult model solves the charge and discharge of that loaded RC network in closed form and starts in steady state. Use `process(0.0)` for Audio Out and `process(1.0)` for Audio 2 with separate, synchronized instance states. Both outputs are in volts. Compile with `vultc -jscode -samplerate 48000 web/references/falstad_oscillator.vult`.
 
@@ -166,15 +168,15 @@ The frequency difference is 0.33%. The phase-aligned RMS differences are 0.074 V
 
 ## Korg Monotron Delay
 
-POC 00 is one entry in the Studio reference tests.
+Open **Monotron Delay** in the library, then choose **Inspect source branch** for the audit and the POC 00 player.
 
 The instrument is a behavioral player. The electrical audit covers the R71/C21/R73 branch and its open-wire control. Prepare the official PDF with the command below. Full schematic recovery and electrical validation of the complete instrument remain open.
 
-## Circuit record and synthetic audio comparison
+## Circuit record and audio comparison
 
 The BMC011 view renders the existing catalog record as three independent evidence axes and downloads a JSON projection. The record includes the original schematic revision and fingerprint, hashes for the returned netlist and Vult, and the same stimulus shown next to the generated audio. Scan import hashes the matched netlist returned by the service.
 
-The synthetic A/B example measures a 24-sample offset at 48 kHz and a 6.02 dB gain correction, then schedules both aligned sources at the same Web Audio start time. It demonstrates the comparison method with known signals. [Physical capture and assistive testing](physical-validation.md)
+The [Studio comparison tools](studio.md) use active circuit settings or selected captures. The hardware mode requires a local WAV and manual alignment. [Physical capture and assistive testing](physical-validation.md)
 
 ## Hosting
 

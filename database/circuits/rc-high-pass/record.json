@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "rc-high-pass",
+  "name": "RC high-pass",
+  "designer": "Circuit2DSP",
+  "type": "analog",
+  "example": {
+    "listed": true,
+    "status": "reference"
+  },
+  "studio": {
+    "category": "Filters",
+    "mode": "simulation",
+    "netlist": ".netlist\nC1 in out 100n\nR1 out 0 10k\n.end",
+    "spice": true
+  }
+}

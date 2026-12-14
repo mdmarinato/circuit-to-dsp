@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "sallen-key",
+  "name": "Sallen-Key low-pass (op-amp)",
+  "designer": "Circuit2DSP",
+  "type": "analog",
+  "example": {
+    "listed": true,
+    "status": "reference"
+  },
+  "studio": {
+    "category": "Filters",
+    "mode": "simulation",
+    "netlist": ".netlist\nR1 in a 10k\nR2 a b 10k\nC1 a out 20n\nC2 b 0 5n\nO1 out out b\n.end",
+    "spice": true
+  }
+}
