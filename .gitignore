@@ -10,3 +10,6 @@ node_modules/
 
 # Circuit reference media and reproducible audio prepared locally.
 /database/circuits/*/local/
+
+# Local verification reports.
+/build/

@@ -42,11 +42,66 @@ async function studioResponse(page, netlist, kernel) {
   }, { netlist, kernel, rate });
 }
 
+async function auditMobileAccessibility(browser) {
+  const page = await browser.newPage({
+    viewport: {width: 320, height: 800}, hasTouch: true, isMobile: true,
+    reducedMotion: "reduce",
+  });
+  try {
+    await page.goto(url + "/");
+    await page.addScriptTag({path: process.env.AXE_CORE});
+    async function check(state) {
+      const findings = await page.evaluate(async () => ({
+        overflow: document.documentElement.scrollWidth > innerWidth,
+        violations: (await axe.run({
+          runOnly: {type:"tag", values:["wcag2a","wcag2aa","wcag21aa","wcag22aa"]},
+        })).violations.map(({id, nodes}) => ({id, targets:nodes.map(node=>node.target)})),
+      }));
+      assert.deepEqual(findings, {overflow:false,violations:[]}, state);
+      console.log("axe at 320px:", state);
+    }
+    await check("initial Studio");
+    await page.locator("#audio-comparison summary").press("Enter");
+    await page.locator("#ab-prepare").press("Enter");
+    await check("synthetic comparison");
+    await page.locator("#audio-comparison summary").press("Enter");
+    await page.locator("#file").setInputFiles("fixtures/raster/high_pass_open_scan.pdf");
+    await page.getByRole("button",{name:"Open Manual review"}).press("Enter");
+    await check("manual review");
+    if (raster_reports) {
+      const report = structuredClone(raster_reports.high_pass_scan);
+      delete report.draft_review;
+      const field = report.components.find(part => part.kind === "C").fields.value;
+      field.candidate = null;
+      field.readings.push(...field.readings);
+      await page.locator("#file").setInputFiles("fixtures/raster/high_pass_scan.pdf");
+      await page.getByRole("button", {name:"Open Manual review"}).press("Enter");
+      await page.locator("#proposal-file").setInputFiles({
+        name: "pending-label.json", mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(report)),
+      });
+      await page.getByRole("button", {name:"Go to next label"}).waitFor();
+      const summary = page.locator("#proposal-evidence summary").getByText("C1 value · Review needed");
+      await summary.press("Enter");
+      const group = summary.locator("..");
+      assert.equal(await group.getByRole("button", {name:/Inspect crop/}).count(),
+        new Set(field.readings.map(item => item.box.join(","))).size);
+      await check("scan with unresolved value");
+    }
+    await page.locator("#pre").selectOption("catalog:bmc011");
+    await page.getByRole("heading",{name:"Circuit record"}).waitFor();
+    await check("BMC011 record");
+  } finally {
+    await page.close();
+  }
+}
+
 async function main() {
   const browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
   });
   try {
+    if(process.env.AXE_CORE)await auditMobileAccessibility(browser);
     const page = await browser.newPage();
     await page.route("**/*", route => {
       const requestUrl = new URL(route.request().url());
@@ -57,6 +112,84 @@ async function main() {
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(url + "/");
     await page.locator('#pre option[value="catalog:bmc011"]').waitFor({ state: "attached" });
+    await page.setViewportSize({ width: 320, height: 800 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const probePicker = page.getByRole("combobox", { name: "Listening probe" });
+    await probePicker.press("Home");
+    assert.equal(await page.locator("#pn").textContent(), await probePicker.locator("option:checked").textContent());
+    assert.equal(await page.evaluate(() => document.activeElement.id), "probe-node");
+    const diagram = page.getByRole("group", {name: "Live circuit visualization"});
+    await diagram.getByRole("button", {pressed: true}).press("ArrowRight");
+    const focusedNode = diagram.locator('[role="button"]:focus');
+    const nodeLabel = await focusedNode.getAttribute("aria-label");
+    await focusedNode.press("Space");
+    assert.equal(await focusedNode.getAttribute("aria-pressed"), "true");
+    assert.equal(nodeLabel, "Listen at node " + await probePicker.locator("option:checked").textContent());
+    await page.setViewportSize({ width: 1280, height: 720 });
+    const equationsTab = page.getByRole("tab", { name: "Model equations" });
+    await equationsTab.press("ArrowRight");
+    const netlistTab = page.getByRole("tab", { name: "Netlist", selected: true });
+    assert.equal(await netlistTab.getAttribute("tabindex"), "0");
+    assert.equal(await equationsTab.getAttribute("tabindex"), "-1");
+    await page.getByRole("tabpanel", { name: "Netlist" }).getByRole("textbox").waitFor();
+    await netlistTab.press("Home");
+    assert.equal(await equationsTab.getAttribute("aria-selected"), "true");
+
+    assert.equal(await page.locator("#parts tr").count(), 2);
+    await page.locator("#capture").click();
+    assert.equal(await page.locator("#runs tr").count(), 1);
+    const logDownload = page.waitForEvent("download");
+    await page.locator("#save-log").click();
+    const log = JSON.parse(fs.readFileSync(await (await logDownload).path(), "utf8"));
+    assert.equal(log.schema_version, 1);
+    assert.equal(log.runs.length, 1);
+    const [snapshot] = log.runs;
+    assert.equal(snapshot.independent_comparison, "not_run");
+    assert.equal(snapshot.probe, await page.locator("#pn").textContent());
+    assert.equal(snapshot.samples, 4096);
+    assert.equal(snapshot.sample_rate_hz, 48000);
+    assert.ok(snapshot.peak_v >= snapshot.rms_v && snapshot.rms_v > 0);
+    assert.equal(snapshot.components.length, 2);
+    assert.match(snapshot.netlist, /R1/i);
+
+    const originalNetlist = await page.locator("#net").inputValue();
+    const graphRoute = "**/circuit-graph";
+    let finishRequest;
+    const pendingRequest = new Promise(resolve => { finishRequest = resolve; });
+    await page.route(graphRoute, async route => {
+      await pendingRequest;
+      await route.abort().catch(() => {});
+    });
+    const requested = page.waitForRequest(request => request.url().endsWith("/circuit-graph"));
+    try {
+      await page.locator("#file").setInputFiles("examples/vector_rc.pdf");
+      await requested;
+      await page.getByRole("heading", {name: "Analyzing file"}).waitFor();
+      await page.getByRole("progressbar", {name: "Analyzing circuit"}).waitFor();
+      assert.match(await page.locator("#import-file").textContent(), /vector_rc\.pdf/);
+      await page.getByRole("button", { name: "Cancel upload" }).press("Enter");
+      await page.getByRole("status").filter({ hasText: "Upload canceled." }).waitFor();
+      assert.equal(await page.locator("#net").inputValue(), originalNetlist);
+      assert.equal(await page.evaluate(() => document.activeElement.id), "convert-file");
+    } finally {
+      finishRequest();
+      await page.unroute(graphRoute);
+    }
+    await page.locator("#file").setInputFiles({
+      name: "oversize.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.alloc(10 * 1024 * 1024 + 1),
+    });
+    await page.getByRole("status").filter({ hasText: "Choose a file of up to 10 MB" }).waitFor();
+    assert.equal(await page.locator("#net").inputValue(), originalNetlist);
+    await page.locator("#file").setInputFiles({
+      name: "archive.zip",
+      mimeType: "application/zip",
+      buffer: Buffer.from("not a circuit"),
+    });
+    await page.getByRole("status").filter({hasText: "Choose a PDF, PNG, JPEG, still GIF, Markdown or text netlist."}).waitFor();
+    await page.getByRole("button", {name: "Choose another file"}).waitFor();
+    assert.equal(await page.locator("#net").inputValue(), originalNetlist);
     await page.locator("#catalog summary").click();
     await page.locator("#catalog").getByRole("heading", { name: "Analog" }).waitFor();
     await page.locator("#catalog").getByRole("button", { name: "Open example" }).click();
@@ -68,6 +201,41 @@ async function main() {
       "https://www.bartonmusicalcircuits.com/saw/pic.jpg");
     assert.equal(await page.locator("#reference-demos a").count(), 3);
     await page.waitForFunction(() => document.querySelector("#reference-result audio").duration === 4);
+    const card = page.locator("#reference-card");
+    await card.getByText(/18 nominal color-scan cases passed/).waitFor();
+    await card.getByText("Paired physical audio pending.", {exact:true}).waitFor();
+    const cardDownload = page.waitForEvent("download");
+    await card.getByRole("button", {name:"Download record JSON"}).click();
+    const cardData = JSON.parse(fs.readFileSync(await (await cardDownload).path(), "utf8"));
+    assert.equal(cardData.id, "bmc011");
+    assert.equal(cardData.hardware.status, "pending");
+    for (const [field, element] of [["netlist_sha256", "#reference-netlist"], ["vult_sha256", "#reference-source"]]) {
+      const content = await page.locator(element).textContent();
+      assert.equal(cardData[field], createHash("sha256").update(content).digest("hex"));
+    }
+
+    const comparison = page.locator("#audio-comparison");
+    await comparison.locator("summary").press("Enter");
+    await comparison.getByRole("button", {name:"Align and level-match"}).press("Enter");
+    await comparison.getByText(/24 samples \(0\.50 ms\).*6\.02 dB.*0\.0000%/).waitFor();
+    await page.evaluate(() => {
+      const start = AudioBufferSourceNode.prototype.start;
+      window.comparisonStarts = [];
+      AudioBufferSourceNode.prototype.start = function(when) {
+        window.comparisonStarts.push(when);
+        return start.call(this, when);
+      };
+    });
+    await comparison.getByRole("button", {name:"Play comparison"}).click();
+    await comparison.getByRole("button", {name:"Stop comparison"}).waitFor();
+    await comparison.getByRole("button", {name:"Listen to B"}).press("Enter");
+    await comparison.getByRole("button", {name:"Listen to B",pressed:true}).waitFor();
+    const starts = await page.evaluate(() => window.comparisonStarts);
+    assert.equal(starts.length,2);
+    assert.equal(starts[0],starts[1]);
+    await comparison.getByRole("button", {name:"Stop comparison"}).click();
+    await comparison.locator("summary").press("Enter");
+
     await page.locator("#pre").selectOption("RC low-pass");
     await page.locator("#reference-result").waitFor({ state: "hidden" });
     for (const bmcPdf of [process.env.BMC011_PDF, process.env.BMC011_SCAN_PDF].filter(Boolean)) {
@@ -75,6 +243,11 @@ async function main() {
       await page.locator("#file").setInputFiles(bmcPdf);
       await page.locator("#reference-result").waitFor({ state: "visible" });
       assert.match(await page.locator("#reference-title").textContent(), /BMC011/);
+      const recordRequest = page.waitForEvent("download");
+      await page.locator("#reference-download-card").click();
+      const uploadedCard = JSON.parse(fs.readFileSync(await (await recordRequest).path(), "utf8"));
+      assert.equal(uploadedCard.netlist_sha256,
+        createHash("sha256").update(await page.locator("#reference-netlist").textContent()).digest("hex"));
       if (bmcPdf === process.env.BMC011_SCAN_PDF) {
         assert.match(await page.locator("#reference-status").textContent(), /Matched visible connections/);
       }
@@ -290,13 +463,18 @@ async function main() {
     await page.locator("#file").setInputFiles("fixtures/raster/high_pass_open_scan.pdf");
     await page.locator("#pdf-pages").getByText("Page 1 · Raster image", { exact: true }).waitFor({ state: "attached" });
     assert.ok(await page.getByRole("button", { name: "Check a straight span" }).isHidden());
-    assert.match(await page.locator("#msg").textContent(), /Open Manual review/);
-    await page.locator("#pdf-intake summary").click();
+    await page.getByRole("heading", {name: "Needs your review"}).waitFor();
+    const openReview = page.getByRole("button", { name: "Open Manual review" });
+    await openReview.press("Enter");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "pdf-details-label");
+    await page.setViewportSize({ width: 320, height: 800 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.setViewportSize({ width: 1280, height: 720 });
     await page.waitForFunction(() => document.querySelector("#pdf-review img").naturalWidth > 0);
     const reviewImage = page.locator("#pdf-review img");
     const reviewBox = await reviewImage.boundingBox();
     for (const [start, end, expected] of [
-      [282, 291, "Continuous dark pixels along this span."],
+      [285, 291, "Continuous dark pixels along this span."],
       [275, 284, /Longest gap · [1-9][0-9]* preview pixels/],
     ]) {
       await page.getByRole("button", { name: "Check a straight span" }).click();
@@ -356,7 +534,7 @@ async function main() {
       for (const variant of ["high_pass_scan", "low_pass_scan"]) {
         await page.locator("#file").setInputFiles(`fixtures/raster/${variant}.pdf`);
         await page.locator("#pdf-pages").getByText("Page 1 · Raster image", { exact: true }).waitFor({ state: "attached" });
-        await page.locator("#pdf-intake summary").click();
+        await page.locator("#pdf-details-label").click();
         await generateOnPage();
         await page.locator("#proposal-message").getByText(/Review the highlighted routes/).waitFor();
         assert.equal(await page.locator("#proposal-overlay polyline").count(), 4);
@@ -369,7 +547,14 @@ async function main() {
         const capacitor = page.getByLabel("C Value", { exact: true });
         await capacitor.fill("");
         assert.ok(await page.locator("#proposal-export").isDisabled());
+        await page.setViewportSize({ width: 320, height: 800 });
+        await page.locator("#proposal-message").getByText(/valid C Value/).waitFor();
+        await page.getByRole("button", { name: "Go to next label" }).press("Enter");
+        assert.ok(await capacitor.evaluate(input => input === document.activeElement));
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         await capacitor.fill("100n");
+        assert.ok(await page.getByRole("button", { name: "Go to next label" }).isHidden());
+        await page.setViewportSize({ width: 1280, height: 720 });
         await page.locator("#proposal-confirm").check();
         const downloaded = page.waitForEvent("download");
         await page.locator("#proposal-export").click();
@@ -406,9 +591,11 @@ async function main() {
     assert.ok(Math.abs(dc[0] - 22 / 47) < 1e-8);
     assert.ok(Math.abs(dc[1] - 44 / 69) < 1e-8);
 
-    for (const [fixtureName, kind, reference, before, after] of [
-      ["series_rlc", "rlc_low_pass", "rlc", "100m", "200m"],
-      ["sallen_key", "sallen_key", "sallen_key", "20n", "40n"],
+    for (const [fixtureName, kind, reference, before, after, dcGain] of [
+      ["series_rlc", "rlc_low_pass", "rlc", "100m", "200m", 1],
+      ["series_rlc_band_pass", "rlc_band_pass", "rlc_band_pass", "100m", "200m", 0],
+      ["series_rlc_high_pass", "rlc_high_pass", "rlc_high_pass", "100m", "200m", 0],
+      ["sallen_key", "sallen_key", "sallen_key", "20n", "40n", 1],
     ]) {
       const baseline = fs.readFileSync(`examples/${fixtureName}.cir`, "utf8");
       const variants = [[baseline, reference], [baseline.replace(before, after), reference + "_changed"]];
@@ -423,7 +610,7 @@ async function main() {
         assert.equal(model.kind, kind);
         const { impulse, vult } = await studioResponse(page, netlist, model.kernel);
         maxImpulseError = Math.max(maxImpulseError, ...impulse.map((sample, i) => Math.abs(sample - vult[i])));
-        assert.ok(Math.abs(vult.reduce((sum, sample) => sum + sample, 0) - 1) < 1e-8);
+        assert.ok(Math.abs(vult.reduce((sum, sample) => sum + sample, 0) - dcGain) < 1e-8);
         measurements.push(spice[key].map(([frequency, gain, phase]) => {
           const actual = response(vult, frequency);
           maxGainError = Math.max(maxGainError, Math.abs(actual[0] - gain));
@@ -483,6 +670,8 @@ async function main() {
       ["examples/loaded_rc.cir", "Two-stage RC ladder", "rc_ladder.vult"],
       ["examples/loaded_rc_multipage.pdf", "Two-stage RC ladder", "rc_ladder.vult"],
       ["examples/series_rlc.cir", "Series RLC low-pass", "rlc_low_pass.vult"],
+      ["examples/series_rlc_band_pass.cir", "Series RLC band-pass", "rlc_band_pass.vult"],
+      ["examples/series_rlc_high_pass.cir", "Series RLC high-pass", "rlc_high_pass.vult"],
       ["fixtures/kicad/series_rlc.pdf", "Series RLC low-pass", "rlc_low_pass.vult"],
       ["examples/sallen_key.cir", "Unity-gain Sallen-Key low-pass", "sallen_key.vult"],
       ["fixtures/kicad/sallen_key.pdf", "Unity-gain Sallen-Key low-pass", "sallen_key.vult"],

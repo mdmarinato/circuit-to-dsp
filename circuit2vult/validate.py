@@ -15,7 +15,7 @@ from collections import defaultdict
 
 @dataclass
 class ValidationResult:
-    """Resultado de validação de um bloco"""
+    """Measured validation result for a circuit block."""
     bloco: str
     teste: str  # 'dc', 'ac', 'tran'
     erro_db: float
@@ -27,7 +27,7 @@ class ValidationResult:
 
 
 class VultValidator:
-    """Valida código Vult contra simulação SPICE"""
+    """Compare Vult and SPICE measurements."""
     
     def __init__(self, vult_dir: Path, spice_dir: Path, sample_rate: float = 48000.0):
         self.vult_dir = vult_dir
@@ -35,12 +35,11 @@ class VultValidator:
         self.sample_rate = sample_rate
         self.dt = 1.0 / sample_rate
         
-        # Verifica se compilador Vult existe
         self.vultc_path = self._find_vultc()
         self.ngspice_path = self._find_ngspice()
     
     def _find_vultc(self) -> Optional[str]:
-        """Procura compilador Vult"""
+        """Locate the Vult compiler."""
         for path in ["vultc", "vult", "/usr/local/bin/vultc", "/opt/vult/bin/vultc"]:
             try:
                 result = subprocess.run([path, "--version"], capture_output=True, timeout=5)
@@ -51,7 +50,7 @@ class VultValidator:
         return None
     
     def _find_ngspice(self) -> Optional[str]:
-        """Procura ngspice"""
+        """Locate ngspice."""
         for path in [
             "ngspice",
             "ngspice_con.exe",
@@ -69,7 +68,7 @@ class VultValidator:
         return None
     
     def compile_vult(self, vult_file: Path, output_c: Path) -> Tuple[bool, str]:
-        """Compila arquivo Vult para C"""
+        """Compile Vult to C."""
         if not self.vultc_path:
             return False, "vultc not found"
         
@@ -78,10 +77,10 @@ class VultValidator:
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
             return result.returncode == 0, result.stdout + result.stderr
         except Exception as e:
-            return False, f"Erro ao compilar Vult: {e}"
+            return False, f"Vult compilation failed: {e}"
     
     def run_spice_simulation(self, cir_file: Path, output_raw: Path) -> Tuple[bool, str]:
-        """Roda simulação SPICE"""
+        """Run a SPICE simulation."""
         if not self.ngspice_path:
             return False, "ngspice not found"
         
@@ -90,24 +89,22 @@ class VultValidator:
             result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
             return result.returncode == 0, result.stdout + result.stderr
         except Exception as e:
-            return False, f"Erro ao rodar SPICE: {e}"
+            return False, f"SPICE simulation failed: {e}"
     
     def generate_vult_testbench(self, block_name: str, spice_cir: Path) -> str:
-        """
-        Gera testbench Vult que replica os estímulos do SPICE
-        """
-        # Por enquanto, template genérico
+        """Generate a testbench scaffold for matching the SPICE stimulus."""
+        # The generic scaffold still needs a block-specific stimulus.
         return f'''// SPICE validation testbench for {block_name}
 // Auto-generated
 
 #include "{block_name}.vult"
 
 process test_{block_name}() -> out vout: float {{
-  // Instancia o bloco
+  // Instantiate the block
   let sig = {block_name}(/* inputs */);
   
   // Apply an impulse to measure frequency response.
-  // ou sweep de frequência
+  // Alternatively, sweep the input frequency.
   vout = sig;
 }}'''
 
@@ -132,7 +129,7 @@ process test_{block_name}() -> out vout: float {{
         return ValidationResult(
             bloco="", teste="dc", erro_db=erro_db, correlacao=1-avg_rel,
             rmse=np.sqrt(np.mean([e[3]**2 for e in errors])) if errors else 0,
-            max_diff=max_diff, passou=erro_db < -20,  # < -20dB = < 10% erro
+            max_diff=max_diff, passou=erro_db < -20,  # Below -20 dB corresponds to less than 10% error.
             detalhes={"nodes": errors}
         )
     
@@ -142,14 +139,14 @@ process test_{block_name}() -> out vout: float {{
         if not spice_ac or not vult_ac:
             raise ValueError("AC comparison requires both frequency responses.")
         
-        # Interpola para mesmas frequências
+        # Match frequency grids.
         spice_freqs = np.array([f for f, _ in spice_ac])
         spice_mag = np.array([20*np.log10(max(abs(h), 1e-12)) for _, h in spice_ac])
         
         vult_freqs = np.array([f for f, _ in vult_ac])
         vult_mag = np.array([20*np.log10(max(abs(h), 1e-12)) for _, h in vult_ac])
         
-        # Interpola Vult nas frequências do SPICE
+        # Interpolate Vult results at the SPICE frequencies.
         vult_mag_interp = np.interp(spice_freqs, vult_freqs, vult_mag)
         
         diff_db = np.abs(spice_mag - vult_mag_interp)
@@ -159,7 +156,7 @@ process test_{block_name}() -> out vout: float {{
         
         return ValidationResult(
             bloco="", teste="ac", erro_db=rmse, correlacao=correlacao,
-            rmse=rmse, max_diff=max_diff, passou=rmse < 3.0,  # < 3dB RMSE
+            rmse=rmse, max_diff=max_diff, passou=rmse < 3.0,  # Below 3 dB RMSE
             detalhes={"freqs": spice_freqs.tolist(), "diff_db": diff_db.tolist()}
         )
     
@@ -174,14 +171,14 @@ process test_{block_name}() -> out vout: float {{
         vult_t = np.array([t for t, _ in vult_tran])
         vult_v = np.array([v for _, v in vult_tran])
         
-        # Interpola
+        # Interpolate.
         vult_v_interp = np.interp(spice_t, vult_t, vult_v)
         
         diff = np.abs(spice_v - vult_v_interp)
         max_diff = np.max(diff)
         rmse = np.sqrt(np.mean(diff**2))
         
-        # Normaliza pelo range do sinal
+        # Normalize by the signal range.
         signal_range = np.max(spice_v) - np.min(spice_v)
         if signal_range > 1e-6:
             norm_rmse = rmse / signal_range
@@ -238,8 +235,8 @@ def parse_spice_raw(raw_file: Path) -> Dict[str, Any]:
                 if m:
                     result["dc"][m.group(1)] = float(m.group(2))
             
-            # Para AC e Tran, o formato .raw binário é mais comum
-            # Este parser é apenas para saída texto
+            # AC and transient raw plots often use the binary format.
+            # This parser handles ASCII plots only.
     
     except Exception as e:
         print(f"Could not parse {raw_file}: {e}")

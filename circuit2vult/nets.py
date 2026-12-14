@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""
-Stage 3: Reconstruct electrical nets
-A partir das linhas vetoriais do PDF, reconstrói as redes elétricas:
-- Segmentos de linha que se tocam formam uma mesma rede (union-find)
-- Pontos de junção (junction dots) marcam onde fios cruzados realmente se ligam
-- Rótulos de rede (net labels: VCC, VA, GND, audio, cutoff, etc) ligam redes distantes
-- Pinos de componentes são conectados às redes que os tocam
-"""
+"""Reconstruct electrical nets from wires, junction dots, global labels and nearby pins."""
 
 import json
 import sys
@@ -36,7 +29,7 @@ class Point:
 
 @dataclass
 class WireSegment:
-    """Segmento de fio reto"""
+    """A straight wire segment."""
     p1: Point
     p2: Point
     page: int
@@ -46,7 +39,7 @@ class WireSegment:
 
 @dataclass
 class Junction:
-    """Ponto de junção (bolinha no cruzamento de fios)"""
+    """A connection dot at a wire crossing."""
     pos: Point
     page: int
     radius: float = 2.0
@@ -54,7 +47,7 @@ class Junction:
 
 @dataclass
 class NetLabel:
-    """Rótulo de rede (nome global como VCC, GND, audio, etc)"""
+    """A global net label such as VCC or GND."""
     nome: str
     pos: Point
     page: int
@@ -63,35 +56,35 @@ class NetLabel:
 
 @dataclass
 class PinRef:
-    """Referência a um pino de componente"""
+    """A reference to a component pin."""
     designador: str
-    pin_num: Optional[int]  # None se pino não numerado (ex: resistor)
-    pin_nome: str  # nome do pino se conhecido (ex: "OUT", "VCC", "1")
+    pin_num: Optional[int]  # None for unnumbered terminals
+    pin_nome: str  # Pin name when known
     pos: Point
     page: int
 
 
 @dataclass
 class Net:
-    """Uma rede elétrica completa"""
+    """A connected electrical net."""
     id: int
-    nome: str  # nome da rede (pode vir de net label)
-    segmentos: List[int] = field(default_factory=list)  # IDs dos wire segments
-    juncoes: List[int] = field(default_factory=list)    # IDs das junctions
-    pinos: List[PinRef] = field(default_factory=list)   # pinos conectados
+    nome: str  # Optional label
+    segmentos: List[int] = field(default_factory=list)  # Wire segment IDs
+    juncoes: List[int] = field(default_factory=list)    # Junction IDs
+    pinos: List[PinRef] = field(default_factory=list)   # Connected pins
     label: Optional[NetLabel] = None
     page: int = 1
 
 
-# Tolerâncias
-SNAP_TOL = 3.0       # Distância máxima para considerar dois pontos conectados
-JUNCTION_TOL = 4.0   # Distância para associar junction a cruzamento
-LABEL_TOL = 15.0     # Distância para associar net label a fio
-PIN_TOL = 5.0        # Distância para conectar pino a fio
+# Geometric tolerances
+SNAP_TOL = 3.0       # Maximum endpoint distance
+JUNCTION_TOL = 4.0   # Junction to crossing
+LABEL_TOL = 15.0     # Label to wire
+PIN_TOL = 5.0        # Pin to wire
 
 
 class UnionFind:
-    """Union-Find (Disjoint Set Union) para agrupar segmentos conectados"""
+    """Group connected segments using disjoint sets."""
     def __init__(self):
         self.parent = {}
         self.rank = {}
@@ -128,7 +121,7 @@ def ponto_proximo(p1: Point, p2: Point, tol: float = SNAP_TOL) -> bool:
 
 
 def segmentos_conectados(s1: WireSegment, s2: WireSegment, tol: float = SNAP_TOL) -> bool:
-    """Verifica se dois segmentos se tocam nas extremidades"""
+    """Check whether two segments share an endpoint within tolerance."""
     return (ponto_proximo(s1.p1, s2.p1, tol) or
             ponto_proximo(s1.p1, s2.p2, tol) or
             ponto_proximo(s1.p2, s2.p1, tol) or
@@ -136,13 +129,13 @@ def segmentos_conectados(s1: WireSegment, s2: WireSegment, tol: float = SNAP_TOL
 
 
 def extrair_wire_segments(page_data: Dict) -> List[WireSegment]:
-    """Converte linhas do PDF em WireSegments"""
+    """Convert PDF lines to wire segments."""
     segments = []
     seg_id = 0
     for line in page_data.get("lines", []):
         p1 = Point(line['x0'], line['y0'])
         p2 = Point(line['x1'], line['y1'])
-        # Ignora segmentos degenerados
+        # Ignore degenerate segments.
         if p1.dist_to(p2) > 0.5:
             segments.append(WireSegment(
                 p1=p1, p2=p2, page=page_data['page'],
@@ -153,17 +146,13 @@ def extrair_wire_segments(page_data: Dict) -> List[WireSegment]:
 
 
 def extrair_junctions(page_data: Dict) -> List[Junction]:
-    """
-    Detecta pontos de junção (bolinhas nos cruzamentos).
-    Procura por pequenos círculos/retângulos nos cruzamentos de linhas.
-    """
+    """Look for small shapes that may represent junction dots."""
     junctions = []
-    # Heurística: retângulos muito pequenos (~2-4px) nos cruzamentos
+    # Small rectangles near crossings may mark connections.
     for rect in page_data.get("rects", []):
         w = abs(rect['x1'] - rect['x0'])
         h = abs(rect['y1'] - rect['y0'])
         if 1.5 <= w <= 5.0 and 1.5 <= h <= 5.0 and abs(w - h) < 2.0:
-            # Parece uma bolinha de junção
             cx = (rect['x0'] + rect['x1']) / 2
             cy = (rect['y0'] + rect['y1']) / 2
             junctions.append(Junction(
@@ -175,16 +164,13 @@ def extrair_junctions(page_data: Dict) -> List[Junction]:
 
 
 def extrair_net_labels(page_data: Dict, palavras: List[Dict]) -> List[NetLabel]:
-    """
-    Identifica labels de rede (textos que são nomes de redes globais).
-    Nomes típicos: VCC, VDD, GND, VSS, VA, VB, audio, cutoff, resonance, pitch, etc.
-    """
+    """Detect candidate global net names near wires."""
     NET_LABEL_PATTERNS = [
         r'^(VCC|VDD|VSS|GND|VSS|VEE|VA|VB|VC|VREF)$',
         r'^(AUDIO|IN|OUT|INPUT|OUTPUT)$',
         r'^(CUTOFF|RESONANCE|RES|FREQ|PITCH|CV|GATE)$',
         r'^(CLK|DATA|SYNC|RST|RESET|EN|ENABLE)$',
-        r'^[A-Z][A-Z0-9_]{1,15}$',  # Nomes genéricos em maiúsculo com underscore
+        r'^[A-Z][A-Z0-9_]{1,15}$',  # Uppercase names with underscores
     ]
     
     import re
@@ -195,7 +181,6 @@ def extrair_net_labels(page_data: Dict, palavras: List[Dict]) -> List[NetLabel]:
         texto = p['text'].strip()
         for pat in patterns:
             if pat.match(texto):
-                # Verifica se está perto de um fio (não é designador de componente)
                 labels.append(NetLabel(
                     nome=texto.upper(),
                     pos=Point((p['x0']+p['x1'])/2, (p['y0']+p['y1'])/2),
@@ -207,7 +192,7 @@ def extrair_net_labels(page_data: Dict, palavras: List[Dict]) -> List[NetLabel]:
 
 
 def extrair_pinos_componentes(components_data: Dict, page_num: int) -> List[PinRef]:
-    """Extrai posições dos pinos dos componentes detectados"""
+    """Extract pin positions for detected parts."""
     pinos = []
     for comp in components_data.get("componentes", []):
         if comp.get("pagina") != page_num:
@@ -216,7 +201,7 @@ def extrair_pinos_componentes(components_data: Dict, page_num: int) -> List[PinR
         designador = comp["designador"]
         tipo = comp["tipo"]
         
-        # Para ICs com pinos numerados
+        # Numbered IC pins
         for pin in comp.get("pinos", []):
             pinos.append(PinRef(
                 designador=designador,
@@ -226,8 +211,7 @@ def extrair_pinos_componentes(components_data: Dict, page_num: int) -> List[PinR
                 page=page_num
             ))
         
-        # Para componentes de 2 terminais (R, C, D, etc) - estima posições dos terminais
-        # baseando-se no bbox do símbolo
+        # Estimate two-terminal pin positions from the symbol bounds.
         if tipo in ('R', 'C', 'D', 'F', 'Q', 'VR', 'L') and comp.get("bbox_simbolo"):
             bbox = comp["bbox_simbolo"]
             cx = (bbox[0] + bbox[2]) / 2
@@ -235,7 +219,7 @@ def extrair_pinos_componentes(components_data: Dict, page_num: int) -> List[PinR
             w = bbox[2] - bbox[0]
             h = bbox[3] - bbox[1]
             
-            # Heurística: terminais nas extremidades horizontais ou verticais
+            # Use the long axis to choose the terminal pair.
             if w > h:  # Horizontal
                 pinos.append(PinRef(designador, None, "1", Point(bbox[0], cy), page_num))
                 pinos.append(PinRef(designador, None, "2", Point(bbox[2], cy), page_num))
@@ -247,33 +231,29 @@ def extrair_pinos_componentes(components_data: Dict, page_num: int) -> List[PinR
 
 
 def agrupar_segmentos_em_redes(segments: List[WireSegment], junctions: List[Junction]) -> List[List[int]]:
-    """
-    Usa Union-Find para agrupar segmentos que se tocam.
-    Retorna lista de grupos (cada grupo = lista de IDs de segmentos).
-    """
+    """Group touching segments, including connections through junction dots."""
     uf = UnionFind()
     
-    # Conecta segmentos que se tocam nas extremidades
+    # Join nearby endpoints.
     for i, s1 in enumerate(segments):
         for j, s2 in enumerate(segments[i+1:], i+1):
             if segmentos_conectados(s1, s2):
                 uf.union(s1.id, s2.id)
     
-    # Junções conectam todos os segmentos que passam perto delas
+    # Join all segments near a junction.
     for junc in junctions:
         segs_perto = [s.id for s in segments 
                       if ponto_proximo(junc.pos, s.p1, JUNCTION_TOL) or 
                          ponto_proximo(junc.pos, s.p2, JUNCTION_TOL) or
-                         # Ou se a junção está no meio do segmento
+                         # Include junctions along the segment interior.
                          (min(s.p1.x, s.p2.x) - JUNCTION_TOL <= junc.pos.x <= max(s.p1.x, s.p2.x) + JUNCTION_TOL and
                           min(s.p1.y, s.p2.y) - JUNCTION_TOL <= junc.pos.y <= max(s.p1.y, s.p2.y) + JUNCTION_TOL)]
         for seg_id in segs_perto:
-            uf.union(junc.pos, seg_id)  # Usa ponto da junção como chave temporária
+            uf.union(junc.pos, seg_id)  # Use the junction as a temporary key.
     
-    # Agrupa por raiz
     groups = uf.groups()
     
-    # Filtra apenas IDs de segmentos (remove chaves de junção)
+    # Remove temporary junction keys.
     results = []
     for root, members in groups.items():
         seg_ids = [m for m in members if isinstance(m, int)]
@@ -284,7 +264,7 @@ def agrupar_segmentos_em_redes(segments: List[WireSegment], junctions: List[Junc
 
 
 def associar_labels_a_redes(redes: List[Net], labels: List[NetLabel], segments: List[WireSegment]) -> None:
-    """Associa net labels às redes baseado na proximidade aos segmentos"""
+    """Associate labels with nearby wire groups."""
     seg_by_id = {s.id: s for s in segments}
     
     for label in labels:
@@ -292,12 +272,11 @@ def associar_labels_a_redes(redes: List[Net], labels: List[NetLabel], segments: 
         best_dist = LABEL_TOL
         
         for net in redes:
-            # Distância mínima do label a qualquer segmento da rede
+            # Minimum distance to any segment in the net
             for seg_id in net.segmentos:
                 seg = seg_by_id.get(seg_id)
                 if not seg:
                     continue
-                # Distância ponto-segmento
                 dist = ponto_para_segmento_dist(label.pos, seg.p1, seg.p2)
                 if dist < best_dist:
                     best_dist = dist
@@ -305,15 +284,15 @@ def associar_labels_a_redes(redes: List[Net], labels: List[NetLabel], segments: 
         
         if best_net:
             if best_net.label and best_net.label.nome != label.nome:
-                # Conflito: mesma rede com labels diferentes
+                # Conflicting labels on a single net
                 print(f"  WARNING: Net {best_net.id} has conflicting labels: {best_net.label.nome} vs {label.nome}")
             best_net.label = label
             best_net.nome = label.nome
 
 
 def ponto_para_segmento_dist(p: Point, a: Point, b: Point) -> float:
-    """Distância de um ponto a um segmento de linha"""
-    # Projeção do ponto na linha
+    """Return the shortest distance from a point to a segment."""
+    # Project onto the line.
     dx, dy = b.x - a.x, b.y - a.y
     if dx == 0 and dy == 0:
         return p.dist_to(a)
@@ -325,7 +304,7 @@ def ponto_para_segmento_dist(p: Point, a: Point, b: Point) -> float:
 
 
 def conectar_pinos_a_redes(redes: List[Net], pinos: List[PinRef], segments: List[WireSegment]) -> None:
-    """Conecta pinos de componentes às redes baseado na proximidade aos segmentos"""
+    """Connect pins to nearby nets."""
     seg_by_id = {s.id: s for s in segments}
     
     for pin in pinos:
@@ -345,7 +324,7 @@ def conectar_pinos_a_redes(redes: List[Net], pinos: List[PinRef], segments: List
         if best_net:
             best_net.pinos.append(pin)
         else:
-            # Pino não conectado - cria rede nova isolada
+            # Give each disconnected pin its own net.
             print(f"  WARNING: Pin {pin.designador}.{pin.pin_nome} has no net connection")
 
 
@@ -356,7 +335,6 @@ def construir_redes(extract_data: Dict, components_data: Dict) -> List[Net]:
     all_labels = []
     all_pins = []
     
-    # Extrai de cada página
     for page_data in extract_data["paginas"]:
         page_num = page_data["page"]
         palavras = page_data.get("texts_words", [])
@@ -378,40 +356,36 @@ def construir_redes(extract_data: Dict, components_data: Dict) -> List[Net]:
     print(f"  Net labels: {len(all_labels)}")
     print(f"  Component pins: {len(all_pins)}")
     
-    # Agrupa segmentos em redes brutas
     grupos_segmentos = agrupar_segmentos_em_redes(all_segments, all_junctions)
     print(f"  Nets before label merging: {len(grupos_segmentos)}")
     
-    # Cria objetos Net
     redes = []
     for i, seg_ids in enumerate(grupos_segmentos):
         net = Net(id=i, nome=f"NET_{i}", segmentos=seg_ids, page=1)
         redes.append(net)
     
-    # Associa junções às redes
+    # Associate junctions with nets.
     for junc in all_junctions:
         for net in redes:
             for seg_id in net.segmentos:
                 seg = next((s for s in all_segments if s.id == seg_id), None)
                 if seg and (ponto_proximo(junc.pos, seg.p1, JUNCTION_TOL) or 
                            ponto_proximo(junc.pos, seg.p2, JUNCTION_TOL)):
-                    net.juncoes.append(id(junc))  # Usa id do objeto como proxy
+                    net.juncoes.append(id(junc))  # Use object identity as a temporary key.
                     break
     
-    # Associa labels
     associar_labels_a_redes(redes, all_labels, all_segments)
     
-    # Conecta pinos
     conectar_pinos_a_redes(redes, all_pins, all_segments)
     
-    # Mescla redes que têm o mesmo label (nomes globais como VCC, GND)
+    # Merge nets with matching global labels.
     redes = mesclar_redes_por_label(redes)
     
     return redes
 
 
 def mesclar_redes_por_label(redes: List[Net]) -> List[Net]:
-    """Mescla redes que compartilham o mesmo label global (ex: VCC em vários lugares)"""
+    """Combine separate occurrences of global nets such as VCC."""
     label_para_redes = defaultdict(list)
     sem_label = []
     
@@ -427,7 +401,6 @@ def mesclar_redes_por_label(redes: List[Net]) -> List[Net]:
         if len(nets_com_label) == 1:
             resultado.append(nets_com_label[0])
         else:
-            # Mescla todas
             merged = Net(id=len(resultado), nome=label_nome, page=1)
             for net in nets_com_label:
                 merged.segmentos.extend(net.segmentos)
@@ -472,7 +445,6 @@ def main():
         label = net.label.nome if net.label else "unlabeled"
         print(f"  {net.nome}: {len(net.segmentos)} segments, {num_pinos} pins, label={label}")
 
-    # Salva
     output = {
         "arquivo_origem": extract_data.get("arquivo", ""),
         "num_redes": len(redes),

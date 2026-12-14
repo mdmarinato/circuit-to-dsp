@@ -53,6 +53,10 @@ class ConverterHandler(BaseHTTPRequestHandler):
         if self.route in ("/", "/studio"):
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/circuit-studio.html").read_bytes())
             return
+        if self.route in ("/studio.css", "/audit.js"):
+            mime = "text/css" if self.route.endswith(".css") else "text/javascript"
+            self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / self.route[1:]).read_bytes())
+            return
         if self.route == "/studio/circuits":
             self.reply_json(200, [item for item in listed_examples() if item["id"] in self.circuit_examples])
             return
@@ -117,6 +121,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
             result = build_example(include_audio=True)
             if netlist is not None:
                 result.update(netlist=netlist, scan_topology="matched_nominal_signal_diagram")
+                result["card"]["netlist_sha256"] = hashlib.sha256(netlist.encode()).hexdigest()
         except FileNotFoundError:
             self.reply(503, "text/plain", b"Install Node.js and the locked Vult compiler with npm ci.")
         except subprocess.SubprocessError:

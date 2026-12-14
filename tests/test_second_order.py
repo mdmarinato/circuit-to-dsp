@@ -16,9 +16,9 @@ class SecondOrderTests(TestCase):
         self.assertEqual(model["source"], analyze_netlist(reordered)["source"])
         self.assertNotEqual(model["source"], analyze_netlist(original.replace(b"100m", b"200m"))["source"])
 
-    def test_series_rlc_requires_a_grounded_output_capacitor(self):
+    def test_series_rlc_requires_output_at_the_grounded_element(self):
         original = (EXAMPLES / "series_rlc.cir").read_bytes()
-        with self.assertRaisesRegex(ValueError, "capacitor from OUT to ground"):
+        with self.assertRaisesRegex(ValueError, "single series path"):
             analyze_netlist(original.replace(b"C1 out 0", b"C1 a 0"))
 
     def test_sallen_key_uses_the_feedback_capacitance(self):

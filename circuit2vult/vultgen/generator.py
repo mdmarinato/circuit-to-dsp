@@ -1,15 +1,5 @@
 #!/usr/bin/env python3
-"""
-Vult Generator - Main Entry Point
-==================================
-Generate Vult code for identified circuit blocks.
-Combina:
-- Linear circuits (MNA + trapezoidal)
-- Non-linear models (JFET, diodes, saturation)
-- Behavioral templates (PT2399, VCO, LFO)
-
-Gera arquivos .vult por bloco e um arquivo principal.
-"""
+"""Generate individual Vult blocks and a combined source file."""
 
 import json
 import sys
@@ -17,7 +7,6 @@ from pathlib import Path
 from typing import Dict, List, Any, Optional
 from dataclasses import dataclass
 
-# Imports dos submódulos
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -29,7 +18,7 @@ from templates import BehavioralTemplates, generate_all_templates
 
 @dataclass
 class BlockVultSpec:
-    """Especificação para geração Vult de um bloco"""
+    """Generation settings for one circuit block."""
     name: str
     tipo: str  # 'VCO', 'LFO', 'VCF', 'DELAY', 'AMP', 'POWER', 'LINEAR', 'OUTROS'
     componentes: List[str]
@@ -37,7 +26,7 @@ class BlockVultSpec:
     redes_saidas: List[str]
     redes_internas: List[str] = None
     descricao: str = ""
-    template_usar: str = ""  # nome do template se aplicável
+    template_usar: str = ""  # Optional template name
     confianca: float = 0.0
     
     def __post_init__(self):
@@ -46,7 +35,7 @@ class BlockVultSpec:
 
 
 class VultGenerator:
-    """Gerador principal de código Vult"""
+    """Generate Vult code from classified blocks."""
     
     def __init__(self, sample_rate: float = 48000.0, output_dir: Path = None):
         self.sample_rate = sample_rate
@@ -57,11 +46,11 @@ class VultGenerator:
         self.nonlinear = NonLinearModels()
         self.templates = BehavioralTemplates()
         
-        # Mapeia tipo de bloco -> estratégia
+        # Choose a strategy by block type.
         self.block_strategies = {
             'VCO': 'template',
             'LFO': 'template',
-            'VCF': 'template',  # ou hybrid: linear + JFET não-linear
+            'VCF': 'template',  # A hybrid filter could combine linear and nonlinear JFET stages.
             'DELAY': 'template',
             'AMP': 'template',
             'POWER': 'template',
@@ -70,12 +59,12 @@ class VultGenerator:
         }
     
     def determine_strategy(self, block_spec: BlockVultSpec) -> str:
-        """Determina estratégia de geração para o bloco"""
+        """Select a generation strategy for the block."""
         return self.block_strategies.get(block_spec.tipo, 'skip')
     
     def generate_block(self, block_spec: BlockVultSpec, 
                        components_data: Dict, nets_data: Dict) -> str:
-        """Gera código Vult para um bloco específico"""
+        """Generate Vult for one block."""
         strategy = self.determine_strategy(block_spec)
         
         if strategy == 'template':
@@ -86,7 +75,7 @@ class VultGenerator:
             return f"// Block {block_spec.name} ({block_spec.tipo}): generation strategy unavailable\n"
     
     def _generate_from_template(self, block_spec: BlockVultSpec) -> str:
-        """Gera usando template comportamental"""
+        """Instantiate a behavioral template."""
         templates_map = {
             'VCO': self.templates.vco_1v_oct,
             'LFO': self.templates.lfo_triangle_square,
@@ -101,7 +90,6 @@ class VultGenerator:
             instance_name = block_spec.name.lower()
             code = template_func(instance_name)
             
-            # Adiciona metadados
             header = f"// Block: {block_spec.name} ({block_spec.tipo})\n"
             header += f"// Components: {', '.join(block_spec.componentes)}\n"
             header += f"// Inputs: {', '.join(block_spec.redes_entradas)}\n"
@@ -114,24 +102,23 @@ class VultGenerator:
     
     def _generate_from_mna(self, block_spec: BlockVultSpec,
                            components_data: Dict, nets_data: Dict) -> str:
-        """Gera usando análise nodal modificada (para circuitos lineares puros)"""
-        # TODO: Implementar extração do subcircuito e MNA
+        """Generate a linear block using modified nodal analysis."""
+        # TODO: Extract the subcircuit and implement MNA generation.
         return f"// MNA generation for {block_spec.name} - NOT YET IMPLEMENTED\n"
     
     def generate_all(self, blocks_data: Dict, components_data: Dict, 
                      nets_data: Dict) -> Dict[str, str]:
-        """Gera código Vult para todos os blocos"""
+        """Generate sources for all blocks."""
         resultados = {}
         
-        # Gera library de modelos não-lineares
+        # Nonlinear model library
         nonlinear_lib = self.nonlinear.generate_all()
         resultados["nonlinear_models.vult"] = nonlinear_lib
         
-        # Gera templates library
+        # Template library
         templates_lib = generate_all_templates()
         resultados["templates.vult"] = templates_lib
         
-        # Gera cada bloco
         block_codes = {}
         for bloco_dict in blocks_data.get("blocos", []):
             # Read the existing block JSON fields.
@@ -155,12 +142,11 @@ class VultGenerator:
             resultados[filename] = vult_code
             block_codes[block_spec.name] = vult_code
             
-            # Salva arquivo individual
             out_path = self.output_dir / filename
             with open(out_path, 'w', encoding='utf-8') as f:
                 f.write(vult_code)
         
-        # Gera arquivo principal (top-level) - SINGLE FILE with all code
+        # Build a self-contained top-level file.
         main_code = self._generate_main(blocks_data, nonlinear_lib, templates_lib, block_codes)
         resultados["monotron_delay.vult"] = main_code
         
@@ -172,7 +158,7 @@ class VultGenerator:
     
     def _generate_main(self, blocks_data: Dict, nonlinear_lib: str, 
                        templates_lib: str, block_codes: Dict) -> str:
-        """Gera arquivo principal que combina todo o código (sem #include - Vult não suporta)"""
+        """Combine all sources without include directives."""
         lines = [
             "// ============================================================",
             "// MONOTRON DELAY - Main Vult File",
@@ -181,7 +167,6 @@ class VultGenerator:
             "",
         ]
         
-        # Adiciona modelos não-lineares
         lines.append("// ============================================================")
         lines.append("// NONLINEAR MODELS")
         lines.append("// ============================================================")
@@ -189,7 +174,6 @@ class VultGenerator:
         lines.append(nonlinear_lib)
         lines.append("")
         
-        # Adiciona templates
         lines.append("// ============================================================")
         lines.append("// BEHAVIORAL TEMPLATES")
         lines.append("// ============================================================")
@@ -197,7 +181,6 @@ class VultGenerator:
         lines.append(templates_lib)
         lines.append("")
         
-        # Adiciona cada bloco
         for bloco_dict in blocks_data.get("blocos", []):
             nome = bloco_dict["nome"]
             if bloco_dict["tipo"] != 'OUTROS' and nome in block_codes:
@@ -213,7 +196,7 @@ class VultGenerator:
         lines.append("// ============================================================")
         lines.append("")
         
-        # Usa apenas a função top-level do template (sem repetir templates)
+        # Avoid repeating the template library.
         top_level_only = self.templates.monotron_delay_complete().split("// ============================================================")[-1].split("// TOP-LEVEL INSTRUMENT")[-1].strip()
         lines.append("// TOP-LEVEL INSTRUMENT")
         lines.append(top_level_only)

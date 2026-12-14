@@ -1,4 +1,4 @@
-"""Graph-based Vult export for fixed second-order low-pass circuits."""
+"""Graph-based Vult export for fixed second-order circuits."""
 
 import math
 
@@ -10,26 +10,34 @@ def second_order_model(graph):
         kind = "sallen_key"
         label = "Unity-gain Sallen-Key low-pass"
         linear, quadratic = sallen_key_terms(graph)
+        numerator = (1, 0, 0)
     else:
-        kind = "rlc_low_pass"
-        label = "Series RLC low-pass"
-        linear, quadratic = series_rlc_terms(graph)
-    return kind, label, low_pass_source(label, linear, quadratic)
+        output, linear, quadratic = series_rlc_terms(graph)
+        response, numerator = {
+            "c": ("low-pass", (1, 0, 0)),
+            "r": ("band-pass", (0, linear, 0)),
+            "l": ("high-pass", (0, 0, quadratic)),
+        }[output]
+        kind = "rlc_" + response.replace("-", "_")
+        label = "Series RLC " + response
+    return kind, label, second_order_source(label, linear, quadratic, numerator)
 
 
 def series_rlc_terms(graph):
     inner = set(graph["nodes"]) - {"in", "out", "0"}
+    path_error = "Use a single series path from IN to ground that passes through OUT."
     if len(inner) != 1 or len(graph["components"]) != 3:
-        raise ValueError("Use a series R and L from IN to OUT and a capacitor from OUT to ground.")
+        raise ValueError(path_error)
     stage, = inner
     parts = {part["kind"]: part for part in graph["components"]}
     if set(parts) != {"r", "l", "c"}:
         raise ValueError("Series RLC export requires one fixed resistor, one inductor, and one capacitor.")
-    series = {terminals(parts["r"]), terminals(parts["l"])}
-    if series != {frozenset(("in", stage)), frozenset((stage, "out"))} or terminals(parts["c"]) != {"out", "0"}:
-        raise ValueError("Use a series R and L from IN to OUT and a capacitor from OUT to ground.")
+    positions = {terminals(part): kind for kind, part in parts.items()}
+    output_edge = frozenset(("out", "0"))
+    if set(positions) != {frozenset(("in", stage)), frozenset((stage, "out")), output_edge}:
+        raise ValueError(path_error)
     capacitance = parts["c"]["value"]
-    return parts["r"]["value"] * capacitance, parts["l"]["value"] * capacitance
+    return positions[output_edge], parts["r"]["value"] * capacitance, parts["l"]["value"] * capacitance
 
 
 def sallen_key_terms(graph):
@@ -57,14 +65,16 @@ def terminals(part):
     return frozenset(pin["node"] for pin in part["pins"])
 
 
-def low_pass_source(label, linear, quadratic):
-    # Apply s = 2*fs*(1-z^-1)/(1+z^-1) to 1/(quadratic*s*s + linear*s + 1).
+def second_order_source(label, linear, quadratic, numerator):
+    # Apply s = 2*fs*(1-z^-1)/(1+z^-1) to both polynomials.
     k = 96_000
     p, q = linear * k, quadratic * k * k
     denominator = 1 + p + q
     if not math.isfinite(denominator) or min(p, q) <= 0:
         raise ValueError("The component values exceed the supported numerical range.")
-    b = 1 / denominator
+    c0, c1, c2 = numerator
+    u, v, w = c0 / denominator, c1 * k / denominator, c2 * k * k / denominator
+    b0, b1, b2 = u + v + w, 2 * (u - w), u - v + w
     a1, a2 = (2 - 2 * q) / denominator, (1 - p + q) / denominator
     if not (abs(a2) < 1 and 1 + a1 + a2 > 0 and 1 - a1 + a2 > 0):
         raise ValueError("The rounded coefficients do not define a stable filter at 48 kHz.")
@@ -72,9 +82,9 @@ def low_pass_source(label, linear, quadratic):
 fun filter_sample(x:real, setting:real) : real {{
   mem state_1;
   mem state_2;
-  val y = ({b:.16e}) * x + state_1;
-  val next_1 = ({2 * b:.16e}) * x - ({a1:.16e}) * y + state_2;
-  val next_2 = ({b:.16e}) * x - ({a2:.16e}) * y;
+  val y = ({b0:.16e}) * x + state_1;
+  val next_1 = ({b1:.16e}) * x - ({a1:.16e}) * y + state_2;
+  val next_2 = ({b2:.16e}) * x - ({a2:.16e}) * y;
   state_1 = next_1;
   state_2 = next_2;
   return y;

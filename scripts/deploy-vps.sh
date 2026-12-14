@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ ! ${1:-} =~ ^[0-9a-f]{40}$ || $# -gt 2 ]]; then
+    printf 'Usage: %s <40-character commit SHA> [Git ref]\n' "$0" >&2
+    exit 2
+fi
+
+revision=$1
+ref=${2:-refs/heads/main}
+service=circuit2vult.service
+checkout=$(systemctl show "$service" --property=WorkingDirectory --value)
+if [[ -z $checkout || ! -d $checkout ]]; then
+    printf 'Set a valid WorkingDirectory for %s before deploying.\n' "$service" >&2
+    exit 1
+fi
+cd "$checkout"
+if [[ -n $(git status --porcelain) ]]; then
+    printf 'The deployment checkout has local changes. Commit or stash them first.\n' >&2
+    exit 1
+fi
+
+previous_revision=$(git rev-parse HEAD)
+previous_branch=$(git symbolic-ref --quiet --short HEAD || true)
+git fetch --no-tags origin "$ref"
+if ! git merge-base --is-ancestor "$revision" FETCH_HEAD; then
+    printf 'Commit %s was not found in the fetched ref %s.\n' "$revision" "$ref" >&2
+    exit 1
+fi
+
+rollback() {
+    local exit_code=$?
+    trap - EXIT
+    if (( exit_code != 0 )); then
+        printf 'Deployment failed. Restoring %s.\n' "$previous_revision" >&2
+        if [[ -n $previous_branch ]]; then
+            git switch "$previous_branch" || exit "$exit_code"
+        else
+            git switch --detach "$previous_revision" || exit "$exit_code"
+        fi
+        sudo systemctl restart "$service" || printf 'Could not restart the restored service.\n' >&2
+    fi
+    exit "$exit_code"
+}
+
+trap rollback EXIT
+git switch --detach "$revision"
+sudo systemctl restart "$service"
+
+python3 - <<'PY'
+from hashlib import sha256
+import json
+from pathlib import Path
+from time import sleep
+from urllib.error import URLError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+
+base = "http://127.0.0.1:3010/circuit2vult"
+for attempt in range(20):
+    try:
+        with urlopen(base + "/studio/circuits", timeout=2) as response:
+            json.load(response)
+        break
+    except (URLError, TimeoutError):
+        if attempt == 19:
+            raise
+        sleep(1)
+
+fixtures = Path("fixtures/raster")
+annotation = json.loads((fixtures / "high_pass_scan_review.json").read_text())
+
+def post(endpoint, pdf, data):
+    request = Request(
+        base + "/" + endpoint,
+        data=pdf,
+        headers={
+            "Content-Type": "application/pdf",
+            "Accept": "application/json",
+            "X-Raster-Review": quote(json.dumps(data, separators=(",", ":"))),
+        },
+    )
+    with urlopen(request, timeout=90) as response:
+        return json.load(response)
+
+for name in ("high_pass_scan", "high_pass_open_scan"):
+    pdf = (fixtures / f"{name}.pdf").read_bytes()
+    annotation["pdf_sha256"] = sha256(pdf).hexdigest()
+    proposal = post("raster-proposal", pdf, annotation)
+    draft = proposal.get("draft_review")
+    if name == "high_pass_open_scan":
+        if draft is not None:
+            raise SystemExit("The open-wire control produced an export draft.")
+        continue
+    if draft is None:
+        raise SystemExit("The intact scan did not produce an OCR draft.")
+    result = post("raster-export", pdf, {**draft, "confirmed": True})
+    if set(result["netlist"].splitlines()) != {"C1 in out 100n", "R1 out 0 10k"}:
+        raise SystemExit("The reviewed export returned an unexpected netlist.")
+    if not result["source"].strip():
+        raise SystemExit("The reviewed export did not return Vult code.")
+PY
+
+trap - EXIT
+printf 'Deployed %s. Previous revision: %s.\n' "$revision" "$previous_revision"

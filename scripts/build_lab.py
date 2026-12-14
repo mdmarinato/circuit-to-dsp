@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 from converter import analyze
 
 
-def build(compiler):
+def build(compiler, *, check=False):
     schematic = ROOT / "examples/monotron_DELAY_sch.pdf"
     pdf = schematic.read_bytes()
     result = analyze(schematic)
@@ -37,10 +37,18 @@ def build(compiler):
         "JS_HASH": sha256(kernel.encode()).hexdigest(),
     }.items():
         page = page.replace(f"@@{token}@@", value)
-    (ROOT / "monotron.html").write_text(page)
+    output = ROOT / "monotron.html"
+    if check:
+        if not output.is_file() or output.read_bytes() != page.encode("utf-8"):
+            raise SystemExit("monotron.html differs from the generated lab. Run scripts/build_lab.py to rebuild it.")
+        print("monotron.html matches the generated lab.")
+    else:
+        output.write_text(page, encoding="utf-8")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compiler", default="vultc")
-    build(parser.parse_args().compiler)
+    parser.add_argument("--check", action="store_true", help="Compare with the tracked lab without writing it.")
+    args = parser.parse_args()
+    build(args.compiler, check=args.check)

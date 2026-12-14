@@ -2,7 +2,7 @@
 
 import argparse
 import csv
-from functools import lru_cache
+from functools import lru_cache, partial
 import hashlib
 from io import BytesIO, StringIO
 import json
@@ -95,6 +95,20 @@ def review_image(pdf, annotation):
         return image
 
 
+LOW_DPI_INK_MODE = "low_dpi"
+LOW_DPI_INK_CUTOFF = 215
+
+
+def review_ink(image, mode=None):
+    if mode is None:
+        return np.asarray(image) < 190
+    if mode != LOW_DPI_INK_MODE or not 60 <= image.info.get("source_dpi", 144) < 80:
+        raise ValueError("Low-resolution tracing requires a matching low-resolution raster.")
+    # A thin line can land between source rows. Use its gray samples without
+    # closing gaps or generating pixels between adjacent source samples.
+    return np.asarray(image) < LOW_DPI_INK_CUTOFF
+
+
 def review(pdf, annotation):
     if "confirmed" in annotation and annotation["confirmed"] is not True:
         raise ValueError("Confirm the proposed components and paths before exporting.")
@@ -102,14 +116,17 @@ def review(pdf, annotation):
     if sorted(part["id"][:1] for part in parts) != ["C", "R"]:
         raise ValueError("The review requires one resistor and one capacitor.")
     image = review_image(pdf, annotation)
+    mode = annotation.get("ink_mode")
     deskew = annotation.get("deskew")
+    if mode is not None and deskew is not None:
+        raise ValueError("Use the original preview for low-resolution tracing.")
     if deskew is not None:
         angle, center = deskew["angle"], deskew["center"]
         if (type(angle) not in (int, float) or not 0.4 <= abs(angle) <= 2
                 or not image_point(center, image.width, image.height)):
             raise ValueError("Invalid scan alignment.")
         image = align_image(image, angle, center)
-    ink = np.asarray(image) < 190
+    ink = review_ink(image, mode)
 
     anchors = {}
     terminals = set()
@@ -160,6 +177,10 @@ def read_field(image, bounds, pattern, alphabet, rotation=0, scale=None, psm=7):
     if scale is None:
         scale = 3 if rotation else 4
     crop = scaled_label_crop(image, bounds, rotation, scale)
+    return recognize_label(crop, pattern, alphabet, psm=psm)
+
+
+def recognize_label(crop, pattern, alphabet, *, psm=7):
     data = BytesIO()
     ImageOps.expand(crop, border=15, fill=255).save(data, format="PNG")
     result = subprocess.run(
@@ -171,6 +192,28 @@ def read_field(image, bounds, pattern, alphabet, rotation=0, scale=None, psm=7):
     raw = result.stdout.decode().strip()
     candidate = raw.replace("K", "k")
     return {"raw": raw, "candidate": candidate if pattern.fullmatch(candidate) else None}
+
+
+def read_source_label(native, bounds, pattern, alphabet, *, preview_size, rotation, scale, cutoff):
+    """Sample the label once from the scan grid, keeping the evidence box in preview coordinates."""
+    left, top, right, bottom = bounds
+    width, height = preview_size
+    x_scale, y_scale = native.width / width, native.height / height
+    crop = native.transform(
+        ((right - left) * scale, (bottom - top) * scale), Image.Transform.EXTENT,
+        (left * x_scale, top * y_scale, right * x_scale, bottom * y_scale),
+        Image.Resampling.BICUBIC,
+    )
+    crop = ImageOps.autocontrast(crop.rotate(rotation, expand=True))
+    if cutoff is not None:
+        crop = crop.point(lambda pixel: 0 if pixel < cutoff else 255)
+    return recognize_label(crop, pattern, alphabet)
+
+
+def source_label_reader(preview_size, source_dpi):
+    # The coarsest source lacks enough gray samples to binarize small strokes reliably.
+    cutoff, scales = (None, (2, 3)) if source_dpi < 80 else (170, (4, 5))
+    return partial(read_source_label, preview_size=preview_size, cutoff=cutoff), scales
 
 
 def suggest_fields(pdf, annotation):
@@ -288,21 +331,21 @@ def original_field_crops(evidence):
     ))[:8]
 
 
-def retry_unresolved_fields(image, components, method, reader):
+def retry_unresolved_fields(image, components, method, reader, *, scales=(3, 4), crops=None):
     for part in components:
         for field, evidence in part["fields"].items():
             if evidence["candidate"] is not None:
                 continue
             options = field_options(part["kind"], field)
             candidates = set()
-            for box, rotation in original_field_crops(evidence):
+            for box, rotation in (original_field_crops(evidence) if crops is None else crops):
                 retries = [
                     reader(image, box, *options, rotation=rotation, scale=scale)
-                    for scale in (3, 4)
+                    for scale in scales
                 ]
                 evidence["readings"].extend(
-                    {"box": list(box), "rotation": rotation, "pass": method, **retry}
-                    for retry in retries
+                    {"box": list(box), "rotation": rotation, "pass": method, "scale": scale, **retry}
+                    for scale, retry in zip(scales, retries)
                 )
                 if retries[0]["candidate"] and retries[0]["candidate"] == retries[1]["candidate"]:
                     candidates.add(retries[0]["candidate"])
@@ -372,6 +415,78 @@ def rotated_field_box(image, pins, field):
     return None
 
 
+def recover_side_by_side_resistor_fields(image, resistor, fields, *, native=None):
+    """Read the two vertical KiCad labels in separate crops above a horizontal resistor."""
+    (x0, y0), (x1, y1) = (pin["path"][0] for pin in resistor["pins"])
+    if y0 != y1 or any(reading["candidate"] is not None
+                       for evidence in fields.values() for reading in evidence["readings"]):
+        return
+
+    center = (x0 + x1) // 2
+    top, bottom = y0 - 46, y0 - 16
+    if not (32 <= center <= image.width - 29 and 0 <= top < bottom <= image.height):
+        return
+    boxes = {"id": [center - 32, top, center, bottom], "value": [center, top, center + 29, bottom]}
+    pairs = set()
+    for rotation in (90, 270):
+        pair = {}
+        for field, box in boxes.items():
+            if native is None:
+                field_image, scales = image, (4, 5)
+            elif field == "id":
+                field_image, scales = image.point(lambda pixel: 0 if pixel < 200 else 255), (3, 5)
+            else:
+                field_image, scales = native, (3, 4)
+            value = corroborate_label(field_image, box, "R", field, rotation, scales,
+                                      fields[field], "native_split" if native is not None else "side_by_side")
+            if value:
+                pair[field] = value
+        if len(pair) == len(boxes):
+            pairs.add((pair["id"], pair["value"]))
+    if len(pairs) == 1:
+        fields["id"]["candidate"], fields["value"]["candidate"] = pairs.pop()
+
+
+def corroborate_label(image, box, kind, field, rotation, scales, evidence, method):
+    readings = [read_field(image, box, *field_options(kind, field), rotation=rotation, scale=scale)
+                for scale in scales]
+    evidence["readings"].extend(
+        {"box": box, "rotation": rotation, "scale": scale, "pass": method, **reading}
+        for scale, reading in zip(scales, readings))
+    first, second = (reading["candidate"] for reading in readings)
+    return first if first == second else None
+
+
+def recover_native_rc_labels(image, native, report):
+    """Recover missing labels only for an unambiguous, axis-aligned RC proposal."""
+    if report.get("deskew") or "draft_review" in report:
+        return
+    parts = report.get("components", ())
+    if [part["kind"] for part in parts] != ["C", "R"] or any(
+        len(pin["candidate_paths"]) != 1 for part in parts for pin in part["pins"]
+    ):
+        return
+    capacitor, resistor = parts
+    fields = resistor["fields"]
+    if any(field["candidate"] is not None for field in fields.values()):
+        return
+    pin_pair = {"pins": [{"path": [pin["point"]]} for pin in resistor["pins"]]}
+    recover_side_by_side_resistor_fields(image, pin_pair, fields, native=native)
+    if any(field["candidate"] is None for field in fields.values()):
+        return
+
+    evidence = capacitor["fields"]["id"]
+    if evidence["candidate"] is None and capacitor["fields"]["value"]["candidate"] is not None:
+        boxes = list(dict.fromkeys(tuple(item["box"]) for item in evidence["readings"]
+                                  if not item.get("rotation")))
+        agreements = {value for box in boxes
+                      if (value := corroborate_label(native, list(box), "C", "id", 0, (2, 5),
+                                                       evidence, "native_reference"))}
+        if len(agreements) == 1:
+            evidence["candidate"] = agreements.pop()
+    attach_review_draft(report)
+
+
 def locate_fields(image, pins):
     """Find possible field boxes near an annotated orthogonal pin pair."""
     (x0, y0), (x1, y1) = (pin["path"][0] for pin in pins)
@@ -385,7 +500,13 @@ def locate_fields(image, pins):
     left, top, right, bottom = bounds
     if not (0 <= left < right <= image.width and 0 <= top < bottom <= image.height):
         return []
-    crop = image.crop(bounds).resize(((right - left) * 3, (bottom - top) * 3), Image.Resampling.BICUBIC)
+    return [box for _, box in read_label_words(image, bounds, scale=3)]
+
+
+def read_label_words(image, bounds, *, scale):
+    left, top, right, bottom = bounds
+    crop = image.crop(bounds).resize(((right - left) * scale, (bottom - top) * scale),
+                                    Image.Resampling.BICUBIC)
     data = BytesIO()
     crop.save(data, format="PNG")
     result = subprocess.run(
@@ -393,20 +514,216 @@ def locate_fields(image, pins):
         input=data.getvalue(), capture_output=True, check=True, timeout=15,
         env={"OMP_THREAD_LIMIT": "1", **os.environ},
     )
-    boxes = []
+    words = []
     for word in csv.DictReader(StringIO(result.stdout.decode()), delimiter="\t"):
         if word["level"] != "5" or not word["text"].strip():
             continue
         dx, dy, w, h = (int(word[key]) for key in ("left", "top", "width", "height"))
-        boxes.append([max(left, left + dx // 3 - 2), max(top, top + dy // 3 - 2),
-                      min(right, left + (dx + w + 2) // 3 + 2),
-                      min(bottom, top + (dy + h + 2) // 3 + 2)])
+        box = [max(left, left + dx // scale - 2), max(top, top + dy // scale - 2),
+               min(right, left + (dx + w + scale - 1) // scale + 2),
+               min(bottom, top + (dy + h + scale - 1) // scale + 2)]
+        words.append((word["text"].strip(), box))
+    return words
+
+
+def ink_spans(occupied, gap):
+    """Return half-open spans joined across short gaps within a line or word."""
+    positions = np.flatnonzero(occupied)
+    for span in np.split(positions, np.flatnonzero(np.diff(positions) > gap + 1) + 1):
+        if span.size:
+            yield int(span[0]), int(span[-1]) + 1
+
+
+def label_ink_boxes(image, bounds):
+    """Find compact, isolated horizontal words within a component's label region."""
+    left, top, right, bottom = bounds
+    if left >= right or top >= bottom:
+        return []
+    ink = np.asarray(image.crop(bounds)) < 166
+    boxes = []
+    margin = 2
+    for y0, y1 in ink_spans(ink.any(axis=1), gap=1):
+        height = y1 - y0
+        if not 4 <= height <= 18 or y0 < margin or y1 > ink.shape[0] - margin:
+            continue
+        for x0, x1 in ink_spans(ink[y0:y1].any(axis=0), gap=max(3, height // 2)):
+            if (max(5, height // 2) <= x1 - x0 <= 43
+                    and x0 >= margin and x1 <= ink.shape[1] - margin):
+                boxes.append((left + x0 - margin, top + y0 - margin,
+                              left + x1 + margin, top + y1 + margin))
     return boxes
+
+
+def has_decimal_ink(image, box, rotation=0):
+    """Find a small baseline mark between larger strokes in a value crop."""
+    import cv2
+
+    gray = np.asarray(image.crop(box).rotate(rotation, expand=True))
+    # A light decimal point can disappear at the stroke threshold.
+    for cutoff in (170, 195):
+        _, _, stats, _ = cv2.connectedComponentsWithStats((gray < cutoff).astype(np.uint8))
+        glyphs = stats[1:]
+        if len(glyphs) < 3:
+            continue
+        height = max(glyphs[:, cv2.CC_STAT_HEIGHT])
+        limit = max(1, height // 3)
+        strokes = [(x, y + h, x + w) for x, y, w, h, _ in glyphs if h >= height * 2 / 3]
+        for x, y, w, h, area in glyphs:
+            if 1 < area and max(w, h) <= limit:
+                neighbors = [(start, end) for start, baseline, end in strokes
+                             if abs(baseline - (y + h)) <= limit]
+                if any(end <= x for _, end in neighbors) and any(start >= x + w for start, _ in neighbors):
+                    return True
+    return False
+
+
+def read_ink_label(native, box, pattern, alphabet, *, rotation, scale, reader, decimal_boxes):
+    reading = reader(native, box, pattern, alphabet, rotation=rotation, scale=scale)
+    candidate = reading["candidate"]
+    if candidate and candidate[0].isdigit() and "." not in candidate and box in decimal_boxes:
+        reading["candidate"] = None
+    return reading
+
+
+def recover_rotated_label_ink(image, native, region, part, reader, scales):
+    left, top, _, _ = region
+    transposed = image.crop(region).transpose(Image.Transpose.TRANSPOSE)
+    boxes = [(left + y0, top + x0, left + y1, top + x1)
+             for x0, y0, x1, y1 in label_ink_boxes(transposed, (0, 0, *transposed.size))]
+    if len(boxes) != 2:
+        return
+    pairs = set()
+    for rotation in (90, 270):
+        fields = {name: {"candidate": None, "readings": []} for name in part["fields"]}
+        decimal_boxes = {box for box in boxes if has_decimal_ink(image, box, rotation)}
+        guarded_reader = partial(read_ink_label, reader=reader, decimal_boxes=decimal_boxes)
+        retry_unresolved_fields(native, [{**part, "fields": fields}], "rotated_ink_crop", guarded_reader,
+                                scales=scales, crops=[(box, rotation) for box in boxes])
+        for name, field in fields.items():
+            part["fields"][name]["readings"].extend(field["readings"])
+        if all(field["candidate"] for field in fields.values()):
+            reference, value = fields["id"], fields["value"]
+            reference_boxes, value_boxes = (
+                {tuple(reading["box"]) for reading in field["readings"]
+                 if reading["candidate"] == field["candidate"]}
+                for field in (reference, value)
+            )
+            if reference_boxes.isdisjoint(value_boxes):
+                pairs.add((reference["candidate"], value["candidate"]))
+    if len(pairs) == 1:
+        pair = dict(zip(("id", "value"), next(iter(pairs))))
+        if all(part["fields"][name]["candidate"] in (None, value) for name, value in pair.items()):
+            for name, value in pair.items():
+                part["fields"][name]["candidate"] = value
+
+
+def recover_label_ink(image, native, parts, reader, scales, source_dpi):
+    """Try ink-based crops after OCR segmentation leaves fields unresolved."""
+    for part in parts:
+        if all(field["candidate"] for field in part["fields"].values()):
+            continue
+        left, top, right, bottom = part["box"]
+        x, y = (left + right) // 2, (top + bottom) // 2
+        horizontal = horizontal_pin_pair(part)
+        if horizontal:
+            bounds = (x - 52, top - 53, x + 52, top - 1)
+        else:
+            bounds = (right + 1, y - 29, right + 62, y + 35)
+        left, top, right, bottom = bounds
+        region = (max(left, 0), max(top, 0), min(right, image.width), min(bottom, image.height))
+        if region[0] >= region[2] or region[1] >= region[3]:
+            continue
+        boxes = label_ink_boxes(image, region)[:8]
+        decimal_boxes = {box for box in boxes if has_decimal_ink(image, box)}
+        value = part["fields"]["value"]
+        if decimal_boxes and value["candidate"] and "." not in value["candidate"]:
+            value["candidate"] = None
+        guarded_reader = partial(read_ink_label, reader=reader, decimal_boxes=decimal_boxes)
+        retry_unresolved_fields(native, [part], "ink_crop", guarded_reader, scales=scales,
+                                crops=[(box, 0) for box in boxes])
+        if horizontal and source_dpi >= 80 and any(not field["candidate"] for field in part["fields"].values()):
+            recover_rotated_label_ink(image, native, region, part, reader, scales)
+
+
+def recover_offset_labels(image, native, report):
+    """Read a reference and value together from the opposite side of a symbol."""
+    if report.get("deskew") or "draft_review" in report:
+        return
+    parts = report.get("components", ())
+    if any(len(pin["candidate_paths"]) != 1 for part in parts for pin in part["pins"]):
+        return
+    for part in parts:
+        fields = part["fields"]
+        if all(field["candidate"] for field in fields.values()):
+            continue
+        left, top, right, bottom = part["box"]
+        x, y = (left + right) // 2, (top + bottom) // 2
+        if horizontal_pin_pair(part):
+            bounds = (x - 39, bottom + 2, x + 40, bottom + 52)
+        else:
+            bounds = (left - 61, y - 27, left - 2, y + 27)
+        left, top, right, bottom = bounds
+        bounds = (max(left, 0), max(top, 0), min(right, image.width), min(bottom, image.height))
+        left, top, right, bottom = bounds
+        if left >= right or top >= bottom:
+            continue
+
+        pairs = []
+        for source, scale in ((image, 3), (native, 4)):
+            words = read_label_words(source, bounds, scale=scale)
+            pair = {}
+            for field, evidence in fields.items():
+                pattern, _ = field_options(part["kind"], field)
+                matching = []
+                for raw, box in words:
+                    value = raw.replace("K", "k")
+                    x0, y0, x1, y1 = box
+                    # A word touching the crop can be missing digits or its unit suffix.
+                    if left < x0 < x1 < right and top < y0 < y1 < bottom and pattern.fullmatch(value):
+                        matching.append(value)
+                        evidence["readings"].append({"raw": raw, "box": box, "candidate": value,
+                                                     "scale": scale, "pass": "offset_pair"})
+                if len(matching) == 1:
+                    pair[field] = matching[0]
+            pairs.append(pair if len(words) == 2 and len(pair) == 2 else {})
+        first, second = pairs
+        if first and first == second and all(fields[key]["candidate"] in (None, value)
+                                             for key, value in first.items()):
+            for field, value in first.items():
+                fields[field]["candidate"] = value
+
+
+def crosscheck_unconfirmed_values(native, report):
+    """Check lone value readings from partial proposals on the source grid."""
+    if report.get("deskew") or "draft_review" in report:
+        return
+    for part in report["components"]:
+        evidence = part["fields"]["value"]
+        candidate = evidence["candidate"]
+        if candidate is None:
+            continue
+        supporting = [item for item in evidence["readings"] if item["candidate"] == candidate]
+        if len(supporting) != 1 or candidate in supporting[0].get("scale_checks", []):
+            continue
+        original = supporting[0]
+        checked = corroborate_label(native, original["box"], part["kind"], "value",
+                                    original.get("rotation", 0), (3, 5), evidence, "native_value")
+        if checked != candidate:
+            evidence["candidate"] = None
 
 
 def suggest_pins(pdf, annotation):
     """Propose pin positions for the standard-size KiCad RC symbols."""
     return probe_pins(np.asarray(review_image(pdf, annotation)) < 190, annotation["symbol_boxes"])
+
+
+def is_standard_rc_body(width, height):
+    return max(width, height) >= 1.4 * min(width, height) and max(width, height) <= 40
+
+
+def horizontal_pin_pair(part):
+    left, top, right, bottom = part["box"]
+    return (right - left > bottom - top) == (part["kind"] == "R")
 
 
 def probe_pins(ink, bodies):
@@ -419,9 +736,9 @@ def probe_pins(ink, bodies):
                 or not (0 <= left < right < width and 0 <= top < bottom < height)):
             raise ValueError("Specify an R or C body within the preview.")
         w, h = right - left, bottom - top
-        if max(w, h) < 1.4 * min(w, h) or max(w, h) > 40:
+        if not is_standard_rc_body(w, h):
             raise ValueError("Expected an orthogonal, standard-size KiCad RC body.")
-        horizontal = (w > h) == (kind == "R")
+        horizontal = horizontal_pin_pair(body)
         x, y = (left + right) // 2, (top + bottom) // 2
         center, cross = (x, y) if horizontal else (y, x)
         extent = width if horizontal else height
@@ -481,6 +798,52 @@ def candidate_paths(ink, pin, anchors):
     return paths
 
 
+def trace_unresolved_pins(ink, region, components, anchors):
+    from scripts.raster_wire_paths import OrthogonalTrace
+
+    unresolved = [(part, index, pin) for part in components for index, pin in enumerate(part["pins"])
+                  if not pin["candidate_paths"]]
+    if not unresolved:
+        return
+    x0, y0, x1, y1 = region
+    points = [*anchors.values(), *(pin["point"] for _, _, pin in unresolved)]
+    bounds = (max(0, min(x0, *(p[0] for p in points)) - 4),
+              max(0, min(y0, *(p[1] for p in points)) - 4),
+              min(ink.shape[1], max(x1, *(p[0] for p in points)) + 5),
+              min(ink.shape[0], max(y1, *(p[1] for p in points)) + 5))
+    if max(bounds[2] - bounds[0], bounds[3] - bounds[1]) > 620:
+        return
+    tracer = OrthogonalTrace(ink, bounds, components)
+    for part, index, pin in unresolved:
+        left, top, right, bottom = part["box"]
+        other_pin = part["pins"][1 - index]
+        horizontal = abs(pin["point"][0] - other_pin["point"][0]) > abs(pin["point"][1] - other_pin["point"][1])
+        # Use a shorter terminal lead when an observed corner lies before the nominal pin.
+        edge = ([left, right] if horizontal else [top, bottom])[index]
+        direction = (-1, 1)[index]
+        start = pin["point"].copy()
+        along = 0 if horizontal else 1
+        start[along] = edge + direction * 3
+        terminal = start.copy()
+        terminal[along] = edge
+        if not image_point(start, ink.shape[1], ink.shape[0]):
+            continue
+        try:
+            check_span(ink, terminal, start, "lead")
+        except ValueError:
+            continue
+        routes = []
+        for net, path in tracer.paths(start, horizontal, anchors).items():
+            try:
+                for first, last in zip(path, path[1:]):
+                    check_span(ink, first, last, net)
+            except ValueError:
+                continue
+            routes.append({"net": net, "path": [terminal, *path]})
+        if routes:
+            pin.update(point=terminal, gap_samples=0, candidate_paths=routes)
+
+
 def propose_scan(pdf, annotation):
     """Build an evidence report from a selected region and named wire anchors."""
     image = review_image(pdf, annotation)
@@ -495,15 +858,59 @@ def propose_scan(pdf, annotation):
             or len({tuple(point) for point in anchors.values()}) != 3):
         raise ValueError("Choose distinct IN, OUT and ground anchors within the preview.")
     metadata = {"pdf_sha256": annotation["pdf_sha256"], "image_size": list(image.size)}
-    report = propose_with_alignment(image, (left, top, right, bottom), anchors, metadata)
+    region = (left, top, right, bottom)
+    report = propose_with_alignment(image, region, anchors, metadata)
+    if report.get("anchor_conflicts"):
+        return report
+    source_dpi = image.info.get("source_dpi", 144)
+    native = None
+    offset_image = image
+    if 60 <= source_dpi < 80 and "draft_review" not in report:
+        def routed_pins(proposal):
+            return sum(len(pin["candidate_paths"]) == 1 for part in proposal.get("components", [])
+                       for pin in part["pins"])
+
+        if routed_pins(report) < 4:
+            with pdfplumber.open(pdf) as doc:
+                native = doc.pages[0].to_image(resolution=round(source_dpi), antialias=False).original
+            geometry = native.convert("L").resize(image.size, Image.Resampling.NEAREST)
+            retry = propose_aligned(image, region, anchors, {**metadata, "ink_mode": LOW_DPI_INK_MODE},
+                                    symbol_image=geometry)
+            if retry.get("anchor_conflicts"):
+                return retry
+            if routed_pins(retry) == 4:
+                report = retry
+    if 60 <= source_dpi <= 105 and "draft_review" not in report and report.get("components"):
+        if native is None:
+            with pdfplumber.open(pdf) as doc:
+                native = doc.pages[0].to_image(resolution=round(source_dpi), antialias=False).original
+        native = native.convert("L")
+        source_grid = native.resize(image.size, Image.Resampling.NEAREST)
+        crosscheck_unconfirmed_values(source_grid, report)
+        if source_dpi >= 80:
+            recover_native_rc_labels(image, source_grid, report)
+        offset_image = native.resize(image.size, Image.Resampling.LANCZOS)
     crosscheck_native_labels(pdf, image, report)
+    recover_offset_labels(image, offset_image, report)
+    if (native is not None and "draft_review" not in report and not report.get("deskew")
+            and (parts := report.get("components")) and all(
+                len(pin["candidate_paths"]) == 1 for part in parts for pin in part["pins"]
+            )):
+        reader, scales = source_label_reader(image.size, source_dpi)
+        try:
+            retry_unresolved_fields(native, parts, "source_crop", reader, scales=scales)
+            recover_label_ink(offset_image, native, parts, reader, scales, source_dpi)
+        except subprocess.SubprocessError:
+            logging.getLogger(__name__).warning("Source-grid OCR failed", exc_info=True)
+    # The last OCR pass can complete the labels after the routes were selected.
+    attach_review_draft(report)
     return report
 
 
 def propose_with_alignment(image, region, anchors, metadata):
     left, top, right, bottom = region
     original = propose_aligned(image, region, anchors, metadata)
-    if "draft_review" in original:
+    if "draft_review" in original or original.get("anchor_conflicts"):
         return original
 
     angle = scan_angle(image.crop((left, top, right, bottom)))
@@ -549,15 +956,18 @@ def scan_angle(region):
     return best if improved > 1.02 * baseline else None
 
 
-def propose_aligned(image, region, anchors, metadata, *, ocr_image=None):
+def propose_aligned(image, region, anchors, metadata, *, ocr_image=None, symbol_image=None):
     from scripts.raster_rc_geometry import locate_symbols
+    from scripts.raster_wire_paths import joined_anchors
 
     left, top, right, bottom = region
+    symbols = (symbol_image if symbol_image is not None else image).crop(region)
     bodies = [{"kind": kind, "box": [left + x, top + y, left + x + w, top + y + h]}
-              for kind, (x, y, w, h) in locate_symbols(np.asarray(image.crop((left, top, right, bottom))), 144)]
+              for kind, (x, y, w, h) in locate_symbols(np.asarray(symbols), 144)
+              if is_standard_rc_body(w, h)]
     if sorted(body["kind"] for body in bodies) != ["C", "R"]:
         return {**metadata, "status": "unresolved_symbols", "symbols": bodies}
-    ink = np.asarray(image) < 190
+    ink = review_ink(image, metadata.get("ink_mode"))
     components = probe_pins(ink, bodies)
     field_annotation = {"components": [
         {"pins": [{"path": [pin["point"]]} for pin in part["pins"]]} for part in components
@@ -571,7 +981,12 @@ def propose_aligned(image, region, anchors, metadata, *, ocr_image=None):
             pin["candidate_paths"] = routes
             if len(routes) == 1:
                 pin["point"] = routes[0]["path"][0]
+    trace_unresolved_pins(ink, region, components, anchors)
     report = {**metadata, "status": "needs_review", "components": components}
+    if all(len(pin["candidate_paths"]) == 1 for part in components for pin in part["pins"]):
+        conflicts = joined_anchors(ink, bodies, anchors)
+        if conflicts:
+            return {**report, "status": "conflicting_anchors", "anchor_conflicts": conflicts}
     draft = draft_components(components)
     if (draft is None and all(len(pin["candidate_paths"]) == 1 for part in components for pin in part["pins"])):
         # Retry incomplete text only when the geometry supports a unique route at every pin.
@@ -580,11 +995,42 @@ def propose_aligned(image, region, anchors, metadata, *, ocr_image=None):
         draft = draft_components(candidates)
         if draft is not None:
             report["components"] = candidates
+        elif image.info.get("source_dpi", 144) >= 120:
+            # Keep the two established OCR passes before trying the different label layout.
+            for part, retry, annotation in zip(components, candidates, field_annotation["components"]):
+                if part["kind"] != "R":
+                    continue
+                fields = part["fields"]
+                if all(field["candidate"] is None for field in fields.values()):
+                    for name, evidence in fields.items():
+                        evidence["readings"].extend(retry["fields"][name]["readings"])
+                    recover_side_by_side_resistor_fields(text_image, annotation, fields)
+            if (os.environ.get("CIRCUIT_RAPIDOCR") == "1"
+                    and any(len(pin["candidate_paths"][0]["path"]) > 3
+                            for part in components for pin in part["pins"])
+                    and draft_components(components) is None):
+                reader = partial(read_field_with_rapidocr, width_ratio=1.25)
+                try:
+                    retry_unresolved_fields(text_image, components, "rapidocr_detour", reader)
+                except Exception:
+                    logging.getLogger(__name__).warning("Detour OCR fallback failed", exc_info=True)
+            draft = draft_components(components)
     if draft is not None:
         report["draft_review"] = {**metadata, "confirmed": False, "components": draft}
     elif 60 <= (source_dpi := image.info.get("source_dpi", 144)) <= 105:
         recover_low_dpi_fields(text_image, components, source_dpi)
     return report
+
+
+def attach_review_draft(report):
+    components = report.get("components")
+    if not components or "draft_review" in report:
+        return
+    draft = draft_components(components)
+    if draft is not None:
+        packet = {key: report[key] for key in ("pdf_sha256", "image_size", "deskew", "ink_mode")
+                  if key in report}
+        report["draft_review"] = {**packet, "confirmed": False, "components": draft}
 
 
 def draft_components(components):

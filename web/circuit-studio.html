@@ -2,73 +2,29 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Circuit2DSP · live circuit to sound</title>
-<style>
-:root{--bg:#f3f1ff;--panel:rgba(255,255,255,.72);--ink:#1b1740;--dim:#6b6790;--a:#0a8fb5;--b:#c2188a;--c:#b87000;--line:rgba(80,60,160,.22);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070616;--panel:rgba(20,18,48,.62);--ink:#e9e6ff;--dim:#8f8ab8;--a:#38e8ff;--b:#ff4fd8;--c:#ffc247;--line:rgba(140,120,255,.24);color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#070616;--panel:rgba(20,18,48,.62);--ink:#e9e6ff;--dim:#8f8ab8;--a:#38e8ff;--b:#ff4fd8;--c:#ffc247;--line:rgba(140,120,255,.24);color-scheme:dark}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(60% 50% at 15% 0,color-mix(in srgb,var(--b) 22%,transparent),transparent),radial-gradient(50% 50% at 90% 10%,color-mix(in srgb,var(--a) 22%,transparent),transparent),var(--bg)}
-header{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:.8rem 1rem}
-h1{font-size:1.05rem;margin:0 .6rem 0 0;letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
-button,select,.btn{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.35rem .9rem;cursor:pointer;backdrop-filter:blur(8px)}
-button.on{background:linear-gradient(90deg,var(--a),var(--b));color:#fff;border-color:transparent}
-input[type=range]{accent-color:var(--a);width:100%}
-main[hidden]{display:none}
-#catalog,#reference-result{margin:0 1rem 1rem}
-#catalog > summary{cursor:pointer}
-.catalog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:.65rem}
-.catalog-item{padding:.65rem;border:1px solid var(--line);border-radius:12px}
-.catalog-item h4{margin:0 0 .25rem}
-.catalog-item p{margin:.25rem 0 .55rem;color:var(--dim)}
-#reference-result audio{max-width:100%;display:block;margin:.65rem 0}
-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,400px);gap:.8rem;padding:0 1rem 1rem}
-@media(max-width:820px){main{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(12px);padding:.7rem;min-width:0}
-#stage{position:relative;min-height:340px}svg{width:100%;height:auto;display:block}
-#scope{position:absolute;left:.8rem;bottom:.8rem;width:34%;height:70px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--bg) 70%,transparent)}
-#msg{color:var(--b);min-height:1.3em;margin:.2rem .3rem}
-.tabs{display:flex;gap:.4rem;margin-bottom:.5rem}
-pre,textarea{margin:0;font:12px/1.65 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word;max-height:430px;overflow:auto}
-textarea{width:100%;height:300px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:10px;padding:.5rem}
-.ln{display:block;border-radius:6px;padding:0 .3rem;transition:background .15s}.ln.hl{background:color-mix(in srgb,var(--a) 28%,transparent)}
-i{color:var(--dim);font-style:normal}b.v{color:var(--c);font-weight:600}
-#ctl{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem;margin-top:.8rem}
-.k{display:block;padding:.35rem .6rem;border:1px solid var(--line);border-radius:12px;transition:.15s}.k.hl{border-color:var(--a);box-shadow:0 0 14px var(--a)}
-.k span{font-weight:600}.k output{float:right;color:var(--dim)}
-.bar{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center;margin-top:.7rem;color:var(--dim)}.bar label{display:flex;gap:.4rem;align-items:center}.bar input[type=range]{width:110px}
-.comp path.w{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:1 11;filter:url(#g)}.comp path.base{fill:none;stroke:var(--line);stroke-width:1.5}
-.comp text{fill:var(--ink);font-size:13px;text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-.comp.hl path.base{stroke:var(--a);stroke-width:3}.comp.hl text{font-weight:700}
-.nd{cursor:pointer;filter:url(#g)}.nt{fill:var(--dim);font-size:11px;text-anchor:middle;letter-spacing:.1em}
-#proposal-crop{display:block;max-width:100%;margin:.5rem 0;background:#fff;image-rendering:pixelated}
-#proposal-crop[hidden]{display:none}
-#source-sheet{position:relative;background:#fff;border-radius:8px;overflow:hidden}
-#source-image{display:block;width:100%;height:auto}
-#source-markers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#source-preview{margin:0 0 .8rem}
-#source-preview figcaption{margin-bottom:.4rem;color:var(--dim)}
-#graph-sources button{margin-right:.4rem}
-#graph-sources button[aria-pressed=true]{border-color:var(--b);font-weight:600}
-#source-markers circle{fill:#c2188a;stroke:#fff;stroke-width:1.2;vector-effect:non-scaling-stroke}
-#drop{outline:2px dashed var(--a);outline-offset:-6px}
-</style></head><body>
-<header><h1>Circuit2DSP</h1>
+<link rel="stylesheet" href="studio.css"></head><body>
+<a class="skip" href="#circuit-workspace">Skip to circuit</a>
+<header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <select id="pre" aria-label="Example circuit"></select>
 <button id="convert-file" type="button">Convert circuit</button>
 <input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.md,.markdown" hidden>
-<button id="play">▶ Listen</button>
-<details><summary>Reference tests</summary>
-<button id="audit" hidden>POC 00 · Korg branch audit</button>
-<a id="reference-player" href="/references/poc-00">POC 00 · Behavioral player</a>
-<a id="falstad-reference" href="references/falstad-oscillator.html">Falstad relaxation oscillator</a>
-</details></header>
-<details id="catalog" class="card" hidden>
-  <summary>Barton module catalog</summary>
-  <p><a href="https://www.bartonmusicalcircuits.com/synthstuff.html#master">Barton master project list</a></p>
-  <div id="catalog-groups"></div>
-</details>
+<button id="play" aria-pressed="false">▶ Listen</button>
+<a class="jump" href="#audit-log">Test log</a>
+<a class="jump" href="#references">References</a>
+</header>
+<section id="import-status" aria-label="Import status">
+  <h2 id="import-title" tabindex="-1" hidden></h2>
+  <p id="import-file" hidden></p>
+  <progress id="import-progress" aria-label="Analyzing circuit" hidden></progress>
+  <p id="msg" role="status"></p>
+  <div class="import-actions">
+    <button id="cancel-upload" type="button" hidden>Cancel upload</button>
+    <button id="open-manual-review" type="button" aria-controls="pdf-intake" hidden>Open Manual review</button>
+    <button id="pick-another-file" type="button" hidden>Choose another file</button>
+  </div>
+</section>
 <section id="audit-panel" class="card" hidden>
-<h2>Korg Monotron Delay · R71 / C21</h2>
+<button type="button" id="close-audit">Close audit</button><h2>Korg Monotron Delay · R71 / C21</h2>
 <p id="audit-source"></p>
 <div style="position:relative;max-width:780px">
   <img id="audit-crop" alt="Korg schematic crop showing R71 and C21 in series, in parallel with R73" style="width:100%;display:block">
@@ -82,7 +38,7 @@ i{color:var(--dim);font-style:normal}b.v{color:var(--c);font-weight:600}
 <section id="reference-result" class="card" hidden>
 <h2 id="reference-title"></h2>
 <p id="reference-designer"></p>
-<ul>
+<ul class="reference-links">
   <li><a id="reference-site">Original project</a></li>
   <li><a id="reference-readme">Module README and validation</a></li>
   <li><a id="reference-photo">Module photo</a></li>
@@ -91,6 +47,11 @@ i{color:var(--dim);font-style:normal}b.v{color:var(--c);font-weight:600}
 <details id="reference-demos-section" hidden><summary>Original audio demos</summary><ul id="reference-demos"></ul></details>
 <p id="reference-status" role="status"></p>
 <p id="reference-stimulus"></p>
+<section id="reference-card" aria-labelledby="reference-card-heading" hidden>
+<h3 id="reference-card-heading">Circuit record</h3>
+<dl id="reference-card-details"></dl>
+<button id="reference-download-card" type="button">Download record JSON</button>
+</section>
 <audio controls preload="metadata" aria-label="Generated circuit audio"></audio>
 <button id="reference-download-audio" type="button">Download WAV</button>
 <button id="reference-download-netlist" type="button">Download SPICE netlist</button>
@@ -98,16 +59,29 @@ i{color:var(--dim);font-style:normal}b.v{color:var(--c);font-weight:600}
 <details><summary>SPICE netlist</summary><pre id="reference-netlist"></pre></details>
 <details><summary>Vult source</summary><pre id="reference-source"></pre></details>
 </section>
-<main>
-<section class="card"><div id="stage"><svg id="svg" viewBox="0 0 1000 520" role="img" aria-label="Live circuit visualization"></svg><canvas id="scope" width="300" height="70"></canvas></div>
-<div id="msg" role="status"></div>
+<main id="circuit-workspace" tabindex="-1">
+<section class="card" id="bench">
+<div class="panel-head"><h2 id="circuit-name"></h2><span id="circuit-size"></span></div>
+<div id="stage"><svg id="svg" viewBox="0 0 1000 520" role="group" aria-label="Live circuit visualization" aria-describedby="circuit-summary"></svg><p id="circuit-summary" class="sr"></p></div><div class="meter">
+<div class="trace"><div class="legend"><span>Input</span><span>Probe · <b id="pn"></b></span></div>
+<canvas id="scope" width="300" height="70" role="img" aria-label="Input and listening probe waveforms"></canvas></div>
+<dl class="metrics">
+<div><dt>Probe RMS</dt><dd id="probe-rms">—</dd></div>
+<div><dt>Peak</dt><dd id="probe-peak">—</dd></div>
+<div><dt>Rate</dt><dd id="sample-rate"></dd></div>
+</dl></div>
 <div class="bar"><label>Input <select id="wave"><option>saw</option><option>square</option><option>sine</option><option>noise</option></select></label>
 <label>Pitch <input id="freq" type="range" min="0" max="1" step=".005" value=".45"><output id="fo"></output></label>
 <label>Volume <input id="vol" type="range" min="0" max="1" step=".01" value=".4"></label>
-<span>Listening at <b class="v" id="pn"></b> · click any glowing node to move the probe</span></div>
+<label>Listening probe <select id="probe-node"></select></label>
+</div>
 <div id="ctl"></div>
+<div class="panel-head"><h3>Component audit</h3><span id="edit-count"></span></div>
+<div class="scroll"><table aria-label="Component audit">
+<thead><tr><th>Part</th><th>Connections</th><th>Original</th><th>Current</th></tr></thead>
+<tbody id="parts"></tbody></table></div>
 <details id="graph-evidence" hidden><summary>Component sources</summary><ul id="graph-sources"></ul></details></section>
-<aside class="card">
+<aside class="card"><h2>Inspector</h2>
 <details id="pdf-intake" hidden>
   <summary id="pdf-details-label">PDF details</summary>
   <ul id="pdf-pages"></ul>
@@ -133,6 +107,7 @@ i{color:var(--dim);font-style:normal}b.v{color:var(--c);font-weight:600}
     <ul id="proposal-evidence"></ul>
     <canvas id="proposal-crop" hidden role="img" aria-label="Magnified OCR crop"></canvas>
     <div id="proposal-fields"></div>
+    <button id="proposal-next-field" type="button" aria-controls="proposal-fields" hidden>Go to next label</button>
     <label id="proposal-confirm-label" hidden><input id="proposal-confirm" type="checkbox"> I checked the components and wire routes</label>
     <button id="proposal-export" type="button" hidden disabled>Load circuit and export Vult</button>
     <output id="proposal-message" role="status"></output>
@@ -145,18 +120,63 @@ i{color:var(--dim);font-style:normal}b.v{color:var(--c);font-weight:600}
     <svg id="source-markers" preserveAspectRatio="none" aria-hidden="true"></svg>
   </div>
 </figure>
-<div class="tabs"><button id="t1" class="on">Model equations</button><button id="t2">Netlist</button><button id="t3" hidden>Vult source</button></div>
+<div class="tabs" role="tablist" aria-label="Circuit views">
+<button type="button" role="tab" id="t1" class="on" aria-selected="true" aria-controls="equations-panel">Model equations</button>
+<button type="button" role="tab" id="t2" aria-selected="false" aria-controls="netlist-panel" tabindex="-1">Netlist</button>
+<button type="button" role="tab" id="t3" aria-selected="false" aria-controls="vult-panel" tabindex="-1" hidden>Vult source</button>
+</div>
+<div id="equations-panel" role="tabpanel" aria-labelledby="t1" tabindex="0"><pre id="code"></pre></div>
+<div id="netlist-panel" role="tabpanel" aria-labelledby="t2" hidden><textarea id="net" spellcheck="false" hidden aria-label="Netlist"></textarea></div>
+<div id="vult-panel" role="tabpanel" aria-labelledby="t3" tabindex="0" hidden>
 <button id="download-vult" type="button" hidden disabled>Download Vult</button>
-<pre id="vult" hidden></pre>
-<pre id="code"></pre><textarea id="net" spellcheck="false" hidden aria-label="Netlist"></textarea>
-<p style="color:var(--dim);margin:.6rem 0 0;font-size:12px">Hover a line or a part to link them. Use a supported vector PDF or a netlist for automatic conversion. Open Manual review for an image or RC scan. Vult source targets the output node. The listening probe uses the live browser solver.</p></aside>
+<pre id="vult" hidden></pre></div>
+<p style="color:var(--dim);margin:.6rem 0 0;font-size:12px">Hover a line or a part to link them. The probe follows the selected node. Vult exports the circuit output.</p></aside>
 </main>
+<section id="audit-log" class="card">
+<div class="panel-head"><h2>Test log</h2>
+<button id="capture" type="button" disabled>Capture run</button>
+<button id="save-log" type="button" disabled>Export JSON</button></div>
+<p id="capture-status" role="status">Capture a browser simulation to compare settings. Runs last until you reload this page.</p>
+<div class="scroll"><table aria-label="Recorded browser simulations">
+<thead><tr><th>Time (UTC)</th><th>Circuit</th><th>Stimulus</th><th>Probe</th><th>RMS</th><th>Peak</th><th>Rate</th><th>Vult</th></tr></thead>
+<tbody id="runs"></tbody></table></div>
+</section>
+<section id="references" aria-label="References">
+<details id="catalog" class="card" hidden>
+  <summary>Barton module catalog</summary>
+  <p><a href="https://www.bartonmusicalcircuits.com/synthstuff.html#master">Barton master project list</a></p>
+  <div id="catalog-groups"></div>
+</details>
+<details id="audio-comparison" class="card">
+<summary>Compare audio · synthetic reference</summary>
+<p>A is the original synthetic signal. B has a known delay and lower level. Align and level-match them before comparing. This example uses generated tones.</p>
+<div id="ab-controls">
+  <button id="ab-prepare" type="button">Align and level-match</button>
+  <button id="ab-play" type="button" disabled>Play comparison</button>
+  <button id="ab-a" type="button" aria-pressed="true">Listen to A</button>
+  <button id="ab-b" type="button" aria-pressed="false">Listen to B</button>
+</div>
+<output id="ab-result" role="status"></output>
+</details>
+<details class="card"><summary>Reference tests</summary>
+<button id="audit" hidden>POC 00 · Korg branch audit</button>
+<a id="reference-player" href="/references/poc-00">POC 00 · Behavioral player</a>
+<a id="falstad-reference" href="references/falstad-oscillator.html">Falstad relaxation oscillator</a>
+</details></section>
 <script>
 const mount=location.pathname.startsWith('/circuit2vult/')?'/circuit2vult':'';
 const hostedStudio=['/', '/studio'].includes(location.pathname.slice(mount.length)) && location.protocol !== 'file:';
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const $=s=>document.querySelector(s),SI={g:1e9,meg:1e6,k:1e3,m:1e-3,u:1e-6,n:1e-9,p:1e-12};
 if(hostedStudio)$('#falstad-reference').href=mount+'/references/falstad-oscillator.html';
-const PRE={"RC low-pass":".netlist\nR1 in out 10k\nC1 out 0 100n\n.end","Two RC + pot (loaded)":".netlist\nVR1 in a 22k\nC1 a 0 10n\nR2 a out 10k\nC2 out 0 4.7n\n.end","Sallen-Key low-pass (op-amp)":".netlist\nR1 in a 10k\nR2 a b 10k\nC1 a out 20n\nC2 b 0 5n\nO1 out out b\n.end","RLC resonant":".netlist\nR1 in a 300\nL1 a out 100m\nC1 out 0 100n\n.end"};
+const PRE={
+  "RC low-pass":".netlist\nR1 in out 10k\nC1 out 0 100n\n.end",
+  "Two RC + pot (loaded)":".netlist\nVR1 in a 22k\nC1 a 0 10n\nR2 a out 10k\nC2 out 0 4.7n\n.end",
+  "Sallen-Key low-pass (op-amp)":".netlist\nR1 in a 10k\nR2 a b 10k\nC1 a out 20n\nC2 b 0 5n\nO1 out out b\n.end",
+  "RLC resonant":".netlist\nR1 in a 300\nL1 a out 100m\nC1 out 0 100n\n.end",
+  "Series RLC band-pass":".netlist\nL1 in a 100m\nC1 a out 100n\nR1 out 0 300\n.end",
+  "Series RLC high-pass":".netlist\nR1 in a 300\nC1 a out 100n\nL1 out 0 100m\n.end"
+};
 let C=[],nodes,NI,N,M,Ainv,fs=48000,probe,pos={},x=new Float64Array(1),ctx,proc,playing=0,ph=0,ring=new Float32Array(300),rin=new Float32Array(300),rw=0,dirty=0,ES=[];
 const fmt=v=>{const a=Math.abs(v);for(const[s,u]of[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']])if(a>=s*.9995)return+(v/s).toPrecision(3)+u;return v.toPrecision(3)};
 const val=s=>{const m=/^([\d.]+)(meg|[gkmunp])?$/i.exec(s||'');if(!m)throw Error('Bad value “'+s+'”');const v=+m[1]*(SI[(m[2]||'').toLowerCase()]||1);if(!Number.isFinite(v)||v<=0)throw Error('Value must be finite and positive');return v};
@@ -229,12 +249,13 @@ function step(u){
 }
 function run(n,out){const w=$('#wave').value,f=40*Math.pow(100,+$('#freq').value),vol=+$('#vol').value;
  for(let s=0;s<n;s++){ph=(ph+f/fs)%1;const u=w=='saw'?2*ph-1:w=='square'?(ph<.5?1:-1):w=='sine'?Math.sin(6.2832*ph):Math.random()*2-1;
-  const y=step(u);if(!isFinite(y)){C.forEach(c=>c.h=c.h&&0);x.fill(0);if(out)out[s]=0;continue}
+  const y=step(u);if(!isFinite(y)){resetMeasurement();C.forEach(c=>c.h=c.h&&0);x.fill(0);if(out)out[s]=0;continue}
+  measureSample(y);
   if(out)out[s]=Math.tanh(y*vol*2);if(!(s&7)){ring[rw%300]=y;rin[rw++%300]=u}}}
 function layout(){const adj=nodes.map(()=>[]);C.forEach(c=>{const p=c.k=='O'?[c.o,c.a,c.b]:[c.a,c.b];p.forEach(a=>p.forEach(b=>a!=b&&adj[a].push(b)))});
  const d={[NI.in]:0},q=[NI.in];while(q.length){const a=q.shift();adj[a].forEach(b=>{if(b&&!(b in d)){d[b]=d[a]+1;q.push(b)}})}nodes.forEach((_,i)=>i&&!(i in d)&&(d[i]=0));
  const lv={},md=Math.max(1,...Object.values(d));Object.keys(d).forEach(i=>(lv[d[i]]=lv[d[i]]||[]).push(+i));pos={};
- Object.entries(lv).forEach(([k,a])=>a.forEach((n,j)=>pos[n]={x:90+k/md*820,y:70+(j+1)*(300/(a.length+1))+(k%2)*26}))}
+ Object.entries(lv).forEach(([k,a])=>a.forEach((n,j)=>pos[n]={x:90+k/md*820,y:90+(j+1)*(235/(a.length+1))+(k%2)*26}))}
 function draw(){layout();let s='<defs><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M30 480Q500 455 970 480" fill="none" stroke="var(--line)" stroke-width="2"/><text class="nt" x="500" y="506">GROUND</text>';
  const gc={};C.forEach((c,k)=>{const col=c.k=='R'?'--c':c.k=='C'?'--a':'--b';let P;
   if(c.k=='O'){const q=[c.o,c.a,c.b].map(n=>pos[n]),mx=(q[0].x+q[1].x+q[2].x)/3,my=(q[0].y+q[1].y+q[2].y)/3;
@@ -243,8 +264,39 @@ function draw(){layout();let s='<defs><filter id="g" x="-50%" y="-50%" width="20
   const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy)||1,cx=mx-dy/l*26,cy=my+dx/l*26,d=`M${A.x} ${A.y}Q${cx} ${cy} ${B.x} ${B.y}`;
   s+=`<g class="comp" data-c="${c.n}" id="e${k}"><path class="base" d="${d}"/><path class="w" id="w${k}" d="${d}" stroke="var(${col})"/><text x="${(mx+cx)/2}" y="${(my+cy)/2-8}">${c.n} · <tspan id="l${k}">${fmt(c.v)}</tspan></text></g>`});
  nodes.forEach((n,i)=>{if(!i)return;const p=pos[i];s+=`<g data-c="N:${n}"><circle class="nd" id="n${i}" cx="${p.x}" cy="${p.y}" r="9" fill="var(--a)" data-i="${i}"/><text class="nt" x="${p.x}" y="${p.y-22}">${nm(i)}</text></g>`});
- $('#svg').innerHTML=s;$('#pn').textContent=nm(probe)}
-function gen(){const L=(c,t)=>`<span class="ln" data-c="${c}">${t}</span>`;let h=L('',`<i>// Circuit2DSP · generated live from the netlist\n// fs = ${fs} Hz · trapezoidal companion models</i>`),v=[];
+ $('#svg').innerHTML=s;
+ for(const point of $('#svg').querySelectorAll('.nd')){
+   point.setAttribute('role','button');
+   point.setAttribute('aria-label','Listen at node '+nm(Number(point.dataset.i)));
+ }
+ syncProbeNodes(probe);
+ const choices=nodes.slice(1).map((_,i)=>new Option(nm(i+1),i+1));
+ $('#probe-node').replaceChildren(...choices);
+ $('#probe-node').value=probe;
+ $('#pn').textContent=nm(probe);
+}
+function syncProbeNodes(tabNode){
+  for(const point of $('#svg').querySelectorAll('.nd')){
+    const node=Number(point.dataset.i);
+    point.setAttribute('tabindex',node===tabNode?'0':'-1');
+    point.setAttribute('aria-pressed',String(node===probe));
+  }
+}
+function moveProbe(node){
+  probe=node;
+  syncProbeNodes(node);
+  $('#probe-node').value=node;
+  $('#pn').textContent=nm(node);
+  gen();
+}
+$('#probe-node').addEventListener('change',e=>moveProbe(Number(e.target.value)));
+function gen(){
+ resetMeasurement();
+ updateParts();
+ $('#circuit-summary').textContent=C.map(c=>c.k==='O'
+   ? `${c.n}: output ${nm(c.o)}, negative input ${nm(c.a)}, positive input ${nm(c.b)}`
+   : `${c.n} ${fmt(c.v)} between ${nm(c.a)} and ${nm(c.b)}`).join('; ')+`. Listening at ${nm(probe)}.`;
+ const L=(c,t)=>`<span class="ln" data-c="${c}">${t}</span>`;let h=L('',`<i>// Circuit2DSP · generated live from the netlist\n// fs = ${fs} Hz · trapezoidal companion models</i>`),v=[];
  C.forEach(c=>{const e=nm(c.a);if(c.k=='O')h+=L(c.n,`<i>// ${c.n} ideal op-amp: v(${nm(c.b)}) − v(${nm(c.a)}) = 0 → drives ${nm(c.o)}</i>`);
   else if(c.k=='R')h+=L(c.n,`val g_${c.n} = 1/${fmt(c.v)};   <i>// ${nm(c.a)} ↔ ${nm(c.b)}</i>`);
   else h+=L(c.n,`val geq_${c.n} = ${fmt(c.g)}; mem ih_${c.n};   <i>// ${c.k=='C'?'2·C·fs':'T/2L'}, ${nm(c.a)} ↔ ${nm(c.b)}</i>`)});
@@ -322,7 +374,8 @@ function showGraphSources(graph, preview){
     if(first)selectSource(first.textContent);
   }
 }
-function load(t,graph,preview){
+function load(t,graph,preview,title="Edited netlist"){
+  resetMeasurement();
   invalidateVult();
   const previous=[C,nodes,NI,N,M,Ainv,probe,x];
   try{
@@ -332,9 +385,14 @@ function load(t,graph,preview){
   }
   catch(error){
     [C,nodes,NI,N,M,Ainv,probe,x]=previous;
+    circuitReady=false;
+    $('#capture-status').textContent='Correct the netlist before recording. The diagram shows the last loaded circuit.';
     $('#msg').textContent=error.message;
     return false;
   }
+  circuitReady=true;
+  $('#circuit-name').textContent=title;
+  $('#capture-status').textContent='Browser simulation · 4,096 samples before volume and clipping. Export runs before reloading.';
   draw();gen();controls();
   $('#msg').textContent='';
   $('#net').value=t.replace(/^\s+/,'');
@@ -342,7 +400,7 @@ function load(t,graph,preview){
   return true;
 }
 function frame(){if(!playing)run(800);if(dirty){dirty=0;try{build();gen()}catch(e){$('#msg').textContent=e.message}}
- C.forEach((c,k)=>{if(c.k=='O')return;const w=$('#w'+k);if(!w)return;const o=+w.dataset.o||0;w.dataset.o=o-c.vd*40;w.style.strokeDashoffset=w.dataset.o;w.style.opacity=.3+Math.min(.7,Math.abs(c.vd||0)*1.4);const l=$('#l'+k);if(l)l.textContent=fmt(c.v)});
+ C.forEach((c,k)=>{if(c.k=='O')return;const w=$('#w'+k);if(!w)return;const o=+w.dataset.o||0;w.dataset.o=o-c.vd*40;w.style.strokeDashoffset=reducedMotion.matches?'0':w.dataset.o;w.style.opacity=.3+Math.min(.7,Math.abs(c.vd||0)*1.4);const l=$('#l'+k);if(l)l.textContent=fmt(c.v)});
  for(let i=1;i<=N;i++){const e=$('#n'+i),v=x[i-1]||0;if(e){e.setAttribute('r',8+Math.min(18,Math.abs(v)*12+(i==probe?4:0)));e.setAttribute('fill',v>=0?'var(--a)':'var(--b)');e.style.opacity=.55+Math.min(.45,Math.abs(v))}}
  document.querySelectorAll('[data-v]').forEach(e=>e.textContent=(x[e.dataset.v-1]||0).toFixed(3)+' V');
  const sc=$('#scope'),g=sc.getContext('2d'),st=getComputedStyle(document.documentElement);g.clearRect(0,0,300,70);
@@ -352,12 +410,28 @@ $('#svg').addEventListener('click',e=>{
   const part=e.target.closest('.comp[data-c]');
   if(part)selectSource(part.dataset.c);
   const i=e.target.dataset?.i;
-  if(i){probe=+i;$('#pn').textContent=nm(probe);gen()}
+  if(i)moveProbe(Number(i))
+});
+$('#svg').addEventListener('keydown',event=>{
+  const point=event.target.closest('.nd');
+  if(!point)return;
+  const node=Number(point.dataset.i);
+  if(event.key==='Enter'||event.key===' '){
+    event.preventDefault();
+    moveProbe(node);
+    return;
+  }
+  const direction={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[event.key];
+  if(!direction)return;
+  event.preventDefault();
+  const next=(node-1+direction+N)%N+1;
+  syncProbeNodes(next);
+  $('#n'+next).focus();
 });
 const hl=n=>{document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));n.forEach(a=>a&&document.querySelectorAll(`[data-c~="${a}"]`).forEach(e=>e.classList.add('hl')))};
 document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-c]');hl(t?t.dataset.c.split(' '):[])});
-$('#ctl').addEventListener('input',e=>{const c=C.find(c=>c.n==e.target.dataset.n);if(c){c.v=c.v0*Math.pow(10,+e.target.value);e.target.parentNode.querySelector('output').textContent=fmt(c.v)+' · '+(c.v/c.v0).toFixed(2)+'×';dirty=1;invalidateVult()}});
-$('#net').addEventListener('input',()=>{uploadVersion++;load($('#net').value)});
+$('#ctl').addEventListener('input',e=>{const c=C.find(c=>c.n==e.target.dataset.n);if(c){c.v=c.v0*Math.pow(10,+e.target.value);e.target.parentNode.querySelector('output').textContent=fmt(c.v)+' · '+(c.v/c.v0).toFixed(2)+'×';dirty=1;resetMeasurement();invalidateVult()}});
+$('#net').addEventListener('input',()=>{cancelPendingUpload();clearImportState();uploadVersion++;load($('#net').value)});
 $('#freq').oninput=()=>$('#fo').textContent=Math.round(40*Math.pow(100,+$('#freq').value))+' Hz';$('#freq').oninput();
 let vultRevision=0, vultTimer, downloadableVult='';
 function setVultDownload(source=''){
@@ -391,10 +465,26 @@ function selectTab(active){
   clearTimeout(vultTimer);
   $('#download-vult').hidden=active!=='t3';
   for(const [button,panel] of [['t1','code'],['t2','net'],['t3','vult']]){
-    $('#'+button).classList.toggle('on',button===active);
-    $('#'+panel).hidden=button!==active;
+    const selected=button===active;
+    const tab=$('#'+button);
+    tab.classList.toggle('on',selected);
+    tab.setAttribute('aria-selected',String(selected));
+    tab.tabIndex=selected?0:-1;
+    $('#'+tab.getAttribute('aria-controls')).hidden=!selected;
+    $('#'+panel).hidden=!selected;
   }
 }
+$('.tabs').addEventListener('keydown',event=>{
+  const tabs=[...$('.tabs').querySelectorAll('[role="tab"]:not([hidden])')];
+  const index=tabs.indexOf(event.target);
+  const direction={ArrowLeft:-1,ArrowRight:1};
+  if(index<0 || !['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+  event.preventDefault();
+  const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:
+    (index+direction[event.key]+tabs.length)%tabs.length;
+  tabs[next].focus();
+  tabs[next].click();
+});
 $('#t1').onclick=()=>selectTab('t1');
 $('#t2').onclick=()=>selectTab('t2');
 if(hostedStudio){
@@ -404,9 +494,7 @@ if(hostedStudio){
     const revision=++vultRevision;
     setVultDownload();
     $('#vult').textContent='Generating Vult for the circuit output. The listening probe remains independent.';
-    const netlist=C.map(c=>c.k==='O'
-      ? [c.n,nodes[c.o],nodes[c.a],nodes[c.b]].join(' ')
-      : [c.n,nodes[c.a],nodes[c.b],c.v.toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:20})].join(' ')).join('\n');
+    const netlist=currentNetlist();
     try{
       const response=await fetch(mount+'/convert',{method:'POST',body:netlist,headers:{'Content-Type':'text/plain'}});
       const source=await response.text();
@@ -420,16 +508,23 @@ if(hostedStudio){
     }
   };
 }
-$('#play').onclick=async()=>{if(playing){proc.disconnect();playing=0;$('#play').className='';$('#play').textContent='▶ Listen';return}
- ctx=ctx||new AudioContext();await ctx.resume();if(ctx.sampleRate!=fs){fs=ctx.sampleRate;build();gen()}proc=ctx.createScriptProcessor(1024,0,1);proc.onaudioprocess=e=>run(1024,e.outputBuffer.getChannelData(0));proc.connect(ctx.destination);playing=1;$('#play').className='on';$('#play').textContent='■ Stop'};
+function currentNetlist(){
+  return C.map(c=>c.k==='O'
+      ? [c.n,nodes[c.o],nodes[c.a],nodes[c.b]].join(' ')
+      : [c.n,nodes[c.a],nodes[c.b],c.v.toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:20})].join(' ')).join('\n');
+}
+$('#play').onclick=async()=>{if(playing){proc.disconnect();playing=0;$('#play').setAttribute('aria-pressed','false');$('#play').className='';$('#play').textContent='▶ Listen';return}
+ ctx=ctx||new AudioContext();await ctx.resume();if(ctx.sampleRate!=fs){fs=ctx.sampleRate;build();gen()}proc=ctx.createScriptProcessor(1024,0,1);proc.onaudioprocess=e=>run(1024,e.outputBuffer.getChannelData(0));proc.connect(ctx.destination);playing=1;$('#play').setAttribute('aria-pressed','true');$('#play').className='on';$('#play').textContent='■ Stop'};
 async function pdfText(f){if(!window.pdfjsLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=()=>no(Error('PDF reader could not load (offline?). Paste the netlist instead.'));document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
  const d=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let t='';for(let i=1;i<=Math.min(d.numPages,20);i++){const c=await(await d.getPage(i)).getTextContent();let y=null;for(const it of c.items){const q=Math.round(it.transform[5]);t+=(y!==null&&q!==y?'\n':' ')+it.str;y=q}t+='\n'}return t}
-async function openAudit(){
-  clearReferenceResult();
+async function openAudit(signal,isCurrent=()=>true){
   const open=$('#audit-open').checked;
-  const response=await fetch(mount+'/studio/monotron-audit'+(open?'?case=open':''));
+  const response=await fetch(mount+'/studio/monotron-audit'+(open?'?case=open':''),{signal});
   if(!response.ok)throw Error(await response.text());
   const audit=await response.json();
+  signal?.throwIfAborted();
+  if(!isCurrent())return;
+  clearReferenceResult();
   $('#audit-source').textContent=audit.source+' · page '+audit.page+' · coordinates measured from the top left';
   const crop=$('#audit-crop');
   crop.src=mount+'/studio/monotron-crop';
@@ -453,13 +548,23 @@ async function openAudit(){
     ?'The wire is removed from the extracted geometry for this test. The image shows the original PDF.'
     :'Simulation uses an ideal input source and a '+audit.test_load+'Ω test load at OUT.';
   $('#audit-simulate').hidden=!audit.netlist;
-  $('#audit-simulate').onclick=()=>load(audit.netlist,audit.graph);
+  $('#audit-simulate').onclick=()=>load(audit.netlist,audit.graph,null,"Monotron · R71 / C21");
   $('#audit-panel').hidden=false;
+  $('#audit-panel').scrollIntoView({block:'start'});
   $('#msg').textContent='';
 }
 if(hostedStudio){
   $('#audit').hidden=false;
-  const showAudit=()=>openAudit().catch(error=>{$('#msg').textContent=error.message});
+  const showAudit=async()=>{
+    cancelPendingUpload();
+    clearImportState();
+    const version=++uploadVersion;
+    try{
+      await openAudit(undefined,()=>version===uploadVersion);
+    }catch(error){
+      if(version===uploadVersion)$('#msg').textContent=error.message;
+    }
+  };
   $('#audit').onclick=showAudit;
   $('#audit-open').onchange=showAudit;
 }
@@ -475,8 +580,8 @@ function uploadType(file){
     return file.type;
   throw Error('Choose a PDF, PNG, JPEG, still GIF or netlist text file.');
 }
-async function hostedGraph(file,type){
-  const response=await fetch(mount+'/circuit-graph',{method:'POST',body:file,
+async function hostedGraph(file,type,signal){
+  const response=await fetch(mount+'/circuit-graph',{method:'POST',body:file,signal,
     headers:{'Content-Type':type,'X-Circuit-Preview':'1','X-PDF-Intake':'1'}});
   if(response.ok)return response.json();
   if(response.status===409)return null;
@@ -559,8 +664,8 @@ let proposalSource, proposalDraft, proposalVersion=0, proposalPick=-1;
 const proposalSetup=$('#proposal-setup'), proposalGenerate=$('#proposal-generate');
 const setupFields=['start','end','in','out','ground'].map(name=>$('#proposal-'+name));
 const setupPrompts=['Select the first corner of the symbol region.',
-  'Select the opposite corner of the symbol region.', 'Select the IN anchor.',
-  'Select the OUT anchor.', 'Select the ground anchor.'];
+  'Select the opposite corner of the symbol region.', 'Select a point on the IN wire.',
+  'Select a point on the OUT wire.', 'Select a point on the ground wire.'];
 const proposalInput=$('#proposal-file'), proposalOverlay=$('#proposal-overlay');
 const proposalConfirm=$('#proposal-confirm'), proposalExport=$('#proposal-export');
 function clearProposal(){
@@ -571,6 +676,7 @@ function clearProposal(){
   proposalOverlay.style.transform='';
   $('#proposal-evidence').replaceChildren();
   $('#proposal-fields').replaceChildren();
+  $('#proposal-next-field').hidden=true;
   $('#proposal-crop').hidden=true;
   proposalConfirm.checked=false;
   proposalConfirm.disabled=false;
@@ -620,15 +726,20 @@ function showFieldReadings(part,name,size,deskew){
     const details=document.createElement('details'), summary=document.createElement('summary');
     summary.textContent=name+' '+label+' · '+(part.fields?.[field]?.candidate||'Review needed');
     details.append(summary);
+    const crops=new Map();
     for(const reading of readings){
       const box=reading.box;
       if(!Array.isArray(box)||box.length!==4||!box.every(Number.isInteger)
           ||box[0]<0||box[1]<0||box[2]>size[0]||box[3]>size[1]
           ||box[0]>=box[2]||box[1]>=box[3])continue;
+      const key=box.join(',');
+      if(!crops.has(key))crops.set(key,{box,text:new Set()});
+      if(reading.raw)crops.get(key).text.add(reading.raw);
+    }
+    for(const {box,text} of crops.values()){
       const button=document.createElement('button');
       button.type='button';
-      const action=reading.pass?'Inspect crop ('+reading.pass.replace('_',' ')+')':'Inspect crop';
-      button.textContent=action+' · '+(reading.raw||'No text read');
+      button.textContent='Inspect crop · '+([...text].join(' / ')||'No text read');
       button.onclick=()=>showReadingCrop(box,size,deskew);
       details.append(button);
     }
@@ -647,6 +758,9 @@ function renderProposal(report){
       throw Error('The report needs valid preview dimensions.');
     proposalOverlay.setAttribute('viewBox','0 0 '+size.join(' '));
     const deskew=report.deskew;
+    const inkMode=report.ink_mode;
+    if(inkMode!==undefined && (inkMode!=='low_dpi'||deskew))
+      throw Error('The report has an invalid low-resolution trace.');
     if(deskew){
       const {angle,center}=deskew;
       if(!Number.isFinite(angle)||Math.abs(angle)<0.4||Math.abs(angle)>2
@@ -684,9 +798,10 @@ function renderProposal(report){
     if(report.draft_review && (report.draft_review.pdf_sha256!==report.pdf_sha256
           ||JSON.stringify(report.draft_review.components)!==JSON.stringify(reviewed)))
       throw Error('The draft does not match the displayed proposals.');
-    if(components.map(part=>part.kind).sort().join('')==='CR'
+    if(!report.anchor_conflicts?.length && components.map(part=>part.kind).sort().join('')==='CR'
         && reviewed.every(part=>part.pins.length===2 && part.pins.every(Boolean))){
-      proposalDraft={pdf_sha256:report.pdf_sha256,components:reviewed,...(deskew?{deskew}:{})};
+      proposalDraft={pdf_sha256:report.pdf_sha256,components:reviewed,
+        ...(deskew?{deskew}:{}),...(inkMode?{ink_mode:inkMode}:{})};
       for(const [index,part] of reviewed.entries()){
         for(const [field,title,pattern] of [['id','Reference',components[index].kind+'[0-9]+'],
           ['value','Value','[0-9]+(?:[.][0-9]+)?(?:meg|[kmunp])?']]){
@@ -699,7 +814,7 @@ function renderProposal(report){
             proposalVersion++;
             part[field]=input.value.trim();
             proposalConfirm.checked=false;
-            updateProposalExport();
+            updateProposalExport(true);
           });
           label.append(input);
           $('#proposal-fields').append(label);
@@ -708,7 +823,10 @@ function renderProposal(report){
     }
     $('#proposal-confirm-label').hidden=!proposalDraft;
     proposalExport.hidden=!proposalDraft;
-    $('#proposal-message').textContent=proposalDraft?'Review the highlighted routes before exporting.':'The report has unresolved proposals.';
+    if(proposalDraft)updateProposalExport(true);
+    else $('#proposal-message').textContent=report.anchor_conflicts?.length
+      ? 'Different net anchors share continuous ink. Check their placement and inspect any crossed wires.'
+      : 'The report has unresolved proposals.';
 }
 $('#proposal-pick').onclick=()=>{
   if(!reviewImage.naturalWidth)return;
@@ -759,11 +877,23 @@ proposalSetup.onsubmit=async event=>{
     if(version===proposalVersion)proposalGenerate.disabled=false;
   }
 };
-function updateProposalExport(){
-  proposalExport.disabled=!proposalConfirm.checked ||
-    [...$('#proposal-fields').querySelectorAll('input')].some(input=>!input.checkValidity());
+function nextProposalField(){
+  return $('#proposal-fields input:invalid');
 }
-proposalConfirm.onchange=updateProposalExport;
+function updateProposalExport(announce=false){
+  const next=nextProposalField();
+  $('#proposal-next-field').hidden=!next;
+  proposalExport.disabled=!proposalConfirm.checked || !!next;
+  if(announce){
+    $('#proposal-message').textContent=next
+      ? 'Review the highlighted routes. Enter a valid '+next.labels[0].textContent.trim()+'.'
+      : proposalConfirm.checked
+      ? 'Ready to load the reviewed circuit and export Vult.'
+      : 'Review the highlighted routes before exporting.';
+  }
+}
+$('#proposal-next-field').onclick=()=>nextProposalField()?.focus();
+proposalConfirm.onchange=()=>updateProposalExport(true);
 proposalExport.onclick=async()=>{
   if(!proposalDraft||proposalExport.disabled)return;
   const version=proposalVersion;
@@ -780,11 +910,13 @@ proposalExport.onclick=async()=>{
     if(!response.ok)throw Error(await response.text());
     const {netlist,source}=await response.json();
     if(version!==proposalVersion)return;
-    load(netlist);
+    if(!load(netlist,null,null,proposalSource.file.name+" · reviewed"))return;
     selectTab('t3');
     $('#vult').textContent=source;
     setVultDownload(source);
     downloadVult(source,'reviewed_rc.vult');
+    $('#open-manual-review').hidden=true;
+    setImportState('recognized','Reviewed circuit loaded and Vult downloaded.');
     $('#proposal-message').textContent='Reviewed circuit loaded and Vult downloaded.';
   }catch(error){
     if(version===proposalVersion)$('#proposal-message').textContent=error.message;
@@ -796,7 +928,12 @@ proposalExport.onclick=async()=>{
     }
   }
 };
+$('#open-manual-review').onclick=()=>{
+  $('#pdf-intake').open=true;
+  $('#pdf-details-label').focus();
+};
 function showPdfIntake(pages=[],review,file,type){
+  $('#open-manual-review').hidden=!review?.image_size;
   clearProposal();
   proposalInput.value='';
   proposalPick=-1;
@@ -839,8 +976,40 @@ function clearReferenceResult(){
     referenceAudioUrl=undefined;
   }
   referenceResult.hidden=true;
+  $('#capture').hidden=false;
   $('main').hidden=false;
   $('#play').hidden=false;
+}
+function showReferenceCard(card){
+  $('#reference-card').hidden=!card;
+  if(!card)return;
+  const evidence=(path,label)=>{
+    const link=document.createElement('a');
+    link.href=repoDocument(path);
+    link.textContent=label;
+    return link;
+  };
+  const row=(label,...content)=>{
+    const term=document.createElement('dt'),value=document.createElement('dd');
+    term.textContent=label;
+    value.append(...content);
+    return [term,value];
+  };
+  const scan=card.extraction.nominal_color_scan;
+  $('#reference-card-details').replaceChildren(
+    ...row('Source', card.documentation_revision+' · SHA-256 '+card.documentation_sha256),
+    ...row('Extraction', card.extraction.pin_audit.status==='passed'?'Pin audit passed. ':'Pin audit pending. ',
+      evidence(card.extraction.pin_audit.evidence,'Pin evidence'),
+      scan.status==='passed'?' · '+scan.cases+' nominal color-scan cases passed.':'',
+      card.extraction.automatic_topology==='passed'?'':' General automatic extraction pending.'),
+    ...row('Model',card.model.status==='passed'?'Simulation comparison passed for the documented cases. ':'Simulation comparison pending. ',
+      evidence(card.model.evidence,'Simulation check')),
+    ...row('Hardware',card.hardware.status==='passed'?'Paired physical audio compared.':'Paired physical audio pending.'),
+    ...row('Netlist SHA-256',card.netlist_sha256),
+    ...row('Vult SHA-256',card.vult_sha256)
+  );
+  $('#reference-download-card').onclick=()=>downloadBlob(
+    new Blob([JSON.stringify(card,null,2)+'\n'],{type:'application/json'}),card.id+'-record.json');
 }
 function showReferenceResult(model, uploaded=false){
   if(playing)$('#play').click();
@@ -864,6 +1033,7 @@ function showReferenceResult(model, uploaded=false){
   $('#reference-status').textContent=(model.scan_topology?'Matched visible connections to the nominal BMC011. ':uploaded?'Matched the audited PDF revision. ':'')+status;
   const stimulus=model.stimulus;
   $('#reference-stimulus').textContent=`Generated Vult audio · ${stimulus.duration_s} s · ${stimulus.input_frequency_hz} Hz ${stimulus.input_waveform} input · ${stimulus.input_peak_v} V peak`;
+  showReferenceCard(model.card);
   $('#reference-netlist').textContent=model.netlist;
   $('#reference-source').textContent=model.source;
   const bytes=Uint8Array.from(atob(model.wav), character=>character.charCodeAt(0));
@@ -876,6 +1046,7 @@ function showReferenceResult(model, uploaded=false){
   $('main').hidden=true;
   $('#play').hidden=true;
   referenceResult.hidden=false;
+  $('#capture').hidden=true;
 }
 async function localNetlist(file,type){
   if(type==='application/pdf')return pdfNetlist(file);
@@ -891,31 +1062,200 @@ async function localNetlist(file,type){
   if(explicit.test(text))return text;
   throw Error('Markdown needs one spice or netlist code block, or a .netlist … .end block.');
 }
-let uploadVersion=0;
+const abRate=48000, abFrames=abRate*2, abTestDelay=24;
+let abSignals, abContext, abPlayback, abSelected=0;
+function syntheticComparison(){
+  const original=Float32Array.from({length:abFrames},(_,i)=>{
+    const t=i/abRate, envelope=Math.sin(Math.PI*i/abFrames)**2;
+    return .35*envelope*(Math.sin(2*Math.PI*(150*t+240*t*t))+.25*Math.sin(2*Math.PI*913*t));
+  });
+  const delayed=Float32Array.from({length:abFrames+abTestDelay},(_,i)=>
+    i>=abTestDelay?.5*original[i-abTestDelay]:0);
+  let bestDelay=0,bestScore=-Infinity;
+  for(let offset=0;offset<=96;offset++){
+    let product=0, aEnergy=0,bEnergy=0;
+    for(let i=0;i<original.length;i+=4){
+      const a=original[i],b=delayed[i+offset]??0;
+      product+=a*b;
+      aEnergy+=a*a;
+      bEnergy+=b*b;
+    }
+    const score=product/Math.sqrt(aEnergy*bEnergy);
+    if(score>bestScore){bestScore=score;bestDelay=offset}
+  }
+  const aligned=Float32Array.from(original,(_,i)=>delayed[i+bestDelay]??0);
+  const energy=signal=>signal.reduce((sum,x)=>sum+x*x,0);
+  const gain=Math.sqrt(energy(original)/energy(aligned));
+  const matched=aligned.map(x=>x*gain);
+  const residual=Math.sqrt(energy(original.map((x,i)=>x-matched[i]))/energy(original));
+  return {signals:[original,matched],delay:bestDelay,gain,residual};
+}
+function stopComparison(){
+  const playback=abPlayback;
+  if(!playback)return;
+  abPlayback=undefined;
+  for(const source of playback.sources)source.stop();
+  $('#ab-play').textContent='Play comparison';
+}
+function selectComparison(index){
+  abSelected=index;
+  $('#ab-a').setAttribute('aria-pressed',String(index===0));
+  $('#ab-b').setAttribute('aria-pressed',String(index===1));
+  abPlayback?.gains.forEach((gain,i)=>gain.gain.setTargetAtTime(i===index?.45:0,abContext.currentTime,.005));
+}
+$('#ab-a').onclick=()=>selectComparison(0);
+$('#ab-b').onclick=()=>selectComparison(1);
+$('#audio-comparison').addEventListener('toggle',event=>{if(!event.target.open)stopComparison()});
+$('#ab-prepare').onclick=()=>{
+  stopComparison();
+  const {signals,delay,gain,residual}=syntheticComparison();
+  abSignals=signals;
+  $('#ab-result').textContent='B aligned by '+delay+' samples ('+(1000*delay/abRate).toFixed(2)+
+    ' ms). B gain: '+(20*Math.log10(gain)).toFixed(2)+' dB. Aligned RMS residual: '+(residual*100).toFixed(4)+'%.';
+  $('#ab-play').disabled=false;
+};
+$('#ab-play').onclick=async()=>{
+  if(abPlayback){stopComparison();return}
+  const button=$('#ab-play');
+  button.disabled=true;
+  try{
+    abContext??=new AudioContext();
+    await abContext.resume();
+    if(!$('#audio-comparison').open)return;
+    const start=abContext.currentTime+.025;
+    const gains=[];
+    const sources=abSignals.map((samples,i)=>{
+      const source=abContext.createBufferSource();
+      source.buffer=abContext.createBuffer(1,samples.length,abRate);
+      source.buffer.copyToChannel(samples,0);
+      const gain=abContext.createGain();
+      gain.gain.value=i===abSelected?.45:0;
+      source.connect(gain).connect(abContext.destination);
+      gains.push(gain);
+      return source;
+    });
+    const playback={sources,gains};
+    abPlayback=playback;
+    sources[0].onended=()=>{
+      if(abPlayback!==playback)return;
+      abPlayback=undefined;
+      button.textContent='Play comparison';
+    };
+    for(const source of sources)source.start(start);
+    button.textContent='Stop comparison';
+  }catch(error){
+    $('#ab-result').textContent='Could not play the comparison. '+error.message;
+  }finally{
+    button.disabled=false;
+  }
+};
+
+let uploadVersion=0, pendingUpload, activeFile;
+const importTitles={
+  analyzing:'Analyzing file',
+  recognized:'Circuit recognized',
+  module:'Reference opened',
+  review:'Needs your review',
+  unsupported:'Circuit could not be converted',
+  failed:'Could not open this file',
+  canceled:'Upload canceled'
+};
+function clearImportState(){
+  activeFile=undefined;
+  $('#import-status').removeAttribute('data-state');
+  $('#import-title').hidden=true;
+  $('#import-file').hidden=true;
+  $('#pick-another-file').hidden=true;
+}
+function setImportState(state,message){
+  const title=$('#import-title');
+  const focus=document.activeElement;
+  const busy=state==='analyzing';
+  $('#import-status').dataset.state=state;
+  title.textContent=importTitles[state];
+  title.hidden=false;
+  const metadata=$('#import-file');
+  metadata.hidden=!activeFile;
+  if(activeFile){
+    const bytes=activeFile.size;
+    const size=bytes<1024?bytes+' B':bytes<1024*1024
+      ?(bytes/1024).toFixed(1)+' KB':(bytes/(1024*1024)).toFixed(1)+' MB';
+    metadata.textContent=activeFile.name+' · '+size;
+  }
+  $('#msg').textContent=message;
+  $('#pick-another-file').hidden=busy||state==='canceled';
+  if(!busy && state!=='canceled' &&
+     (focus===document.body || focus===$('#convert-file') || $('#import-status').contains(focus))){
+    title.focus();
+  }
+}
+$('#pick-another-file').onclick=()=>$('#file').click();
+function cancelPendingUpload(){
+  pendingUpload?.abort();
+  pendingUpload=undefined;
+  $('#cancel-upload').hidden=true;
+  $('#import-progress').hidden=true;
+}
+$('#cancel-upload').onclick=()=>{
+  cancelPendingUpload();
+  setImportState('canceled','Upload canceled.');
+  $('#convert-file').focus();
+};
 async function openFile(file){
   if(!file)return;
+  cancelPendingUpload();
   const version=++uploadVersion;
-  $('#pre').selectedIndex=-1;
-  clearReferenceResult();
+  activeFile={name:file.name,size:file.size};
   showPdfIntake();
-  selectTab('t1');
-  $('#msg').textContent='Converting '+file.name+'…';
+  if(file.size>10*1024*1024){
+    setImportState('failed','File too large. Choose a file of up to 10 MB.');
+    return;
+  }
+  if(file.type && !file.type.startsWith('text/') &&
+     !/\.(pdf|txt|cir|net|sp|spice|netlist|md|markdown|png|gif|jpe?g)$/i.test(file.name)){
+    setImportState('failed','Choose a PDF, PNG, JPEG, still GIF, Markdown or text netlist.');
+    return;
+  }
+  const request=new AbortController();
+  pendingUpload=request;
+  $('#cancel-upload').hidden=false;
+  $('#import-progress').hidden=false;
+  setImportState('analyzing','Analyzing '+file.name+'…');
   try{
     const type=uploadType(file);
-    const model=hostedStudio?await hostedGraph(file,type):{netlist:await localNetlist(file,type)};
-    if(version!==uploadVersion)return;
-    if(model===null){await openAudit();return;}
-    if(model.kind==='verified_reference'){showReferenceResult(model,true);return;}
+    const model=hostedStudio?await hostedGraph(file,type,request.signal):{netlist:await localNetlist(file,type)};
+    if(version!==uploadVersion || request.signal.aborted)return;
+    $('#pre').selectedIndex=-1;
+    if(model===null){
+      await openAudit(request.signal);
+      showPdfIntake();
+      setImportState('module','Opened the Monotron branch audit.');
+      return;
+    }
+    clearReferenceResult();
     showPdfIntake(model.pages,model.review,file,type);
+    if(model.kind==='verified_reference'){
+      showReferenceResult(model,true);
+      setImportState('module','Opened '+$('#reference-title').textContent+'.');
+      return;
+    }
     if(model.message){
-      throw Error(model.review?.image_size ? model.message+' Open Manual review to continue.' : model.message);
+      setImportState(model.review?.image_size?'review':'unsupported',model.review?.image_size ? model.message+' Open Manual review to continue.' : model.message);
+      return;
     }
-    if(load(model.netlist,model.graph,model.preview)&&hostedStudio){
-      $('#msg').textContent='Circuit converted.';
-      $('#t3').click();
-    }
+    selectTab('t1');
+    if(load(model.netlist,model.graph,model.preview,file.name)){
+      setImportState('recognized','Circuit converted.');
+      if(hostedStudio)$('#t3').click();
+    }else setImportState('unsupported',$('#msg').textContent);
   }catch(error){
-    if(version===uploadVersion)$('#msg').textContent=error.message;
+    if(version===uploadVersion && !request.signal.aborted){
+      setImportState('failed',error instanceof TypeError
+        ? 'Could not reach the circuit service. Try again or choose a built-in example.'
+        : error.message);
+    }
+  }finally{
+    if(pendingUpload===request)cancelPendingUpload();
   }
 }
 $('#reference-player').href=hostedStudio?mount+'/references/poc-00':'../monotron.html';
@@ -974,12 +1314,15 @@ async function addCatalogExamples(){
   catalog.hidden=false;
 }
 examplePicker.onchange=async()=>{
+  cancelPendingUpload();
+  clearImportState();
   const version=++uploadVersion;
   const value=examplePicker.value;
   clearReferenceResult();
+  $('#audit-panel').hidden=true;
   showPdfIntake();
   if(!value.startsWith('catalog:')){
-    load(PRE[value]);
+    load(PRE[value],null,null,value);
     return;
   }
   $('#msg').textContent='Loading circuit example…';
@@ -988,11 +1331,18 @@ examplePicker.onchange=async()=>{
     const response=await fetch(mount+'/studio/circuits/'+encodeURIComponent(id));
     if(!response.ok)throw Error('Could not load this circuit example.');
     const model=await response.json();
-    if(version===uploadVersion)showReferenceResult(model);
+    if(version===uploadVersion){
+      showReferenceResult(model);
+      $('#msg').textContent='';
+    }
   }catch(error){
     if(version===uploadVersion)$('#msg').textContent=error.message;
   }
 };
 if(hostedStudio)addCatalogExamples().catch(error=>console.warn('Could not list circuit examples.',error));
-load(PRE["RC low-pass"]);frame();
+</script>
+<script src="audit.js"></script>
+<script>
+load(PRE["RC low-pass"],null,null,"RC low-pass");
+frame();
 </script></body></html>

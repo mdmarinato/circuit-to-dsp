@@ -1,6 +1,7 @@
 """Exact-document intake for the audited Barton BMC011 manual."""
 import base64
 from functools import lru_cache
+from hashlib import sha256
 import subprocess
 
 from circuit_catalog import ROOT, load_record
@@ -24,6 +25,9 @@ def audio_preview():
 
 
 def conversion(include_audio=False):
+    netlist = NETLIST.read_bytes()
+    source = MODEL.read_bytes()
+    validation = RECORD["validation"]
     result = {
         "kind": "verified_reference",
         "title": RECORD["name"],
@@ -39,8 +43,23 @@ def conversion(include_audio=False):
         "audio_filename": RECORD["conversion"]["audio_preview"]["local_path"].rsplit("/", 1)[-1],
         "pdf_sha256": PDF_SHA256,
         "filename": MODEL.name,
-        "netlist": NETLIST.read_text(),
-        "source": MODEL.read_text(),
+        "netlist": netlist.decode("utf-8"),
+        "source": source.decode("utf-8"),
+        "card": {
+            "id": RECORD["id"],
+            "documentation_revision": RECORD["documentation"]["revision"],
+            "documentation_sha256": PDF_SHA256,
+            "documentation_url": RECORD["documentation"]["url"],
+            "netlist_sha256": sha256(netlist).hexdigest(),
+            "vult_sha256": sha256(source).hexdigest(),
+            "extraction": {
+                "pin_audit": validation["pin_audit"],
+                "automatic_topology": validation["automatic_topology"]["status"],
+                "nominal_color_scan": validation["automatic_topology"]["nominal_color_scan"],
+            },
+            "model": validation["simulation"],
+            "hardware": validation["paired_physical_audio"],
+        },
     }
     if include_audio:
         result["wav"] = audio_preview()

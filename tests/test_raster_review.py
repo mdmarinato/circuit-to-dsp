@@ -1,5 +1,6 @@
 import hashlib
 from importlib.util import find_spec
+from io import BytesIO
 import json
 import shutil
 from pathlib import Path
@@ -10,14 +11,18 @@ from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 from circuit_graph import parse_netlist
-from converter import ROOT, analyze
+from converter import ROOT, analyze, analyze_netlist
+from scripts.check_degraded_scans import prepare_scan
+from test_vector_topology import vector_fixture
 from scripts.review_raster_rc import (
     candidate_paths,
     crosscheck_native_field,
+    field_options,
     propose_scan,
+    read_source_label,
     retry_unresolved_fields,
     review,
     suggest_fields,
@@ -26,6 +31,19 @@ from scripts.review_raster_rc import (
 
 
 FIXTURES = ROOT / "fixtures/raster"
+
+
+def draw_labeled_rc(labels, font_size):
+    image = Image.new("L", (430, 250), 255)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((121, 94, 153, 106), outline=0, width=2)
+    for path in (((50, 100), (121, 100)), ((153, 100), (317, 100)), ((255, 100), (255, 148)),
+                 ((242, 148), (268, 148)), ((242, 157), (268, 157)), ((255, 157), (255, 210))):
+        draw.line(path, fill=0, width=2)
+    font = ImageFont.load_default(size=font_size)
+    for position, text in labels:
+        draw.text(position, text, font=font, fill=0)
+    return image
 
 
 class RasterReviewTests(TestCase):
@@ -56,6 +74,17 @@ class RasterReviewTests(TestCase):
         reference["candidate"] = None
         retry_unresolved_fields(image, [part], "rapidocr", conflicting_read)
         self.assertIsNone(reference["candidate"])
+
+    def test_source_ocr_maps_preview_crop_before_rotation(self):
+        source = Image.new("L", (10, 8), 255)
+        ImageDraw.Draw(source).rectangle((1, 2, 2, 4), fill=0)
+        with patch("scripts.review_raster_rc.recognize_label") as recognize:
+            read_source_label(source, (2, 6, 10, 15), *field_options("R", "id"),
+                              preview_size=(20, 24), rotation=90, scale=2, cutoff=None)
+        crop = recognize.call_args.args[0]
+        self.assertEqual(crop.size, (18, 16))
+        self.assertEqual(crop.getpixel((9, 2)), 255)
+        self.assertEqual(crop.getpixel((9, 13)), 0)
 
     def test_native_label_crosscheck_preserves_conflicting_or_weak_evidence(self):
         box = [3, 4, 12, 10]
@@ -190,8 +219,229 @@ class RasterReviewTests(TestCase):
             report = propose_scan(scan, self.annotation)
             parts = {part["kind"]: part for part in report["components"]}
             self.assertEqual(parts["C"]["fields"]["value"]["candidate"], "220n")
-            if "draft_review" in report:
-                draft = {**report["draft_review"], "confirmed": True}
-                netlist, vult = review(scan, draft)
-                self.assertEqual(netlist, "C1 out 0 220n\nR1 in out 22k\n")
-                self.assertEqual(vult, analyze(vector)["source"])
+            resistor = parts["R"]["fields"]
+            self.assertEqual(resistor["id"]["candidate"], "R1")
+            self.assertEqual(resistor["value"]["candidate"], "22k")
+            draft = report["draft_review"]
+            self.assertFalse(draft["confirmed"])
+            netlist, vult = review(scan, {**draft, "confirmed": True})
+            self.assertEqual(netlist, "C1 out 0 220n\nR1 in out 22k\n")
+            self.assertEqual(vult, analyze(vector)["source"])
+
+    @skipUnless(find_spec("cv2") and shutil.which("tesseract"), "proposal tools are optional")
+    def test_low_resolution_rotated_rc_reviews_and_keeps_the_open_wire_blocked(self):
+        vector = ROOT / "fixtures/kicad/rc_rotated_fields.pdf"
+        with pdfplumber.open(vector) as document:
+            image = document.pages[0].to_image(resolution=144, antialias=True).original.convert("L")
+        selection = {key: self.annotation[key] for key in ("symbol_region", "net_anchors")}
+        reference = analyze(vector)["source"]
+        with TemporaryDirectory() as directory:
+            scan = Path(directory) / "scan.pdf"
+            packets = {}
+            for dpi in (96, 72):
+                with self.subTest(dpi=dpi):
+                    annotation = prepare_scan(scan, image, selection, dpi, 1, 0)
+                    report = propose_scan(scan, annotation)
+                    self.assertEqual(report.get("ink_mode"), "low_dpi" if dpi == 72 else None)
+                    if dpi == 96:
+                        self.assertFalse(report["draft_review"]["confirmed"])
+                        self.assertEqual(review(scan, {**report["draft_review"], "confirmed": True}),
+                                         ("C1 out 0 220n\nR1 in out 22k\n", reference))
+                    parts = []
+                    for part in report["components"]:
+                        identifier, value = {"C": ("C1", "220n"), "R": ("R1", "22k")}[part["kind"]]
+                        self.assertIn(part["fields"]["id"]["candidate"], (None, identifier))
+                        self.assertIn(part["fields"]["value"]["candidate"], (None, value))
+                        pins = [pin["candidate_paths"] for pin in part["pins"]]
+                        self.assertEqual([len(routes) for routes in pins], [1, 1])
+                        parts.append({"id": identifier, "value": value, "pins": [routes[0] for routes in pins]})
+                    packet = {"components": parts, "confirmed": True, "pdf_sha256": report["pdf_sha256"]}
+                    if "ink_mode" in report:
+                        packet["ink_mode"] = report["ink_mode"]
+                    packets[dpi] = packet
+                    netlist, source = review(scan, packet)
+                    self.assertEqual(netlist, "C1 out 0 220n\nR1 in out 22k\n")
+                    self.assertEqual(source, reference)
+
+            opened = image.copy()
+            ImageDraw.Draw(opened).rectangle((813, 565, 828, 578), fill=255)
+            for dpi, packet in packets.items():
+                with self.subTest(open_wire_dpi=dpi):
+                    annotation = prepare_scan(scan, opened, selection, dpi, 1, 0)
+                    report = propose_scan(scan, annotation)
+                    self.assertNotIn("draft_review", report)
+                    self.assertNotIn("ink_mode", report)
+                    with self.assertRaisesRegex(ValueError, r"C1\.2: [1-9][0-9]* preview pixels without ink"):
+                        review(scan, {**packet, "pdf_sha256": annotation["pdf_sha256"]})
+
+            def complete_labels(_pdf, _image, report):
+                for part in report.get("components", ()):
+                    label = {"C": ("C1", "220n"), "R": ("R1", "22k")}[part["kind"]]
+                    for field, value in zip(("id", "value"), label):
+                        part["fields"][field]["candidate"] = value
+
+            with patch("scripts.review_raster_rc.crosscheck_native_labels", side_effect=complete_labels):
+                annotation = prepare_scan(scan, image, selection, 72, 1, 0)
+                draft = propose_scan(scan, annotation)["draft_review"]
+                self.assertEqual(draft["ink_mode"], "low_dpi")
+                self.assertFalse(draft["confirmed"])
+                self.assertEqual(review(scan, {**draft, "confirmed": True})[1], reference)
+                annotation = prepare_scan(scan, opened, selection, 72, 1, 0)
+                self.assertNotIn("draft_review", propose_scan(scan, annotation))
+
+    @skipUnless(find_spec("cv2") and shutil.which("tesseract"), "proposal tools are optional")
+    def test_low_dpi_reads_offset_labels_and_preserves_review_gate(self):
+        image = draw_labeled_rc((((106, 111), "R8"), ((106, 132), "68k"),
+                                 ((195, 125), "C4"), ((188, 149), "47n")), font_size=20)
+        selection = {"symbol_region": [49, 74, 320, 220],
+                     "net_anchors": {"in": [54, 100], "out": [311, 100], "0": [255, 207]}}
+        expected = "C4 out 0 47n\nR8 in out 68k\n"
+        reference = analyze_netlist(expected.encode())["source"]
+
+        opened = image.copy()
+        ImageDraw.Draw(opened).rectangle((251, 184, 259, 192), fill=255)
+        with TemporaryDirectory() as directory:
+            scan = Path(directory) / "offset-labels.pdf"
+            for dpi in (72, 96):
+                with self.subTest(dpi=dpi):
+                    annotation = prepare_scan(scan, image, selection, dpi, 1, 0)
+                    report = propose_scan(scan, annotation)
+                    draft = report["draft_review"]
+                    self.assertFalse(draft["confirmed"])
+                    self.assertEqual(review(scan, {**draft, "confirmed": True}), (expected, reference))
+
+                    annotation = prepare_scan(scan, opened, selection, dpi, 1, 0)
+                    self.assertNotIn("draft_review", propose_scan(scan, annotation))
+
+    @skipUnless(find_spec("cv2") and shutil.which("tesseract"), "proposal tools are optional")
+    def test_direct_source_crop_recovers_a_small_resistor_reference_at_96_dpi(self):
+        image = draw_labeled_rc((((125, 61), "R3"), ((120, 77), "39k"),
+                                 ((277, 131), "C6"), ((275, 147), "56n")), font_size=16)
+        selection = {"symbol_region": [49, 49, 320, 220],
+                     "net_anchors": {"in": [54, 100], "out": [311, 100], "0": [255, 207]}}
+        expected = "C6 out 0 56n\nR3 in out 39k\n"
+        reference = analyze_netlist(expected.encode())["source"]
+        with TemporaryDirectory() as directory:
+            scan = Path(directory) / "small-labels.pdf"
+            annotation = prepare_scan(scan, image, selection, 96, 1, 0)
+            draft = propose_scan(scan, annotation)["draft_review"]
+            self.assertFalse(draft["confirmed"])
+            self.assertEqual(review(scan, {**draft, "confirmed": True}), (expected, reference))
+
+    @skipUnless(find_spec("cv2") and shutil.which("tesseract"), "proposal tools are optional")
+    def test_ink_localization_finds_shifted_labels_and_handles_decimals(self):
+        positions = ((134, 44), (122, 61), (281, 129), (281, 149))
+        selection = {"symbol_region": [49, 42, 326, 220],
+                     "net_anchors": {"in": [54, 100], "out": [311, 100], "0": [255, 207]}}
+        cases = ((72, "125k", "47n"), (96, "12.5k", "4.7n"), (72, "12.5k", "4.7n"))
+
+        with TemporaryDirectory() as directory:
+            scan = Path(directory) / "shifted-labels.pdf"
+            for dpi, resistance, capacitance in cases:
+                with self.subTest(dpi=dpi, resistance=resistance):
+                    labels = zip(positions, ("R7", resistance, "C3", capacitance))
+                    annotation = prepare_scan(scan, draw_labeled_rc(labels, 18), selection, dpi, 1, 0)
+                    report = propose_scan(scan, annotation)
+                    expected = f"C3 out 0 {capacitance}\nR7 in out {resistance}\n"
+                    reference = analyze_netlist(expected.encode())["source"]
+                    draft = report.get("draft_review")
+
+                    if dpi == 72 and "." in resistance and draft is None:
+                        values = {part["kind"]: part["fields"]["value"]["candidate"]
+                                  for part in report["components"]}
+                        self.assertIn(values["R"], (resistance, None))
+                        self.assertIn(values["C"], (capacitance, None))
+                    else:
+                        self.assertIsNotNone(draft)
+                        self.assertFalse(draft["confirmed"])
+                        self.assertEqual(review(scan, {**draft, "confirmed": True}), (expected, reference))
+
+    @skipUnless(find_spec("cv2"), "OpenCV is optional")
+    def test_raster_detour_trace_does_not_turn_at_an_unmarked_crossing(self):
+        from scripts.raster_wire_paths import OrthogonalTrace
+
+        ink = np.zeros((45, 45), dtype=bool)
+        ink[20:22, 4:42] = True
+        ink[4:42, 22:24] = True
+        trace = OrthogonalTrace(ink, (0, 0, 45, 45), ())
+        self.assertEqual(trace.paths([7, 20], True, {"across": [39, 20], "down": [22, 39]}),
+                         {"across": [[7, 20], [39, 20]]})
+
+    @skipUnless(find_spec("cv2"), "OpenCV is optional")
+    def test_distinct_net_anchors_flag_ink_joined_outside_the_symbol(self):
+        from scripts.raster_wire_paths import joined_anchors
+
+        ink = np.zeros((45, 45), dtype=bool)
+        ink[10, 2:40] = True
+        ink[11:23, 20] = True
+        ink[22, 20:31] = True
+        ink[22:42, 30] = True
+        anchors = {"in": [3, 10], "out": [39, 11], "0": [30, 40]}
+        bodies = [{"kind": "R", "box": [7, 8, 14, 12]}]
+        self.assertEqual(joined_anchors(ink, bodies, anchors), [["0", "out"]])
+        ink[19, 20] = False
+        self.assertEqual(joined_anchors(ink, bodies, anchors), [])
+
+    @skipUnless(find_spec("cv2"), "OpenCV is optional")
+    def test_crossed_raster_proposal_blocks_a_draft_even_with_complete_labels(self):
+        vector = vector_fixture(scale=0.45, crossing=True, dot=True)
+        selection = {"symbol_region": [45, 32, 220, 119],
+                     "net_anchors": {"in": [45, 64], "out": [211, 64], "0": [171, 140]}}
+        fields = [
+            {"id": {"candidate": name}, "value": {"candidate": value}}
+            for name, value in (("C1", "100n"), ("R1", "10k"))
+        ]
+        with TemporaryDirectory() as directory, pdfplumber.open(BytesIO(vector)) as document:
+            scan = Path(directory) / "crossing.pdf"
+            image = document.pages[0].to_image(resolution=144, antialias=True).original.convert("L")
+            annotation = prepare_scan(scan, image, selection, 96, 1, 0)
+            with patch("scripts.review_raster_rc.read_fields", return_value=fields):
+                report = propose_scan(scan, annotation)
+            self.assertEqual(report["status"], "conflicting_anchors")
+            self.assertEqual(report["anchor_conflicts"], [["0", "out"]])
+            self.assertNotIn("draft_review", report)
+            self.assertTrue(all(len(pin["candidate_paths"]) == 1
+                                for part in report["components"] for pin in part["pins"]))
+
+    @skipUnless(find_spec("cv2") and shutil.which("tesseract"), "proposal tools are optional")
+    def test_raster_rc_detour_exports_after_review_and_rejects_an_open_leg(self):
+        vector = vector_fixture(scale=0.45, routed_wire="bent").replace(b"(10k)", b"(33k)")
+        selection = {"symbol_region": [45, 32, 220, 119],
+                     "net_anchors": {"in": [45, 64], "out": [211, 64], "0": [171, 140]}}
+        with TemporaryDirectory() as directory, pdfplumber.open(BytesIO(vector)) as document:
+            scan = Path(directory) / "detour.pdf"
+            reference = Path(directory) / "vector.pdf"
+            reference.write_bytes(vector)
+            expected_export = ("C1 out 0 100n\nR1 in out 33k\n", analyze(reference)["source"])
+            image = document.pages[0].to_image(resolution=144, antialias=True).original.convert("L")
+            for dpi in (144, 96, 72):
+                with self.subTest(dpi=dpi):
+                    annotation = prepare_scan(scan, image, selection, dpi, 1, 0)
+                    report = propose_scan(scan, annotation)
+                    components = {part["kind"]: part for part in report["components"]}
+                    connections = {}
+                    for kind, expected in (("C", ["out", "0"]), ("R", ["in", "out"])):
+                        routes = [pin["candidate_paths"] for pin in components[kind]["pins"]]
+                        self.assertEqual([[route["net"] for route in choices] for choices in routes],
+                                         [[net] for net in expected])
+                        connections[kind] = [choices[0] for choices in routes]
+                    self.assertGreater(len(connections["C"][0]["path"]), 4)
+                    packet = {
+                        "confirmed": True,
+                        "pdf_sha256": annotation["pdf_sha256"],
+                        "components": [
+                            {"id": kind + "1", "value": value, "pins": connections[kind]}
+                            for kind, value in (("C", "100n"), ("R", "33k"))
+                        ],
+                    }
+                    self.assertEqual(review(scan, packet), expected_export)
+
+                    opened = image.copy()
+                    ImageDraw.Draw(opened).rectangle((151, 79, 159, 84), fill=255)
+                    annotation = prepare_scan(scan, opened, selection, dpi, 1, 0)
+                    blocked = propose_scan(scan, annotation)
+                    self.assertNotIn("draft_review", blocked)
+                    capacitor = next(part for part in blocked["components"] if part["kind"] == "C")
+                    self.assertEqual(capacitor["pins"][0]["candidate_paths"], [])
+                    with self.assertRaisesRegex(ValueError, r"C1\.1: [1-9][0-9]* preview pixels without ink"):
+                        review(scan, {**packet, "pdf_sha256": annotation["pdf_sha256"]})

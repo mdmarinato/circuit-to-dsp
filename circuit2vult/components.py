@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""
-Stage 2: Detect components
-A partir do JSON bruto (textos + geometria), identifica componentes:
-- Designadores (R1, C5, Q3, IC2, D1, F2, VR3...)
-- Valores com unidade (10k, 100n, 2SK433, LM324...)
-- Posição (bbox do texto + símbolo gráfico associado)
-- Tipo inferido pela letra inicial e formato
-"""
+"""Detect designators, values, symbol bounds and IC pins in extracted PDF data."""
 
 import json
 import re
@@ -21,52 +14,50 @@ from collections import defaultdict
 class Component:
     designador: str
     tipo: str              # 'R', 'C', 'D', 'Q', 'F', 'IC', 'VR', 'L', 'JP', 'X', 'OUTROS'
-    valor: str             # valor bruto como string (ex: "10k", "100n", "LM324")
-    unidade: str           # unidade normalizada (ohm, F, H, etc) ou "" se não aplicável
-    valor_normalizado: float  # valor numérico em unidade base (ex: 10000 para 10k ohm)
+    valor: str             # Raw label, such as 10k or LM324
+    unidade: str           # Normalized unit, empty when inapplicable
+    valor_normalizado: float  # Numeric value in base units
     pagina: int
-    bbox_texto: List[float]  # [x0, y0, x1, y1] do texto do designador
-    bbox_simbolo: Optional[List[float]] = None  # bbox do símbolo gráfico associado
-    pinos: List[Dict[str, Any]] = field(default_factory=list)  # para ICs: [{"num": 1, "nome": "OUT", "x": ..., "y": ...}]
+    bbox_texto: List[float]  # Designator text bounds
+    bbox_simbolo: Optional[List[float]] = None  # Associated symbol bounds
+    pinos: List[Dict[str, Any]] = field(default_factory=list)  # IC pins with number, name and coordinates
     confianca: float = 1.0
     observacoes: str = ""
 
 
-# Regex para designadores de componentes
-# Padrão: letra(s) indicando tipo + número
+# Type prefix followed by a number.
 DESIGNADOR_PATTERN = re.compile(r'^([A-Z]+)(\d+)$')
 
-# Mapeamento de prefixo -> tipo canônico
+# Map designator prefixes to canonical types.
 TIPO_MAP = {
     'R': 'R',      # Resistor
-    'VR': 'VR',    # Potenciômetro/Resistor variável
+    'VR': 'VR',    # Potentiometer or variable resistor
     'C': 'C',      # Capacitor
-    'D': 'D',      # Diodo
-    'Q': 'Q',      # Transistor BJT
+    'D': 'D',      # Diode
+    'Q': 'Q',      # Bipolar transistor
     'F': 'F',      # FET/JFET/MOSFET
-    'IC': 'IC',    # Circuito integrado
-    'U': 'IC',     # Alternativa para CI
-    'L': 'L',      # Indutor
-    'T': 'L',      # Transformador (trata como indutor)
+    'IC': 'IC',    # Integrated circuit
+    'U': 'IC',     # Alternate IC prefix
+    'L': 'L',      # Inductor
+    'T': 'L',      # Treat transformers as inductors.
     'JP': 'JP',    # Jumper
-    'J': 'JP',     # Conector
+    'J': 'JP',     # Connector
     'P': 'JP',     # Plug
-    'X': 'X',      # Cristal/Oscilador
-    'Y': 'X',      # Cristal
-    'SW': 'SW',    # Chave
-    'S': 'SW',     # Chave
-    'FU': 'FU',    # Fusível
-    'F': 'F',      # Fusível (ambíguo com FET - contexto decide)
+    'X': 'X',      # Crystal or oscillator
+    'Y': 'X',      # Crystal
+    'SW': 'SW',    # Switch
+    'S': 'SW',     # Switch
+    'FU': 'FU',    # Fuse
+    'F': 'F',      # Context distinguishes fuses from FETs.
     'TP': 'TP',    # Test point
     'LED': 'LED',  # LED
 }
 
-# Regex para valores com unidade
 VALOR_PATTERN = re.compile(
     r'^([\d.]+)\s*([kKMGTmunp]?)([ΩFHVAs]?)$', re.IGNORECASE
 )
 
-# Sufixos de unidade para normalização
+# Scale factors for engineering suffixes
 UNIDADE_MULT = {
     '': 1,
     'k': 1e3, 'K': 1e3,
@@ -91,13 +82,9 @@ UNIDADE_BASE = {
 
 
 def parse_valor(valor_str: str) -> Tuple[float, str]:
-    """
-    Converte string de valor (ex: "10k", "100n", "4.7uF") em (valor_normalizado, unidade_base).
-    Retorna (0.0, "") se não conseguir parsear.
-    """
+    """Parse a label into a base value and unit. Return zero and an empty unit on failure."""
     valor_str = valor_str.strip().replace(',', '.')
     
-    # Tenta match com padrão numérico + sufixo + unidade
     valor_str = re.sub(r"^[0-9.]+V(?=[0-9])", "", valor_str, flags=re.I)
     valor_str = valor_str.replace("µ", "u").replace("μ", "u")
     m = VALOR_PATTERN.match(valor_str)
@@ -111,28 +98,27 @@ def parse_valor(valor_str: str) -> Tuple[float, str]:
         except ValueError:
             pass
     
-    # Valores não numéricos (modelos de componentes: LM324, 2SK433, 1SS355, etc)
+    # Preserve model identifiers such as LM324 and 2SK433.
     return 0.0, ""
 
 
 def inferir_tipo(designador: str, valor: str) -> str:
-    """Infere o tipo do componente pelo designador e valor."""
+    """Infer the part type from its designator and value."""
     m = DESIGNADOR_PATTERN.match(designador.upper())
     if not m:
         return 'OUTROS'
     
     prefixo = m.group(1)
     
-    # Tratamento especial para VR (potenciômetro) vs V (fonte de tensão)
+    # Distinguish potentiometers from voltage sources.
     if prefixo == 'VR':
         return 'VR'
     if prefixo == 'V':
-        # Pode ser fonte de tensão ou varistor - olha o valor
         if any(kw in valor.upper() for kw in ['V', 'VOLT', 'DC', 'AC']):
-            return 'V'  # Fonte de tensão
-        return 'VR'  # Provavelmente potenciômetro
+            return 'V'  # Voltage source
+        return 'VR'  # Likely a potentiometer
     
-    # F pode ser FET ou Fusível - decide pelo valor
+    # Use the value to distinguish a fuse from a FET.
     if prefixo == 'F':
         if any(kw in valor.upper() for kw in ['A', 'AMP', 'FUSE', 'FUSÍVEL']):
             return 'FU'
@@ -142,14 +128,11 @@ def inferir_tipo(designador: str, valor: str) -> str:
 
 
 def agrupar_chars_em_palavras(chars: List[Dict], max_dist_x: float = 5.0, max_dist_y: float = 3.0) -> List[Dict]:
-    """
-    Agrupa caracteres individuais em palavras/tokens baseado em proximidade.
-    pdfplumber já faz isso com extract_words(), mas isso aqui é fallback.
-    """
+    """Group adjacent characters when the PDF has no word records."""
     if not chars:
         return []
     
-    # Ordena por y (linha) depois x
+    # Sort by row, then column.
     chars_sorted = sorted(chars, key=lambda c: (c['y0'], c['x0']))
     
     palavras = []
@@ -157,11 +140,9 @@ def agrupar_chars_em_palavras(chars: List[Dict], max_dist_x: float = 5.0, max_di
     
     for c in chars_sorted[1:]:
         ultimo = atual[-1]
-        # Mesma linha? (y próximo) e x próximo
         if abs(c['y0'] - ultimo['y0']) < max_dist_y and c['x0'] - ultimo['x1'] < max_dist_x:
             atual.append(c)
         else:
-            # Finaliza palavra atual
             texto = ''.join(ch['text'] for ch in atual)
             x0 = min(ch['x0'] for ch in atual)
             y0 = min(ch['y0'] for ch in atual)
@@ -174,7 +155,6 @@ def agrupar_chars_em_palavras(chars: List[Dict], max_dist_x: float = 5.0, max_di
             })
             atual = [c]
     
-    # Última palavra
     if atual:
         texto = ''.join(ch['text'] for ch in atual)
         x0 = min(ch['x0'] for ch in atual)
@@ -191,9 +171,7 @@ def agrupar_chars_em_palavras(chars: List[Dict], max_dist_x: float = 5.0, max_di
 
 
 def encontrar_valor_proximo(designador_bbox: List[float], palavras: List[Dict], max_dist: float = 30.0, prefix: str = "") -> Optional[str]:
-    """
-    Encontra o valor associado a um designador: procura texto próximo (geralmente abaixo ou à direita).
-    """
+    """Find the closest plausible value for a designator."""
     dx = (designador_bbox[0] + designador_bbox[2]) / 2
     dy = (designador_bbox[1] + designador_bbox[3]) / 2
     
@@ -203,8 +181,7 @@ def encontrar_valor_proximo(designador_bbox: List[float], palavras: List[Dict], 
         py = (p['y0'] + p['y1']) / 2
         dist = ((px - dx) ** 2 + (py - dy) ** 2) ** 0.5
         if dist <= max_dist:
-            # Heurística: valor geralmente está abaixo (y maior) ou à direita (x maior)
-            # e não é outro designador
+            # Prefer text below or to the right and exclude other designators.
             texto = p['text'].strip()
             if prefix == "C":
                 # Capacitance may follow the voltage rating on the same label.
@@ -224,10 +201,7 @@ def encontrar_valor_proximo(designador_bbox: List[float], palavras: List[Dict], 
 
 def associar_simbolo(designador_bbox: List[float], linhas: List[Dict], curvas: List[Dict], 
                      retangulos: List[Dict], max_dist: float = 25.0) -> Optional[List[float]]:
-    """
-    Tenta encontrar o símbolo gráfico associado ao designador.
-    Retorna bbox do símbolo se encontrar elementos vetoriais próximos.
-    """
+    """Estimate the symbol bounds from nearby drawing elements."""
     dx = (designador_bbox[0] + designador_bbox[2]) / 2
     dy = (designador_bbox[1] + designador_bbox[3]) / 2
     
@@ -244,7 +218,6 @@ def associar_simbolo(designador_bbox: List[float], linhas: List[Dict], curvas: L
     if not elementos_perto:
         return None
     
-    # Bbox que engloba todos os elementos próximos
     x0 = min(e['x0'] for e in elementos_perto)
     y0 = min(e['y0'] for e in elementos_perto)
     x1 = max(e['x1'] for e in elementos_perto)
@@ -255,15 +228,11 @@ def associar_simbolo(designador_bbox: List[float], linhas: List[Dict], curvas: L
 
 def extrair_pinos_ic(designador: str, bbox_simbolo: List[float], 
                      linhas: List[Dict], palavras: List[Dict]) -> List[Dict]:
-    """
-    Para CIs, tenta extrair números de pinos próximos ao símbolo.
-    Procura números pequenos (1, 2, 3... 14, 16, etc) nas proximidades.
-    """
+    """Look for pin numbers around an IC symbol."""
     if not bbox_simbolo:
         return []
     
     x0, y0, x1, y1 = bbox_simbolo
-    # Área expandida ao redor do símbolo
     margin = 15
     area_x0, area_y0 = x0 - margin, y0 - margin
     area_x1, area_y1 = x1 + margin, y1 + margin
@@ -274,13 +243,12 @@ def extrair_pinos_ic(designador: str, bbox_simbolo: List[float],
         py = (p['y0'] + p['y1']) / 2
         if area_x0 <= px <= area_x1 and area_y0 <= py <= area_y1:
             texto = p['text'].strip()
-            # Procura números de pino (1-2 dígitos, até ~64)
+            # Consider one- and two-digit pin numbers.
             if texto.isdigit():
                 num = int(texto)
                 if 1 <= num <= 64:
                     pinos.append({"num": num, "x": px, "y": py, "nome": ""})
     
-    # Ordena por número do pino
     pinos.sort(key=lambda p: p['num'])
     return pinos
 
@@ -293,17 +261,15 @@ def detectar_componentes(extract_json: Dict[str, Any]) -> List[Component]:
     for page_data in extract_json["paginas"]:
         page_num = page_data["page"]
         
-        # Obtém palavras de texto (já agrupadas)
         palavras = page_data.get("texts_words", [])
         if not palavras:
-            # Fallback: agrupa chars
             palavras = agrupar_chars_em_palavras(page_data.get("texts_chars", []))
         
         linhas = page_data.get("lines", [])
         curvas = page_data.get("curves", [])
         retangulos = page_data.get("rects", [])
         
-        # Passada 1: encontra todos os designadores
+        # Collect all designators before matching labels.
         designadores_pagina = []
         for p in palavras:
             texto = p['text'].strip().upper()
@@ -318,22 +284,18 @@ def detectar_componentes(extract_json: Dict[str, Any]) -> List[Component]:
                         'prefixo': m.group(1)
                     })
         
-        # Passada 2: para cada designador, encontra valor, símbolo, pinos
+        # Match each designator with its value, symbol and pins.
         for d in designadores_pagina:
             designador = d['designador']
             bbox_texto = d['bbox']
             
-            # Valor
             valor_str = encontrar_valor_proximo(bbox_texto, palavras, prefix=d["prefixo"]) or ""
             valor_norm, unidade = parse_valor(valor_str)
             
-            # Tipo
             tipo = inferir_tipo(designador, valor_str)
             
-            # Símbolo gráfico associado
             bbox_simbolo = associar_simbolo(bbox_texto, linhas, curvas, retangulos)
             
-            # Pinos (para ICs)
             pinos = []
             if tipo == 'IC' and bbox_simbolo:
                 pinos = extrair_pinos_ic(designador, bbox_simbolo, linhas, palavras)
@@ -353,7 +315,7 @@ def detectar_componentes(extract_json: Dict[str, Any]) -> List[Component]:
             )
             componentes.append(comp)
     
-    # Ordena por designador (alfanumérico)
+    # Sort by designator.
     def sort_key(c: Component):
         m = DESIGNADOR_PATTERN.match(c.designador)
         if m:
@@ -392,7 +354,6 @@ def main():
     for tipo, count in sorted(por_tipo.items()):
         print(f"  {tipo}: {count}")
 
-    # Salva
     output = {
         "arquivo_origem": extract_data.get("arquivo", ""),
         "num_componentes": len(componentes),

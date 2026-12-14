@@ -47,7 +47,7 @@ def prepare_scan(path, image, selection, dpi, contrast, angle):
     if dpi != 144:
         image = image.resize(tuple(round(size * dpi / 144) for size in image.size),
                              Image.Resampling.LANCZOS)
-    image.save(path, resolution=dpi)
+    image.save(path, resolution=dpi, creationDate=None, modDate=None)
     annotation = {**selection, "pdf_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
     if angle:
         # Use the same rotation as the image, with coordinates increasing downward.
@@ -61,7 +61,7 @@ def prepare_scan(path, image, selection, dpi, contrast, angle):
     return annotation
 
 
-def measure(path, annotation, expected_pins, expected_vult):
+def measure(path, annotation, expected_pins, expected_vult, expected_values=VALUES, *, verify_reviewed=False):
     report = propose_scan(path, annotation)
     components = report.get("components", [])
     observations = {}
@@ -82,7 +82,7 @@ def measure(path, annotation, expected_pins, expected_vult):
     pin_matches = 0
     for reference in expected_pins:
         observation = observations.get(reference, {})
-        for field, expected in (("id", reference), ("value", VALUES[reference])):
+        for field, expected in (("id", reference), ("value", expected_values[reference])):
             candidate = observation.get("fields", {}).get(field, {}).get("candidate")
             outcome = "unresolved" if candidate is None else "correct" if candidate == expected else "incorrect"
             field_results[outcome] += 1
@@ -102,7 +102,7 @@ def measure(path, annotation, expected_pins, expected_vult):
     }
     if draft is not None:
         parts = draft["components"]
-        result["values_match"] = {part["id"]: part["value"] for part in parts} == VALUES
+        result["values_match"] = {part["id"]: part["value"] for part in parts} == expected_values
         result["pins_match"] = {
             part["id"][0] + "1": [pin["net"] for pin in part["pins"]] for part in parts
         } == expected_pins
@@ -112,7 +112,34 @@ def measure(path, annotation, expected_pins, expected_vult):
             result["review_error"] = str(error)
         else:
             result["vult_matches"] = source == expected_vult
+    if verify_reviewed:
+        result.update(measure_reviewed(path, report, expected_pins, expected_vult, expected_values))
     return result
+
+
+def measure_reviewed(path, report, expected_pins, expected_vult, expected_values):
+    """Simulate entering the known labels in Studio and confirming the proposed routes."""
+    conflicts = report.get("anchor_conflicts", [])
+    result = {"reviewed_accepted": False, "reviewed_correct_export": False, "anchor_conflicts": conflicts}
+    components = report.get("components", [])
+    if conflicts or sorted(part["kind"] for part in components) != ["C", "R"]:
+        return result
+    parts = []
+    for part in components:
+        pins = part["pins"]
+        if len(pins) != 2 or any(pin["gap_samples"] or len(pin["candidate_paths"]) != 1 for pin in pins):
+            return result
+        reference = part["kind"] + "1"
+        parts.append({"id": reference, "value": expected_values[reference],
+                      "pins": [pin["candidate_paths"][0] for pin in pins]})
+    packet = {key: report[key] for key in ("pdf_sha256", "deskew", "ink_mode") if key in report}
+    try:
+        _, source = review(path, {**packet, "confirmed": True, "components": parts})
+    except ValueError as error:
+        return {**result, "reviewed_error": str(error)}
+    pins_match = {part["id"]: [pin["net"] for pin in part["pins"]] for part in parts} == expected_pins
+    return {**result, "reviewed_accepted": True,
+            "reviewed_correct_export": pins_match and source == expected_vult}
 
 
 def run_benchmark():
