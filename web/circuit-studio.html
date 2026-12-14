@@ -54,8 +54,8 @@ i{color:var(--dim);font-style:normal}b.v{color:var(--c);font-weight:600}
 </style></head><body>
 <header><h1>Circuit2DSP</h1>
 <select id="pre" aria-label="Example circuit"></select>
-<button id="convert-file" type="button">Convert PDF / image / netlist</button>
-<input id="file" type="file" accept=".pdf,.txt,.cir,.net,.png,.jpg,.jpeg" hidden>
+<button id="convert-file" type="button">Convert circuit</button>
+<input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.md,.markdown" hidden>
 <button id="play">▶ Listen</button>
 <details><summary>Reference tests</summary>
 <button id="audit" hidden>POC 00 · Korg branch audit</button>
@@ -114,7 +114,7 @@ i{color:var(--dim);font-style:normal}b.v{color:var(--c);font-weight:600}
   <figure id="pdf-review" hidden>
     <figcaption></figcaption>
     <div id="review-sheet" style="position:relative">
-      <img alt="Image-based PDF page for review" style="display:block;width:100%;height:auto">
+      <img alt="Uploaded schematic or scan for review" style="display:block;width:100%;height:auto">
       <svg id="proposal-overlay" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg>
       <svg id="review-overlay" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg>
     </div>
@@ -149,7 +149,7 @@ i{color:var(--dim);font-style:normal}b.v{color:var(--c);font-weight:600}
 <button id="download-vult" type="button" hidden disabled>Download Vult</button>
 <pre id="vult" hidden></pre>
 <pre id="code"></pre><textarea id="net" spellcheck="false" hidden aria-label="Netlist"></textarea>
-<p style="color:var(--dim);margin:.6rem 0 0;font-size:12px">Hover a line or a part to link them. Upload a PDF with a text netlist block (<code>.netlist … .end</code>), a supported vector drawing or a single-page RC scan. Vult source targets the output node. The listening probe uses the live browser solver.</p></aside>
+<p style="color:var(--dim);margin:.6rem 0 0;font-size:12px">Hover a line or a part to link them. Use a supported vector PDF or a netlist for automatic conversion. Open Manual review for an image or RC scan. Vult source targets the output node. The listening probe uses the live browser solver.</p></aside>
 </main>
 <script>
 const mount=location.pathname.startsWith('/circuit2vult/')?'/circuit2vult':'';
@@ -463,10 +463,19 @@ if(hostedStudio){
   $('#audit').onclick=showAudit;
   $('#audit-open').onchange=showAudit;
 }
-async function hostedGraph(file){
-  const type=/\.pdf$/i.test(file.name)?'application/pdf'
-    :/\.png$/i.test(file.name)?'image/png'
-    :/\.jpe?g$/i.test(file.name)?'image/jpeg':'text/plain';
+function uploadType(file){
+  const extension=file.name.toLowerCase().split('.').pop();
+  if(extension==='pdf')return 'application/pdf';
+  if(extension==='png')return 'image/png';
+  if(extension==='jpg'||extension==='jpeg')return 'image/jpeg';
+  if(extension==='gif')return 'image/gif';
+  if(extension==='md'||extension==='markdown')return 'text/markdown';
+  if(['netlist','txt','cir','net','sp','spice'].includes(extension))return 'text/plain';
+  if(['application/pdf','image/png','image/jpeg','image/gif','text/plain','text/markdown'].includes(file.type))
+    return file.type;
+  throw Error('Choose a PDF, PNG, JPEG, still GIF or netlist text file.');
+}
+async function hostedGraph(file,type){
   const response=await fetch(mount+'/circuit-graph',{method:'POST',body:file,
     headers:{'Content-Type':type,'X-Circuit-Preview':'1','X-PDF-Intake':'1'}});
   if(response.ok)return response.json();
@@ -739,7 +748,7 @@ proposalSetup.onsubmit=async event=>{
     proposalGenerate.disabled=true;
     $('#proposal-message').textContent='Generating proposals…';
     const response=await fetch(mount+'/raster-proposal',{method:'POST',body:proposalSource.file,headers:{
-      'Content-Type':'application/pdf','X-Raster-Review':encodeURIComponent(JSON.stringify(annotation))
+      'Content-Type':proposalSource.type,'X-Raster-Review':encodeURIComponent(JSON.stringify(annotation))
     }});
     if(!response.ok)throw Error(await response.text());
     const report=await response.json();
@@ -764,7 +773,7 @@ proposalExport.onclick=async()=>{
   fields.forEach(field=>field.disabled=true);
   try{
     const response=await fetch(mount+'/raster-export',{method:'POST',body:proposalSource.file,headers:{
-      'Content-Type':'application/pdf',
+      'Content-Type':proposalSource.type,
       'Accept':'application/json',
       'X-Raster-Review':encodeURIComponent(JSON.stringify({...proposalDraft,confirmed:true}))
     }});
@@ -787,14 +796,14 @@ proposalExport.onclick=async()=>{
     }
   }
 };
-function showPdfIntake(pages=[],review,file){
+function showPdfIntake(pages=[],review,file,type){
   clearProposal();
   proposalInput.value='';
   proposalPick=-1;
   proposalSetup.reset();
   proposalSetup.hidden=!review?.image_size;
   proposalConfirm.disabled=false;
-  proposalSource=review?.pdf_sha256?{digest:review.pdf_sha256,size:review.image_size,file}:undefined;
+  proposalSource=review?.pdf_sha256?{digest:review.pdf_sha256,size:review.image_size,file,type}:undefined;
   const details=$('#pdf-intake');
   details.hidden=!pages.length;
   details.open=false;
@@ -868,6 +877,20 @@ function showReferenceResult(model, uploaded=false){
   $('#play').hidden=true;
   referenceResult.hidden=false;
 }
+async function localNetlist(file,type){
+  if(type==='application/pdf')return pdfNetlist(file);
+  if(type.startsWith('image/'))throw Error('Image review requires the hosted Studio or the local Python app.');
+  const text=(await file.text()).replace(/\r\n?/g,'\n');
+  if(type!=='text/markdown')return text;
+  const fence=/^ {0,3}(`{3,}|~{3,})[ \t]*([\w-]*)[^\n]*\n([\s\S]*?)^ {0,3}\1[`~]*[ \t]*$/gm;
+  const blocks=[...text.matchAll(fence)].filter(match=>/^(spice|netlist|cir|net)$/i.test(match[2]));
+  const explicit=/^[ \t]*\.netlist[ \t]*$[\s\S]*?^[ \t]*\.end[ \t]*$/im;
+  if(blocks.length>1 || (blocks.length && explicit.test(text.slice(0,blocks[0].index)+
+      text.slice(blocks[0].index+blocks[0][0].length))))throw Error('Use one netlist block in the Markdown file.');
+  if(blocks.length)return blocks[0][3];
+  if(explicit.test(text))return text;
+  throw Error('Markdown needs one spice or netlist code block, or a .netlist … .end block.');
+}
 let uploadVersion=0;
 async function openFile(file){
   if(!file)return;
@@ -878,12 +901,12 @@ async function openFile(file){
   selectTab('t1');
   $('#msg').textContent='Converting '+file.name+'…';
   try{
-    const model=hostedStudio?await hostedGraph(file)
-      :{netlist:/\.pdf$/i.test(file.name)?await pdfNetlist(file):await file.text()};
+    const type=uploadType(file);
+    const model=hostedStudio?await hostedGraph(file,type):{netlist:await localNetlist(file,type)};
     if(version!==uploadVersion)return;
     if(model===null){await openAudit();return;}
     if(model.kind==='verified_reference'){showReferenceResult(model,true);return;}
-    showPdfIntake(model.pages,model.review,file);
+    showPdfIntake(model.pages,model.review,file,type);
     if(model.message){
       throw Error(model.review?.image_size ? model.message+' Open Manual review to continue.' : model.message);
     }

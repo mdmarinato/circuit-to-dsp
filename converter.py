@@ -12,7 +12,7 @@ import tempfile
 
 import pdfplumber
 
-from circuit_graph import NETLIST_BLOCK, component_statement, parse_netlist
+from circuit_graph import NETLIST_BLOCK, component_statement, parse_netlist, parse_text_netlist
 from circuit2vult.triage import summarize_page
 from parallel_rc import parallel_rc_source
 from rc_ladder import ladder_source
@@ -122,8 +122,9 @@ def analyze(pdf):
     return {**result, "pages": pages}
 
 
-def analyze_netlist(data):
-    return analyze_graph(parse_netlist(data.decode("utf-8-sig")), hashlib.sha256(data).hexdigest())
+def analyze_netlist(data, *, markdown=False):
+    graph = parse_text_netlist(data.decode("utf-8-sig"), markdown=markdown)
+    return analyze_graph(graph, hashlib.sha256(data).hexdigest())
 
 
 def pdf_preview(pdf, page_number):

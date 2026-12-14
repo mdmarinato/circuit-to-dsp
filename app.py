@@ -15,11 +15,12 @@ from PIL import Image, UnidentifiedImageError
 import bmc011
 from bmc011_scan import read_scan as read_bmc011_scan
 from circuit_catalog import listed_examples
-from circuit_graph import parse_netlist, to_netlist
+from circuit2vult.triage import page_summary
+from circuit_graph import parse_text_netlist, to_netlist
 from converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
 from monotron_audit import FIXTURE as MONOTRON_FIXTURE, audit_monotron
 from scan_terminals import find_opamp_terminals
-from scripts.review_raster_rc import propose_scan, review_image, review as review_raster
+from scripts.review_raster_rc import open_scan_image, propose_scan, review_image, review as review_raster
 
 
 class ConverterHandler(BaseHTTPRequestHandler):
@@ -172,6 +173,22 @@ class ConverterHandler(BaseHTTPRequestHandler):
             raise ValueError("Unreadable scan or PDF page.") from exc
         self.reply_json(200, {"status": "needs_review", "page": page, "symbols": symbols})
 
+    def reply_scan_intake(self, path, data):
+        image = open_scan_image(path)
+        message = "Image-based schematic content needs review. For a board photo, use the schematic or a verified netlist."
+        if self.headers.get("X-PDF-Intake") != "1":
+            self.reply(422, "text/plain; charset=utf-8", message.encode())
+            return
+        preview = BytesIO()
+        image.save(preview, format="PNG")
+        # The existing review protocol hashes the original upload for both PDFs and images.
+        self.reply_json(422, {
+            "message": message,
+            "pages": [page_summary(1, vectors=0, images=1, text="")],
+            "review": {"page": 1, "pdf_sha256": hashlib.sha256(data).hexdigest(),
+                       "image_size": image.size, "png": base64.b64encode(preview.getvalue()).decode("ascii")},
+        })
+
     def do_POST(self):
         if self.route not in ("/convert", "/analyze", "/netlist", "/circuit-graph", "/raster-export", "/raster-proposal", "/scan-terminals"):
             self.send_error(404)
@@ -185,16 +202,22 @@ class ConverterHandler(BaseHTTPRequestHandler):
             if self.route == "/scan-terminals":
                 self.reply_scan_terminals(data)
                 return
-            if self.route == "/circuit-graph" and self.headers.get_content_type() in ("image/png", "image/jpeg"):
+            mime = self.headers.get_content_type()
+            pdf_input = data.startswith(b"%PDF")
+            image_suffix = None if pdf_input else {"image/png": ".png", "image/jpeg": ".jpg", "image/gif": ".gif"}.get(mime)
+            if self.route == "/circuit-graph" and image_suffix in (".png", ".jpg"):
                 netlist = read_bmc011_scan(data)
                 if netlist:
                     self.reply_circuit_example(bmc011.conversion, netlist=netlist)
+                    return
+            markdown = mime in ("text/markdown", "text/x-markdown")
+            text_input = not pdf_input and (mime == "text/plain" or markdown)
+            if text_input and self.route in ("/circuit-graph", "/netlist"):
+                graph = parse_text_netlist(data.decode("utf-8-sig"), markdown=markdown)
+                if self.route == "/netlist":
+                    self.reply(200, "text/plain; charset=utf-8", to_netlist(graph).encode())
                 else:
-                    self.reply_json(422, {"message": "The image did not match the audited BMC011 signal diagram."})
-                return
-            text_input = self.headers.get_content_type() == "text/plain" and not data.startswith(b"%PDF")
-            if self.route == "/circuit-graph" and text_input:
-                self.reply_graph(parse_netlist(data.decode("utf-8-sig")))
+                    self.reply_graph(graph)
                 return
             if self.route in ("/convert", "/analyze", "/netlist", "/circuit-graph") and hashlib.sha256(data).hexdigest() == bmc011.PDF_SHA256:
                 if self.route in ("/analyze", "/circuit-graph"):
@@ -206,8 +229,11 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     self.reply(200, "text/plain; charset=utf-8", result[key].encode(), name)
                 return
             with tempfile.TemporaryDirectory() as work:
-                pdf = Path(work) / "input.pdf"
+                pdf = Path(work) / ("input" + (image_suffix or ".pdf"))
                 pdf.write_bytes(data)
+                if image_suffix and self.route not in ("/raster-export", "/raster-proposal"):
+                    self.reply_scan_intake(pdf, data)
+                    return
                 if self.route in ("/raster-export", "/raster-proposal"):
                     try:
                         encoded = self.headers.get("X-Raster-Review", "")
@@ -255,7 +281,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     self.reply(200, "text/plain; charset=utf-8", netlist.encode())
                     return
                 try:
-                    result = analyze_netlist(data) if text_input else analyze(pdf)
+                    result = analyze_netlist(data, markdown=markdown) if text_input else analyze(pdf)
                 except PdfImportError as exc:
                     self.reply_pdf_error(pdf, exc)
                     return

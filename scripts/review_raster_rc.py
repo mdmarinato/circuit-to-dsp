@@ -41,10 +41,35 @@ def check_span(ink, start, end, name):
         raise ValueError(f"{name}: {int((~samples).sum())} preview pixels without ink.")
 
 
+RASTER_IMAGE_FORMATS = {".png": "PNG", ".jpg": "JPEG", ".gif": "GIF"}
+
+
+def open_scan_image(path):
+    """Normalize a standalone scan for consistent preview and review coordinates."""
+    try:
+        with Image.open(path, formats=[RASTER_IMAGE_FORMATS[path.suffix]]) as image:
+            if getattr(image, "n_frames", 1) != 1 or image.width * image.height > 20_000_000:
+                raise ValueError("Upload a single image of at most 20 megapixels.")
+            image.thumbnail((2400, 2400), Image.Resampling.LANCZOS)
+            image = ImageOps.exif_transpose(image)
+            if "A" in image.getbands() or "transparency" in image.info:
+                rgba = image.convert("RGBA")
+                background = Image.new("RGB", image.size, "white")
+                background.paste(rgba, mask=rgba.getchannel("A"))
+                return background
+            return image.convert("RGB")
+    except (OSError, Image.DecompressionBombError) as exc:
+        raise ValueError("The image is invalid or unreadable.") from exc
+
+
 def review_image(pdf, annotation):
     reference = hashlib.sha256(pdf.read_bytes()).hexdigest()
+    raster_image = pdf.suffix in RASTER_IMAGE_FORMATS
     if annotation["pdf_sha256"] != reference:
-        raise ValueError("The review belongs to a different PDF.")
+        raise ValueError("The review belongs to a different image." if raster_image
+                         else "The review belongs to a different PDF.")
+    if raster_image:
+        return open_scan_image(pdf).convert("L")
     with pdfplumber.open(pdf) as doc:
         if len(doc.pages) != 1:
             raise ValueError("Supply a single-page raster PDF.")
