@@ -1,8 +1,11 @@
 """Generate reproducible SPICE decks for the circuit2vult comparison benches."""
 
 import argparse
+import ctypes
+import math
 from pathlib import Path
 import sys
+import tempfile
 
 
 def ac_deck(netlist, title="Linear test circuit", sweep=False):
@@ -17,6 +20,35 @@ def ac_deck(netlist, title="Linear test circuit", sweep=False):
     if sweep:
         lines.append(".ac dec 100 20 40000")
     return "\n".join([*lines, ".end", ""])
+
+
+def ac_responses(variants, frequencies):
+    """Return complex OUT responses at the requested physical frequencies."""
+    spice = ctypes.CDLL("libngspice.so.0")
+    spice.ngSpice_Init(*([None] * 7))
+
+    def command(text):
+        if spice.ngSpice_Command(text.encode()):
+            raise RuntimeError(f"ngspice command failed: {text}")
+
+    responses = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        circuit = Path(tmp) / "branch.cir"
+        result = Path(tmp) / "response.txt"
+        for name, netlist in variants.items():
+            circuit.write_text(ac_deck(netlist))
+            command(f"source {circuit}")
+            readings = []
+            for frequency in frequencies:
+                command(f"ac lin 1 {frequency:.12g} {frequency:.12g}")
+                result.unlink(missing_ok=True)
+                command(f"wrdata {result} v(out)")
+                actual, real, imag = map(float, result.read_text().split())
+                if not math.isclose(actual, frequency, rel_tol=1e-8):
+                    raise ValueError("ngspice returned an unexpected frequency")
+                readings.append(complex(real, imag))
+            responses[name] = readings
+    return responses
 
 
 def korg_variants(audit):

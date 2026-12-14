@@ -17,22 +17,22 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Check documentation links
+        run: python .github/check-references.py
       - run: sudo apt-get update && sudo apt-get install -y libngspice0 tesseract-ocr
       - run: python -m pip install -r requirements-review.txt
       - run: npm ci
-      - run: node scripts/check_falstad_oscillator.cjs
-      - run: python scripts/check_bmc011.py
       - run: npx playwright install --with-deps chromium
-      - run: python scripts/prepare_reference.py
-      - run: python -m unittest discover -s tests -v
-      - run: python scripts/check_degraded_scans.py "$RUNNER_TEMP/degraded-scans.json"
+      - run: |
+          export CHROMIUM_PATH="$(node -p 'require("playwright").chromium.executablePath()')"
+          make verify SCAN_REPORT="$RUNNER_TEMP/degraded-scans.json" \
+            RC_REPORT="$RUNNER_TEMP/rc-fidelity.json" \
+            INDEPENDENT_SCAN_REPORT="$RUNNER_TEMP/independent-scans.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: degraded-scans
-          path: ${{ runner.temp }}/degraded-scans.json
-      - run: python scripts/check_examples.py
-      - run: python scripts/build_lab.py --compiler node_modules/.bin/vultc && git diff --exit-code -- monotron.html
-      - run: |
-          export CHROMIUM_PATH="$(node -p 'require("playwright").chromium.executablePath()')"
-          python scripts/check_studio.py
+          name: verification-reports
+          path: |
+            ${{ runner.temp }}/degraded-scans.json
+            ${{ runner.temp }}/rc-fidelity.json
+            ${{ runner.temp }}/independent-scans.json
