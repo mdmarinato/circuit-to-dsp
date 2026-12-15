@@ -29,6 +29,12 @@ In the existing freeforge Worker, forward just `/circuit2vult` and `/circuit2vul
 
 Verify the existing freeforge homepage and health response alongside a vector upload and raster OCR review at the public path. The same path can be tested locally with `CIRCUIT_PREFIX=1 python scripts/check_studio.py`.
 
+## Check a public deployment
+
+Run `python3 scripts/check_public.py` with curl installed. The [Studio monitor](../.github/workflows/studio.yml) runs this check on a 15-minute schedule and supports manual runs. It loads both public pages and submits a synthetic ladder to each host. It checks for a 50% Vult default on `/convert` and a compiled model with a 75% default on `/analyze`. A second failure after a retry fails the run.
+
+If the public check fails, compare with the loopback checks below. If only public settings fail, check that the Worker forwards `X-Resistance-Fraction`. Scheduled checks can be delayed and cannot detect every outage.
+
 ## Deploy 0.4.0
 
 Run this in Bash as the service checkout owner. It checks the release commit before loading its deployment script. The dependency versions are unchanged from 0.3.2.
@@ -54,10 +60,12 @@ After the local checks pass, confirm the version on the public host and test a 5
 
 The live Circuit2DSP Studio runs on the Oracle VPS behind a Cloudflare Tunnel. The Freeforge Worker routes Studio and API requests to the tunnel. The current public address and the legacy Freeforge path both responded after deployment. [Live Studio](https://circuit2dsp.mdmarinato.dpdns.org/) · [Freeforge Worker](https://github.com/mdmarinato/freeforge) · [Legacy address](https://freeforge.mdmarinato.workers.dev/circuit2vult/)
 
-On December 15, 2026, the public Studio assets matched [v0.3.2](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2). Public exports returned the full resistance at both 50% and 75%. Use the [local service](install.md#run-locally) for adjustable exports until the proxy forwards the selected fraction.
+On December 15, 2026, [Freeforge #23](https://github.com/mdmarinato/freeforge/pull/23) restored potentiometer settings on both public hosts. The 50% and 75% checks passed on Studio 0.4.0. The VPS required no changes.
+
+Earlier that day, the public Studio assets matched [v0.3.2](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2). Public exports returned the full resistance at both 50% and 75%. If the [public check](#check-a-public-deployment) fails, use the [local service](install.md#run-locally) for adjustable exports.
 
 On December 14, 2026, the VPS moved from `ee3a549` to `bf77678`. The public Studio assets matched the revision and a two-run JSON export passed.
 
-On December 9, 2026, production moved from `ae0e178` to `92333d8` from `codex/circuit2dsp-foundation`. The VPS runs `circuit2vult.service` on loopback port 3010. After deployment, the public API returned the Studio catalog, recognized and exported the intact high-pass RC scan as Vult, and withheld the draft for the open-wire scan. Use the [deployment procedure](#deploy-under-the-freeforge-domain) for future application updates and repeat those public checks. [Deployed commit](https://github.com/mdmarinato/circuit2dsp/commit/92333d8fa1d8185799a5e031b3ef15a95daaf6db) · [Revision checks](https://github.com/mdmarinato/circuit2dsp/actions/runs/48396116176)
+On December 9, 2026, production moved from `ae0e178` to `92333d8` from `codex/circuit2dsp-foundation`. The VPS runs `circuit2vult.service` on loopback port 3010. After deployment, the public API returned the reference module list, recognized and exported the intact high-pass RC scan as Vult, and withheld the draft for the open-wire scan. Use the [deployment procedure](#deploy-under-the-freeforge-domain) for future application updates and repeat those public checks. [Deployed commit](https://github.com/mdmarinato/circuit2dsp/commit/92333d8fa1d8185799a5e031b3ef15a95daaf6db) · [Revision checks](https://github.com/mdmarinato/circuit2dsp/actions/runs/48396116176)
 
 The origin hostname also accepts public requests. Routing it exclusively through the Worker requires an Access policy and service credentials.

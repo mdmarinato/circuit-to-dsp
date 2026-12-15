@@ -1,6 +1,9 @@
 # Circuit2DSP
 
-Turn a schematic or netlist into Vult DSP. Listen to a circuit, change its components and check the result against a reference model.
+[![Build and tests](https://github.com/mdmarinato/circuit2dsp/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit2dsp/actions/workflows/check.yml)
+[![Public Studio](https://github.com/mdmarinato/circuit2dsp/actions/workflows/studio.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit2dsp/actions/workflows/studio.yml)
+
+Turn a supported schematic or netlist into Vult DSP. Listen to a circuit, change its components and check the result against a reference model.
 
 **[Open Circuit2DSP Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download Circuit2DSP 0.4.0](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.4.0/circuit2dsp-0.4.0.tar.gz)**
 
@@ -16,7 +19,7 @@ Turn a schematic or netlist into Vult DSP. Listen to a circuit, change its compo
 
 ## Verify and contribute
 
-[Verify the download](docs/install.md#verify-the-download) · [Check model coverage](docs/validation.md#verified-coverage) · [Contributing](.github/CONTRIBUTING.md)
+[Changelog](CHANGELOG.md) · [Check model coverage](docs/validation.md#verified-coverage) · [Contributing](.github/CONTRIBUTING.md)
 
 <a name="bmc011-wave-animator"></a>
 <a name="pin-level-audit"></a>

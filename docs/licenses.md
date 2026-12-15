@@ -10,12 +10,15 @@ Original Circuit2DSP code uses the [MIT License](../LICENSE). Before packaging, 
 
 | Project | Use here | License |
 | --- | --- | --- |
-| Vult, by Leonardo Laguna Ruiz | Locked compiler used for the RC kernels and standalone instrument | MIT. See the license supplied with [the pinned npm package](https://www.npmjs.com/package/vult/v/0.4.15). |
+| Vult, by Leonardo Laguna Ruiz | Locked compiler used for the RC kernels and standalone instrument | MIT. [License distributed with Vult 0.4.15](https://cdn.jsdelivr.net/npm/vult@0.4.15/LICENSE). |
 | pdfplumber | PDF text and vector geometry in the Python service | MIT. [Upstream license](https://github.com/jsvine/pdfplumber/blob/stable/LICENSE.txt). |
 | NumPy | Numerical routines in the reference extraction and DSP pipeline | BSD-3-Clause for NumPy, with bundled notices for its binary distribution. [Upstream license](https://numpy.org/doc/stable/license.html). |
+| OpenCV | Image processing for scan review | Apache-2.0. [OpenCV license](https://github.com/opencv/opencv/blob/5.x/LICENSE) · [Python package and third-party notices](https://github.com/opencv/opencv-python#licensing). |
+| Tesseract | Local text recognition for circuit labels | Apache-2.0. [Tesseract license](https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE). |
+| RapidOCR and ONNX Runtime | Optional second reading of low-resolution labels | [RapidOCR](https://github.com/RapidAI/RapidOCR/blob/main/LICENSE) uses Apache-2.0. [ONNX Runtime](https://github.com/microsoft/onnxruntime/blob/main/LICENSE) uses MIT. |
 | PDF.js | PDF text extraction when Studio is opened as a standalone file | Apache-2.0. [Upstream license](https://github.com/mozilla/pdf.js/blob/master/LICENSE). |
 | axe-core | Automated accessibility checks | MPL-2.0. [License](https://github.com/dequelabs/axe-core/blob/v4.10.3/LICENSE). |
 | Playwright and Chromium | Browser verification | Playwright is Apache-2.0. Chromium uses a BSD-style license and includes third-party notices. [Playwright license](https://github.com/microsoft/playwright/blob/main/LICENSE) · [Chromium license](https://chromium.googlesource.com/chromium/src/+/main/LICENSE). |
-| ngspice | Independent analog response check | BSD-style terms for the core, with notices for contributed components. [Upstream licensing](https://ngspice.sourceforge.io/license.html). |
+| ngspice | Independent analog response check | Modified BSD with exceptions for individual components. [Upstream license and exceptions](https://github.com/ngspice/ngspice/blob/master/COPYING). |
 
 For distribution, review the license and notice files for the exact installed versions and their transitive dependencies. The Python requirements and npm lockfile identify the direct dependencies used by this repository.

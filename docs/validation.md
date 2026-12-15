@@ -56,11 +56,11 @@ All 14 library entries share the Studio workspace. Eleven editable models have n
 | Vector RC, series RLC, ideal Sallen-Key and two-page ladder | Graph and model checks use native KiCad or netlist fixtures. Studio compares compiled Vult with browser impulse responses and ngspice. |
 | Series RLC text netlists | OUT across the grounded capacitor, resistor, or inductor yields low-pass, band-pass, or high-pass Vult. The other two elements can exchange positions in the series path. |
 | Two intact RC scans at 144 DPI | Both drafts match all four pin assignments, values and reference Vult at baseline and at 85%, 70%, 55% and 40% contrast. |
-| Lower resolution and rotation | Small-angle alignment and one-pixel wire offsets are handled during proposal generation. Some degraded scans still require manual OCR correction or a better source scan. See the benchmark below. |
+| Lower resolution and rotation | Small-angle alignment and one-pixel wire offsets are handled during proposal generation. Some degraded scans still require manual OCR correction or a better source scan. [Degraded scan benchmark](scans.md#degraded-scan-benchmark) |
 | Open resistor pin | All eleven conditions withhold the draft. |
 | Alternate RC values | The 144 DPI rotated-label fixture recovers 22 kΩ and 220 nF from pixels and exports the reference Vult after confirmation. |
 
-Release 0.3.2 passed 79 Python tests and the Chromium checks for Studio import, review, compilation, audition and export. The fixtures cover specific RC layouts. Performance on arbitrary scanned pages remains unmeasured.
+[Release 0.4.0](https://github.com/mdmarinato/circuit2dsp/actions/runs/49461588496) passed 96 Python tests and the Chromium checks for Studio import, review, compilation, audition and export. The fixtures cover specific RC layouts. Performance on arbitrary scanned pages remains unmeasured.
 
 ### Diode networks
 

@@ -25,4 +25,4 @@
 - [Security and privacy](../.github/SECURITY.md) covers uploads and responsible reporting.
 - [Licenses and credits](licenses.md) identifies third-party dependencies and their terms.
 
-[Release 0.4.0](../downloads/v0.4.0/README.md) · [Circuit2DSP home](../README.md) · mdmarinato
+[Changelog](../CHANGELOG.md) · [Release 0.4.0](../downloads/v0.4.0/README.md) · [Circuit2DSP home](../README.md) · mdmarinato
