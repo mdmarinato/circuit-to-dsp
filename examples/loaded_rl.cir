@@ -1,0 +1,5 @@
+.netlist
+R1 in a 47
+L1 a out 10mH
+R2 out 0 100
+.end

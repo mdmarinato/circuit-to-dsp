@@ -12,6 +12,13 @@ from typing import Dict, List, Any, Tuple, Optional
 from dataclasses import dataclass, asdict
 from collections import defaultdict
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from circuit2dsp.circuit_graph import to_netlist
+from circuit2dsp.converter import analyze_netlist
+from scripts.report_rc_fidelity import (IMPLEMENTATION_LIMITS, SAMPLES, digest, errors, impulse,
+                                        within_implementation_limits)
+from scripts.spice_decks import ac_responses
+
 
 @dataclass
 class ValidationResult:
@@ -19,7 +26,7 @@ class ValidationResult:
     bloco: str
     teste: str  # 'dc', 'ac', 'tran'
     erro_db: float
-    correlacao: float
+    correlacao: Optional[float]
     rmse: float
     max_diff: float
     passou: bool
@@ -91,23 +98,6 @@ class VultValidator:
         except Exception as e:
             return False, f"SPICE simulation failed: {e}"
     
-    def generate_vult_testbench(self, block_name: str, spice_cir: Path) -> str:
-        """Generate a testbench scaffold for matching the SPICE stimulus."""
-        # The generic scaffold still needs a block-specific stimulus.
-        return f'''// SPICE validation testbench for {block_name}
-// Auto-generated
-
-#include "{block_name}.vult"
-
-process test_{block_name}() -> out vout: float {{
-  // Instantiate the block
-  let sig = {block_name}(/* inputs */);
-  
-  // Apply an impulse to measure frequency response.
-  // Alternatively, sweep the input frequency.
-  vout = sig;
-}}'''
-
     def compare_dc(self, spice_dc: Dict[str, float], vult_dc: Dict[str, float]) -> ValidationResult:
         """Compare DC operating points."""
         if not spice_dc or spice_dc.keys() != vult_dc.keys():
@@ -293,20 +283,86 @@ class UnverifiedBlock(Exception):
     """The block lacks evidence for a SPICE-to-Vult comparison."""
 
 
+def compare_filter(name, netlist, source=None, sample_rate=48000):
+    """Compare a trusted local filter_sample module against a normalized linear deck."""
+    if sample_rate != 48000:
+        raise UnverifiedBlock("Studio exports use a fixed 48000 Hz sample rate.")
+    try:
+        lines = [line.strip().lower() for line in netlist.splitlines()
+                 if line.strip() and not line.lstrip().startswith("*")]
+        if lines and lines[-1] == ".end":
+            lines.pop()
+            if lines and lines[0] == ".netlist":
+                lines.pop(0)
+        if any(line.startswith(".") for line in lines):
+            raise ValueError("Supply one component netlist without SPICE control directives.")
+        model = analyze_netlist(netlist.encode())
+        if source is None:
+            source = model["source"]
+        if "fun filter_sample(" not in source:
+            raise ValueError("A filter_sample module is required.")
+        deck = to_netlist(model["graph"])
+        samples, kernel_hash = impulse(source)
+        hz = np.geomspace(20, 20000, 64)
+        analog = sample_rate / np.pi * np.tan(np.pi * hz / sample_rate)
+        response = ac_responses({name: deck}, analog)[name]
+        measured = np.exp(-2j * np.pi * hz[:, None] * np.arange(SAMPLES) / sample_rate) @ samples
+        if not np.isfinite(response).all() or min(np.abs(response)) < 1e-12:
+            raise ValueError("No reliable AC reference at one or more frequencies.")
+        if min(np.abs(measured)) < 1e-12:
+            raise ValueError("No measurable Vult response at one or more frequencies.")
+        metrics = errors(measured, response)
+        if not all(np.isfinite(value) for value in metrics.values()):
+            raise ValueError("Nonfinite comparison.")
+    except (ValueError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
+        raise UnverifiedBlock(f"Cannot measure a matching Vult response. {exc}") from exc
+    return ValidationResult(
+        bloco=name, teste="ac", erro_db=metrics["rms_gain_db"], correlacao=None,
+        rmse=metrics["rms_gain_db"], max_diff=metrics["max_gain_db"],
+        passou=within_implementation_limits(metrics),
+        detalhes={"model": model["kind"], "sample_rate_hz": sample_rate, "samples": SAMPLES,
+                  "stimulus": "Unit impulse vs bilinear-mapped AC 1, IN to OUT, zero state, setting 1",
+                  "limits": IMPLEMENTATION_LIMITS, "errors": metrics, "netlist_sha256": digest(deck.encode()),
+                  "source_sha256": digest(source.encode()), "kernel_sha256": kernel_hash,
+                  "points": [{"hz": f, "analog_hz": a, "gain_error_db": 20 * np.log10(abs(v / r)),
+                              "phase_error_deg": np.angle(v / r, deg=True)}
+                             for f, a, v, r in zip(hz, analog, measured, response)]})
+
+
 def validate_block(block_name: str, vult_dir: Path, spice_dir: Path,
                    sample_rate: float = 48000.0) -> List[ValidationResult]:
-    """Require paired measurements before returning a validation result."""
+    """Measure the actual paired artifacts, ignoring cached SPICE traces."""
+    if Path(block_name).name != block_name:
+        raise UnverifiedBlock("Use a local block name.")
+    inputs = []
     for directory, suffix in ((vult_dir, ".vult"), (spice_dir, ".cir")):
-        # The generators use lowercase names. Older builds may retain the original case.
-        if not any((directory / (name + suffix)).is_file()
-                   for name in (block_name.lower(), block_name)):
+        path = next((directory / (name + suffix) for name in (block_name.lower(), block_name)
+                     if (directory / (name + suffix)).is_file()), None)
+        if path is None:
             raise UnverifiedBlock(f"Missing {suffix} file for {block_name}")
-
-    # A SPICE operating point alone cannot establish what the Vult model produces.
-    raise UnverifiedBlock("The experimental pipeline cannot yet measure a matching Vult response.")
+        try:
+            inputs.append(path.read_text())
+        except (UnicodeError, OSError) as exc:
+            raise UnverifiedBlock(f"Cannot read {path.name}: {exc}") from exc
+    return [compare_filter(block_name, inputs[1], inputs[0], sample_rate)]
 
 
 def main():
+    if sys.argv[1:2] == ["--netlist"]:
+        import argparse
+        parser = argparse.ArgumentParser(description="Check a Studio netlist against ngspice.")
+        parser.add_argument("--netlist", type=Path, required=True)
+        args = parser.parse_args()
+        try:
+            result = compare_filter(args.netlist.stem, args.netlist.read_text())
+        except (UnverifiedBlock, OSError, UnicodeError) as exc:
+            print(json.dumps({"status": "unverified", "reason": str(exc)}))
+            return 1
+        print(json.dumps({"status": "passed" if result.passou else "failed",
+                          "name": result.bloco, "analysis": result.teste, **result.detalhes},
+                         indent=2, allow_nan=False))
+        return 0 if result.passou else 1
+
     if len(sys.argv) < 3:
         print("Usage: python validate.py <blocks.json> <vult_dir> [--spice-dir DIR] [--sr RATE]")
         sys.exit(1)

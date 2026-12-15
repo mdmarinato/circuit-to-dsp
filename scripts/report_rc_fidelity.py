@@ -16,7 +16,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from circuit2dsp.converter import analyze_netlist
-from spice_decks import ac_deck, ac_responses
+from scripts.spice_decks import ac_deck, ac_responses
 
 FS = 48_000
 SAMPLES = 8192
@@ -37,15 +37,15 @@ def impulse(source):
     with tempfile.TemporaryDirectory() as tmp:
         vult = Path(tmp) / "Circuit.vult"
         vult.write_text(source)
-        js = subprocess.check_output([ROOT / "node_modules/.bin/vultc", "-jscode", vult])
+        js = subprocess.check_output([ROOT / "node_modules/.bin/vultc", "-jscode", vult], timeout=30)
     samples = subprocess.check_output(["node", "-e", """
 const engine = {};
 new Function(require('node:fs').readFileSync(0, 'utf8')).call(engine);
-const state = engine.Circuit_filter_sample_init();
+const filter = engine.Circuit_filter_sample_init ? engine.Circuit_filter_sample.bind(engine, engine.Circuit_filter_sample_init()) : engine.Circuit_filter_sample.bind(engine);
 const n = Number(process.argv[1]);
 console.log(JSON.stringify(Array.from({length:n}, (_, i) =>
-    engine.Circuit_filter_sample(state, i === 0 ? 1 : 0, 1))));
-""", str(SAMPLES)], input=js)
+    filter(i === 0 ? 1 : 0, 1))));
+""", str(SAMPLES)], input=js, timeout=15)
     values = np.asarray(json.loads(samples), dtype=float)
     if values.shape != (SAMPLES,) or not np.isfinite(values).all() or abs(values[-1]) > 1e-12:
         raise ValueError("Vult impulse is invalid or still has a measurable tail.")

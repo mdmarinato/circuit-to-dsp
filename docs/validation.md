@@ -62,6 +62,12 @@ All 11 library entries share the Studio workspace. Nine editable models have nom
 
 Release 0.3.2 passed 79 Python tests and the Chromium checks for Studio import, review, compilation, audition and export. The fixtures cover specific RC layouts. Performance on arbitrary scanned pages remains unmeasured.
 
+### Passive network export
+
+After checking the specialized models, the converter can solve connected networks of fixed resistors, inductors and capacitors by stamping each branch into a nodal matrix. It solves for the node voltages as functions of IN and the reactive states, then emits a 48 kHz trapezoidal update. This path supports up to 32 branches, 12 unknown node voltages and 12 reactive states. It rejects open terminals, disconnected networks, ill-conditioned matrices and undamped or redundant states. The limits apply to this exporter, independently of scan recognition.
+
+The [CLI comparison](build.md#experimental-cli-validation) checks a resistive divider, an RC bridge, a loaded RL filter and a parallel RLC resonator. Reversing the branch directions and ordering preserves the measured responses. Changing only the Vult bridge capacitor from 47 nF to 68 nF fails the comparison. Studio uses stored SPICE points for matching library configurations and reports the comparison scope for uploads.
+
 ### Series RLC output models
 
 The exporter verifies one resistor, one inductor, and one capacitor on a single path from IN through OUT to ground. It computes the transfer function as the impedance from OUT to ground divided by the total series impedance and applies the bilinear transform at 48 kHz. Series RLC band-pass and high-pass are available in the Studio picker and as text netlists. [Band-pass netlist](../examples/series_rlc_band_pass.cir) · [High-pass netlist](../examples/series_rlc_high_pass.cir)

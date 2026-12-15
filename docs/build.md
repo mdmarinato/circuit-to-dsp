@@ -26,6 +26,14 @@ To intentionally regenerate the lab, run `python scripts/build_lab.py --compiler
 
 ## Experimental CLI validation
 
-The staged CLI writes `vultgen/validation_report.json` under the output directory. A SPICE trace alone leaves the block `unverified`. The generic runner still needs a Vult testbench with matching stimuli and outputs. It exits with a nonzero status when a block lacks measurements, a comparison fails or no eligible blocks run. Only measured comparisons count toward the report totals. Use `scripts/check_studio.py` for the supported Studio models.
+Compare a supported text netlist with its generated Vult model. Use a plain component list or a single `.netlist` block without simulator commands.
+
+```sh
+python circuit2vult/validate.py --netlist examples/bridge_rc.cir > bridge-report.json
+```
+
+The runner compiles `filter_sample` at 48 kHz, measures an 8,192-sample unit impulse from zero state at setting 1 and compares OUT against ngspice with a unity AC source at IN. It samples 64 logarithmic points from 20 Hz to 20 kHz using the [bilinear frequency map](validation.md#validate-and-export). A pass requires maximum errors of 0.001 dB and 0.01° or less. The JSON includes per-point errors, mapped frequencies and SHA-256 hashes of the normalized netlist, source and compiled code.
+
+For trusted local builds, `python circuit2vult/validate.py blocks.json vultgen --spice-dir spice` compares each eligible block's existing `.vult` and `.cir` files and writes `vultgen/validation_report.json`. The Vult module must expose the Studio filter interface. The circuit file must follow the same input conventions as the single-netlist command. Cached SPICE traces are ignored. Missing evidence, unsupported blocks and unsettled impulses remain `unverified`. A measured mismatch is `failed`. Both exit nonzero. This check covers small-signal frequency response. DC bias, nonlinear transients and physical hardware need separate tests.
 
 [Repository layout](architecture.md) · [Contributing](../.github/CONTRIBUTING.md)

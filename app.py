@@ -16,7 +16,7 @@ from circuit2dsp import bmc011
 from circuit2dsp.bmc011_scan import read_scan as read_bmc011_scan
 from circuit2dsp.circuit_catalog import listed_examples
 from circuit2vult.triage import page_summary
-from circuit2dsp.circuit_graph import parse_text_netlist, to_netlist
+from circuit2dsp.circuit_graph import missing_models, parse_text_netlist, to_netlist
 from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
 from circuit2dsp.monotron_audit import FIXTURE as MONOTRON_FIXTURE, audit_monotron
 from circuit2dsp.scan_terminals import find_opamp_terminals
@@ -132,6 +132,8 @@ class ConverterHandler(BaseHTTPRequestHandler):
 
     def reply_graph(self, graph, pdf=None, pages=None):
         payload = {"graph": graph, "netlist": to_netlist(graph), "pages": pages or []}
+        if reason := missing_models(graph):
+            payload["message"] = reason + " The previous circuit remains active. Download the recognized graph for inspection."
         origin = graph["components"][0]["origin"]
         if pdf is not None and origin["kind"] == "pdf_vector":
             payload["preview"] = self.page_preview(pdf, origin["page"])
