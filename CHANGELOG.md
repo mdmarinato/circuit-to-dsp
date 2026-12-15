@@ -4,9 +4,12 @@
 
 ## Unreleased
 
+- [Group related layouts](docs/recognition.md#layout-groups) before evaluation. Recognize voltage suffixes touching a digit and withhold readings that conflict with source marks.
+- Show separate JFET terminals and 16 PT2399 pins on the reviewed Korg page. Model the [loaded F3 source follower](docs/references.md#mixer-and-transistor-filter), the feedback wiper and the two clock-dependent losses.
+
 - Index [public handwriting sources](docs/recognition.md#public-handwriting-collection) locally with pinned hashes, original links and separate development and reserved files.
 - Read tilted and high-contrast handwriting, check decimal and unit evidence, suggest AC ports and leave ambiguous crossing pins unresolved. [Recognition](docs/recognition.md#hand-drawn-schematics)
-- Bind 47 schematic values in the [Monotron model](docs/references.md#monotron-scope). Separate the VCO and line paths, solve Q12 and Q13 together and model both PT2399 filters, tap smoothing and the return network. Add four listening probes and compiled stability checks.
+- Bind 50 schematic values in the [Monotron model](docs/references.md#monotron-scope). Separate the VCO and line paths, solve Q12 and Q13 together and model both PT2399 filters, tap smoothing and the return network. Expose 15 probes with compiled stability checks.
 
 - Compare gain and phase on all internal wires in [AC review](docs/recognition.md#in-studio). An inconsistent probe blocks export even if the selected output agrees.
 - [Review an AC network in Studio](docs/recognition.md#in-studio). Confirm the wiring and values, then download the checked Vult model and measurement report.

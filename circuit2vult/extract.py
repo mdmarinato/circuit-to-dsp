@@ -8,6 +8,9 @@ from pathlib import Path
 from typing import Dict, Any, List, Tuple
 from dataclasses import dataclass, asdict
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from circuit2dsp.monotron_symbols import MONOTRON
+
 try:
     import pdfplumber
 except ImportError:
@@ -193,12 +196,11 @@ def extract_pdf(pdf_path: Path) -> Dict[str, Any]:
 
     with pdfplumber.open(pdf_path) as pdf:
         result["num_paginas"] = len(pdf.pages)
-        if result["sha256"] == "ce0d8d050366265ff3b909af76357342763815105aacfebd1146abd0c52020ae":
-            sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        if result["sha256"] == MONOTRON:
             from circuit2dsp.inspection_vector import vector_report
             from circuit2dsp.monotron_audit import instrument_values
 
-            parts = vector_report(pdf.pages[0])["components"]
+            parts = vector_report(pdf.pages[0], monotron=True)["components"]
             result["instrument_values"] = instrument_values(parts)
             # C43's voltage rating and value sit closer to the C44 reference
             # than C44's own split glyphs. Use the label below the C44 plates.

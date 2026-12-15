@@ -165,6 +165,19 @@ class InspectionTests(TestCase):
             topology.append(nets)
         self.assertEqual(len(set.union(*topology)), 3)
         self.assertEqual(len(set.intersection(*topology)), 0)
+        for name in ("F1", "F2", "F3"):
+            self.assertEqual(parts[name]["text"], "2SK433")
+            pins = parts[name]["pins"]
+            self.assertEqual([p["role"] for p in pins], ["drain", "gate", "source"])
+            self.assertEqual(len({p["net"] for p in pins if p["net"]}), 3)
+        self.assertNotEqual(parts["IC3B"].get("text"), "2SK433")
+        _, gate, source = parts["F3"]["pins"]
+        self.assertEqual(gate["net"], parts["Q13"]["pins"][2]["net"])
+        self.assertEqual(source["net"], parts["IC4C"]["pins"][1]["net"])
+        pins = parts["IC5"]["pins"]
+        self.assertEqual([p["role"] for p in pins], list(map(str, range(1, 17))))
+        self.assertEqual(pins[2]["net"], pins[3]["net"])
+        self.assertEqual(len({p["net"] for p in pins if p["net"]}), 15)
         self.assertEqual(parts["IC4D"]["kind"], "op-amp")
         self.assertEqual(parts["Q12"]["text"], "2SC4617")
         self.assertEqual(len(parts["Q12"]["pins"]), 3)

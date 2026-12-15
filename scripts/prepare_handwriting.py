@@ -1,6 +1,9 @@
 """Index pinned third-party drawings outside Git. Never execute or extract ZIP content."""
 
 import argparse
+from collections import Counter, defaultdict
+from itertools import combinations
+from math import hypot
 from hashlib import sha256
 from io import BytesIO
 import json
@@ -66,6 +69,60 @@ def annotations(text):
     return boxes
 
 
+def layout_signature(record):
+    """Group inter-center distances by raw class pair, in pixel coordinates."""
+    width, height = record["size"]
+    centers = [(c, x * width, y * height) for c, x, y, _, _ in record["boxes"]]
+    distances = sorted(
+        (min(a, b), max(a, b), hypot(x - u, y - v)) for (a, x, y), (b, u, v) in combinations(centers, 2)
+    )
+    scale = max((d for _, _, d in distances), default=0)
+    if len(centers) < 3 or not scale:
+        return None
+    classes = tuple(sorted(c for c, _, _ in centers))
+    return classes, tuple(d / scale for _, _, d in distances)
+
+
+def group_layouts(records):
+    """Quarantine reserved neighbors of development layouts without opening any pixels."""
+    groups = defaultdict(list)
+    parents = {}
+
+    def root(key):
+        while key != parents[key]:
+            parents[key] = parents[parents[key]]
+            key = parents[key]
+        return key
+
+    for row in records:
+        if "boxes" not in row:
+            continue
+        signature = layout_signature(row)
+        if not signature:
+            continue
+        classes, lengths = signature
+        key = row["sha256"]
+        parents[key] = key
+        for other, values in groups[classes]:
+            if all(abs(a - b) <= 0.08 for a, b in zip(lengths, values, strict=True)):
+                left, right = sorted((root(key), root(other)))
+                parents[right] = left
+        groups[classes].append((key, lengths))
+
+    for row in records:
+        if row["sha256"] in parents:
+            row["layout_group"] = root(row["sha256"])
+    development = {
+        r["layout_group"] for r in records if "layout_group" in r and r["split"] == "development"
+    }
+    for row in records:
+        if row["split"] == "reserved":
+            if "layout_group" not in row:
+                row["split"] = "unclassified"
+            elif row["layout_group"] in development:
+                row["split"] = "quarantine"
+
+
 def index(directory, download=False):
     entries = []
     seen = set()
@@ -90,6 +147,8 @@ def index(directory, download=False):
             url=source["url"],
             split="development" if name in reference["centers_px"] else "reserved",
         )
+        if name in reference["centers_px"]:
+            entries[-1]["layout_group"] = "manual-parallel-rlc"
 
     with ZipFile(BytesIO(verified(directory, ARCHIVE, download))) as archive:
         if len(archive.infolist()) != 2000:
@@ -104,6 +163,7 @@ def index(directory, download=False):
                 split="development" if i <= 200 else "reserved",
                 boxes=annotations(archive.read(stem + ".txt").decode("ascii")),
             )
+    group_layouts(entries)
     return entries
 
 
@@ -115,6 +175,7 @@ def main():
     args.directory.mkdir(parents=True, exist_ok=True)
     records = index(args.directory, args.download)
     (args.directory / "index.json").write_text(json.dumps(records, indent=2) + "\n")
+    print(dict(Counter(row["split"] for row in records)))
     print(f"{len(records)} unique images, {sum(len(r.get('boxes', [])) for r in records)} boxes.")
 
 

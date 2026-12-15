@@ -8,12 +8,14 @@ import pdfplumber
 from PIL import Image, ImageOps
 
 from circuit2dsp.inspection_vector import vector_report
+from circuit2dsp.monotron_symbols import MONOTRON
 from circuit2dsp.inspection_wires import ac_anchor_hints, assign_ports
 
 
 def inspect_drawing(data, number=1):
     if not 1 <= number <= 20 or not 0 < len(data) <= 10 * 1024 * 1024:
         raise ValueError("Use a drawing up to 10 MB and select a page from 1 to 20.")
+    digest = sha256(data).hexdigest()
     pages = 1
     report = None
     if data.startswith(b"%PDF"):
@@ -25,7 +27,7 @@ def inspect_drawing(data, number=1):
             if min(page.width, page.height) < 1 or max(page.width, page.height) > 3000:
                 raise ValueError("Use a smaller schematic page.")
             if page.lines or page.curves or page.rects or (page.chars and not page.images):
-                report = vector_report(page)
+                report = vector_report(page, monotron=digest == MONOTRON and number == 1)
                 if not report["components"] and page.images:
                     report = None
             scale = min(3 if report else 2, (2000 if report else 2400) / max(page.width, page.height))
@@ -70,6 +72,6 @@ def inspect_drawing(data, number=1):
         "status": "needs_review",
         "page": number,
         "pages": pages,
-        "sha256": sha256(data).hexdigest(),
+        "sha256": digest,
         "preview": b64encode(preview.getvalue()).decode(),
     }

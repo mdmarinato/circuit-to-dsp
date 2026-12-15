@@ -1086,6 +1086,14 @@ async function main() {
     await page.uncheck("#inspection-wires");
     assert.equal(await page.locator("#inspection-map text").count(),0);
     await page.check("#inspection-wires");
+    for (const [name, roles] of [["F3",["drain","gate","source"]],["IC5",Array.from({length:16},(_,i)=>String(i+1))]]) {
+      await page.fill("#inspection-filter",name);
+      await page.locator("#inspection-items button").filter({hasText:new RegExp("^"+name+" ")}).first().click();
+      const pins=await page.locator("#inspection-map text").allTextContents();
+      assert.deepEqual(pins.map(pin=>pin.split(" · ")[0]),roles);
+      assert.ok(pins.every(pin=>/ · W[0-9]+$/.test(pin)));
+      if (name==="F3") assert.equal(new Set(pins.map(pin=>pin.split(" · ")[1])).size,3);
+    }
     await page.click("#close-inspection");
     await page.click('#audit');
     await page.locator("#audit-panel").waitFor();

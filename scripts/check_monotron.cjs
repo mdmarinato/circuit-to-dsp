@@ -16,6 +16,30 @@ function sample(state, input, gate, cutoff, time, feedback, probe) {
   return value;
 }
 
+// The physical root must satisfy the assumed transfer law and R67 load.
+for (const gate of [-1, -.8, -.3, 0, .1, .5]) {
+  for (const load of [4700, 10000, 22000]) {
+    const vs = engine.Monotron_delay_sourceVoltage(gate, load);
+    const current = .0003 * Math.max(0, 1 + (gate - vs) / .8) ** 2;
+    assert.ok(vs >= 0 && vs <= Math.max(0, gate + .8));
+    assert.ok(Math.abs(vs / load - current) < 1e-12);
+  }
+}
+
+// A grounded wiper carries no return into the mixer. Keep this distinct
+// from the wet probe, which is active even with feedback at zero.
+for (const feedback of [0, .45, 1]) {
+  const state = init();
+  let peak = 0;
+  for (let i = 0; i < 4000; ++i) {
+    const x = sample(state, Number(i === 0), 0, 1800, .03, feedback, 14);
+    if (i < 1440) assert.equal(Math.abs(x), 0);
+    peak = Math.max(peak, Math.abs(x));
+  }
+  if (feedback === 0) assert.equal(peak, 0);
+  else assert.ok(peak > 1e-6);
+}
+
 // A muted ribbon still passes line input. Check tap startup, clamping and
 // fractional sample reads on both sides of the return network.
 for (const [time, arrival] of [[0, 1440], [.03001, 1440], [.18, 8640], [.5, 16320]]) {
@@ -36,7 +60,7 @@ for (const [time, arrival] of [[0, 1440], [.03001, 1440], [.18, 8640], [.5, 1632
 
 for (const cutoff of [20, 100, 440, 1800, 5000, 10000, 20000]) {
   const state = init();
-  const peaks = Array(13).fill(0);
+  const peaks = Array(15).fill(0);
   for (let i = 0; i < 96000; ++i) {
     const probe = i % peaks.length;
     const x = sample(state, 0, Number(i < 20000), cutoff, .18, .45, probe);
@@ -50,6 +74,6 @@ for (const cutoff of [20, 100, 440, 1800, 5000, 10000, 20000]) {
 const state = init();
 for (let i = 0; i < 96000; ++i) {
   sample(state, Math.sin(i / 10), 1, i % 4096 < 2048 ? 20 : 20000,
-    i % 16000 < 8000 ? .03 : .34, .97, i % 13);
+    i % 16000 < 8000 ? .03 : .34, .97, i % 15);
 }
-console.log('Monotron passed delay, release and stability checks on 13 probes.');
+console.log('Monotron passed delay, release and stability checks on 15 probes.');

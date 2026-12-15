@@ -40,7 +40,9 @@ For tilted photos with 2–16 detected parts and no reported break, the reader c
 
 High-contrast scans can also enter pen-stroke review. The reader requires a source outline with two leads and a visible sign pair or arrow, plus a passive component. It preserves open strokes. Unmarked four-way crossings need one unambiguous pairing of opposite arms. A red ring marks an ambiguous crossing and the affected pin assignments stay empty.
 
-The [handwriting reader](../circuit2dsp/sketch_readings.py) checks resistance, voltage, current, capacitance and inductance labels. Examples include `2R2`, `4k7`, `10mV`, `4,7uF` and `5mH`. It checks the number of glyphs, decimal ink and proximity to a single compatible part. A wide arch with two feet can indicate Ω. Tilted labels get a second pass aligned to the wires. Two scales must agree except for a missing leading 1 supported by a separate tall, narrow stroke. Competing values for the same part stay unresolved. A trailing **?** in the list marks a suggested value. Source details can suggest a positive terminal or the tail of an arrow. These hints appear in the review JSON. The electrical fields stay blank until you enter them.
+The [handwriting reader](../circuit2dsp/sketch_readings.py) checks resistance, voltage, current, capacitance and inductance labels. Examples include `2R2`, `4k7`, `10mV`, `4,7uF` and `5mH`. It checks the number of glyphs, decimal ink and proximity to a single compatible part. A wide arch with two feet can indicate Ω. Tilted labels get a second pass aligned to the wires. Two scales must agree except for a missing leading 1 supported by a separate tall, narrow stroke. Competing values for the same part stay unresolved.
+
+A handwritten V can touch the last digit of a voltage. When the strokes meet only near the baseline, the reader checks for two arms converging at a central foot. It can then space the digit crops apart for a second reading. The source overlay keeps its original coordinates. A small speck above and to the left of the first character can be excluded from the count. A mark near the baseline still needs review. The reader withholds a V suffix on an arrow source or an A suffix on a source with polarity signs. A trailing **?** in the list marks a suggested value. Source details can suggest a positive terminal or the tail of an arrow. These hints appear in the review JSON. The electrical fields stay blank until you enter them.
 
 [Regression tests](../tests/test_sketch.py) cover an unevenly lit divider at −17°, 0° and +14°, an open lead at +12° and oblique crossings with and without a dot. Strong glare, perspective distortion, an incomplete crop or handwriting touching a wire can change the result. The input file stays unchanged.
 
@@ -84,7 +86,7 @@ Failed checks, unsupported models and unsettled impulses block export. The JSON 
 
 ### Regression cases
 
-The [inspection tests](../tests/test_inspection.py) cover switch contacts, a separate wiper, three transistor leads, a four-pin connector, op-amp inputs, a diode, a crossing, a junction, an open conductor and multi-page selection. The KiCad examples exercise RLC and Sallen-Key layouts. The Korg test checks a subset of references, values and connectivity. The general inspection report contains 156 paired references, 44 label-only candidates and 12 shape-only candidates on that PDF. These counts include multi-unit parts and test points. They cannot be interpreted as a count of verified physical devices.
+The [inspection tests](../tests/test_inspection.py) cover switch contacts, a separate wiper, three transistor leads, a four-pin connector, op-amp inputs, a diode, a crossing, a junction, an open conductor and multi-page selection. The KiCad examples exercise RLC and Sallen-Key layouts. The Korg test checks a subset of references, values and connectivity. On that exact PDF the inspection report contains 160 paired references, 43 label-only candidates and 12 shape-only candidates. Search for F3 or IC5 to see [named or numbered contacts](references.md#mixer-and-transistor-filter) and their wire groups. These counts include multi-unit parts and test points. They cannot be interpreted as a count of verified physical devices.
 
 ## Detect a filter
 
@@ -147,7 +149,7 @@ Use the [preparation script](../scripts/prepare_handwriting.py) with Python, Pil
 python scripts/prepare_handwriting.py ../circuit2dsp-handwriting --download
 ```
 
-| Source | Development | Reserved | Rights information |
+| Source | Development | Outside tuning | Rights information |
 | --- | ---: | ---: | --- |
 | [Circuit1K v1, Mohammad Kawsar](https://www.kaggle.com/datasets/mohammadkawsar/circuit1k/versions/1) | 200 | 800 | Kaggle lists the license as unknown. |
 | [fding253 / CircuitReaderCV](https://github.com/fding253/CircuitReaderCV/tree/246d9500588c39ca060a7c56b068664e63e88a74/img) | 2 | 2 | No top-level license found. |
@@ -158,7 +160,18 @@ The script verifies the pinned ZIP and [individual originals](../fixtures/handwr
 
 Circuit1K entries 1–200 and [IMG_4818](https://raw.githubusercontent.com/fding253/CircuitReaderCV/246d9500588c39ca060a7c56b068664e63e88a74/img/IMG_4818.jpg) and [IMG_4819](https://raw.githubusercontent.com/fding253/CircuitReaderCV/246d9500588c39ca060a7c56b068664e63e88a74/img/IMG_4819.jpg) are development material. The two photographs depict one RLC circuit. Its [manual reference](../fixtures/handwriting/parallel-rlc.json) includes component centers in each image and a common nominal netlist. The drawing specifies a 20 mV cell and gives no AC test frequency or measured values. Recognition remains incomplete even on the first Circuit1K drawing, where the reader finds both source marks but misses passive devices.
 
-Keep the 812 reserved images out of tuning. Exact hashes do not identify repeated layouts or writers. Group related drawings and verify annotations before any independent evaluation. These counts describe the inventory only.
+### Layout groups
+
+Use only the 202 development images for tuning. The index uses only existing annotations to screen for related layouts. It converts box centers to pixel coordinates and sorts their pairwise distances by class pair. Each distance is divided by the largest separation in that drawing. Drawings with the same class counts join a group when every corresponding distance differs by at most 0.08. The threshold is a screening heuristic. Grouping includes transitive links, and the smallest SHA-256 in each group provides a stable identifier for a fixed inventory. The two manually transcribed photographs share their own group.
+
+| Index split | Images | Use |
+| --- | ---: | --- |
+| `development` | 202 | Available for algorithm development. |
+| `quarantine` | 26 | Linked to at least one development image. Exclude from evaluation. |
+| `unclassified` | 17 | Twelve images without box annotations and five with too few centers. Hold for manual review. |
+| `reserved` | 769 | Candidates in 660 provisional groups. Keep each group together for later evaluation. |
+
+Rotation, mirroring, translation and uniform scaling preserve the distance signature. Different wiring can share one signature, and annotation errors can split related drawings. Verify topology, authorship and labels before claiming independent performance. No recognition scores use these 812 images.
 
 ## Reproduce the external check
 
@@ -195,11 +208,11 @@ The script scores suggestions separately against the transcription. An absent su
 
 | DC input | Field | Correct | Incorrect | Unresolved |
 | --- | --- | ---: | ---: | ---: |
-| Six originals | Value and unit | 17 | 0 | 11 |
+| Six originals | Value and unit | 19 | 0 | 9 |
 | Six originals | Source direction | 9 | 0 | 1 |
 | 24 rotations | Value and unit | 60 | 0 | 52 |
 | 24 rotations | Source direction | 32 | 0 | 8 |
-| 36 additional rotations | Value and unit | 83 | 0 | 85 |
+| 36 additional rotations | Value and unit | 86 | 0 | 82 |
 | 36 additional rotations | Source direction | 43 | 0 | 17 |
 
 ### Perspective comparison
@@ -208,8 +221,8 @@ Add `--perspective` to project each of the six originals onto eight trapezoids. 
 
 | Inset per corner | Reviewed connectivity and voltages | Correct values | Correct directions |
 | --- | ---: | ---: | ---: |
-| 5% | 24/24 | 67/112 | 37/40 |
-| 10% | 24/24 | 59/112 | 37/40 |
+| 5% | 24/24 | 69/112 | 37/40 |
+| 10% | 24/24 | 61/112 | 37/40 |
 
 The baseline passed 38 of 48 views. A nearby label sometimes looked like a third source terminal, small letters resembled capacitor plates and faint strokes broke resistor contacts. The reader now checks for a polarity mark inside the source, requires external lead evidence for tiny plates and retries ambiguous geometry. All 48 views passed after these changes. The remaining handwritten fields were unresolved. An independent synthetic divider with a projected open wire must still be blocked.
 
