@@ -103,5 +103,69 @@ def audit_monotron(open_wire=False):
             else:
                 part["origin"] = {"kind": "test_fixture"}
         netlist = "\n".join([".netlist", *lines, ".end"])
-    return dict(page=fixture["page"], source=fixture["source"], crop=fixture["crop"],
-                terminals=terminals, graph=graph, netlist=netlist, test_load=fixture["test_load"])
+    return dict(
+        page=fixture["page"],
+        source=fixture["source"],
+        crop=fixture["crop"],
+        terminals=terminals,
+        graph=graph,
+        netlist=netlist,
+        test_load=fixture["test_load"],
+    )
+
+
+def instrument_values(parts):
+    """Cross-check passive contacts of the pinned Korg instrument before binding values."""
+    by_id = {}
+    for part in parts:
+        if "id" in part:
+            by_id.setdefault(part["id"], []).append(part)
+
+    def pair(name):
+        matches = by_id.get(name, [])
+        if len(matches) != 1 or len(matches[0].get("pins", [])) != 2:
+            raise ValueError(f"Ambiguous instrument symbol {name}.")
+        nets = {p["net"] for p in matches[0]["pins"]}
+        if None in nets or len(nets) != 2:
+            raise ValueError(f"Unresolved instrument terminals at {name}.")
+        return nets
+
+    for chain in (
+        ("R55", "C15"),
+        ("R79", "C27", "R75", "C25"),
+        ("C41", "R87", "R88"),
+        ("C32", "R84", "R85", "C40", "R89"),
+    ):
+        seen = set()
+        for a, b in zip(chain, chain[1:]):
+            join = pair(a) & pair(b)
+            if len(join) != 1 or seen & join:
+                raise ValueError(f"Check the instrument connection from {a} to {b}.")
+            seen.update(join)
+    for r, c in (("R88", "C45"), ("R89", "C42")):
+        if pair(r) != pair(c):
+            raise ValueError(f"Check the parallel feedback pair {r} and {c}.")
+    values = {
+        name: by_id[name][0].get("value_si")
+        for name in (
+            "C15",
+            "R55",
+            "R79",
+            "C27",
+            "R75",
+            "C25",
+            "C41",
+            "R87",
+            "R88",
+            "C45",
+            "R84",
+            "R85",
+            "C32",
+            "R89",
+            "C42",
+        )
+    }
+    for name, value in values.items():
+        if type(value) not in (int, float) or not 0 < value < float("inf"):
+            raise ValueError(f"Check the instrument value for {name}.")
+    return values

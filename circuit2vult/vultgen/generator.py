@@ -147,7 +147,9 @@ class VultGenerator:
         # Build a self-contained top-level file.
         if components_data.get("sha256") != "ce0d8d050366265ff3b909af76357342763815105aacfebd1146abd0c52020ae":
             return resultados
-        main_code = self.templates.monotron_delay_complete(components_data["componentes"])
+        main_code = self.templates.monotron_delay_complete(
+            components_data["componentes"], components_data.get("instrument_values", {})
+        )
         resultados["monotron_delay.vult"] = main_code
         
         main_path = self.output_dir / "monotron_delay.vult"

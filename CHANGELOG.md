@@ -4,9 +4,11 @@
 
 ## Unreleased
 
+- Suggest [handwritten values and source directions](docs/recognition.md#hand-drawn-schematics) for review in Studio. All 24 rotated DC cases now pass with reviewed inputs.
+- [Validate passive AC drawings](docs/recognition.md#review-an-ac-network) locally. Export Vult after the nodal solution and compiled response agree with ngspice.
+- Bind 18 values from the Korg schematic and check both [Monotron output stages](docs/references.md#monotron-scope) against ideal amplifier simulations.
 - [Trace pen strokes](docs/recognition.md#hand-drawn-schematics) on unevenly lit paper, including diagonal wires and irregular components. Show wire identifiers at both terminals of a selected part.
 - [Reconstruct reviewed DC circuits](docs/recognition.md#review-a-dc-network) locally and check six external drawings against ngspice.
-
 - [Inspect uploaded schematics](docs/recognition.md#inspect-a-schematic) page by page. Search component candidates, inspect provisional wire groups and download the evidence as JSON.
 - [Detect circuits and wires](docs/recognition.md) in selected RC, two-stage RC and series RLC scans. Inspect proposed ports and labels before export.
 - Read passive CircuitJS text drawings and compare three upstream examples with independently specified netlists. Track abstentions across five [external image sets](docs/recognition.md#external-drawings).

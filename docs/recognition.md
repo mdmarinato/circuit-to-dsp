@@ -36,6 +36,10 @@ On paper photographs, look for **pen strokes** in the inspection summary. Select
 
 The [photo reader](../circuit2dsp/inspection_sketch.py) estimates paper brightness in each colour channel. It looks for alternating bends, enclosed loops, opposed capacitor plates and sources with two leads. The [wire tracer](../circuit2dsp/sketch_wires.py) follows thinned strokes at their original angles. At a four-way intersection it checks the ink thickness and arm directions before joining paths. For tilted captions, the OCR pass estimates a common angle from long wires and maps the text boxes back to the original drawing. A missing or ambiguous contact can still leave a terminal unresolved.
 
+For tilted photos with 2–16 detected parts and no reported break, the reader can retry up to nine angles around the dominant wire direction. It compares device classes and the parts meeting at each node. A replacement needs at least two matching views with a source, distinct terminals and no dangling nodes. It maps the selected geometry back to the uploaded image. Check the overlay even when several views agree.
+
+The [handwriting reader](../circuit2dsp/sketch_readings.py) looks for resistance, voltage and current labels. It requires agreement at two scales, checks the glyph count and decimal ink, then looks for a single nearby part. A trailing **?** in the list marks a suggested value. Source details can suggest a positive terminal or the tail of an arrow. These hints appear in the review JSON. The electrical fields stay blank until you enter them.
+
 [Regression tests](../tests/test_sketch.py) cover an unevenly lit divider at −17°, 0° and +14°, an open lead at +12° and oblique crossings with and without a dot. Strong glare, perspective distortion, an incomplete crop or handwriting touching a wire can change the result. The input file stays unchanged.
 
 ### Review a DC network
@@ -48,6 +52,19 @@ For a page containing only resistors and independent DC voltage or current sourc
 4. Run `python scripts/review_dc.py drawing.jpg review.json > reviewed.cir`. The tool reads the original again, checks the review and prints the deck. Review the connections before running it with ngspice.
 
 The tool rejects stale pin data, missing parts in the review, suspected breaks, unassigned terminals, dangling nodes, shorts across a device, floating DC groups and loops of ideal voltage sources. It cannot detect every omitted part or verify the operator's values. Studio keeps the simulation unchanged. This workflow produces no Vult export.
+
+### Review an AC network
+
+The [local AC tool](../scripts/review_ac.py) supports one grounded voltage source and up to 32 passive R, L or C branches with at most 12 unknown nodes. Follow the [build guide](build.md) for the review environment, ngspice, Node and the locked Vult compiler. Check every connection against the image in Studio before proceeding.
+
+1. Run `python scripts/review_ac.py drawing.jpg > review.json`.
+2. Choose observed wire identifiers for `ground` and `output`. Set the source's `first` to its positive terminal. Its other pin must be ground. Choose an output distinct from both. Enter `frequency_hz` (1–20000) and `phase_deg` (−180 to 180).
+3. Give each part a unique name such as `V1`, `R1`, `L1` or `C1`. Supply positive numeric values in volts, ohms, henries or farads. For a signed reactance at the stated frequency, leave `value` as `null` and add `reactance_ohm` (positive for L, negative for C). Without a reference frequency the component value is underdetermined.
+4. Verify the values, ports, polarity and pins, then set `confirmed` to `true`. Run `python scripts/review_ac.py drawing.jpg review.json --vult model.vult > validation.json`. Choose a new model filename. Omit `--vult` to include the source in the JSON instead.
+
+The CLI compares complex unit-input responses from a nodal solve and ngspice at 20, 100, 500, 1000, 5000, 10000 and 20000 Hz plus the chosen frequency. Relative and absolute tolerances are 10⁻⁶ and 10⁻⁸. Only then does it generate and compile Vult. It checks an 8192-sample impulse at 48 kHz against ngspice with tolerances of 10⁻⁵ and 10⁻⁷. The digital frequencies follow the inverse bilinear map `fs / π × atan(π f / fs)`. This checks implementation accuracy at mapped frequencies. Audible frequency warping remains possible.
+
+Failed checks, unsupported models and unsettled impulses block export. The JSON records both frequency grids, maximum absolute complex errors and the output phasor as real and imaginary volts. Source amplitude and phase apply to that phasor. The exported filter takes its input from the host.
 
 ### Regression cases
 
@@ -133,9 +150,24 @@ The test inspects each original JPEG, identifies parts using manually reviewed l
 | Hand-drawn DC | −0.769231 |
 | Wheatstone bridge | 7.258065 and 7.096774 |
 
-All six networks matched the expected connectivity. All eight probes passed. The same photographs informed development. This measures reviewed DC connectivity on those drawings. Automatic value reading, AC phasors, audio fidelity and general accuracy on new photographs remain unverified.
+All six networks matched the expected connectivity. All eight probes passed. Add `--rotations` to repeat the check at −7°, +7°, −15° and +15°. The script rotates each photograph in memory and adjusts the reference locations. The detector sees only the image. With reviewed values and polarities, **24 of 24** rotations passed connectivity and voltage checks, up from 17.
 
-Add `--rotations` to repeat the entire check at −7°, +7°, −15° and +15°. The script rotates each photograph in memory and adjusts the benchmark locations to match. The detector sees only the image. In the development run 17 of 24 rotated cases passed all connectivity and voltage checks. Seven failed on missing or misclassified devices, incomplete pin evidence or a connection mismatch. These are variants of the same six photographs. They do not measure camera perspective or performance on unseen circuits.
+The script scores suggestions separately against the transcription. An absent suggestion counts as unresolved.
+
+| DC input | Field | Correct | Incorrect | Unresolved |
+| --- | --- | ---: | ---: | ---: |
+| Six originals | Value and unit | 12 | 0 | 16 |
+| Six originals | Source direction | 9 | 0 | 1 |
+| 24 rotations | Value and unit | 29 | 0 | 83 |
+| 24 rotations | Source direction | 32 | 0 | 8 |
+
+These are development images and repeated views of the same drawings. Perspective distortion and accuracy on new handwriting still need independent tests.
+
+### AC comparison with ngspice
+
+Run `python scripts/check_sketch_networks.py ../circuit2dsp-references --rotations --ac` with the same clones. The [three-mesh photo](https://github.com/JKc66/CircuitVision/blob/25bfaee5b7c49189ca3ee20654f0e4786e675f6c/examples/ac-three-mesh.jpg) gives reactances. The benchmark **assumes 1 kHz** to derive the component values. With the reviewed 50 V source at −45°, the junction of L1, L2 and C2 measured −7.4201 − j39.2520 V in simulation. Maximum absolute complex transfer errors against ngspice were below 5 × 10⁻¹⁰ for both the nodal solve and compiled Vult across seven points.
+
+The [series photo](https://github.com/JKc66/CircuitVision/blob/25bfaee5b7c49189ca3ee20654f0e4786e675f6c/examples/ac-rlc-phasor.jpg) has a visible gap before the coil. Its terminal must remain unresolved. A separate [series RLC test](../tests/test_review_ac.py) checks a connected network, conflicting values and deliberately incorrect responses. These tests cover reviewed models and simulation only.
 
 Respect upstream terms for individual assets. The [CircuitJS source](https://github.com/sharpie7/circuitjs1/tree/dd47cf43a1baa91e2d6ae0f5884ccf0f589989bf) includes GPL v2 terms. The checker validates the downloaded text and CGS26 files by SHA-256 and keeps them outside the repository.
 

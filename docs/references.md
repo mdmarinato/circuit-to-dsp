@@ -29,8 +29,12 @@ Set the ribbon gate to **On** and vary pitch, LFO rate, depth and waveform. To h
 | Path | Evidence |
 | --- | --- |
 | Instrument | The [48 kHz Vult model](../web/references/monotron_delay.vult) drives the Studio bench and standalone player. Probes cover headphones, speaker, VCO (TP11), LFO (TP10), IC4D mix, VCF and PT2399 return. |
-| PDF extraction | The general extractor found 142 candidate components. It found value text for 132 and connected at least one pin on 63. These counts measure extraction coverage. The CLI binds R55, R71, R73, C21, R75, C25, R79 and R88 to the instrument template for the recognized revision. |
+| PDF extraction | The general extractor found 142 candidate components. It found value text for 132 and connected at least one pin on 63. These counts measure extraction coverage. For the recognized revision the CLI binds 18 values. These cover R71, R73 and C21, the R55/C15 input, the R79/C27 and R75/C25 delay path and the nine output components below. |
 | Branch | **Inspect source branch** opens the [pin audit](../circuit2dsp/monotron_audit.py). **Simulate R71 branch** isolates R71, C21, R73 and a test load for ngspice comparison. An open wire blocks export. **Play full instrument** restores the instrument. |
+
+Headphones use C41 and R87 in series with R88 and C45 in parallel feedback. The speaker uses C32, R84 and R85 with R89 and C42 in parallel feedback. The [pin checks](../circuit2dsp/monotron_audit.py) verify shared wire groups. The model treats C40 as a link and omits output coupling and loads.
+
+The [output tests](../tests/test_monotron_audit.py) compare each ideal inverting amplifier before limiting with ngspice. A 96,000-sample unit impulse at 48 kHz covers 32 logarithmic points per branch from 20 Hz to 20 kHz after bilinear frequency mapping. The maximum absolute complex transfer error must stay below 10⁻⁶. Both branches passed.
 
 The oscillator, transistor filter, PT2399 internals, output loads and control response are approximations. Full pin recovery, supply and bias behavior, and calibrated hardware comparisons are still open. [Physical validation plan](testing.md#monotron-delay-complete-circuit)
 

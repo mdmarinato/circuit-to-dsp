@@ -18,11 +18,14 @@ def template(report):
         record = {"kind": item["kind"], "pins": item.get("pins", []), "name": "", "value": None}
         if item["kind"] == "source candidate":
             record["first"] = None
+        for field in ("polarity_hint", "value_hint"):
+            if field in item:
+                record[field] = item[field]
         choices[str(item["index"])] = record
     return {"sha256": report["sha256"], "page": report["page"], "ground": None, "parts": choices}
 
 
-def reconstruct(report, review):
+def reconstruct(report, review, *, ac=False):
     """Use only observed wire groups. A review supplies device identity, polarity and value."""
     if report["sha256"] != review.get("sha256") or report["page"] != review.get("page"):
         raise ValueError("Review the same file and page.")
@@ -41,15 +44,16 @@ def reconstruct(report, review):
     adjacent = defaultdict(set)
     used = set()
     voltage_groups = {node: node for node in wires}
+    prefix = "[RLCV]" if ac else "[RVI]"
     for item in items:
         choice = choices[str(item["index"])]
         if choice["kind"] != item["kind"] or choice["pins"] != item.get("pins", []):
             raise ValueError("Pin evidence changed. Generate a new review.")
         name = choice["name"]
-        if not re.fullmatch("[RVI][1-9][0-9]{0,3}", name) or name in used:
-            raise ValueError("Choose a unique resistor or source name such as R1, V1 or I1.")
+        if not re.fullmatch(prefix + "[1-9][0-9]{0,3}", name) or name in used:
+            raise ValueError("Choose a unique supported device name with a positive number.")
         used.add(name)
-        expected = "resistor" if name.startswith("R") else "source candidate"
+        expected = {"R": "resistor", "L": "inductor", "C": "capacitor"}.get(name[0], "source candidate")
         if item["kind"] != expected or len(item.get("pins", [])) != 2:
             raise ValueError(f"Check the two terminals and symbol for {name}.")
         value = choice["value"]
@@ -87,7 +91,7 @@ def reconstruct(report, review):
             reached.add(node)
             todo.extend(adjacent[node] - reached)
     if reached != set(counts):
-        raise ValueError("A wire group lacks a DC path to ground.")
+        raise ValueError("A wire group lacks a path to ground.")
     mapping = {node: ("0" if node == ground else node) for node in counts}
     return [(name, mapping[a], mapping[b], value) for name, a, b, value in rows]
 

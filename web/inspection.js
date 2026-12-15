@@ -57,7 +57,7 @@ const schematicInspection = (() => {
       mark('rect',{x:cx-2,y:cy-2,width:4,height:4,stroke:'#77430e',fill:'#ffc35b'});
     }
     for (const item of selected?[selected]:report.components) {
-      for (const box of selected?[item.box,item.label_box,item.value_box]:[item.box]) {
+      for (const box of selected?[item.box,item.label_box,item.value_box,item.value_hint?.box]:[item.box]) {
         if (!box) continue;
         const [a,b,c,d] = box;
         mark('rect',{x:a,y:b,width:c-a,height:d-b,stroke:box===item.box?'#723ac9':'#ad4107',
@@ -75,6 +75,8 @@ const schematicInspection = (() => {
     }
     $('#inspection-detail').textContent = selected
       ? [selected.id||'Unlabelled',selected.kind,selected.text,selected.evidence,
+          selected.value_hint && 'Check reading '+selected.value_hint.text,
+          selected.polarity_hint && 'Check '+selected.polarity_hint.mark+' at '+selected.polarity_hint.first,
           selected.pins?.length?'Pin groups '+selected.pins.map(p=>p.net||'unresolved').join(' / '):'Pins unresolved']
           .filter(Boolean).join(' · ')
       : 'Choose a row to magnify the symbol or label. Verify all readings and wire groups before use.';
@@ -83,7 +85,7 @@ const schematicInspection = (() => {
     const items = $('#inspection-items');
     items.replaceChildren();
     for (const entry of report.components) {
-      const label = [entry.id||'#'+entry.index,entry.kind,entry.text].filter(Boolean).join(' · ');
+      const label = [entry.id||'#'+entry.index,entry.kind,entry.text,entry.value_hint && entry.value_hint.text+'?'].filter(Boolean).join(' · ');
       if (!label.toLowerCase().includes(filter.value.trim().toLowerCase())) continue;
       const button=document.createElement('button'), evidence=document.createElement('small');
       button.type='button';

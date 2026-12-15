@@ -1,5 +1,6 @@
 """Bounded raster evidence for schematic review. Original pixels stay untouched."""
 
+from collections import defaultdict
 import csv
 import os
 import subprocess
@@ -16,6 +17,7 @@ from circuit2dsp.inspection_sketch import (
     paper_mask,
     restore_box,
     sketch_shapes,
+    wire_angle,
 )
 from circuit2dsp.inspection_vector import part
 from circuit2dsp.inspection_wires import trace_wires
@@ -572,13 +574,99 @@ def fit_contacts(parts, segments, ink):
                 pin["point"] = [a, b]
 
 
-def sketch_report(ink, ocr):
+def sketch_geometry(ink):
     shapes = sketch_shapes(ink, detect_shapes(ink))
     if not shapes:
         return None
     graph = sketch_graph(ink, shapes)
     if not graph or not any(p["net"] for s in shapes for p in s["pins"]):
         return None
+    return {"components": shapes, **graph}
+
+
+def graph_signature(graph):
+    """Compare complete two-terminal networks independently of wire numbering."""
+    nets = defaultdict(list)
+    parts = sorted(graph["components"], key=lambda s: center(s["box"]))
+    if graph["possible_gaps"] or not any(s["kind"] == "source candidate" for s in parts):
+        return None
+    for index, shape in enumerate(parts):
+        pins = {pin["net"] for pin in shape["pins"]}
+        if len(pins) != 2 or None in pins or len(shape["pins"]) != 2:
+            return None
+        for net in pins:
+            nets[net].append(index)
+    if any(len(devices) < 2 for devices in nets.values()):
+        return None
+    return tuple(s["kind"] for s in parts), tuple(sorted(tuple(v) for v in nets.values()))
+
+
+def restore_geometry(graph, inverse, shape):
+    def point(x, y):
+        a, b = np.rint(inverse @ [x, y, 1]).astype(int)
+        return [int(a.clip(0, shape[1] - 1)), int(b.clip(0, shape[0] - 1))]
+
+    for item in graph["components"]:
+        item["box"] = restore_box(item["box"], inverse, shape)
+        for pin in item["pins"]:
+            pin["point"] = point(*pin["point"])
+    for wire in graph["wires"]:
+        x, y, u, v = wire["line"]
+        wire["line"] = point(x, y) + point(u, v)
+    for item in graph["contacts"]:
+        item["point"] = point(*item["point"])
+
+
+def try_level_geometry(image, original):
+    """Retry ambiguous pen strokes around the dominant wire angle."""
+    if original["possible_gaps"] or not 2 <= len(original["components"]) <= 16:
+        return original
+    tilt = wire_angle((wire["line"] for wire in original["wires"]), minimum=2.5, maximum=25, spread=7)
+    if tilt is None:
+        return original
+    angle = round(tilt)
+    votes = defaultdict(list)
+    initial = graph_signature(original)
+    if initial:
+        votes[initial].append(original)
+    w, h = image.size
+    for delta in (0, -2, 2, -4, 4, -6, 6, -8, 8):
+        rotation = angle + delta
+        if not rotation:
+            continue
+        transform = cv2.getRotationMatrix2D((w / 2, h / 2), rotation, 1)
+        sample = cv2.warpAffine(np.asarray(image), transform, (w, h), borderMode=cv2.BORDER_REPLICATE)
+        mask = paper_mask(Image.fromarray(sample))
+        alt = sketch_geometry(mask) if mask is not None else None
+        if not alt or alt["possible_gaps"] or len(alt["components"]) < len(original["components"]):
+            continue
+        restore_geometry(alt, cv2.invertAffineTransform(transform), (h, w))
+        if any(s["box"][0] >= s["box"][2] or s["box"][1] >= s["box"][3] for s in alt["components"]):
+            continue
+        key = graph_signature(alt)
+        if key:
+            alt["geometry_rotation_deg"] = rotation
+            votes[key].append(alt)
+            if key == initial and len(votes[key]) >= 3:
+                return original
+    if not votes:
+        return original
+    best = max(votes, key=lambda key: (len(votes[key]), len(key[0])))
+    # Do not replace the original evidence based on one rotation alone.
+    return votes[best][0] if len(votes[best]) >= 2 else original
+
+
+def sketch_report(ink, ocr, image=None):
+    graph = sketch_geometry(ink)
+    if not graph:
+        return None
+    if image is not None:
+        graph = try_level_geometry(image, graph)
+    shapes = graph.pop("components")
+    if ocr:
+        from circuit2dsp.sketch_readings import suggest_readings
+
+        suggest_readings(ink, shapes)
     segments = [w["line"] for w in graph["wires"]]
     words = read_words(ink, shapes, segments, correct_angle=True) if ocr else []
     parts, rails = labels([word for word in words if not word.get("conflict")])
@@ -590,7 +678,7 @@ def sketch_report(ink, ocr):
 def raster_report(image, *, ocr=True):
     paper = paper_mask(image)
     if paper is not None:
-        report = sketch_report(paper, ocr)
+        report = sketch_report(paper, ocr, image)
         if report:
             return report
     ink = binarize(image)
