@@ -2,21 +2,22 @@
 
 [Circuit2DSP](../README.md) · [Documentation](README.md)
 
-Choose a category in **Circuit library**, then select a circuit. All 14 entries open in the same bench with **Overview** selected in the Inspector. **Listen** and **Export Vult** follow the selection. Switching circuits stops the previous audio. Open **Validation** to check which evidence applies to the active circuit.
+Choose a category in **Circuit library**, then select a circuit. All 15 entries open in the same bench with **Overview** selected in the Inspector. **Listen** and **Export Vult** follow the selection. Switching circuits stops the previous audio. Open **Validation** to check which evidence applies to the active circuit.
 
 | Category | Circuits | What to check |
 | --- | --- | --- |
-| Effects | Monotron Delay | Probe the R71/C21 branch with R73 and the test load. **Inspect source branch** opens the pin audit. **Open Monotron emulator** opens the full player in a new tab. |
+| Effects | Monotron Delay | Set pitch, LFO, filter and delay. Choose one of seven probes. **Simulate R71 branch** isolates the audited network. [Signal path and limits](references.md#monotron-scope) |
 | Filters | RC low-pass, RC high-pass, loaded RC ladder, three series RLC outputs and Sallen-Key low-pass | Edit values, probe nodes and capture runs. **Run validation** compares OUT with compiled Vult and checks matching ngspice data. |
 | Filters | RC ladder with potentiometer | Set VR1, listen, validate the response and export the selected position. |
 | Oscillators | Relaxation oscillator | Adjust timing resistance and capacitance. Switch between the Schmitt trigger and buffered output. Compare the stored CircuitJS and Vult traces, frequency and RMS error. The four-second preview repeats a Vult cycle with DC removed. |
 | Wave shaping | Symmetric diode clipper and Schottky bypass | Select a sine wave, listen at OUT and adjust R1. Inspect the [DC transfer curve](validation.md#diode-networks) and compare input with output. |
 | Wave shaping | BMC011 Wave Animator | Adjust the three LFO pots, listen to each probe, read the pin audit, inspect the SPICE netlist and download the model or record. Hardware comparison is pending. |
+| Wave shaping | CGS26 Analog Logic | Set B and C while A follows the input. Listen to the minimum, maximum or either inverted output. |
 | Wave shaping | NPN differential drive | Adjust the matched collector loads, gain and capacitance. Compare the signal before and after the RC load. |
 
 Open **Compare with original** alongside the bench. **Open source file** provides direct access if the publisher prevents embedding. On BMC011, Falstad and NPN drive, **Save probe WAV** follows the probe and **Download Vult** saves the current component settings. **Nominal reference** keeps the original measurements separate from edits.
 
-**Convert circuit** imports a file. For editable circuits the listening probe controls playback and the measurement graph. Vult export and validation target OUT. Reference models expose their recorded evidence and source in the same Inspector. Live probe and component controls apply only to editable models.
+**Convert circuit** imports a file. For editable circuits the listening probe controls playback and the measurement graph. Vult export and validation target OUT. Reference models expose their recorded evidence and source in the same Inspector. On Monotron Delay and CGS26, Vult export includes the selected probe and control settings.
 
 ## Adjust a circuit
 

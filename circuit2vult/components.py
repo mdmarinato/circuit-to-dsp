@@ -356,6 +356,7 @@ def main():
 
     output = {
         "arquivo_origem": extract_data.get("arquivo", ""),
+        "sha256": extract_data.get("sha256"),
         "num_componentes": len(componentes),
         "componentes": [asdict(c) for c in componentes]
     }

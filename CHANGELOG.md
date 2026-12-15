@@ -2,6 +2,13 @@
 
 [Studio](https://circuit2dsp.mdmarinato.dpdns.org/) · [Install and verify](docs/install.md) · [Roadmap](docs/roadmap.md)
 
+## Unreleased
+
+- [Detect circuits and wires](docs/recognition.md) in selected RC, two-stage RC and series RLC scans. Inspect proposed ports and labels before export.
+- Read passive CircuitJS text drawings and compare three upstream examples with independently specified netlists. Track abstentions across five [external image sets](docs/recognition.md#external-drawings).
+- Play [Monotron Delay](docs/references.md#korg-monotron-delay) in Studio and switch to the isolated branch for electrical checks. Studio, the CLI and the standalone player share the instrument model.
+- Open [CGS26 Analog Logic](docs/references.md#cgs26-analog-logic) from the library, the published board photo or the logic schematic. The model covers four ideal outputs.
+
 ## 0.4.1 · 2026-12-15
 
 - Recognize [light lines on dark image backgrounds](docs/scans.md#dark-background-images) during scan review.

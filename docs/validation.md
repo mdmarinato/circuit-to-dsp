@@ -49,7 +49,7 @@ The index matches component IDs, pins and values at 14 significant digits. Chang
 
 ## Verified coverage
 
-All 14 library entries share the Studio workspace. Eleven editable models have nominal ngspice references. The oscillator uses CircuitJS traces and the Wave Animator has its own pin and audio checks. See [controls and export](controls.md#adjust-a-circuit) for the two-terminal potentiometer model.
+The current source tree has 15 Studio entries. Eleven editable models have nominal ngspice references, including the isolated Monotron branch. The [instrument and CGS26 models](references.md#korg-monotron-delay) have functional checks only. The oscillator uses CircuitJS traces and the Wave Animator has its own pin and audio checks. See [controls and export](controls.md#adjust-a-circuit) for the two-terminal potentiometer model.
 
 | Input | Result |
 | --- | --- |

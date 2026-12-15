@@ -1,5 +1,37 @@
 // Live reference circuits use the same 48 kHz Vult kernels as the offline exports.
 const liveModels = {
+  logic: {
+    file: 'cgs26',
+    title: 'Ideal analog minimum and maximum',
+    probes: ['OR · maximum','NOR · inverted maximum','AND · minimum','NAND · inverted minimum'],
+    controls: [['Input B','V',-10,10,.1,0],['Input C','V',-10,10,.1,-1]],
+    init: () => null,
+    sample: (_,input,[b,c],probe) => liveKernels.Cgs26_logic(input,b,c,probe),
+    source([b,c],probe) {
+      return liveSources.cgs26.replace('logic(input, 0.0, -1.0, 0.0)',
+        'logic(input, '+[b,c,probe].map(v=>v.toFixed(1)).join(', ')+')');
+    }
+  },
+  instrument: {
+    file: 'monotron_delay',
+    title: 'Monotron Delay · behavioral instrument',
+    probes: ['Headphones','Speaker','VCO · TP11','LFO · TP10','IC4D mix','VCF audio','PT2399 return'],
+    controls: [['Ribbon pitch','Hz',30,1760,1,220],['Ribbon gate',['Off','On'],0,1,1,1],
+      ['LFO rate','Hz',.1,30,.1,2],['LFO intensity','oct',0,1,.01,.15],
+      ['LFO waveform',['Triangle','Square'],0,1,1,0],['VCF cutoff','Hz',20,20000,10,1800],
+      ['Delay time','ms',30,340,1,180],['Feedback','%',0,97,1,45],
+      ['Output level','%',0,100,1,70],['Line input','%',0,100,1,0]],
+    init: () => liveKernels.Monotron_delay_instrument_init(),
+    sample(state,input,v,probe) {
+      return liveKernels.Monotron_delay_instrument(state,input*v[9]/100,v[0],v[1],v[2],v[3],
+        v[4],v[5],v[6]/1000,v[7]/100,v[8]/100,probe);
+    },
+    source(v,probe) {
+      const args=[...v.slice(0,6),v[6]/1000,v[7]/100,v[8]/100,probe].map(x=>x.toFixed(4));
+      return liveSources.monotron_delay.replace(/return instrument\(input, .*?\);/,
+        'return instrument(input * '+(v[9]/100).toFixed(4)+', '+args.join(', ')+');');
+    }
+  },
   module: {
     file: 'bmc011_wave_animator',
     probes: ['OUT', 'LFO A', 'LFO B', 'LFO C', 'IN'],
@@ -66,6 +98,7 @@ function makeVoice(session) {
   };
 }
 function monitorVoltage(session, voltage) {
+  if (session.mode==='instrument') return voltage/2;
   return session.mode==='player' ? (voltage-2.5)/3 : voltage/(session.mode==='drive'?10:11);
 }
 async function toggleLive() {
@@ -121,7 +154,7 @@ function configureLive(mode) {
   probe.replaceChildren(...model.probes.map(name=>new Option(name)));
   const refresh = () => {
     clearLiveCapture();
-    $('#reference-source').textContent=model.source(session.values);
+    $('#reference-source').textContent=model.source(session.values,session.probe);
     const edited = model.controls.some((row,i)=>row[5]!==session.values[i]);
     $('#live-status').textContent = edited ? 'Edited settings · validation and reference files use nominal values.' : '';
     if (!liveNode) {
@@ -131,6 +164,15 @@ function configureLive(mode) {
     }
   };
   function slider([name,unit,min,max,step,value],change) {
+    if (Array.isArray(unit)) {
+      const label=document.createElement('label'), select=document.createElement('select');
+      select.setAttribute('aria-label',name);
+      select.replaceChildren(...unit.map((text,i)=>new Option(text,i,i===value,i===value)));
+      select.onchange=()=>{change(Number(select.value));refresh();};
+      label.append(name+' ',select);
+      controls.append(label);
+      return;
+    }
     const label=document.createElement('label'), input=document.createElement('input'), readout=document.createElement('output');
     input.type='range';
     Object.assign(input,{min,max,step,value});
@@ -153,6 +195,10 @@ function configureLive(mode) {
   slider(['Monitor volume','%',0,100,1,35],value=>session.volume=value/100);
   probe.onchange=()=>{session.probe=probe.selectedIndex;refresh();};
   $('#live-reset').onclick=()=>{
+    for (const select of controls.querySelectorAll('select')) {
+      select.selectedIndex=Array.from(select.options).findIndex(o=>o.defaultSelected);
+      select.onchange();
+    }
     for (const input of controls.querySelectorAll('input')) {
       input.value=input.defaultValue;
       input.oninput();
@@ -162,13 +208,35 @@ function configureLive(mode) {
     probe.selectedIndex=0;
     probe.onchange();
   };
-  $('#reference-download-vult').onclick=()=>downloadVult(model.source(session.values),model.file+'.vult');
+  $('#reference-download-vult').onclick=()=>downloadVult(model.source(session.values,session.probe),model.file+'.vult');
   $('#live-wav').onclick=()=>{
     const next=makeVoice(session);
     const audio=Float32Array.from({length:4*48000},()=>monitorVoltage(session,next()));
     downloadBlob(monoWav(audio),model.file+'-probe.wav');
   };
   refresh();
+}
+function openCatalogModel(item, match) {
+  clearReferenceResult();
+  showReferenceCard(null);
+  const korg=item.mode==='instrument';
+  const scope=korg
+    ? 'Ribbon and LFO → VCO → IC4D mix → VCF → headphones and speaker. PT2399 returns to IC4D. Only the isolated R71 branch has a pin audit.'
+    : 'Ken Stone CGS26 v1.2 · A is the input signal. B and C are control voltages. Both banks share the inputs. Unity span, ideal selection, no optional mixer.';
+  $('#reference-status').textContent=match || 'Behavioral model · hardware comparison pending.';
+  if (match && !korg) {
+    const source=document.createElement('a');
+    source.href=item.source_asset;
+    source.target='_blank';
+    source.rel='noopener';
+    source.textContent='Compare with the published schematic';
+    $('#reference-status').append(' ',source);
+  }
+  $('#reference-stimulus').textContent='Vult export uses the selected probe and controls.';
+  activateReference(item.name,item.designer,item,scope);
+  $('#audit').hidden=!korg || !hostedStudio;
+  $('#monotron-emulator').hidden=!korg;
+  $('#branch-mode').hidden=!korg;
 }
 function openDrive(item) {
   clearReferenceResult();

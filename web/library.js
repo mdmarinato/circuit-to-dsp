@@ -11,6 +11,16 @@ const library = [
     "mode": "module"
   },
   {
+    "id": "cgs26",
+    "name": "CGS26 Analog Logic",
+    "status": "reference",
+    "type": "analog",
+    "designer": "Ken Stone",
+    "source_asset": "https://static.wikitide.net/sdiywikiwiki/a/ae/Cgs_schem_cgs26_v12_analog_logic.gif",
+    "category": "Wave shaping",
+    "mode": "logic"
+  },
+  {
     "id": "differential-drive",
     "name": "NPN differential drive",
     "status": "reference",
@@ -129,7 +139,7 @@ const library = [
     "designer": "Korg",
     "source_asset": "https://www.korg.com/download/global/monotron_delay_schematic/monotron_DELAY_sch.pdf",
     "category": "Effects",
-    "mode": "branch",
+    "mode": "instrument",
     "netlist": ".netlist\nR71 in series 4.7k\nC21 series out 3300p\nR73 in out 5.6k\nRLOAD out 0 10k\n.end",
     "spice": true,
     "ac": [

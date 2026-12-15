@@ -62,6 +62,18 @@ def open_scan_image(path):
         raise ValueError("The image is invalid or unreadable.") from exc
 
 
+def normalize_scan(image):
+    """Apply the same polarity test to PDF pages and standalone scans."""
+    dark, light = image.getextrema()
+    if light - dark < 32:
+        return image
+    pixels = np.asarray(image)
+    border = np.concatenate((pixels[0], pixels[-1], pixels[:, 0], pixels[:, -1]))
+    if light >= 160 and np.mean(border < 96) >= .9 and np.mean(pixels < 96) >= .75:
+        image = ImageOps.invert(image)
+    return ImageOps.autocontrast(image) if light - dark < 192 else image
+
+
 def review_image(pdf, annotation):
     reference = hashlib.sha256(pdf.read_bytes()).hexdigest()
     raster_image = pdf.suffix in RASTER_IMAGE_FORMATS
@@ -69,20 +81,7 @@ def review_image(pdf, annotation):
         raise ValueError("The review belongs to a different image." if raster_image
                          else "The review belongs to a different PDF.")
     if raster_image:
-        image = open_scan_image(pdf).convert("L")
-        dark, light = image.getextrema()
-        # Require a dark canvas both inside and along the frame. A dark
-        # border around a light page alone must not reverse the wire mask.
-        if light - dark >= 32:
-            pixels = np.asarray(image)
-            border = np.concatenate((pixels[0], pixels[-1], pixels[:, 0], pixels[:, -1]))
-            if (np.mean(border < 96) >= .9 and np.mean(pixels < 96) >= .75
-                    and light >= 160):
-                image = ImageOps.invert(image)
-        # Recover faded camera scans without amplifying nearly blank frames.
-        if 32 <= light - dark < 192:
-            image = ImageOps.autocontrast(image)
-        return image
+        return normalize_scan(open_scan_image(pdf).convert("L"))
     with pdfplumber.open(pdf) as doc:
         if len(doc.pages) != 1:
             raise ValueError("Supply a single-page raster PDF.")
@@ -93,9 +92,7 @@ def review_image(pdf, annotation):
             raise ValueError("The scanned page exceeds the review size limit.")
         image = page.to_image(resolution=144, antialias=True).original.convert("L")
         dark, light = image.getextrema()
-        # Restore pale linework while leaving near-uniform backgrounds alone.
-        if 32 <= light - dark < 192:
-            image = ImageOps.autocontrast(image)
+        image = normalize_scan(image)
         if len(page.images) == 1:
             raster = page.images[0]
             if raster["width"] == page.width and raster["height"] == page.height:
@@ -125,6 +122,9 @@ def review_ink(image, mode=None):
 def review(pdf, annotation):
     if "confirmed" in annotation and annotation["confirmed"] is not True:
         raise ValueError("Confirm the proposed components and paths before exporting.")
+    if annotation.get("automatic") is True:
+        from scripts.passive_scan import export_review
+        return export_review(review_image(pdf, annotation), annotation)
     parts = annotation["components"]
     if sorted(part["id"][:1] for part in parts) != ["C", "R"]:
         raise ValueError("The review requires one resistor and one capacitor.")
@@ -234,11 +234,13 @@ def suggest_fields(pdf, annotation):
     return read_fields(review_image(pdf, annotation), annotation)
 
 
-def read_fields(image, annotation, *, alternate_scale=False):
+def read_fields(image, annotation, *, alternate_scale=False, kind=None):
     fields = {
         "id": (re.compile(r"[RC][0-9]+"), "RC0123456789"),
         "value": (re.compile(r"[0-9]+(?:\.[0-9]+)?(?:meg|[kmunp])"), "0123456789.kKmunpeg"),
     }
+    if kind:
+        fields["id"] = field_options(kind, "id")
     if "field_boxes" in annotation:
         return [{field: {"box": box, **read_field(image, box, *fields[field])}
                  for field, box in boxes.items()} for boxes in annotation["field_boxes"]]
@@ -838,7 +840,7 @@ def is_standard_rc_body(width, height):
 
 def horizontal_pin_pair(part):
     left, top, right, bottom = part["box"]
-    return (right - left > bottom - top) == (part["kind"] == "R")
+    return (right - left > bottom - top) == (part["kind"] in ("R","L"))
 
 
 def probe_pins(ink, bodies):
@@ -959,9 +961,43 @@ def trace_unresolved_pins(ink, region, components, anchors):
             pin.update(point=terminal, gap_samples=0, candidate_paths=routes)
 
 
+def recover_clipped_suffix(image, parts):
+    """A cropped unit can look like a digit. Widen the box and recheck the decimal."""
+    for part in parts:
+        field = part["fields"]["value"]
+        if field["candidate"] or any(r.get("candidate") for r in field["readings"]):
+            continue
+        # Require a decimal reading and an unfinished glyph touching the crop edge.
+        candidates = set()
+        tried = set()
+        for reading in list(field["readings"]):
+            if reading.get("rotation") or not re.fullmatch(r"\d+\.\d{2,}", reading.get("raw", "")):
+                continue
+            x, y, u, v = reading["box"]
+            if (x, y, u, v) in tried or len(tried) >= 2 or min(x,y)<2 or v+4>image.height:
+                continue
+            tried.add((x,y,u,v))
+            if image.crop((u-1,y,u,v)).getextrema()[0] >= 190:
+                continue
+            box = [x-2, y-2, min(image.width, u+12), v+4]
+            choices = set()
+            for scale in (4, 6):
+                check = read_field(image, box, *field_options(part["kind"], "value"), scale=scale)
+                field["readings"].append({"box": box, "pass": "expanded_suffix", "scale": scale, **check})
+                choices.add(check["candidate"])
+            if len(choices) == 1 and (token := choices.pop()) and "." in token:
+                if token[:-1] == reading["raw"][:-1]:
+                    candidates.add(token)
+        if len(candidates) == 1:
+            field["candidate"] = candidates.pop()
+
+
 def propose_scan(pdf, annotation):
     """Build an evidence report from a selected region and named wire anchors."""
     image = review_image(pdf, annotation)
+    if annotation.get("automatic") is True:
+        from scripts.passive_scan import propose
+        return propose(image, annotation["pdf_sha256"])
     left, top, right, bottom = annotation["symbol_region"]
     if not (image_point((left, top), image.width, image.height)
             and image_point((right - 1, bottom - 1), image.width, image.height)
@@ -1017,6 +1053,9 @@ def propose_scan(pdf, annotation):
             recover_label_ink(offset_image, native, parts, reader, scales, source_dpi, image)
         except subprocess.SubprocessError:
             logging.getLogger(__name__).warning("Source-grid OCR failed", exc_info=True)
+    if native is not None and "draft_review" not in report:
+        aligned = align_image(image, **report["deskew"]) if report.get("deskew") else image
+        recover_clipped_suffix(aligned, report.get("components", []))
     # The last OCR pass can complete the labels after the routes were selected.
     attach_review_draft(report)
     return report

@@ -21,6 +21,7 @@ from circuit2dsp.circuit_graph import missing_models, parse_text_netlist, to_net
 from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_graph, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
 from circuit2dsp.monotron_audit import FIXTURE as MONOTRON_FIXTURE, audit_monotron
 from circuit2dsp.scan_terminals import find_opamp_terminals
+from circuit2dsp.board_reference import identify
 from scripts.review_raster_rc import open_scan_image, propose_scan, review_image, review as review_raster
 
 
@@ -199,6 +200,11 @@ class ConverterHandler(BaseHTTPRequestHandler):
 
     def reply_scan_intake(self, path, data):
         image = open_scan_image(path)
+        if self.route == "/circuit-graph" and self.headers.get("X-PDF-Intake") == "1":
+            match = identify(image, data)
+            if match:
+                self.reply_json(200, match)
+                return
         message = "Image-based schematic content needs review. For a board photo, use the schematic or a verified netlist."
         if self.headers.get("X-PDF-Intake") != "1":
             self.reply(422, "text/plain; charset=utf-8", message.encode())

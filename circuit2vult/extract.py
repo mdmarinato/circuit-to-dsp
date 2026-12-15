@@ -2,6 +2,7 @@
 """Extract vector geometry and text from PDF pages."""
 
 import json
+from hashlib import sha256
 import sys
 from pathlib import Path
 from typing import Dict, Any, List, Tuple
@@ -185,6 +186,7 @@ def extract_pdf(pdf_path: Path) -> Dict[str, Any]:
     """Extract all PDF pages into a JSON-compatible structure."""
     result = {
         "arquivo": str(pdf_path),
+        "sha256": sha256(pdf_path.read_bytes()).hexdigest(),
         "num_paginas": 0,
         "paginas": []
     }

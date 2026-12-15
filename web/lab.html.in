@@ -117,7 +117,7 @@ h1{margin:0;font-size:clamp(18px,3vw,26px);font-weight:700;letter-spacing:.04em}
 <section class="lab-files">
   <h2>Signal lab</h2>
   <p>Korg Monotron Delay schematic → Vult behavioral model → Web Audio at 48 kHz.</p>
-  <p>The generator combines extracted circuit blocks with oscillator, filter and delay models. The audio callback runs JavaScript compiled from the Vult source below with vultc 0.4.15.</p>
+  <p>This behavioral model follows the published signal path. Component-level and hardware validation remain partial. The audio callback runs JavaScript compiled from the Vult source below with vultc 0.4.15.</p>
   <nav class="files" aria-label="Download lab files">
     <a href="https://www.korg.com/download/global/monotron_delay_schematic/monotron_DELAY_sch.pdf">Official schematic PDF</a>
     <a id="source-download" download="Player.vult">Vult source</a>
@@ -163,7 +163,7 @@ const tops = ['4%', '37%', '70%'];
 const names = ['Standby', 'Triangle LFO', 'Square LFO'];
 
 // Knob params (0..1 normalized, mapped to Vult CV ranges)
-// INT knob (was lfoPwm) controls LFO depth to VCF
+// INT controls pitch modulation.
 const P = {
   lfoRate: 0.2,    // 0..1 -> 0-5V (RATE knob)
   lfoInt: 0.5,     // 0..1 -> 0-5V (INT. knob - LFO depth)
@@ -250,15 +250,15 @@ let pitch = 2, gate = 0, audioNode;
 function enableAudio() {
   if (!audioContext) {
     audioContext = new AudioContext({sampleRate:48000});
-    vultCtx = engine.Player_monotron_delay_do_init();
+    vultCtx = engine.Player_instrument_init();
     audioNode = audioContext.createScriptProcessor(1024, 0, 1);
     audioNode.onaudioprocess = event => {
       const samples = event.outputBuffer.getChannelData(0);
       if (!state) { samples.fill(0); return; }
       for (let i = 0; i < samples.length; i++) {
-        samples[i] = engine.Player_monotron_delay_do(vultCtx, pitch, 2.5, 0,
-          P.lfoRate*5, P.lfoInt*5, P.cutoff*5, 1, P.delayTime*5,
-          P.delayFb*4.85, 2.5, vol*5, gate, 0, state === 2 ? 1 : 0);
+        samples[i] = engine.Player_instrument(vultCtx, 0, 55*Math.pow(2,pitch), gate,
+          .1*Math.pow(300,P.lfoRate), P.lfoInt, state === 2 ? 1 : 0,
+          20*Math.pow(1000,P.cutoff), .03+.31*P.delayTime, P.delayFb*.97, vol, 0);
       }
     };
     audioNode.connect(audioContext.destination);
@@ -273,7 +273,7 @@ async function setMode(mode) {
   $('#st').textContent = names[state];
   $('#led').classList.toggle('on', !!state);
   if (!state) {
-    release(); if (vultCtx) vultCtx = engine.Player_monotron_delay_do_init();
+    release(); if (vultCtx) vultCtx = engine.Player_instrument_init();
     return;
   }
   try { await enableAudio(); }

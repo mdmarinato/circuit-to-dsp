@@ -1,6 +1,0 @@
-fun process(input:real) : real {
-  return monotron_delay_do(2.0,2.5,0.0,1.0,0.0,3.0,1.0,2.0,2.0,2.5,2.5,1.0,input,0.0);
-}
-fun noteOn(note:int, velocity:int, channel:int) {}
-fun noteOff(note:int, channel:int) {}
-fun controlChange(control:int,value:int,channel:int) {}

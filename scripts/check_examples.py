@@ -107,13 +107,14 @@ def check_reference(work):
             if component["designador"] == name else component
             for component in components
         ]
-        modified.write_text(json.dumps({"componentes": changed_components}))
+        modified.write_text(json.dumps({**json.loads((work / "components.json").read_text()),
+                                         "componentes": changed_components}))
         run(sys.executable, ROOT / "circuit2vult/vultgen/generator.py", work / "blocks.json",
             modified, work / "nets.json", "--out-dir", regenerated)
         changed = (regenerated / "monotron_delay.vult").read_text()
         comments = r"//[^\n]*"
-        print(f"  Vult statements change after doubling {name}:",
-              re.sub(comments, "", original) != re.sub(comments, "", changed))
+        if re.sub(comments, "", original) == re.sub(comments, "", changed):
+            raise ValueError(f"The generated instrument ignored the change to {name}.")
 
 
 if __name__ == "__main__":

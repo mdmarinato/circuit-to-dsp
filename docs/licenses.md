@@ -22,3 +22,5 @@ Original Circuit2DSP code uses the [MIT License](../LICENSE). Before packaging, 
 | ngspice | Independent analog response check | Modified BSD with exceptions for individual components. [Upstream license and exceptions](https://github.com/ngspice/ngspice/blob/master/COPYING). |
 
 For distribution, review the license and notice files for the exact installed versions and their transitive dependencies. The Python requirements and npm lockfile identify the direct dependencies used by this repository.
+
+[External recognition benchmarks and source terms](recognition.md#external-drawings) · [CGS26 and Korg references](references.md#korg-monotron-delay)

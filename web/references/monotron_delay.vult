@@ -1,0 +1,86 @@
+// Monotron Delay, Korg public schematic dated 2012-02-22, page 1.
+// Behavioral signal path at 48 kHz by mdmarinato. Voltages relative to bias.
+// The oscillator, transistor filter and delay clock use approximate control laws.
+fun couple(x:real, rc:real) : real {
+  mem last:real;
+  mem hp:real;
+  hp = exp(-1.0 / (48000.0 * rc)) * (hp + x - last);
+  last = x;
+  return hp;
+}
+fun pole(x:real, rc:real) : real {
+  mem previous:real;
+  previous = x + exp(-1.0 / (48000.0 * rc)) * (previous - x);
+  return previous;
+}
+fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:real,
+               cutoff:real, seconds:real, feedback:real, volume:real, probe:real) : real {
+  mem lfo:real;
+  mem phase:real;
+  mem delay[16384];
+  mem cursor:int;
+  mem resonance:real;
+  // Nominal values bound by the PDF pipeline.
+  val r71 = 4.7000000000e+03;
+  val r73 = 5.6000000000e+03;
+  val c21 = 3.3000000000e-09;
+  val r75 = 1.5000000000e+04;
+  val c25 = 4.7000000000e-10;
+  val r79 = 1.0000000000e+04;
+  val r55 = 1.0000000000e+05;
+  val r88 = 6.8000000000e+04;
+
+  // VR3A, VR4A, SW1A -> pitch. Ribbon gate mutes only the oscillator.
+  lfo = lfo + rate / 48000.0;
+  if (lfo >= 1.0) { lfo = lfo - 1.0; }
+  val triangle = 1.0 - 4.0 * abs(lfo - 0.5);
+  val modulation = if square > 0.5 then (if triangle > 0.0 then 1.0 else -1.0) else triangle;
+  val increment = pitch * pow(2.0, modulation * depth) / 48000.0;
+  phase = phase + increment;
+  if (phase >= 1.0) { phase = phase - 1.0; }
+  val saw = 2.0 * phase - 1.0;
+  val edge = phase / increment;
+  val tail = (phase - 1.0) / increment;
+  val correction = if edge < 1.0 then 2.0*edge - edge*edge - 1.0 else
+                   (if tail > -1.0 then tail*tail + 2.0*tail + 1.0 else 0.0);
+  val vco = gate * (saw - correction);
+
+  // IC5 PT2399, VR6A. Read the tap before writing the new sample.
+  val distance = seconds * 48000.0;
+  val whole = int(distance);
+  val blend = distance - real(whole);
+  val tap = (cursor - whole + 16384) % 16384;
+  val echo = delay[tap] * (1.0 - blend) + delay[(tap + 16383) % 16384] * blend;
+  // IC4D receives the VCO, summed line input and VR7A return through C20.
+  val mix = couple(vco, r55*1.0e-6) + couple(line, 105000.0*1.0e-6)
+          + couple(echo * feedback, 10000.0*10.0e-6);
+
+  // Q12/Q13, F3 and IC4C. R71/C21 in parallel with R73 shapes feedback.
+  val tau = 1.0 / (6.28318530718 * cutoff);
+  val first = pole(tanh(mix - resonance * 0.65), tau);
+  val audio = pole(first, tau);
+  val high = r71 / (r71 + r73);
+  val low = pole(audio, (r71 + r73) * c21);
+  resonance = high * audio + (1.0 - high) * low;
+
+  // PT2399 send, R79/C27 and R75/C25. Return goes back into the filter.
+  val send = couple(audio, r79*10.0e-6);
+  delay[cursor] = pole(send, r75*c25);
+  cursor = (cursor + 1) % 16384;
+  // VR2A and IC6A, separate speaker and headphone paths. Ideal high-Z load.
+  val headphones = -tanh(pole(couple(audio*volume, r88*1.0e-6), r88*100.0e-12));
+  val speaker = -tanh(270.0/69.0 * pole(couple(audio*volume, 69000.0*1.0e-8), 270000.0*100.0e-12));
+  if (probe < 0.5) { return headphones; }
+  if (probe < 1.5) { return speaker; }
+  if (probe < 2.5) { return vco; }
+  if (probe < 3.5) { return modulation; }
+  if (probe < 4.5) { return mix; }
+  if (probe < 5.5) { return audio; }
+  return echo;
+}
+fun process(input:real) : real {
+  return instrument(input, 220.0, 1.0, 2.0, 0.15, 0.0, 1800.0, 0.18, 0.45, 0.7, 0.0);
+}
+fun noteOn(note:int, velocity:int, channel:int) {}
+fun noteOff(note:int, channel:int) {}
+fun controlChange(control:int, value:int, channel:int) {}

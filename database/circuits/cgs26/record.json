@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "id": "cgs26",
+  "name": "CGS26 Analog Logic",
+  "designer": "Ken Stone",
+  "type": "analog",
+  "source_asset": "https://static.wikitide.net/sdiywikiwiki/a/ae/Cgs_schem_cgs26_v12_analog_logic.gif",
+  "site": "https://sdiy.info/wiki/CGS_analog_logic_voltage_processor",
+  "example": {"listed": true, "status": "reference"},
+  "studio": {"category": "Wave shaping", "mode": "logic"},
+  "images": {
+    "board": {
+      "url": "https://static.wikitide.net/sdiywikiwiki/f/fd/Cgs_photo_cgs26_analogic.jpg",
+      "sha256": "ea6a9c125557f957cf23e3bfb2d3b1c4460bc3757b594363ae6e5966c115b007",
+      "difference_hash": "53d3561756b737231b1b991b899bb4e915a9458b53132f3b"
+    },
+    "schematic": {
+      "sha256": "952fa9f48cf99d84fecd202fe5577bd91daf8dcb6d9d18d5cc63de14756428a8"
+    },
+    "mixer": {
+      "url": "https://static.wikitide.net/sdiywikiwiki/2/29/Cgs_schem_cgs26_v12_analog_mixer.gif",
+      "sha256": "e5b456f580ebdb2d9907ce1650143ec7730da1e7524ee9b07793491d1bfe28f8"
+    }
+  }
+}
