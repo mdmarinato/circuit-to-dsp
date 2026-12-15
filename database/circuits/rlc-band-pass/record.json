@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "source_asset": "examples/series_rlc_band_pass.cir",
   "id": "rlc-band-pass",
   "name": "Series RLC band-pass",
   "designer": "Circuit2DSP",

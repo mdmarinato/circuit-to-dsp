@@ -23,7 +23,7 @@ function renderLibrary() {
       const button = document.createElement('button');
       button.textContent = item.name;
       const note = document.createElement('small');
-      note.textContent = {simulation:'Live circuit', module:'Audio reference', branch:'Live branch', player:'Trace comparison'}[item.mode];
+      note.textContent = {simulation:'Live circuit', module:'Live module', branch:'Live branch', player:'Live oscillator', drive:'Live amplifier'}[item.mode];
       button.append(note);
       button.dataset.id = item.id;
       const active = item.mode === 'branch' ? 'Monotron · R71 / C21' : item.name;
@@ -68,7 +68,6 @@ $('#export').onclick = () => {
   }
 };
 async function openEntry(item) {
-  closePlayer();
   cancelPendingUpload();
   clearImportState();
   const version = ++uploadVersion;
@@ -77,6 +76,8 @@ async function openEntry(item) {
   if (playing) $('#play').click();
   referenceAudio.pause();
   stopComparison();
+  stopLive();
+  if (item.mode === 'drive') return openDrive(item);
   if (item.mode === 'player' || item.mode === 'module') {
     $('#msg').textContent = 'Preparing ' + item.name + '…';
     try {
@@ -126,9 +127,9 @@ function simulate(netlist, input, node = 'OUT') {
 }
 function signature(netlist) {
   return isolated(netlist, () => C.map(c =>
-    [c.n, nodes[c.o], nodes[c.a], nodes[c.b], c.v?.toPrecision(14)].join(':')).sort().join('|'));
+    [c.n, nodes[c.o], nodes[c.a], nodes[c.b], c.model || c.v?.toPrecision(14)].join(':')).sort().join('|'));
 }
-const references = new Map(library.flatMap(item => [item,...(item.positions || [])]).filter(item => item.ac).map(item => [signature(item.netlist), item]));
+const references = new Map(library.flatMap(item => [item,...(item.positions || [])]).filter(item => item.ac || item.dc).map(item => [signature(item.netlist), item]));
 const impulse = new Float64Array(8192);
 impulse[0] = 1;
 function spectrum(signal, hz) {
@@ -142,17 +143,71 @@ function spectrum(signal, hz) {
 }
 function pitchHz() { return 40 * 100 ** Number($('#freq').value); }
 function pairs(id, rows) {
-  $('#'+id).replaceChildren(...rows.flatMap(([label, value]) => {
+  $('#'+id).replaceChildren(...rows.flatMap(([label, value, field]) => {
     const term = document.createElement('dt'), data = document.createElement('dd');
+    if(field)data.id=field;
     term.textContent = label;
     data.textContent = value;
     return [term, data];
   }));
 }
+function dcOffsetRow(){
+  return ['DC offset', measurement ? measurement.dc_v.toFixed(5)+' V' : '—', 'dc-offset'];
+}
+const linearLegend=$('#response-legend').innerHTML;
+const linearNote=$('#response-note').textContent;
+const linearLabel=$('#response').getAttribute('aria-label');
+const sweep=Float64Array.from({length:201},(_,i)=>(i-100)/100);
+
+function showTransfer(net,node){
+  const values=simulate(net,sweep,node);
+  analysis={node,dc_transfer:Array.from(values,(y,i)=>[sweep[i],y])};
+  pairs('readings',[
+    ['Probe',node],['−1 V input',values[0].toFixed(5)+' V'],
+    ['Zero input',values[100].toFixed(5)+' V'],['+1 V input',values[200].toFixed(5)+' V'],
+    ['Temperature','27 °C'],dcOffsetRow()
+  ]);
+  plotTransfer(analysis.dc_transfer);
+}
+function plotTransfer(points){
+  const canvas=$('#response'),g=canvas.getContext('2d'),w=canvas.clientWidth;
+  if(!w)return;
+  const ratio=devicePixelRatio||1, left=38, right=w-18;
+  canvas.width=w*ratio;canvas.height=168*ratio;
+  g.scale(ratio,ratio);
+  const x=v=>left+(v+1)*(right-left)/2, y=v=>76-62*v;
+  g.font='11px monospace';
+  g.fillStyle='#acbed0';
+  for(const v of [-1,-.5,0,.5,1]){
+    g.strokeStyle=v===0?'#718492':'#273646';
+    g.beginPath();g.moveTo(x(v),14);g.lineTo(x(v),138);
+    g.moveTo(left,y(v));g.lineTo(right,y(v));g.stroke();
+    g.textAlign='center';g.fillText(v,x(v),155);
+    g.textAlign='right';g.fillText(v,left-6,y(v)+4);
+  }
+  g.beginPath();g.strokeStyle='#53dfc5';g.lineWidth=2;
+  for(const [input,output] of points)g.lineTo(x(input),y(output));
+  g.stroke();
+}
+function validateTransfer(v,baseline,rendered){
+  v.max_error_v=baseline.reduce((max,y,i)=>Math.max(max,Math.abs(y-rendered[i])),0);
+  v.limits={browser_v:1e-6,spice_v:1e-5};
+  v.dc_points=(matched?.dc||[]).map(([input,reference])=>{
+    const output=rendered[Math.round((input+1)*100)];
+    return {input,reference,output,error_v:output-reference};
+  });
+  v.scope=matched?'Browser, compiled Vult and ngspice DC':'Browser and compiled Vult only';
+  const ok=v.max_error_v<=v.limits.browser_v && v.dc_points.every(p=>Math.abs(p.error_v)<=v.limits.spice_v);
+  v.fidelity=ok?'Passed':'Failed';
+  v.detail='Browser vs Vult · peak DC sweep error '+v.max_error_v.toExponential(2)+' V. '+
+    (matched?'Vult vs ngspice · 9 DC points, peak error '+
+      Math.max(...v.dc_points.map(p=>Math.abs(p.error_v))).toExponential(2)+' V.':'SPICE not tested.');
+}
 function measureResponse() {
   if (!circuitReady || dirty || !referenceResult.hidden) return;
   const net = currentNetlist(), node = nm(probe);
   try {
+    if(diodeNetwork())return showTransfer(net,node);
     const out = simulate(net, impulse, node);
     if (Math.abs(out.at(-1)) > 1e-7) throw Error('Impulse has not settled. Response unavailable.');
     const response = Array.from({length:121}, (_,i) => spectrum(out, 20 * 1000 ** (i/120)));
@@ -182,7 +237,7 @@ function measureResponse() {
       ['−3 dB from peak', edges.length ? edges.map(Math.round).join(' / ')+' Hz' : 'Outside range'],
       ['Peak latency', latency+(latency===1?' sample':' samples')],
       ['THD · '+Math.round(tone)+' Hz', thd === null ? 'Unavailable' : thd < .0001 ? '<0.0001%' : thd.toFixed(4)+'%'],
-      ['DC offset', measurement ? measurement.dc_v.toFixed(5)+' V' : '—']
+      dcOffsetRow()
     ]);
     plot(response);
   } catch (error) { $('#readings').textContent = error.message; }
@@ -226,7 +281,7 @@ function plot(points) {
     g.stroke();
   }
 }
-new ResizeObserver(()=>{ if(analysis) plot(analysis.response); }).observe($('#response'));
+new ResizeObserver(()=>{ if(analysis?.dc_transfer)plotTransfer(analysis.dc_transfer);else if(analysis)plot(analysis.response); }).observe($('#response'));
 function invalidateAnalysis() {
   revision++;
   analysis = validation = compiled = matched = comparisonEvidence = null;
@@ -246,14 +301,20 @@ function invalidateAnalysis() {
     return;
   }
   matched = references.get(signature(currentNetlist()));
+  const nonlinear=diodeNetwork();
+  $('#response-legend').innerHTML=nonlinear?'<span>Probe · V</span><small>Input · V</small>':linearLegend;
+  $('#response').setAttribute('aria-label',nonlinear?'DC transfer from minus one to plus one volt':linearLabel);
+  $('#response-note').textContent=nonlinear?'Static Shockley model. The curve shows 201 DC voltages. Playback uses one volt peak.':linearNote;
   const title = $('#circuit-name').textContent;
   const original = library.find(item => item.name===title || (item.mode==='branch' && title==='Monotron · R71 / C21'));
   pairs('metadata', [['Circuit', title], ['Category', original?.category || 'Custom'],
     ['Source', original?.designer || 'User netlist or file'], ['Listening probe', nm(probe)],
-    ['Model', original?.mode==='branch' ? 'R71 / C21 branch only' : 'Linear simulation'],
+    ['Model', original?.mode==='branch' ? 'R71 / C21 branch only' : nonlinear ? 'Shockley junctions · 27 °C' : 'Linear simulation'],
     ['SPICE reference', matched ? matched.name : 'No matching record']]);
   $('#scope-note').textContent = matched ? 'Validate OUT against five stored ngspice measurements and freshly compiled Vult at 48 kHz.' :
     'Validation checks the supported Vult output against the browser solver. No matching SPICE data is available.';
+  if(nonlinear)$('#scope-note').textContent='DC sweep from −1 to +1 V. No junction capacitance, reverse breakdown or oversampling. '+
+    (matched?'Validation includes nine ngspice DC points.':'No matching SPICE record.');
   if (C.some(isPot))
     $('#scope-note').textContent += ' VR sets the resistance from 1% to 100%. Export keeps this setting.';
   renderGates();
@@ -265,7 +326,7 @@ function gateRows() {
   return [
     ['Recognition', 'Review', 'Check part names and values against the original.'],
     ['Connectivity', 'Review', 'Confirm terminals and nets in Components.'],
-    ['Simulation', v?.simulation || 'Not tested', 'Finite 8,192-sample OUT impulse at 48 kHz.'],
+    ['Simulation', v?.simulation || 'Not tested', diodeNetwork()?'201 finite OUT voltages from −1 to +1 V.':'Finite 8,192-sample OUT impulse at 48 kHz.'],
     ['Compilation', v?.compilation || 'Not tested', 'Vult compiler and filter initialization.'],
     ['Fidelity', v?.fidelity || 'Not tested', v?.detail || 'Run validation for numerical limits.'],
     ['Hardware', comparisonEvidence?.mode==='hardware' ? 'Review' : 'Not tested', 'Requires calibrated paired recordings.']
@@ -303,10 +364,9 @@ async function compileActive(token) {
   // Only run the compiler response from the same-origin converter, never uploaded code.
   const engine = {};
   new Function(result.kernel).call(engine);
-  engine.Circuit_filter_sample_init();
   compiled = {source:result.source, render(input) {
-    const state = engine.Circuit_filter_sample_init();
-    const out = Float64Array.from(input, value=>engine.Circuit_filter_sample(state,value,setting));
+    const state = engine.Circuit_filter_sample_init?.();
+    const out = Float64Array.from(input, value=>state===undefined ? engine.Circuit_filter_sample(value,setting) : engine.Circuit_filter_sample(state,value,setting));
     if (!out.every(Number.isFinite)) throw Error('Non-finite Vult output.');
     return out;
   }};
@@ -316,21 +376,23 @@ $('#verify').onclick = async () => {
   const token = revision;
   $('#verify').disabled = true;
   $('#verify-status').textContent = 'Testing OUT at 48 kHz…';
-  const v = {tested_at:new Date().toISOString(), sample_rate_hz:studioRate, node:'OUT', impulse_samples:8192,
+  const nonlinear=diodeNetwork(), input=nonlinear?sweep:impulse;
+  const v = {tested_at:new Date().toISOString(), sample_rate_hz:studioRate, node:'OUT', ...(nonlinear?{sweep_samples:201}:{impulse_samples:8192}),
     simulation:'Not tested', compilation:'Not tested', fidelity:'Not tested'};
   try {
-    const baseline = simulate(currentNetlist(), impulse);
+    const baseline = simulate(currentNetlist(), input);
     v.simulation = 'Passed';
     const model = await compileActive(token);
     if (token!==revision) return;
     v.compilation = 'Passed';
-    const out = model.render(impulse);
+    const out = model.render(input);
     v.vult_sha256 = await sha256Text(model.source);
     v.netlist_sha256 = await sha256Text(currentNetlist());
     if (token!==revision) return;
+    v.matched_reference = matched?.id || null;
+    if(nonlinear){validateTransfer(v,baseline,out);return;}
     v.max_impulse_error = baseline.reduce((max,s,i)=>Math.max(max,Math.abs(s-out[i])),0);
     v.limits = {impulse:1e-6, gain_db:.001, phase_deg:.01};
-    v.matched_reference = matched?.id || null;
     v.points = (matched?.ac || []).map(([hz,analog_hz,db,phase])=>{
       const measured = spectrum(out,hz);
       return {hz,analog_hz,db,phase,vult:measured,delta_db:measured.db-db,delta_deg:(measured.phase-phase+540)%360-180};
@@ -409,15 +471,17 @@ async function openOscillator(item, version) {
     +' Hz · '+report.frequencyErrorPercent.toFixed(2)+'% frequency difference';
   $('#trace-summary').textContent = summary;
   $('#reference-status').textContent = '5 V Schmitt trigger · 100.5 kΩ timing path · 39 nF capacitor';
-  $('#reference-stimulus').textContent = 'Four-second preview from the Vult cycle at 48 kHz, with DC removed.';
+  $('#reference-stimulus').textContent = 'Nominal Vult cycle · 4 seconds at 48 kHz, with DC removed.';
   for (const [channel,id] of ['square','buffered'].entries()) {
     drawTrace($('#'+id), report, channel);
     $('#'+id+'-error').textContent = (channel?'Buffered':'Schmitt')+' phase-aligned RMS error: '+report.rmse[channel].toFixed(3)+' V';
   }
   activateReference(item.name,item.designer,item,summary);
   const output = $('#osc-output');
+  const selectProbe = output.onchange;
   output.selectedIndex = 0;
   output.onchange = () => {
+    selectProbe();
     referenceAudio.pause();
     if (referenceAudioUrl) URL.revokeObjectURL(referenceAudioUrl);
     const audio = oscillatorAudio(report,output.selectedIndex);

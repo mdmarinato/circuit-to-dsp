@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "source_asset": "https://www.korg.com/download/global/monotron_delay_schematic/monotron_DELAY_sch.pdf",
   "id": "monotron-delay",
   "name": "Monotron Delay",
   "designer": "Korg",

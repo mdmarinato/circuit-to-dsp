@@ -12,6 +12,8 @@ Entries marked `unreviewed` are links for consultation. Collection for republica
 
 Use `database/circuits/<id>/record.json` and a dedicated section in this guide for each design revision. Link only the exact manuals, photos and audio used for the module in work. For a simulation, start with the [RC low-pass record](../database/circuits/rc-low-pass/record.json). Set the functional category and mode under `studio`. Put one complete netlist between `.netlist` and `.end`. Enable `spice` only for reviewed AC decks with an OUT terminal. Place additional models, netlists, validation evidence and redistributable audio in the corresponding circuit directory as needed.
 
+Every listed circuit needs a source file. Set `source_asset` to the publisher's public HTTPS file or a tracked file in `examples/` or `fixtures/`. For modules whose original is the manual, use `documentation.url`. The Inspector shows the file under **Overview → Open source file**. A Circuit2DSP-authored netlist must match the nominal Studio entry.
+
 Run `python scripts/build_library.py` in the development environment after editing records. Commit the generated `web/library.js` alongside them. The script measures the marked netlists using libngspice. CI rebuilds the index in memory, compares numerical references and tests each marked model against compiled Vult. The hosted app reads the index without installing ngspice on the server.
 
 For a physical module, use the [BMC011 record](../database/circuits/bmc011/record.json) as the version 1 template.

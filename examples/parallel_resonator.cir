@@ -1,0 +1,5 @@
+.netlist
+R1 in out 1k
+C1 out 0 100n
+L1 out 0 10m
+.end

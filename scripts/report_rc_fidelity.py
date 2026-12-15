@@ -16,7 +16,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from circuit2dsp.converter import analyze_netlist
-from spice_decks import ac_deck, ac_responses
+from scripts.spice_decks import ac_deck, ac_responses
 
 FS = 48_000
 SAMPLES = 8192
@@ -33,23 +33,33 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def impulse(source):
+def render_filter(source, stimulus):
     with tempfile.TemporaryDirectory() as tmp:
         vult = Path(tmp) / "Circuit.vult"
         vult.write_text(source)
-        js = subprocess.check_output([ROOT / "node_modules/.bin/vultc", "-jscode", vult])
+        js = subprocess.check_output([ROOT / "node_modules/.bin/vultc", "-jscode", vult], timeout=30)
     samples = subprocess.check_output(["node", "-e", """
-const engine = {};
-new Function(require('node:fs').readFileSync(0, 'utf8')).call(engine);
-const state = engine.Circuit_filter_sample_init();
-const n = Number(process.argv[1]);
-console.log(JSON.stringify(Array.from({length:n}, (_, i) =>
-    engine.Circuit_filter_sample(state, i === 0 ? 1 : 0, 1))));
-""", str(SAMPLES)], input=js)
+const {kernel, input} = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
+const engine = {abs:Math.abs, exp:Math.exp};
+new Function(kernel).call(engine);
+const filter = engine.Circuit_filter_sample_init
+    ? engine.Circuit_filter_sample.bind(engine, engine.Circuit_filter_sample_init())
+    : engine.Circuit_filter_sample.bind(engine);
+console.log(JSON.stringify(input.map(value => filter(value, 1))));
+"""], input=json.dumps({"kernel": js.decode(), "input": list(stimulus)}).encode(), timeout=15)
     values = np.asarray(json.loads(samples), dtype=float)
-    if values.shape != (SAMPLES,) or not np.isfinite(values).all() or abs(values[-1]) > 1e-12:
-        raise ValueError("Vult impulse is invalid or still has a measurable tail.")
+    if values.shape != (len(stimulus),) or not np.isfinite(values).all():
+        raise ValueError("Invalid compiled response.")
     return values, digest(js)
+
+
+def impulse(source):
+    stimulus = np.zeros(SAMPLES)
+    stimulus[0] = 1
+    values, compiler_hash = render_filter(source, stimulus)
+    if abs(values[-1]) > 1e-12:
+        raise ValueError("Vult impulse is invalid or still has a measurable tail.")
+    return values, compiler_hash
 
 
 def continuous(kind, frequencies):

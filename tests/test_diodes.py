@@ -1,0 +1,47 @@
+"""Check model selection, port orientation and measured nonlinear responses."""
+
+from pathlib import Path
+from unittest import TestCase
+
+from circuit2dsp.converter import analyze_netlist
+from circuit2vult.validate import compare_filter
+
+
+EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
+
+
+class DiodeTests(TestCase):
+    def test_dc_and_audio_against_ngspice(self):
+        for name in ("diode_clipper", "diode_bridge_arm"):
+            with self.subTest(name=name):
+                net = (EXAMPLES / (name + ".cir")).read_text()
+                result = compare_filter(name, net)
+                self.assertEqual(result.teste, "dc_tran")
+                self.assertTrue(result.passou, result.detalhes)
+                low, high = result.detalhes["output_range_v"]
+                if name == "diode_clipper":
+                    self.assertAlmostEqual(low, -high, places=6)
+                    self.assertTrue(0.4 < high < 0.5)
+                else:
+                    self.assertGreater(high, abs(low) + 0.2)
+
+    def test_reversing_a_diode_fails_the_reference(self):
+        net = (EXAMPLES / "diode_bridge_arm.cir").read_text()
+        reversed_source = analyze_netlist(net.replace("D1 a out", "D1 out a").encode())["source"]
+        result = compare_filter("reversed", net, reversed_source)
+        self.assertFalse(result.passou)
+        self.assertGreater(result.detalhes["max_audio_error_v"], 0.2)
+        self.assertGreater(result.detalhes["max_dc_error_v"], 0.2)
+
+    def test_different_junctions_on_the_same_port(self):
+        net = "R1 in out 10k\nD1 out 0 DSI\nD2 0 out DSCHOTTKY"
+        self.assertTrue(compare_filter("mixed", net).passou)
+
+    def test_reject_unknown_models_multiple_ports_and_unmodeled_dynamics(self):
+        net = "R1 in out 1k\nD1 out 0 DSI\n"
+        with self.assertRaises(ValueError):
+            analyze_netlist((".model DSI D(IS=3e-6)\n.netlist\n" + net + ".end").encode())
+        for addition in ("D2 in out DSI", "D2 0 out 1N4148", "C1 out 0 100n",
+                         ".model DSI D(IS=3e-6)", "R2 out 0 10meg"):
+            with self.subTest(addition=addition), self.assertRaises(ValueError):
+                analyze_netlist((net + addition).encode())

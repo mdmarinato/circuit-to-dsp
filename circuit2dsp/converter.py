@@ -12,8 +12,9 @@ import tempfile
 
 import pdfplumber
 
-from circuit2dsp.circuit_graph import NETLIST_BLOCK, component_statement, parse_netlist, parse_text_netlist
+from circuit2dsp.circuit_graph import NETLIST_BLOCK, component_statement, missing_models, parse_netlist, parse_text_netlist, to_netlist
 from circuit2vult.triage import summarize_page
+from circuit2dsp.passive import passive_source
 from circuit2dsp.parallel_rc import parallel_rc_source
 from circuit2dsp.rc_ladder import ladder_source
 from circuit2dsp.second_order import second_order_model
@@ -90,8 +91,7 @@ def pdf_circuit_graph(pdf, error=PDF_INPUT_ERROR):
 def studio_netlist(pdf):
     if hashlib.sha256(pdf.read_bytes()).hexdigest() == MONOTRON:
         return None
-    _, text, _ = read_pdf_circuit(pdf)
-    return f".netlist\n{text.lower().strip()}\n.end"
+    return to_netlist(pdf_circuit_graph(pdf))
 
 
 def analyze(pdf):
@@ -141,6 +141,30 @@ def pdf_preview(pdf, page_number):
 def analyze_graph(graph, digest, *, setting=1.0):
     if not 0.01 <= setting <= 1:
         raise ValueError("Resistance fraction must be between 0.01 and 1.")
+    if reason := missing_models(graph):
+        raise ValueError(reason)
+    if any(part["kind"] == "d" for part in graph["components"]):
+        source = passive_source(graph)
+        evidence = [component_statement(part) for part in graph["components"]]
+        evidence.append("Static Shockley junctions at 27 °C. No capacitance, breakdown or series resistance.")
+        return dict(kind="diode_network", filename="diode_network.vult", digest=digest,
+                    evidence=evidence, control=None, source=source, graph=graph)
+    try:
+        return specialized_model(graph, digest, setting)
+    except ValueError as original:
+        if any(part["kind"] not in {"r", "c", "l"} for part in graph["components"]):
+            raise
+        try:
+            source = passive_source(graph)
+        except ValueError as exc:
+            raise ValueError(f"{original} Passive network: {exc}") from exc
+        evidence = [component_statement(part) for part in graph["components"]]
+        evidence.append("Fixed passive network · trapezoidal nodal solution at 48 kHz.")
+        return dict(kind="passive_network", filename="passive_network.vult", digest=digest,
+                    evidence=evidence, control=None, source=source, graph=graph)
+
+
+def specialized_model(graph, digest, setting):
     parts = {}
     control = None
     first_origin = graph["components"][0]["origin"]

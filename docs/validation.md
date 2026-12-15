@@ -9,13 +9,13 @@
 3. Change R1. In **Compare**, select **Original vs modified**, choose **Prepare audio** and switch between **Listen A**, **Listen B** and **Difference**.
 4. Capture again. Compare the two rows in **Test history** or download the full session with **Export report**. Reloading clears the history.
 
-Nine circuits include ngspice measurements for 15 configurations. On either RC ladder, use [Signal path](controls.md#switch-the-signal-path) to change the output capacitor or disconnect the load. Other supported settings can still be checked against compiled Vult. Hardware comparisons require a paired recording and calibration. [Measurement methods, limits and exports](#validate-and-export) · [Hardware protocol](testing.md#physical-and-assistive-validation-for-circuit2dsp)
+Nine linear circuits include ngspice AC measurements for 15 configurations. Two [diode networks](#diode-networks) include DC measurements. On either RC ladder, use [Signal path](controls.md#switch-the-signal-path) to change the output capacitor or disconnect the load. Other supported settings can still be checked against compiled Vult. Hardware comparisons require a paired recording and calibration. [Measurement methods, limits and exports](#validate-and-export) · [Hardware protocol](testing.md#physical-and-assistive-validation-for-circuit2dsp)
 
 ## Measure
 
 RMS, absolute peak and DC offset use the most recent 4,096 probe samples before monitor gain and soft clipping. The live rate follows the audio device when listening. The simulation runs independently when playback is off.
 
-The response graph uses a separate, zero-state 48 kHz simulation. It evaluates an 8,192-sample impulse at 121 logarithmically spaced frequencies from 20 Hz to 20 kHz. The table reports gain and phase at the pitch control, interpolated −3.0103 dB crossings relative to the sampled in-band peak, and the index of the maximum absolute impulse sample. Peak latency excludes device and operating system delays. Responses with an unsettled final sample or more than 32 non-ground nodes are unavailable.
+For linear models, the response graph uses a separate, zero-state 48 kHz simulation. It evaluates an 8,192-sample impulse at 121 logarithmically spaced frequencies from 20 Hz to 20 kHz. The table reports gain and phase at the pitch control, interpolated −3.0103 dB crossings relative to the sampled in-band peak, and the index of the maximum absolute impulse sample. Peak latency excludes device and operating system delays. Responses with an unsettled final sample or more than 32 non-ground nodes are unavailable.
 
 The THD estimate uses a coherent sine near the selected pitch. The solver discards the first 8,192 samples and evaluates harmonics 2 through 10 below Nyquist on the next 8,192. A linear model can have negligible THD even when real hardware distorts.
 
@@ -38,18 +38,18 @@ For a physical comparison, save the stimulus WAV, play it through the device und
 
 ## Validate and export
 
-**Inspector → Validation → Run validation** tests the current OUT signal with the locked compiler. The browser and compiled Vult impulse responses must agree within 0.000001 absolute error over 8,192 samples. When a matching stored netlist exists, the Vult response must also agree with ngspice to within 0.001 dB and 0.01° at 125, 500, 2,000, 6,000 and 12,000 Hz. Analog test frequencies use the bilinear map `48000 / π × tan(π f / 48000)`. This tests numerical implementation at the selected points. It does not establish broadband analog or hardware equivalence.
+**Inspector → Validation → Run validation** tests the current OUT signal with the locked compiler. For linear models, the browser and compiled Vult impulse responses must agree within 0.000001 absolute error over 8,192 samples. When a matching stored netlist exists, the Vult response must also agree with ngspice to within 0.001 dB and 0.01° at 125, 500, 2,000, 6,000 and 12,000 Hz. Analog test frequencies use the bilinear map `48000 / π × tan(π f / 48000)`. This tests numerical implementation at the selected points. It does not establish broadband analog or hardware equivalence.
 
 The index matches component IDs, pins and values at 14 significant digits. Changing a component can remove the SPICE reference. A browser-only comparison with compiled Vult reports its scope explicitly. Recognition and connectivity require separate source review. Unsupported models cannot pass compilation. Changing settings clears the active results.
 
 - **Capture run** saves a snapshot in this tab. Capture after validation to preserve the evidence.
 - **Test history** compares two runs with matching stimulus, probe and rate. Export JSON for the full history or CSV for the measurement summary.
-- **Export report** downloads schema version 2 with the current snapshot and session history. It includes model settings, netlist, available Vult source, measurements, comparison settings, test scope, thresholds and errors. The independent comparison field is `ngspice_ac` only when the stored SPICE points were tested.
+- **Export report** downloads schema version 2 with the current snapshot and session history. It includes model settings, netlist, available Vult source, measurements, comparison settings, test scope, thresholds and errors. The independent comparison field records `ngspice_ac` for frequency points, `ngspice_dc` for diode voltages or `not_run` when neither reference was tested.
 - **Export Vult** downloads the currently supported model. Keep the original input and Git revision with the report. Reloading clears the session.
 
 ## Verified coverage
 
-All 11 library entries share the Studio workspace. Nine editable models have nominal ngspice references. The oscillator uses CircuitJS traces and the Wave Animator has its own pin and audio checks. See [controls and export](controls.md#adjust-a-circuit) for the two-terminal potentiometer model.
+All 14 library entries share the Studio workspace. Eleven editable models have nominal ngspice references. The oscillator uses CircuitJS traces and the Wave Animator has its own pin and audio checks. See [controls and export](controls.md#adjust-a-circuit) for the two-terminal potentiometer model.
 
 | Input | Result |
 | --- | --- |
@@ -62,6 +62,24 @@ All 11 library entries share the Studio workspace. Nine editable models have nom
 
 Release 0.3.2 passed 79 Python tests and the Chromium checks for Studio import, review, compilation, audition and export. The fixtures cover specific RC layouts. Performance on arbitrary scanned pages remains unmeasured.
 
+### Diode networks
+
+Try [Symmetric diode clipper](../examples/diode_clipper.cir) or [Schottky bypass](../examples/diode_bridge_arm.cir) under **Wave shaping**. The first limits both polarities. In the second, the junction bypasses a resistor between two signal nodes on positive swings. **Measurements** plots the selected probe against input voltage. **Validation** always checks OUT.
+
+The static junction law is `I = Is × (exp(Vak / (n × VT)) − 1)` at 27 °C. The generic `DSI` model uses Is = 1 pA and n = 1. The generic `DSCHOTTKY` model uses Is = 100 nA and n = 1.05. These are idealized parameters. Neither model represents a particular commercial part. There is no junction capacitance, series resistance, reverse breakdown, oversampling or hardware calibration. Clipping can produce audible aliasing.
+
+Use fixed resistors from 1 Ω to 1 MΩ and up to four junctions sharing a single pair of nodes. Either polarity is allowed. The resistor network must be solvable with the diodes removed. The diode voltage must respond to IN and the junction current must affect OUT. The solver reduces the resistors to a Thevenin source at that pair and solves its monotonic current balance by bisection. The passive network size limits below also apply.
+
+Studio compares 201 browser and compiled Vult outputs from −1 to +1 V with a 1 µV peak error limit. For matching nominal circuits, it also checks nine stored ngspice DC samples within 10 µV. Changing resistance invalidates the matching reference. The linear impulse and AC listening comparisons do not apply.
+
+The [CLI](build.md#experimental-cli-validation) checks the full DC sweep and 480 transient samples at 48 kHz against ngspice. Each sample must agree within 10 µV. The stimulus is a 1 kHz, 1 V peak sine with linear interpolation between SPICE input samples. The maximum absolute error across both checks was 0.16 µV or less for the symmetric example and 1.13 µV or less for the bypass. Reversing only the bypass diode in the compiled model produced errors above 0.2 V in both checks.
+
+### Passive network export
+
+After checking the specialized models, the converter can solve connected networks of fixed resistors, inductors and capacitors by stamping each branch into a nodal matrix. It solves for the node voltages as functions of IN and the reactive states, then emits a 48 kHz trapezoidal update. This path supports up to 32 branches, 12 unknown node voltages and 12 reactive states. It rejects open terminals, disconnected networks, ill-conditioned matrices and undamped or redundant states. The limits apply to this exporter, independently of scan recognition.
+
+The [CLI comparison](build.md#experimental-cli-validation) checks a resistive divider, an RC bridge, a loaded RL filter and a parallel RLC resonator. Reversing the branch directions and ordering preserves the measured responses. Changing only the Vult bridge capacitor from 47 nF to 68 nF fails the comparison. Studio uses stored SPICE points for matching library configurations and reports the comparison scope for uploads.
+
 ### Series RLC output models
 
 The exporter verifies one resistor, one inductor, and one capacitor on a single path from IN through OUT to ground. It computes the transfer function as the impedance from OUT to ground divided by the total series impedance and applies the bilinear transform at 48 kHz. Series RLC band-pass and high-pass are available in the Studio picker and as text netlists. [Band-pass netlist](../examples/series_rlc_band_pass.cir) · [High-pass netlist](../examples/series_rlc_high_pass.cir)
@@ -73,3 +91,13 @@ The Studio verification compares the compiled Vult impulse with its browser solv
 The BMC011 view renders the existing catalog record as three independent evidence axes and downloads a JSON projection. The record includes the original schematic revision and fingerprint, hashes for the returned netlist and Vult, and the same stimulus shown next to the generated audio. Scan import hashes the matched netlist returned by the service.
 
 The [Studio comparison tools](#compare) use active circuit settings or selected captures. The hardware mode requires a local WAV and manual alignment. [Physical capture and assistive testing](testing.md#physical-and-assistive-validation-for-circuit2dsp)
+
+## NPN differential drive
+
+Run `python scripts/check_drive.py` with the development dependencies. The [SPICE deck](../examples/differential_drive.sp) models a matched pair with a common tail current, finite gain, ±5 V clipping and an RC load. The [Vult model](../web/references/differential_drive.vult) uses the differential transfer and a single pole. This example does not establish arbitrary transistor import, amplifier slew rate or physical device accuracy.
+
+Compare OUT over 960 samples at 48 kHz with a held 110 Hz sine. Peak errors were 3.52 µV at 10 mV peak with gain 2 and 73.5 µV at 250 mV peak with gain 3. The regression requires less than 5 mV peak error and both clipping limits in the second run.
+
+## Live capture comparison
+
+In **Validation**, select the same probe and settings used for the recording. Enter volts per full scale and the leading delay in samples. Select a mono 48 kHz WAV up to 24 MB. Studio compares two seconds starting after the delay to a fresh Vult run. The report records RMS, peak and signed DC error in volts. A change of settings invalidates the result. Match stimulus, phase, DC coupling and calibration before interpreting errors. A synthetic WAV round trip tests decoding and arithmetic only. No physical device has been verified by that test.

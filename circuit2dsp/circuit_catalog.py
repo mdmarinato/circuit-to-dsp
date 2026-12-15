@@ -1,6 +1,7 @@
 """Read local circuit records for the Studio example list."""
 import json
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDS = ROOT / "database/circuits"
@@ -13,19 +14,33 @@ def load_record(circuit_id):
 
 def studio_records():
     records = (load_record(path.parent.name) for path in sorted(RECORDS.glob("*/record.json")))
-    return [
-        {
+    items = []
+    for record in records:
+        if "studio" not in record or not record["example"]["listed"]:
+            continue
+        status = record["example"]["status"]
+        if status != "reference" and not (
+            status == "validated" and all(record["validation"].get(gate, {}).get("status") == "passed"
+                                         for gate in VALIDATION_GATES)
+        ):
+            continue
+        asset = record.get("source_asset") or record.get("documentation", {}).get("url", "")
+        url = urlsplit(asset)
+        if url.scheme or url.netloc:
+            if url.scheme != "https" or not url.hostname or url.username or url.password:
+                raise ValueError(f"{record['id']} needs a public HTTPS source file.")
+        else:
+            path = (ROOT / asset).resolve()
+            if not any(path.is_relative_to(ROOT / folder) for folder in ("examples", "fixtures")) or not path.is_file():
+                raise ValueError(f"{record['id']} needs a source file in examples/ or fixtures/.")
+            if path.suffix == ".cir" and record["studio"].get("netlist") != path.read_text().strip():
+                raise ValueError(f"{record['id']} has a studio netlist that differs from {asset}.")
+        items.append({
             "id": record["id"], "name": record["name"], "status": record["example"]["status"],
-            "type": record["type"], "designer": record["designer"], **record["studio"],
-        }
-        for record in records
-        if "studio" in record and record["example"]["listed"] and (
-            record["example"]["status"] == "reference"
-            or record["example"]["status"] == "validated"
-            and all(record["validation"].get(gate, {}).get("status") == "passed"
-                    for gate in VALIDATION_GATES)
-        )
-    ]
+            "type": record["type"], "designer": record["designer"], "source_asset": asset,
+            **record["studio"],
+        })
+    return items
 
 
 def listed_examples():

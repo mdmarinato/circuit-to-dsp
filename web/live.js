@@ -1,0 +1,226 @@
+// Live reference circuits use the same 48 kHz Vult kernels as the offline exports.
+const liveModels = {
+  module: {
+    file: 'bmc011_wave_animator',
+    probes: ['OUT', 'LFO A', 'LFO B', 'LFO C', 'IN'],
+    controls: ['A','B','C'].map((name,i)=>['Pot '+name, 'kΩ', 0, 1000, 1, [50,200,600][i]]),
+    init: () => liveKernels.Bmc011_wave_animator_process_init(),
+    sample(state, input, values, probe) {
+      state.potA = values[0]*1000-50000;
+      state.potB = values[1]*1000-200000;
+      state.potC = values[2]*1000-600000;
+      const phase = probe===1 ? state.phaseA : probe===2 ? state.phaseB+.23 : state.phaseC+.51;
+      const output = liveKernels.Bmc011_wave_animator_process(state,input);
+      if (probe===4) return input;
+      return probe ? liveKernels.Bmc011_wave_animator_triangle(phase) : output;
+    },
+    source(values) {
+      return liveSources.bmc011_wave_animator.replace(/pot([ABC])( = resistance - | \+ )[0-9]+\.0/g,
+        (_,letter,sign)=>'pot'+letter+sign+values['ABC'.indexOf(letter)]*1000+'.0');
+    }
+  },
+  player: {
+    file: 'falstad_oscillator',
+    probes: ['Schmitt trigger', 'Buffered timing node'],
+    controls: [['Timing R','kΩ',10,101,.5,100.5], ['C','nF',5,100,1,39]],
+    init: () => liveKernels.Falstad_oscillator_oscillator_init(),
+    sample(state, input, values, probe) {
+      return liveKernels.Falstad_oscillator_oscillator(state,probe,values[0]*1000,values[1]*1e-9);
+    },
+    source(values) {
+      return liveSources.falstad_oscillator.replace('100500.0, 39.0e-9', values[0]*1000+'.0, '+values[1]+'.0e-9');
+    }
+  },
+  drive: {
+    file: 'differential_drive',
+    probes: ['OUT','Collector difference','Amplifier before RC','IN'],
+    controls: [['R1 / R2','Ω',1000,10000,100,4700],['Gain','V/V',1,10,.1,2],['C1','nF',1,100,1,10]],
+    init: () => liveKernels.Differential_drive_drive_init(),
+    sample(state,input,values,probe) {
+      const output = liveKernels.Differential_drive_drive(state,input,values[0],values[1],values[2]*1e-9,probe);
+      return probe===3 ? input : output;
+    },
+    source(values) {
+      return liveSources.differential_drive.replace('4700.0, 2.0, 10.0e-9',
+        values[0]+'.0, '+values[1].toFixed(1)+', '+values[2]+'.0e-9');
+    }
+  }
+};
+let liveSession, liveContext, liveNode;
+function stopLive() {
+  if (liveNode) {
+    liveNode.disconnect();
+    liveNode.onaudioprocess = null;
+    liveNode = null;
+  }
+  if (liveSession) setListenState(false);
+}
+function makeVoice(session) {
+  const state = session.model.init();
+  let phase = 0;
+  return () => {
+    const tone = session.wave==='saw' ? 2*phase-1 :
+      session.wave==='square' ? (phase<.5?1:-1) : Math.sin(2*Math.PI*phase);
+    phase = (phase+session.pitch/48000)%1;
+    return session.model.sample(state,tone*session.amplitude,session.values,session.probe);
+  };
+}
+function monitorVoltage(session, voltage) {
+  return session.mode==='player' ? (voltage-2.5)/3 : voltage/(session.mode==='drive'?10:11);
+}
+async function toggleLive() {
+  if (liveNode) return stopLive();
+  const session = liveSession;
+  if (!session) return;
+  referenceAudio.pause();
+  stopComparison();
+  try {
+    liveContext ??= new AudioContext({sampleRate:48000});
+    await liveContext.resume();
+    if (session!==liveSession || liveNode) return;
+    const next = makeVoice(session);
+    liveNode = liveContext.createScriptProcessor(1024,0,1);
+    liveNode.onaudioprocess = event => {
+      const output = event.outputBuffer.getChannelData(0);
+      for (let i=0;i<output.length;i++) {
+        const voltage = next();
+        session.trace[i] = voltage;
+        output[i] = monitorVoltage(session,voltage)*session.volume;
+      }
+      drawLiveTrace(session.trace);
+    };
+    liveNode.connect(liveContext.destination);
+    setListenState(true);
+  } catch(error) {
+    stopLive();
+    $('#msg').textContent='Could not start live playback. '+error.message;
+  }
+}
+function drawLiveTrace(samples) {
+  const canvas = $('#live-trace'), pen = canvas.getContext('2d');
+  const peak = maxAbs(samples);
+  $('#live-meter').textContent = rms(samples).toFixed(3)+' V RMS · '+peak.toFixed(3)+' V peak · 48 kHz';
+  pen.clearRect(0,0,canvas.width,canvas.height);
+  pen.beginPath();
+  for (let i=0;i<samples.length;i++) pen.lineTo(i,70-64*samples[i]/Math.max(.001,peak));
+  pen.strokeStyle='#53dfc5';
+  pen.lineWidth=2;
+  pen.stroke();
+}
+function configureLive(mode) {
+  stopLive();
+  $('#live-recording').value='';
+  $('#live-offset').value=0;
+  $('#live-scale').value=1;
+  const model = liveModels[mode];
+  const session = liveSession = {mode,model,probe:0,volume:.35,pitch:110,wave:'sine',
+    amplitude:mode==='drive' ? .1 : 3, values:model.controls.map(row=>row[5]),trace:new Float32Array(1024)};
+  const controls = $('#live-controls');
+  controls.replaceChildren();
+  const probe = $('#osc-output');
+  probe.replaceChildren(...model.probes.map(name=>new Option(name)));
+  const refresh = () => {
+    clearLiveCapture();
+    $('#reference-source').textContent=model.source(session.values);
+    const edited = model.controls.some((row,i)=>row[5]!==session.values[i]);
+    $('#live-status').textContent = edited ? 'Edited settings · validation and reference files use nominal values.' : '';
+    if (!liveNode) {
+      const next = makeVoice(session);
+      session.trace.set(Float32Array.from({length:1024},next));
+      drawLiveTrace(session.trace);
+    }
+  };
+  function slider([name,unit,min,max,step,value],change) {
+    const label=document.createElement('label'), input=document.createElement('input'), readout=document.createElement('output');
+    input.type='range';
+    Object.assign(input,{min,max,step,value});
+    input.defaultValue=value;
+    input.setAttribute('aria-label',name);
+    input.oninput=()=>{
+      readout.textContent=input.value+' '+unit;
+      change(input.valueAsNumber);
+      refresh();
+    };
+    readout.textContent=value+' '+unit;
+    label.append(name+' ',readout,input);
+    controls.append(label);
+  }
+  model.controls.forEach((row,i)=>slider(row,value=>session.values[i]=value));
+  $('#live-wave').parentElement.hidden=mode==='player';
+  $('#live-wave').value='sine';
+  $('#live-wave').onchange=()=>{session.wave=$('#live-wave').value;refresh();};
+  if (mode!=='player') slider(['Input pitch','Hz',20,2000,1,110],value=>session.pitch=value);
+  slider(['Monitor volume','%',0,100,1,35],value=>session.volume=value/100);
+  probe.onchange=()=>{session.probe=probe.selectedIndex;refresh();};
+  $('#live-reset').onclick=()=>{
+    for (const input of controls.querySelectorAll('input')) {
+      input.value=input.defaultValue;
+      input.oninput();
+    }
+    $('#live-wave').value='sine';
+    session.wave='sine';
+    probe.selectedIndex=0;
+    probe.onchange();
+  };
+  $('#reference-download-vult').onclick=()=>downloadVult(model.source(session.values),model.file+'.vult');
+  $('#live-wav').onclick=()=>{
+    const next=makeVoice(session);
+    const audio=Float32Array.from({length:4*48000},()=>monitorVoltage(session,next()));
+    downloadBlob(monoWav(audio),model.file+'-probe.wav');
+  };
+  refresh();
+}
+function openDrive(item) {
+  clearReferenceResult();
+  showReferenceCard(null);
+  $('#reference-status').textContent='Matched NPN pair · 1 mA tail · ±5 V amplifier limit';
+  $('#reference-stimulus').textContent='110 Hz sine · 100 mV peak at the default setting';
+  $('#reference-netlist').textContent=item.deck;
+  $('#reference-download-netlist').onclick=()=>downloadVult(item.deck,'differential_drive.sp');
+  activateReference(item.name,item.designer,item,'Finite gain, output limiting and a one-pole load at 27 °C.');
+}
+
+// Compare the selected voltage probe before the playback gain or DC removal.
+let captureRevision = 0;
+function clearLiveCapture() {
+  captureRevision++;
+  $('#live-comparison').textContent='';
+  $('#live-report').hidden=true;
+  $('#live-report').onclick=null;
+}
+async function compareLiveCapture() {
+  clearLiveCapture();
+  const token=captureRevision;
+  const session=liveSession;
+  const file=$('#live-recording').files[0];
+  if (!file || !session) return;
+  const scale=$('#live-scale').valueAsNumber;
+  const offset=$('#live-offset').valueAsNumber;
+  const status=$('#live-comparison');
+  try {
+    const measured=await hardware(file,offset,scale);
+    if (token!==captureRevision || liveSession!==session) return;
+    const next=makeVoice(session);
+    const predicted=Float64Array.from({length:measured.length},next);
+    const error=predicted.map((voltage,i)=>voltage-measured[i]);
+    if (!error.every(Number.isFinite)) throw Error('Invalid voltage samples.');
+    const report={
+      circuit:$('#current').textContent, probe:session.model.probes[session.probe],
+      settings:session.model.controls.map(([name,unit],i)=>({name,unit,value:session.values[i]})),
+      input:session.mode==='player'?null:{wave:session.wave,frequency_hz:session.pitch,peak_v:session.amplitude},
+      sample_rate_hz:48000, samples:error.length, delay_samples:offset, volts_per_full_scale:scale,
+      file:file.name, rms_error_v:rms(error), peak_error_v:maxAbs(error),
+      dc_error_v:error.reduce((sum,v)=>sum+v,0)/error.length, status:'review'
+    };
+    status.textContent='RMS error '+report.rms_error_v.toPrecision(4)+' V · peak '+report.peak_error_v.toPrecision(4)+' V. Verify phase and calibration.';
+    $('#live-report').hidden=false;
+    $('#live-report').onclick=()=>exportJSON(report,'probe-comparison.json');
+  } catch(error) {
+    if(token===captureRevision)status.textContent=error.message;
+  }
+}
+for (const id of ['live-recording','live-scale','live-offset']) {
+  $('#'+id).oninput=clearLiveCapture;
+  $('#'+id).onchange=compareLiveCapture;
+}
+$('#live-compare').onclick=compareLiveCapture;

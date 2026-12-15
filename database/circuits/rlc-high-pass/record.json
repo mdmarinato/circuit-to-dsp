@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "source_asset": "examples/series_rlc_high_pass.cir",
   "id": "rlc-high-pass",
   "name": "Series RLC high-pass",
   "designer": "Circuit2DSP",
