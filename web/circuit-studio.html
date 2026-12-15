@@ -404,8 +404,23 @@ function step(u){
   for(const c of C)if(c.g){const vd=(c.a?x[c.a-1]:0)-(c.b?x[c.b-1]:0);c.vd=vd;if(c.k=='R')c.i=vd*c.g;else if(c.k=='C'){c.i=c.g*vd-c.h;c.h=2*c.g*vd-c.h}else{c.i=c.g*vd+c.h;c.h=2*c.g*vd+c.h}}
   return x[probe-1];
 }
+// PolyBLEP smooths each discontinuity over one sample on either side.
+function polyBlep(phase, dt) {
+  if (phase < dt) return -((phase / dt - 1) ** 2);
+  if (phase > 1 - dt) return ((phase - 1) / dt + 1) ** 2;
+  return 0;
+}
+function stimulusMetadata(wave) {
+  return wave === 'saw' || wave === 'square' ? {edge_smoothing:'PolyBLEP'} : {};
+}
+function studioTone(wave, phase, dt) {
+  if (wave === 'saw') return 2*phase - 1 - polyBlep(phase, dt);
+  if (wave === 'square') return (phase < .5 ? 1 : -1)
+    + polyBlep(phase, dt) - polyBlep((phase + .5) % 1, dt);
+  return Math.sin(2*Math.PI*phase);
+}
 function run(n,out){const w=$('#wave').value,f=40*Math.pow(100,+$('#freq').value),vol=+$('#vol').value;
- for(let s=0;s<n;s++){ph=(ph+f/fs)%1;const u=w=='saw'?2*ph-1:w=='square'?(ph<.5?1:-1):w=='sine'?Math.sin(6.2832*ph):Math.random()*2-1;
+ for(let s=0;s<n;s++){ph=(ph+f/fs)%1;const u=w==='noise'?Math.random()*2-1:studioTone(w,ph,f/fs);
   const y=step(u);if(!isFinite(y)){resetMeasurement();C.forEach(c=>c.h=c.h&&0);x.fill(0);if(out)out[s]=0;continue}
   measureSample(y);
   if(out)out[s]=Math.tanh(y*vol*2);if(!(s&7)){ring[rw%300]=y;rin[rw++%300]=u}}}
@@ -1673,10 +1688,10 @@ addEventListener('dragover',e=>{e.preventDefault();document.body.id='drop'});add
 const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+path;
 </script>
 <script src="live-kernels.js?v=040"></script>
-<script src="live.js?v=040"></script>
-<script src="audit.js?v=040"></script>
+<script src="live.js?v=040-blep"></script>
+<script src="audit.js?v=040-blep"></script>
 <script src="instruments.js?v=040"></script>
-<script src="comparison.js?v=040"></script>
+<script src="comparison.js?v=040-blep"></script>
 <script>
 $('#public-deck').href=hostedStudio?mount+'/studio/sources/differential-drive/differential_drive.sp':'../examples/differential_drive.sp';
 openEntry(library.find(item=>item.id==="rc-low-pass"));

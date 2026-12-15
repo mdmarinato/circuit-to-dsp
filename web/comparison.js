@@ -68,8 +68,8 @@ function stimulus(wave=$('#wave').value, hz=pitchHz()) {
   let seed = 41;
   return Float64Array.from({length:studioRate*2}, (_,i)=>{
     const phase = i*hz/studioRate%1;
-    const v = wave==='sine' ? Math.sin(2*Math.PI*phase) : wave==='saw' ? 2*phase-1 :
-      wave==='square' ? (phase<.5?1:-1) : (seed=Math.imul(seed,1664525)+1013904223|0)/2147483648;
+    const v = wave==='noise' ? (seed=Math.imul(seed,1664525)+1013904223|0)/2147483648
+      : studioTone(wave, phase, hz/studioRate);
     return Math.round(v*8192)/32768;
   });
 }
@@ -171,7 +171,7 @@ $('#prepare').onclick=async()=>{
       dc_error:residual.reduce((sum,v)=>sum+v,0)/residual.length,
       circuit:$('#current').textContent,netlist:currentNetlist(),
       stimulus:mode==='runs'?selectedRuns[0].stimulus:mode==='spice'?matched.ac.map(row=>row[0]):
-        {wave:$('#wave').value,frequency_hz:pitchHz(),peak_scale:.25,noise_seed:41}};
+        {wave:$('#wave').value,...stimulusMetadata($('#wave').value),frequency_hz:pitchHz(),peak_scale:.25,noise_seed:41}};
     if(mode==='hardware')Object.assign(comparisonEvidence,{file:$('#recording').files[0].name,
       output_to_input_scale:$('#calibration').valueAsNumber,delay_samples:$('#offset').valueAsNumber,setup:$('#setup').value,status:'review'});
     if(mode==='runs')comparisonEvidence.run_ids=selectedRuns.map(run=>run.id);

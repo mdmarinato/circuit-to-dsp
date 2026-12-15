@@ -59,9 +59,9 @@ function makeVoice(session) {
   const state = session.model.init();
   let phase = 0;
   return () => {
-    const tone = session.wave==='saw' ? 2*phase-1 :
-      session.wave==='square' ? (phase<.5?1:-1) : Math.sin(2*Math.PI*phase);
-    phase = (phase+session.pitch/48000)%1;
+    const dt = session.pitch / 48000;
+    const tone = studioTone(session.wave, phase, dt);
+    phase = (phase + dt) % 1;
     return session.model.sample(state,tone*session.amplitude,session.values,session.probe);
   };
 }
@@ -207,7 +207,7 @@ async function compareLiveCapture() {
     const report={
       circuit:$('#current').textContent, probe:session.model.probes[session.probe],
       settings:session.model.controls.map(([name,unit],i)=>({name,unit,value:session.values[i]})),
-      input:session.mode==='player'?null:{wave:session.wave,frequency_hz:session.pitch,peak_v:session.amplitude},
+      input:session.mode==='player'?null:{wave:session.wave,...stimulusMetadata(session.wave),frequency_hz:session.pitch,peak_v:session.amplitude},
       sample_rate_hz:48000, samples:error.length, delay_samples:offset, volts_per_full_scale:scale,
       file:file.name, rms_error_v:rms(error), peak_error_v:maxAbs(error),
       dc_error_v:error.reduce((sum,v)=>sum+v,0)/error.length, status:'review'

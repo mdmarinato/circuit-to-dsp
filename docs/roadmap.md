@@ -32,6 +32,7 @@ Start from `main` and follow the [contribution guide](../.github/CONTRIBUTING.md
 | Delivered | Drop one file, audition the result and run validation from the import panel. Studio identifies conflicting OCR readings and separates simulation from export status. [Import guide](import.md) |
 | Next | Test new physical scans and improve changed-value coverage and the four unresolved 72 DPI cases in the original benchmark. |
 | Delivered | [Static diode networks](validation.md#diode-networks) support two explicit junction models, live probes, Vult export and DC and transient checks against ngspice. |
+| Implemented | [Dark background images](scans.md#dark-background-images) support inverted RC drawings. [Studio input aliasing](validation.md#studio-input-aliasing) measures sawtooth and square wave smoothing before the circuit. |
 | Next | Extend the matched-pair example to independent transistor circuits. Verify bias, dynamics and aliasing before generalizing the import rules. |
 | Next | Evaluate upload, review and listening on physical devices and with assistive technology. Gather calibrated paired BMC011 captures for hardware validation. [Validation protocol](testing.md#physical-and-assistive-validation-for-circuit2dsp) |
 | Candidate | Extend shared support for sheet hierarchy, nonlinear components, digital timing, and mixed-signal interfaces as independently verified examples become available. |

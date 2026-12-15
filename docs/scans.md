@@ -120,3 +120,9 @@ At 144 DPI, the optional RapidOCR configuration (`CIRCUIT_RAPIDOCR=1`) corrobora
 ## Faded JPEG review
 
 Standalone images with a grayscale range of 32 to 191 levels receive contrast stretching before recognition. The regression uses a high-pass RC drawing at 28% contrast and JPEG quality 82. It recovers four fields and keeps the disconnected variant blocked. This controlled degradation leaves real camera perspective, glare and shadows unverified.
+
+## Dark background images
+
+For standalone images the reviewer inverts grayscale polarity when at least 90% of the border and 75% of the whole image are below level 96 and the brightest pixel reaches 160. The preview, coordinates and upload digest stay tied to the original. The check runs before contrast stretching. A dark frame alone leaves a light page unchanged.
+
+With the supplied region and three anchors, inverted low-pass and high-pass RC drawings in PNG and JPEG (quality 90) produced four unconfirmed drafts. After confirmation all four exports matched the corresponding KiCad Vult source. Both open-wire controls stayed blocked. This is a synthetic polarity test, separate from the independent layout benchmark. It does not establish coverage for dark PDFs, mixed backgrounds or board photos.

@@ -26,6 +26,39 @@ function response(impulse, frequency) {
     180 * Math.atan2(imaginary, real) / Math.PI];
 }
 
+// A coherent 10 ms window keeps the intended harmonics in discrete FFT bins.
+// Measure energy outside those bins, and guard against simply reducing gain.
+async function checkToneAliasing(page) {
+  for (const wave of ["saw", "square"]) {
+    const samples = await page.evaluate(wave => {
+      const next = makeVoice({wave, pitch:3100, amplitude:1,
+        model:{init:()=>null, sample:(_,input)=>input}});
+      return [Array.from({length:480}, next), Array.from(stimulus(wave,3100).slice(0,480), x=>4*x)];
+    }, wave);
+    const raw = Array.from({length:480}, (_, i) => {
+      const phase = i * 31 % 480 / 480;
+      return wave === "saw" ? 2*phase-1 : phase < .5 ? 1 : -1;
+    });
+    function power(signal) {
+      let residual = signal.reduce((sum,x)=>sum+x*x,0) / signal.length;
+      let fundamental;
+      for (let hz=3100; hz<rate/2; hz+=wave==="square" ? 6200 : 3100) {
+        const amplitude = 2*10**(response(signal,hz)[0]/20)/signal.length;
+        if (hz===3100) fundamental=amplitude;
+        residual -= amplitude**2 / 2;
+      }
+      return {residual, fundamental};
+    }
+    const baseline = power(raw);
+    const filtered = power(samples[0]);
+    const reduction = 10*Math.log10(baseline.residual/filtered.residual);
+    console.log(wave, "alias reduction (dB)", reduction.toFixed(2));
+    assert.ok(reduction > 6);
+    assert.ok(Math.abs(filtered.fundamental/baseline.fundamental - 1) < .02);
+    samples[0].forEach((x,i)=>assert.ok(Math.abs(x-samples[1][i]) < 1/8192));
+  }
+}
+
 async function studioResponse(page, netlist, kernel) {
   return page.evaluate(({ netlist, kernel, rate }) => {
     fs = rate;
@@ -135,6 +168,7 @@ async function main() {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.goto(url + "/");
+    await checkToneAliasing(page);
     await page.locator("#current").getByText("RC low-pass").waitFor();
     await page.setViewportSize({ width: 320, height: 800 });
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
