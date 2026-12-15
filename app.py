@@ -8,6 +8,7 @@ from io import BytesIO
 import json
 from mimetypes import guess_type
 import subprocess
+import sys
 import tempfile
 from pypdfium2 import PdfiumError
 from pdfplumber.utils.exceptions import PdfminerException
@@ -61,7 +62,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/circuit-studio.html").read_bytes())
             return
         asset = self.route.partition("?")[0]
-        if asset in ("/studio.css", "/live.js", "/live-kernels.js", "/audit.js", "/library.js", "/inspection.js", "/instruments.js", "/comparison.js"):
+        if asset in ("/studio.css", "/live.js", "/live-kernels.js", "/audit.js", "/library.js", "/inspection.js", "/ac-review.js", "/instruments.js", "/comparison.js"):
             mime = "text/css" if asset.endswith(".css") else "text/javascript"
             self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
             return
@@ -220,20 +221,64 @@ class ConverterHandler(BaseHTTPRequestHandler):
                        "image_size": image.size, "png": base64.b64encode(preview.getvalue()).decode("ascii")},
         })
 
+    def reply_ac(self, data):
+        # A UTF-8 review followed by the original file. Never accept a client netlist or source.
+        split = int(self.headers.get("X-Review-Bytes", "0"))
+        if not (0 < split <= 65536 and 0 < len(data) - split <= 10 * 1024 * 1024):
+            raise ValueError("Send a review up to 64 KiB and the original drawing up to 10 MiB.")
+        try:
+            review = json.loads(data[:split])
+        except (ValueError, RecursionError) as exc:
+            raise ValueError("Supply a valid JSON review.") from exc
+        drawing = data[split:]
+        if (
+            not isinstance(review, dict)
+            or review.get("confirmed") is not True
+            or review.get("sha256") != hashlib.sha256(drawing).hexdigest()
+            or type(review.get("page")) is not int
+        ):
+            raise ValueError("Confirm the review for this drawing and page.")
+        # Keep the native ngspice state separate for each validation.
+        with tempfile.TemporaryDirectory() as work:
+            image, packet = Path(work) / "drawing", Path(work) / "review.json"
+            image.write_bytes(drawing)
+            packet.write_bytes(data[:split])
+            try:
+                result = subprocess.run(
+                    [sys.executable, ROOT / "scripts/review_ac.py", image, packet, "--json-errors"],
+                    capture_output=True, timeout=60,
+                )
+            except subprocess.TimeoutExpired:
+                self.reply(503, "text/plain", b"AC validation timed out. Try a smaller drawing.")
+                return
+        if result.returncode == 2 and result.stdout:
+            raise ValueError(json.loads(result.stdout)["error"][:300])
+        if result.returncode:
+            self.reply(
+                503, "text/plain",
+                b"AC validation unavailable. Check the drawing, ngspice and Vult installation.",
+            )
+            return
+        self.reply(200, "application/json", result.stdout)
+
     def do_POST(self):
         route, _, query = self.route.partition("?")
         if (query and route != "/schematic-review") or route not in (
             "/convert", "/analyze", "/netlist", "/circuit-graph", "/raster-export", "/raster-proposal",
-            "/scan-terminals", "/schematic-review"
+            "/scan-terminals", "/schematic-review", "/schematic-ac"
         ):
             self.send_error(404)
             return
         try:
             size = int(self.headers.get("Content-Length", "0"))
-            if not 0 < size <= 10 * 1024 * 1024:
+            limit = 10 * 1024 * 1024 + (65536 if route == "/schematic-ac" else 0)
+            if not 0 < size <= limit:
                 self.reply(413, "text/plain", "Upload a file of up to 10 MB.".encode())
                 return
             data = self.rfile.read(size)
+            if route == "/schematic-ac":
+                self.reply_ac(data)
+                return
             if route == "/schematic-review":
                 try:
                     selection = parse_qs(query, max_num_fields=1, strict_parsing=True)

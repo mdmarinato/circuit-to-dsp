@@ -10,9 +10,10 @@ import numpy as np
 from circuit2dsp.inspection_labels import center
 from circuit2dsp.inspection_vector import part
 from circuit2dsp.sketch_wires import paths
+from circuit2dsp.sketch_readings import source_symbol
 
 
-def paper_mask(image):
+def paper_mask(image, contrast_factor=1.05):
     """Estimate paper separately in each channel to retain coloured ink on coloured paper."""
     if min(image.size) < 100:
         return None
@@ -24,7 +25,7 @@ def paper_mask(image):
     paper = cv2.morphologyEx(smooth, cv2.MORPH_CLOSE, np.ones((19, 19), np.uint8))
     contrast = (paper - smooth).max(axis=2)
     threshold, _ = cv2.threshold(contrast, 0, 255, cv2.THRESH_OTSU)
-    ink = (contrast > max(17, threshold * 1.05)).astype(np.uint8)
+    ink = (contrast > max(17, threshold * contrast_factor)).astype(np.uint8)
     if 0.001 < ink.mean() < 0.12:
         return ink
     return None
@@ -116,14 +117,16 @@ def sketch_shapes(ink, candidates):
     _, groups, stats, _ = cv2.connectedComponentsWithStats(ink)
     span = np.max(stats[:, 2:4], axis=1)
     span[0] = 0
-    # Prefer a detected control or three-terminal device over a simpler outline.
+    # A nearby handwritten label can resemble a third lead. An enclosed
+    # source mark with two opposed contacts takes priority over that guess.
+    marked = [s for s in extra if s["kind"] == "source candidate" and source_symbol(ink, s)]
     priority = [s for s in candidates if len(s["pins"]) > 2]
-    for s in [*priority, *extra, *candidates]:
+    for s in [*marked, *priority, *extra, *candidates]:
         x, y, u, v = s["box"]
-        if s["kind"] == "resistor":
-            # Small zigzags in lettering need an actual lead outside the body.
+        if s["kind"] in ("resistor", "capacitor"):
+            # A tiny zigzag or two strokes in a letter need an external lead.
             length = max(u - x, v - y)
-            if length < 20 or (
+            if (s["kind"] == "resistor" and length < 20) or (
                 length < 45
                 and span[groups[max(0, y) : v + 1, max(0, x) : u + 1]].max(initial=0) < length + 28
             ):

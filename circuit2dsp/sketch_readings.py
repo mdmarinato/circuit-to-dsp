@@ -16,9 +16,20 @@ from circuit2dsp.inspection_labels import center, value_si
 
 def source_mark(ink, shape):
     """Pair an isolated cross and dash or find the narrow tail of an arrow."""
-    x, y, u, v = shape["box"]
     pins = shape["pins"]
     if len(pins) != 2 or not all(p["net"] for p in pins) or pins[0]["net"] == pins[1]["net"]:
+        return None
+    mark = source_symbol(ink, shape)
+    if mark:
+        label, index = mark
+        return {"mark": label, "first": pins[index]["net"]}
+
+
+def source_symbol(ink, shape):
+    """Identify an isolated polarity sign or arrow before assigning wire groups."""
+    x, y, u, v = shape["box"]
+    pins = shape["pins"]
+    if x < 0 or y < 0:
         return None
     crop = ink[y:v, x:u]
     span = min(crop.shape)
@@ -46,7 +57,7 @@ def source_mark(ink, shape):
             and all(0.13 * span < m[4] < 0.58 * span for m in marks)
             and minus[3] < 0.45 * plus[3]
         ):
-            return {"mark": "positive", "first": pins[int(plus[2] > 0)]["net"]}
+            return "positive", int(plus[2] > 0)
     if len(marks) == 1:
         along, across = marks[0][:2]
         length = np.ptp(along)
@@ -55,7 +66,7 @@ def source_mark(ink, shape):
         left = np.ptp(across[along < min(along) + 0.29 * length])
         right = np.ptp(across[along > max(along) - 0.29 * length])
         if max(left, right) > 0.17 * span and min(left, right) < 0.55 * max(left, right):
-            return {"mark": "arrow tail", "first": pins[int(left > right)]["net"]}
+            return "arrow tail", int(left > right)
     return None
 
 

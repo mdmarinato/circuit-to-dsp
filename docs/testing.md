@@ -23,6 +23,8 @@ On a physical device, test file selection and coordinate review with the on-scre
 
 ## Studio upload audit
 
+The AC review check uploads a hand-drawn divider at 320 px. It verifies a 0.5 V output for two 100 Ω resistors driven by 1 V at 1 kHz and 0°, checks keyboard access and axe findings, and reads both downloads. Missing confirmation, stale pins and an incorrect file digest must fail. Editing a field removes export access. A second drawing with a broken wire keeps the form blocked.
+
 The initial audit used Chromium 156.0.8078.79 with the Python service at 320, 390, 768, and 1280 px. It covered the default example, a vector RC PDF, and an open-pin high-pass scan. The upload control was activated by keyboard and Playwright supplied the fixtures.
 
 | Finding | Observation | Fix |

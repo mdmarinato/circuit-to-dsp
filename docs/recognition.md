@@ -12,7 +12,7 @@ Open a PDF, PNG, JPEG or still GIF with **Convert circuit**. In the upload statu
 2. Search by reference, type or value. Selecting a row magnifies the evidence and highlights the wire groups at its pins. **Fit page** restores the whole drawing.
 3. Compare the outline, label and value with the original. Turn **Wire groups** or **Junctions and gaps** off to see the underlying strokes.
 4. Choose **Download review JSON** to keep the results. The report includes the original file digest, page number, coordinates, component candidates, provisional pin groups and possible breaks. The image stays out of the download.
-5. To simulate a supported filter, use [Detect circuit and wires](#detect-a-filter) in Manual review. For other designs, supply a separately checked netlist. Inspection leaves the active simulation unchanged.
+5. To simulate a supported filter, use [Detect circuit and wires](#detect-a-filter) in Manual review. For a passive network driven by one voltage source, try [Review AC network](#review-an-ac-network). For other designs, supply a separately checked netlist. Inspection leaves the active simulation unchanged.
 
 Try the [KiCad RLC](../fixtures/kicad/series_rlc.pdf) and search for L1. In the [Korg PDF](references.md#korg-monotron-delay), search for R71, C21 and R73. Each pair shares one wire group. The three groups agree with the [isolated branch audit](../circuit2dsp/monotron_audit.py).
 
@@ -36,7 +36,7 @@ On paper photographs, look for **pen strokes** in the inspection summary. Select
 
 The [photo reader](../circuit2dsp/inspection_sketch.py) estimates paper brightness in each colour channel. It looks for alternating bends, enclosed loops, opposed capacitor plates and sources with two leads. The [wire tracer](../circuit2dsp/sketch_wires.py) follows thinned strokes at their original angles. At a four-way intersection it checks the ink thickness and arm directions before joining paths. For tilted captions, the OCR pass estimates a common angle from long wires and maps the text boxes back to the original drawing. A missing or ambiguous contact can still leave a terminal unresolved.
 
-For tilted photos with 2–16 detected parts and no reported break, the reader can retry up to nine angles around the dominant wire direction. It compares device classes and the parts meeting at each node. A replacement needs at least two matching views with a source, distinct terminals and no dangling nodes. It maps the selected geometry back to the uploaded image. Check the overlay even when several views agree.
+For tilted photos with 2–16 detected parts and no reported break, the reader can retry up to nine angles around the dominant wire direction. It compares device classes and the parts meeting at each node. A replacement needs at least two matching views with a source, distinct terminals and no dangling nodes. With no common tilt and an incomplete graph, the reader can search around zero degrees. If the first retries disagree it can check two contrast thresholds and two larger sizes within the 1200-pixel limit. It maps the selected geometry back to the uploaded image. Check the overlay even when several views agree.
 
 The [handwriting reader](../circuit2dsp/sketch_readings.py) looks for resistance, voltage and current labels. It requires agreement at two scales, checks the glyph count and decimal ink, then looks for a single nearby part. A trailing **?** in the list marks a suggested value. Source details can suggest a positive terminal or the tail of an arrow. These hints appear in the review JSON. The electrical fields stay blank until you enter them.
 
@@ -57,12 +57,25 @@ The tool rejects stale pin data, missing parts in the review, suspected breaks, 
 
 The [local AC tool](../scripts/review_ac.py) supports one grounded voltage source and up to 32 passive R, L or C branches with at most 12 unknown nodes. Follow the [build guide](build.md) for the review environment, ngspice, Node and the locked Vult compiler. Check every connection against the image in Studio before proceeding.
 
+#### In Studio
+
+1. Choose **Inspect schematic → Review AC network**. The section appears for a candidate voltage source and two to 32 passive devices. Stop if a part is missing or the drawing contains a current source. Open pins and suspected wire breaks block the form.
+2. Use each **Inspect** button to locate the part on the drawing. Check both wires and enter the value in the indicated unit. For capacitors and inductors you can select signed **Reactance (Ω)** at the reference frequency.
+3. Select the source's positive terminal. Verify the ground shown for the other terminal, select an output and fill in frequency and phase. Check the confirmation box and select **Validate AC and compile Vult**.
+4. On success, download the validated Vult and AC results. The JSON includes the review, netlist, output phasor, frequency grids and errors. Changes to the form invalidate both downloads. Switching pages or files clears the form.
+
+Use a Studio server with the build dependencies installed. Validation resubmits the drawing to the same server and runs the checks in a separate process. The active simulation stays unchanged. The review can still miss omitted parts or incorrect manual values.
+
+#### From the command line
+
 1. Run `python scripts/review_ac.py drawing.jpg > review.json`.
 2. Choose observed wire identifiers for `ground` and `output`. Set the source's `first` to its positive terminal. Its other pin must be ground. Choose an output distinct from both. Enter `frequency_hz` (1–20000) and `phase_deg` (−180 to 180).
 3. Give each part a unique name such as `V1`, `R1`, `L1` or `C1`. Supply positive numeric values in volts, ohms, henries or farads. For a signed reactance at the stated frequency, leave `value` as `null` and add `reactance_ohm` (positive for L, negative for C). Without a reference frequency the component value is underdetermined.
 4. Verify the values, ports, polarity and pins, then set `confirmed` to `true`. Run `python scripts/review_ac.py drawing.jpg review.json --vult model.vult > validation.json`. Choose a new model filename. Omit `--vult` to include the source in the JSON instead.
 
-The CLI compares complex unit-input responses from a nodal solve and ngspice at 20, 100, 500, 1000, 5000, 10000 and 20000 Hz plus the chosen frequency. Relative and absolute tolerances are 10⁻⁶ and 10⁻⁸. Only then does it generate and compile Vult. It checks an 8192-sample impulse at 48 kHz against ngspice with tolerances of 10⁻⁵ and 10⁻⁷. The digital frequencies follow the inverse bilinear map `fs / π × atan(π f / fs)`. This checks implementation accuracy at mapped frequencies. Audible frequency warping remains possible.
+#### Checks shared by Studio and the CLI
+
+The validator compares complex unit-input responses from a nodal solve and ngspice at 20, 100, 500, 1000, 5000, 10000 and 20000 Hz plus the chosen frequency. Relative and absolute tolerances are 10⁻⁶ and 10⁻⁸. Only then does it generate and compile Vult. It checks an 8192-sample impulse at 48 kHz against ngspice with tolerances of 10⁻⁵ and 10⁻⁷. The digital frequencies follow the inverse bilinear map `fs / π × atan(π f / fs)`. This checks implementation accuracy at mapped frequencies. Audible frequency warping remains possible.
 
 Failed checks, unsupported models and unsettled impulses block export. The JSON records both frequency grids, maximum absolute complex errors and the output phasor as real and imaginary volts. Source amplitude and phase apply to that phasor. The exported filter takes its input from the host.
 
@@ -165,7 +178,18 @@ The script scores suggestions separately against the transcription. An absent su
 | 36 additional rotations | Value and unit | 43 | 0 | 125 |
 | 36 additional rotations | Source direction | 43 | 0 | 17 |
 
-These are development images and repeated views of the same drawings. Perspective distortion and accuracy on new handwriting still need independent tests.
+### Perspective comparison
+
+Add `--perspective` to project each of the six originals onto eight trapezoids. For each edge in turn, the script moves its two corners inward by 5% or 10% of the edge length. Only the benchmark transforms the reference locations. The detector receives a PNG and no camera parameters.
+
+| Inset per corner | Reviewed connectivity and voltages | Correct values | Correct directions |
+| --- | ---: | ---: | ---: |
+| 5% | 24/24 | 50/112 | 37/40 |
+| 10% | 24/24 | 47/112 | 37/40 |
+
+The baseline passed 38 of 48 views. A nearby label sometimes looked like a third source terminal, small letters resembled capacitor plates and faint strokes broke resistor contacts. The reader now checks for a polarity mark inside the source, requires external lead evidence for tiny plates and retries ambiguous geometry. All 48 views passed after these changes. The remaining handwritten fields were unresolved. An independent synthetic divider with a projected open wire must still be blocked.
+
+All rotated and projected views reuse the same six development images. They cannot establish accuracy on new handwriting or real camera distortion.
 
 ### AC comparison with ngspice
 

@@ -196,22 +196,52 @@ def angle_checks(spice, data, reference, expected, angles):
             u = 0.5 + (dx * cos(a) + dy * sin(a)) / rotated.width
             v = 0.5 + (-dx * sin(a) + dy * cos(a)) / rotated.height
             transformed.append((name, u, v, start, end, value))
-        try:
-            report = inspect_drawing(buffer.getvalue())
-            if report["status"] != "needs_review":
-                raise RuntimeError("Inspection must leave conversion pending.")
-            rows, mapping, review = compare(report, transformed)
-        except ValueError as exc:
-            yield {"angle": angle, "passed": False, "reason": str(exc)}
-            continue
-        values = simulate(spice, rows, {k: mapping[k] for k in expected})
-        error = max(abs(values[k] - v) for k, v in expected.items())
-        yield {
-            "angle": angle,
-            "passed": error <= 1e-6,
-            "max_error_volts": error,
-            "hints": score_hints(review),
-        }
+        yield {"angle": angle, **check_view(spice, buffer.getvalue(), transformed, expected)}
+
+
+def check_view(spice, data, reference, expected):
+    try:
+        report = inspect_drawing(data)
+        if report["status"] != "needs_review":
+            raise RuntimeError("Inspection must leave conversion pending.")
+        rows, mapping, review = compare(report, reference)
+    except ValueError as exc:
+        return {"passed": False, "reason": str(exc)}
+    values = simulate(spice, rows, {k: mapping[k] for k in expected})
+    error = max(abs(values[k] - v) for k, v in expected.items())
+    return {"passed": error <= 1e-6, "max_error_volts": error, "hints": score_hints(review)}
+
+
+def perspective_checks(spice, data, reference, expected):
+    """Compress one edge of the page. Only the benchmark sees the homography."""
+    import cv2
+
+    photo = Image.open(BytesIO(data)).convert("RGB")
+    photo.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
+    rgb = np.asarray(photo)
+    fill = tuple(map(int, np.median(rgb[::8, ::8], axis=(0, 1))))
+    w, h = photo.size
+    corners = np.float32([[0, 0], [w, 0], [w, h], [0, h]])
+    for inset in (0.05, 0.10):
+        for edge in range(4):
+            target = corners.copy()
+            a, b = edge, (edge + 1) % 4
+            shift = inset * (corners[b] - corners[a])
+            target[a] += shift
+            target[b] -= shift
+            transform = cv2.getPerspectiveTransform(corners, target)
+            projected = cv2.warpPerspective(rgb, transform, (w, h), borderValue=fill)
+            buffer = BytesIO()
+            Image.fromarray(projected).save(buffer, format="PNG")
+            moved = []
+            for name, x, y, start, end, value in reference:
+                u, v, z = transform @ [x * w, y * h, 1]
+                moved.append((name, u / z / w, v / z / h, start, end, value))
+            yield {
+                "edge": ("top", "right", "bottom", "left")[edge],
+                "inset": inset,
+                **check_view(spice, buffer.getvalue(), moved, expected),
+            }
 
 
 def check_ac(repo):
@@ -242,7 +272,7 @@ def check_ac(repo):
     return {"three_mesh": evidence, "review": review, "series_coil_unresolved": True}
 
 
-def check(directory, rotations=False, ac=False, extra_rotations=False):
+def check(directory, rotations=False, ac=False, extra_rotations=False, perspective=False):
     repo = directory / "CircuitVision"
     if (
         subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
@@ -271,6 +301,8 @@ def check(directory, rotations=False, ac=False, extra_rotations=False):
             results[title]["rotations"] = list(
                 angle_checks(spice, data, reference, expected, (-7, 7, -15, 15))
             )
+        if perspective:
+            results[title]["perspective"] = list(perspective_checks(spice, data, reference, expected))
         if extra_rotations:
             results[title]["extra_rotations"] = list(
                 angle_checks(spice, data, reference, expected, (-5, 5, -11, 11, -19, 19))
@@ -290,6 +322,9 @@ if __name__ == "__main__":
     parser.add_argument(
         "--ac", action="store_true", help="Check the three-mesh RLC drawing and open coil."
     )
+    parser.add_argument(
+        "--perspective", action="store_true", help="Measure 48 views with one shortened page edge."
+    )
     args = parser.parse_args()
-    results = check(args.directory, args.rotations, args.ac, args.extra_rotations)
+    results = check(args.directory, args.rotations, args.ac, args.extra_rotations, args.perspective)
     print(json.dumps(results, indent=2, allow_nan=False))

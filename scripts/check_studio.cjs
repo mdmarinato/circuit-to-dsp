@@ -3,7 +3,7 @@ const fs = require("node:fs");
 const { createHash } = require("node:crypto");
 const { chromium } = require("playwright");
 
-const { url, spice, rotated_pdf, open_path_pdf, scan_pdf, mixed_pdf, raster_reports, raster_vult, image_uploads, image_selection } = JSON.parse(fs.readFileSync(0, "utf8"));
+const { url, divider, broken, spice, rotated_pdf, open_path_pdf, scan_pdf, mixed_pdf, raster_reports, raster_vult, image_uploads, image_selection } = JSON.parse(fs.readFileSync(0, "utf8"));
 const rate = 48000;
 const fixture = fs.readFileSync("examples/vector_rc.pdf");
 
@@ -106,6 +106,63 @@ async function auditMobileAccessibility(browser) {
     await check("schematic inspection");
     await page.locator("#close-inspection").press("Enter");
     assert.equal(await page.evaluate(()=>document.activeElement.id),"inspect-upload");
+    if (divider) {
+      async function reviewPhoto(data) {
+        await page.locator("#file").setInputFiles({
+          name:"divider.png", mimeType:"image/png", buffer:Buffer.from(data,"base64"),
+        });
+        await page.locator("#inspect-upload").waitFor();
+        await page.locator("#inspect-upload").press("Enter");
+        await page.locator("#ac-review summary").waitFor();
+        await page.locator("#ac-review summary").press("Enter");
+      }
+      await reviewPhoto(divider);
+      await check("AC review");
+      await page.selectOption("#ac-drive","W1");
+      await page.selectOption("#ac-out","W3");
+      await page.fill("#ac-hz","1000");
+      await page.fill("#ac-phase","0");
+      for (const [index,value] of ["1","100","100"].entries())
+        await page.fill("#ac-value-"+(index+1),value);
+      assert.equal(await page.locator("#ac-form").evaluate(form=>form.checkValidity()),false);
+      await page.locator("#ac-confirm").press("Space");
+      await page.locator("#ac-run").press("Enter");
+      await page.locator("#ac-vult").waitFor();
+      await check("validated AC response");
+      async function saveFile(selector) {
+        const download=page.waitForEvent("download");
+        await page.locator(selector).press("Enter");
+        return fs.readFileSync(await (await download).path(),"utf8");
+      }
+      assert.match(await saveFile("#ac-vult"),/fun filter_sample/);
+      const result=JSON.parse(await saveFile("#ac-save"));
+      assert.deepEqual(result.output_volts,[0.5,0]);
+      assert.equal(result.review.ground,"W2");
+      assert.equal(result.analog_hz.length,7);
+      assert.equal(result.review.sha256,createHash("sha256").update(Buffer.from(divider,"base64")).digest("hex"));
+      async function refused(review) {
+        const packet=Buffer.from(JSON.stringify(review));
+        const response=await page.request.post(url+"/schematic-ac",{
+          headers:{"X-Review-Bytes":String(packet.length)},
+          data:Buffer.concat([packet,Buffer.from(divider,"base64")]),
+        });
+        assert.equal(response.status(),422);
+        assert.doesNotMatch(await response.text(),/fun filter_sample/);
+      }
+      await refused({...result.review,confirmed:false});
+      await refused({...result.review,sha256:"different"});
+      const stale=structuredClone(result.review);
+      stale.parts["1"].pins.reverse();
+      await refused(stale);
+      await page.fill("#ac-value-2","200");
+      assert.equal(await page.isChecked("#ac-confirm"),false);
+      assert.equal(await page.isVisible("#ac-vult"),false);
+      assert.equal(await page.isVisible("#ac-save"),false);
+      await page.locator("#close-inspection").press("Enter");
+      await reviewPhoto(broken);
+      assert.equal(await page.isVisible("#ac-form"),false);
+      await page.locator("#close-inspection").press("Enter");
+    }
     if (raster_reports) {
       const report = structuredClone(raster_reports.high_pass_scan);
       delete report.draft_review;

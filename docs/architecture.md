@@ -15,6 +15,8 @@
 
 [Inspection](../circuit2dsp/inspection.py) serves one page per request through `POST /schematic-review?page=1`. [Studio](../web/inspection.js) displays the provisional graph separately from the simulation graph. The JSON download omits the image.
 
+[AC review](../web/ac-review.js) posts the UTF-8 review followed by the original file to `POST /schematic-ac`. The `X-Review-Bytes` header gives the length of the first part (up to 64 KiB). The server checks the digest and confirmation before starting the [validator](../scripts/review_ac.py) in a separate process with a 60-second timeout. The validator reads the drawing again and generates the circuit only from observed pins and checked numeric inputs. It returns validation data and source together on success. Temporary files are scoped to the request.
+
 | Path | Purpose |
 | --- | --- |
 | `app.py`, `circuit2dsp/converter.py`, `circuit2dsp/circuit_graph.py` | HTTP routes, PDF ingestion, shared netlist graph and RC code export |

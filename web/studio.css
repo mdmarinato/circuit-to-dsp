@@ -329,3 +329,12 @@ input[type=checkbox] { accent-color:var(--a); }
   #inspection-body { grid-template-columns:minmax(0,1fr) }
   #inspection-items { max-height:28vh }
 }
+
+#ac-review { border-top:1px solid var(--line); margin-top:1rem; padding-top:.8rem; overflow-wrap:anywhere }
+#ac-review summary { color:var(--a); font-weight:600; cursor:pointer }
+.ac-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:.75rem; align-items:end; margin:.8rem 0 }
+#ac-parts .ac-grid { border-bottom:1px solid var(--line); padding-bottom:.8rem }
+.ac-grid label { display:grid; min-width:0; gap:.3rem }
+.ac-grid input,.ac-grid select { min-width:0; width:100%; padding:.5rem; border-radius:6px; color:var(--ink); border:1px solid var(--line); background:var(--bg); font:inherit }
+#ac-review .inspection-bar { margin-top:1rem }
+#ac-status { font-variant-numeric:tabular-nums }

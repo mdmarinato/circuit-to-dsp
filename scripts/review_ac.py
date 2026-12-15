@@ -135,6 +135,9 @@ if __name__ == "__main__":
     parser.add_argument("review", type=Path, nargs="?")
     parser.add_argument("--page", type=int, default=1)
     parser.add_argument("--vult", type=Path, help="Create a new file only after both comparisons pass.")
+    parser.add_argument(
+        "--json-errors", action="store_true", help="Return review errors as JSON for Studio."
+    )
     args = parser.parse_args()
     try:
         packet = json.loads(args.review.read_text()) if args.review else None
@@ -163,4 +166,10 @@ if __name__ == "__main__":
         subprocess.SubprocessError,
         np.linalg.LinAlgError,
     ) as exc:
+        if args.json_errors:
+            if isinstance(exc, (ValueError, KeyError, TypeError, AttributeError)):
+                reason = str(exc) if isinstance(exc, ValueError) else "Supply a complete AC review."
+                print(json.dumps({"error": reason}))
+                sys.exit(2)
+            sys.exit(1)
         parser.error(str(exc))

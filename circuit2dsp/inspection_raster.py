@@ -622,11 +622,14 @@ def try_level_geometry(image, original):
     if original["possible_gaps"] or not 2 <= len(original["components"]) <= 16:
         return original
     tilt = wire_angle((wire["line"] for wire in original["wires"]), minimum=2.5, maximum=25, spread=7)
+    initial = graph_signature(original)
     if tilt is None:
-        return original
+        if initial or not any(s["kind"] == "source candidate" for s in original["components"]):
+            return original
+        # Perspective can change the slopes of opposite edges in different directions.
+        tilt = 0
     angle = round(tilt)
     votes = defaultdict(list)
-    initial = graph_signature(original)
     if initial:
         votes[initial].append(original)
     w, h = image.size
@@ -649,6 +652,26 @@ def try_level_geometry(image, original):
             votes[key].append(alt)
             if key == initial and len(votes[key]) >= 3:
                 return original
+    # Thin or faded strokes may disappear at the original resolution.
+    # Use two different thresholds or scales and still require agreement.
+    if not initial and max(map(len, votes.values()), default=0) < 2:
+        for factor, scale in ((0.85, 1), (0.95, 1), (1.05, 1.2), (1.05, 1.3)):
+            if max(w, h) * scale > 1200:
+                continue
+            sample = image if scale == 1 else image.resize((round(w * scale), round(h * scale)))
+            mask = paper_mask(sample, contrast_factor=factor)
+            alt = sketch_geometry(mask) if mask is not None else None
+            if not alt or len(alt["components"]) < len(original["components"]):
+                continue
+            if scale != 1:
+                inverse = np.array([[w / sample.width, 0, 0], [0, h / sample.height, 0]])
+                restore_geometry(alt, inverse, (h, w))
+            key = graph_signature(alt)
+            if key:
+                alt.update(geometry_contrast_factor=factor, geometry_scale=scale)
+                votes[key].append(alt)
+                if len(votes[key]) >= 2:
+                    break
     if not votes:
         return original
     best = max(votes, key=lambda key: (len(votes[key]), len(key[0])))

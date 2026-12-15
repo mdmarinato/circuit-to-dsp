@@ -83,6 +83,13 @@ if __name__ == "__main__":
             annotation["pdf_sha256"] = hashlib.sha256(scan.read_bytes()).hexdigest()
             request["image_selection"] = {key: annotation[key] for key in ("symbol_region", "net_anchors")}
             image = review_image(scan, annotation)
+            if find_spec("cv2") and shutil.which("tesseract"):
+                from test_sketch import divider
+
+                for key, drawing in (("divider", divider()), ("broken", divider(12, True))):
+                    output = BytesIO()
+                    drawing.save(output, format="PNG")
+                    request[key] = base64.b64encode(output.getvalue()).decode("ascii")
             request["image_uploads"] = {}
             for extension, encoding in (("png", "PNG"), ("jpeg", "JPEG"), ("gif", "GIF")):
                 output = BytesIO()
