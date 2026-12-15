@@ -11,6 +11,17 @@ const library = [
     "mode": "module"
   },
   {
+    "id": "differential-drive",
+    "name": "NPN differential drive",
+    "status": "reference",
+    "type": "analog",
+    "designer": "Circuit2DSP",
+    "source_asset": "examples/differential_drive.sp",
+    "category": "Wave shaping",
+    "mode": "drive",
+    "deck": "Matched NPN pair with a finite-gain, single-pole limiting amplifier\nVIN in 0 DC 0 SIN(0 0.1 110)\nVCC supply 0 12\nITAIL emit 0 1m\nQ1 left in emit MATCHED\nQ2 right 0 emit MATCHED\n.model MATCHED NPN(IS=1e-15 BF=1e6)\nR1 supply left 4.7k\nR2 supply right 4.7k\nBAMP drive 0 V=min(5,max(-5,2*(v(right)-v(left))))\nR3 drive out 1k\nC1 out 0 10n\n.temp 27\n.tran 2u 20m\n.end\n"
+  },
+  {
     "id": "diode-bridge-arm",
     "name": "Schottky bypass",
     "status": "reference",

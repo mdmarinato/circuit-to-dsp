@@ -11,7 +11,7 @@ from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
 from circuit2dsp.circuit_graph import parse_netlist
 from circuit2dsp.converter import ROOT, analyze, analyze_netlist
@@ -26,6 +26,7 @@ from scripts.review_raster_rc import (
     crosscheck_native_field,
     field_options,
     propose_scan,
+    review_image,
     read_source_label,
     retry_unresolved_fields,
     review,
@@ -53,6 +54,24 @@ def draw_labeled_rc(labels, font_size):
 class RasterReviewTests(TestCase):
     def setUp(self):
         self.annotation = json.loads((FIXTURES / "high_pass_scan_review.json").read_text())
+
+    @skipUnless(find_spec("cv2") and shutil.which("tesseract"), "proposal tools are optional")
+    def test_faded_jpeg_preserves_labels_and_open_wire(self):
+        with TemporaryDirectory() as directory:
+            for opened in (False, True):
+                pdf = FIXTURES / ("high_pass_open_scan.pdf" if opened else "high_pass_scan.pdf")
+                annotation = dict(self.annotation, pdf_sha256=hashlib.sha256(pdf.read_bytes()).hexdigest())
+                image = review_image(pdf, annotation)
+                photo = Path(directory) / "faded.jpg"
+                ImageEnhance.Contrast(image).enhance(.28).save(photo, quality=82)
+                annotation["pdf_sha256"] = hashlib.sha256(photo.read_bytes()).hexdigest()
+                proposal = propose_scan(photo, annotation)
+                self.assertEqual("draft_review" in proposal, not opened)
+                if not opened:
+                    draft = proposal["draft_review"]
+                    self.assertFalse(draft["confirmed"])
+                    _, source = review(photo, {**draft, "confirmed": True})
+                    self.assertEqual(source, analyze(ROOT / "fixtures/kicad/high_pass.pdf")["source"])
 
     @skipUnless(find_spec("cv2") and shutil.which("tesseract"), "proposal tools are optional")
     def test_changed_suffix_and_decimal_are_read_or_withheld(self):

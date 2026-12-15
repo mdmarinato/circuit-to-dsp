@@ -48,6 +48,8 @@ def build():
     # Compare the trapezoidal solver at equivalent analog frequencies.
     analog = [RATE / math.pi * math.tan(math.pi * f / RATE) for f in FREQUENCIES]
     for item in items:
+        if item["mode"] == "drive":
+            item["deck"] = (ROOT / item["source_asset"]).read_text()
         if item.get("switches"):
             item["positions"] = list(switch_positions(item))
     indexed = {item["id"]: item for item in circuits(items)}

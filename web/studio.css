@@ -298,3 +298,17 @@ input[type=checkbox] { accent-color:var(--a); }
   border:2px dashed var(--a); border-radius:16px; padding:2rem; text-align:center; font-size:1.2rem }
 #audition-import { color:var(--a); border-color:currentColor }
 #proposal-fields small { color:var(--warning); overflow-wrap:anywhere }
+#live-trace { width:100%; background:#0b1520; border-radius:8px }
+#live-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); gap:12px; margin:16px 0 }
+#live-controls label { min-width:0; font-size:13px }
+#live-controls output, #live-meter { color:var(--a); font-variant-numeric:tabular-nums }
+#live-controls input { display:block; margin:8px 0 }
+#live-status:empty { display:none }
+#original-view, #public-files { margin:12px 0; overflow-wrap:anywhere }
+#original-content { margin-top:10px }
+#original-content iframe { width:100%; height:58vh; border:1px solid var(--line); border-radius:8px }
+#original-content pre { background:var(--bg); padding:12px }
+#public-files li { margin:8px 0 }
+#original-content img { max-width:100%; height:auto }
+#live-hardware label { display:grid; gap:4px; margin:12px 0 }
+#live-hardware input { max-width:100%; min-width:0 }

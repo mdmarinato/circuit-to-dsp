@@ -69,7 +69,12 @@ def review_image(pdf, annotation):
         raise ValueError("The review belongs to a different image." if raster_image
                          else "The review belongs to a different PDF.")
     if raster_image:
-        return open_scan_image(pdf).convert("L")
+        image = open_scan_image(pdf).convert("L")
+        dark, light = image.getextrema()
+        # Recover faded camera scans without amplifying nearly blank frames.
+        if 32 <= light - dark < 192:
+            image = ImageOps.autocontrast(image)
+        return image
     with pdfplumber.open(pdf) as doc:
         if len(doc.pages) != 1:
             raise ValueError("Supply a single-page raster PDF.")

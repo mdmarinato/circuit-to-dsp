@@ -23,7 +23,7 @@ function renderLibrary() {
       const button = document.createElement('button');
       button.textContent = item.name;
       const note = document.createElement('small');
-      note.textContent = {simulation:'Live circuit', module:'Audio reference', branch:'Live branch', player:'Trace comparison'}[item.mode];
+      note.textContent = {simulation:'Live circuit', module:'Live module', branch:'Live branch', player:'Live oscillator', drive:'Live amplifier'}[item.mode];
       button.append(note);
       button.dataset.id = item.id;
       const active = item.mode === 'branch' ? 'Monotron · R71 / C21' : item.name;
@@ -76,6 +76,8 @@ async function openEntry(item) {
   if (playing) $('#play').click();
   referenceAudio.pause();
   stopComparison();
+  stopLive();
+  if (item.mode === 'drive') return openDrive(item);
   if (item.mode === 'player' || item.mode === 'module') {
     $('#msg').textContent = 'Preparing ' + item.name + '…';
     try {
@@ -469,15 +471,17 @@ async function openOscillator(item, version) {
     +' Hz · '+report.frequencyErrorPercent.toFixed(2)+'% frequency difference';
   $('#trace-summary').textContent = summary;
   $('#reference-status').textContent = '5 V Schmitt trigger · 100.5 kΩ timing path · 39 nF capacitor';
-  $('#reference-stimulus').textContent = 'Four-second preview from the Vult cycle at 48 kHz, with DC removed.';
+  $('#reference-stimulus').textContent = 'Nominal Vult cycle · 4 seconds at 48 kHz, with DC removed.';
   for (const [channel,id] of ['square','buffered'].entries()) {
     drawTrace($('#'+id), report, channel);
     $('#'+id+'-error').textContent = (channel?'Buffered':'Schmitt')+' phase-aligned RMS error: '+report.rmse[channel].toFixed(3)+' V';
   }
   activateReference(item.name,item.designer,item,summary);
   const output = $('#osc-output');
+  const selectProbe = output.onchange;
   output.selectedIndex = 0;
   output.onchange = () => {
+    selectProbe();
     referenceAudio.pause();
     if (referenceAudioUrl) URL.revokeObjectURL(referenceAudioUrl);
     const audio = oscillatorAudio(report,output.selectedIndex);

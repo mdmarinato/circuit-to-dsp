@@ -282,8 +282,9 @@ async function main() {
     const wav=fs.readFileSync(await (await pendingWav).path());
     assert.equal(wav.readUInt32LE(24),48000);
     await page.setInputFiles("#recording",{name:"loopback.wav",mimeType:"audio/wav",buffer:wav});
-    await page.click("#prepare");
     await page.waitForFunction(()=>comparisonEvidence?.mode==="hardware");
+    assert.ok(await page.evaluate(()=>comparisonEvidence.peak_error >= comparisonEvidence.difference_rms));
+    assert.ok(await page.locator("#save-comparison").isVisible());
     assert.equal(await page.evaluate(()=>comparisonEvidence.status),"review");
     await page.click("#capture");
     await page.locator('#ctl input[data-n="R1"]').press("End");
@@ -464,6 +465,36 @@ async function main() {
         const file = await page.request.get(sourceUrl);
         assert.equal(file.status(), 200);
         assert.deepEqual(await file.body(), fs.readFileSync(original));
+      }
+      assert.ok(await page.locator("#original-view").isVisible());
+      if (["bmc011","relaxation-oscillator","differential-drive"].includes(id)) {
+        const settings = page.locator("#live-controls input");
+        const nominal = await page.locator("#reference-source").textContent();
+        await page.click("#play");
+        await page.waitForSelector('#play[aria-pressed="true"]');
+        await settings.first().press("Home");
+        await page.selectOption("#osc-output",{index:1});
+        assert.notEqual(await page.locator("#reference-source").textContent(), nominal);
+        assert.ok(await page.evaluate(()=>liveSession.trace.every(Number.isFinite) && maxAbs(liveSession.trace)>0));
+        if (id === "bmc011") {
+          assert.match(await page.locator("#reference-source").textContent(), /potA = resistance - 0\.0/);
+          const result = await page.evaluate(async () => {
+            const next = makeVoice(liveSession);
+            const wav = monoWav(Float32Array.from({length:96000}, () => next()/11));
+            const transfer = new DataTransfer();
+            transfer.items.add(new File([wav], "loopback.wav", {type:"audio/wav"}));
+            document.querySelector("#live-scale").value = "11";
+            document.querySelector("#live-recording").files = transfer.files;
+            await compareLiveCapture();
+            return document.querySelector("#live-comparison").textContent;
+          });
+          assert.match(result, /^RMS error /);
+          assert.ok(parseFloat(result.slice(10)) < .0002, result);
+        }
+        await page.click("#live-reset");
+        assert.ok(await page.locator("#live-report").isHidden());
+        assert.equal(await page.locator("#reference-source").textContent(), nominal);
+        await page.click("#play");
       }
       const emulatorLink = page.getByRole("link", { name: "Open Monotron emulator" });
       if (id === "monotron-delay") {

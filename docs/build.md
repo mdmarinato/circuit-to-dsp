@@ -39,3 +39,7 @@ For [diode networks](validation.md#diode-networks) the runner selects DC and tra
 For trusted local builds, `python circuit2vult/validate.py blocks.json vultgen --spice-dir spice` compares each eligible block's existing `.vult` and `.cir` files and writes `vultgen/validation_report.json`. The Vult module must expose the Studio filter interface. The circuit file must follow the same input conventions as the single-netlist command. Cached SPICE traces are ignored. Missing evidence, unsupported blocks and unsettled impulses remain `unverified`. A measured mismatch is `failed`. Both exit nonzero. Physical hardware needs a separate comparison.
 
 [Repository layout](architecture.md) · [Contributing](../.github/CONTRIBUTING.md)
+
+## Live reference models
+
+After editing a reviewed Vult source, run `python scripts/build_live.py` to regenerate the 48 kHz browser kernels. Run `python scripts/build_library.py` after changing circuit records or the drive deck. Both scripts accept `--check`. The full verification also runs `python scripts/check_drive.py` for the [NPN comparison](validation.md#npn-differential-drive).

@@ -16,6 +16,7 @@ Start from `main` and follow the [contribution guide](../.github/CONTRIBUTING.md
 
 | Status | Work |
 | --- | --- |
+| Delivered | [0.4.0](../downloads/v0.4.0/README.md) adds live reference controls, side-by-side originals, public source files, faded JPEG review, a matched NPN drive model and automatic WAV comparison. |
 | Delivered | All library entries share one workspace. The two-stage RC ladder accepts one variable resistor with a controllable Vult export. [Studio controls](controls.md#adjust-a-circuit) |
 | Delivered | Studio uploads, audition and Vult export for the verified RC, series RLC and ideal Sallen-Key circuits. A searchable library, contextual Inspector and [measurement tools](validation.md) share the active circuit. [Verified coverage](validation.md#verified-coverage) · [Audio comparison](validation.md#circuit-record-and-audio-comparison) |
 | Delivered | Reviewed export matches the reference on 12/12 independent RC cases. Six controls cover open wiring and conflicting anchors. [Independent scan results](scans.md#independent-layout-recognition-baseline) |
@@ -31,7 +32,7 @@ Start from `main` and follow the [contribution guide](../.github/CONTRIBUTING.md
 | Delivered | Drop one file, audition the result and run validation from the import panel. Studio identifies conflicting OCR readings and separates simulation from export status. [Import guide](import.md) |
 | Next | Test new physical scans and improve changed-value coverage and the four unresolved 72 DPI cases in the original benchmark. |
 | Delivered | [Static diode networks](validation.md#diode-networks) support two explicit junction models, live probes, Vult export and DC and transient checks against ngspice. |
-| Next | Extend nonlinear modeling to reactive loads and multiple junction voltages. Verify bias, dynamics and aliasing before adding transistor and nonideal amplifier models. |
+| Next | Extend the matched-pair example to independent transistor circuits. Verify bias, dynamics and aliasing before generalizing the import rules. |
 | Next | Evaluate upload, review and listening on physical devices and with assistive technology. Gather calibrated paired BMC011 captures for hardware validation. [Validation protocol](testing.md#physical-and-assistive-validation-for-circuit2dsp) |
 | Candidate | Extend shared support for sheet hierarchy, nonlinear components, digital timing, and mixed-signal interfaces as independently verified examples become available. |
 

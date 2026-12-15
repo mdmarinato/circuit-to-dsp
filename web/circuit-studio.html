@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="author" content="mdmarinato">
 <meta name="description" content="Explore circuit models, compare audio and measurements, and export Vult DSP.">
-<title>Circuit2DSP 0.3.2 · Live circuit to sound</title>
-<link rel="stylesheet" href="studio.css?v=033"></head><body>
+<title>Circuit2DSP 0.4.0 · Live circuit to sound</title>
+<link rel="stylesheet" href="studio.css?v=040"></head><body>
 <a class="skip" href="#circuit-workspace">Skip to circuit</a>
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
@@ -44,6 +44,16 @@
 <section class="card" id="bench" aria-labelledby="circuit-name">
 <div class="panel-head"><h2 id="circuit-name"></h2><span id="circuit-size"></span></div>
 <div id="reference-result" hidden>
+<canvas id="live-trace" width="1024" height="140" role="img" aria-label="Live probe voltage"></canvas>
+<p id="live-meter"></p>
+<div class="bar" id="osc-probe">
+<label>Input <select id="live-wave"><option>sine</option><option>saw</option><option>square</option></select></label>
+<label>Listening probe <select id="osc-output"></select></label>
+</div>
+<div id="live-controls"></div>
+<div class="actions"><button id="live-reset">Reset controls</button><button id="live-wav">Save probe WAV</button><button id="reference-download-vult" type="button">Download Vult</button></div>
+<p id="live-status" role="status"></p>
+<h3>Nominal reference</h3>
 <div id="module-info">
 <figure class="wave-preview">
 <figcaption>Generated output · first 40 ms</figcaption>
@@ -64,14 +74,10 @@
 </div>
 <p id="reference-status" role="status"></p>
 <p id="reference-stimulus"></p>
-<div class="bar" id="osc-probe" hidden>
-<label>Listening probe <select id="osc-output"><option>Schmitt trigger</option><option>Buffered timing node</option></select></label>
-</div>
 <audio controls preload="metadata" aria-label="Generated circuit audio"></audio>
 <div class="actions">
 <button id="reference-download-audio" type="button">Download WAV</button>
 <button id="reference-download-netlist" type="button">Download SPICE netlist</button>
-<button id="reference-download-vult" type="button">Download Vult</button>
 </div>
 </div>
 <div id="live-circuit">
@@ -98,6 +104,10 @@
 <details id="graph-evidence" hidden><summary>Component sources</summary><ul id="graph-sources"></ul></details>
 </div></section>
 <aside class="card"><h2>Inspector</h2>
+<details id="original-view" hidden>
+  <summary>Compare with original</summary>
+  <div id="original-content"></div>
+</details>
 <details id="pdf-intake" hidden>
   <summary id="pdf-details-label">PDF details</summary>
   <ul id="pdf-pages"></ul>
@@ -161,11 +171,23 @@
 </div>
 <div role="tabpanel" id="validation" aria-labelledby="validation-tab" hidden>
 <section id="model-checks" hidden>
+<details id="live-hardware">
+<summary>Hardware vs live Vult</summary>
+<p>Record the selected probe at 48 kHz in mono. Match the stimulus and initial phase. Compare two seconds from the chosen delay.</p>
+<label>Probe WAV <input id="live-recording" type="file" accept=".wav"></label>
+<label>Volts at full scale <input type="number" id="live-scale" min="0" step="any" value="1"></label>
+<label>Delay in samples <input type="number" id="live-offset" min="0" value="0"></label>
+<button id="live-compare">Compare probe</button>
+<p id="live-comparison" role="status"></p>
+<button id="live-report" hidden>Save probe comparison</button>
+</details>
 <section id="reference-card" aria-labelledby="reference-card-heading" hidden>
 <h3 id="reference-card-heading">Circuit record</h3>
 <dl id="reference-card-details"></dl>
 <button id="reference-download-card" type="button">Download record JSON</button>
 </section>
+<div id="drive-checks" hidden><h3>Matched NPN pair</h3>
+<p>Nominal differential transfer and output settling are checked against the SPICE deck. The model assumes matched transistors, high current gain and a limited amplifier with one output pole.</p></div>
 <div id="trace-checks" hidden>
 <h3>Frequency and waveform comparison</h3>
 <p id="trace-summary"></p><p id="square-error"></p><p id="buffered-error"></p>
@@ -227,6 +249,7 @@
 <button data-track="0" disabled>Listen A</button><button data-track="1" disabled>Listen B</button>
 <button data-track="2" disabled>Difference</button><button id="stop" disabled>Stop</button></div>
 <p id="comparison-result" role="status"></p>
+<button id="save-comparison" hidden>Save comparison JSON</button>
 </div>
 <div role="tabpanel" id="history" aria-labelledby="history-tab" hidden>
 <div class="actions"><button id="compare-runs" disabled>Compare selected</button>
@@ -241,10 +264,21 @@
 <div class="panel-head"><h2 id="library-title">Circuit library</h2><button id="dismiss" aria-label="Close library">×</button></div>
 <input type="search" id="search" placeholder="Search circuits, categories or designers" aria-label="Search circuits" autofocus>
 <div class="actions" id="categories"></div><div id="entries"></div>
+<details id="public-files">
+<summary>Public source examples</summary>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://www.bartonmusicalcircuits.com/saw/documentation.pdf">Barton Wave Animator · PDF</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.bartonmusicalcircuits.com/saw/pic.jpg">Barton Wave Animator · panel photo</a></li>
+<li><a target="_blank" rel="noopener" href="https://haraldswerk.de/VCO/VCO_III_IV/VCO_IV_401_A_schematic.png">Haralds Werk VCO IV · PNG</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.bartonmusicalcircuits.com/4046/documentation.pdf">Barton 4046 Shaper · PDF</a></li>
+<li><a target="_blank" rel="noopener" id="public-deck">NPN differential drive · SPICE</a></li>
+</ul>
+<p>Use Import circuit to review a saved schematic. Panel photos show the hardware. Wiring needs a schematic or netlist.</p>
+</details>
 <div class="library-footer"><button id="import-library">Import circuit</button>
-<small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2" target="_blank" rel="noopener">Circuit2DSP 0.3.2</a> by mdmarinato</small></div>
+<small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.4.0" target="_blank" rel="noopener">Circuit2DSP 0.4.0</a> by mdmarinato</small></div>
 </dialog>
-<script src="library.js?v=033"></script>
+<script src="library.js?v=040"></script>
 <script>
 const mount=location.pathname.startsWith('/circuit2vult/')?'/circuit2vult':'';
 const hostedStudio=['/', '/studio'].includes(location.pathname.slice(mount.length)) && location.protocol !== 'file:';
@@ -781,9 +815,7 @@ function setListenState(active){
 }
 $('#play').onclick=async()=>{
  if(!referenceResult.hidden){
-   if(referenceAudio.paused)await referenceAudio.play();
-   else {referenceAudio.pause();referenceAudio.currentTime=0;}
-   return;
+   return toggleLive();
  }
  stopComparison();
  if(playing){proc.disconnect();playing=0;setListenState(false);return;}
@@ -1212,6 +1244,7 @@ proposalExport.onclick=async()=>{
     const {netlist,source}=await response.json();
     if(version!==proposalVersion)return;
     if(!load(netlist,null,null,proposalSource.file.name+" · reviewed"))return;
+    showOriginalSource(null,proposalSource.file);
     selectTab('t3');
     $('#vult').textContent=source;
     setVultDownload(source);
@@ -1267,11 +1300,11 @@ async function pdfNetlist(file){
 }
 const referenceResult=$('#reference-result');
 const referenceAudio=$('#reference-result audio');
-for(const event of ['play','pause','ended'])referenceAudio.addEventListener(event,()=>{
-  if(!referenceResult.hidden)setListenState(!referenceAudio.paused);
-});
+referenceAudio.addEventListener('play',()=>stopLive());
 let referenceAudioUrl;
 function clearReferenceResult(){
+  stopLive();
+  liveSession=null;
   if(referenceAudioUrl){
     referenceAudio.pause();
     referenceAudio.removeAttribute('src');
@@ -1376,8 +1409,12 @@ function activateReference(title,designer,item,scope){
   invalidateVult();
   const oscillator=item.mode==='player';
   $('#live-circuit').hidden=true;
-  $('#oscillator-traces').hidden=$('#osc-probe').hidden=$('#trace-checks').hidden=!oscillator;
-  $('#module-info').hidden=$('#reference-download-netlist').hidden=oscillator;
+  const drive=item.mode==='drive';
+  $('#oscillator-traces').hidden=$('#trace-checks').hidden=!oscillator;
+  $('#drive-checks').hidden=!drive;
+  referenceAudio.hidden=$('#reference-download-audio').hidden=drive;
+  $('#module-info').hidden=item.mode!=='module';
+  $('#reference-download-netlist').hidden=oscillator;
   $('#model-checks').hidden=false;
   for(const id of ['parts-tab','t1','verify','probe-hint','audit','monotron-emulator'])$('#'+id).hidden=true;
   $('#t2').hidden=oscillator;
@@ -1388,16 +1425,47 @@ function activateReference(title,designer,item,scope){
   $('#circuit-size').textContent=oscillator?'2 outputs':'1 output';
   invalidateAnalysis();
   $('#export').hidden=$('#export').disabled=false;
-  pairs('metadata',[['Circuit',title],['Category',item.category],['Source',designer],['Model',oscillator?'Steady-state oscillator':'Wave Animator']]);
+  pairs('metadata',[['Circuit',title],['Category',item.category],['Source',designer],['Model',oscillator?'Steady-state oscillator':drive?'NPN pair and limited amplifier':'Wave Animator']]);
   $('#scope-note').textContent=scope;
+  showGraphSources(null,null);
+  configureLive(item.mode);
   showOriginalSource(item);
   selectTab('overview-tab');
 }
-function showOriginalSource(item){
+let originalUploadUrl;
+function showOriginalSource(item,upload){
+  if(originalUploadUrl){
+    URL.revokeObjectURL(originalUploadUrl);
+    originalUploadUrl=undefined;
+  }
+  const panel=$('#original-view');
+  const content=$('#original-content');
+  panel.hidden=!item?.source_asset && !upload;
+  panel.open=false;
+  panel.ontoggle=null;
+  content.replaceChildren();
   const link=$('#original-source');
-  link.hidden=!item?.source_asset;
+  link.hidden=panel.hidden;
   if(link.hidden){
     link.removeAttribute('href');
+    return;
+  }
+  if(upload){
+    const type=uploadType(upload);
+    const isImage=type.startsWith('image/');
+    const isPDF=type==='application/pdf';
+    const blob=new Blob([upload],{type:isPDF || isImage ? type : 'text/plain'});
+    originalUploadUrl=URL.createObjectURL(blob);
+    link.href=originalUploadUrl;
+    panel.ontoggle=async()=>{
+      if(!panel.open || content.childElementCount)return;
+      const node=document.createElement(isImage?'img':isPDF?'iframe':'pre');
+      node.title=upload.name;
+      content.append(node);
+      if(isImage)node.alt='Original uploaded scan';
+      if(isPDF || isImage)node.src=originalUploadUrl;
+      else node.textContent=await upload.text();
+    };
     return;
   }
   const source=item.source_asset;
@@ -1405,6 +1473,29 @@ function showOriginalSource(item){
   else if(hostedStudio)link.href=mount+'/studio/sources/'+item.id+'/'+source.split('/').at(-1);
   else if(location.protocol==='file:')link.href='../'+source;
   else link.href=repoDocument(source);
+  panel.ontoggle=()=>{
+    if(!panel.open || content.childElementCount)return;
+    if(source.endsWith('.pdf')){
+      const frame=document.createElement('iframe');
+      frame.title=item.name+' original schematic';
+      frame.src=link.href+(item.mode==='module'?'#page=3':'');
+      content.append(frame);
+    }else if(item.mode==='player'){
+      const simulation=document.createElement('a');
+      simulation.href=$('#osc-original').href;
+      simulation.textContent='Open original CircuitJS circuit';
+      simulation.target='_blank';
+      simulation.rel='noopener';
+      const frame=document.createElement('iframe');
+      frame.title='Original Falstad simulation';
+      frame.src=simulation.href;
+      content.append(simulation,frame);
+    }else{
+      const original=document.createElement('pre');
+      original.textContent=item.deck || item.netlist;
+      content.append(original);
+    }
+  };
 }
 async function localNetlist(file,type){
   if(type==='application/pdf')return pdfNetlist(file);
@@ -1478,6 +1569,7 @@ $('#cancel-upload').onclick=()=>{
 };
 async function openFile(file){
   if(!file)return;
+  stopLive();
   if(playing)$('#play').click();
   referenceAudio.pause();
   stopComparison();
@@ -1515,6 +1607,7 @@ async function openFile(file){
     showPdfIntake(model.pages,model.review,file,type);
     if(model.kind==='verified_reference'){
       showReferenceResult(model,true);
+      showOriginalSource(null,file);
       setImportState('module','Opened '+model.title+'.');
       return;
     }
@@ -1529,6 +1622,7 @@ async function openFile(file){
     }
     selectTab('t1');
     if(load(model.netlist,model.graph,model.preview,file.name)){
+      showOriginalSource(null,file);
       setImportState('recognized',C.length+' components · Probe '+nm(probe)+'. '+
         (hostedStudio?'Generating Vult…':'Browser simulation ready.'));
       if(hostedStudio)$('#t3').click();
@@ -1578,10 +1672,13 @@ $('#file').onchange=e=>{
 addEventListener('dragover',e=>{e.preventDefault();document.body.id='drop'});addEventListener('dragleave',()=>document.body.id='');addEventListener('drop',e=>{e.preventDefault();document.body.id='';openFile(e.dataTransfer.files[0])});
 const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+path;
 </script>
-<script src="audit.js?v=033"></script>
-<script src="instruments.js?v=033"></script>
-<script src="comparison.js?v=032"></script>
+<script src="live-kernels.js?v=040"></script>
+<script src="live.js?v=040"></script>
+<script src="audit.js?v=040"></script>
+<script src="instruments.js?v=040"></script>
+<script src="comparison.js?v=040"></script>
 <script>
+$('#public-deck').href=hostedStudio?mount+'/studio/sources/differential-drive/differential_drive.sp':'../examples/differential_drive.sp';
 openEntry(library.find(item=>item.id==="rc-low-pass"));
 frame();
 </script></body></html>

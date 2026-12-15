@@ -49,7 +49,7 @@ The index matches component IDs, pins and values at 14 significant digits. Chang
 
 ## Verified coverage
 
-All 13 library entries share the Studio workspace. Eleven editable models have nominal ngspice references. The oscillator uses CircuitJS traces and the Wave Animator has its own pin and audio checks. See [controls and export](controls.md#adjust-a-circuit) for the two-terminal potentiometer model.
+All 14 library entries share the Studio workspace. Eleven editable models have nominal ngspice references. The oscillator uses CircuitJS traces and the Wave Animator has its own pin and audio checks. See [controls and export](controls.md#adjust-a-circuit) for the two-terminal potentiometer model.
 
 | Input | Result |
 | --- | --- |
@@ -91,3 +91,13 @@ The Studio verification compares the compiled Vult impulse with its browser solv
 The BMC011 view renders the existing catalog record as three independent evidence axes and downloads a JSON projection. The record includes the original schematic revision and fingerprint, hashes for the returned netlist and Vult, and the same stimulus shown next to the generated audio. Scan import hashes the matched netlist returned by the service.
 
 The [Studio comparison tools](#compare) use active circuit settings or selected captures. The hardware mode requires a local WAV and manual alignment. [Physical capture and assistive testing](testing.md#physical-and-assistive-validation-for-circuit2dsp)
+
+## NPN differential drive
+
+Run `python scripts/check_drive.py` with the development dependencies. The [SPICE deck](../examples/differential_drive.sp) models a matched pair with a common tail current, finite gain, ±5 V clipping and an RC load. The [Vult model](../web/references/differential_drive.vult) uses the differential transfer and a single pole. This example does not establish arbitrary transistor import, amplifier slew rate or physical device accuracy.
+
+Compare OUT over 960 samples at 48 kHz with a held 110 Hz sine. Peak errors were 3.52 µV at 10 mV peak with gain 2 and 73.5 µV at 250 mV peak with gain 3. The regression requires less than 5 mV peak error and both clipping limits in the second run.
+
+## Live capture comparison
+
+In **Validation**, select the same probe and settings used for the recording. Enter volts per full scale and the leading delay in samples. Select a mono 48 kHz WAV up to 24 MB. Studio compares two seconds starting after the delay to a fresh Vult run. The report records RMS, peak and signed DC error in volts. A change of settings invalidates the result. Match stimulus, phase, DC coupling and calibration before interpreting errors. A synthetic WAV round trip tests decoding and arithmetic only. No physical device has been verified by that test.
