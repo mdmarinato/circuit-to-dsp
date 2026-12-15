@@ -338,3 +338,8 @@ input[type=checkbox] { accent-color:var(--a); }
 .ac-grid input,.ac-grid select { min-width:0; width:100%; padding:.5rem; border-radius:6px; color:var(--ink); border:1px solid var(--line); background:var(--bg); font:inherit }
 #ac-review .inspection-bar { margin-top:1rem }
 #ac-status { font-variant-numeric:tabular-nums }
+
+#ac-probes table { width:100%; max-width:40rem; table-layout:fixed; font-variant-numeric:tabular-nums; margin:.8rem 0 }
+#ac-probes caption { padding:.5rem 0; text-align:left; color:var(--dim) }
+#ac-probes th,#ac-probes td { text-align:right; padding:.5rem .25rem; border-bottom:1px solid var(--line) }
+#ac-probes tr th:first-child { text-align:left }

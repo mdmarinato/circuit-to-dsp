@@ -26,7 +26,7 @@ def ac_template(report):
     return review
 
 
-def passive_network(report, review):
+def passive_network(report, review, *, with_probes=False):
     """Normalize one grounded voltage source to a unit input, retaining its phasor."""
     if review.get("confirmed") is not True:
         raise ValueError("Confirm all device values, terminals and ports first.")
@@ -69,10 +69,14 @@ def passive_network(report, review):
     if len(branches) > 32 or len(nodes) > 14:
         raise ValueError("Use at most 32 passive branches and 12 unknown nodes.")
     lines = [f"{name} {a} {b} {Decimal(str(value)):f}" for name, a, b, value in branches]
-    return branches, "\n".join([".netlist", *lines, ".end", ""]), amplitude
+    network = branches, "\n".join([".netlist", *lines, ".end", ""]), amplitude
+    if with_probes:
+        probes = {net: node for net, node in mapping.items() if node not in ("in", "0")}
+        return *network, probes
+    return network
 
 
-def solve(branches, hz):
+def solve(branches, hz, probes=None):
     """Independent complex nodal solution at a physical frequency with VIN = 1."""
     known = {"in": 1, "0": 0}
     nodes = sorted({n for _, a, b, _ in branches for n in (a, b)} - known.keys())
@@ -92,24 +96,44 @@ def solve(branches, hz):
                 matrix[i, nodes.index(other)] -= y
     if np.linalg.cond(matrix) > 1e10:
         raise ValueError("Ill-conditioned AC network.")
-    return np.linalg.solve(matrix, rhs)[nodes.index("out")]
+    solution = dict(zip(nodes, np.linalg.solve(matrix, rhs)))
+    if probes is None:
+        return solution["out"]
+    return [solution[node] for node in probes]
 
 
 def validate(report, review):
-    branches, netlist, amplitude = passive_network(report, review)
+    branches, netlist, amplitude, probes = passive_network(report, review, with_probes=True)
     hz = review["frequency_hz"]
     frequencies = sorted({20, 100, 500, 1000, 5000, 10000, 20000, hz})
-    theory = np.array([solve(branches, f) for f in frequencies])
-    reference = np.array(ac_responses({"review": netlist}, frequencies)["review"])
-    if not np.isfinite(reference).all() or not np.allclose(theory, reference, rtol=1e-6, atol=1e-8):
+    nodes = list(probes.values())
+    theory = np.array([solve(branches, f, nodes) for f in frequencies])
+    sweep = np.array(ac_responses({"review": netlist}, frequencies, probes=nodes)["review"])
+    if (
+        sweep.shape != theory.shape
+        or not np.isfinite(sweep).all()
+        or not np.allclose(theory, sweep, rtol=1e-6, atol=1e-8)
+    ):
         raise ValueError("Nodal and ngspice phasors disagree. Export blocked.")
+    reference = sweep[:, nodes.index("out")]
     model = analyze_netlist(netlist.encode())
     samples, compiler_hash = impulse(model["source"])
     digital = FS / np.pi * np.arctan(np.pi * np.asarray(frequencies) / FS)
     measured = np.exp((-2j * np.pi / FS) * digital[:, None] * np.arange(len(samples))) @ samples
     if not np.allclose(measured, reference, rtol=1e-5, atol=1e-7):
         raise ValueError("Compiled Vult disagrees with mapped ngspice responses. Export blocked.")
-    out = amplitude * np.exp(1j * np.radians(review["phase_deg"])) * reference[frequencies.index(hz)]
+    source = amplitude * np.exp(1j * np.radians(review["phase_deg"]))
+    voltages = source * sweep[frequencies.index(hz)]
+    errors = np.max(abs(theory - sweep), axis=0)
+    measurements = {}
+    for index, (net, node) in enumerate(probes.items()):
+        voltage = voltages[index]
+        measurements[net] = {
+            "node": node,
+            "volts": [voltage.real, voltage.imag],
+            "transfer": [[v.real, v.imag] for v in sweep[:, index]],
+            "max_nodal_error": float(errors[index]),
+        }
     evidence = dict(
         sha256=report["sha256"],
         page=report["page"],
@@ -119,11 +143,12 @@ def validate(report, review):
         source_volts=amplitude,
         phase_deg=review["phase_deg"],
         output_net=review["output"],
-        output_volts=[out.real, out.imag],
+        output_volts=measurements[review["output"]]["volts"],
+        probes=measurements,
         compiler_output_sha256=compiler_hash,
         analog_hz=frequencies,
         digital_hz=digital.tolist(),
-        max_nodal_error=float(max(abs(theory - reference))),
+        max_nodal_error=float(max(errors)),
         max_vult_error=float(max(abs(measured - reference))),
     )
     return evidence, model["source"]

@@ -117,6 +117,7 @@ h1{margin:0;font-size:clamp(18px,3vw,26px);font-weight:700;letter-spacing:.04em}
 <section class="lab-files">
   <h2>Signal lab</h2>
   <p>Korg Monotron Delay schematic → Vult behavioral model → Web Audio at 48 kHz.</p>
+  <p>Headphone output assumes two 32 Ω channels in parallel with R64 after C44.</p>
   <p>This behavioral model follows the published signal path. Component-level and hardware validation remain partial. The audio callback runs JavaScript compiled from the Vult source below with vultc 0.4.15.</p>
   <nav class="files" aria-label="Download lab files">
     <a href="https://www.korg.com/download/global/monotron_delay_schematic/monotron_DELAY_sch.pdf">Official schematic PDF</a>
@@ -151,6 +152,14 @@ fun amplifier(x:real, rin:real, cin:real, rf:real, cf:real) : real {
   feedbackState = output + step;
   return output;
 }
+// Series coupling capacitor into a resistive load at 48 kHz.
+fun loadedOutput(x:real, capacitance:real, resistance:real) : real {
+  mem state:real;
+  val update = (x - state) / (1.0 + 96000.0*capacitance*resistance);
+  val voltage = x - state - update;
+  state = state + 2.0*update;
+  return voltage;
+}
 fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:real,
                cutoff:real, seconds:real, feedback:real, volume:real, probe:real) : real {
   mem lfo:real;
@@ -178,6 +187,9 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   val c32 = 1.0000000000e-08;
   val r89 = 2.7000000000e+05;
   val c42 = 1.0000000000e-10;
+  val c43 = 1.0000000000e-04;
+  val c44 = 3.3000000000e-04;
+  val r64 = 4.7000000000e+02;
 
   // VR3A, VR4A, SW1A -&gt; pitch. Ribbon gate mutes only the oscillator.
   lfo = lfo + rate / 48000.0;
@@ -216,17 +228,22 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   val send = couple(audio, r79*c27);
   delay[cursor] = pole(send, r75*c25);
   cursor = (cursor + 1) % 16384;
-  // VR2A and IC6A, separate speaker and headphone paths. Ideal high-Z load.
-  val headphones = tanh(amplifier(audio*volume, r87, c41, r88, c45));
-  // C40 treated as a link. Output coupling and load are omitted.
-  val speaker = tanh(amplifier(audio*volume, r84+r85, c32, r89, c42));
+  // Separate IC6A monitor paths. C40 is treated as a link.
+  val pin7 = tanh(amplifier(audio*volume, r87, c41, r88, c45));
+  val pin1 = tanh(amplifier(audio*volume, r84+r85, c32, r89, c42));
+  // R63 and R86 are zero-ohm links. Assumed loads, not measured impedances.
+  // Both CN3 channels see the same mono output. R64 shunts the pair.
+  val headphones = loadedOutput(pin7, c44, 1.0/(1.0/r64 + 2.0/32.0));
+  val speaker = loadedOutput(pin1, c43, 8.0);
   if (probe &lt; 0.5) { return headphones; }
   if (probe &lt; 1.5) { return speaker; }
   if (probe &lt; 2.5) { return vco; }
   if (probe &lt; 3.5) { return modulation; }
   if (probe &lt; 4.5) { return mix; }
   if (probe &lt; 5.5) { return audio; }
-  return echo;
+  if (probe &lt; 6.5) { return echo; }
+  if (probe &lt; 7.5) { return pin7; }
+  return pin1;
 }
 fun process(input:real) : real {
   return instrument(input, 220.0, 1.0, 2.0, 0.15, 0.0, 1800.0, 0.18, 0.45, 0.7, 0.0);
@@ -236,8 +253,8 @@ fun noteOff(note:int, channel:int) {}
 fun controlChange(control:int, value:int, channel:int) {}
 </pre></details>
   <details><summary>Build fingerprints · SHA-256</summary><pre>PDF     ce0d8d050366265ff3b909af76357342763815105aacfebd1146abd0c52020ae
-Vult    436b2d0f48ddc19e3ed48a8ae05c805056d75b05cb0e2280e606b87154791785
-JS      d0ffd5e3d83a655248cb52383d6656ce4960a0afcc76f380506ea59c34014120</pre></details>
+Vult    7c3c8a213ab957fa38a932bde3c908d1955ba818fe00172e962b1ab0af4a35fb
+JS      176d6b110a2b35d69630db8087bbf9c8f81a785414eefc1ddd6231f1be2a9472</pre></details>
 <details><summary>Extraction evidence</summary><pre>VCO: 19 candidates; e.g. C10 on page 1.
 LFO: 22 candidates; e.g. AHC14 on page 1.
 VCF: 17 candidates; e.g. C14 on page 1.
@@ -296,6 +313,18 @@ this.Player_amplifier = function(_ctx,x,rin,cin,rf,cf){
 }
 this.Player__ctx_type_3_init = function(){
    var _ctx = {};
+   _ctx.state = 0.;
+   return _ctx;
+}
+this.Player_loadedOutput_init = function() { return this.Player__ctx_type_3_init(); }
+this.Player_loadedOutput = function(_ctx,x,capacitance,resistance){
+   var update = ((x + (- _ctx.state)) / (1. + (96000. * capacitance * resistance)));
+   var voltage = (x + (- _ctx.state) + (- update));
+   _ctx.state = (_ctx.state + (2. * update));
+   return voltage;
+}
+this.Player__ctx_type_4_init = function(){
+   var _ctx = {};
    _ctx.resonance = 0.;
    _ctx.phase = 0.;
    _ctx.lfo = 0.;
@@ -308,12 +337,14 @@ this.Player__ctx_type_3_init = function(){
    _ctx._inst519 = this.Player__ctx_type_0_init();
    _ctx._inst419 = this.Player__ctx_type_0_init();
    _ctx._inst319 = this.Player__ctx_type_0_init();
+   _ctx._inst148a = this.Player__ctx_type_3_init();
+   _ctx._inst138a = this.Player__ctx_type_3_init();
    _ctx._inst1256 = this.Player__ctx_type_2_init();
    _ctx._inst1156 = this.Player__ctx_type_2_init();
    _ctx._inst1097 = this.Player__ctx_type_1_init();
    return _ctx;
 }
-this.Player_instrument_init = function() { return this.Player__ctx_type_3_init(); }
+this.Player_instrument_init = function() { return this.Player__ctx_type_4_init(); }
 this.Player_instrument = function(_ctx,line,pitch,gate,rate,depth,square,cutoff,seconds,feedback,volume,probe){
    var r71 = 4700.;
    var r73 = 5600.;
@@ -333,6 +364,9 @@ this.Player_instrument = function(_ctx,line,pitch,gate,rate,depth,square,cutoff,
    var c32 = 1e-08;
    var r89 = 270000.;
    var c42 = 1e-10;
+   var c43 = 0.0001;
+   var c44 = 0.00033;
+   var r64 = 470.;
    _ctx.lfo = (_ctx.lfo + (2.08333333333e-05 * rate));
    if((_ctx.lfo >= 1.))_ctx.lfo = ((-1.) + _ctx.lfo);
    var triangle = (1. + ((-4.) * this.abs(((-0.5) + _ctx.lfo))));
@@ -370,22 +404,26 @@ this.Player_instrument = function(_ctx,line,pitch,gate,rate,depth,square,cutoff,
    var send = this.Player_couple(_ctx._inst919,audio,(c27 * r79));
    _ctx.delay[_ctx.cursor] = this.Player_pole(_ctx._inst1097,send,(c25 * r75));
    _ctx.cursor = ((((1|0) + _ctx.cursor) % (16384|0))|0);
-   var headphones = this.tanh(this.Player_amplifier(_ctx._inst1156,(audio * volume),r87,c41,r88,c45));
-   var speaker = this.tanh(this.Player_amplifier(_ctx._inst1256,(audio * volume),(r84 + r85),c32,r89,c42));
+   var pin7 = this.tanh(this.Player_amplifier(_ctx._inst1156,(audio * volume),r87,c41,r88,c45));
+   var pin1 = this.tanh(this.Player_amplifier(_ctx._inst1256,(audio * volume),(r84 + r85),c32,r89,c42));
+   var headphones = this.Player_loadedOutput(_ctx._inst138a,pin7,c44,(1. / (0.0625 + (1. / r64))));
+   var speaker = this.Player_loadedOutput(_ctx._inst148a,pin1,c43,8.);
    if((probe < 0.5))return headphones;
    if((probe < 1.5))return speaker;
    if((probe < 2.5))return vco;
    if((probe < 3.5))return modulation;
    if((probe < 4.5))return mix;
    if((probe < 5.5))return audio;
-   return echo;
+   if((probe < 6.5))return echo;
+   if((probe < 7.5))return pin7;
+   return pin1;
 }
-this.Player__ctx_type_4_init = function(){
+this.Player__ctx_type_5_init = function(){
    var _ctx = {};
-   _ctx._inst120 = this.Player__ctx_type_3_init();
+   _ctx._inst120 = this.Player__ctx_type_4_init();
    return _ctx;
 }
-this.Player_process_init = function() { return this.Player__ctx_type_4_init(); }
+this.Player_process_init = function() { return this.Player__ctx_type_5_init(); }
 this.Player_process = function(_ctx,input) { return this.Player_instrument(_ctx._inst120,input,220.,1.,2.,0.15,0.,1800.,0.18,0.45,0.7,0.); }
 this.Player_noteOn = function(_ctx,note,velocity,channel){
 }

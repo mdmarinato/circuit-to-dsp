@@ -28,13 +28,20 @@ Set the ribbon gate to **On** and vary pitch, LFO rate, depth and waveform. To h
 
 | Path | Evidence |
 | --- | --- |
-| Instrument | The [48 kHz Vult model](../web/references/monotron_delay.vult) drives the Studio bench and standalone player. Probes cover headphones, speaker, VCO (TP11), LFO (TP10), IC4D mix, VCF and PT2399 return. |
-| PDF extraction | The general extractor found 142 candidate components. It found value text for 132 and connected at least one pin on 63. These counts measure extraction coverage. For the recognized revision the CLI binds 18 values. These cover R71, R73 and C21, the R55/C15 input, the R79/C27 and R75/C25 delay path and the nine output components below. |
+| Instrument | The [48 kHz Vult model](../web/references/monotron_delay.vult) drives the Studio bench and standalone player. Probes cover headphones, speaker, VCO (TP11), LFO (TP10), IC4D mix, VCF, PT2399 return and both IC6A pins before output coupling. |
+| PDF extraction | The general extractor found 142 candidate components. It found value text for 132 and connected at least one pin on 63. These counts measure extraction coverage. For the recognized revision the CLI binds 21 values. These cover R71, R73 and C21, the R55/C15 input, the R79/C27 and R75/C25 delay path and the twelve output components below. |
 | Branch | **Inspect source branch** opens the [pin audit](../circuit2dsp/monotron_audit.py). **Simulate R71 branch** isolates R71, C21, R73 and a test load for ngspice comparison. An open wire blocks export. **Play full instrument** restores the instrument. |
 
-Headphones use C41 and R87 in series with R88 and C45 in parallel feedback. The speaker uses C32, R84 and R85 with R89 and C42 in parallel feedback. The [pin checks](../circuit2dsp/monotron_audit.py) verify shared wire groups. The model treats C40 as a link and omits output coupling and loads.
+Headphones use C41 and R87 in series with R88 and C45 in parallel feedback. The speaker uses C32, R84 and R85 with R89 and C42 in parallel feedback. The [pin checks](../circuit2dsp/monotron_audit.py) verify shared wire groups. C40 is marked CE and is modeled as a link. R63 and R86 must both read 0 Ω. The extractor uses the label below C44 to distinguish its 330 µF from the neighboring 6.3 V 100 µF label on C43.
 
-The [output tests](../tests/test_monotron_audit.py) compare each ideal inverting amplifier before limiting with ngspice. A 96,000-sample unit impulse at 48 kHz covers 32 logarithmic points per branch from 20 Hz to 20 kHz after bilinear frequency mapping. The maximum absolute complex transfer error must stay below 10⁻⁶. Both branches passed.
+| Probe | Schematic output | Assumed load | Output coupling corner |
+| --- | --- | --- | ---: |
+| Headphones | IC6A pin 7 through C44 and R63 to CN3, shunted by R64 (470 Ω) | Two 32 Ω channels in parallel, 15.47 Ω including R64 | 31.17 Hz |
+| Speaker | IC6A pin 1 through C43 and R86 to the internal speaker | 8 Ω | 198.94 Hz |
+
+Choose the corresponding **IC6A** probe to hear the signal before the coupling capacitor. These corners describe the final high-pass stage alone, using `1 / (2πRC)`. The schematic specifies the speaker diameter and power but gives no load impedance. The model treats the two paths as separately available monitors and omits jack switching, transducer frequency response and acoustic output.
+
+The [output tests](../tests/test_monotron_audit.py) compare both ideal inverting amplifiers with ngspice, first at the IC pins and then through the coupling capacitors into the stated loads. The test bypasses the nonlinear limiter. A 96,000-sample unit impulse at 48 kHz covers 32 logarithmic points per configuration from 20 Hz to 20 kHz after bilinear frequency mapping. All four configurations passed the maximum absolute complex transfer error limit of 10⁻⁶.
 
 The oscillator, transistor filter, PT2399 internals, output loads and control response are approximations. Full pin recovery, supply and bias behavior, and calibrated hardware comparisons are still open. [Physical validation plan](testing.md#monotron-delay-complete-circuit)
 

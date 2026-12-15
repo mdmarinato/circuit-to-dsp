@@ -238,12 +238,22 @@ fun {instance_name}_do() : real {{
         if components is None:
             return model
         inspected = inspected or {}
+        for link in ("R63", "R86"):
+            values = [
+                (part.get("valor"), part["valor_normalizado"])
+                for part in components if part["designador"] == link
+            ]
+            if values != [("0", 0)]:
+                raise ValueError(f"Expected a zero-ohm output link at {link}.")
         names = ("R71", "R73", "C21", "R75", "C25", "R79", "R55", "R88", "C15", "C27",
-                 "C41", "R87", "C45", "R84", "R85", "C32", "R89", "C42")
+                 "C41", "R87", "C45", "R84", "R85", "C32", "R89", "C42", "C43", "C44", "R64")
         for name in names:
             matches = [part["valor_normalizado"] for part in components if part["designador"] == name]
             if name in inspected:
-                if matches and matches != [inspected[name]]:
+                if matches and (
+                    len(matches) != 1 or not matches[0]
+                    or not math.isclose(matches[0], inspected[name], rel_tol=1e-12)
+                ):
                     raise ValueError(f"Conflicting instrument value for {name}.")
                 matches = [inspected[name]]
             if len(matches) != 1 or not matches[0] or not math.isfinite(matches[0]) or matches[0] <= 0:

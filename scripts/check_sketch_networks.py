@@ -262,6 +262,16 @@ def check_ac(repo):
     review, mapping = bind_parts(report, reference)
     review.update(confirmed=True, frequency_hz=1000, phase_deg=-45, output=mapping["out"])
     evidence, _ = validate(report, review)
+    # Repeat conversion with each other junction selected as the exported output.
+    outputs = {"out": evidence}
+    for junction in ("a", "b"):
+        wire = mapping[junction]
+        result, _ = validate(report, {**review, "output": wire})
+        if not np.allclose(
+            result["output_volts"], evidence["probes"][wire]["volts"], atol=1e-8, rtol=1e-6
+        ):
+            raise ValueError("Changing the output altered the measured junction voltage.")
+        outputs[junction] = result
     # The series drawing has a visible interruption to the left of the coil.
     broken = inspect_drawing((repo / "examples/ac-rlc-phasor.jpg").read_bytes())
     if not any(
@@ -269,7 +279,15 @@ def check_ac(repo):
         for item in broken["components"]
     ):
         raise ValueError("The unconnected inductor lead needs review.")
-    return {"three_mesh": evidence, "review": review, "series_coil_unresolved": True}
+    return {
+        "three_mesh": evidence,
+        "review": review,
+        "exports": {
+            junction: {k: result[k] for k in ("output_net", "output_volts", "max_vult_error")}
+            for junction, result in outputs.items()
+        },
+        "series_coil_unresolved": True,
+    }
 
 
 def check(directory, rotations=False, ac=False, extra_rotations=False, perspective=False):

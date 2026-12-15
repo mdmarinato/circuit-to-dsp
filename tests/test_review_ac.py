@@ -86,6 +86,18 @@ class ReviewedACTests(TestCase):
         with self.assertRaises(ValueError):
             passive_network(report, q)
 
+    def test_wrong_internal_probe_also_blocks_generation(self):
+        report, review = series()
+        branches, _, _ = passive_network(report, review)
+        measured = [[solve(branches, hz), 0j] for hz in (20, 100, 500, 1000, 5000, 10000, 20000)]
+        with (
+            patch("scripts.review_ac.ac_responses", return_value={"review": measured}),
+            patch("scripts.review_ac.analyze_netlist") as compiler,
+        ):
+            with self.assertRaisesRegex(ValueError, "phasors disagree"):
+                validate(report, review)
+            compiler.assert_not_called()
+
     def test_invalid_reference_blocks_generation(self):
         with (
             patch("scripts.review_ac.ac_responses", return_value={"review": [0j] * 7}),
@@ -104,6 +116,11 @@ class ReviewedACTests(TestCase):
     def test_compiled_filter_and_mutation(self):
         evidence, source = validate(*series())
         self.assertIn("fun filter_sample", source)
+        self.assertEqual(set(evidence["probes"]), {"probe", "mid"})
+        self.assertEqual(evidence["probes"]["probe"]["volts"], evidence["output_volts"])
+        mid = evidence["probes"]["mid"]
+        self.assertEqual(len(mid["transfer"]), len(evidence["analog_hz"]))
+        self.assertAlmostEqual(complex(*mid["volts"]), 100j / (100 + 10j), places=6)
         self.assertLess(evidence["max_vult_error"], 1e-6)
         self.assertAlmostEqual(complex(*evidence["output_volts"]), -400j / (100 + 10j), places=6)
         with patch("scripts.review_ac.impulse", return_value=(np.zeros(256), "bad")):

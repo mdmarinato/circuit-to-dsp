@@ -133,8 +133,8 @@ def instrument_values(parts):
     for chain in (
         ("R55", "C15"),
         ("R79", "C27", "R75", "C25"),
-        ("C41", "R87", "R88"),
-        ("C32", "R84", "R85", "C40", "R89"),
+        ("C41", "R87", "R88", "C44", "R63", "R64"),
+        ("C32", "R84", "R85", "C40", "R89", "C43", "R86"),
     ):
         seen = set()
         for a, b in zip(chain, chain[1:]):
@@ -163,6 +163,8 @@ def instrument_values(parts):
             "C32",
             "R89",
             "C42",
+            "C44",
+            "R64",
         )
     }
     for name, value in values.items():

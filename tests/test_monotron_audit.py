@@ -55,6 +55,14 @@ class MonotronAuditTests(TestCase):
         parts = inspect_drawing(pdf.read_bytes())["components"]
         values = instrument_values(parts)
         self.assertEqual(values["R89"], 270000)
+        self.assertAlmostEqual(values["C44"], 330e-6)
+        self.assertEqual(values["R64"], 470)
+        link = next(c for c in parts if c.get("id") == "R86")
+        original = link["pins"]
+        link["pins"] = [{"net": "X1"}, {"net": "X2"}]
+        with self.assertRaisesRegex(ValueError, "C43 to R86"):
+            instrument_values(parts)
+        link["pins"] = original
         self.assertAlmostEqual(values["C45"], 100e-12, places=16)
         cap = next(c for c in parts if c.get("id") == "C45")
         del cap["value_si"]
@@ -81,18 +89,42 @@ class MonotronAuditTests(TestCase):
         ):
             self.skipTest("Install ngspice and Vult")
         model = (root / "web/references/monotron_delay.vult").read_text()
-        for name, rin, cin, rf, cf in (
-            ("headphones", 68000, 1e-6, 68000, 100e-12),
-            ("speaker", 69000, 1e-8, 270000, 100e-12),
+        freq = np.geomspace(20, 20000, 32)
+        for name, rin, cin, rf, cf, cap, resistance, load in (
+            (
+                "headphones",
+                68000,
+                1e-6,
+                68000,
+                100e-12,
+                330e-6,
+                1 / (1 / 470 + 2 / 32),
+                "R64 out 0 470\nRLEFT out 0 32\nRRIGHT out 0 32",
+            ),
+            ("speaker", 69000, 1e-8, 270000, 100e-12, 100e-6, 8, "RSPK out 0 8"),
         ):
-            source = model.split("fun instrument")[0]
-            source += f"fun filter_sample(x:real, setting:real) : real {{ return amplifier(x, {rin}.0, {cin:.10e}, {rf}.0, {cf:.10e}); }}"
-            source += "\nfun process(input:real) : real { return filter_sample(input,1.0); }\nfun noteOn(note:int, velocity:int, channel:int) {}\nfun noteOff(note:int, channel:int) {}\nfun controlChange(control:int, value:int, channel:int) {}"
-            net = f".netlist\nC1 in a {cin}\nR1 a minus {rin}\nO1 out minus 0\nR2 out minus {rf}\nC2 out minus {cf}\n.end\n"
-            freq = np.geomspace(20, 20000, 32)
-            ref = np.array(ac_responses({name: net}, freq)[name])
-            samples, _ = render_filter(source, np.r_[1.0, np.zeros(95999)])
-            measured = (
-                np.exp(-2j * np.arctan(np.pi * freq[:, None] / FS) * np.arange(len(samples))) @ samples
-            )
-            self.assertLess(max(abs(ref - measured)), 1e-6, name)
+            for loaded in (False, True):
+                with self.subTest(name=name, loaded=loaded):
+                    # Compare the linear stages with the limiter bypassed.
+                    source = model.split("fun instrument")[0]
+                    amp = f"amplifier(x, {rin}.0, {cin:.10e}, {rf}.0, {cf:.10e})"
+                    result = f"loadedOutput({amp}, {cap:.10e}, {resistance:.12e})" if loaded else amp
+                    source += f"fun filter_sample(x:real, setting:real) : real {{ return {result}; }}"
+                    source += """
+fun process(input:real) : real { return filter_sample(input,1.0); }
+fun noteOn(note:int, velocity:int, channel:int) {}
+fun noteOff(note:int, channel:int) {}
+fun controlChange(control:int, value:int, channel:int) {}
+"""
+                    pin = "pin" if loaded else "out"
+                    net = (
+                        f".netlist\nC1 in a {cin}\nR1 a minus {rin}\nO1 {pin} minus 0\n"
+                        f"R2 {pin} minus {rf}\nC2 {pin} minus {cf}\n"
+                    )
+                    if loaded:
+                        net += f"C3 pin out {cap}\n{load}\n"
+                    ref = np.array(ac_responses({name: net + ".end\n"}, freq)[name])
+                    samples, _ = render_filter(source, np.r_[1.0, np.zeros(95999)])
+                    angles = -2j * np.arctan(np.pi * freq[:, None] / FS)
+                    measured = np.exp(angles * np.arange(len(samples))) @ samples
+                    self.assertLess(max(abs(ref - measured)), 1e-6, name)

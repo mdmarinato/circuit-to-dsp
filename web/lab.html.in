@@ -117,6 +117,7 @@ h1{margin:0;font-size:clamp(18px,3vw,26px);font-weight:700;letter-spacing:.04em}
 <section class="lab-files">
   <h2>Signal lab</h2>
   <p>Korg Monotron Delay schematic → Vult behavioral model → Web Audio at 48 kHz.</p>
+  <p>Headphone output assumes two 32 Ω channels in parallel with R64 after C44.</p>
   <p>This behavioral model follows the published signal path. Component-level and hardware validation remain partial. The audio callback runs JavaScript compiled from the Vult source below with vultc 0.4.15.</p>
   <nav class="files" aria-label="Download lab files">
     <a href="https://www.korg.com/download/global/monotron_delay_schematic/monotron_DELAY_sch.pdf">Official schematic PDF</a>
