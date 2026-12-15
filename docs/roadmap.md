@@ -39,6 +39,8 @@ Start from `main` and follow the [contribution guide](../.github/CONTRIBUTING.md
 
 ## Next ten checks
 
+[Progress on checks 1–6](recognition.md) includes CircuitJS source comparisons, a clipped suffix regression, controlled illumination and rotation, automatic anchors and graph checks for two additional filter layouts. All 26 external drawings still need review. Measurements on real phone photos and additional symbol families remain open.
+
 Run the existing benchmarks before each change. Record exact matches, incorrect drafts and abstentions separately. Keep development drawings out of the independent evaluation set.
 
 | Priority | Work | Acceptance check |

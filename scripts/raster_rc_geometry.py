@@ -14,6 +14,8 @@ def horizontal_bodies(ink, dpi):
     _, _, stats, _ = cv2.connectedComponentsWithStats(horizontal, connectivity=8)
     lines = [(int(x), int(y), int(w), int(h)) for x, y, w, h, _ in stats[1:]
              if 7 * unit <= w <= 45 * unit and h <= 2.5 * unit]
+    if len(lines) > 800:
+        raise ValueError("Crop the drawing to a single filter before checking symbols.")
     for first, second in combinations(lines, 2):
         (x1, y1, w1, h1), (x2, y2, w2, h2) = sorted((first, second), key=lambda line: line[1])
         gap = y2 + h2 / 2 - y1 - h1 / 2

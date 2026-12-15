@@ -29,6 +29,9 @@ MARKDOWN_FENCE = re.compile(
 
 def parse_text_netlist(text, *, markdown=False):
     text = text.replace("\r\n", "\n").replace("\r", "\n")
+    if not markdown and text.startswith("$ "):
+        from circuit2dsp.circuitjs import passive_lines
+        text = passive_lines(text)
     if markdown:
         blocks = [block for block in MARKDOWN_FENCE.finditer(text)
                   if block[2].lower() in {"spice", "netlist", "cir", "net"}]

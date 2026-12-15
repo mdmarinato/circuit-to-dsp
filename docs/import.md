@@ -11,7 +11,13 @@ Choose **Convert circuit** or drop one file onto Studio. Opening a file stops pl
 | Reviewed RC scans in PDF, PNG, JPG/JPEG or still GIF | [Low-pass](../fixtures/raster/low_pass_scan.pdf) · [High-pass](../fixtures/raster/high_pass_scan.pdf) |
 | Audited BMC011 PDF and compatible color scans | [Wave Animator manual](https://www.bartonmusicalcircuits.com/saw/documentation.pdf) · [Module guide and validation](bmc011.md#bmc011-wave-animator) |
 
-Files can be up to 10 MB. PDFs are limited to 20 pages and standalone images to 20 megapixels. Markdown can contain one fenced `spice` or `netlist` block, or one `.netlist … .end` block. If you have a board photo, supply its matching schematic or a verified netlist. Low-resolution schematics may need a clearer source or manual review. [Tested scan conditions](scans.md#degraded-scan-benchmark) · [Optional local OCR fallback](scans.md#low-resolution-ocr-fallback)
+Files can be up to 10 MB. PDFs are limited to 20 pages and standalone images to 20 megapixels. Markdown can contain one fenced `spice` or `netlist` block, or one `.netlist … .end` block. Studio can match the [published CGS26 board photo](references.md#cgs26-analog-logic). Other boards need a matching schematic or verified netlist. Low-resolution schematics may need a clearer source or manual review. [Tested scan conditions](scans.md#degraded-scan-benchmark) · [Optional local OCR fallback](scans.md#low-resolution-ocr-fallback)
+
+## Automatic detection in the current source tree
+
+With [local review tools](install.md#optional-features) installed, open a single scan and select **Detect circuit and wires**. Check the suggested ports and every label before confirming. A broken path requires a better drawing. [Supported layouts and examples](recognition.md)
+
+Studio also reads selected [CircuitJS text drawings](recognition.md#circuitjs-text-drawings). To load the Monotron instrument, use the [original Korg PDF](references.md#korg-monotron-delay). A match selects a known model.
 
 ## Component labels and connectivity
 

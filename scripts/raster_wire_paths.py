@@ -26,7 +26,7 @@ def joined_anchors(ink, bodies, anchors):
 class OrthogonalTrace:
     """Walk straight runs and suppress turns at ambiguous four-arm crossings."""
 
-    def __init__(self, ink, region, bodies):
+    def __init__(self, ink, region, bodies, *, detect_dots=False):
         left, top, right, bottom = region
         self.origin = left, top
         pixels = ink[top:bottom, left:right].astype(np.uint8)
@@ -38,10 +38,16 @@ class OrthogonalTrace:
         self.horizontal = cv2.morphologyEx(pixels, cv2.MORPH_OPEN, kernel).astype(bool)
         self.vertical = cv2.morphologyEx(pixels, cv2.MORPH_OPEN, kernel.T).astype(bool)
         crossing = np.zeros_like(pixels)
-        crossing[4:-4, 4:-4] = (
-            self.horizontal[4:-4, :-8] & self.horizontal[4:-4, 8:] &
-            self.vertical[:-8, 4:-4] & self.vertical[8:, 4:-4]
+        arm = 7 if detect_dots else 4
+        offset = 2 * arm
+        crossing[arm:-arm, arm:-arm] = (
+            self.horizontal[arm:-arm, :-offset] & self.horizontal[arm:-arm, offset:] &
+            self.vertical[:-offset, arm:-arm] & self.vertical[offset:, arm:-arm]
         )
+        if detect_dots:
+            # A solid junction fills the quadrants outside the two thin strokes.
+            solid = cv2.erode(pixels, np.ones((5, 5), np.uint8))
+            crossing[cv2.dilate(solid, np.ones((7, 7), np.uint8)) > 0] = 0
         self.crossing = cv2.dilate(crossing, np.ones((5, 5), np.uint8)).astype(bool)
         self.height, self.width = pixels.shape
 

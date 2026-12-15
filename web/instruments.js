@@ -23,10 +23,10 @@ function renderLibrary() {
       const button = document.createElement('button');
       button.textContent = item.name;
       const note = document.createElement('small');
-      note.textContent = {simulation:'Live circuit', module:'Live module', branch:'Live branch', player:'Live oscillator', drive:'Live amplifier'}[item.mode];
+      note.textContent = {simulation:'Live circuit', module:'Live module', instrument:'Live instrument', logic:'Analog logic', player:'Live oscillator', drive:'Live amplifier'}[item.mode];
       button.append(note);
       button.dataset.id = item.id;
-      const active = item.mode === 'branch' ? 'Monotron · R71 / C21' : item.name;
+      const active = item.name;
       if ($('#current').textContent === active) button.setAttribute('aria-current','true');
       button.disabled = !hostedStudio && item.mode === 'module';
       button.onclick = () => { $('#library').close(); openEntry(item); };
@@ -77,6 +77,7 @@ async function openEntry(item) {
   referenceAudio.pause();
   stopComparison();
   stopLive();
+  if (item.mode==='logic' || item.mode==='instrument') return openCatalogModel(item);
   if (item.mode === 'drive') return openDrive(item);
   if (item.mode === 'player' || item.mode === 'module') {
     $('#msg').textContent = 'Preparing ' + item.name + '…';
@@ -101,7 +102,7 @@ async function openEntry(item) {
   clearReferenceResult();
   selectTab('overview-tab');
   $('#measure-tab').click();
-  load(item.netlist, null, null, item.mode === 'branch' ? 'Monotron · R71 / C21' : item.name, configureContacts(item));
+  load(item.netlist, null, null, item.name, configureContacts(item));
 }
 
 // Use fresh solver state for offline tests. Never disturb the listening probe or live history.
@@ -306,10 +307,10 @@ function invalidateAnalysis() {
   $('#response').setAttribute('aria-label',nonlinear?'DC transfer from minus one to plus one volt':linearLabel);
   $('#response-note').textContent=nonlinear?'Static Shockley model. The curve shows 201 DC voltages. Playback uses one volt peak.':linearNote;
   const title = $('#circuit-name').textContent;
-  const original = library.find(item => item.name===title || (item.mode==='branch' && title==='Monotron · R71 / C21'));
+  const original = library.find(item => item.name===title || (item.mode==='instrument' && title==='Monotron · R71 / C21'));
   pairs('metadata', [['Circuit', title], ['Category', original?.category || 'Custom'],
     ['Source', original?.designer || 'User netlist or file'], ['Listening probe', nm(probe)],
-    ['Model', original?.mode==='branch' ? 'R71 / C21 branch only' : nonlinear ? 'Shockley junctions · 27 °C' : 'Linear simulation'],
+    ['Model', original?.mode==='instrument' ? 'R71 / C21 branch only' : nonlinear ? 'Shockley junctions · 27 °C' : 'Linear simulation'],
     ['SPICE reference', matched ? matched.name : 'No matching record']]);
   $('#scope-note').textContent = matched ? 'Validate OUT against five stored ngspice measurements and freshly compiled Vult at 48 kHz.' :
     'Validation checks the supported Vult output against the browser solver. No matching SPICE data is available.';

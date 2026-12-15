@@ -1,0 +1,19 @@
+// CGS26 analog logic, Ken Stone v1.2. Ideal voltage selection by mdmarinato.
+// Three inputs per bank, shared here for comparison. Unity span, trims bypassed.
+// Outputs in volts. Op-amp limits, diode recovery and the optional mixer are excluded.
+fun logic(a:real, b:real, c:real, output:real) : real {
+  val hi = if a > b then a else b;
+  val lo = if a < b then a else b;
+  val peak = if c > hi then c else hi;
+  val trough = if c < lo then c else lo;
+  if (output < 0.5) { return peak; }
+  if (output < 1.5) { return -peak; }
+  if (output < 2.5) { return trough; }
+  return -trough;
+}
+fun process(input:real) : real {
+  return logic(input, 0.0, -1.0, 0.0);
+}
+fun noteOn(note:int, velocity:int, channel:int) {}
+fun noteOff(note:int, channel:int) {}
+fun controlChange(control:int, value:int, channel:int) {}

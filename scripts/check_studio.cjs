@@ -351,7 +351,8 @@ async function main() {
     assert.ok(referenceNames.length>=9);
     for (const name of referenceNames) {
       const result = await page.evaluate(async name=>{
-        await openEntry(library.find(item=>item.name===name));
+        if (name==='Monotron Delay') openMonotronBranch();
+        else await openEntry(library.find(item=>item.name===name));
         await $('#verify').onclick();
         return validation;
       },name);
@@ -481,7 +482,7 @@ async function main() {
       await page.waitForFunction(id => {
         const entry = library.find(item => item.id === id);
         return document.querySelector("#current").textContent ===
-          (entry.mode === "branch" ? "Monotron · R71 / C21" : entry.name);
+          entry.name;
       }, id);
       assert.equal(page.url(), studioUrl);
       for (const selector of ["#circuit-workspace", "#validation-tab", "#play", "#export"])
@@ -501,7 +502,7 @@ async function main() {
         assert.deepEqual(await file.body(), fs.readFileSync(original));
       }
       assert.ok(await page.locator("#original-view").isVisible());
-      if (["bmc011","relaxation-oscillator","differential-drive"].includes(id)) {
+      if (["bmc011","relaxation-oscillator","differential-drive","cgs26","monotron-delay"].includes(id)) {
         const settings = page.locator("#live-controls input");
         const nominal = await page.locator("#reference-source").textContent();
         await page.click("#play");
@@ -541,6 +542,12 @@ async function main() {
         await emulator.waitForLoadState();
         assert.equal(emulator.url(), url + "/references/poc-00");
         assert.match(await emulator.title(), /Monotron Delay behavioral player/);
+        const samples = await emulator.evaluate(() => {
+          const state = engine.Player_instrument_init();
+          return Array.from({length:1024}, () =>
+            engine.Player_instrument(state,0,220,1,2,.15,0,1800,.18,.45,.7,0));
+        });
+        assert.ok(samples.every(Number.isFinite) && samples.some(x=>Math.abs(x)>.01));
         await emulator.close();
       } else {
         assert.equal(await emulatorLink.count(), 0);
@@ -880,7 +887,12 @@ async function main() {
         await page.locator("#file").setInputFiles(`fixtures/raster/${variant}.pdf`);
         await page.locator("#pdf-pages").getByText("Page 1 · Raster image", { exact: true }).waitFor({ state: "attached" });
         await page.locator("#pdf-details-label").click();
-        await generateOnPage();
+        if (variant === "high_pass_scan") {
+          await page.click("#proposal-auto");
+          await page.waitForFunction(()=>document.querySelector("#proposal-in").value==="691, 490");
+          assert.equal(await page.inputValue("#proposal-out"), "878, 490");
+          assert.equal(await page.inputValue("#proposal-ground"), "821, 590");
+        } else await generateOnPage();
         await page.locator("#proposal-message").getByText(/Review the highlighted routes/).waitFor();
         assert.equal(await page.locator("#proposal-overlay polyline").count(), 4);
         await page.locator("#proposal-evidence summary").first().click();
@@ -969,7 +981,22 @@ async function main() {
       console.log(`${kind}: impulse error ${maxImpulseError.toExponential(3)}, ngspice errors ${maxGainError.toExponential(3)} dB / ${maxPhaseError.toExponential(3)}°`);
     }
 
+    const behavior = await page.evaluate(() => {
+      const dsp = liveKernels, settings=[220,0,2,.25,1,1800,.05,.7,.7];
+      const state = dsp.Monotron_delay_instrument_init();
+      const tap = Array.from({length:6000},(_,i)=>dsp.Monotron_delay_instrument(state,Number(i===0),...settings,6));
+      const muted = dsp.Monotron_delay_instrument_init();
+      return {
+        delay:tap.findIndex(x=>Math.abs(x)>1e-8),
+        silent:Math.abs(dsp.Monotron_delay_instrument(muted,0,...settings,0)),
+        logic:[0,1,2,3].map(i=>dsp.Cgs26_logic(-3,2,1,i))
+      };
+    });
+    assert.deepEqual(behavior,{delay:2400,silent:0,logic:[2,-2,-3,3]});
     await page.locator("#file").setInputFiles("examples/monotron_DELAY_sch.pdf");
+    await page.getByText('Monotron Delay loaded.',{exact:false}).waitFor();
+    assert.match(await page.locator("#reference-source").textContent(), /fun instrument/);
+    await page.click('#audit');
     await page.locator("#audit-panel").waitFor();
     assert.equal(await page.locator("#audit-terminals li").count(), 6);
     await page.locator("#audit-simulate").click();

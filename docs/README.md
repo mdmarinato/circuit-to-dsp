@@ -9,7 +9,8 @@
 
 ## Check the evidence
 
-- [Reference circuits](references.md) covers the Falstad oscillator and the audited Monotron Delay branch.
+- [Reference circuits](references.md) covers the Falstad oscillator, Monotron Delay and CGS26 Analog Logic.
+- [Schematic recognition](recognition.md) documents automatic detection, external drawings and review limits.
 - [BMC011 Wave Animator](bmc011.md) records the pin audit, scan tests and audio model.
 - [Scan benchmarks](scans.md) compares recognition across layouts, resolutions and failure cases.
 - [Hardware and accessibility](testing.md) separates automated checks from physical trials.
