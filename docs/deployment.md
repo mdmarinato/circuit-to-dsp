@@ -35,7 +35,7 @@ Run `python3 scripts/check_public.py` with curl installed. The [Studio monitor](
 
 If the public check fails, compare with the loopback checks below. If only public settings fail, check that the Worker forwards `X-Resistance-Fraction`. Scheduled checks can be delayed and cannot detect every outage.
 
-## Deploy 0.4.0
+## Deploy 0.4.1
 
 Run this in Bash as the service checkout owner. It checks the release commit before loading its deployment script. The dependency versions are unchanged from 0.3.2.
 
@@ -43,8 +43,8 @@ Run this in Bash as the service checkout owner. It checks the release commit bef
 (
   set -eu
   cd "$(systemctl show circuit2vult.service -p WorkingDirectory --value)"
-  ref=refs/tags/v0.4.0
-  rev=eae3bb0e30e9b863166f80418904b96f62899689
+  ref=refs/tags/v0.4.1
+  rev=c8f11e693af619f31833c4b5883c4a7f55dcc5cb
   git fetch --no-tags origin "$ref"
   test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$rev"
   script=$(mktemp)
@@ -54,7 +54,7 @@ Run this in Bash as the service checkout owner. It checks the release commit bef
 )
 ```
 
-After the local checks pass, confirm the version on the public host and test a 50% export through the Worker. The deployment script checks loopback only.
+After the local checks pass, confirm the public Studio title shows 0.4.1 and run `python3 scripts/check_public.py` to test both hosts. The deployment script checks loopback only.
 
 ## Deployment history
 

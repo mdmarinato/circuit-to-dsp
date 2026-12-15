@@ -12,7 +12,7 @@ Save these three files in the same directory. The archive includes the guides th
 - [poc-00.html](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.4.1/poc-00.html) is the standalone Monotron Delay behavioral player.
 - [SHA256SUMS.txt](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.4.1/SHA256SUMS.txt) lists both hashes.
 
-Run `sha256sum -c SHA256SUMS.txt` on Linux or `shasum -a 256 -c SHA256SUMS.txt` on macOS. Both files should report `OK`. In PowerShell, run `Get-FileHash -Algorithm SHA256 -Path circuit2dsp-0.4.1.tar.gz,poc-00.html` and compare each hash with the corresponding entry. Stop if a hash differs.
+Run `sha256sum -c SHA256SUMS.txt` on Linux or `shasum -a 256 -c SHA256SUMS.txt` on macOS. Both files should report `OK`. In PowerShell, run `Get-FileHash -Algorithm SHA256 -Path circuit2dsp-0.4.1.tar.gz,poc-00.html` and compare each hash with the corresponding entry. Stop if a hash differs. A [copy of the checksums](../downloads/v0.4.1/SHA256SUMS.txt) is also in the repository.
 
 ## Run locally
 

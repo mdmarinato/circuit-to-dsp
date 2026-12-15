@@ -10,7 +10,7 @@
 - Added a [public export check](docs/deployment.md#check-a-public-deployment) for both Studio addresses. It verifies the selected potentiometer value in the generated Vult source.
 - Clarified the difference between the Studio library and the legacy audio catalog. Added OCR tool credits and checks for absolute guide links in release notes.
 
-[Release notes](downloads/v0.4.1/README.md) · [Downloads](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.4.1)
+[Release notes](downloads/v0.4.1/README.md) · [Checksums](downloads/v0.4.1/SHA256SUMS.txt) · [Downloads](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.4.1)
 
 ## 0.4.0 · 2026-12-15
 
