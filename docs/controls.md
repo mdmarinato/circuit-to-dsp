@@ -32,6 +32,6 @@ Each ladder has four nominal ngspice comparisons. The nine editable circuits and
 
 ## Check an exported setting
 
-For a 50% potentiometer setting, inspect `process(x)` in **Vult source**. It should call `filter_sample(x, 0.5)`. If a hosted export shows `1.0` instead, [run Studio locally](install.md#run-locally) and export again. A proxy must forward `X-Resistance-Fraction` to preserve the selected position.
+For a 50% potentiometer setting, inspect `process(x)` in **Vult source**. It should call `filter_sample(x, 0.5)`. If a hosted export shows `1.0` instead, [run Studio locally](install.md#run-locally) and export again. The browser validation passes the setting directly to the compiled filter. It can pass even when the default in `process(x)` is wrong. A proxy must [forward the setting on both routes](deployment.md#check-a-public-deployment).
 
 [Measure the output](validation.md) · [Import your own circuit](import.md)

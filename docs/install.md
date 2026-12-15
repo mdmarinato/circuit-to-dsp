@@ -6,7 +6,7 @@ Use [Studio online](https://circuit2dsp.mdmarinato.dpdns.org/) to try a circuit 
 
 ## Verify the download
 
-Save these three files in the same directory.
+Save these three files in the same directory. The archive contains the original v0.3.2 source and its single README. The [online guides](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/README.md) include later documentation corrections.
 
 - [circuit2dsp-0.3.2.tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.3.2/circuit2dsp-0.3.2.tar.gz) contains the source, examples and tests.
 - [poc-00.html](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.3.2/poc-00.html) is the standalone Monotron Delay behavioral player.

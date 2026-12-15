@@ -11,6 +11,7 @@ root = Path(__file__).resolve().parents[1]
 tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root)
 files = [root / name for name in tracked.decode().split("\0") if name]
 links = re.compile(r"\]\(<?([^\s)>]*)")
+repo_url = "https://github.com/mdmarinato/circuit2dsp/blob/main/"
 errors = []
 
 
@@ -38,7 +39,8 @@ for source in sorted(path for path in files if path.suffix == ".md" and path.is_
         if not link:
             errors.append(f"{source.relative_to(root)}: empty link")
             continue
-        target = urlsplit(link)
+        # GitHub renders release notes outside the repository, so guide URLs are absolute.
+        target = urlsplit("/" + link[len(repo_url):] if link.startswith(repo_url) else link)
         if target.scheme or target.netloc:
             continue
         path = unquote(target.path)
