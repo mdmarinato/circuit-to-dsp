@@ -17,7 +17,7 @@ from circuit2dsp.bmc011_scan import read_scan as read_bmc011_scan
 from circuit2dsp.circuit_catalog import listed_examples
 from circuit2vult.triage import page_summary
 from circuit2dsp.circuit_graph import missing_models, parse_text_netlist, to_netlist
-from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
+from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_graph, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
 from circuit2dsp.monotron_audit import FIXTURE as MONOTRON_FIXTURE, audit_monotron
 from circuit2dsp.scan_terminals import find_opamp_terminals
 from scripts.review_raster_rc import open_scan_image, propose_scan, review_image, review as review_raster
@@ -132,7 +132,13 @@ class ConverterHandler(BaseHTTPRequestHandler):
 
     def reply_graph(self, graph, pdf=None, pages=None):
         payload = {"graph": graph, "netlist": to_netlist(graph), "pages": pages or []}
-        if reason := missing_models(graph):
+        reason = missing_models(graph)
+        if not reason and any(part["kind"] == "d" for part in graph["components"]):
+            try:
+                analyze_graph(graph, None)
+            except ValueError as exc:
+                reason = str(exc)
+        if reason:
             payload["message"] = reason + " The previous circuit remains active. Download the recognized graph for inspection."
         origin = graph["components"][0]["origin"]
         if pdf is not None and origin["kind"] == "pdf_vector":
@@ -308,6 +314,8 @@ class ConverterHandler(BaseHTTPRequestHandler):
                         kernel = subprocess.check_output([compiler, "-jscode", model], text=True, timeout=15)
                         if "this.Circuit_filter_sample = function(" not in kernel:
                             raise ValueError("The browser compiler could not build this model.")
+                        if result["kind"] == "diode_network":
+                            kernel = "this.abs = Math.abs; this.exp = Math.exp;\n" + kernel
                         result["kernel"] = kernel
                     self.reply_json(200, result)
                     return

@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "diode-clipper",
+  "name": "Symmetric diode clipper",
+  "designer": "Circuit2DSP",
+  "type": "analog",
+  "example": {
+    "listed": true,
+    "status": "reference"
+  },
+  "studio": {
+    "category": "Wave shaping",
+    "mode": "simulation",
+    "netlist": ".netlist\nR1 in out 4k7\nR2 out 0 47k\nD1 out 0 DSI\nD2 0 out DSI\n.end",
+    "dc_reference": true
+  }
+}

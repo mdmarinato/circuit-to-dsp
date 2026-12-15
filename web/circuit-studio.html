@@ -192,9 +192,9 @@
 <p id="capture-status" role="status"></p>
 <div role="tabpanel" id="measurements" aria-labelledby="measure-tab">
 <div class="chart-grid">
-<div><div class="legend"><span>Gain · dB</span><span>Phase · degrees</span><small>Frequency · Hz</small></div>
+<div><div id="response-legend" class="legend"><span>Gain · dB</span><span>Phase · degrees</span><small>Frequency · Hz</small></div>
 <canvas id="response" width="960" height="238" role="img" aria-label="Probe response from 20 Hz to 20 kHz"></canvas></div>
-<div><dl class="readings" id="readings"></dl><small>Probe response at 48 kHz using an 8,192-sample impulse. THD uses a coherent sine near the selected pitch. Latency is the impulse peak index.</small></div>
+<div><dl class="readings" id="readings"></dl><small id="response-note">Probe response at 48 kHz using an 8,192-sample impulse. THD uses a coherent sine near the selected pitch. Latency is the impulse peak index.</small></div>
 </div>
 </div>
 <div role="tabpanel" id="compare" aria-labelledby="compare-tab" hidden>
@@ -269,12 +269,47 @@ function nodeId(name){
   if(!(node in NI)){NI[node]=nodes.length;nodes.push(node);}
   return NI[node];
 }
+const junctions=new Map([['dsi',[1e-12,1]],['dschottky',[1e-7,1.05]]]);
+function diodeNetwork(){return C.some(c=>c.k==='D')}
+function preparePort(){
+  const diodes=C.filter(c=>c.k==='D');
+  if(!diodes.length)return;
+  if(!NI.out || N>13 || C.length>32 || diodes.length>4 ||
+     C.some(c=>c.k!=='D' && (c.k!=='R'||isPot(c)||c.v<1||c.v>1e6)))
+    throw Error('Use fixed resistors (1 Ω to 1 MΩ) and up to four diodes across one node pair.');
+  const {a,b}=diodes[0];
+  const terms=diodes.map(c=>{
+    const sign=c.a===a && c.b===b?1:c.a===b && c.b===a?-1:0;
+    if(!sign || !junctions.has(c.model))throw Error('Use DSI or DSCHOTTKY across one node pair.');
+    const [current,n]=junctions.get(c.model);
+    return {scale:sign*current,exponent:sign/(n*8.617333262145e-5*300.15)};
+  });
+  const z=Ainv.map(row=>(row[a-1]||0)-(row[b-1]||0));
+  const resistance=(z[a-1]||0)-(z[b-1]||0);
+  if(!(resistance>0) || Math.abs(z[N])<1e-12 || Math.abs(z[NI.out-1])<1e-12)
+    throw Error('The diode port must be driven and affect OUT.');
+  Ainv.port={a,b,z,resistance,terms};
+}
+function solvePort({a,b,z,resistance,terms}){
+  const drive=(x[a-1]||0)-(x[b-1]||0);
+  let lo=Math.min(0,drive),hi=Math.max(0,drive);
+  for(let j=0;j<36;j++){
+    const voltage=(lo+hi)/2;
+    let current=0;
+    for(const term of terms)current+=term.scale*Math.expm1(term.exponent*voltage);
+    if(voltage+resistance*current<drive)lo=voltage;
+    else hi=voltage;
+  }
+  const correction=((lo+hi)/2-drive)/resistance;
+  for(let i=0;i<M;i++)x[i]+=z[i]*correction;
+}
 function addPart(name,kind,pins,value){
   const [first,second,third]=pins.map(nodeId);
   if(kind==='O')C.push({n:name,k:kind,o:first,a:second,b:third});
   else{
     if(first===second)throw Error(name+' has both ends on one node');
-    C.push({n:name,k:kind,a:first,b:second,v:value,v0:value});
+    if(kind==='D')C.push({n:name,k:kind,a:first,b:second,model:value.toLowerCase()});
+    else C.push({n:name,k:kind,a:first,b:second,v:value,v0:value});
   }
 }
 function finishCircuit(){
@@ -287,16 +322,17 @@ function parse(t){
   resetCircuit();
   const block=/\.netlist([\s\S]*?)\.end/i.exec(t);
   if(!block&&/%PDF/.test(t.slice(0,8)))throw Error('No text netlist found');
+  if(/^\s*\.model\b/im.test(t) && /^\s*d\w+\s/im.test(t))throw Error('Custom diode model cards are unsupported.');
   for(const row of (block?block[1]:t).split('\n')){
     const line=row.trim();
     if(!line||line[0]==='*'||line[0]==='.')continue;
     const fields=line.split(/\s+/),name=fields[0].toUpperCase();
     const kind=name.startsWith('VR')?'R':name[0];
     const pins=fields.slice(1,kind==='O'?4:3);
-    if(!/^(?:VR|[RCLO])[A-Z0-9_]+$/.test(name)||fields.length!==4||
+    if(!/^(?:VR|[RCLOD])[A-Z0-9_]+$/.test(name)||fields.length!==4||
        !pins.every(node=>/^[a-z0-9_]+$/i.test(node)))throw Error('Invalid component line: '+line);
     if(C.some(c=>c.n===name))throw Error('Duplicate component: '+name);
-    addPart(name,kind,pins,kind==='O'?null:val(engineeringValue(fields[3],kind)));
+    addPart(name,kind,pins,kind==='O'?null:kind==='D'?fields[3]:val(engineeringValue(fields[3],kind)));
   }
   finishCircuit();
 }
@@ -305,7 +341,7 @@ function loadGraph(graph){
   resetCircuit();
   for(const part of graph.components){
     const kind=part.kind==='vr'?'R':part.kind.toUpperCase();
-    addPart(part.id.toUpperCase(),kind,part.pins.map(pin=>pin.node),part.value);
+    addPart(part.id.toUpperCase(),kind,part.pins.map(pin=>pin.node),kind==='D'?part.literal:part.value);
   }
   finishCircuit();
 }
@@ -315,12 +351,16 @@ function inv(A){const n=A.length,I=A.map((r,i)=>{const z=new Float64Array(n);z[i
 function build(){const T=1/fs,ops=C.filter(c=>c.k=='O');M=N+1+ops.length;const A=Array.from({length:M},()=>new Float64Array(M));
  const st=(a,b,g)=>{if(a){A[a-1][a-1]+=g;if(b)A[a-1][b-1]-=g}if(b){A[b-1][b-1]+=g;if(a)A[b-1][a-1]-=g}};
  for(const c of C){if(c.k=='R')c.g=1/c.v;if(c.k=='C')c.g=2*c.v*fs;if(c.k=='L')c.g=T/(2*c.v);if(c.g){st(c.a,c.b,c.g);c.h=c.h||0}}
- const i0=NI.in-1;A[i0][N]=1;A[N][i0]=1;ops.forEach((o,j)=>{const r=N+1+j;o.r=r;if(o.o)A[o.o-1][r]=1;if(o.a)A[r][o.a-1]-=1;if(o.b)A[r][o.b-1]+=1});Ainv=inv(A)}
+ const i0=NI.in-1;A[i0][N]=1;A[N][i0]=1;ops.forEach((o,j)=>{const r=N+1+j;o.r=r;if(o.o)A[o.o-1][r]=1;if(o.a)A[r][o.a-1]-=1;if(o.b)A[r][o.b-1]+=1});Ainv=inv(A);preparePort()}
 const rhs=()=>new Float64Array(M);let R_=null;
 function step(u){
   R_=R_&&R_.length==M?R_:rhs();
   R_.fill(0);R_[N]=u;for(const c of C)if(c.h!==undefined){const h=c.h*(c.k=='C'?1:-1);if(c.a)R_[c.a-1]+=h;if(c.b)R_[c.b-1]-=h}
   for(let i=0;i<M;i++){const r=Ainv[i];let q=0;for(let j=0;j<M;j++)q+=r[j]*R_[j];x[i]=q}
+  if(Ainv.port){
+    solvePort(Ainv.port);
+    for(const c of C)if(c.k==='D')c.vd=(x[c.a-1]||0)-(x[c.b-1]||0);
+  }
   for(const c of C)if(c.g){const vd=(c.a?x[c.a-1]:0)-(c.b?x[c.b-1]:0);c.vd=vd;if(c.k=='R')c.i=vd*c.g;else if(c.k=='C'){c.i=c.g*vd-c.h;c.h=2*c.g*vd-c.h}else{c.i=c.g*vd+c.h;c.h=2*c.g*vd+c.h}}
   return x[probe-1];
 }
@@ -333,13 +373,33 @@ function layout(){const adj=nodes.map(()=>[]);C.forEach(c=>{const p=c.k=='O'?[c.
  const d={[NI.in]:0},q=[NI.in];while(q.length){const a=q.shift();adj[a].forEach(b=>{if(b&&!(b in d)){d[b]=d[a]+1;q.push(b)}})}nodes.forEach((_,i)=>i&&!(i in d)&&(d[i]=0));
  const lv={},md=Math.max(1,...Object.values(d));Object.keys(d).forEach(i=>(lv[d[i]]=lv[d[i]]||[]).push(+i));pos={};
  Object.entries(lv).forEach(([k,a])=>a.forEach((n,j)=>pos[n]={x:90+k/md*820,y:90+(j+1)*(235/(a.length+1))+(k%2)*26}))}
+// Route parallel branches together, independent of their terminal order.
+function branchGeometry(c){
+  const group=C.filter(p=>p.k!=='O' && ((p.a===c.a && p.b===c.b)||(p.a===c.b && p.b===c.a)));
+  const count=group.length,index=group.indexOf(c);
+  if(!c.a||!c.b){
+    const node=pos[c.a||c.b];
+    const gap=Math.min(240,780/Math.max(1,count-1)),width=(count-1)*gap;
+    const left=Math.max(110,Math.min(890-width,node.x-width/2));
+    const x=left+gap*index,y=390;
+    const path=c.a?`M${node.x} ${node.y} L${x} 325 V470`:`M${x} 470 V325 L${node.x} ${node.y}`;
+    return {path,x,y,angle:c.a?90:-90};
+  }
+  const A=pos[c.a],B=pos[c.b],dx=B.x-A.x,dy=B.y-A.y,length=Math.hypot(dx,dy)||1;
+  const offset=count===1?13:(index-(count-1)/2)*(c.a<c.b?1:-1)*72;
+  const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,x=mx-dy/length*offset,y=my+dx/length*offset;
+  const path=`M${A.x} ${A.y}Q${2*x-mx} ${2*y-my} ${B.x} ${B.y}`;
+  return {path,x,y,angle:Math.atan2(dy,dx)*180/Math.PI};
+}
 function draw(){layout();let s='<defs><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M30 480Q500 455 970 480" fill="none" stroke="var(--line)" stroke-width="2"/><text class="nt" x="500" y="506">GROUND</text>';
- const gc={};C.forEach((c,k)=>{const col=c.k=='R'?'--c':c.k=='C'?'--a':'--b';let P;
+ C.forEach((c,k)=>{const col=c.k=='R'?'--c':c.k=='C'?'--a':'--b';let P;
   if(c.k=='O'){const q=[c.o,c.a,c.b].map(n=>pos[n]),mx=(q[0].x+q[1].x+q[2].x)/3,my=(q[0].y+q[1].y+q[2].y)/3;
    s+=`<g class="comp" data-c="${c.n}"><path class="base" d="M${q[0].x} ${q[0].y}L${mx} ${my}L${q[1].x} ${q[1].y}M${mx} ${my}L${q[2].x} ${q[2].y}"/><path d="M${mx-18} ${my-18}L${mx+22} ${my}L${mx-18} ${my+18}Z" fill="none" stroke="var(--b)" stroke-width="2.5" filter="url(#g)"/><text x="${mx}" y="${my+34}">${c.n}</text></g>`;return}
-  const A=pos[c.a]||{x:pos[c.b].x,y:470},B=pos[c.b]||{x:pos[c.a].x,y:470};if(!c.a||!c.b){const n=c.a||c.b;gc[n]=(gc[n]||0)+1;const o=(gc[n]-1)*34;(c.a?B:A).x+=o;(c.a?B:A).y=470-o*.15}
-  const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy)||1,cx=mx-dy/l*26,cy=my+dx/l*26,d=`M${A.x} ${A.y}Q${cx} ${cy} ${B.x} ${B.y}`;
-  s+=`<g class="comp" data-c="${c.n}" id="e${k}"><path class="base" d="${d}"/><path class="w" id="w${k}" d="${d}" stroke="var(${col})"/><text x="${(mx+cx)/2}" y="${(my+cy)/2-8}">${c.n} · <tspan id="l${k}">${fmt(c.v)}</tspan></text></g>`});
+  const {path,x,y,angle}=branchGeometry(c);
+  const symbol=c.k==='D'?`<g transform="translate(${x} ${y}) rotate(${angle})" stroke="var(--b)" stroke-width="3">
+    <path d="M-12 -13 L11 0 L-12 13 Z M12 -14 V14" fill="var(--bg)"/></g>`:'';
+  s+=`<g class="comp" data-c="${c.n}" id="e${k}"><path class="base" d="${path}"/><path class="w" id="w${k}" d="${path}" stroke="var(${col})"/>
+    ${symbol}<text x="${x}" y="${y-(symbol?25:8)}">${c.n} · <tspan id="l${k}">${c.model?.toUpperCase()||fmt(c.v)}</tspan></text></g>`});
  nodes.forEach((n,i)=>{if(!i)return;const p=pos[i];s+=`<g data-c="N:${n}"><circle class="nd" id="n${i}" cx="${p.x}" cy="${p.y}" r="9" fill="var(--a)" data-i="${i}"/><text class="nt" x="${p.x}" y="${p.y-22}">${nm(i)}</text></g>`});
  $('#svg').innerHTML=s;
  for(const point of $('#svg').querySelectorAll('.nd')){
@@ -373,21 +433,25 @@ function gen(){
  updateParts();
  $('#circuit-summary').textContent=C.map(c=>c.k==='O'
    ? `${c.n}: output ${nm(c.o)}, negative input ${nm(c.a)}, positive input ${nm(c.b)}`
+   : c.k==='D' ? `${c.n} ${c.model} anode ${nm(c.a)}, cathode ${nm(c.b)}`
    : `${c.n} ${fmt(c.v)} between ${nm(c.a)} and ${nm(c.b)}`).join('; ')+`. Listening at ${nm(probe)}.`;
  const L=(c,t)=>`<span class="ln" data-c="${c}">${t}</span>`;let h=L('',`<i>// Circuit2DSP · generated live from the netlist\n// fs = ${fs} Hz · trapezoidal companion models</i>`),v=[];
  C.forEach(c=>{const e=nm(c.a);if(c.k=='O')h+=L(c.n,`<i>// ${c.n} ideal op-amp: v(${nm(c.b)}) − v(${nm(c.a)}) = 0 → drives ${nm(c.o)}</i>`);
+  else if(c.k==='D')h+=L(c.n,`I_${c.n} = Is · (exp((${e} − ${nm(c.b)}) / (n · VT)) − 1)  <i>// ${c.model} at 27 °C</i>`);
   else if(c.k=='R')h+=L(c.n,`val g_${c.n} = 1/${fmt(c.v)};   <i>// ${nm(c.a)} ↔ ${nm(c.b)}</i>`);
   else h+=L(c.n,`val geq_${c.n} = ${fmt(c.g)}; mem ih_${c.n};   <i>// ${c.k=='C'?'2·C·fs':'T/2L'}, ${nm(c.a)} ↔ ${nm(c.b)}</i>`)});
  h+='\n';for(let i=1;i<=N;i++){const t=[],r=[],cs=['N:'+nodes[i]];
   if(i==NI.in){h+=L(cs[0],`${nm(i)} = input signal  <i>→</i> <b class="v" data-v="${i}">0</b>`);continue}
   C.forEach(c=>{const nn=c.k=='O'?(c.o==i?'I_'+c.n:''):'';if(c.k=='O'){if(c.o==i){t.push(nn);cs.push(c.n)}return}
-   if(c.a!=i&&c.b!=i)return;cs.push(c.n);const o=c.a==i?c.b:c.a,g=(c.k=='R'?'g_':'geq_')+c.n;t.push(`${g}·(${nm(i)}−${nm(o)})`);
+   if(c.a!=i&&c.b!=i)return;cs.push(c.n);
+   if(c.k==='D'){t.push((c.a===i?'':'−')+'I_'+c.n);return}
+   const o=c.a==i?c.b:c.a,g=(c.k=='R'?'g_':'geq_')+c.n;t.push(`${g}·(${nm(i)}−${nm(o)})`);
    if(c.k!='R'){const sg=(c.k=='C')==(c.a==i)?'+':'−';r.push(sg+' ih_'+c.n)}});
   h+=L(cs.join(' '),`KCL ${nm(i)}: ${t.join(' + ')} = ${r.join(' ')||'0'}  <i>→</i> <b class="v" data-v="${i}">0</b>`)}
  h+='\n'+L('',`fun process(u) { solve KCL (${M}×${M}) ; return ${nm(probe)}; }`);C.forEach(c=>{if(c.k=='C')h+=L(c.n,`ih_${c.n} = 2·geq_${c.n}·Δv − ih_${c.n};`);if(c.k=='L')h+=L(c.n,`ih_${c.n} = 2·geq_${c.n}·Δv + ih_${c.n};`)});
  $('#code').innerHTML=h}
 function controls(){
-  const parts=C.filter(c=>c.k!=='O').sort((a,b)=>Number(isPot(b))-Number(isPot(a)) || a.n.localeCompare(b.n));
+  const parts=C.filter(c=>c.k!=='O' && c.k!=='D').sort((a,b)=>Number(isPot(b))-Number(isPot(a)) || a.n.localeCompare(b.n));
   $('#ctl').replaceChildren(...parts.map(c=>{
     const pot=isPot(c);
     const box=document.createElement('div');
@@ -413,6 +477,10 @@ function controls(){
     };
     slider.oninput=()=>{
       c.v=c.v0*(pot?slider.value/100:10**slider.value);
+      if(diodeNetwork()){
+        c.v=Math.min(1e6,Math.max(1,c.v));
+        slider.value=Math.log10(c.v/c.v0);
+      }
       refresh();
       dirty=1;
       resetMeasurement();
@@ -558,7 +626,7 @@ function load(t,graph,preview,title="Edited netlist",contacts=null){
 function frame(){
  if(!referenceResult.hidden){requestAnimationFrame(frame);return}
  if(!playing)run(800);if(dirty){dirty=0;try{build();gen()}catch(e){$('#msg').textContent=e.message}}
- C.forEach((c,k)=>{if(c.k=='O')return;const w=$('#w'+k);if(!w)return;const o=+w.dataset.o||0;w.dataset.o=o-c.vd*40;w.style.strokeDashoffset=reducedMotion.matches?'0':w.dataset.o;w.style.opacity=.3+Math.min(.7,Math.abs(c.vd||0)*1.4);const l=$('#l'+k);if(l)l.textContent=fmt(c.v)});
+ C.forEach((c,k)=>{if(c.k=='O')return;const w=$('#w'+k);if(!w)return;const o=+w.dataset.o||0;w.dataset.o=o-c.vd*40;w.style.strokeDashoffset=reducedMotion.matches?'0':w.dataset.o;w.style.opacity=.3+Math.min(.7,Math.abs(c.vd||0)*1.4);const l=$('#l'+k);if(l)l.textContent=c.model?.toUpperCase()||fmt(c.v)});
  for(let i=1;i<=N;i++){const e=$('#n'+i),v=x[i-1]||0;if(e){e.setAttribute('r',8+Math.min(18,Math.abs(v)*12+(i==probe?4:0)));e.setAttribute('fill',v>=0?'var(--a)':'var(--b)');e.style.opacity=.55+Math.min(.45,Math.abs(v))}}
  document.querySelectorAll('[data-v]').forEach(e=>e.textContent=(x[e.dataset.v-1]||0).toFixed(3)+' V');
  const sc=$('#scope'),g=sc.getContext('2d'),st=getComputedStyle(document.documentElement);g.clearRect(0,0,300,70);
@@ -694,7 +762,7 @@ function modelRequest(){
 function currentNetlist(nominalPot=false){
   return C.map(c=>c.k==='O'
       ? [c.n,nodes[c.o],nodes[c.a],nodes[c.b]].join(' ')
-      : [c.n,nodes[c.a],nodes[c.b],(nominalPot&&isPot(c)?c.v0:c.v).toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:20})].join(' ')).join('\n');
+      : [c.n,nodes[c.a],nodes[c.b],c.model || (nominalPot&&isPot(c)?c.v0:c.v).toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:20})].join(' ')).join('\n');
 }
 function setListenState(active){
   $('#play').setAttribute('aria-pressed',String(active));

@@ -107,6 +107,10 @@ async function auditMobileAccessibility(browser) {
     await page.setInputFiles("#file", "examples/bridge_rc.cir");
     await page.locator("#msg").getByText(/Vult export available/).waitFor();
     await check("uploaded passive network");
+    await page.click("#pre");
+    await page.click('[data-id="diode-clipper"]');
+    await page.waitForFunction(()=>analysis?.dc_transfer?.length===201);
+    await check("diode transfer");
   } finally {
     await page.close();
   }
@@ -490,6 +494,46 @@ async function main() {
     await page.click("#save-graph");
     const recognized = JSON.parse(fs.readFileSync(await (await graphDownload).path(), "utf8"));
     assert.deepEqual(recognized.components[1].pins.map(pin=>pin.role), ["anode","cathode"]);
+    for (const id of ["diode-clipper", "diode-bridge-arm"]) {
+      await page.click("#pre");
+      await page.click('[data-id="'+id+'"]');
+      await page.waitForFunction(()=>analysis?.dc_transfer?.length===201);
+      const labels=await page.locator('#svg .comp text').evaluateAll(items=>items.map(el=>{
+        const {x,y,width,height}=el.getBBox();
+        return {x,y,width,height};
+      }));
+      for(const [i,a] of labels.entries())for(const b of labels.slice(i+1)){
+        assert.ok(a.x+a.width<=b.x || b.x+b.width<=a.x || a.y+a.height<=b.y || b.y+b.height<=a.y,
+          id+' component labels overlap');
+      }
+      await page.click("#validation-tab");
+      await page.click("#verify");
+      await page.waitForFunction(()=>validation!==null);
+      const checked=await page.evaluate(()=>validation);
+      assert.equal(checked.fidelity, "Passed", checked.detail);
+      assert.equal(checked.dc_points.length, 9);
+      await page.waitForFunction(()=>measurement!==null);
+      assert.match(await page.locator('#readings').textContent(), /27 °C/);
+      assert.match(await page.locator('#dc-offset').textContent(), / V$/);
+      assert.equal(await page.evaluate(()=>snapshot().independent_comparison),'ngspice_dc');
+      assert.equal(await page.locator('#mode option[value=spice]').evaluate(option=>option.disabled),true);
+      await page.click("#play");
+      await page.waitForSelector('#play[aria-pressed="true"]');
+      await page.click("#play");
+      await page.evaluate(()=>{
+        const slider=document.querySelector('[data-n="R1"]');
+        slider.value="0.25";
+        slider.dispatchEvent(new Event("input"));
+      });
+      await page.waitForFunction(()=>!dirty && !matched && !validation);
+      await page.click("#verify");
+      await page.waitForFunction(()=>validation!==null);
+      assert.deepEqual(await page.evaluate(()=>[validation.fidelity,validation.dc_points.length]),["Passed",0]);
+      console.log(id,checked.detail);
+    }
+    await page.setInputFiles("#file","examples/diode_clipper.cir");
+    await page.locator("#vult").getByText(/Static Shockley/).waitFor();
+    assert.match(await page.inputValue("#net"),/d2 0 out dsi/i);
     const textCircuit = "R1 in out 10k\nC1 out 0 100n\n";
     for (const [name, data] of [
       ["example.txt", textCircuit],
@@ -863,6 +907,7 @@ async function main() {
     assert.equal(sallenSample.status(), 200);
     assert.deepEqual(await sallenSample.body(), fs.readFileSync("fixtures/kicad/sallen_key.pdf"));
     for (const [fixtureName, title, filename] of [
+      ["examples/diode_clipper.cir", "Static diode network", "diode_network.vult"],
       ["examples/loaded_rc.cir", "Two-stage RC ladder", "rc_ladder.vult"],
       ["examples/loaded_rc_multipage.pdf", "Two-stage RC ladder", "rc_ladder.vult"],
       ["examples/series_rlc.cir", "Series RLC low-pass", "rlc_low_pass.vult"],

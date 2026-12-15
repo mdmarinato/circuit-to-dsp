@@ -12,7 +12,7 @@ Turn a schematic or netlist into Vult DSP. Listen to a circuit, change its compo
 2. Move the R1 slider to hear the cutoff change. Press **Reset** to restore the original value.
 3. Choose **Inspector → Validation → Run validation**, then **Export Vult**.
 
-[Try a schematic](docs/import.md) · [Compare two settings](docs/validation.md#audit-a-circuit) · [Explore all 11 circuits](docs/controls.md)
+[Try a schematic](docs/import.md) · [Compare two settings](docs/validation.md#audit-a-circuit) · [Explore the circuit library](docs/controls.md)
 
 ## Verify and contribute
 

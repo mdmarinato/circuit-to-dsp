@@ -3,6 +3,8 @@
 import math
 import re
 
+from circuit2dsp.diodes import MODELS
+
 
 SCALE = {"": 1, "g": 1e9, "meg": 1e6, "k": 1e3, "m": 1e-3,
          "u": 1e-6, "n": 1e-9, "p": 1e-12}
@@ -61,6 +63,7 @@ def normalize_literal(literal, kind):
 
 def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
     """Normalize connectivity, keeping PDF coordinates or text line provenance."""
+    model_card = re.search(r"^\s*\.model\b", text, re.M | re.I)
     blocks = list(NETLIST_BLOCK.finditer(text))
     if len(blocks) > 1:
         raise ValueError("Use one netlist block.")
@@ -116,6 +119,8 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
                            "value": magnitude, "literal": literal, "origin": origin})
     if not components:
         raise ValueError("No components found.")
+    if model_card and any(p["kind"] == "d" for p in components):
+        raise ValueError("Custom diode model cards are unsupported. Use explicit built-in models.")
     return {"version": 1, "components": components,
             "nodes": sorted({pin["node"] for component in components for pin in component["pins"]})}
 
@@ -133,7 +138,8 @@ def to_netlist(graph):
 
 def missing_models(graph):
     devices = [f"{part['id'].upper()} ({part['literal']})" for part in graph["components"]
-               if part["kind"] in DEVICE_PINS]
+               if part["kind"] in DEVICE_PINS
+               and not (part["kind"] == "d" and part["literal"] in MODELS)]
     if devices:
         return "Device behavior is unavailable for " + ", ".join(devices[:8]) + (" and others." if len(devices) > 8 else ".")
     return None

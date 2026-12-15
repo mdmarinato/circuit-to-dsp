@@ -30,7 +30,8 @@ Start from `main` and follow the [contribution guide](../.github/CONTRIBUTING.md
 | Delivered | The two tilted 72 DPI regression drawings yield eight correct fields out of eight. The changed-value test still needs review. [Scan results](scans.md#additional-low-resolution-layouts) |
 | Delivered | Drop one file, audition the result and run validation from the import panel. Studio identifies conflicting OCR readings and separates simulation from export status. [Import guide](import.md) |
 | Next | Test new physical scans and improve changed-value coverage and the four unresolved 72 DPI cases in the original benchmark. |
-| Next | Model the first nonlinear device with measured bias and transient comparisons. Preserve unsupported device graphs. |
+| Delivered | [Static diode networks](validation.md#diode-networks) support two explicit junction models, live probes, Vult export and DC and transient checks against ngspice. |
+| Next | Extend nonlinear modeling to reactive loads and multiple junction voltages. Verify bias, dynamics and aliasing before adding transistor and nonideal amplifier models. |
 | Next | Evaluate upload, review and listening on physical devices and with assistive technology. Gather calibrated paired BMC011 captures for hardware validation. [Validation protocol](testing.md#physical-and-assistive-validation-for-circuit2dsp) |
 | Candidate | Extend shared support for sheet hierarchy, nonlinear components, digital timing, and mixed-signal interfaces as independently verified examples become available. |
 

@@ -8,7 +8,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from circuit2dsp.circuit_catalog import studio_records
-from spice_decks import ac_responses
+from circuit2dsp.circuit_graph import parse_netlist, to_netlist
+from spice_decks import ac_responses, diode_traces
 
 FREQUENCIES = (125, 500, 2000, 6000, 12000)
 RATE = 48000
@@ -50,14 +51,22 @@ def build():
         if item.get("switches"):
             item["positions"] = list(switch_positions(item))
     indexed = {item["id"]: item for item in circuits(items)}
-    decks = {key: item["netlist"] for key, item in indexed.items() if item.get("spice")}
-    for key, samples in ac_responses(decks, analog).items():
+    # Expand engineering notation such as 4k7 before either SPICE analysis.
+    decks = {key: to_netlist(parse_netlist(item["netlist"])) for key, item in indexed.items()
+             if item.get("spice") or item.get("dc_reference")}
+    linear = {key: deck for key, deck in decks.items() if indexed[key].get("spice")}
+    for key, samples in ac_responses(linear, analog).items():
         item = indexed[key]
         item["ac"] = [
             [digital, round(physical, 6), round(20 * math.log10(abs(z)), 6),
              round(math.degrees(math.atan2(z.imag, z.real)), 6)]
             for digital, physical, z in zip(FREQUENCIES, analog, samples)
         ]
+    for key, deck in decks.items():
+        item = indexed[key]
+        if item.get("dc_reference"):
+            x, y, _ = diode_traces(deck, [0, 0.5, 0], RATE)
+            item["dc"] = [[round(float(x[i]), 2), round(float(y[i]), 8)] for i in range(0, len(x), 25)]
     return items
 
 
@@ -69,6 +78,9 @@ if __name__ == "__main__":
     if args.check:
         stored = json.loads(TARGET.read_text().split(" = ", 1)[1].rstrip(";\n"))
         for old, new in zip(circuits(stored), circuits(items), strict=True):
+            for a, b in zip(old.pop("dc", []), new.pop("dc", []), strict=True):
+                if a[0] != b[0] or abs(a[1] - b[1]) > 1e-6:
+                    raise SystemExit(f"Stale DC reference for {new['id']}")
             for a, b in zip(old.pop("ac", []), new.pop("ac", []), strict=True):
                 if any(abs(x - y) > 1e-4 for x, y in zip(a, b, strict=True)):
                     raise SystemExit(f"Stale AC reference for {new['id']}")

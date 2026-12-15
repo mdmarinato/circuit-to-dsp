@@ -2,7 +2,7 @@
 
 [Circuit2DSP](../README.md) · [Documentation](README.md)
 
-Choose a category in **Circuit library**, then select a circuit. All 11 entries use the same workspace. **Listen**, **Export Vult** and the Inspector follow the selection. Switching circuits stops the previous audio. Open **Validation** to check which evidence applies to the active circuit.
+Choose a category in **Circuit library**, then select a circuit. All 13 entries use the same workspace. **Listen**, **Export Vult** and the Inspector follow the selection. Switching circuits stops the previous audio. Open **Validation** to check which evidence applies to the active circuit.
 
 | Category | Circuits | What to check |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ Choose a category in **Circuit library**, then select a circuit. All 11 entries 
 | Filters | RC low-pass, RC high-pass, loaded RC ladder, three series RLC outputs and Sallen-Key low-pass | Edit values, probe nodes and capture runs. **Run validation** compares OUT with compiled Vult and checks matching ngspice data. |
 | Filters | RC ladder with potentiometer | Set VR1, listen, validate the response and export the selected position. |
 | Oscillators | Relaxation oscillator | Switch between the Schmitt trigger and buffered output. Compare the stored CircuitJS and Vult traces, frequency and RMS error. The four-second preview repeats a Vult cycle with DC removed. |
+| Wave shaping | Symmetric diode clipper and Schottky bypass | Select a sine wave, listen at OUT and adjust R1. Inspect the [DC transfer curve](validation.md#diode-networks) and compare input with output. |
 | Wave shaping | BMC011 Wave Animator | Play the generated audio, read the pin audit, inspect the SPICE netlist and download the model or record. Hardware comparison is pending. |
 
 **Convert circuit** imports a file. For editable circuits the listening probe controls playback and the measurement graph. Vult export and validation target OUT. Reference models expose their recorded evidence and source in the same Inspector. Live probe and component controls apply only to editable models.
@@ -28,7 +29,7 @@ Both RC ladders have two ideal switches under **Signal path**. **Output capacito
 
 Changing a contact rebuilds the active netlist, clears earlier measurements and preserves component adjustments. Inspect **Netlist** to see the connected parts. **Export Vult** uses that wiring. Choose another position and export again for a different topology. The model omits contact bounce and switching transients.
 
-Each ladder has four nominal ngspice comparisons. The nine editable circuits and six extra switch configurations give 15 reference responses. Edited component values require a new comparison. A captured run includes the contact positions and active netlist.
+Each ladder has four nominal ngspice comparisons. The nine linear reference circuits and six extra switch configurations give 15 reference responses. Edited component values require a new comparison. A captured run includes the contact positions and active netlist.
 
 ## Check an exported setting
 

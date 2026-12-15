@@ -2,6 +2,8 @@
 
 import numpy as np
 
+from circuit2dsp.diodes import diode_lines, diode_port
+
 
 def passive_source(graph):
     parts = graph["components"]
@@ -10,6 +12,7 @@ def passive_source(graph):
         raise ValueError("Passive export supports at most 32 parts and 12 unknown voltages.")
     if not {"in", "out", "0"} <= set(graph["nodes"]):
         raise ValueError("Connect IN, OUT and ground.")
+    port = diode_port(parts)
     names = ["in", *nodes, "0"]
     incidence = np.zeros((len(names), len(parts)))
     edges = {name: [] for name in names}
@@ -23,6 +26,8 @@ def passive_source(graph):
         kind, value = part["kind"], part["value"]
         if kind == "r":
             conductance.append(1 / value)
+        elif kind == "d":
+            conductance.append(0.0)
         elif kind in ("c", "l"):
             dynamic.append(j)
             signs.append(-1 if kind == "c" else 1)
@@ -67,13 +72,17 @@ def passive_source(graph):
     def expression(row):
         return " + ".join(f"({weight:.16e}) * {name}" for weight, name in zip(row, ["x", *states]))
 
-    lines = ["// Passive network, trapezoidal integration at 48000 Hz.",
-             "fun filter_sample(x:real, setting:real) : real {"]
-    lines.extend(f"  mem {state};" for state in states)
-    lines.append(f"  val y = {expression(volts[nodes.index('out')])};")
-    lines.extend(f"  val next_{i} = {expression(row)};" for i, row in enumerate(update))
-    lines.extend(f"  {state} = next_{i};" for i, state in enumerate(states))
-    return "\n".join([*lines, "  return y;", "}",
+    if port:
+        lines = diode_lines(port, incidence, matrix, volts, nodes.index("out"))
+    else:
+        lines = ["// Passive network, trapezoidal integration at 48000 Hz.",
+                 "fun filter_sample(x:real, setting:real) : real {"]
+        lines.extend(f"  mem {state};" for state in states)
+        lines.append(f"  val y = {expression(volts[nodes.index('out')])};")
+        lines.extend(f"  val next_{i} = {expression(row)};" for i, row in enumerate(update))
+        lines.extend(f"  {state} = next_{i};" for i, state in enumerate(states))
+        lines.append("  return y;")
+    return "\n".join([*lines, "}",
                       "fun process(x:real) : real { return filter_sample(x, 1.0); }",
                       "fun noteOn(note:int, velocity:int, channel:int) {}",
                       "fun noteOff(note:int, channel:int) {}",

@@ -10,6 +10,104 @@ const library = [
     "mode": "module"
   },
   {
+    "id": "diode-bridge-arm",
+    "name": "Schottky bypass",
+    "status": "reference",
+    "type": "analog",
+    "designer": "Circuit2DSP",
+    "category": "Wave shaping",
+    "mode": "simulation",
+    "netlist": ".netlist\nR1 in a 2k2\nR2 a out 10k\nR3 out 0 4k7\nD1 a out DSCHOTTKY\n.end",
+    "dc_reference": true,
+    "dc": [
+      [
+        -1.0,
+        -0.27838458
+      ],
+      [
+        -0.75,
+        -0.2088579
+      ],
+      [
+        -0.5,
+        -0.13933107
+      ],
+      [
+        -0.25,
+        -0.0698024
+      ],
+      [
+        0.0,
+        -0.0
+      ],
+      [
+        0.25,
+        0.09027321
+      ],
+      [
+        0.5,
+        0.23284518
+      ],
+      [
+        0.75,
+        0.39086874
+      ],
+      [
+        1.0,
+        0.55353305
+      ]
+    ]
+  },
+  {
+    "id": "diode-clipper",
+    "name": "Symmetric diode clipper",
+    "status": "reference",
+    "type": "analog",
+    "designer": "Circuit2DSP",
+    "category": "Wave shaping",
+    "mode": "simulation",
+    "netlist": ".netlist\nR1 in out 4k7\nR2 out 0 47k\nD1 out 0 DSI\nD2 0 out DSI\n.end",
+    "dc_reference": true,
+    "dc": [
+      [
+        -1.0,
+        -0.47675413
+      ],
+      [
+        -0.75,
+        -0.45954613
+      ],
+      [
+        -0.5,
+        -0.41493445
+      ],
+      [
+        -0.25,
+        -0.22724478
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.25,
+        0.22724478
+      ],
+      [
+        0.5,
+        0.41493445
+      ],
+      [
+        0.75,
+        0.45954613
+      ],
+      [
+        1.0,
+        0.47675413
+      ]
+    ]
+  },
+  {
     "id": "monotron-delay",
     "name": "Monotron Delay",
     "status": "reference",

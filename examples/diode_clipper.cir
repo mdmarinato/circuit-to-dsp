@@ -1,0 +1,6 @@
+.netlist
+R1 in out 4k7
+R2 out 0 47k
+D1 out 0 DSI
+D2 0 out DSI
+.end

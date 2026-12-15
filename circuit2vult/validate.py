@@ -15,9 +15,9 @@ from collections import defaultdict
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from circuit2dsp.circuit_graph import to_netlist
 from circuit2dsp.converter import analyze_netlist
-from scripts.report_rc_fidelity import (IMPLEMENTATION_LIMITS, SAMPLES, digest, errors, impulse,
+from scripts.report_rc_fidelity import (IMPLEMENTATION_LIMITS, SAMPLES, digest, errors, impulse, render_filter,
                                         within_implementation_limits)
-from scripts.spice_decks import ac_responses
+from scripts.spice_decks import ac_responses, diode_traces
 
 
 @dataclass
@@ -25,7 +25,7 @@ class ValidationResult:
     """Measured validation result for a circuit block."""
     bloco: str
     teste: str  # 'dc', 'ac', 'tran'
-    erro_db: float
+    erro_db: Optional[float]
     correlacao: Optional[float]
     rmse: float
     max_diff: float
@@ -283,8 +283,30 @@ class UnverifiedBlock(Exception):
     """The block lacks evidence for a SPICE-to-Vult comparison."""
 
 
+def compare_diodes(name, deck, source):
+    """Compare DC transfer and a 1 kHz waveform, preserving polarity and offset."""
+    tone = np.sin(2 * np.pi * 1000 * np.arange(480) / 48000)
+    dc_in, dc_out, audio = diode_traces(deck, tone, 48000)
+    actual, kernel_hash = render_filter(source, np.concatenate((dc_in, tone)))
+    delta = actual - np.concatenate((dc_out, audio))
+    dc_error = float(max(abs(delta[:len(dc_in)])))
+    audio_error = float(max(abs(delta[len(dc_in):])))
+    limit = 1e-5
+    return ValidationResult(
+        bloco=name, teste="dc_tran", erro_db=None, correlacao=None,
+        rmse=float(np.sqrt(np.mean(delta ** 2))), max_diff=max(dc_error, audio_error),
+        passou=max(dc_error, audio_error) <= limit,
+        detalhes={"model": "diode_network", "temperature_c": 27, "sample_rate_hz": 48000,
+                  "stimulus": "IN to OUT, DC sweep and 1 V peak 1 kHz sine, PWL knots at 48 kHz",
+                  "dc_points": len(dc_in), "dc_range_v": [-1, 1], "audio_samples": len(tone),
+                  "limit_v": limit, "max_dc_error_v": dc_error, "max_audio_error_v": audio_error,
+                  "output_range_v": [float(min(audio)), float(max(audio))],
+                  "netlist_sha256": digest(deck.encode()), "source_sha256": digest(source.encode()),
+                  "kernel_sha256": kernel_hash})
+
+
 def compare_filter(name, netlist, source=None, sample_rate=48000):
-    """Compare a trusted local filter_sample module against a normalized linear deck."""
+    """Compare a trusted local filter_sample module against a normalized component deck."""
     if sample_rate != 48000:
         raise UnverifiedBlock("Studio exports use a fixed 48000 Hz sample rate.")
     try:
@@ -302,6 +324,8 @@ def compare_filter(name, netlist, source=None, sample_rate=48000):
         if "fun filter_sample(" not in source:
             raise ValueError("A filter_sample module is required.")
         deck = to_netlist(model["graph"])
+        if model["kind"] == "diode_network":
+            return compare_diodes(name, deck, source)
         samples, kernel_hash = impulse(source)
         hz = np.geomspace(20, 20000, 64)
         analog = sample_rate / np.pi * np.tan(np.pi * hz / sample_rate)

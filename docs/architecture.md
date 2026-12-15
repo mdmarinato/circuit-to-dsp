@@ -18,7 +18,8 @@
 | `app.py`, `circuit2dsp/converter.py`, `circuit2dsp/circuit_graph.py` | HTTP routes, PDF ingestion, shared netlist graph and RC code export |
 | `circuit2dsp/vector_rc.py`, `circuit2dsp/rc_ladder.py`, `circuit2dsp/second_order.py` | Vector RC recognition, wire tracing, and two-stage RC export with an optional variable resistor, RLC and Sallen-Key export |
 | `circuit2dsp/passive.py` | Graph-based Vult generation for fixed passive networks |
-| `circuit2vult/validate.py` | Measured AC checks for generated and paired local filters |
+| `circuit2dsp/diodes.py` | Static Shockley junctions on a shared node pair in a resistive graph |
+| `circuit2vult/validate.py` | Measured AC or DC and transient checks for generated and paired local filters |
 | `circuit2dsp/vector_kicad.py` | Default-color KiCad RLC and ideal Sallen-Key recognition and pin provenance |
 | `web/circuit-studio.html`, `web/studio.css`, `web/audit.js` | Browser solver, Studio layout and session test log |
 | `circuit2dsp/monotron_audit.py`, `fixtures/monotron/` | Scoped Korg pin audit, reference annotation and schematic crop |

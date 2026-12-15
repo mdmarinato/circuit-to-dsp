@@ -24,7 +24,7 @@ function measureSample(value) {
   measurement = {dc_v:sum / samples, rms_v: Math.sqrt(power / samples), peak_v: peak, samples, sample_rate_hz: fs};
   $('#probe-rms').textContent = measurement.rms_v.toFixed(3) + ' V';
   $('#probe-peak').textContent = peak.toFixed(3) + ' V';
-  const dc=$('#readings dd:last-child');
+  const dc=$('#dc-offset');
   if(dc)dc.textContent=measurement.dc_v.toFixed(5)+' V';
   $('#capture').disabled = false;
   samples = power = peak = sum = 0;
@@ -36,8 +36,8 @@ function partsSnapshot() {
     kind: part.k,
     nodes: (part.k === 'O' ? [part.o, part.a, part.b] : [part.a, part.b]).map(nm),
     unit: {R:'Ω', C:'F', L:'H'}[part.k],
-    original: part.v0,
-    current: part.v,
+    original: part.model || part.v0,
+    current: part.model || part.v,
     origin: sourceParts.find(item => item.id.toUpperCase() === part.n)?.origin
   }));
 }
@@ -54,10 +54,10 @@ function updateParts() {
   $('#edit-count').textContent = edits ? edits + ' modified' : 'Original values';
   $('#circuit-size').textContent = parts.length + ' parts · ' + nodes.length + ' nodes';
   $('#parts').replaceChildren(...parts.map(part => {
-    const label = value => part.unit ? fmt(value) + part.unit : 'Ideal op-amp';
+    const label = value => part.kind==='D' ? value.toUpperCase() : part.unit ? fmt(value) + part.unit : 'Ideal op-amp';
     const pins = part.kind === 'O'
       ? 'Out ' + part.nodes[0] + ' / − ' + part.nodes[1] + ' / + ' + part.nodes[2]
-      : part.nodes.join(' ↔ ');
+      : part.kind==='D' ? 'Anode '+part.nodes[0]+' / Cathode '+part.nodes[1] : part.nodes.join(' ↔ ');
     const row = tableRow([part.id, pins, label(part.original), label(part.current)]);
     row.dataset.c = part.id;
     if (part.original !== part.current) row.className = 'changed';
@@ -91,7 +91,7 @@ function snapshot() {
     netlist: currentNetlist(),
     vult_source: compiled?.source || downloadableVult || null,
     analysis, validation, gates:gateRows(), comparison:comparisonEvidence ? structuredClone(comparisonEvidence) : null,
-    independent_comparison: validation?.points?.length ? 'ngspice_ac' : 'not_run'
+    independent_comparison: validation?.dc_points?.length ? 'ngspice_dc' : validation?.points?.length ? 'ngspice_ac' : 'not_run'
   };
 }
 function exportJSON(data, name) {
