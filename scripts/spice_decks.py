@@ -25,8 +25,12 @@ def ac_deck(netlist, title="Linear test circuit", sweep=False):
     return "\n".join([*lines, ".end", ""])
 
 
-def ac_responses(variants, frequencies):
-    """Return complex OUT responses at the requested physical frequencies."""
+def ac_responses(variants, frequencies, *, probes=None):
+    """Return OUT by default or all requested node voltages from the same AC solve."""
+    nodes = ("out",) if probes is None else tuple(probes)
+    if not nodes or any(not n.isascii() or not n.isalnum() for n in nodes):
+        raise ValueError("Use simple internal AC node names.")
+    vectors = " ".join(f"v({node})" for node in nodes)
     spice = ctypes.CDLL("libngspice.so.0")
     spice.ngSpice_Init(*([None] * 7))
 
@@ -45,11 +49,18 @@ def ac_responses(variants, frequencies):
             for frequency in frequencies:
                 command(f"ac lin 1 {frequency:.12g} {frequency:.12g}")
                 result.unlink(missing_ok=True)
-                command(f"wrdata {result} v(out)")
-                actual, real, imag = map(float, result.read_text().split())
-                if not math.isclose(actual, frequency, rel_tol=1e-8):
-                    raise ValueError("ngspice returned an unexpected frequency")
-                readings.append(complex(real, imag))
+                command(f"wrdata {result} {vectors}")
+                # wrdata writes a frequency, real and imaginary column per node.
+                fields = list(map(float, result.read_text().split()))
+                if len(fields) != 3 * len(nodes):
+                    raise ValueError("Incomplete ngspice response.")
+                values = []
+                for offset in range(0, len(fields), 3):
+                    actual, real, imag = fields[offset:offset + 3]
+                    if not math.isclose(actual, frequency, rel_tol=1e-8):
+                        raise ValueError("ngspice returned an unexpected frequency")
+                    values.append(complex(real, imag))
+                readings.append(values[0] if probes is None else values)
             responses[name] = readings
     return responses
 

@@ -129,6 +129,10 @@ async function auditMobileAccessibility(browser) {
       await page.locator("#ac-run").press("Enter");
       await page.locator("#ac-vult").waitFor();
       await check("validated AC response");
+      assert.equal(await page.inputValue("#ac-frequency"),"3");
+      await page.selectOption("#ac-frequency","6");
+      assert.deepEqual(await page.locator("#ac-rows td").allTextContents(),["-6.02","0.00"]);
+      assert.equal(await page.isVisible("#ac-vult"),true);
       async function saveFile(selector) {
         const download=page.waitForEvent("download");
         await page.locator(selector).press("Enter");
@@ -158,6 +162,7 @@ async function auditMobileAccessibility(browser) {
       assert.equal(await page.isChecked("#ac-confirm"),false);
       assert.equal(await page.isVisible("#ac-vult"),false);
       assert.equal(await page.isVisible("#ac-save"),false);
+      assert.equal(await page.isVisible("#ac-probes"),false);
       await page.locator("#close-inspection").press("Enter");
       await reviewPhoto(broken);
       assert.equal(await page.isVisible("#ac-form"),false);

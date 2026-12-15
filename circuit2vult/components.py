@@ -289,7 +289,9 @@ def detectar_componentes(extract_json: Dict[str, Any]) -> List[Component]:
             designador = d['designador']
             bbox_texto = d['bbox']
             
-            valor_str = encontrar_valor_proximo(bbox_texto, palavras, prefix=d["prefixo"]) or ""
+            valor_str = extract_json.get("instrument_labels", {}).get(designador)
+            if not valor_str:
+                valor_str = encontrar_valor_proximo(bbox_texto, palavras, prefix=d["prefixo"]) or ""
             valor_norm, unidade = parse_valor(valor_str)
             
             tipo = inferir_tipo(designador, valor_str)

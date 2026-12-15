@@ -3,7 +3,30 @@ const acReview = (() => {
   const panel=$('#ac-review'), form=$('#ac-form'), parts=$('#ac-parts');
   const drive=$('#ac-drive'), output=$('#ac-out'), confirm=$('#ac-confirm');
   const run=$('#ac-run'), save=$('#ac-save'), vult=$('#ac-vult'), status=$('#ac-status');
+  const probes=$('#ac-probes'), frequency=$('#ac-frequency'), results=$('#ac-rows');
   let pending;
+
+  function compare(result) {
+    frequency.replaceChildren(...result.analog_hz.map((hz,i)=>new Option(hz+' Hz',i)));
+    frequency.value=String(result.analog_hz.indexOf(result.frequency_hz));
+    function render() {
+      results.replaceChildren();
+      for (const [net,reading] of Object.entries(result.probes)) {
+        const [real,imag]=reading.transfer[frequency.value];
+        const magnitude=Math.hypot(real,imag);
+        const row=results.insertRow();
+        const label=document.createElement('th');
+        label.scope='row';
+        label.textContent=net+(net===result.output_net?' · Vult':'');
+        row.append(label);
+        row.insertCell().textContent=magnitude?(20*Math.log10(magnitude)).toFixed(2):'−∞';
+        row.insertCell().textContent=magnitude?(Math.atan2(imag,real)*180/Math.PI).toFixed(2):'—';
+      }
+    }
+    frequency.onchange=render;
+    render();
+    probes.hidden=false;
+  }
 
   function invalidate() {
     pending?.abort();
@@ -13,6 +36,9 @@ const acReview = (() => {
     save.hidden=vult.hidden=true;
     save.onclick=vult.onclick=null;
     status.textContent='';
+    probes.hidden=true;
+    frequency.onchange=null;
+    results.replaceChildren();
   }
 
   function clear() {
@@ -118,6 +144,7 @@ const acReview = (() => {
           ' Hz output '+real.toPrecision(5)+(imag<0?' − j':' + j')+Math.abs(imag).toPrecision(5)+
           ' V · Maximum complex error against ngspice · Nodal '+result.max_nodal_error.toExponential(2)+
           ' · Vult at mapped frequencies '+result.max_vult_error.toExponential(2);
+        compare(result);
         save.onclick=()=>downloadBlob(new Blob([JSON.stringify({review,...result},null,2)],
           {type:'application/json'}),'ac-validation.json');
         vult.onclick=()=>downloadBlob(new Blob([source],{type:'text/plain'}),'reviewed-ac.vult');

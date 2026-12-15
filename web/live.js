@@ -15,7 +15,8 @@ const liveModels = {
   instrument: {
     file: 'monotron_delay',
     title: 'Monotron Delay · behavioral instrument',
-    probes: ['Headphones','Speaker','VCO · TP11','LFO · TP10','IC4D mix','VCF audio','PT2399 return'],
+    probes: ['Headphones · 2 × 32 Ω','Speaker · 8 Ω','VCO · TP11','LFO · TP10','IC4D mix','VCF audio',
+      'PT2399 return','IC6A pin 7 · before C44','IC6A pin 1 · before C43'],
     controls: [['Ribbon pitch','Hz',30,1760,1,220],['Ribbon gate',['Off','On'],0,1,1,1],
       ['LFO rate','Hz',.1,30,.1,2],['LFO intensity','oct',0,1,.01,.15],
       ['LFO waveform',['Triangle','Square'],0,1,1,0],['VCF cutoff','Hz',20,20000,10,1800],

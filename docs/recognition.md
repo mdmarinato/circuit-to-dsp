@@ -62,7 +62,8 @@ The [local AC tool](../scripts/review_ac.py) supports one grounded voltage sourc
 1. Choose **Inspect schematic → Review AC network**. The section appears for a candidate voltage source and two to 32 passive devices. Stop if a part is missing or the drawing contains a current source. Open pins and suspected wire breaks block the form.
 2. Use each **Inspect** button to locate the part on the drawing. Check both wires and enter the value in the indicated unit. For capacitors and inductors you can select signed **Reactance (Ω)** at the reference frequency.
 3. Select the source's positive terminal. Verify the ground shown for the other terminal, select an output and fill in frequency and phase. Check the confirmation box and select **Validate AC and compile Vult**.
-4. On success, download the validated Vult and AC results. The JSON includes the review, netlist, output phasor, frequency grids and errors. Changes to the form invalidate both downloads. Switching pages or files clears the form.
+4. After validation, use **Compare at** to inspect each internal wire's gain and phase relative to the input. The table uses the physical ngspice frequencies. Only the wire marked **Vult** is compiled. To switch outputs, select another wire in the form and confirm again.
+5. Download the validated Vult and AC results. The JSON includes the review, netlist, output phasor, frequency grids and errors. Changes to the form invalidate both downloads. Switching pages or files clears the form.
 
 Use a Studio server with the build dependencies installed. Validation resubmits the drawing to the same server and runs the checks in a separate process. The active simulation stays unchanged. The review can still miss omitted parts or incorrect manual values.
 
@@ -75,9 +76,9 @@ Use a Studio server with the build dependencies installed. Validation resubmits 
 
 #### Checks shared by Studio and the CLI
 
-The validator compares complex unit-input responses from a nodal solve and ngspice at 20, 100, 500, 1000, 5000, 10000 and 20000 Hz plus the chosen frequency. Relative and absolute tolerances are 10⁻⁶ and 10⁻⁸. Only then does it generate and compile Vult. It checks an 8192-sample impulse at 48 kHz against ngspice with tolerances of 10⁻⁵ and 10⁻⁷. The digital frequencies follow the inverse bilinear map `fs / π × atan(π f / fs)`. This checks implementation accuracy at mapped frequencies. Audible frequency warping remains possible.
+The validator compares complex unit-input responses at every non-source wire from a nodal solve and ngspice at 20, 100, 500, 1000, 5000, 10000 and 20000 Hz plus the chosen frequency. Relative and absolute tolerances are 10⁻⁶ and 10⁻⁸. Only then does it generate and compile Vult. It checks an 8192-sample impulse at 48 kHz against ngspice with tolerances of 10⁻⁵ and 10⁻⁷. The digital frequencies follow the inverse bilinear map `fs / π × atan(π f / fs)`. This checks implementation accuracy at mapped frequencies. Audible frequency warping remains possible.
 
-Failed checks, unsupported models and unsettled impulses block export. The JSON records both frequency grids, maximum absolute complex errors and the output phasor as real and imaginary volts. Source amplitude and phase apply to that phasor. The exported filter takes its input from the host.
+Failed checks, unsupported models and unsettled impulses block export. The JSON records both frequency grids, maximum absolute complex errors and the output phasor as real and imaginary volts. Each entry in `probes` contains the netlist node, complex voltage at the chosen frequency, unit-input transfer pairs in `analog_hz` order and the maximum nodal error. Source amplitude and phase apply to the voltage phasors. The exported filter takes its input from the host.
 
 ### Regression cases
 
@@ -193,7 +194,13 @@ All rotated and projected views reuse the same six development images. They cann
 
 ### AC comparison with ngspice
 
-Run `python scripts/check_sketch_networks.py ../circuit2dsp-references --rotations --extra-rotations --ac` with the same clones. The [three-mesh photo](https://github.com/JKc66/CircuitVision/blob/25bfaee5b7c49189ca3ee20654f0e4786e675f6c/examples/ac-three-mesh.jpg) gives reactances. The benchmark **assumes 1 kHz** to derive the component values. With the reviewed 50 V source at −45°, the junction of L1, L2 and C2 measured −7.4201 − j39.2520 V in simulation. Maximum absolute complex transfer errors against ngspice were below 5 × 10⁻¹⁰ for both the nodal solve and compiled Vult across seven points.
+Run `python scripts/check_sketch_networks.py ../circuit2dsp-references --rotations --extra-rotations --ac` with the same clones. The [three-mesh photo](https://github.com/JKc66/CircuitVision/blob/25bfaee5b7c49189ca3ee20654f0e4786e675f6c/examples/ac-three-mesh.jpg) gives reactances. The benchmark **assumes 1 kHz** to derive the component values. With the reviewed 50 V source at −45°, the junction of L1, L2 and C2 measured −7.4201 − j39.2520 V in simulation. The benchmark exports each junction separately and checks that changing the output preserves the node voltage. Maximum absolute complex transfer errors against ngspice were below 5 × 10⁻¹⁰ for the nodal solve and compiled Vult across all 21 comparisons.
+
+| Junction | Voltage at 1 kHz | Maximum compiled transfer error |
+| --- | --- | ---: |
+| R1, C1, L1 | −6.1468 − j24.1483 V | 4.91 × 10⁻¹⁰ or less |
+| R2, C1, L2 | 1.8001 − j3.0295 V | 3.65 × 10⁻¹⁰ or less |
+| L1, L2, C2 | −7.4201 − j39.2520 V | 4.84 × 10⁻¹⁰ or less |
 
 The [series photo](https://github.com/JKc66/CircuitVision/blob/25bfaee5b7c49189ca3ee20654f0e4786e675f6c/examples/ac-rlc-phasor.jpg) has a visible gap before the coil. Its terminal must remain unresolved. A separate [series RLC test](../tests/test_review_ac.py) checks a connected network, conflicting values and deliberately incorrect responses. These tests cover reviewed models and simulation only.
 

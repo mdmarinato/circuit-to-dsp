@@ -26,6 +26,14 @@ fun amplifier(x:real, rin:real, cin:real, rf:real, cf:real) : real {
   feedbackState = output + step;
   return output;
 }
+// Series coupling capacitor into a resistive load at 48 kHz.
+fun loadedOutput(x:real, capacitance:real, resistance:real) : real {
+  mem state:real;
+  val update = (x - state) / (1.0 + 96000.0*capacitance*resistance);
+  val voltage = x - state - update;
+  state = state + 2.0*update;
+  return voltage;
+}
 fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:real,
                cutoff:real, seconds:real, feedback:real, volume:real, probe:real) : real {
   mem lfo:real;
@@ -53,6 +61,9 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   val c32 = 1.0000000000e-08;
   val r89 = 2.7000000000e+05;
   val c42 = 1.0000000000e-10;
+  val c43 = 1.0000000000e-04;
+  val c44 = 3.3000000000e-04;
+  val r64 = 4.7000000000e+02;
 
   // VR3A, VR4A, SW1A -> pitch. Ribbon gate mutes only the oscillator.
   lfo = lfo + rate / 48000.0;
@@ -91,17 +102,22 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   val send = couple(audio, r79*c27);
   delay[cursor] = pole(send, r75*c25);
   cursor = (cursor + 1) % 16384;
-  // VR2A and IC6A, separate speaker and headphone paths. Ideal high-Z load.
-  val headphones = tanh(amplifier(audio*volume, r87, c41, r88, c45));
-  // C40 treated as a link. Output coupling and load are omitted.
-  val speaker = tanh(amplifier(audio*volume, r84+r85, c32, r89, c42));
+  // Separate IC6A monitor paths. C40 is treated as a link.
+  val pin7 = tanh(amplifier(audio*volume, r87, c41, r88, c45));
+  val pin1 = tanh(amplifier(audio*volume, r84+r85, c32, r89, c42));
+  // R63 and R86 are zero-ohm links. Assumed loads, not measured impedances.
+  // Both CN3 channels see the same mono output. R64 shunts the pair.
+  val headphones = loadedOutput(pin7, c44, 1.0/(1.0/r64 + 2.0/32.0));
+  val speaker = loadedOutput(pin1, c43, 8.0);
   if (probe < 0.5) { return headphones; }
   if (probe < 1.5) { return speaker; }
   if (probe < 2.5) { return vco; }
   if (probe < 3.5) { return modulation; }
   if (probe < 4.5) { return mix; }
   if (probe < 5.5) { return audio; }
-  return echo;
+  if (probe < 6.5) { return echo; }
+  if (probe < 7.5) { return pin7; }
+  return pin1;
 }
 fun process(input:real) : real {
   return instrument(input, 220.0, 1.0, 2.0, 0.15, 0.0, 1800.0, 0.18, 0.45, 0.7, 0.0);

@@ -4,11 +4,12 @@
 
 ## Unreleased
 
+- Compare gain and phase on all internal wires in [AC review](docs/recognition.md#in-studio). An inconsistent probe blocks export even if the selected output agrees.
 - [Review an AC network in Studio](docs/recognition.md#in-studio). Confirm the wiring and values, then download the checked Vult model and measurement report.
 - Recover source and resistor connections in [projected photographs](docs/recognition.md#perspective-comparison). Reviewed DC checks improved from 38 to 48 of 48 views.
 - Suggest [handwritten values and source directions](docs/recognition.md#hand-drawn-schematics) for review in Studio. All 24 original and 36 additional DC rotations pass with reviewed inputs.
 - [Validate passive AC drawings](docs/recognition.md#review-an-ac-network) locally. Export Vult after the nodal solution and compiled response agree with ngspice.
-- Bind 18 values from the Korg schematic and check both [Monotron output stages](docs/references.md#monotron-scope) against ideal amplifier simulations.
+- Bind 21 schematic values and correct C44 to 330 µF. Compare [Monotron output stages](docs/references.md#monotron-scope) before and after coupling into assumed resistive loads.
 - [Trace pen strokes](docs/recognition.md#hand-drawn-schematics) on unevenly lit paper, including diagonal wires and irregular components. Show wire identifiers at both terminals of a selected part.
 - [Reconstruct reviewed DC circuits](docs/recognition.md#review-a-dc-network) locally and check six external drawings against ngspice.
 - [Inspect uploaded schematics](docs/recognition.md#inspect-a-schematic) page by page. Search component candidates, inspect provisional wire groups and download the evidence as JSON.

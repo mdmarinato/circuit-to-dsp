@@ -84,6 +84,9 @@ def check_reference(work):
     components = read_report(work, "components.json", "componentes")
     nets = read_report(work, "nets.json", "redes")
     by_name = {component["designador"]: component for component in components}
+    for name, expected in (("C43", 100e-6), ("C44", 330e-6), ("R64", 470.0)):
+        if abs(by_name[name]["valor_normalizado"] - expected) > 1e-12:
+            raise ValueError(f"Wrong output component value at {name}.")
     pin_counts = {}
     for net in nets:
         for pin in net["pinos"]:

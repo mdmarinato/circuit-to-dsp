@@ -198,7 +198,14 @@ def extract_pdf(pdf_path: Path) -> Dict[str, Any]:
             from circuit2dsp.inspection_vector import vector_report
             from circuit2dsp.monotron_audit import instrument_values
 
-            result["instrument_values"] = instrument_values(vector_report(pdf.pages[0])["components"])
+            parts = vector_report(pdf.pages[0])["components"]
+            result["instrument_values"] = instrument_values(parts)
+            # C43's voltage rating and value sit closer to the C44 reference
+            # than C44's own split glyphs. Use the label below the C44 plates.
+            cap = next(part for part in parts if part.get("id") == "C44")
+            if cap["value_box"][1] <= cap["box"][3]:
+                raise ValueError("Check the C44 label below the output capacitor.")
+            result["instrument_labels"] = {"C44": cap["text"]}
         for i, page in enumerate(pdf.pages):
             page_data = extract_page(page, i + 1)
             result["paginas"].append(page_data)
