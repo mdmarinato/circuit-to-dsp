@@ -73,7 +73,8 @@ async function auditMobileAccessibility(browser) {
       delete report.draft_review;
       const field = report.components.find(part => part.kind === "C").fields.value;
       field.candidate = null;
-      field.readings.push(...field.readings);
+      field.readings.push(...field.readings, ...["100n", "100m"].map(candidate =>
+        ({...field.readings[0], candidate, raw:candidate})));
       await page.locator("#file").setInputFiles("fixtures/raster/high_pass_scan.pdf");
       await page.getByRole("button", {name:"Open Manual review"}).press("Enter");
       await page.locator("#proposal-file").setInputFiles({
@@ -81,6 +82,7 @@ async function auditMobileAccessibility(browser) {
         buffer: Buffer.from(JSON.stringify(report)),
       });
       await page.getByRole("button", {name:"Go to next label"}).waitFor();
+      await page.locator("#proposal-fields small").getByText(/Check the decimal point and unit/).waitFor();
       const summary = page.locator("#proposal-evidence summary").getByText("C1 value · Review needed");
       await summary.press("Enter");
       const group = summary.locator("..");
@@ -102,6 +104,9 @@ async function auditMobileAccessibility(browser) {
     await page.locator("#load-contact").press("Space");
     await page.locator("#capacitor-contact").press("End");
     await check("switched RC ladder");
+    await page.setInputFiles("#file", "examples/bridge_rc.cir");
+    await page.locator("#msg").getByText(/Vult export available/).waitFor();
+    await check("uploaded passive network");
   } finally {
     await page.close();
   }
@@ -456,6 +461,35 @@ async function main() {
     assert.equal(vultSource.status(), 200);
     assert.match(await vultSource.text(), /fun process/);
     await page.goto(url + "/");
+    await page.evaluate(text => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File([text], "bridge.cir", {type:"text/plain"}));
+      document.dispatchEvent(new DragEvent("drop", {dataTransfer, cancelable:true}));
+    }, fs.readFileSync("examples/bridge_rc.cir", "utf8"));
+    await page.locator("#msg").getByText(/Vult export available/).waitFor();
+    assert.match(await page.locator("#vult").textContent(), /Passive network/);
+    await page.click("#audition-import");
+    await page.waitForSelector('#play[aria-pressed="true"]');
+    await page.click("#check-import");
+    await page.locator("#verify-status").getByText(/peak impulse error/).waitFor();
+    assert.equal(await page.evaluate(() => validation.fidelity), "Passed");
+    await page.setInputFiles("#file", {name:"divider.cir", mimeType:"text/plain",
+      buffer:Buffer.from("R1 in out 10k\nR2 out 0 10k")});
+    await page.locator("#import-file").getByText(/divider.cir/).waitFor();
+    await page.locator("#msg").getByText(/Vult export available/).waitFor();
+    assert.equal(await page.getAttribute("#play","aria-pressed"), "false");
+    await page.click("#check-import");
+    await page.locator("#verify-status").getByText(/peak impulse error/).waitFor();
+    assert.equal(await page.evaluate(() => validation.fidelity), "Passed");
+    await page.setInputFiles("#file", {name:"clipper.cir", mimeType:"text/plain",
+      buffer:Buffer.from("R1 in out 1k\nD1 out 0 1N4148")});
+    await page.locator("#save-graph").waitFor();
+    assert.match(await page.locator("#msg").textContent(), /D1.*1n4148/);
+    assert.equal(await page.locator("#audition-import").isVisible(), false);
+    const graphDownload = page.waitForEvent("download");
+    await page.click("#save-graph");
+    const recognized = JSON.parse(fs.readFileSync(await (await graphDownload).path(), "utf8"));
+    assert.deepEqual(recognized.components[1].pins.map(pin=>pin.role), ["anode","cathode"]);
     const textCircuit = "R1 in out 10k\nC1 out 0 100n\n";
     for (const [name, data] of [
       ["example.txt", textCircuit],

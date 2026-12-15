@@ -14,7 +14,7 @@ input{max-width:100%;accent-color:#54dec8}
 </style><main><nav><a href="/">Circuit2DSP Studio</a> / Converter</nav><h1>Circuit converter</h1>
 <p>Upload a schematic PDF or a text netlist. Inspect the extracted circuit, then play and export a supported model.</p>
 <form><label>Schematic PDF or netlist · up to 10 MB <input required type="file" accept=".pdf,.txt,.cir,.net"></label><button>Generate model</button>
-<details><summary>Supported inputs</summary><p>For a vector RC drawing, use one IEC rectangular resistor, one parallel-plate capacitor, straight horizontal or vertical wires and selectable labels IN, OUT and GND. Place each value beside its designator. <a href="/examples/vector_rc.pdf">Download the RC example</a>. The supported RLC and ideal Sallen-Key drawings use default-color KiCad PDFs with property popups. <a href="/examples/series_rlc.pdf">Download the RLC example</a> or <a href="/examples/sallen_key.pdf">the Sallen-Key example</a>.</p><p>Image-based pages can be reviewed before you supply a verified netlist. <a href="/examples/high_pass_open_scan.pdf">Download a scan with an open pin</a>.</p><p>For text-based input, put the circuit between <code>.netlist</code> and <code>.end</code>. One selectable block can span multiple PDF pages. Exports cover supported RC filters and ladders, series RLC low-pass, band-pass and high-pass circuits, and ideal unity-gain Sallen-Key low-pass circuits. Use VR1 for a two-terminal variable resistor in a first-order RC filter. <a href="/examples/loaded_rc_multipage.pdf">Download the two-page example</a>.</p><pre>.netlist
+<details><summary>Supported inputs</summary><p>For a vector RC drawing, use one IEC rectangular resistor, one parallel-plate capacitor, straight horizontal or vertical wires and selectable labels IN, OUT and GND. Place each value beside its designator. <a href="/examples/vector_rc.pdf">Download the RC example</a>. The supported RLC and ideal Sallen-Key drawings use default-color KiCad PDFs with property popups. <a href="/examples/series_rlc.pdf">Download the RLC example</a> or <a href="/examples/sallen_key.pdf">the Sallen-Key example</a>.</p><p>Image-based pages can be reviewed before you supply a verified netlist. <a href="/examples/high_pass_open_scan.pdf">Download a scan with an open pin</a>.</p><p>For text-based input, put the circuit between <code>.netlist</code> and <code>.end</code>. One selectable block can span multiple PDF pages. Exports cover fixed passive networks, supported RC filters and ladders, series RLC low-pass, band-pass and high-pass circuits, and ideal unity-gain Sallen-Key low-pass circuits. Use VR1 for a two-terminal variable resistor in a first-order RC filter. <a href="/examples/loaded_rc_multipage.pdf">Download the two-page example</a>.</p><pre>.netlist
 VR1 in out 10k
 C1 out 0 100n
 .end</pre></details></form><output id="status" role="status"></output>
@@ -57,11 +57,11 @@ el('play').onclick=async()=>{
   if(audio){await stop();return;}
   try{
     audio=new AudioContext({sampleRate:48000});
-    const ctx=engine.Circuit_filter_sample_init(), node=audio.createScriptProcessor(1024,1,1);
+    const ctx=engine.Circuit_filter_sample_init?.(), node=audio.createScriptProcessor(1024,1,1);
     const osc=audio.createOscillator();osc.type='sawtooth';osc.frequency.value=220;
     node.onaudioprocess=e=>{
       const input=e.inputBuffer.getChannelData(0), output=e.outputBuffer.getChannelData(0);
-      for(let i=0;i<output.length;i++)output[i]=engine.Circuit_filter_sample(ctx,input[i]*.12,slider.value/100);
+      for(let i=0;i<output.length;i++)output[i]=ctx===undefined?engine.Circuit_filter_sample(input[i]*.12,1):engine.Circuit_filter_sample(ctx,input[i]*.12,slider.value/100);
     };
     osc.connect(node);node.connect(audio.destination);osc.start();await audio.resume();
     el('play').textContent='Stop';

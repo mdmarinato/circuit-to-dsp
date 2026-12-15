@@ -295,3 +295,8 @@ input[type=checkbox] { accent-color:var(--a); }
   #entries { max-height:40dvh }
 }
 #player-host iframe { width:100%; height:min(78vh,800px); border:0; margin-top:12px; border-radius:8px }
+
+#drop-hint { position:fixed; inset:12px; z-index:100; pointer-events:none; background:var(--panel);
+  border:2px dashed var(--a); border-radius:16px; padding:2rem; text-align:center; font-size:1.2rem }
+#audition-import { color:var(--a); border-color:currentColor }
+#proposal-fields small { color:var(--warning); overflow-wrap:anywhere }

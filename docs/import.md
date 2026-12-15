@@ -2,7 +2,7 @@
 
 [Circuit2DSP](../README.md) · [Documentation](README.md)
 
-To use your own drawing, choose **Convert circuit**. A successful conversion opens **Vult source**. If a scan needs corrections, use [manual review](#reviewed-rc-netlist). The BMC011 reference also offers SPICE and a generated WAV.
+Choose **Convert circuit** or drop one file onto Studio. Opening a file stops playback. Once the simulation loads, use **Listen to circuit** or **Validate output**. The import status reports Vult availability separately. A successful conversion opens **Vult source**. If a scan needs corrections, use [manual review](#reviewed-rc-netlist). The BMC011 reference also offers SPICE and a generated WAV.
 
 | Supported input | Try it |
 | --- | --- |
@@ -12,6 +12,12 @@ To use your own drawing, choose **Convert circuit**. A successful conversion ope
 | Audited BMC011 PDF and compatible color scans | [Wave Animator manual](https://www.bartonmusicalcircuits.com/saw/documentation.pdf) · [Module guide and validation](bmc011.md#bmc011-wave-animator) |
 
 Files can be up to 10 MB. PDFs are limited to 20 pages and standalone images to 20 megapixels. Markdown can contain one fenced `spice` or `netlist` block, or one `.netlist … .end` block. If you have a board photo, supply its matching schematic or a verified netlist. Low-resolution schematics may need a clearer source or manual review. [Tested scan conditions](scans.md#degraded-scan-benchmark) · [Optional local OCR fallback](scans.md#low-resolution-ocr-fallback)
+
+## Component labels and connectivity
+
+Use `in`, `out` and `0` (or `gnd`). Try the [RC bridge](../examples/bridge_rc.cir), [loaded RL filter](../examples/loaded_rl.cir) or [parallel resonator](../examples/parallel_resonator.cir). Values can include `4k7`, `4R7`, `2M2`, `2MΩ`, `47nF`, `0.1µF` and `10mH`. Keep each value in one token. Bare `M` follows SPICE and means milli. Use `meg` for mega.
+
+For netlists containing a diode (`D`), bipolar transistor (`Q`), JFET (`J`) or four-terminal MOSFET (`M`), the hosted Studio offers **Download recognized graph**. Supply the device ID, ordered nodes and a model name, for example `D1 out 0 1N4148`. The graph retains pin roles, model names and source locations. Device behavior and model cards are outside the simulation scope, so these uploads cannot be auditioned or exported as Vult.
 
 ## Reviewed RC netlist
 

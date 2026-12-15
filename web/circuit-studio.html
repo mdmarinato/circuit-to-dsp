@@ -8,17 +8,21 @@
 <a class="skip" href="#circuit-workspace">Skip to circuit</a>
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
-<button id="convert-file" type="button">Convert circuit</button>
+<button id="convert-file" title="Choose a file or drop one anywhere in Studio" type="button">Convert circuit</button>
 <input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.md,.markdown" hidden>
 <button id="play" aria-pressed="false">▶ Listen</button>
 <button id="export">Export Vult</button>
 </header>
+<div id="drop-hint" hidden>Drop one schematic or netlist to open it in Studio</div>
 <section id="import-status" aria-label="Import status">
   <h2 id="import-title" tabindex="-1" hidden></h2>
   <p id="import-file" hidden></p>
   <progress id="import-progress" aria-label="Analyzing circuit" hidden></progress>
   <p id="msg" role="status"></p>
   <div class="import-actions">
+    <button id="audition-import" type="button" aria-pressed="false" hidden>Listen to circuit</button>
+    <button id="save-graph" type="button" hidden>Download recognized graph</button>
+    <button id="check-import" type="button" hidden>Validate output</button>
     <button id="cancel-upload" type="button" hidden>Cancel upload</button>
     <button id="open-manual-review" type="button" aria-controls="pdf-intake" hidden>Open Manual review</button>
     <button id="pick-another-file" type="button" hidden>Choose another file</button>
@@ -172,7 +176,7 @@
 <div id="netlist-panel" role="tabpanel" aria-labelledby="t2" hidden><pre id="reference-netlist" hidden></pre><textarea id="net" spellcheck="false" hidden aria-label="Netlist"></textarea></div>
 <div id="vult-panel" role="tabpanel" aria-labelledby="t3" tabindex="0" hidden>
 <button id="download-vult" type="button" hidden disabled>Download Vult</button>
-<pre id="reference-source" hidden></pre><pre id="vult" hidden></pre></div>
+<pre id="reference-source" hidden></pre><pre id="vult" tabindex="0" hidden></pre></div>
 <p id="probe-hint" style="color:var(--dim);margin:.6rem 0 0;font-size:12px">Hover a line or a part to link them. The probe follows the selected node. Vult exports the circuit output.</p></aside>
 </main>
 <section id="audit-log" class="card" aria-label="Test bench">
@@ -242,6 +246,16 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const $=s=>document.querySelector(s),SI={g:1e9,meg:1e6,k:1e3,m:1e-3,u:1e-6,n:1e-9,p:1e-12};
 let C=[],nodes,NI,N,M,Ainv,fs=48000,probe,pos={},x=new Float64Array(1),ctx,proc,playing=0,ph=0,ring=new Float32Array(300),rin=new Float32Array(300),rw=0,dirty=0,ES=[];
 const fmt=v=>{const a=Math.abs(v);for(const[s,u]of[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']])if(a>=s*.9995)return+(v/s).toPrecision(3)+u;return v.toPrecision(3)};
+function engineeringValue(text,kind){
+  const unit={R:'ohm',C:'f',L:'h'}[kind];
+  if(kind==='R')text=text.replace(/M(?=Ω$|[oO][hH][mM]$|[0-9])/,'meg');
+  const raw=text.toLowerCase().replace('ω','ohm').replace(/[µμ]/g,'u');
+  const token=raw.endsWith(unit)?raw.slice(0,-unit.length):raw;
+  return token.replace(/^([0-9]+)(meg|[rkmunp])([0-9]+)$/,(_,a,u,b)=>{
+    if(u==='r' && kind!=='R')throw Error('Use R notation only for resistors.');
+    return a+'.'+b+(u==='r'?'':u);
+  });
+}
 const val=s=>{const m=/^([\d.]+)(meg|[gkmunp])?$/i.exec(s||'');if(!m)throw Error('Bad value “'+s+'”');const v=+m[1]*(SI[(m[2]||'').toLowerCase()]||1);if(!Number.isFinite(v)||v<=0)throw Error('Value must be finite and positive');return v};
 const nm=i=>i?nodes[i].toUpperCase():'GND';
 function resetCircuit(){
@@ -282,7 +296,7 @@ function parse(t){
     if(!/^(?:VR|[RCLO])[A-Z0-9_]+$/.test(name)||fields.length!==4||
        !pins.every(node=>/^[a-z0-9_]+$/i.test(node)))throw Error('Invalid component line: '+line);
     if(C.some(c=>c.n===name))throw Error('Duplicate component: '+name);
-    addPart(name,kind,pins,kind==='O'?null:val(fields[3]));
+    addPart(name,kind,pins,kind==='O'?null:val(engineeringValue(fields[3],kind)));
   }
   finishCircuit();
 }
@@ -656,9 +670,15 @@ if(hostedStudio){
       if(revision===vultRevision){
         $('#vult').textContent=source;
         setVultDownload(source);
+        if($('#import-status').dataset.state==='recognized')
+          $('#msg').textContent=C.length+' components · Ready to listen. Vult export available.';
       }
     }catch(error){
-      if(revision===vultRevision)$('#vult').textContent=error.message;
+      if(revision===vultRevision){
+        $('#vult').textContent=error.message;
+        if($('#import-status').dataset.state==='recognized')
+          $('#msg').textContent='Simulation available. Vult export unavailable. '+error.message;
+      }
     }
   };
 }
@@ -679,6 +699,8 @@ function currentNetlist(nominalPot=false){
 function setListenState(active){
   $('#play').setAttribute('aria-pressed',String(active));
   $('#play').classList.toggle('on',active);
+  $('#audition-import').setAttribute('aria-pressed',String(active));
+  $('#audition-import').textContent=active?'Stop listening':'Listen to circuit';
   $('#play').textContent=active?'■ Stop':'▶ Listen';
 }
 $('#play').onclick=async()=>{
@@ -687,8 +709,27 @@ $('#play').onclick=async()=>{
    else {referenceAudio.pause();referenceAudio.currentTime=0;}
    return;
  }
- stopComparison();if(playing){proc.disconnect();playing=0;$('#play').setAttribute('aria-pressed','false');$('#play').className='';$('#play').textContent='▶ Listen';return}
- ctx=ctx||new AudioContext();await ctx.resume();if(ctx.sampleRate!=fs){fs=ctx.sampleRate;build();gen()}proc=ctx.createScriptProcessor(1024,0,1);proc.onaudioprocess=e=>run(1024,e.outputBuffer.getChannelData(0));proc.connect(ctx.destination);playing=1;$('#play').setAttribute('aria-pressed','true');$('#play').className='on';$('#play').textContent='■ Stop'};
+ stopComparison();
+ if(playing){proc.disconnect();playing=0;setListenState(false);return;}
+ const version=uploadVersion;
+ try{
+   ctx=ctx||new AudioContext();
+   await ctx.resume();
+   if(version!==uploadVersion || playing || !circuitReady)return;
+   if(ctx.sampleRate!==fs){fs=ctx.sampleRate;build();gen();}
+   proc=ctx.createScriptProcessor(1024,0,1);
+   proc.onaudioprocess=e=>run(1024,e.outputBuffer.getChannelData(0));
+   proc.connect(ctx.destination);
+   playing=1;
+   setListenState(true);
+ }catch(error){$('#msg').textContent='Could not start audio. '+error.message;}
+};
+$('#audition-import').onclick=()=>$('#play').click();
+$('#check-import').onclick=()=>{
+  $('#validation-tab').click();
+  $('#verify').focus();
+  $('#verify').click();
+};
 async function pdfText(f){if(!window.pdfjsLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=()=>no(Error('PDF reader could not load (offline?). Paste the netlist instead.'));document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
  const d=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let t='';for(let i=1;i<=Math.min(d.numPages,20);i++){const c=await(await d.getPage(i)).getTextContent();let y=null;for(const it of c.items){const q=Math.round(it.transform[5]);t+=(y!==null&&q!==y?'\n':' ')+it.str;y=q}t+='\n'}return t}
 async function openAudit(signal,isCurrent=()=>true){
@@ -990,6 +1031,16 @@ function renderProposal(report){
             proposalConfirm.checked=false;
             updateProposalExport(true);
           });
+          if(field==='value' && !part.value){
+            const tokens=new Set((components[index].fields?.value?.readings||[]).map(item=>item.candidate).filter(Boolean));
+            if(tokens.size>1){
+              const hint=document.createElement('small');
+              hint.id='value-hint-'+index;
+              hint.textContent='Conflicting readings: '+[...tokens].slice(0,5).join(' / ')+'. Check the decimal point and unit in the scan.';
+              input.setAttribute('aria-describedby',hint.id);
+              $('#proposal-fields').append(hint);
+            }
+          }
           label.append(input);
           $('#proposal-fields').append(label);
         }
@@ -1291,8 +1342,11 @@ const importTitles={
   canceled:'Upload canceled'
 };
 function clearImportState(){
+  $('#save-graph').hidden=true;
+  $('#save-graph').onclick=null;
   activeFile=undefined;
   $('#import-status').removeAttribute('data-state');
+  $('#audition-import').hidden=$('#check-import').hidden=true;
   $('#import-title').hidden=true;
   $('#import-file').hidden=true;
   $('#pick-another-file').hidden=true;
@@ -1302,6 +1356,8 @@ function setImportState(state,message){
   const focus=document.activeElement;
   const busy=state==='analyzing';
   $('#import-status').dataset.state=state;
+  $('#audition-import').hidden=state!=='recognized';
+  $('#check-import').hidden=!hostedStudio || state!=='recognized';
   title.textContent=importTitles[state];
   title.hidden=false;
   const metadata=$('#import-file');
@@ -1333,9 +1389,13 @@ $('#cancel-upload').onclick=()=>{
 };
 async function openFile(file){
   if(!file)return;
+  if(playing)$('#play').click();
+  referenceAudio.pause();
+  stopComparison();
   closePlayer();
   cancelPendingUpload();
   const version=++uploadVersion;
+  clearImportState();
   activeFile={name:file.name,size:file.size};
   showPdfIntake();
   if(file.size>10*1024*1024){
@@ -1371,12 +1431,18 @@ async function openFile(file){
       return;
     }
     if(model.message){
+      if(model.graph){
+        $('#save-graph').hidden=false;
+        $('#save-graph').onclick=()=>downloadBlob(
+          new Blob([JSON.stringify(model.graph,null,2)],{type:'application/json'}),'recognized-graph.json');
+      }
       setImportState(model.review?.image_size?'review':'unsupported',model.review?.image_size ? model.message+' Open Manual review to continue.' : model.message);
       return;
     }
     selectTab('t1');
     if(load(model.netlist,model.graph,model.preview,file.name)){
-      setImportState('recognized','Circuit converted.');
+      setImportState('recognized',C.length+' components · Probe '+nm(probe)+'. '+
+        (hostedStudio?'Generating Vult…':'Browser simulation ready.'));
       if(hostedStudio)$('#t3').click();
     }else setImportState('unsupported',$('#msg').textContent);
   }catch(error){
@@ -1406,6 +1472,26 @@ $('#reference-player').onclick=()=>{
   $('#reference-player').setAttribute('aria-expanded','true');
 };
 $('#convert-file').onclick=()=>$('#file').click();
+const dropHint=$('#drop-hint');
+document.addEventListener('dragover',event=>{
+  if(!event.dataTransfer.types.includes('Files'))return;
+  event.preventDefault();
+  dropHint.hidden=false;
+});
+document.addEventListener('dragleave',event=>{
+  if(!event.relatedTarget)dropHint.hidden=true;
+});
+document.addEventListener('drop',event=>{
+  dropHint.hidden=true;
+  if(!event.dataTransfer.types.includes('Files'))return;
+  event.preventDefault();
+  if($('#library').open)$('#library').close();
+  if(event.dataTransfer.files.length!==1){
+    $('#msg').textContent='Drop one file at a time.';
+    return;
+  }
+  openFile(event.dataTransfer.files[0]);
+});
 $('#file').onchange=e=>{
   const file=e.target.files[0];
   e.target.value='';
