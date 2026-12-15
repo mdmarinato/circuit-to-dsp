@@ -2,14 +2,15 @@
 
 [Studio](https://circuit2dsp.mdmarinato.dpdns.org/) · [Install and verify](docs/install.md) · [Roadmap](docs/roadmap.md)
 
-## Since 0.4.0
+## 0.4.1 · 2026-12-15
 
 - Recognize [light lines on dark image backgrounds](docs/scans.md#dark-background-images) during scan review.
 - Reduce [input aliasing](docs/validation.md#studio-input-aliasing) for sawtooth and square waves. Regenerate paired test recordings for these inputs.
-
 - Fixed public potentiometer exports in [Freeforge #23](https://github.com/mdmarinato/freeforge/pull/23). The Worker now forwards the selected resistance to both endpoints.
 - Added a [public export check](docs/deployment.md#check-a-public-deployment) for both Studio addresses. It verifies the selected potentiometer value in the generated Vult source.
 - Clarified the difference between the Studio library and the legacy audio catalog. Added OCR tool credits and checks for absolute guide links in release notes.
+
+[Release notes](downloads/v0.4.1/README.md) · [Downloads](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.4.1)
 
 ## 0.4.0 · 2026-12-15
 
