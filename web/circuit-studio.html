@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Circuit2DSP · live circuit to sound</title>
+<title>Circuit2DSP 0.3.2 · Live circuit to sound</title>
 <link rel="stylesheet" href="studio.css?v=2"></head><body>
 <a class="skip" href="#circuit-workspace">Skip to circuit</a>
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
@@ -205,6 +205,7 @@
 <input type="search" id="search" placeholder="Search circuits, categories or designers" aria-label="Search circuits" autofocus>
 <div class="actions" id="categories"></div><div id="entries"></div>
 <button id="import-library">Import circuit</button>
+<p><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2" target="_blank" rel="noopener">Circuit2DSP 0.3.2</a> by mdmarinato</p>
 </dialog>
 <script src="library.js?v=2"></script>
 <script>
@@ -1232,7 +1233,7 @@ $('#file').onchange=e=>{
   openFile(file);
 };
 addEventListener('dragover',e=>{e.preventDefault();document.body.id='drop'});addEventListener('dragleave',()=>document.body.id='');addEventListener('drop',e=>{e.preventDefault();document.body.id='';openFile(e.dataTransfer.files[0])});
-const repoDocument=path=>'https://github.com/mdmarinato/circuit-to-vult/blob/main/'+path;
+const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+path;
 </script>
 <script src="audit.js?v=2"></script>
 <script src="instruments.js?v=2"></script>

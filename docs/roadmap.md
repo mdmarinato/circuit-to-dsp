@@ -10,7 +10,7 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
-Start from `main` and follow the [contribution guide](../CONTRIBUTING.md). Start by reproducing the [independent scan baseline](project.md#independent-layout-recognition-baseline) with `make recognition-report`.
+Start from `main` and follow the [contribution guide](../CONTRIBUTING.md). Reproduce the [independent scan baseline](project.md#independent-layout-recognition-baseline) with `make recognition-report`.
 
 | Status | Work |
 | --- | --- |
@@ -37,7 +37,7 @@ Start from `main` and follow the [contribution guide](../CONTRIBUTING.md). Start
 | Scanned PDF, PNG, JPEG, or static GIF | Correct orientation and reconstruct the netlist from labels, symbols, and wires | Values and connections consistent with the schematic |
 | Schematic or board photo | Account for perspective and glare. Compare board sides with the pinout and parts list | Trace continuity, vias, orientation, and pinout. Internal layers and firmware need supporting evidence. |
 
-These inputs describe the roadmap. Current format and topology coverage is recorded separately. [Project record](project.md) · [Image and text intake](https://github.com/mdmarinato/circuit-to-vult/pull/31)
+These inputs describe the roadmap. Current format and topology coverage is recorded separately. [Project record](project.md) · [Image and text intake](https://github.com/mdmarinato/circuit2dsp/pull/31)
 
 ## From input to code
 

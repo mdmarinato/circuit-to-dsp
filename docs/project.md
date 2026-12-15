@@ -2,7 +2,7 @@
 
 ## Current release
 
-Version 0.3.1 recognizes 10 of 24 OCR fields at 96 DPI and 0 of 24 at 72 DPI in the three-fixture benchmark. Across 33 cases, 12 drafts match the reference and all 11 open-pin controls withhold the draft. [Release v0.3.1](https://github.com/mdmarinato/circuit-to-vult/releases/tag/v0.3.1) · [Online Studio](https://circuit2dsp.mdmarinato.dpdns.org/) · [Benchmark details](#degraded-scan-benchmark)
+[Circuit2DSP 0.3.2](../RELEASE.md) brings circuit selection, playback, measurement and export into one Studio workspace. See the [Studio guide](studio.md) for a comparison walkthrough and the [degraded scan benchmark](#degraded-scan-benchmark) for recognition results.
 
 ## Deployment history
 
@@ -10,7 +10,7 @@ The live Circuit2DSP Studio runs on the Oracle VPS behind a Cloudflare Tunnel. T
 
 On December 14, 2026, the VPS moved from `ee3a549` to `bf77678`. The public Studio assets matched the revision and a two-run JSON export passed.
 
-On December 9, 2026, production moved from `ae0e178` to `92333d8` from `codex/circuit2dsp-foundation`. The VPS runs `circuit2vult.service` on loopback port 3010. After deployment, the public API returned the Studio catalog, recognized and exported the intact high-pass RC scan as Vult, and withheld the draft for the open-wire scan. Use the [deployment procedure](#deploy-under-the-freeforge-domain) for future application updates and repeat those public checks. [Deployed commit](https://github.com/mdmarinato/circuit-to-vult/commit/92333d8fa1d8185799a5e031b3ef15a95daaf6db) · [Revision checks](https://github.com/mdmarinato/circuit-to-vult/actions/runs/48396116176)
+On December 9, 2026, production moved from `ae0e178` to `92333d8` from `codex/circuit2dsp-foundation`. The VPS runs `circuit2vult.service` on loopback port 3010. After deployment, the public API returned the Studio catalog, recognized and exported the intact high-pass RC scan as Vult, and withheld the draft for the open-wire scan. Use the [deployment procedure](#deploy-under-the-freeforge-domain) for future application updates and repeat those public checks. [Deployed commit](https://github.com/mdmarinato/circuit2dsp/commit/92333d8fa1d8185799a5e031b3ef15a95daaf6db) · [Revision checks](https://github.com/mdmarinato/circuit2dsp/actions/runs/48396116176)
 
 The origin hostname also accepts public requests. Routing it exclusively through the Worker requires an Access policy and service credentials.
 
@@ -192,7 +192,7 @@ npm ci
 make verify
 ```
 
-The Circuit2DSP check requires Playwright for Node, Chromium and the ngspice shared library. Playwright is pinned in package-lock.json. Chromium defaults to `/usr/bin/chromium` and can be set with `CHROMIUM_PATH`. It compares 48 kHz impulse responses from the browser solver and compiled Vult, and checks gain and phase against ngspice for the loaded RC ladder, the three series RLC outputs, the ideal Sallen-Key model, and the isolated Korg branch. See the [48 kHz verification record](https://github.com/mdmarinato/circuit-to-vult/blob/v0.1.0/PROJECT.md#circuit2dsp-verification-at-48-khz).
+The Circuit2DSP check requires Playwright for Node, Chromium and the ngspice shared library. Playwright is pinned in package-lock.json. Chromium defaults to `/usr/bin/chromium` and can be set with `CHROMIUM_PATH`. It compares 48 kHz impulse responses from the browser solver and compiled Vult, and checks gain and phase against ngspice for the loaded RC ladder, the three series RLC outputs, the ideal Sallen-Key model, and the isolated Korg branch. See the [48 kHz verification record](https://github.com/mdmarinato/circuit2dsp/blob/v0.1.0/PROJECT.md#circuit2dsp-verification-at-48-khz).
 
 Run `make fidelity-report` for electrical measurements only. The default output is `build/rc-fidelity.json`. It measures 10 kΩ and 100 nF RC low-pass and high-pass filters at 48 kHz. It includes analytical responses, compiled Vult, and ngspice at nominal and bilinear-mapped frequencies. A 1% resistance mutation verifies that the comparison detects an implementation change. [Studio upload audit](audit/studio-upload.md)
 

@@ -1,5 +1,6 @@
 {
   "name": "circuit2vult",
+  "author": "mdmarinato",
   "private": true,
   "dependencies": {
     "vult": "0.4.15"
@@ -7,5 +8,5 @@
   "devDependencies": {
     "playwright": "1.62.1"
   },
-  "version": "0.3.1"
+  "version": "0.3.2"
 }

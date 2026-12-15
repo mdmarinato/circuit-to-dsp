@@ -2,13 +2,15 @@
 
 Inspect schematics, audition circuits and export Vult DSP. Start with a built-in filter or upload a schematic to inspect its connections and hear how component values affect the output.
 
-[Open Circuit2DSP](https://circuit2dsp.mdmarinato.dpdns.org/) · [Download the latest release](https://github.com/mdmarinato/circuit-to-vult/releases/latest) · [Project status](docs/project.md)
+[Open Circuit2DSP](https://circuit2dsp.mdmarinato.dpdns.org/) · [Download the latest release](https://github.com/mdmarinato/circuit2dsp/releases/latest) · [Project status](docs/project.md)
 
-**Choose a version.** The instructions below describe `main`. The hosted Studio is deployed separately. The latest packaged release is [v0.3.1](https://github.com/mdmarinato/circuit-to-vult/releases/tag/v0.3.1). [Studio guide](docs/studio.md)
+**Version 0.3.2** by **mdmarinato** · [Release notes](RELEASE.md) · [Studio guide](docs/studio.md) · [Documentation](docs/README.md)
+
+The hosted Studio is deployed separately. Open **Circuit library** to check the running version.
 
 ## Quick start
 
-1. Open **Circuit library** and search by name, function or designer or choose **Convert circuit**. A successful conversion opens **Vult source**. The BMC011 manual or a compatible color scan produces a SPICE download, Vult and an audio preview.
+1. Search **Circuit library** by name, function or designer. To use your own schematic, choose **Convert circuit**. A successful conversion opens **Vult source**. The BMC011 manual or a compatible color scan produces a SPICE download, Vult and an audio preview.
 2. Change a component value and click **Listen**. Click a node to move the listening probe.
 3. Open **Vult source** to generate code for the circuit output. If automatic conversion needs help with a scan, open **Manual review**, mark the region and anchors, review the values and paths, then choose **Load circuit and export Vult**. [Scan review guide](docs/project.md#reviewed-rc-netlist)
 
@@ -46,7 +48,7 @@ Open **http://127.0.0.1:3000/**. For scan proposals, also install Tesseract and 
 
 ## Releases and reference tests
 
-[Release v0.3.1](https://github.com/mdmarinato/circuit-to-vult/releases/tag/v0.3.1) provides `circuit2vult-0.3.1.tar.gz`, `poc-00.html` and `SHA256SUMS.txt`. Download the three files into one directory and run `sha256sum -c SHA256SUMS.txt`. Open `poc-00.html` for the standalone Monotron Delay behavioral player. See the [POC 00 audit scope](docs/project.md#korg-monotron-delay) and [release workflow](.github/workflows/release.yml).
+[Release v0.3.2](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2) provides `circuit2dsp-0.3.2.tar.gz`, `poc-00.html` and `SHA256SUMS.txt`. Download the three files into one directory and run `sha256sum -c SHA256SUMS.txt`. Open `poc-00.html` for the standalone Monotron Delay behavioral player. See the [POC 00 audit scope](docs/project.md#korg-monotron-delay) and [release workflow](.github/workflows/release.yml).
 
 **Circuit library** includes the Falstad relaxation oscillator with both simulated output traces and a downloadable Vult model. [Oscillator comparison](docs/project.md#falstad-relaxation-oscillator)
 
