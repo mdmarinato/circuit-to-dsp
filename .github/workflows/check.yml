@@ -1,4 +1,4 @@
-name: Check circuit2vult
+name: Check Circuit2DSP
 on:
   push:
     branches: ['**']

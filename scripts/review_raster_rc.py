@@ -19,7 +19,7 @@ import pdfplumber
 from PIL import Image, ImageFilter, ImageOps
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from converter import analyze_netlist
+from circuit2dsp.converter import analyze_netlist
 from circuit2vult.triage import summarize_page
 
 

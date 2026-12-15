@@ -69,6 +69,7 @@ function changedStimulus(){resetMeasurement();invalidateAnalysis();}
 $('#wave').addEventListener('change', changedStimulus);
 $('#freq').addEventListener('input', changedStimulus);
 $('#close-audit').onclick = () => {
+  closePlayer();
   $('#audit-panel').hidden = true;
   $('#pre').focus();
 };
@@ -86,6 +87,7 @@ function snapshot() {
     probe: nm(probe),
     ...measurement,
     components: partsSnapshot(),
+    contacts: routing ? {capacitor:routing.capacitor, load_connected:routing.loaded} : null,
     netlist: currentNetlist(),
     vult_source: compiled?.source || downloadableVult || null,
     analysis, validation, gates:gateRows(), comparison:comparisonEvidence ? structuredClone(comparisonEvidence) : null,
@@ -101,6 +103,7 @@ $('#capture').onclick = () => {
   runs.push(run);
   const pitch = run.stimulus.frequency_hz;
   run.changes = run.components.filter(p=>p.original!==p.current).map(p=>p.id+' '+fmt(p.current)+p.unit).join(', ') || 'Original';
+  if(run.contacts)run.changes += ' · '+run.contacts.capacitor+' · load '+(run.contacts.load_connected?'on':'off');
   const row = tableRow([
     run.id, run.captured_at.slice(11, 23), run.circuit, run.changes,
     pitch ? run.stimulus.wave+' · '+Math.round(pitch)+' Hz' : run.stimulus.wave,

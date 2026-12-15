@@ -15,7 +15,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from converter import analyze_netlist
+from circuit2dsp.converter import analyze_netlist
 from spice_decks import ac_deck, ac_responses
 
 FS = 48_000

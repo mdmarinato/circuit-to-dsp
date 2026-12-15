@@ -12,7 +12,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from bmc011 import NETLIST
+from circuit2dsp.bmc011 import NETLIST
 
 FIXTURE = (ROOT / "fixtures/barton/bmc011.cir").read_text()
 MODEL = ROOT / "web/references/bmc011_wave_animator.vult"

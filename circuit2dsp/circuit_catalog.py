@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 RECORDS = ROOT / "database/circuits"
 VALIDATION_GATES = ("pin_audit", "simulation", "studio", "automatic_topology", "paired_physical_audio")
 

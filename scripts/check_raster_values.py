@@ -16,7 +16,7 @@ from raster_rc_geometry import locate_symbols
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from vector_rc import rc_label_words, read_rc_label
+from circuit2dsp.vector_rc import rc_label_words, read_rc_label
 
 VALUE = re.compile(r"(?:\d+(?:\.\d+)?|\.\d+)[kmunp]")
 

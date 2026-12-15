@@ -3,7 +3,7 @@ import unittest
 
 from PIL import Image, ImageDraw
 
-from scan_terminals import find_opamp_terminals
+from circuit2dsp.scan_terminals import find_opamp_terminals
 
 
 @unittest.skipUnless(importlib.util.find_spec("cv2"), "requires OpenCV")

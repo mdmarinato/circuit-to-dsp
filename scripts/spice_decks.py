@@ -13,6 +13,9 @@ def ac_deck(netlist, title="Linear test circuit", sweep=False):
     lines = [title, "VIN in 0 AC 1"]
     for statement in netlist.splitlines()[1:-1]:
         name, *pins = statement.split()
+        # In SPICE, VR would be a voltage source. Use the nominal rheostat value.
+        if name.upper().startswith("VR"):
+            statement = "R" + statement.strip()
         if name.upper().startswith("O"):
             output, minus, plus = pins
             statement = f"E{name} {output} 0 {plus} {minus} 1e9"
@@ -69,7 +72,7 @@ def korg_variants(audit):
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from monotron_audit import audit_monotron
+    from circuit2dsp.monotron_audit import audit_monotron
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="Directory for the two Korg AC decks.")

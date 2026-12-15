@@ -12,8 +12,8 @@ import pdfplumber
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from converter import MONOTRON
-from monotron_audit import FIXTURE
+from circuit2dsp.converter import MONOTRON
+from circuit2dsp.monotron_audit import FIXTURE
 
 SOURCE_URL = "https://www.korg.com/download/global/monotron_delay_schematic/monotron_DELAY_sch.pdf"
 MAX_BYTES = 10 * 1024 * 1024

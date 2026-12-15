@@ -12,6 +12,10 @@
     "category": "Filters",
     "mode": "simulation",
     "netlist": ".netlist\nR1 in stage 10k\nR2 stage out 15k\nC1 stage 0 100n\nC2 out 0 47n\nRLOAD out 0 22k\n.end",
-    "spice": true
+    "spice": true,
+    "switches": {
+      "load": "RLOAD out 0 22k",
+      "alternate": "C3 out 0 4.7n"
+    }
   }
 }

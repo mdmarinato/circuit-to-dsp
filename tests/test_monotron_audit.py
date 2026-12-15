@@ -1,7 +1,7 @@
 from unittest import TestCase
 from unittest.mock import patch
 
-from monotron_audit import audit_monotron, touches, wire_segments
+from circuit2dsp.monotron_audit import audit_monotron, touches, wire_segments
 
 
 class MonotronAuditTests(TestCase):
@@ -28,7 +28,7 @@ class MonotronAuditTests(TestCase):
         def without_lead(page, bounds):
             return (wire for wire in wire_segments(page, bounds) if not touches((630.75, 188.82), wire))
 
-        with patch("monotron_audit.wire_segments", without_lead):
+        with patch("circuit2dsp.monotron_audit.wire_segments", without_lead):
             audit = audit_monotron()
         self.assertEqual(self.statuses(audit)["R71", "left"], "pending")
         self.assertIsNone(audit["netlist"])
@@ -38,7 +38,7 @@ class MonotronAuditTests(TestCase):
             yield from wire_segments(page, bounds)
             yield (630.75, 188.82), (640.14, 188.82)
 
-        with patch("monotron_audit.wire_segments", joined):
+        with patch("circuit2dsp.monotron_audit.wire_segments", joined):
             audit = audit_monotron()
         self.assertEqual(self.statuses(audit)["R71", "left"], "mismatch")
         self.assertEqual(self.statuses(audit)["R71", "right"], "mismatch")

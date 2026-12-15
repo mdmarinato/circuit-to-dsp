@@ -9,7 +9,7 @@ from unittest import TestCase
 from PIL import Image
 from pypdfium2 import PdfBitmap, PdfDocument, PdfImage, PdfMatrix
 
-from converter import ROOT, PdfImportError, analyze, read_pdf_circuit
+from circuit2dsp.converter import ROOT, PdfImportError, analyze, read_pdf_circuit
 
 
 def scan_pdf(path=ROOT / "examples/vector_rc.pdf"):

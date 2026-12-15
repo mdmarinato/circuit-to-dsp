@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image, ImageEnhance
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from converter import ROOT, analyze
+from circuit2dsp.converter import ROOT, analyze
 from scripts.review_raster_rc import propose_scan, review, review_image
 
 

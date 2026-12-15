@@ -2,7 +2,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from converter import ROOT, analyze
+from circuit2dsp.converter import ROOT, analyze
 
 
 class VectorCircuitTests(unittest.TestCase):

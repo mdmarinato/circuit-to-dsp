@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Circuit2DSP · live circuit to sound</title>
-<link rel="stylesheet" href="studio.css?v=2"></head><body>
+<meta name="author" content="mdmarinato">
+<meta name="description" content="Explore circuit models, compare audio and measurements, and export Vult DSP.">
+<title>Circuit2DSP 0.3.2 · Live circuit to sound</title>
+<link rel="stylesheet" href="studio.css?v=032"></head><body>
 <a class="skip" href="#circuit-workspace">Skip to circuit</a>
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
@@ -24,7 +26,8 @@
 </section>
 <section id="audit-panel" class="card" hidden>
 <button type="button" id="close-audit">Close audit</button><h2>Korg Monotron Delay · R71 / C21</h2>
-<a id="reference-player" href="/references/poc-00" target="_blank" rel="noopener">Open full behavioral player ↗</a><p id="audit-source"></p>
+<button id="reference-player" aria-expanded="false" aria-controls="player-host">Behavioral player</button>
+<div id="player-host" hidden></div><p id="audit-source"></p>
 <div style="position:relative;max-width:780px">
   <img id="audit-crop" alt="Korg schematic crop showing R71 and C21 in series, in parallel with R73" style="width:100%;display:block">
   <svg id="audit-markers" aria-hidden="true" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg>
@@ -34,31 +37,37 @@
 <p id="audit-load"></p>
 <button id="audit-simulate" hidden>Simulate verified branch</button>
 </section>
+<main id="circuit-workspace" tabindex="-1">
 <section id="reference-result" class="card" hidden>
 <h2 id="reference-title"></h2>
 <p id="reference-designer"></p>
-<ul class="reference-links">
+<div id="module-info">
+<figure class="wave-preview">
+<figcaption>Generated output · first 40 ms</figcaption>
+<canvas id="module-wave" width="900" height="240" role="img" aria-label="Wave Animator signal from the generated audio preview"></canvas>
+</figure><ul class="reference-links">
   <li><a id="reference-site">Original project</a></li>
   <li><a id="reference-readme">Module README and validation</a></li>
   <li><a id="reference-photo">Module photo</a></li>
   <li><a id="reference-documentation">Original manual and schematic</a></li>
 </ul>
 <details id="reference-demos-section" hidden><summary>Original audio demos</summary><ul id="reference-demos"></ul></details>
+</div>
+<div id="oscillator-traces" hidden>
+<p>One steady-state cycle · CircuitJS in blue, Vult in dashed amber</p>
+<h3>Schmitt trigger</h3>
+<canvas width="800" height="210" id="square" role="img" aria-label="Schmitt output voltage comparison"></canvas>
+<h3>Buffered timing node</h3>
+<canvas width="800" height="210" id="buffered" role="img" aria-label="Buffered output voltage comparison"></canvas>
+<label>Listen to <select id="osc-output"><option>Schmitt trigger</option><option>Buffered timing node</option></select></label>
+</div>
 <p id="reference-status" role="status"></p>
 <p id="reference-stimulus"></p>
-<section id="reference-card" aria-labelledby="reference-card-heading" hidden>
-<h3 id="reference-card-heading">Circuit record</h3>
-<dl id="reference-card-details"></dl>
-<button id="reference-download-card" type="button">Download record JSON</button>
-</section>
 <audio controls preload="metadata" aria-label="Generated circuit audio"></audio>
 <button id="reference-download-audio" type="button">Download WAV</button>
 <button id="reference-download-netlist" type="button">Download SPICE netlist</button>
 <button id="reference-download-vult" type="button">Download Vult</button>
-<details><summary>SPICE netlist</summary><pre id="reference-netlist"></pre></details>
-<details><summary>Vult source</summary><pre id="reference-source"></pre></details>
 </section>
-<main id="circuit-workspace" tabindex="-1">
 <section class="card" id="bench">
 <div class="panel-head"><h2 id="circuit-name"></h2><span id="circuit-size"></span></div>
 <div id="stage"><svg id="svg" viewBox="0 0 1000 520" role="group" aria-label="Live circuit visualization" aria-describedby="circuit-summary"></svg><p id="circuit-summary" class="sr"></p></div><div class="meter">
@@ -74,6 +83,12 @@
 <label>Volume <input id="vol" type="range" min="0" max="1" step=".01" value=".4"></label>
 <label>Listening probe <select id="probe-node"></select></label>
 </div>
+<fieldset id="switches" hidden>
+<legend>Signal path</legend>
+<label>Output capacitor <select id="capacitor-contact"></select></label>
+<button type="button" id="load-contact" aria-pressed="false">Output load · 22 kΩ</button>
+<output id="contact-state" aria-live="polite"></output>
+</fieldset>
 <div id="ctl"></div>
 <details id="graph-evidence" hidden><summary>Component sources</summary><ul id="graph-sources"></ul></details></section>
 <aside class="card"><h2>Inspector</h2>
@@ -135,6 +150,18 @@
 <tbody id="parts"></tbody></table></div>
 </div>
 <div role="tabpanel" id="validation" aria-labelledby="validation-tab" hidden>
+<section id="model-checks" hidden>
+<section id="reference-card" aria-labelledby="reference-card-heading" hidden>
+<h3 id="reference-card-heading">Circuit record</h3>
+<dl id="reference-card-details"></dl>
+<button id="reference-download-card" type="button">Download record JSON</button>
+</section>
+<div id="trace-checks" hidden>
+<h3>Frequency and waveform comparison</h3>
+<p id="trace-summary"></p><p id="square-error"></p><p id="buffered-error"></p>
+<p>Steady-state simulation only. Startup and physical hardware remain unverified.</p>
+<a id="osc-original">Original CircuitJS simulation</a> · <a id="osc-data" download>Measurements (JSON)</a>
+</div></section>
 <button id="verify">Run validation</button>
 <p id="verify-status" role="status"></p>
 <div id="gates"></div>
@@ -142,11 +169,11 @@
 <thead><tr><th>Hz</th><th>Δ dB</th><th>Δ phase °</th></tr></thead><tbody></tbody></table></div>
 </div>
 <div hidden id="equations-panel" role="tabpanel" aria-labelledby="t1" tabindex="0"><pre id="code"></pre></div>
-<div id="netlist-panel" role="tabpanel" aria-labelledby="t2" hidden><textarea id="net" spellcheck="false" hidden aria-label="Netlist"></textarea></div>
+<div id="netlist-panel" role="tabpanel" aria-labelledby="t2" hidden><pre id="reference-netlist" hidden></pre><textarea id="net" spellcheck="false" hidden aria-label="Netlist"></textarea></div>
 <div id="vult-panel" role="tabpanel" aria-labelledby="t3" tabindex="0" hidden>
 <button id="download-vult" type="button" hidden disabled>Download Vult</button>
-<pre id="vult" hidden></pre></div>
-<p style="color:var(--dim);margin:.6rem 0 0;font-size:12px">Hover a line or a part to link them. The probe follows the selected node. Vult exports the circuit output.</p></aside>
+<pre id="reference-source" hidden></pre><pre id="vult" hidden></pre></div>
+<p id="probe-hint" style="color:var(--dim);margin:.6rem 0 0;font-size:12px">Hover a line or a part to link them. The probe follows the selected node. Vult exports the circuit output.</p></aside>
 </main>
 <section id="audit-log" class="card" aria-label="Test bench">
 <div class="panel-head">
@@ -204,9 +231,10 @@
 <div class="panel-head"><h2 id="library-title">Circuit library</h2><button id="dismiss" aria-label="Close library">×</button></div>
 <input type="search" id="search" placeholder="Search circuits, categories or designers" aria-label="Search circuits" autofocus>
 <div class="actions" id="categories"></div><div id="entries"></div>
-<button id="import-library">Import circuit</button>
+<div class="library-footer"><button id="import-library">Import circuit</button>
+<small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2" target="_blank" rel="noopener">Circuit2DSP 0.3.2</a> by mdmarinato</small></div>
 </dialog>
-<script src="library.js?v=2"></script>
+<script src="library.js?v=032"></script>
 <script>
 const mount=location.pathname.startsWith('/circuit2vult/')?'/circuit2vult':'';
 const hostedStudio=['/', '/studio'].includes(location.pathname.slice(mount.length)) && location.protocol !== 'file:';
@@ -344,7 +372,46 @@ function gen(){
   h+=L(cs.join(' '),`KCL ${nm(i)}: ${t.join(' + ')} = ${r.join(' ')||'0'}  <i>→</i> <b class="v" data-v="${i}">0</b>`)}
  h+='\n'+L('',`fun process(u) { solve KCL (${M}×${M}) ; return ${nm(probe)}; }`);C.forEach(c=>{if(c.k=='C')h+=L(c.n,`ih_${c.n} = 2·geq_${c.n}·Δv − ih_${c.n};`);if(c.k=='L')h+=L(c.n,`ih_${c.n} = 2·geq_${c.n}·Δv + ih_${c.n};`)});
  $('#code').innerHTML=h}
-function controls(){$('#ctl').innerHTML=[...C].filter(c=>c.k!='O').sort((a,b)=>a.k.localeCompare(b.k)).map(c=>`<label class="k" data-c="${c.n}"><span>${c.n}</span><output>${fmt(c.v)}</output><input type="range" min="-1" max="1" step=".01" value="${Math.log10(c.v/c.v0)}" data-n="${c.n}" aria-label="${c.n}"></label>`).join('')}
+function controls(){
+  const parts=C.filter(c=>c.k!=='O').sort((a,b)=>Number(isPot(b))-Number(isPot(a)) || a.n.localeCompare(b.n));
+  $('#ctl').replaceChildren(...parts.map(c=>{
+    const pot=isPot(c);
+    const box=document.createElement('div');
+    box.className='k';
+    box.dataset.c=c.n;
+    const limits=pot?'min="1" max="100" step="1" value="100"':'min="-1" max="1" step=".01" value="0"';
+    box.innerHTML=`<span>${c.n}</span><output></output>
+      <input type="range" ${limits} data-n="${c.n}" aria-label="${c.n}">
+      <div class="part-actions"><select aria-label="${c.n} preset"></select>
+      <button type="button" aria-label="Reset ${c.n}">Reset</button></div>`;
+    const slider=box.querySelector('input'), presets=box.querySelector('select');
+    slider.value=pot?Math.round(100*c.v/c.v0):Math.log10(c.v/c.v0);
+    const values=pot?[1,25,50,75,100]:[-1,-.5,0,.5,1];
+    presets.add(new Option('Custom',''));
+    presets.options[0].disabled=true;
+    for(const v of values)presets.add(new Option(pot?v+'%':fmt(c.v0*10**v),v));
+    const refresh=()=>{
+      const unit={R:'Ω',L:'H',C:'F'}[c.k];
+      const text=fmt(c.v)+unit+(pot?' · '+slider.value+'%':'');
+      box.querySelector('output').textContent=text;
+      slider.setAttribute('aria-valuetext',text);
+      presets.value=values.includes(+slider.value)?slider.value:'';
+    };
+    slider.oninput=()=>{
+      c.v=c.v0*(pot?slider.value/100:10**slider.value);
+      refresh();
+      dirty=1;
+      resetMeasurement();
+      invalidateAnalysis();
+      invalidateVult();
+    };
+    presets.onchange=()=>{ slider.value=presets.value; slider.oninput(); };
+    box.querySelector('button').onclick=()=>{ slider.value=slider.defaultValue; slider.oninput(); };
+    refresh();
+    return box;
+  }));
+}
+function isPot(c){return c.n.startsWith('VR');}
 let sourceParts=[], sourcePage;
 const opAmpPinLabels={out:'Output',minus:'Inverting input',plus:'Non-inverting input'};
 function selectSource(name){
@@ -410,13 +477,45 @@ function showGraphSources(graph, preview){
     if(first)selectSource(first.textContent);
   }
 }
-function load(t,graph,preview,title="Edited netlist"){
+let routing = null;
+function configureContacts(item){
+  const panel=$('#switches');
+  panel.hidden=!item?.switches;
+  if(panel.hidden)return null;
+  const positions=[item,...item.positions];
+  const caps=[...new Set(positions.map(p=>p.netlist.split('\n').find(line=>/^C[23] /.test(line))))];
+  $('#capacitor-contact').replaceChildren(...caps.map(line=>{
+    const [id,,,value]=line.split(' ');
+    return new Option(id+' · '+value+'F',id);
+  }));
+  const state={item,positions,values:new Map(),loaded:item.netlist.includes('RLOAD '),capacitor:'C2'};
+  $('#load-contact').onclick=()=>{state.loaded=!state.loaded; changeContacts(state);};
+  $('#capacitor-contact').onchange=e=>{state.capacitor=e.target.value;changeContacts(state);};
+  return state;
+}
+function changeContacts(state){
+  cancelPendingUpload();
+  ++uploadVersion;
+  for(const part of C)state.values.set(part.n,part.v);
+  const active=state.positions.find(p=>p.netlist.includes(state.capacitor+' ') &&
+    p.netlist.includes('RLOAD ')===state.loaded);
+  load(active.netlist,null,null,state.item.name,state);
+}
+function load(t,graph,preview,title="Edited netlist",contacts=null){
+  closePlayer();
+  routing=contacts;
+  $('#switches').hidden=!contacts;
+  if(contacts){
+    $('#load-contact').setAttribute('aria-pressed',String(contacts.loaded));
+    $('#contact-state').textContent=contacts.capacitor+' connected · load '+(contacts.loaded?'connected':'disconnected');
+  }
   resetMeasurement();
   invalidateVult();
   const previous=[C,nodes,NI,N,M,Ainv,probe,x];
   try{
     if(graph)loadGraph(graph);
     else parse(t);
+    if(contacts)for(const part of C)part.v=contacts.values.get(part.n)??part.v0;
     build();
   }
   catch(error){
@@ -442,7 +541,9 @@ function load(t,graph,preview,title="Edited netlist"){
   showGraphSources(graph,preview);
   return true;
 }
-function frame(){if(!playing)run(800);if(dirty){dirty=0;try{build();gen()}catch(e){$('#msg').textContent=e.message}}
+function frame(){
+ if(!referenceResult.hidden){requestAnimationFrame(frame);return}
+ if(!playing)run(800);if(dirty){dirty=0;try{build();gen()}catch(e){$('#msg').textContent=e.message}}
  C.forEach((c,k)=>{if(c.k=='O')return;const w=$('#w'+k);if(!w)return;const o=+w.dataset.o||0;w.dataset.o=o-c.vd*40;w.style.strokeDashoffset=reducedMotion.matches?'0':w.dataset.o;w.style.opacity=.3+Math.min(.7,Math.abs(c.vd||0)*1.4);const l=$('#l'+k);if(l)l.textContent=fmt(c.v)});
  for(let i=1;i<=N;i++){const e=$('#n'+i),v=x[i-1]||0;if(e){e.setAttribute('r',8+Math.min(18,Math.abs(v)*12+(i==probe?4:0)));e.setAttribute('fill',v>=0?'var(--a)':'var(--b)');e.style.opacity=.55+Math.min(.45,Math.abs(v))}}
  document.querySelectorAll('[data-v]').forEach(e=>e.textContent=(x[e.dataset.v-1]||0).toFixed(3)+' V');
@@ -473,7 +574,6 @@ $('#svg').addEventListener('keydown',event=>{
 });
 const hl=n=>{document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));n.forEach(a=>a&&document.querySelectorAll(`[data-c~="${a}"]`).forEach(e=>e.classList.add('hl')))};
 document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-c]');hl(t?t.dataset.c.split(' '):[])});
-$('#ctl').addEventListener('input',e=>{const c=C.find(c=>c.n==e.target.dataset.n);if(c){c.v=c.v0*Math.pow(10,+e.target.value);e.target.parentNode.querySelector('output').textContent=fmt(c.v)+' · '+(c.v/c.v0).toFixed(2)+'×';dirty=1;resetMeasurement();invalidateAnalysis();invalidateVult()}});
 $('#net').addEventListener('input',()=>{cancelPendingUpload();clearImportState();uploadVersion++;load($('#net').value)});
 $('#freq').oninput=()=>$('#fo').textContent=Math.round(40*Math.pow(100,+$('#freq').value))+' Hz';$('#freq').oninput();
 let vultRevision=0, vultTimer, downloadableVult='';
@@ -506,10 +606,12 @@ function invalidateVult(){
 }
 function selectTab(active){
   clearTimeout(vultTimer);
-  $('#download-vult').hidden=active!=='t3';
+  const model=!referenceResult.hidden;
   activateTab($('#'+active));
-  $('#net').hidden=active!=='t2';
-  $('#vult').hidden=active!=='t3';
+  $('#reference-netlist').hidden=!model || active!=='t2';
+  $('#reference-source').hidden=!model || active!=='t3';
+  $('#net').hidden=model || active!=='t2';
+  $('#download-vult').hidden=$('#vult').hidden=model || active!=='t3';
 }
 function activateTab(active){
   for(const tab of active.parentElement.querySelectorAll('[role=tab]')){
@@ -542,13 +644,13 @@ if(hostedStudio){
   $('#t3').hidden=false;
   $('#t3').onclick=async()=>{
     selectTab('t3');
+    if(!referenceResult.hidden)return;
     if(!circuitReady){ $('#vult').textContent='Correct the netlist first.'; return; }
     const revision=++vultRevision;
     setVultDownload();
     $('#vult').textContent='Generating Vult for the circuit output. The listening probe remains independent.';
-    const netlist=currentNetlist();
     try{
-      const response=await fetch(mount+'/convert',{method:'POST',body:netlist,headers:{'Content-Type':'text/plain'}});
+      const response=await fetch(mount+'/convert',modelRequest());
       const source=await response.text();
       if(!response.ok)throw Error(source);
       if(revision===vultRevision){
@@ -560,12 +662,32 @@ if(hostedStudio){
     }
   };
 }
-function currentNetlist(){
+function resistanceFraction(){
+  const pot=C.find(isPot);
+  return pot?Math.round(100*pot.v/pot.v0)/100:1;
+}
+function modelRequest(){
+  return {method:'POST',body:currentNetlist(true),headers:{
+    'Content-Type':'text/plain','X-Resistance-Fraction':String(resistanceFraction())
+  }};
+}
+function currentNetlist(nominalPot=false){
   return C.map(c=>c.k==='O'
       ? [c.n,nodes[c.o],nodes[c.a],nodes[c.b]].join(' ')
-      : [c.n,nodes[c.a],nodes[c.b],c.v.toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:20})].join(' ')).join('\n');
+      : [c.n,nodes[c.a],nodes[c.b],(nominalPot&&isPot(c)?c.v0:c.v).toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:20})].join(' ')).join('\n');
 }
-$('#play').onclick=async()=>{stopComparison();if(playing){proc.disconnect();playing=0;$('#play').setAttribute('aria-pressed','false');$('#play').className='';$('#play').textContent='▶ Listen';return}
+function setListenState(active){
+  $('#play').setAttribute('aria-pressed',String(active));
+  $('#play').classList.toggle('on',active);
+  $('#play').textContent=active?'■ Stop':'▶ Listen';
+}
+$('#play').onclick=async()=>{
+ if(!referenceResult.hidden){
+   if(referenceAudio.paused)await referenceAudio.play();
+   else {referenceAudio.pause();referenceAudio.currentTime=0;}
+   return;
+ }
+ stopComparison();if(playing){proc.disconnect();playing=0;$('#play').setAttribute('aria-pressed','false');$('#play').className='';$('#play').textContent='▶ Listen';return}
  ctx=ctx||new AudioContext();await ctx.resume();if(ctx.sampleRate!=fs){fs=ctx.sampleRate;build();gen()}proc=ctx.createScriptProcessor(1024,0,1);proc.onaudioprocess=e=>run(1024,e.outputBuffer.getChannelData(0));proc.connect(ctx.destination);playing=1;$('#play').setAttribute('aria-pressed','true');$('#play').className='on';$('#play').textContent='■ Stop'};
 async function pdfText(f){if(!window.pdfjsLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=()=>no(Error('PDF reader could not load (offline?). Paste the netlist instead.'));document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
  const d=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let t='';for(let i=1;i<=Math.min(d.numPages,20);i++){const c=await(await d.getPage(i)).getTextContent();let y=null;for(const it of c.items){const q=Math.round(it.transform[5]);t+=(y!==null&&q!==y?'\n':' ')+it.str;y=q}t+='\n'}return t}
@@ -1018,6 +1140,9 @@ async function pdfNetlist(file){
 }
 const referenceResult=$('#reference-result');
 const referenceAudio=$('#reference-result audio');
+for(const event of ['play','pause','ended'])referenceAudio.addEventListener(event,()=>{
+  if(!referenceResult.hidden)setListenState(!referenceAudio.paused);
+});
 let referenceAudioUrl;
 function clearReferenceResult(){
   if(referenceAudioUrl){
@@ -1027,10 +1152,18 @@ function clearReferenceResult(){
     URL.revokeObjectURL(referenceAudioUrl);
     referenceAudioUrl=undefined;
   }
-  referenceResult.hidden=true;
+  if(!referenceResult.hidden){
+    referenceResult.hidden=true;
+    selectTab('overview-tab');
+    invalidateAnalysis();
+  }
+  $('#bench').hidden=false;
+  $('#model-checks').hidden=true;
+  for(const id of ['parts-tab','t1','t2','verify','probe-hint'])$('#'+id).hidden=false;
+  $('#t3').hidden=!hostedStudio;
+  $('#osc-output').onchange=null;
+  setListenState(Boolean(playing));
   $('#audit-log').hidden=$('#export').hidden=false;
-  $('main').hidden=false;
-  $('#play').hidden=false;
 }
 function showReferenceCard(card){
   $('#reference-card').hidden=!card;
@@ -1063,11 +1196,26 @@ function showReferenceCard(card){
   $('#reference-download-card').onclick=()=>downloadBlob(
     new Blob([JSON.stringify(card,null,2)+'\n'],{type:'application/json'}),card.id+'-record.json');
 }
+function drawModuleAudio(bytes){
+  // render_bmc011.cjs writes 16-bit mono PCM at 48 kHz after a 44-byte header.
+  const samples=new DataView(bytes.buffer,44);
+  const canvas=$('#module-wave'), g=canvas.getContext('2d');
+  const {width,height}=canvas;
+  g.clearRect(0,0,width,height);
+  g.strokeStyle='#34485d';
+  g.beginPath();
+  for(let i=0;i<=8;i++){g.moveTo(i*width/8,0);g.lineTo(i*width/8,height);}
+  g.moveTo(0,height/2);g.lineTo(width,height/2);g.stroke();
+  g.beginPath();
+  for(let i=0;i<1920;i++)g.lineTo(i*width/1919,height*(0.5-0.47*samples.getInt16(2*i,true)/32768));
+  g.strokeStyle='#54dec8';
+  g.lineWidth=2.5;
+  g.stroke();
+}
 function showReferenceResult(model, uploaded=false){
   if(playing)$('#play').click();
   $('#audit-panel').hidden=true;
-  $('#reference-title').textContent=model.title;
-  $('#reference-designer').textContent=model.designer;
+  clearReferenceResult();
   $('#reference-site').href=model.site;
   $('#reference-readme').href=repoDocument(model.readme);
   $('#reference-photo').href=model.photo_url;
@@ -1089,18 +1237,34 @@ function showReferenceResult(model, uploaded=false){
   $('#reference-netlist').textContent=model.netlist;
   $('#reference-source').textContent=model.source;
   const bytes=Uint8Array.from(atob(model.wav), character=>character.charCodeAt(0));
+  drawModuleAudio(bytes);
   const audio=new Blob([bytes],{type:'audio/wav'});
   referenceAudioUrl=URL.createObjectURL(audio);
   referenceAudio.src=referenceAudioUrl;
   $('#reference-download-audio').onclick=()=>downloadBlob(audio,model.audio_filename);
   $('#reference-download-netlist').onclick=()=>downloadVult(model.netlist,model.netlist_filename);
   $('#reference-download-vult').onclick=()=>downloadVult(model.source,model.filename);
-  $('main').hidden=true;
-  $('#play').hidden=true;
+  activateReference(model.title,model.designer,library.find(item=>item.id==='bmc011'),status);
+}
+function activateReference(title,designer,item,scope){
+  invalidateVult();
+  const oscillator=item.mode==='player';
+  $('#bench').hidden=true;
+  $('#oscillator-traces').hidden=$('#trace-checks').hidden=!oscillator;
+  $('#module-info').hidden=$('#reference-download-netlist').hidden=oscillator;
+  $('#model-checks').hidden=false;
+  for(const id of ['parts-tab','t1','verify','probe-hint','audit'])$('#'+id).hidden=true;
+  $('#t2').hidden=oscillator;
+  $('#t3').hidden=false;
   referenceResult.hidden=false;
-  $('#audit-log').hidden=$('#export').hidden=true;
-  $('#current').textContent=model.title;
+  $('#audit-log').hidden=true;
+  $('#current').textContent=$('#reference-title').textContent=title;
+  $('#reference-designer').textContent=designer;
   invalidateAnalysis();
+  $('#export').hidden=$('#export').disabled=false;
+  pairs('metadata',[['Circuit',title],['Category',item.category],['Source',designer],['Model',oscillator?'Steady-state oscillator':'Wave Animator']]);
+  $('#scope-note').textContent=scope;
+  selectTab('validation-tab');
 }
 async function localNetlist(file,type){
   if(type==='application/pdf')return pdfNetlist(file);
@@ -1169,6 +1333,7 @@ $('#cancel-upload').onclick=()=>{
 };
 async function openFile(file){
   if(!file)return;
+  closePlayer();
   cancelPendingUpload();
   const version=++uploadVersion;
   activeFile={name:file.name,size:file.size};
@@ -1224,7 +1389,22 @@ async function openFile(file){
     if(pendingUpload===request)cancelPendingUpload();
   }
 }
-$('#reference-player').href=hostedStudio?mount+'/references/poc-00':'../monotron.html';
+function closePlayer(){
+  $('#player-host').replaceChildren();
+  $('#player-host').hidden=true;
+  $('#reference-player').setAttribute('aria-expanded','false');
+}
+$('#reference-player').onclick=()=>{
+  if(!$('#player-host').hidden)return closePlayer();
+  if(playing)$('#play').click();
+  stopComparison();
+  const player=document.createElement('iframe');
+  player.title='Monotron Delay behavioral player';
+  player.src=hostedStudio?mount+'/references/poc-00':'monotron.html';
+  $('#player-host').replaceChildren(player);
+  $('#player-host').hidden=false;
+  $('#reference-player').setAttribute('aria-expanded','true');
+};
 $('#convert-file').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{
   const file=e.target.files[0];
@@ -1232,11 +1412,11 @@ $('#file').onchange=e=>{
   openFile(file);
 };
 addEventListener('dragover',e=>{e.preventDefault();document.body.id='drop'});addEventListener('dragleave',()=>document.body.id='');addEventListener('drop',e=>{e.preventDefault();document.body.id='';openFile(e.dataTransfer.files[0])});
-const repoDocument=path=>'https://github.com/mdmarinato/circuit-to-vult/blob/main/'+path;
+const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+path;
 </script>
-<script src="audit.js?v=2"></script>
-<script src="instruments.js?v=2"></script>
-<script src="comparison.js?v=2"></script>
+<script src="audit.js?v=032"></script>
+<script src="instruments.js?v=032"></script>
+<script src="comparison.js?v=032"></script>
 <script>
 openEntry(library.find(item=>item.id==="rc-low-pass"));
 frame();

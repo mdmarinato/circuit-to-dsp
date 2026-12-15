@@ -12,15 +12,15 @@ import tempfile
 
 import pdfplumber
 
-from circuit_graph import NETLIST_BLOCK, component_statement, parse_netlist, parse_text_netlist
+from circuit2dsp.circuit_graph import NETLIST_BLOCK, component_statement, parse_netlist, parse_text_netlist
 from circuit2vult.triage import summarize_page
-from parallel_rc import parallel_rc_source
-from rc_ladder import ladder_source
-from second_order import second_order_model
-from vector_kicad import trace_kicad
-from vector_rc import trace_vector_rc
+from circuit2dsp.parallel_rc import parallel_rc_source
+from circuit2dsp.rc_ladder import ladder_source
+from circuit2dsp.second_order import second_order_model
+from circuit2dsp.vector_kicad import trace_kicad
+from circuit2dsp.vector_rc import trace_vector_rc
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 MONOTRON = "ce0d8d050366265ff3b909af76357342763815105aacfebd1146abd0c52020ae"
 PDF_INPUT_ERROR = "Use a supported vector drawing or one selectable .netlist block."
 
@@ -122,9 +122,9 @@ def analyze(pdf):
     return {**result, "pages": pages}
 
 
-def analyze_netlist(data, *, markdown=False):
+def analyze_netlist(data, *, markdown=False, setting=1.0):
     graph = parse_text_netlist(data.decode("utf-8-sig"), markdown=markdown)
-    return analyze_graph(graph, hashlib.sha256(data).hexdigest())
+    return analyze_graph(graph, hashlib.sha256(data).hexdigest(), setting=setting)
 
 
 def pdf_preview(pdf, page_number):
@@ -138,7 +138,9 @@ def pdf_preview(pdf, page_number):
         return image.bbox, buffer.getvalue()
 
 
-def analyze_graph(graph, digest):
+def analyze_graph(graph, digest, *, setting=1.0):
+    if not 0.01 <= setting <= 1:
+        raise ValueError("Resistance fraction must be between 0.01 and 1.")
     parts = {}
     control = None
     first_origin = graph["components"][0]["origin"]
@@ -157,11 +159,12 @@ def analyze_graph(graph, digest):
             return dict(kind="parallel_rc", filename="parallel_rc.vult", digest=digest,
                         evidence=evidence, control=None, source=source, graph=graph)
     if len(graph["components"]) >= 4:
-        source = ladder_source(graph)
+        source = ladder_source(graph, setting=setting)
+        control = next((part["id"].upper() for part in graph["components"] if part["kind"] == "vr"), None)
         evidence.extend(component_statement(part).upper() for part in graph["components"])
         evidence.append("Two-stage RC ladder · trapezoidal nodal update at 48 kHz.")
         return dict(kind="rc_ladder", filename="rc_ladder.vult", digest=digest, evidence=evidence,
-                    control=None, source=source, graph=graph)
+                    control=control, source=source, graph=graph)
     for component in graph["components"]:
         name = component["id"]
         variable = component["kind"] == "vr"
@@ -211,7 +214,7 @@ fun filter_sample(x:real, setting:real) : real {{
   prev_y = y;
   return y;
 }}
-fun process(x:real) : real {{ return filter_sample(x, 1.0); }}
+fun process(x:real) : real {{ return filter_sample(x, {setting if control else 1.0}); }}
 fun noteOn(note:int, velocity:int, channel:int) {{}}
 fun noteOff(note:int, channel:int) {{}}
 fun controlChange(control:int, value:int, channel:int) {{}}
