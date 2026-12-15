@@ -116,7 +116,14 @@ def assign_ports(report):
         candidates = {}
         for wire in report["wires"]:
             a, b, c, d = wire["line"]
-            gap = max(a - x, x - c, b - y, y - d, 0)
+            if report.get("mode") == "pen strokes":
+                dx, dy = c - a, d - b
+                length2 = dx * dx + dy * dy
+                t = ((x - a) * dx + (y - b) * dy) / max(1, length2)
+                t = min(1, max(0, t))
+                gap = max(abs(x - a - t * dx), abs(y - b - t * dy))
+            else:
+                gap = max(a - x, x - c, b - y, y - d, 0)
             if gap <= limit:
                 candidates[wire["net"]] = min(gap, candidates.get(wire["net"], limit))
         order = sorted((gap, net) for net, gap in candidates.items())

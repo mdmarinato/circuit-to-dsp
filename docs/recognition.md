@@ -23,12 +23,31 @@ Try the [KiCad RLC](../fixtures/kicad/series_rlc.pdf) and search for L1. In the 
 | Label only | A reference was found. Its box marks the text or KiCad field area. The body and terminals still need inspection. |
 | Shape only | The geometry resembles a supported symbol. The row number is local to this report. |
 | Label and shape | A compatible label was paired with a nearby outline or KiCad contacts. Check the pairing, especially on crowded sheets. |
-| Wire group | A provisional group of visible horizontal and vertical segments. Group names are local to a page. Pin order alone does not establish polarity or transistor pin roles. |
+| Wire group | A provisional group of visible strokes. Photos can include sloping segments. Group names are local to a page. Pin order alone does not establish polarity or transistor pin roles. |
 | Port or supply | A power, signal or ground label or a recognized ground shape. The report suggests a nearby wire group when unambiguous. Matching names on separate rails remain separate. |
 
 The [inspection endpoint](../circuit2dsp/inspection.py) reads vector geometry and selectable text directly. KiCad field extraction reads literal metadata. For images, the detector uses local contrast, alternating strokes, plates, arcs, circles, triangles and contact geometry. The general label reader runs Tesseract at up to two scales. Conflicting tokens remain in the readings for review. Engineering values include 4k7, 4R7, 0.47 µF and 10 mH when given as single tokens. A bare uppercase M is ambiguous in a drawing.
 
 Supported evidence includes resistors, capacitors, inductors, diodes, transistors, op-amps, potentiometer wipers, open switches, two-throw selectors, rows of connectors and named test points. Pushbutton identification uses reference or type text. Wire tracing treats a four-way crossing without a dot as separate paths. A visible dot or T contact can join paths. Gaps, thick lines, oblique leads, small symbols, overlapping labels and unfamiliar styles can lead to extra or missing groups. The inspector does not reconstruct hidden PCB traces or validate electrical behavior.
+
+### Hand-drawn schematics
+
+On paper photographs, look for **pen strokes** in the inspection summary. Select a two-terminal part to see each wire identifier at its pin. A question mark means that the inspector could not assign a unique wire. Turn off **Wire groups** to see the original ink.
+
+The [photo reader](../circuit2dsp/inspection_sketch.py) estimates paper brightness in each colour channel. It looks for alternating bends, enclosed loops, opposed capacitor plates and sources with two leads. The [wire tracer](../circuit2dsp/sketch_wires.py) follows thinned strokes at their original angles. At a four-way intersection it checks the ink thickness and arm directions before joining paths. A missing or ambiguous contact can still leave a terminal unresolved.
+
+[Regression tests](../tests/test_sketch.py) cover an unevenly lit divider at −17°, 0° and +14°, an open lead at +12° and oblique crossings with and without a dot. Strong glare, perspective distortion, an incomplete crop or handwriting touching a wire can change the result. The input file stays unchanged.
+
+### Review a DC network
+
+For a page containing only resistors and independent DC voltage or current sources, the [local review tool](../scripts/review_dc.py) can write a SPICE operating-point deck. Install the [review dependencies](install.md#optional-features) and run these commands from the project root. Replace the drawing path with your own file.
+
+1. Inspect the page in Studio. Check that all parts are present exactly once, that wires are continuous and that every junction and terminal matches the drawing. If the groups are incorrect, stop and correct the input.
+2. Run `python scripts/review_dc.py drawing.jpg > review.json`. Use `--page 2` for the second page of a PDF.
+3. Edit the blank fields in `review.json`. Set `ground` to a wire such as `W4`. For each part, set a unique `name` such as `R1`, `V1` or `I1` and a positive numeric `value` in ohms, volts or amperes. Set `first` on each source to the wire at its positive terminal or the tail of its current arrow. Preserve the recorded pins and file digest.
+4. Run `python scripts/review_dc.py drawing.jpg review.json > reviewed.cir`. The tool reads the original again, checks the review and prints the deck. Review the connections before running it with ngspice.
+
+The tool rejects stale pin data, missing parts in the review, suspected breaks, unassigned terminals, dangling nodes, shorts across a device, floating DC groups and loops of ideal voltage sources. It cannot detect every omitted part or verify the operator's values. Studio keeps the simulation unchanged. This workflow produces no Vult export.
 
 ### Regression cases
 
@@ -80,7 +99,7 @@ The [external check](../scripts/check_external_drawings.py) reads only sample im
 **Symbol inspection** produced candidate regions on all 26 inputs. The offline geometry check fits each input within 1200 × 1200 pixels and disables OCR. Finding a region does not establish that its type, pins or value are correct.
 
 - On the two CircuitSchematicImageInterpreter TIFFs the expected inventories were 12 resistors, then two resistors, four inductors, one capacitor and one cell. The check recovered these counts and attached all 40 terminals to provisional wire groups. The central crossing of the first drawing has no explicit dot. Its intended connectivity needs confirmation.
-- On CircuitVision the check compares detections to the 39 points in the eight original annotations, accepting one match per class and point within 5% of image width. Voltage and current sources share one candidate class. The development run matched 13 points, missed 26 and returned 12 unmatched detections. This set was used during tuning.
+- On CircuitVision the check compares detections to the 39 points in the eight original annotations, accepting one match per class and point within 5% of image width. Voltage and current sources share one candidate class. The earlier run matched 13 points, missed 26 and returned 12 unmatched detections. The new run matched 19, missed 20 and returned 20 unmatched detections. Counts by class matched in all eight drawings. Counts alone cannot establish placement. Some annotation points are offset from the visible ink. For example, the source in the three-mesh drawing is near 32% of the width and the annotation places it at 50.6%. The original points and tolerance remain unchanged. This set was used during tuning.
 - CircuitNet, Hand-Drawn-Circuit-Diagram-Recognition and page2circuit supply additional photographic and hand-drawn cases. The report lists candidate counts per file. No accuracy estimate is available for those inputs.
 
 The five projects contribute evaluation inputs. Their code, weights and media stay outside the application.
@@ -94,6 +113,27 @@ From the project root with the review environment active, run the following comm
 ```sh
 python scripts/check_external_drawings.py ../circuit2dsp-references --clone > ../drawing-results.json
 ```
+
+### DC comparison with ngspice
+
+After the external check, run the [DC comparison](../scripts/check_sketch_networks.py) with the same clone directory and `libngspice.so.0` installed.
+
+```sh
+python scripts/check_sketch_networks.py ../circuit2dsp-references > ../dc-results.json
+```
+
+The test inspects each original JPEG, identifies parts using manually reviewed locations and compares the set of connected devices at every node against a hand transcription. Each SPICE deck uses the detected wires. The review supplies ground, source type and direction, and SI values. The reference voltages follow Kirchhoff's current law. The absolute error limit is 1 µV at each probe.
+
+| CircuitVision drawing | ngspice operating point in volts |
+| --- | --- |
+| Series and parallel resistors | 6.000000 |
+| Superposition | 6.545455 |
+| Reversed source | −1.200000 |
+| Horizontal source | 1.333333 and 7.333333 |
+| Hand-drawn DC | −0.769231 |
+| Wheatstone bridge | 7.258065 and 7.096774 |
+
+All six networks matched the expected connectivity. All eight probes passed. The same photographs informed development. This measures reviewed DC connectivity on those drawings. Automatic value reading, AC phasors, audio fidelity and general accuracy on new photographs remain unverified.
 
 Respect upstream terms for individual assets. The [CircuitJS source](https://github.com/sharpie7/circuitjs1/tree/dd47cf43a1baa91e2d6ae0f5884ccf0f589989bf) includes GPL v2 terms. The checker validates the downloaded text and CGS26 files by SHA-256 and keeps them outside the repository.
 

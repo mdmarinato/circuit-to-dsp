@@ -64,6 +64,15 @@ const schematicInspection = (() => {
           'stroke-width':selected?2:1});
       }
     }
+    if (selected?.pins?.length===2 && $('#inspection-wires').checked) {
+      const font = map.viewBox.baseVal.width / 38;
+      for (const {point:[cx,cy],net} of selected.pins) {
+        mark('circle',{cx,cy,r:font*.35,fill:net?'#b73707':'#993e73',stroke:'white','stroke-width':1});
+        mark('text',{x:cx,y:cy-font*.7,'font-size':font,'font-weight':700,'text-anchor':'middle',
+          'paint-order':'stroke',stroke:'white','stroke-width':3,fill:'#172938'});
+        map.lastElementChild.textContent=net||'?';
+      }
+    }
     $('#inspection-detail').textContent = selected
       ? [selected.id||'Unlabelled',selected.kind,selected.text,selected.evidence,
           selected.pins?.length?'Pin groups '+selected.pins.map(p=>p.net||'unresolved').join(' / '):'Pins unresolved']

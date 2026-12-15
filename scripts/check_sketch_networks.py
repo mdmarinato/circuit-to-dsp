@@ -1,0 +1,182 @@
+"""Verify the wire groups in six pinned CircuitVision photographs against DC references."""
+
+import argparse
+import ctypes
+import json
+import subprocess
+import sys
+from collections import defaultdict
+from math import hypot
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from circuit2dsp.inspection import inspect_drawing
+from circuit2dsp.inspection_labels import center
+from scripts.check_external_drawings import DRAWINGS
+from scripts.review_dc import deck, reconstruct, template
+
+# Manual transcription from the photographs. Positions identify the parts for
+# this bench only. A source lists the top or left node first, then the other
+# node. A negative value reverses that orientation. Probe values follow KCL.
+CASES = {
+    "dc-series-parallel": (
+        [
+            ("V1", 0.22, 0.46, "a", "0", 12),
+            ("R1", 0.43, 0.25, "a", "x", 4),
+            ("R2", 0.58, 0.44, "x", "0", 6),
+            ("R3", 0.74, 0.41, "x", "0", 12),
+        ],
+        {"x": 6},
+    ),
+    "dc-superposition": (
+        [
+            ("V1", 0.2, 0.54, "a", "0", 12),
+            ("V2", 0.79, 0.52, "b", "0", 6),
+            ("R1", 0.35, 0.27, "a", "x", 4),
+            ("R2", 0.5, 0.53, "x", "0", 6),
+            ("R3", 0.65, 0.25, "x", "b", 2),
+        ],
+        {"x": 72 / 11},
+    ),
+    "dc-flipped-source": (
+        [
+            ("V1", 0.17, 0.54, "a", "0", -10),
+            ("R1", 0.32, 0.27, "a", "x", 2000),
+            ("R2", 0.5, 0.54, "x", "0", 3000),
+            ("I1", 0.8, 0.53, "x", "0", -0.004),
+        ],
+        {"x": -1.2},
+    ),
+    "dc-sideways-source": (
+        [
+            ("V1", 0.19, 0.57, "a", "0", 12),
+            ("V2", 0.66, 0.29, "x", "b", -6),
+            ("R1", 0.34, 0.29, "a", "x", 4),
+            ("R2", 0.5, 0.56, "x", "0", 6),
+            ("R3", 0.81, 0.56, "b", "0", 3),
+        ],
+        {"x": 4 / 3, "b": 22 / 3},
+    ),
+    "hand-drawn-dc": (
+        [
+            ("V1", 0.22, 0.58, "a", "0", 5),
+            ("I1", 0.73, 0.53, "x", "0", 2),
+            ("R1", 0.37, 0.32, "a", "x", 3),
+            ("R2", 0.54, 0.52, "x", "0", 10),
+        ],
+        {"x": -10 / 13},
+    ),
+    "dc-wheatstone": (
+        [
+            ("V1", 0.19, 0.52, "a", "0", 10),
+            ("R1", 0.48, 0.34, "a", "x", 100),
+            ("R2", 0.69, 0.34, "a", "y", 200),
+            ("R3", 0.48, 0.69, "x", "0", 300),
+            ("R4", 0.69, 0.69, "y", "0", 400),
+            ("R5", 0.59, 0.52, "x", "y", 50),
+        ],
+        {"x": 225 / 31, "y": 220 / 31},
+    ),
+}
+
+
+def compare(report, reference):
+    """Bind values by location and compare pin incidence up to wire renaming."""
+    _, _, width, height = report["bounds"]
+    expected = defaultdict(set)
+    observed = defaultdict(set)
+    review = template(report)
+    choices = {}
+    for name, x, y, a, b, value in reference:
+        expected[a].add(name)
+        expected[b].add(name)
+        matches = []
+        for item in report["components"]:
+            u, v = center(item["box"])
+            if hypot(u / width - x, v / height - y) < 0.075:
+                matches.append(item)
+        if len(matches) != 1:
+            raise ValueError(f"Expected one candidate near {name}.")
+        item = matches[0]
+        key = str(item["index"])
+        if key in choices:
+            raise ValueError("Two parts matched the same symbol.")
+        choice = {"name": name, "value": abs(value)}
+        pins = item.get("pins", [])
+        if len(pins) != 2 or any(not p["net"] for p in pins):
+            raise ValueError(f"Missing terminal for {name}.")
+        if not name.startswith("R"):
+            (x1, y1), (x2, y2) = [p["point"] for p in pins]
+            axis = 0 if abs(x1 - x2) > abs(y1 - y2) else 1
+            first, second = sorted(pins, key=lambda p: p["point"][axis])
+            choice["first"] = (first if value > 0 else second)["net"]
+        for p in pins:
+            observed[p["net"]].add(name)
+        choices[key] = choice
+        review["parts"][key].update(choice)
+    mapping = {}
+    for node, devices in expected.items():
+        matches = [net for net, connected in observed.items() if connected == devices]
+        if len(matches) != 1:
+            raise ValueError(f"Connection mismatch at {node}.")
+        mapping[node] = matches[0]
+    if len(set(mapping.values())) != len(observed) or len(expected) != len(observed):
+        raise ValueError("Wire groups differ from the reference.")
+    review["ground"] = mapping["0"]
+    return reconstruct(report, review), mapping, review
+
+
+def simulate(spice, rows, probes):
+    def command(text):
+        if spice.ngSpice_Command(text.encode()):
+            raise RuntimeError(f"ngspice failed on {text}")
+
+    with TemporaryDirectory() as folder:
+        source = Path(folder) / "network.cir"
+        result = Path(folder) / "voltage.txt"
+        source.write_text(deck(rows))
+        command(f"source {source}")
+        command("op")
+        voltages = {}
+        for label, node in probes.items():
+            result.unlink(missing_ok=True)
+            command(f"wrdata {result} v({node})")
+            voltages[label] = float(result.read_text().split()[-1])
+        command("destroy all")
+    return voltages
+
+
+def check(directory):
+    repo = directory / "CircuitVision"
+    if (
+        subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+        != DRAWINGS["CircuitVision"][0]
+    ):
+        raise ValueError("Use the pinned CircuitVision revision.")
+    spice = ctypes.CDLL("libngspice.so.0")
+    spice.ngSpice_Init(*([None] * 7))
+    results = {}
+    for title, (reference, expected) in CASES.items():
+        data = (repo / "examples" / (title + ".jpg")).read_bytes()
+        report = inspect_drawing(data)
+        rows, mapping, review = compare(report, reference)
+        actual = simulate(spice, rows, {key: mapping[key] for key in expected})
+        if any(not abs(actual[k] - v) <= 1e-6 for k, v in expected.items()):
+            raise ValueError(f"DC mismatch for {title}: {actual}")
+        results[title] = {
+            "review": review,
+            "deck": deck(rows),
+            "probes": {k: mapping[k] for k in expected},
+            "ngspice_volts": actual,
+            "reference_volts": expected,
+        }
+    return results
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory", type=Path, help="Folder containing the pinned CircuitVision clone")
+    args = parser.parse_args()
+    print(json.dumps(check(args.directory), indent=2, allow_nan=False))

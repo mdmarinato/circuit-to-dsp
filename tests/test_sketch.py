@@ -1,0 +1,187 @@
+"""Exercise photo inspection with independent pen strokes and deliberate opens."""
+
+import json
+from unittest import TestCase
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+from circuit2dsp.inspection_raster import raster_report
+from circuit2dsp.sketch_wires import sketch_graph
+
+
+def divider(angle=0, broken=False):
+    image = Image.new("RGB", (760, 520), (235, 225, 175))
+    draw = ImageDraw.Draw(image)
+    ink = (118, 22, 55)
+    for y in range(0, 520, 30):
+        draw.line([(0, y), (759, y)], fill=(213, 211, 166), width=1)
+
+    def line(*points):
+        draw.line(points, fill=ink, width=4, joint="curve")
+
+    line(
+        (148, 210),
+        (150, 102),
+        (300, 100),
+        (307, 82),
+        (323, 117),
+        (337, 82),
+        (353, 117),
+        (367, 80),
+        (386, 119),
+        (396, 101),
+        (581, 101),
+    )
+    line(
+        (581, 101),
+        (580, 211),
+        (563, 218),
+        (597, 235),
+        (563, 251),
+        (595, 265),
+        (564, 283),
+        (597, 299),
+        (580, 308),
+        (578, 410),
+        (149, 409),
+        (148, 310),
+    )
+    draw.ellipse((98, 210, 198, 310), outline=ink, width=4)
+    line((134, 240), (162, 240))
+    line((148, 228), (148, 252))
+    line((135, 280), (161, 280))
+    if broken:
+        draw.rectangle((480, 92, 488, 110), fill=(235, 225, 175))
+    paper = np.asarray(image) * np.linspace(0.59, 1, 760)[None, :, None]
+    return Image.fromarray(paper.astype("uint8")).rotate(
+        angle, Image.Resampling.BICUBIC, fillcolor=(213, 199, 155)
+    )
+
+
+class SketchTests(TestCase):
+    def test_tilted_divider(self):
+        for angle in (-17, 0, 14):
+            with self.subTest(angle=angle):
+                graph = raster_report(divider(angle), ocr=False)
+                self.assertEqual(graph["mode"], "pen strokes")
+                self.assertCountEqual(
+                    [s["kind"] for s in graph["components"]],
+                    ["resistor", "resistor", "source candidate"],
+                )
+                pairs = [{p["net"] for p in item["pins"]} for item in graph["components"]]
+                self.assertTrue(all(None not in pair and len(pair) == 2 for pair in pairs))
+                self.assertEqual(len(set.union(*pairs)), 3)
+                self.assertFalse(set.intersection(*pairs))
+                self.assertFalse(graph["possible_gaps"])
+                json.dumps(graph, allow_nan=False)
+
+    def test_gap_in_sloping_lead(self):
+        graph = raster_report(divider(12, True), ocr=False)
+        self.assertEqual(len({p["net"] for item in graph["components"] for p in item["pins"]}), 4)
+        self.assertTrue(graph["possible_gaps"])
+
+    def test_pen_crossing(self):
+        for dot in (False, True):
+            with self.subTest(dot=dot):
+                image = Image.new("L", (240, 240))
+                draw = ImageDraw.Draw(image)
+                draw.line([(20, 90), (220, 150)], fill=1, width=4)
+                draw.line([(150, 20), (90, 220)], fill=1, width=4)
+                if dot:
+                    draw.ellipse((110, 110, 130, 130), fill=1)
+                graph = sketch_graph(np.asarray(image), [])
+                self.assertEqual(len({w["net"] for w in graph["wires"]}), 1 if dot else 2)
+                self.assertEqual(
+                    [pt["type"] for pt in graph["contacts"]], ["junction" if dot else "crossing"]
+                )
+
+    def test_review_rebuilds_observed_wires(self):
+        from copy import deepcopy
+
+        from scripts.review_dc import deck, reconstruct, template
+
+        report = raster_report(divider(14), ocr=False)
+        report.update(page=1, sha256="drawing")
+        for index, item in enumerate(report["components"], 1):
+            item["index"] = index
+        review = template(report)
+        for key, record in review["parts"].items():
+            if record["kind"] == "source candidate":
+                first, second = sorted(record["pins"], key=lambda pin: pin["point"][1])
+                record.update(name="V1", value=12, first=first["net"])
+                review["ground"] = second["net"]
+                source = key
+            else:
+                record.update(name="R" + key, value=1000)
+        rows = reconstruct(report, review)
+        self.assertEqual(len(rows), 3)
+        self.assertIn(".op\n.end", deck(rows))
+        self.assertEqual(next(row for row in rows if row[0] == "V1")[2], "0")
+        self.assertNotIn("netlist", report)
+        for key, value in (
+            ("value", float("nan")),
+            ("name", "V1\n.end"),
+            ("first", None),
+            ("pins", []),
+        ):
+            invalid = deepcopy(review)
+            invalid["parts"][source][key] = value
+            with self.assertRaises(ValueError):
+                reconstruct(report, invalid)
+        for key, value in (("parts", {}), ("sha256", "stale"), ("page", 2), ("ground", None)):
+            with self.assertRaises(ValueError):
+                reconstruct(report, {**review, key: value})
+        report["possible_gaps"] = [{"point": [1, 2]}]
+        with self.assertRaises(ValueError):
+            reconstruct(report, review)
+
+    def test_reviewed_divider_in_ngspice(self):
+        import ctypes
+        from ctypes.util import find_library
+
+        from scripts.check_sketch_networks import simulate
+        from scripts.review_dc import reconstruct, template
+
+        library = find_library("ngspice")
+        if not library:
+            self.skipTest("This comparison needs libngspice.")
+        report = raster_report(divider(-17), ocr=False)
+        report.update(page=1, sha256="divider")
+        for index, item in enumerate(report["components"], 1):
+            item["index"] = index
+        review = template(report)
+        for key, record in review["parts"].items():
+            if record["kind"] == "source candidate":
+                high, low = sorted(record["pins"], key=lambda pin: pin["point"][1])
+                record.update(name="V1", value=9, first=high["net"])
+                review["ground"] = low["net"]
+            else:
+                top = sum(p["point"][1] for p in record["pins"]) / 2 < 190
+                record.update(name="R" + key, value=2000 if top else 1000)
+        rows = reconstruct(report, review)
+        (probe,) = {node for _, a, b, _ in rows for node in (a, b)} - {"0", high["net"]}
+        spice = ctypes.CDLL(library)
+        spice.ngSpice_Init(*([None] * 7))
+        self.assertAlmostEqual(simulate(spice, rows, {"out": probe})["out"], 3.0, places=6)
+
+    def test_reject_floating_or_conflicting_sources(self):
+        from scripts.review_dc import reconstruct, template
+
+        report = {
+            "sha256": "test",
+            "page": 1,
+            "possible_gaps": [],
+            "wires": [{"net": "W1"}, {"net": "W2"}],
+            "components": [
+                {"index": i, "kind": "source candidate", "pins": [{"net": "W1"}, {"net": "W2"}]}
+                for i in (1, 2)
+            ],
+        }
+        for prefix in ("V", "I"):
+            review = template(report)
+            review["ground"] = "W2"
+            for key, record in review["parts"].items():
+                record.update(name=prefix + key, value=1, first="W1")
+            with self.assertRaises(ValueError):
+                reconstruct(report, review)

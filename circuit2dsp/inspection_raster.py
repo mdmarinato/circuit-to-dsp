@@ -11,8 +11,10 @@ import numpy as np
 from PIL import Image
 
 from circuit2dsp.inspection_labels import associate, center, labels
+from circuit2dsp.inspection_sketch import paper_mask, sketch_shapes
 from circuit2dsp.inspection_vector import part
 from circuit2dsp.inspection_wires import trace_wires
+from circuit2dsp.sketch_wires import sketch_graph
 from scripts.passive_scan import coils, runs
 from scripts.raster_rc_geometry import locate_symbols
 from scripts.review_raster_rc import normalize_scan
@@ -464,7 +466,9 @@ def detect_shapes(ink):
     try:
         for kind, (x, y, w, h) in locate_symbols(255 - ink * 255, 144):
             cx, cy = x + w // 2, y + h // 2
-            pair = [(x, cy), (x + w - 1, cy)] if (w > h) == (kind == "R") else [(cx, y), (cx, y + h - 1)]
+            pair = (
+                [(x, cy), (x + w - 1, cy)] if (w > h) == (kind == "R") else [(cx, y), (cx, y + h - 1)]
+            )
             candidates.append(
                 part({"R": "resistor", "C": "capacitor"}[kind], [x, y, x + w - 1, y + h - 1], pair)
             )
@@ -556,7 +560,27 @@ def fit_contacts(parts, segments, ink):
                 pin["point"] = [a, b]
 
 
+def sketch_report(ink, ocr):
+    shapes = sketch_shapes(ink, detect_shapes(ink))
+    if not shapes:
+        return None
+    graph = sketch_graph(ink, shapes)
+    if not graph or not any(p["net"] for s in shapes for p in s["pins"]):
+        return None
+    segments = [w["line"] for w in graph["wires"]]
+    words = read_words(ink, shapes, segments) if ocr else []
+    parts, rails = labels([word for word in words if not word.get("conflict")])
+    rails.extend(ground_symbols(ink))
+    associate(parts, shapes)
+    return {"mode": "pen strokes", "components": parts, "ports": rails, "readings": words, **graph}
+
+
 def raster_report(image, *, ocr=True):
+    paper = paper_mask(image)
+    if paper is not None:
+        report = sketch_report(paper, ocr)
+        if report:
+            return report
     ink = binarize(image)
     if ink.mean() > 0.32:
         raise ValueError("Too much background detail. Crop to a schematic on plain paper.")
