@@ -17,7 +17,7 @@ npm ci --omit=dev
 
 On the Oracle Linux 9 x86-64 deployment, Python 3.12 and Git came from BaseOS and AppStream, Node.js from the `nodejs:22/common` module, and Tesseract with `tesseract-langpack-eng` from Oracle Developer EPEL. Check `tesseract --list-langs` for `eng` and install the pinned dependencies in the virtual environment. The 1 GiB VM ran out of memory during package installation. A 2 GiB swap file and separate package transactions allowed setup to finish.
 
-For an application-only update, run [the deploy script](../scripts/deploy-vps.sh) as the account that owns the service checkout and can restart `circuit2vult.service` through sudo. Pass the full commit SHA and its Git ref. The script reads the checkout path from the unit, requires the commit to equal the fetched ref, restarts the service and checks the loopback Studio API. It compares deployed assets byte for byte, compiles the switched RC ladder at 50%, exports an intact RC scan and checks that an open-wire scan withholds an OCR draft. If the update fails, it restores the previous checkout and restarts the service. The installed Python, Node and Tesseract dependencies are required.
+For an application-only update, run [the deploy script](../scripts/deploy-vps.sh) as the account that owns the service checkout and can restart `circuit2vult.service` through sudo. Pass the full commit SHA and its Git ref. The script reads the checkout path from the unit, requires the commit to equal the fetched ref, restarts the service and checks the loopback Studio API. It compares deployed assets byte for byte, compiles the switched RC ladder at 50%, exports an intact RC scan and checks that an open-wire scan withholds an OCR draft. If the update fails, it restores the previous checkout and restarts the service. The installed Python, Node and Tesseract dependencies are required. The script also checks the Monotron pin audit and a synthetic AC export through the legacy mount.
 
 ```sh
 bash scripts/deploy-vps.sh "$revision" "$ref"
@@ -34,6 +34,14 @@ Verify the existing freeforge homepage and health response alongside a vector up
 Run `python3 scripts/check_public.py` with curl installed. The [Studio monitor](../.github/workflows/studio.yml) runs this check on a 15-minute schedule and supports manual runs. It loads both public pages and submits a synthetic ladder to each host. It checks for a 50% Vult default on `/convert` and a compiled model with a 75% default on `/analyze`. A second failure after a retry fails the run.
 
 If the public check fails, compare with the loopback checks below. If only public settings fail, check that the Worker forwards `X-Resistance-Fraction`. Scheduled checks can be delayed and cannot detect every outage.
+
+## Runtime dependencies
+
+Use the service checkout's `.venv` with Python 3.12 and the review dependencies. The application update prepares the [verified Korg reference](../scripts/prepare_reference.py) and its inspection crop. It reuses a matching local PDF. Neither file ships in the release.
+
+The AC validator prefers the system `libngspice.so.0`. If unavailable on Linux x86-64, the deploy script runs [the setup helper](../circuit2dsp/spice_runtime.py) with `--prepare`. It retrieves one pinned [conda-forge archive](https://conda.anaconda.org/conda-forge/linux-64/ngspice-lib-38-h7017330_0.tar.bz2) over HTTPS. It checks SHA-256 on the archive and the shared object, loads the library to check dependencies and stores it under `.venv/lib/circuit2dsp/`. The host must provide compatible runtime libraries including libgomp, libstdc++, readline 8 and libtinfo 6. A failed download or dependency check aborts deployment. Normal requests never download native code.
+
+The application restart interrupts active requests briefly. Failed loopback checks restore the previous Git revision and restart the service. Verified files under `.venv` and the ignored reference files remain cached. Run `.venv/bin/python scripts/check_deployment.py --public` on the service checkout to verify both public routes after a 0.5.0 update. This sends only a generated divider image and its review. Public network failures do not trigger a rollback.
 
 ## Deploy 0.4.1
 

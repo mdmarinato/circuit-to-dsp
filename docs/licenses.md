@@ -14,6 +14,7 @@ Original Circuit2DSP code uses the [MIT License](../LICENSE). Before packaging, 
 | pdfplumber | PDF text and vector geometry in the Python service | MIT. [Upstream license](https://github.com/jsvine/pdfplumber/blob/stable/LICENSE.txt). |
 | NumPy | Numerical routines in the reference extraction and DSP pipeline | BSD-3-Clause for NumPy, with bundled notices for its binary distribution. [Upstream license](https://numpy.org/doc/stable/license.html). |
 | OpenCV | Image processing for scan review | Apache-2.0. [OpenCV license](https://github.com/opencv/opencv/blob/5.x/LICENSE) · [Python package and third-party notices](https://github.com/opencv/opencv-python#licensing). |
+| ngspice | Electrical checks for reviewed circuits. The optional Linux x86-64 fallback uses [conda-forge ngspice-lib 38](https://anaconda.org/conda-forge/ngspice-lib). No library binary is included in the release. | [ngspice licensing and notices](https://ngspice.sourceforge.io/license.html). |
 | Tesseract | Local text recognition for circuit labels | Apache-2.0. [Tesseract license](https://github.com/tesseract-ocr/tesseract/blob/main/LICENSE). |
 | RapidOCR and ONNX Runtime | Optional second reading of low-resolution labels | [RapidOCR](https://github.com/RapidAI/RapidOCR/blob/main/LICENSE) uses Apache-2.0. [ONNX Runtime](https://github.com/microsoft/onnxruntime/blob/main/LICENSE) uses MIT. |
 | PDF.js | PDF text extraction when Studio is opened as a standalone file | Apache-2.0. [Upstream license](https://github.com/mozilla/pdf.js/blob/master/LICENSE). |

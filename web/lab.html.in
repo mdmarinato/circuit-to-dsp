@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Monotron Delay behavioral player · Circuit2DSP 0.4.1</title>
+<title>Monotron Delay behavioral player · Circuit2DSP 0.5.0</title>
 <style>
 :root{
   --bg:#d9d3c4; --ink:#1d1b16; --muted:#5b564a;
@@ -77,7 +77,7 @@ h1{margin:0;font-size:clamp(18px,3vw,26px);font-weight:700;letter-spacing:.04em}
 </style>
 </head>
 <body>
-<h1>Monotron Delay · Circuit2DSP 0.4.1 by mdmarinato</h1>
+<h1>Monotron Delay · Circuit2DSP 0.5.0 by mdmarinato</h1>
 
 <div class="synth" id="synth">
   <span class="abs edge" style="left:19%">◢ vol</span>

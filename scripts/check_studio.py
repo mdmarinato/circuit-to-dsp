@@ -85,6 +85,9 @@ if __name__ == "__main__":
             image = review_image(scan, annotation)
             if find_spec("cv2") and shutil.which("tesseract"):
                 from test_sketch import divider
+                from scripts.check_deployment import check
+
+                check(f"http://127.0.0.1:{server.server_port}/circuit2vult")
 
                 for key, drawing in (("divider", divider()), ("broken", divider(12, True))):
                     output = BytesIO()

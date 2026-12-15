@@ -2,7 +2,7 @@
 
 [Import guide](import.md) · [Scan benchmarks](scans.md) · [Roadmap](roadmap.md)
 
-These changes apply to the current source tree. The 0.4.1 download predates automatic detection.
+Studio 0.5.0 includes page inspection, handwritten suggestions and reviewed passive AC export. Install the [review dependencies](install.md#optional-features) for local use.
 
 ## Inspect a schematic
 

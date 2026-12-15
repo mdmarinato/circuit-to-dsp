@@ -5,9 +5,9 @@
 
 Turn a supported schematic or netlist into Vult DSP. Listen to a circuit, change its components and check the result against a reference model.
 
-**[Open Circuit2DSP Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download Circuit2DSP 0.4.1](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.4.1/circuit2dsp-0.4.1.tar.gz)**
+**[Open Circuit2DSP Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download Circuit2DSP 0.5.0](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.5.0/circuit2dsp-0.5.0.tar.gz)**
 
-[Install and verify](docs/install.md) · [Controls](docs/controls.md) · [Build and test](docs/build.md) · [Release notes](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.4.1)
+[Install and verify](docs/install.md) · [Controls](docs/controls.md) · [Build and test](docs/build.md) · [Release notes](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.5.0)
 
 ## Quick start
 

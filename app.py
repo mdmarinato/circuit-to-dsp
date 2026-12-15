@@ -223,7 +223,14 @@ class ConverterHandler(BaseHTTPRequestHandler):
 
     def reply_ac(self, data):
         # A UTF-8 review followed by the original file. Never accept a client netlist or source.
-        split = int(self.headers.get("X-Review-Bytes", "0"))
+        # Hosted requests retain Content-Type through the Worker. Older direct
+        # clients send the same byte count in a separate header.
+        sizes = self.headers.get_all("X-Review-Bytes", [])
+        if self.headers.get_content_type() == "application/octet-stream":
+            sizes.extend(v for k, v in self.headers.get_params()[1:] if k == "review-bytes")
+        if len(sizes) != 1 or not isinstance(sizes[0], str) or not sizes[0].isascii() or not sizes[0].isdigit():
+            raise ValueError("Supply one AC review byte count.")
+        split = int(sizes[0])
         if not (0 < split <= 65536 and 0 < len(data) - split <= 10 * 1024 * 1024):
             raise ValueError("Send a review up to 64 KiB and the original drawing up to 10 MiB.")
         try:
