@@ -479,6 +479,8 @@ async function main() {
         if (id === "bmc011") {
           assert.match(await page.locator("#reference-source").textContent(), /potA = resistance - 0\.0/);
           const result = await page.evaluate(async () => {
+            const fullScale = await monoWav([1]).arrayBuffer();
+            if (new DataView(fullScale).getInt16(44,true) !== 32767) throw Error("PCM overflow");
             const next = makeVoice(liveSession);
             const wav = monoWav(Float32Array.from({length:96000}, () => next()/11));
             const transfer = new DataTransfer();

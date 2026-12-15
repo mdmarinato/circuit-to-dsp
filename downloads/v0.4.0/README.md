@@ -1,4 +1,4 @@
-**[Download Circuit2DSP 0.4.0](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.4.0/circuit2dsp-0.4.0.tar.gz)** · [Install and verify](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/install.md) · [Controls](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/controls.md)
+**[Download Circuit2DSP 0.4.0](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.4.0/circuit2dsp-0.4.0.tar.gz)** · [Install and verify](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/install.md) · [Controls](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/controls.md) · [Build and test](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/build.md)
 
 1. Adjust BMC011 and Falstad timing controls while listening, switch probes and save the edited Vult model or probe WAV. The Monotron branch has one shortcut to the standalone emulator.
 2. Open **Compare with original** beside the active circuit. Use **Open source file** when an external publisher blocks embedding.
