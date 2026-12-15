@@ -82,7 +82,7 @@ function snapshot() {
     captured_at: new Date().toISOString(),
     circuit: $('#circuit-name').textContent,
     method: 'Browser simulation, pre-gain and pre-clip',
-    stimulus: {wave, frequency_hz: wave === 'noise' ? null : 40 * 100 ** Number($('#freq').value)},
+    stimulus: {wave, ...stimulusMetadata(wave), frequency_hz: wave === 'noise' ? null : 40 * 100 ** Number($('#freq').value)},
     probe: nm(probe),
     ...measurement,
     components: partsSnapshot(),

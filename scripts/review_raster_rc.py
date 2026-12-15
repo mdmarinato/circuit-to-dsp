@@ -71,6 +71,14 @@ def review_image(pdf, annotation):
     if raster_image:
         image = open_scan_image(pdf).convert("L")
         dark, light = image.getextrema()
+        # Require a dark canvas both inside and along the frame. A dark
+        # border around a light page alone must not reverse the wire mask.
+        if light - dark >= 32:
+            pixels = np.asarray(image)
+            border = np.concatenate((pixels[0], pixels[-1], pixels[:, 0], pixels[:, -1]))
+            if (np.mean(border < 96) >= .9 and np.mean(pixels < 96) >= .75
+                    and light >= 160):
+                image = ImageOps.invert(image)
         # Recover faded camera scans without amplifying nearly blank frames.
         if 32 <= light - dark < 192:
             image = ImageOps.autocontrast(image)

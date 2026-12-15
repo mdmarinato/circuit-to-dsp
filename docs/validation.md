@@ -101,3 +101,11 @@ Compare OUT over 960 samples at 48 kHz with a held 110 Hz sine. Local peak error
 ## Live capture comparison
 
 In **Validation**, select the same probe and settings used for the recording. Enter volts per full scale and the leading delay in samples. Select a mono 48 kHz WAV up to 24 MB. Studio compares two seconds starting after the delay to a fresh Vult run. The report records RMS, peak and signed DC error in volts. A change of settings invalidates the result. Match stimulus, phase, DC coupling and calibration before interpreting errors. A synthetic WAV round trip tests decoding and arithmetic only. No physical device has been verified by that test.
+
+## Studio input aliasing
+
+Studio uses PolyBLEP to smooth sawtooth and square edges in the interactive solver, live references and comparison WAVs. For physical comparisons regenerate the input WAV and record a new paired output. Older sawtooth and square captures used different edges. JSON evidence identifies the new inputs with `edge_smoothing`.
+
+The Chromium regression measures the input before the circuit at 48 kHz. A 480-sample window contains exactly 31 cycles at 3100 Hz. Subtract the power in the expected harmonics below Nyquist (odd only for square) from mean square and compare with the unsmoothed waveform. Require over 6 dB less residual power, fundamental amplitude within 2% of baseline and agreement with the quantized comparison input within one normalized PCM step.
+
+The measured reductions were 15.45 dB for sawtooth and 17.43 dB for square. Smoothing also attenuates some upper harmonics. These results describe one stimulus frequency. Nonlinear stages can still generate aliases. Neither the Vult circuit models nor hardware validation changed.

@@ -32,9 +32,27 @@ Start from `main` and follow the [contribution guide](../.github/CONTRIBUTING.md
 | Delivered | Drop one file, audition the result and run validation from the import panel. Studio identifies conflicting OCR readings and separates simulation from export status. [Import guide](import.md) |
 | Next | Test new physical scans and improve changed-value coverage and the four unresolved 72 DPI cases in the original benchmark. |
 | Delivered | [Static diode networks](validation.md#diode-networks) support two explicit junction models, live probes, Vult export and DC and transient checks against ngspice. |
+| Delivered | [Dark background images](scans.md#dark-background-images) support inverted RC drawings. [Studio input aliasing](validation.md#studio-input-aliasing) measures sawtooth and square wave smoothing before the circuit. |
 | Next | Extend the matched-pair example to independent transistor circuits. Verify bias, dynamics and aliasing before generalizing the import rules. |
 | Next | Evaluate upload, review and listening on physical devices and with assistive technology. Gather calibrated paired BMC011 captures for hardware validation. [Validation protocol](testing.md#physical-and-assistive-validation-for-circuit2dsp) |
 | Candidate | Extend shared support for sheet hierarchy, nonlinear components, digital timing, and mixed-signal interfaces as independently verified examples become available. |
+
+## Next ten checks
+
+Run the existing benchmarks before each change. Record exact matches, incorrect drafts and abstentions separately. Keep development drawings out of the independent evaluation set.
+
+| Priority | Work | Acceptance check |
+| --- | --- | --- |
+| 1 | Expand the independent scan set | Publish source links, licenses, annotations and reference netlists for new layouts. Reserve complete circuit families for evaluation. |
+| 2 | Resolve low-resolution values | Retest decimal points and unit suffixes at 72 and 96 DPI with changed values. Increase correct fields without adding incorrect drafts. |
+| 3 | Handle uneven illumination and tilt | Compare phone photos and inverted PDFs with flat originals. Report results per input type and keep broken wires blocked. |
+| 4 | Suggest the search area and anchors | Measure IN, OUT and ground against annotated pins. Require review of ambiguous suggestions. |
+| 5 | Trace junctions and crossings | Test paired drawings with and without junction dots. Check the complete pin graph and reject accidental shorts. |
+| 6 | Read multi-stage passive drawings | Convert independent RC ladders and series RLC drawings. Compare reviewed netlists and generated Vult with the reference. |
+| 7 | Sweep Studio oscillators | Measure folded energy and harmonic attenuation across the pitch range, including live pitch changes. Compare played audio and exported WAVs. |
+| 8 | Reduce nonlinear aliasing | Compare oversampling factors on the drive and diode examples against a higher-rate render. Record residuals, latency and CPU cost. |
+| 9 | Validate independent transistor circuits | Compare bias, gain, transients and distortion with ngspice before expanding automatic import. |
+| 10 | Compare with physical hardware | Capture calibrated BMC011 input and output at documented settings. Report delay, RMS, peak and spectrum against predeclared limits. |
 
 ## Inputs
 

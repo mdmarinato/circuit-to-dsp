@@ -11,7 +11,7 @@ from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
 from circuit2dsp.circuit_graph import parse_netlist
 from circuit2dsp.converter import ROOT, analyze, analyze_netlist
@@ -54,6 +54,38 @@ def draw_labeled_rc(labels, font_size):
 class RasterReviewTests(TestCase):
     def setUp(self):
         self.annotation = json.loads((FIXTURES / "high_pass_scan_review.json").read_text())
+
+    @skipUnless(find_spec("cv2") and shutil.which("tesseract"), "proposal tools are optional")
+    def test_dark_background_preserves_labels_and_open_wire(self):
+        cases = (("high_pass_scan", "high_pass"), ("low_pass_scan", "rc_mono_no_popups"),
+                 ("high_pass_open_scan", None))
+        with TemporaryDirectory() as directory:
+            for name, reference in cases:
+                pdf = FIXTURES / (name + ".pdf")
+                annotation = dict(self.annotation, pdf_sha256=hashlib.sha256(pdf.read_bytes()).hexdigest())
+                original = review_image(pdf, annotation)
+                for extension in ("png", "jpg"):
+                    with self.subTest(name=name, extension=extension):
+                        path = Path(directory) / ("dark." + extension)
+                        ImageOps.invert(original).save(path, quality=90)
+                        packet = dict(annotation, pdf_sha256=hashlib.sha256(path.read_bytes()).hexdigest())
+                        report = propose_scan(path, packet)
+                        if not reference:
+                            self.assertNotIn("draft_review", report)
+                            continue
+                        draft = report["draft_review"]
+                        self.assertFalse(draft["confirmed"])
+                        _, source = review(path, {**draft, "confirmed": True})
+                        expected = analyze(ROOT / "fixtures/kicad" / (reference + ".pdf"))
+                        self.assertEqual(source, expected["source"])
+
+    def test_dark_border_alone_does_not_reverse_polarity(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "border.png"
+            image = ImageOps.expand(Image.new("L", (100, 100), 255), border=5, fill=0)
+            image.save(path)
+            packet = {"pdf_sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+            self.assertEqual(review_image(path, packet).tobytes(), image.tobytes())
 
     @skipUnless(find_spec("cv2") and shutil.which("tesseract"), "proposal tools are optional")
     def test_faded_jpeg_preserves_labels_and_open_wire(self):
