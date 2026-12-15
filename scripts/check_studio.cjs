@@ -542,6 +542,12 @@ async function main() {
         await emulator.waitForLoadState();
         assert.equal(emulator.url(), url + "/references/poc-00");
         assert.match(await emulator.title(), /Monotron Delay behavioral player/);
+        const samples = await emulator.evaluate(() => {
+          const state = engine.Player_instrument_init();
+          return Array.from({length:1024}, () =>
+            engine.Player_instrument(state,0,220,1,2,.15,0,1800,.18,.45,.7,0));
+        });
+        assert.ok(samples.every(Number.isFinite) && samples.some(x=>Math.abs(x)>.01));
         await emulator.close();
       } else {
         assert.equal(await emulatorLink.count(), 0);

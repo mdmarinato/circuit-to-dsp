@@ -7,7 +7,7 @@ These changes apply to the current source tree. The 0.4.1 download predates auto
 ## Detect a filter
 
 1. Install the [review tools](install.md#optional-features). Open a PNG, JPEG, still GIF or single-page raster PDF in **Convert circuit**. Start with the [high-pass scan](../fixtures/raster/high_pass_scan.pdf).
-2. Choose **Detect circuit and wires**. Check the left input, output, lower ground and any intermediate node against the original. This mode expects horizontal series components, vertical shunts and three exposed ports.
+2. Open **Manual review** and choose **Detect circuit and wires**. Check the left input, output, lower ground and any intermediate node against the original. This mode expects horizontal series components, vertical shunts and three exposed ports.
 3. Review the path at each pin. Correct missing or misread references, decimal points and units. Confirm only when the wiring matches. Studio traces the original again before export.
 4. If the detector stops, crop to a single filter. For a simple RC pair, try [manual anchors](import.md#reviewed-rc-netlist). For other layouts, supply a verified netlist.
 

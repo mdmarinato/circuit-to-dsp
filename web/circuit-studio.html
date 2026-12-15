@@ -1150,7 +1150,10 @@ function renderProposal(report){
         for(const [field,title,pattern] of [['id','Reference',components[index].kind+'[0-9]+'],
           ['value','Value','[0-9]+(?:[.][0-9]+)?(?:meg|[kmunp])?']]){
           const label=document.createElement('label'), input=document.createElement('input');
-          label.textContent=components[index].kind+' '+title+' ';
+          const kind=components[index].kind;
+          const repeated=components.filter(c=>c.kind===kind).length>1;
+          const position=components.slice(0,index+1).filter(c=>c.kind===kind).length;
+          label.textContent=kind+(repeated?' (stage '+position+')':'')+' '+title+' ';
           input.value=part[field];
           input.pattern=pattern;
           input.required=true;
@@ -1282,7 +1285,8 @@ proposalExport.onclick=async()=>{
     selectTab('t3');
     $('#vult').textContent=source;
     setVultDownload(source);
-    downloadVult(source,'reviewed_rc.vult');
+    const family={2:'rc',3:'rlc',4:'rc_ladder'}[proposalDraft.components.length];
+    downloadVult(source,'reviewed_'+family+'.vult');
     $('#open-manual-review').hidden=true;
     setImportState('recognized','Reviewed circuit loaded and Vult downloaded.');
     $('#proposal-message').textContent='Reviewed circuit loaded and Vult downloaded.';

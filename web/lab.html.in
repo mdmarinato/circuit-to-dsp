@@ -135,7 +135,7 @@ document.querySelector('#source-download').href = URL.createObjectURL(
 </script>
 <script>
 const engine = {
-  pow: Math.pow, abs: Math.abs, tan: Math.tan, tanh: Math.tanh,
+  pow: Math.pow, abs: Math.abs, exp: Math.exp, tanh: Math.tanh,
   int: Math.trunc, real: Number, makeArray: (n, v) => new Float64Array(n).fill(v)
 };
 (function () {
@@ -145,7 +145,6 @@ const engine = {
 <script>
 (function(){
 const $=s=>document.querySelector(s), clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const expMap=(v,a,b)=>a*Math.pow(b/a,v);
 
 // Radar markings
 let r='';for(let a=0;a<360;a+=30){const t=a*Math.PI/180;r+=`<line x1="50" y1="50" x2="${50+48*Math.cos(t)}" y2="${50+48*Math.sin(t)}"/>`}
@@ -154,7 +153,6 @@ $('#rays').innerHTML=r;
 // Vult audio state
 let audioContext = null;
 let vultCtx = null;
-let isPlaying = false;
 
 // UI state
 let state = 0; // 0=standby, 1=tri, 2=square
@@ -162,14 +160,13 @@ let vol = 0.7;
 const tops = ['4%', '37%', '70%'];
 const names = ['Standby', 'Triangle LFO', 'Square LFO'];
 
-// Knob params (0..1 normalized, mapped to Vult CV ranges)
-// INT controls pitch modulation.
+// Normalized controls. The audio callback maps them to instrument units.
 const P = {
-  lfoRate: 0.2,    // 0..1 -> 0-5V (RATE knob)
-  lfoInt: 0.5,     // 0..1 -> 0-5V (INT. knob - LFO depth)
-  cutoff: 0.5,     // 0..1 -> 0-5V (CUT OFF knob)
-  delayTime: 0.5,  // 0..1 -> 0-5V (TIME knob)
-  delayFb: 0.2,    // 0..1 -> 0-5V (FEEDBACK knob)
+  lfoRate: 0.2,
+  lfoInt: 0.5,
+  cutoff: 0.5,
+  delayTime: 0.5,
+  delayFb: 0.2,
 };
 const DEF = {...P};
 
@@ -184,7 +181,6 @@ const knobCfg = [
 
 const synth = $('#synth');
 
-// Initialize beautiful knobs (ONLY ONCE - no duplicate from original script)
 knobCfg.forEach(([k, x, l]) => {
   const w = document.createElement('div');
   w.className = 'abs kw';
