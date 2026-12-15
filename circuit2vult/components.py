@@ -361,6 +361,9 @@ def main():
         "componentes": [asdict(c) for c in componentes]
     }
 
+    if "instrument_values" in extract_data:
+        output["instrument_values"] = extract_data["instrument_values"]
+
     with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(output, f, indent=2, ensure_ascii=False)
 

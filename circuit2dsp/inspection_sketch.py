@@ -103,10 +103,15 @@ def ellipses(contours, ink):
 
 def sketch_shapes(ink, candidates):
     contours, _ = cv2.findContours(ink, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
-    extra = list(ellipses(contours, ink)) + list(loop_rows(ink)) + list(forks(ink))
+    # A continuous zigzag is stronger evidence than short skeleton spurs.
+    # Preserve priority for real enclosed coil loops and opposed plates.
+    forked = list(forks(ink))
+    extra = list(ellipses(contours, ink)) + list(loop_rows(ink))
+    extra.extend(s for s in forked if s["kind"] == "capacitor")
     for c in contours:
         if len(c) > 10 and max(cv2.boundingRect(c)[2:]) > 95:
             extra.extend(bends(c))
+    extra.extend(s for s in forked if s["kind"] == "inductor")
     shapes = []
     _, groups, stats, _ = cv2.connectedComponentsWithStats(ink)
     span = np.max(stats[:, 2:4], axis=1)
@@ -250,8 +255,8 @@ def loop_rows(ink):
             yield part("inductor", box, [first, last])
 
 
-def level_text(text, segments):
-    """Use the dominant wire direction for OCR only, leaving the wire mask intact."""
+def wire_angle(segments, *, minimum=4, maximum=28, spread=4):
+    """Weight long conductors by length and treat perpendicular axes alike."""
     slopes = []
     for x, y, u, v in segments:
         length = hypot(u - x, v - y)
@@ -259,9 +264,17 @@ def level_text(text, segments):
             angle = (np.degrees(np.arctan2(v - y, u - x)) + 45) % 90 - 45
             slopes.extend([angle] * round(length / 10))
     if len(slopes) < 20:
-        return text, None
+        return None
     angle = float(np.median(slopes))
-    if not 4 <= abs(angle) <= 28 or np.median(abs(np.asarray(slopes) - angle)) > 4:
+    if not minimum <= abs(angle) <= maximum or np.median(abs(np.asarray(slopes) - angle)) > spread:
+        return None
+    return angle
+
+
+def level_text(text, segments):
+    """Use the dominant wire direction for OCR only, leaving the wire mask intact."""
+    angle = wire_angle(segments)
+    if angle is None:
         return text, None
     h, w = text.shape
     transform = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1)

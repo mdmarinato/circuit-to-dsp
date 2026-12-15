@@ -86,7 +86,7 @@ CASES = {
 }
 
 
-def compare(report, reference):
+def bind_parts(report, reference):
     """Bind values by location and compare pin incidence up to wire renaming."""
     _, _, width, height = report["bounds"]
     expected = defaultdict(set)
@@ -111,7 +111,9 @@ def compare(report, reference):
         pins = item.get("pins", [])
         if len(pins) != 2 or any(not p["net"] for p in pins):
             raise ValueError(f"Missing terminal for {name}.")
-        if not name.startswith("R"):
+        if name.startswith(("L", "C")):
+            choice.update(value=None, reactance_ohm=value)
+        if name.startswith(("V", "I")):
             (x1, y1), (x2, y2) = [p["point"] for p in pins]
             axis = 0 if abs(x1 - x2) > abs(y1 - y2) else 1
             first, second = sorted(pins, key=lambda p: p["point"][axis])
@@ -129,7 +131,32 @@ def compare(report, reference):
     if len(set(mapping.values())) != len(observed) or len(expected) != len(observed):
         raise ValueError("Wire groups differ from the reference.")
     review["ground"] = mapping["0"]
+    return review, mapping
+
+
+def compare(report, reference):
+    review, mapping = bind_parts(report, reference)
     return reconstruct(report, review), mapping, review
+
+
+def score_hints(review):
+    """Count suggestions against the manual review without feeding them into the deck."""
+    scores = {key: {"correct": 0, "incorrect": 0, "unresolved": 0} for key in ("value", "polarity")}
+    for part in review["parts"].values():
+        hint = part.get("value_hint")
+        units = {"R": ("k", "K", "Ω"), "V": "V", "I": "A"}
+        matches = (
+            hint
+            and hint["text"].endswith(units[part["name"][0]])
+            and abs(hint["value_si"] - part["value"]) <= 1e-9 * part["value"]
+        )
+        scores["value"]["unresolved" if not hint else "correct" if matches else "incorrect"] += 1
+        if "first" in part:
+            hint = part.get("polarity_hint")
+            mark = "positive" if part["name"].startswith("V") else "arrow tail"
+            matches = hint and hint["first"] == part["first"] and hint["mark"] == mark
+            scores["polarity"]["unresolved" if not hint else "correct" if matches else "incorrect"] += 1
+    return scores
 
 
 def simulate(spice, rows, probes):
@@ -152,12 +179,12 @@ def simulate(spice, rows, probes):
     return voltages
 
 
-def angle_checks(spice, data, reference, expected):
+def angle_checks(spice, data, reference, expected, angles):
     """Measure full recognition and connectivity after in-plane rotations."""
     photo = Image.open(BytesIO(data)).convert("RGB")
     photo.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
     fill = tuple(map(int, np.median(np.asarray(photo)[::8, ::8], axis=(0, 1))))
-    for angle in (-7, 7, -15, 15):
+    for angle in angles:
         rotated = photo.rotate(angle, Image.Resampling.BICUBIC, expand=True, fillcolor=fill)
         buffer = BytesIO()
         rotated.save(buffer, format="PNG")
@@ -173,16 +200,49 @@ def angle_checks(spice, data, reference, expected):
             report = inspect_drawing(buffer.getvalue())
             if report["status"] != "needs_review":
                 raise RuntimeError("Inspection must leave conversion pending.")
-            rows, mapping, _ = compare(report, transformed)
+            rows, mapping, review = compare(report, transformed)
         except ValueError as exc:
             yield {"angle": angle, "passed": False, "reason": str(exc)}
             continue
         values = simulate(spice, rows, {k: mapping[k] for k in expected})
         error = max(abs(values[k] - v) for k, v in expected.items())
-        yield {"angle": angle, "passed": error <= 1e-6, "max_error_volts": error}
+        yield {
+            "angle": angle,
+            "passed": error <= 1e-6,
+            "max_error_volts": error,
+            "hints": score_hints(review),
+        }
 
 
-def check(directory, rotations=False):
+def check_ac(repo):
+    """Three-mesh transcription. Reactances refer to an assumed 1 kHz stimulus."""
+    from scripts.review_ac import validate
+
+    # Coordinates and node incidence come from the visible wires, not the detector.
+    reference = [
+        ("V1", 0.317, 0.547, "in", "0", 50),
+        ("R1", 0.296, 0.361, "in", "a", 50),
+        ("R2", 0.249, 0.683, "0", "b", 40),
+        ("C1", 0.149, 0.432, "a", "b", -40),
+        ("C2", 0.449, 0.654, "0", "out", -50),
+        ("L1", 0.379, 0.192, "a", "out", 50),
+        ("L2", 0.365, 0.870, "b", "out", 75),
+    ]
+    report = inspect_drawing((repo / "examples/ac-three-mesh.jpg").read_bytes())
+    review, mapping = bind_parts(report, reference)
+    review.update(confirmed=True, frequency_hz=1000, phase_deg=-45, output=mapping["out"])
+    evidence, _ = validate(report, review)
+    # The series drawing has a visible interruption to the left of the coil.
+    broken = inspect_drawing((repo / "examples/ac-rlc-phasor.jpg").read_bytes())
+    if not any(
+        item["kind"] == "inductor" and any(pin["net"] is None for pin in item["pins"])
+        for item in broken["components"]
+    ):
+        raise ValueError("The unconnected inductor lead needs review.")
+    return {"three_mesh": evidence, "review": review, "series_coil_unresolved": True}
+
+
+def check(directory, rotations=False, ac=False, extra_rotations=False):
     repo = directory / "CircuitVision"
     if (
         subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
@@ -201,13 +261,22 @@ def check(directory, rotations=False):
             raise ValueError(f"DC mismatch for {title}: {actual}")
         results[title] = {
             "review": review,
+            "hints": score_hints(review),
             "deck": deck(rows),
             "probes": {k: mapping[k] for k in expected},
             "ngspice_volts": actual,
             "reference_volts": expected,
         }
         if rotations:
-            results[title]["rotations"] = list(angle_checks(spice, data, reference, expected))
+            results[title]["rotations"] = list(
+                angle_checks(spice, data, reference, expected, (-7, 7, -15, 15))
+            )
+        if extra_rotations:
+            results[title]["extra_rotations"] = list(
+                angle_checks(spice, data, reference, expected, (-5, 5, -11, 11, -19, 19))
+            )
+    if ac:
+        results["ac"] = check_ac(repo)
     return results
 
 
@@ -215,5 +284,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="Folder containing the pinned CircuitVision clone")
     parser.add_argument("--rotations", action="store_true", help="Also measure 24 rotated photographs.")
+    parser.add_argument(
+        "--extra-rotations", action="store_true", help="Measure 36 more views at ±5°, ±11° and ±19°."
+    )
+    parser.add_argument(
+        "--ac", action="store_true", help="Check the three-mesh RLC drawing and open coil."
+    )
     args = parser.parse_args()
-    print(json.dumps(check(args.directory, args.rotations), indent=2, allow_nan=False))
+    results = check(args.directory, args.rotations, args.ac, args.extra_rotations)
+    print(json.dumps(results, indent=2, allow_nan=False))

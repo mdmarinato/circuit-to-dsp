@@ -252,6 +252,22 @@ this.Monotron_delay_pole = function(_ctx,x,rc){
 }
 this.Monotron_delay__ctx_type_2_init = function(){
    var _ctx = {};
+   _ctx.inputState = 0.;
+   _ctx.feedbackState = 0.;
+   return _ctx;
+}
+this.Monotron_delay_amplifier_init = function() { return this.Monotron_delay__ctx_type_2_init(); }
+this.Monotron_delay_amplifier = function(_ctx,x,rin,cin,rf,cf){
+   var vc = ((x + (- _ctx.inputState)) / (1. + (96000. * cin * rin)));
+   var high = (x + (- _ctx.inputState) + (- vc));
+   _ctx.inputState = (_ctx.inputState + (2. * vc));
+   var step = (((- _ctx.feedbackState) + ((rf * (- high)) / rin)) / (1. + (96000. * cf * rf)));
+   var output = (_ctx.feedbackState + step);
+   _ctx.feedbackState = (output + step);
+   return output;
+}
+this.Monotron_delay__ctx_type_3_init = function(){
+   var _ctx = {};
    _ctx.resonance = 0.;
    _ctx.phase = 0.;
    _ctx.lfo = 0.;
@@ -264,14 +280,12 @@ this.Monotron_delay__ctx_type_2_init = function(){
    _ctx._inst55a = this.Monotron_delay__ctx_type_0_init();
    _ctx._inst45a = this.Monotron_delay__ctx_type_0_init();
    _ctx._inst35a = this.Monotron_delay__ctx_type_0_init();
-   _ctx._inst1459 = this.Monotron_delay__ctx_type_1_init();
-   _ctx._inst135a = this.Monotron_delay__ctx_type_0_init();
-   _ctx._inst1259 = this.Monotron_delay__ctx_type_1_init();
-   _ctx._inst115a = this.Monotron_delay__ctx_type_0_init();
+   _ctx._inst1281 = this.Monotron_delay__ctx_type_2_init();
+   _ctx._inst1181 = this.Monotron_delay__ctx_type_2_init();
    _ctx._inst1059 = this.Monotron_delay__ctx_type_1_init();
    return _ctx;
 }
-this.Monotron_delay_instrument_init = function() { return this.Monotron_delay__ctx_type_2_init(); }
+this.Monotron_delay_instrument_init = function() { return this.Monotron_delay__ctx_type_3_init(); }
 this.Monotron_delay_instrument = function(_ctx,line,pitch,gate,rate,depth,square,cutoff,seconds,feedback,volume,probe){
    var r71 = 4700.;
    var r73 = 5600.;
@@ -281,6 +295,16 @@ this.Monotron_delay_instrument = function(_ctx,line,pitch,gate,rate,depth,square
    var r79 = 10000.;
    var r55 = 100000.;
    var r88 = 68000.;
+   var c15 = 1e-06;
+   var c27 = 1e-05;
+   var c41 = 1e-06;
+   var r87 = 68000.;
+   var c45 = 1e-10;
+   var r84 = 47000.;
+   var r85 = 22000.;
+   var c32 = 1e-08;
+   var r89 = 270000.;
+   var c42 = 1e-10;
    _ctx.lfo = (_ctx.lfo + (2.08333333333e-05 * rate));
    if((_ctx.lfo >= 1.))_ctx.lfo = ((-1.) + _ctx.lfo);
    var triangle = (1. + ((-4.) * this.abs(((-0.5) + _ctx.lfo))));
@@ -308,18 +332,18 @@ this.Monotron_delay_instrument = function(_ctx,line,pitch,gate,rate,depth,square
    var blend = (distance + (- this.real(whole)));
    var tap = ((((16384|0) + _ctx.cursor + (- whole)) % (16384|0))|0);
    var echo = ((blend * _ctx.delay[(((16383|0) + tap) % (16384|0))]) + (_ctx.delay[tap] * (1. + (- blend))));
-   var mix = (this.Monotron_delay_couple(_ctx._inst35a,vco,(1e-06 * r55)) + this.Monotron_delay_couple(_ctx._inst45a,line,0.105) + this.Monotron_delay_couple(_ctx._inst55a,(echo * feedback),0.1));
+   var mix = (this.Monotron_delay_couple(_ctx._inst35a,vco,(c15 * r55)) + this.Monotron_delay_couple(_ctx._inst45a,line,0.105) + this.Monotron_delay_couple(_ctx._inst55a,(echo * feedback),0.1));
    var tau = (1. / (6.28318530718 * cutoff));
    var first = this.Monotron_delay_pole(_ctx._inst659,this.tanh((mix + ((-0.65) * _ctx.resonance))),tau);
    var audio = this.Monotron_delay_pole(_ctx._inst759,first,tau);
    var high = (r71 / (r71 + r73));
    var low = this.Monotron_delay_pole(_ctx._inst859,audio,(c21 * (r71 + r73)));
    _ctx.resonance = ((audio * high) + (low * (1. + (- high))));
-   var send = this.Monotron_delay_couple(_ctx._inst95a,audio,(1e-05 * r79));
+   var send = this.Monotron_delay_couple(_ctx._inst95a,audio,(c27 * r79));
    _ctx.delay[_ctx.cursor] = this.Monotron_delay_pole(_ctx._inst1059,send,(c25 * r75));
    _ctx.cursor = ((((1|0) + _ctx.cursor) % (16384|0))|0);
-   var headphones = (- this.tanh(this.Monotron_delay_pole(_ctx._inst1259,this.Monotron_delay_couple(_ctx._inst115a,(audio * volume),(1e-06 * r88)),(1e-10 * r88))));
-   var speaker = (- this.tanh((3.91304347826 * this.Monotron_delay_pole(_ctx._inst1459,this.Monotron_delay_couple(_ctx._inst135a,(audio * volume),0.00069),2.7e-05))));
+   var headphones = this.tanh(this.Monotron_delay_amplifier(_ctx._inst1181,(audio * volume),r87,c41,r88,c45));
+   var speaker = this.tanh(this.Monotron_delay_amplifier(_ctx._inst1281,(audio * volume),(r84 + r85),c32,r89,c42));
    if((probe < 0.5))return headphones;
    if((probe < 1.5))return speaker;
    if((probe < 2.5))return vco;
@@ -328,12 +352,12 @@ this.Monotron_delay_instrument = function(_ctx,line,pitch,gate,rate,depth,square
    if((probe < 5.5))return audio;
    return echo;
 }
-this.Monotron_delay__ctx_type_3_init = function(){
+this.Monotron_delay__ctx_type_4_init = function(){
    var _ctx = {};
-   _ctx._inst14a = this.Monotron_delay__ctx_type_2_init();
+   _ctx._inst14a = this.Monotron_delay__ctx_type_3_init();
    return _ctx;
 }
-this.Monotron_delay_process_init = function() { return this.Monotron_delay__ctx_type_3_init(); }
+this.Monotron_delay_process_init = function() { return this.Monotron_delay__ctx_type_4_init(); }
 this.Monotron_delay_process = function(_ctx,input) { return this.Monotron_delay_instrument(_ctx._inst14a,input,220.,1.,2.,0.15,0.,1800.,0.18,0.45,0.7,0.); }
 this.Monotron_delay_noteOn = function(_ctx,note,velocity,channel){
 }
@@ -348,5 +372,5 @@ const liveSources = {
   "falstad_oscillator": "// Falstad single-supply Schmitt oscillator at the saved pot setting.\n// Select Audio Out with 0.0 or the buffered Audio 2 with 1.0.\n// Run one instance per channel to read both in sync. Outputs are in volts.\nfun oscillator(channel:real, timingR:real, capacitance:real) : real {\n  mem phase:real;\n  val supply = 5.0;\n  val positiveFeedbackR = 10000.0;\n  val biasFeedbackR = 100000.0;\n  val seriesFeedback = positiveFeedbackR + biasFeedbackR;\n  val biasDividerR = 5000.0;\n  val loadedBiasR = 1.0 / (1.0 / biasDividerR + 1.0 / seriesFeedback);\n  val biasCoupling = loadedBiasR / seriesFeedback;\n  val divider = loadedBiasR / (timingR + loadedBiasR);\n  val alpha = biasFeedbackR / seriesFeedback;\n  val beta = alpha * (1.0 - divider) / (1.0 - alpha * divider);\n  val tau = (timingR + loadedBiasR) * capacitance;\n  val halfPeriod = tau * log((1.0 + beta) / (1.0 - beta));\n  val high = phase < 1.0;\n  val halfPhase = if high then phase else phase - 1.0;\n  val sign = if high then 1.0 else -1.0;\n  val output = if high then supply else 0.0;\n  val restBias = 0.5 * supply + sign * 0.5 * supply * biasCoupling;\n  val finalCap = output - restBias;\n  val cap = finalCap * (1.0 - (1.0 + beta) * exp(-halfPhase * halfPeriod / tau));\n  val bias = restBias + divider * (finalCap - cap);\n  phase = phase + 1.0 / (samplerate() * halfPeriod);\n  if (phase >= 2.0) { phase = phase - 2.0; }\n  return if channel < 0.5 then output else bias + cap;\n}\nfun process(channel:real) : real {\n  return oscillator(channel, 100500.0, 39.0e-9);\n}\nfun noteOn(note:int, velocity:int, channel:int) {}\nfun noteOff(note:int, channel:int) {}\nfun controlChange(control:int, value:int, channel:int) {}\n",
   "differential_drive": "// Matched NPN pair at 27 C, 1 mA tail. Voltages are in volts.\nfun drive(input:real, load:real, gain:real, cap:real, probe:real) : real {\n  mem voltage:real;\n  val x = if input > 1.0 then 1.0 else (if input < -1.0 then -1.0 else input);\n  val ratio = exp(-x / 0.0258649);\n  val pair = 0.001 * load * (1.0 - ratio) / (1.0 + ratio);\n  val target = gain * pair;\n  val limited = if target > 5.0 then 5.0 else (if target < -5.0 then -5.0 else target);\n  val decay = exp(-1.0 / (samplerate() * 1000.0 * cap));\n  voltage = limited + decay * (voltage - limited);\n  return if probe < 0.5 then voltage else (if probe < 1.5 then pair else limited);\n}\nfun process(input:real) : real {\n  return drive(input, 4700.0, 2.0, 10.0e-9, 0.0);\n}\nfun noteOn(note:int, velocity:int, channel:int) {}\nfun noteOff(note:int, channel:int) {}\nfun controlChange(control:int, value:int, channel:int) {}\n",
   "cgs26": "// CGS26 analog logic, Ken Stone v1.2. Ideal voltage selection by mdmarinato.\n// Three inputs per bank, shared here for comparison. Unity span, trims bypassed.\n// Outputs in volts. Op-amp limits, diode recovery and the optional mixer are excluded.\nfun logic(a:real, b:real, c:real, output:real) : real {\n  val hi = if a > b then a else b;\n  val lo = if a < b then a else b;\n  val peak = if c > hi then c else hi;\n  val trough = if c < lo then c else lo;\n  if (output < 0.5) { return peak; }\n  if (output < 1.5) { return -peak; }\n  if (output < 2.5) { return trough; }\n  return -trough;\n}\nfun process(input:real) : real {\n  return logic(input, 0.0, -1.0, 0.0);\n}\nfun noteOn(note:int, velocity:int, channel:int) {}\nfun noteOff(note:int, channel:int) {}\nfun controlChange(control:int, value:int, channel:int) {}\n",
-  "monotron_delay": "// Monotron Delay, Korg public schematic dated 2012-02-22, page 1.\n// Behavioral signal path at 48 kHz by mdmarinato. Voltages relative to bias.\n// The oscillator, transistor filter and delay clock use approximate control laws.\nfun couple(x:real, rc:real) : real {\n  mem last:real;\n  mem hp:real;\n  hp = exp(-1.0 / (48000.0 * rc)) * (hp + x - last);\n  last = x;\n  return hp;\n}\nfun pole(x:real, rc:real) : real {\n  mem previous:real;\n  previous = x + exp(-1.0 / (48000.0 * rc)) * (previous - x);\n  return previous;\n}\nfun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:real,\n               cutoff:real, seconds:real, feedback:real, volume:real, probe:real) : real {\n  mem lfo:real;\n  mem phase:real;\n  mem delay[16384];\n  mem cursor:int;\n  mem resonance:real;\n  // Nominal values bound by the PDF pipeline.\n  val r71 = 4.7000000000e+03;\n  val r73 = 5.6000000000e+03;\n  val c21 = 3.3000000000e-09;\n  val r75 = 1.5000000000e+04;\n  val c25 = 4.7000000000e-10;\n  val r79 = 1.0000000000e+04;\n  val r55 = 1.0000000000e+05;\n  val r88 = 6.8000000000e+04;\n\n  // VR3A, VR4A, SW1A -> pitch. Ribbon gate mutes only the oscillator.\n  lfo = lfo + rate / 48000.0;\n  if (lfo >= 1.0) { lfo = lfo - 1.0; }\n  val triangle = 1.0 - 4.0 * abs(lfo - 0.5);\n  val modulation = if square > 0.5 then (if triangle > 0.0 then 1.0 else -1.0) else triangle;\n  val increment = pitch * pow(2.0, modulation * depth) / 48000.0;\n  phase = phase + increment;\n  if (phase >= 1.0) { phase = phase - 1.0; }\n  val saw = 2.0 * phase - 1.0;\n  val edge = phase / increment;\n  val tail = (phase - 1.0) / increment;\n  val correction = if edge < 1.0 then 2.0*edge - edge*edge - 1.0 else\n                   (if tail > -1.0 then tail*tail + 2.0*tail + 1.0 else 0.0);\n  val vco = gate * (saw - correction);\n\n  // IC5 PT2399, VR6A. Read the tap before writing the new sample.\n  val distance = seconds * 48000.0;\n  val whole = int(distance);\n  val blend = distance - real(whole);\n  val tap = (cursor - whole + 16384) % 16384;\n  val echo = delay[tap] * (1.0 - blend) + delay[(tap + 16383) % 16384] * blend;\n  // IC4D receives the VCO, summed line input and VR7A return through C20.\n  val mix = couple(vco, r55*1.0e-6) + couple(line, 105000.0*1.0e-6)\n          + couple(echo * feedback, 10000.0*10.0e-6);\n\n  // Q12/Q13, F3 and IC4C. R71/C21 in parallel with R73 shapes feedback.\n  val tau = 1.0 / (6.28318530718 * cutoff);\n  val first = pole(tanh(mix - resonance * 0.65), tau);\n  val audio = pole(first, tau);\n  val high = r71 / (r71 + r73);\n  val low = pole(audio, (r71 + r73) * c21);\n  resonance = high * audio + (1.0 - high) * low;\n\n  // PT2399 send, R79/C27 and R75/C25. Return goes back into the filter.\n  val send = couple(audio, r79*10.0e-6);\n  delay[cursor] = pole(send, r75*c25);\n  cursor = (cursor + 1) % 16384;\n  // VR2A and IC6A, separate speaker and headphone paths. Ideal high-Z load.\n  val headphones = -tanh(pole(couple(audio*volume, r88*1.0e-6), r88*100.0e-12));\n  val speaker = -tanh(270.0/69.0 * pole(couple(audio*volume, 69000.0*1.0e-8), 270000.0*100.0e-12));\n  if (probe < 0.5) { return headphones; }\n  if (probe < 1.5) { return speaker; }\n  if (probe < 2.5) { return vco; }\n  if (probe < 3.5) { return modulation; }\n  if (probe < 4.5) { return mix; }\n  if (probe < 5.5) { return audio; }\n  return echo;\n}\nfun process(input:real) : real {\n  return instrument(input, 220.0, 1.0, 2.0, 0.15, 0.0, 1800.0, 0.18, 0.45, 0.7, 0.0);\n}\nfun noteOn(note:int, velocity:int, channel:int) {}\nfun noteOff(note:int, channel:int) {}\nfun controlChange(control:int, value:int, channel:int) {}\n"
+  "monotron_delay": "// Monotron Delay, Korg public schematic dated 2012-02-22, page 1.\n// Behavioral signal path at 48 kHz by mdmarinato. Voltages relative to bias.\n// The oscillator, transistor filter and delay clock use approximate control laws.\nfun couple(x:real, rc:real) : real {\n  mem last:real;\n  mem hp:real;\n  hp = exp(-1.0 / (48000.0 * rc)) * (hp + x - last);\n  last = x;\n  return hp;\n}\nfun pole(x:real, rc:real) : real {\n  mem previous:real;\n  previous = x + exp(-1.0 / (48000.0 * rc)) * (previous - x);\n  return previous;\n}\n// Ideal inverting stage: series input RC and parallel feedback RC.\n// Trapezoidal capacitor states at 48 kHz, before the output limiter.\nfun amplifier(x:real, rin:real, cin:real, rf:real, cf:real) : real {\n  mem inputState:real;\n  mem feedbackState:real;\n  val vc = (x - inputState) / (1.0 + 96000.0*rin*cin);\n  val high = x - inputState - vc;\n  inputState = inputState + 2.0*vc;\n  val step = (-high*rf/rin - feedbackState) / (1.0 + 96000.0*rf*cf);\n  val output = feedbackState + step;\n  feedbackState = output + step;\n  return output;\n}\nfun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:real,\n               cutoff:real, seconds:real, feedback:real, volume:real, probe:real) : real {\n  mem lfo:real;\n  mem phase:real;\n  mem delay[16384];\n  mem cursor:int;\n  mem resonance:real;\n  // Nominal values bound by the PDF pipeline.\n  val r71 = 4.7000000000e+03;\n  val r73 = 5.6000000000e+03;\n  val c21 = 3.3000000000e-09;\n  val r75 = 1.5000000000e+04;\n  val c25 = 4.7000000000e-10;\n  val r79 = 1.0000000000e+04;\n  val r55 = 1.0000000000e+05;\n  val r88 = 6.8000000000e+04;\n\n  val c15 = 1.0000000000e-06;\n  val c27 = 1.0000000000e-05;\n  val c41 = 1.0000000000e-06;\n  val r87 = 6.8000000000e+04;\n  val c45 = 1.0000000000e-10;\n  val r84 = 4.7000000000e+04;\n  val r85 = 2.2000000000e+04;\n  val c32 = 1.0000000000e-08;\n  val r89 = 2.7000000000e+05;\n  val c42 = 1.0000000000e-10;\n\n  // VR3A, VR4A, SW1A -> pitch. Ribbon gate mutes only the oscillator.\n  lfo = lfo + rate / 48000.0;\n  if (lfo >= 1.0) { lfo = lfo - 1.0; }\n  val triangle = 1.0 - 4.0 * abs(lfo - 0.5);\n  val modulation = if square > 0.5 then (if triangle > 0.0 then 1.0 else -1.0) else triangle;\n  val increment = pitch * pow(2.0, modulation * depth) / 48000.0;\n  phase = phase + increment;\n  if (phase >= 1.0) { phase = phase - 1.0; }\n  val saw = 2.0 * phase - 1.0;\n  val edge = phase / increment;\n  val tail = (phase - 1.0) / increment;\n  val correction = if edge < 1.0 then 2.0*edge - edge*edge - 1.0 else\n                   (if tail > -1.0 then tail*tail + 2.0*tail + 1.0 else 0.0);\n  val vco = gate * (saw - correction);\n\n  // IC5 PT2399, VR6A. Read the tap before writing the new sample.\n  val distance = seconds * 48000.0;\n  val whole = int(distance);\n  val blend = distance - real(whole);\n  val tap = (cursor - whole + 16384) % 16384;\n  val echo = delay[tap] * (1.0 - blend) + delay[(tap + 16383) % 16384] * blend;\n  // IC4D receives the VCO, summed line input and VR7A return through C20.\n  val mix = couple(vco, r55*c15) + couple(line, 105000.0*1.0e-6)\n          + couple(echo * feedback, 10000.0*10.0e-6);\n\n  // Q12/Q13, F3 and IC4C. R71/C21 in parallel with R73 shapes feedback.\n  val tau = 1.0 / (6.28318530718 * cutoff);\n  val first = pole(tanh(mix - resonance * 0.65), tau);\n  val audio = pole(first, tau);\n  val high = r71 / (r71 + r73);\n  val low = pole(audio, (r71 + r73) * c21);\n  resonance = high * audio + (1.0 - high) * low;\n\n  // PT2399 send, R79/C27 and R75/C25. Return goes back into the filter.\n  val send = couple(audio, r79*c27);\n  delay[cursor] = pole(send, r75*c25);\n  cursor = (cursor + 1) % 16384;\n  // VR2A and IC6A, separate speaker and headphone paths. Ideal high-Z load.\n  val headphones = tanh(amplifier(audio*volume, r87, c41, r88, c45));\n  // C40 treated as a link. Output coupling and load are omitted.\n  val speaker = tanh(amplifier(audio*volume, r84+r85, c32, r89, c42));\n  if (probe < 0.5) { return headphones; }\n  if (probe < 1.5) { return speaker; }\n  if (probe < 2.5) { return vco; }\n  if (probe < 3.5) { return modulation; }\n  if (probe < 4.5) { return mix; }\n  if (probe < 5.5) { return audio; }\n  return echo;\n}\nfun process(input:real) : real {\n  return instrument(input, 220.0, 1.0, 2.0, 0.15, 0.0, 1800.0, 0.18, 0.45, 0.7, 0.0);\n}\nfun noteOn(note:int, velocity:int, channel:int) {}\nfun noteOff(note:int, channel:int) {}\nfun controlChange(control:int, value:int, channel:int) {}\n"
 };
