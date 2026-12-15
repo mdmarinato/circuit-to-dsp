@@ -554,7 +554,7 @@ def label_ink_boxes(image, bounds):
     return boxes
 
 
-def has_decimal_ink(image, box, rotation=0):
+def has_decimal_ink(image, box, rotation=0, *, isolated=False):
     """Find a small baseline mark between larger strokes in a value crop."""
     import cv2
 
@@ -570,6 +570,10 @@ def has_decimal_ink(image, box, rotation=0):
         strokes = [(x, y + h, x + w) for x, y, w, h, _ in glyphs if h >= height * 2 / 3]
         for x, y, w, h, area in glyphs:
             if 1 < area and max(w, h) <= limit:
+                # At low contrast a digit can split into small baseline fragments.
+                # An isolated decimal has no upper stroke directly above it.
+                if isolated and (gray[:y, x:x+w] < cutoff).any():
+                    continue
                 neighbors = [(start, end) for start, baseline, end in strokes
                              if abs(baseline - (y + h)) <= limit]
                 if any(end <= x for _, end in neighbors) and any(start >= x + w for start, _ in neighbors):
@@ -617,6 +621,33 @@ def recover_rotated_label_ink(image, native, region, part, reader, scales):
                 part["fields"][name]["candidate"] = value
 
 
+def resolve_suffix(native, size, box, rotation, options, evidence, votes):
+    """Recheck a suffix tie without inferring a unit from the component type."""
+    numbers = {re.match(r"[0-9.]+", token)[0] for token in votes}
+    if len(votes) < 2 or len(numbers) != 1 or any(len(scales) > 1 for scales in votes.values()):
+        return None
+    # Require the original reading and a source-grid check on the same word.
+    support = {}
+    for item in evidence["readings"]:
+        token = item.get("candidate")
+        if token in votes and item.get("rotation", 0) == rotation and all(
+                abs(a - b) <= 2 for a, b in zip(item["box"], box)):
+            support.setdefault(token, set()).add(item.get("pass"))
+    matches = [token for token, methods in support.items() if {None, "native_value"} <= methods]
+    if len(matches) != 1:
+        return None
+    token = matches[0]
+    for cutoff in (135, 160):
+        for scale in (3, 4, 5):
+            reading = read_source_label(native, box, *options, preview_size=size, rotation=rotation,
+                                        scale=scale, cutoff=cutoff)
+            evidence["readings"].append({"box": list(box), "rotation": rotation, "scale": scale,
+                                         "pass": "suffix_check", "cutoff": cutoff, **reading})
+            if reading["candidate"] != token:
+                return None
+    return token
+
+
 def coarse_word(native, smooth, box, rotation, kind, field, evidence):
     """Require the same token at two scales and reject competing stable readings."""
     pattern, alphabet = field_options(kind, field)
@@ -642,11 +673,13 @@ def coarse_word(native, smooth, box, rotation, kind, field, evidence):
     # Never insert a point or infer the unit from the component type.
     stable = [token for token, scales in votes.items()
               if len(scales) >= 2 and not re.match(r"0[0-9]", token)]
-    if len(stable) != 1:
+    token = stable[0] if len(stable) == 1 else None
+    if field == "value" and not stable:
+        token = resolve_suffix(native, smooth.size, box, rotation, (pattern, alphabet), evidence, votes)
+    if not token or re.match(r"0[0-9]", token):
         return None
-    token = stable[0]
     if field == "value" and "." not in token:
-        if has_decimal_ink(smooth, box, rotation) or any("." in t for t in votes):
+        if has_decimal_ink(smooth, box, rotation, isolated=True) or any("." in t for t in votes):
             return None
     return token
 
