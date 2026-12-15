@@ -4,7 +4,7 @@
 
 ## Unreleased
 
-- Suggest [handwritten values and source directions](docs/recognition.md#hand-drawn-schematics) for review in Studio. All 24 rotated DC cases now pass with reviewed inputs.
+- Suggest [handwritten values and source directions](docs/recognition.md#hand-drawn-schematics) for review in Studio. All 24 original and 36 additional DC rotations pass with reviewed inputs.
 - [Validate passive AC drawings](docs/recognition.md#review-an-ac-network) locally. Export Vult after the nodal solution and compiled response agree with ngspice.
 - Bind 18 values from the Korg schematic and check both [Monotron output stages](docs/references.md#monotron-scope) against ideal amplifier simulations.
 - [Trace pen strokes](docs/recognition.md#hand-drawn-schematics) on unevenly lit paper, including diagonal wires and irregular components. Show wire identifiers at both terminals of a selected part.

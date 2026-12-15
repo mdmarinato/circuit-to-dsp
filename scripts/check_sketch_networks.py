@@ -179,12 +179,12 @@ def simulate(spice, rows, probes):
     return voltages
 
 
-def angle_checks(spice, data, reference, expected):
+def angle_checks(spice, data, reference, expected, angles):
     """Measure full recognition and connectivity after in-plane rotations."""
     photo = Image.open(BytesIO(data)).convert("RGB")
     photo.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
     fill = tuple(map(int, np.median(np.asarray(photo)[::8, ::8], axis=(0, 1))))
-    for angle in (-7, 7, -15, 15):
+    for angle in angles:
         rotated = photo.rotate(angle, Image.Resampling.BICUBIC, expand=True, fillcolor=fill)
         buffer = BytesIO()
         rotated.save(buffer, format="PNG")
@@ -242,7 +242,7 @@ def check_ac(repo):
     return {"three_mesh": evidence, "review": review, "series_coil_unresolved": True}
 
 
-def check(directory, rotations=False, ac=False):
+def check(directory, rotations=False, ac=False, extra_rotations=False):
     repo = directory / "CircuitVision"
     if (
         subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
@@ -268,7 +268,13 @@ def check(directory, rotations=False, ac=False):
             "reference_volts": expected,
         }
         if rotations:
-            results[title]["rotations"] = list(angle_checks(spice, data, reference, expected))
+            results[title]["rotations"] = list(
+                angle_checks(spice, data, reference, expected, (-7, 7, -15, 15))
+            )
+        if extra_rotations:
+            results[title]["extra_rotations"] = list(
+                angle_checks(spice, data, reference, expected, (-5, 5, -11, 11, -19, 19))
+            )
     if ac:
         results["ac"] = check_ac(repo)
     return results
@@ -279,7 +285,11 @@ if __name__ == "__main__":
     parser.add_argument("directory", type=Path, help="Folder containing the pinned CircuitVision clone")
     parser.add_argument("--rotations", action="store_true", help="Also measure 24 rotated photographs.")
     parser.add_argument(
+        "--extra-rotations", action="store_true", help="Measure 36 more views at ±5°, ±11° and ±19°."
+    )
+    parser.add_argument(
         "--ac", action="store_true", help="Check the three-mesh RLC drawing and open coil."
     )
     args = parser.parse_args()
-    print(json.dumps(check(args.directory, args.rotations, args.ac), indent=2, allow_nan=False))
+    results = check(args.directory, args.rotations, args.ac, args.extra_rotations)
+    print(json.dumps(results, indent=2, allow_nan=False))

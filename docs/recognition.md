@@ -152,6 +152,8 @@ The test inspects each original JPEG, identifies parts using manually reviewed l
 
 All six networks matched the expected connectivity. All eight probes passed. Add `--rotations` to repeat the check at −7°, +7°, −15° and +15°. The script rotates each photograph in memory and adjusts the reference locations. The detector sees only the image. With reviewed values and polarities, **24 of 24** rotations passed connectivity and voltage checks, up from 17.
 
+Use `--extra-rotations` to measure −5°, +5°, −11°, +11°, −19° and +19° separately. All 36 additional views passed with reviewed inputs. At +5° the initial reader confused a handwritten 200 Ω with 100 Ω on the bridge. The reader now withholds the wide first digit.
+
 The script scores suggestions separately against the transcription. An absent suggestion counts as unresolved.
 
 | DC input | Field | Correct | Incorrect | Unresolved |
@@ -160,12 +162,14 @@ The script scores suggestions separately against the transcription. An absent su
 | Six originals | Source direction | 9 | 0 | 1 |
 | 24 rotations | Value and unit | 29 | 0 | 83 |
 | 24 rotations | Source direction | 32 | 0 | 8 |
+| 36 additional rotations | Value and unit | 43 | 0 | 125 |
+| 36 additional rotations | Source direction | 43 | 0 | 17 |
 
 These are development images and repeated views of the same drawings. Perspective distortion and accuracy on new handwriting still need independent tests.
 
 ### AC comparison with ngspice
 
-Run `python scripts/check_sketch_networks.py ../circuit2dsp-references --rotations --ac` with the same clones. The [three-mesh photo](https://github.com/JKc66/CircuitVision/blob/25bfaee5b7c49189ca3ee20654f0e4786e675f6c/examples/ac-three-mesh.jpg) gives reactances. The benchmark **assumes 1 kHz** to derive the component values. With the reviewed 50 V source at −45°, the junction of L1, L2 and C2 measured −7.4201 − j39.2520 V in simulation. Maximum absolute complex transfer errors against ngspice were below 5 × 10⁻¹⁰ for both the nodal solve and compiled Vult across seven points.
+Run `python scripts/check_sketch_networks.py ../circuit2dsp-references --rotations --extra-rotations --ac` with the same clones. The [three-mesh photo](https://github.com/JKc66/CircuitVision/blob/25bfaee5b7c49189ca3ee20654f0e4786e675f6c/examples/ac-three-mesh.jpg) gives reactances. The benchmark **assumes 1 kHz** to derive the component values. With the reviewed 50 V source at −45°, the junction of L1, L2 and C2 measured −7.4201 − j39.2520 V in simulation. Maximum absolute complex transfer errors against ngspice were below 5 × 10⁻¹⁰ for both the nodal solve and compiled Vult across seven points.
 
 The [series photo](https://github.com/JKc66/CircuitVision/blob/25bfaee5b7c49189ca3ee20654f0e4786e675f6c/examples/ac-rlc-phasor.jpg) has a visible gap before the coil. Its terminal must remain unresolved. A separate [series RLC test](../tests/test_review_ac.py) checks a connected network, conflicting values and deliberately incorrect responses. These tests cover reviewed models and simulation only.
 

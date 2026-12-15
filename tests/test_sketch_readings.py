@@ -21,6 +21,20 @@ class HintsTests(TestCase):
         ink[61:86, 48:52] = 1
         self.assertIsNone(source_mark(ink, source))
 
+    def test_ambiguous_digits_and_decimal_points(self):
+        ink = np.zeros((40, 72), np.uint8)
+        ink[4:34, 4:7] = 1
+        ink[4:34, 40:55] = 1
+        self.assertTrue(supports_token(ink, "10"))
+        ink[4:7, 4:27] = 1
+        ink[31:34, 4:27] = 1
+        self.assertFalse(supports_token(ink, "10"))
+        self.assertTrue(supports_token(ink, "20"))
+        ink[30:34, 32:36] = 1
+        self.assertTrue(supports_token(ink, "2.0"))
+        ink[14:34, 32:36] = 1
+        self.assertFalse(supports_token(ink, "2.0"))
+
     def test_hint_is_never_confirmation(self):
         ink = np.zeros((130, 130), np.uint8)
         shape = dict(kind="resistor", box=[40, 50, 85, 65], index=1)

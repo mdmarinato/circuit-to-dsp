@@ -12,7 +12,7 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
-The 0.5.0 work in progress adds [handwriting hints](recognition.md#hand-drawn-schematics) and passes [all 24 rotated DC cases](recognition.md#dc-comparison-with-ngspice) with reviewed values and polarities. The [AC review CLI](recognition.md#review-an-ac-network) checks a passive network against ngspice and releases the generated model only after testing compiled Vult. The [Monotron model](references.md#monotron-scope) now uses 18 schematic values and separate headphone and speaker stages.
+The 0.5.0 work in progress adds [handwriting hints](recognition.md#hand-drawn-schematics) and passes [24 original and 36 additional DC rotations](recognition.md#dc-comparison-with-ngspice) with reviewed values and polarities. The [AC review CLI](recognition.md#review-an-ac-network) checks a passive network against ngspice and releases the generated model only after testing compiled Vult. The [Monotron model](references.md#monotron-scope) now uses 18 schematic values and separate headphone and speaker stages.
 
 Next, collect independently annotated photos with known frequencies and measured component values. Improve handwriting coverage and [symbol placement](recognition.md#external-drawings), test perspective distortion and bring the AC review checks into Studio. Trace the remaining Monotron coupling and load paths before hardware comparison.
 

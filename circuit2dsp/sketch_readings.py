@@ -147,6 +147,9 @@ def supports_token(crop, token):
                 return False
         elif h < height * 0.42:
             return False
+        elif char == "1" and w > 0.70 * h:
+            # Wide hooked strokes with a foot can be a handwritten 2.
+            return False
         elif char == "4":
             # A handwritten 1 with a slanted entry is often read as a 4.
             # A 4 must have a crossbar spanning its upright.
