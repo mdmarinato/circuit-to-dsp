@@ -19,6 +19,8 @@ from scripts.check_degraded_scans import prepare_scan
 from test_vector_topology import vector_fixture
 from scripts.review_raster_rc import (
     candidate_paths,
+    coarse_word,
+    recover_coarse_pair,
     crosscheck_native_field,
     field_options,
     propose_scan,
@@ -49,6 +51,36 @@ def draw_labeled_rc(labels, font_size):
 class RasterReviewTests(TestCase):
     def setUp(self):
         self.annotation = json.loads((FIXTURES / "high_pass_scan_review.json").read_text())
+
+    def test_coarse_values_require_distinct_scales_and_preserve_decimals(self):
+        image = Image.new("L", (40, 20), 255)
+        cases = [
+            (["150m", None, "150n", None, None, "150n"], None),
+            (["150n", "150n", None, None, "150m", "150m"], None),
+            (["68k", "68k", None, "6.8k", None, None], None),
+            (["022u"] * 6, None),
+            (["022u", "0.22u", "0.22u", "0.22u", "022u", "022u"], "0.22u"),
+        ]
+        for tokens, expected in cases:
+            readings = [{"raw": token or "", "candidate": token} for token in tokens]
+            evidence = {"readings": []}
+            with self.subTest(tokens=tokens), patch(
+                "scripts.review_raster_rc.recognize_label", side_effect=readings
+            ), patch("scripts.review_raster_rc.has_decimal_ink", return_value=False):
+                actual = coarse_word(image, image, (2, 2, 38, 18), 0, "C", "value", evidence)
+                self.assertEqual(actual, expected)
+                self.assertEqual([item["scale"] for item in evidence["readings"]], [3, 4, 5] * 2)
+
+    def test_coarse_pair_never_overwrites_a_conflicting_reference(self):
+        image = Image.new("L", (60, 40), 255)
+        fields = {"id": {"candidate": "R2"}, "value": {"candidate": None}}
+        boxes = [(2, 3, 20, 15), (2, 21, 30, 36)]
+        with patch("scripts.review_raster_rc.label_ink_boxes", return_value=boxes), patch(
+            "scripts.review_raster_rc.coarse_word", side_effect=["R1", None, "39k"]
+        ):
+            recover_coarse_pair(image, image, image, (0, 0, 60, 40), {"kind": "R", "fields": fields})
+        self.assertEqual(fields["id"]["candidate"], "R2")
+        self.assertIsNone(fields["value"]["candidate"])
 
     def test_ocr_retry_adds_only_agreeing_unresolved_labels(self):
         box = [3, 4, 12, 10]

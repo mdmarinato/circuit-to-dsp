@@ -26,7 +26,8 @@ Start from `main` and follow the [contribution guide](../.github/CONTRIBUTING.md
 | Delivered | Scan review consolidates repeated crops and provides keyboard access to the next field that needs correction. Chromium and axe cover the incomplete review at 320 px. [Studio audit](testing.md#studio-upload-audit) |
 | Delivered | Two additional layouts export with OCR labels at 96 DPI after wider localization and quarter-turn label recovery. The separate benchmark records numeric token and suffix errors and blocks both open-ground controls. [Additional layouts](scans.md#additional-low-resolution-layouts) |
 | Next | Run generated Vult and SPICE under matched stimuli in the experimental CLI. Keep missing comparisons unverified. [CLI behavior](build.md#experimental-cli-validation) |
-| Next | Improve recognition on the 72 DPI cases that combine low contrast and tilt. Keep the reviewed exports exact and compare the results with independent scans. [Recognition benchmark](scans.md#independent-layout-recognition-baseline) |
+| Delivered | The two tilted 72 DPI regression drawings yield six correct fields out of eight and one exact export using OCR labels. [Scan results](scans.md#additional-low-resolution-layouts) |
+| Next | Resolve ambiguous unit suffixes on low-contrast scans. Test on fresh drawings and the four original 72 DPI cases, which still require manual labels. [Recognition benchmark](scans.md#independent-layout-recognition-baseline) |
 | Next | Evaluate upload, review and listening on physical devices and with assistive technology. Gather calibrated paired BMC011 captures for hardware validation. [Validation protocol](testing.md#physical-and-assistive-validation-for-circuit2dsp) |
 | Candidate | Extend shared support for sheet hierarchy, nonlinear components, digital timing, and mixed-signal interfaces as independently verified examples become available. |
 

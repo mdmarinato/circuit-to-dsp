@@ -81,7 +81,9 @@ The report's `by_dpi` section records those denominators and field outcomes at e
 
 The report's `held_out` section keeps a separate denominator for two new drawings and an open-ground control. It varies resolution, contrast, and tilt. The 96 DPI scans use 80% contrast. The 72 DPI scans use 65% contrast and a 0.7° tilt. The layouts exercise quarter-turn resistor labels, a compact high-pass layout, and decimal values. Each case records incorrect numeric tokens and suffixes separately from unresolved readings.
 
-With Tesseract 5.5.0, the previous reviewer produced 0/4 exact exports from OCR labels. The wider label search and quarter-turn pass recover both 96 DPI exports. The 72 DPI cases require typed labels before confirmation. Reviewed exports match the reference for all four intact cases. Both open-ground cases stay blocked, along with the six controls in the original benchmark. The quarter-turn pass requires a reference and a value from different crops in one orientation.
+With Tesseract 5.5.0, the reviewer exports three of the four intact cases using OCR labels after confirmation. Both 96 DPI cases pass. At 72 DPI, the two drawings improved from 0/8 to 6/8 correct fields. The compact high-pass case recovers `C1 0.22u` and `R1 39k`. The other drawing recovers the rotated `R1 6.8k` but leaves the capacitor pair unresolved because the readings disagree on the suffix (`150m` or `150n`). All four exports match after review and both open-ground controls stay blocked. These drawings informed the changes and now serve as regressions. The original benchmark remains separate.
+
+For scanned PDFs below 80 DPI with unique pin routes, the last OCR pass looks for two isolated words in the preview. It reads the source and sharpened crops at multiple scales, including quarter turns for stacked vertical text. A reference and value must come from different boxes and agree with any existing fields. Each token requires support at two distinct scales. A reading such as `022u` cannot establish a value. The reviewer requires separate evidence for `0.22u` and never inserts a decimal point.
 
 ### Labels below or to the left of a symbol
 

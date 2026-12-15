@@ -617,7 +617,72 @@ def recover_rotated_label_ink(image, native, region, part, reader, scales):
                 part["fields"][name]["candidate"] = value
 
 
-def recover_label_ink(image, native, parts, reader, scales, source_dpi):
+def coarse_word(native, smooth, box, rotation, kind, field, evidence):
+    """Require the same token at two scales and reject competing stable readings."""
+    pattern, alphabet = field_options(kind, field)
+    crop = ImageOps.autocontrast(smooth.crop(box).rotate(rotation, expand=True))
+    sharp = crop.filter(ImageFilter.UnsharpMask(2, 150, 3))
+    votes = {}
+    for method, sample in (("native", None), ("sharp", sharp), ("smooth", crop)):
+        if method == "smooth" and field == "value":
+            # Smoothing can erase the decimal point in a small value.
+            continue
+        for scale in (3, 4, 5):
+            if sample is None:
+                reading = read_source_label(native, box, pattern, alphabet, preview_size=smooth.size,
+                                            rotation=rotation, scale=scale, cutoff=None)
+            else:
+                enlarged = sample.resize((sample.width * scale, sample.height * scale), Image.Resampling.LANCZOS)
+                reading = recognize_label(enlarged, pattern, alphabet)
+            evidence["readings"].append({"box": list(box), "rotation": rotation, "scale": scale,
+                                         "pass": f"coarse_{method}", **reading})
+            if token := reading["candidate"]:
+                votes.setdefault(token, set()).add(scale)
+    # A leading zero before another digit can be a lost decimal point.
+    # Never insert a point or infer the unit from the component type.
+    stable = [token for token, scales in votes.items()
+              if len(scales) >= 2 and not re.match(r"0[0-9]", token)]
+    if len(stable) != 1:
+        return None
+    token = stable[0]
+    if field == "value" and "." not in token:
+        if has_decimal_ink(smooth, box, rotation) or any("." in t for t in votes):
+            return None
+    return token
+
+
+def recover_coarse_pair(preview, smooth, native, region, part):
+    """Locate two isolated words on the preview before resampling the source."""
+    left, top, _, _ = region
+    boxes = label_ink_boxes(preview, region)
+    orientations = (0,)
+    if len(boxes) != 2 and horizontal_pin_pair(part):
+        transposed = preview.crop(region).transpose(Image.Transpose.TRANSPOSE)
+        boxes = [(left + y0, top + x0, left + y1, top + x1)
+                 for x0, y0, x1, y1 in label_ink_boxes(transposed, (0, 0, *transposed.size))]
+        orientations = (90, 270)
+    if len(boxes) != 2:
+        return
+    fields = part["fields"]
+    pairs = set()
+    for rotation in orientations:
+        ids = [coarse_word(native, smooth, box, rotation, part["kind"], "id", fields["id"])
+               for box in boxes]
+        if sum(bool(item) for item in ids) != 1:
+            continue
+        reference = ids[0] or ids[1]
+        value_box = boxes[ids.index(None)]
+        value = coarse_word(native, smooth, value_box, rotation, part["kind"], "value", fields["value"])
+        if value:
+            pairs.add((reference, value))
+    if len(pairs) == 1:
+        pair = dict(zip(("id", "value"), pairs.pop()))
+        if all(fields[name]["candidate"] in (None, value) for name, value in pair.items()):
+            for name, value in pair.items():
+                fields[name]["candidate"] = value
+
+
+def recover_label_ink(image, native, parts, reader, scales, source_dpi, preview):
     """Try ink-based crops after OCR segmentation leaves fields unresolved."""
     for part in parts:
         if all(field["candidate"] for field in part["fields"].values()):
@@ -641,7 +706,11 @@ def recover_label_ink(image, native, parts, reader, scales, source_dpi):
         guarded_reader = partial(read_ink_label, reader=reader, decimal_boxes=decimal_boxes)
         retry_unresolved_fields(native, [part], "ink_crop", guarded_reader, scales=scales,
                                 crops=[(box, 0) for box in boxes])
-        if horizontal and source_dpi >= 80 and any(not field["candidate"] for field in part["fields"].values()):
+        if all(field["candidate"] for field in part["fields"].values()):
+            continue
+        if source_dpi < 80:
+            recover_coarse_pair(preview, image, native, region, part)
+        elif horizontal:
             recover_rotated_label_ink(image, native, region, part, reader, scales)
 
 
@@ -899,7 +968,7 @@ def propose_scan(pdf, annotation):
         reader, scales = source_label_reader(image.size, source_dpi)
         try:
             retry_unresolved_fields(native, parts, "source_crop", reader, scales=scales)
-            recover_label_ink(offset_image, native, parts, reader, scales, source_dpi)
+            recover_label_ink(offset_image, native, parts, reader, scales, source_dpi, image)
         except subprocess.SubprocessError:
             logging.getLogger(__name__).warning("Source-grid OCR failed", exc_info=True)
     # The last OCR pass can complete the labels after the routes were selected.
