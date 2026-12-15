@@ -120,6 +120,11 @@ def shape_evidence(path, image, annotations):
     }
     if annotations:
         # One-to-one class and point matches. The tolerance is 5% of image width.
+        expected_counts = Counter(
+            "source candidate" if item["class"].startswith(("current.", "voltage.")) else item["class"]
+            for item in annotations
+        )
+        result["inventory_matches"] = result["shapes"] == dict(expected_counts)
         pairs = []
         for i, symbol in enumerate(symbols):
             x, y = center(symbol["box"])

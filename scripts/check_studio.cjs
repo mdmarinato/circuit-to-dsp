@@ -1015,6 +1015,12 @@ async function main() {
     await page.fill("#inspection-filter","R71");
     await page.locator("#inspection-items button").first().click();
     assert.match(await page.textContent("#inspection-detail"),/R71.*4.7K.*Pin groups/);
+    const labels=await page.locator("#inspection-map text").allTextContents();
+    assert.equal(new Set(labels).size,2);
+    assert.ok(labels.every(label=>/^W[0-9]+$/.test(label)));
+    await page.uncheck("#inspection-wires");
+    assert.equal(await page.locator("#inspection-map text").count(),0);
+    await page.check("#inspection-wires");
     await page.click("#close-inspection");
     await page.click('#audit');
     await page.locator("#audit-panel").waitFor();
