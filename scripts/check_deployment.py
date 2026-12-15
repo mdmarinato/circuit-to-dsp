@@ -6,6 +6,7 @@ from io import BytesIO
 import json
 from pathlib import Path
 import sys
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,11 +18,21 @@ from test_sketch import divider
 
 
 def fetch(url, data=None, mime=None):
-    headers = {"Cache-Control": "no-cache"}
+    headers = {
+        "Cache-Control": "no-cache",
+        "User-Agent": "Circuit2DSP-Deployment-Check/1.0 (+https://github.com/mdmarinato/circuit2dsp)",
+    }
     if mime:
         headers["Content-Type"] = mime
-    with urlopen(Request(url, data=data, headers=headers), timeout=65) as response:
-        return response.read()
+    request = Request(url, data=data, headers=headers)
+    try:
+        with urlopen(request, timeout=65) as response:
+            return response.read()
+    except HTTPError as error:
+        with error:
+            raise ValueError(f"{request.get_method()} {url} returned HTTP {error.code}.") from error
+    except URLError as error:
+        raise ValueError(f"{request.get_method()} {url} failed: {error.reason}") from error
 
 
 def check(host):
@@ -59,11 +70,23 @@ def check(host):
     print(f"{host} verified Studio {version}, Monotron audit and 0.5 V AC divider export.")
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--public", action="store_true", help="Check both public hosts instead of loopback."
     )
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
+    failures = []
     for host in HOSTS if args.public else ("http://127.0.0.1:3010/circuit2vult",):
-        check(host)
+        try:
+            check(host)
+        except (OSError, ValueError, KeyError) as error:
+            failures.append(f"{host} check failed: {error}")
+    if failures:
+        if args.public:
+            failures.append("Public verification failed. Check loopback before considering a restart.")
+        raise SystemExit("\n".join(failures))
+
+
+if __name__ == "__main__":
+    main()

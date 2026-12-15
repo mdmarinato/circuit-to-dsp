@@ -41,7 +41,7 @@ Use the service checkout's `.venv` with Python 3.12 and the review dependencies.
 
 The AC validator prefers the system `libngspice.so.0`. If unavailable on Linux x86-64, the deploy script runs [the setup helper](../circuit2dsp/spice_runtime.py) with `--prepare`. It retrieves one pinned [conda-forge archive](https://conda.anaconda.org/conda-forge/linux-64/ngspice-lib-38-h7017330_0.tar.bz2) over HTTPS. It checks SHA-256 on the archive and the shared object, loads the library to check dependencies and stores it under `.venv/lib/circuit2dsp/`. The host must provide compatible runtime libraries including libgomp, libstdc++, readline 8 and libtinfo 6. A failed download or dependency check aborts deployment. Normal requests never download native code.
 
-The application restart interrupts active requests briefly. Failed loopback checks restore the previous Git revision and restart the service. Verified files under `.venv` and the ignored reference files remain cached. Run `.venv/bin/python scripts/check_deployment.py --public` on the service checkout to verify both public routes after a 0.5.0 update. This sends only a generated divider image and its review. Public network failures do not trigger a rollback.
+The application restart interrupts active requests briefly. Failed loopback checks restore the previous Git revision and restart the service. Verified files under `.venv` and the ignored reference files remain cached. Use the [public verification procedure](#verify-050-without-restarting) on a 0.5.0 checkout. It sends only a generated divider image, its review and a synthetic RC ladder. Public network failures do not trigger a rollback.
 
 ## Deploy 0.5.0
 
@@ -59,16 +59,41 @@ Run this in Bash as the service checkout owner. The command verifies the tagged 
   trap 'rm -f "$script"' EXIT
   git show "$rev:scripts/deploy-vps.sh" > "$script"
   bash "$script" "$rev" "$ref"
-  .venv/bin/python scripts/check_deployment.py --public
+)
+```
+
+A successful update prints the deployed and previous commits after all local checks pass. Continue with the public checks below.
+
+## Verify 0.5.0 without restarting
+
+Run this block separately after an update or to recheck an existing deployment. It leaves the checkout and the running service unchanged. The original 0.5.0 checker uses Python's default HTTP client identifier, which received HTTP 403 with Cloudflare error 1010 on both hosts. The block identifies the checker explicitly for that Python process. The [current checker](../scripts/check_deployment.py) sends this identifier directly with `--public`.
+
+```bash
+(
+  set -euo pipefail
+  cd "$(systemctl show circuit2vult.service -p WorkingDirectory --value)"
+  .venv/bin/python scripts/check_deployment.py
+  .venv/bin/python - <<'PY'
+from urllib.request import build_opener, install_opener
+from scripts.check_deployment import HOSTS, check
+
+client = build_opener()
+client.addheaders = [("User-Agent", "Circuit2DSP-Deployment-Check/1.0 (+https://github.com/mdmarinato/circuit2dsp)")]
+install_opener(client)
+for host in HOSTS:
+    check(host)
+PY
   .venv/bin/python scripts/check_public.py
 )
 ```
 
-A successful update prints the deployed and previous commits, then checks the two public routes. If only a public check fails, the local service remains on 0.5.0. Verify the Worker and tunnel before retrying.
+If loopback passes but an external request fails, check the reported URL and HTTP status. A public error after the `Deployed` message leaves the new revision running.
 
 ## Deployment history
 
 The live Circuit2DSP Studio runs on the Oracle VPS behind a Cloudflare Tunnel. The Freeforge Worker routes Studio and API requests to the tunnel. The current public address and the legacy Freeforge path both responded after deployment. [Live Studio](https://circuit2dsp.mdmarinato.dpdns.org/) · [Freeforge Worker](https://github.com/mdmarinato/freeforge) · [Legacy address](https://freeforge.mdmarinato.workers.dev/circuit2vult/)
+
+On December 15, 2026, the VPS moved from `2bd37e1` to [0.5.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.5.0) at `8ba495b`. Loopback passed. Both public hosts returned Studio 0.5.0, the Monotron pin audit and crop, and a 0.5 V AC divider export with the identified checker. The adjustable RC ladder passed at 50% and 75% on both hosts.
 
 On December 15, 2026, [Freeforge #23](https://github.com/mdmarinato/freeforge/pull/23) restored potentiometer settings on both public hosts. The 50% and 75% checks passed on Studio 0.4.0. The VPS required no changes.
 

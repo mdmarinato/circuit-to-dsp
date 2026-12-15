@@ -4,7 +4,7 @@
 
 ## Unreleased
 
-No pending changes.
+- Identify the deployment checker on public requests, report failed endpoints and check both hosts after an HTTP error. [Verify an existing 0.5.0 deployment](docs/deployment.md#verify-050-without-restarting) without restarting the service.
 
 ## 0.5.0 · 2026-12-15
 
