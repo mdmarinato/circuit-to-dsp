@@ -60,6 +60,8 @@ All 14 library entries share the Studio workspace. Eleven editable models have n
 | Open resistor pin | All eleven conditions withhold the draft. |
 | Alternate RC values | The 144 DPI rotated-label fixture recovers 22 kΩ and 220 nF from pixels and exports the reference Vult after confirmation. |
 
+[0.4.1 verification](https://github.com/mdmarinato/circuit2dsp/actions/runs/49476196065) passed 98 Python tests and the Chromium Studio checks. The [independent scan set](scans.md#independent-layout-recognition-baseline) yielded 2/12 exact exports with OCR and 12/12 with supplied labels. All six negative controls stayed blocked. The four additional layouts recovered 16/16 fields. [Input aliasing](#studio-input-aliasing) measures stimulus quality separately. [Release build](https://github.com/mdmarinato/circuit2dsp/actions/runs/49477336232) · [Published checksums](../downloads/v0.4.1/SHA256SUMS.txt)
+
 [Release 0.4.0](https://github.com/mdmarinato/circuit2dsp/actions/runs/49461588496) passed 96 Python tests and the Chromium checks for Studio import, review, compilation, audition and export. The fixtures cover specific RC layouts. Performance on arbitrary scanned pages remains unmeasured.
 
 ### Diode networks
