@@ -22,6 +22,8 @@ from scripts.spice_decks import ac_responses
 
 def ac_template(report):
     review = template(report)
+    if "ac_anchor_hints" in report:
+        review["ac_anchor_hints"] = report["ac_anchor_hints"]
     review.update(output=None, frequency_hz=None, phase_deg=None, confirmed=False)
     return review
 

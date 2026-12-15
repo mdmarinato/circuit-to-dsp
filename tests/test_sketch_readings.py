@@ -54,3 +54,55 @@ class HintsTests(TestCase):
         entry = template(dict(components=[shape], sha256="test", page=1))["parts"]["1"]
         self.assertEqual(entry["value_hint"]["value_si"], 2000)
         self.assertIsNone(entry["value"])
+
+    def test_explicit_reactive_units_and_embedded_resistance(self):
+        from circuit2dsp.sketch_readings import reading
+
+        for text, kind, value in (
+            ("2R2", "resistor", 2.2),
+            ("4k7", "resistor", 4700),
+            ("1,5kΩ", "resistor", 1500),
+            ("10mV", "source candidate", 0.01),
+            ("470nF", "capacitor", 470e-9),
+            ("4.7µF", "capacitor", 4.7e-6),
+            ("3uF", "capacitor", 3e-6),
+            ("2mH", "inductor", 0.002),
+        ):
+            with self.subTest(text=text):
+                parsed, number = reading(text)
+                self.assertEqual(parsed, kind)
+                self.assertAlmostEqual(number, value, places=14)
+        for text in ("4M", "0H", "3.5", "uF", "1m", "6kF", "1R", "5..1V", "1.3.4Ω"):
+            self.assertIsNone(reading(text))
+
+    def test_omitted_leading_stroke_needs_independent_evidence(self):
+        from circuit2dsp.sketch_readings import consensus
+
+        ink = np.zeros((32, 64), np.uint8)
+        ink[3:29, 3:6] = ink[3:29, 14:27] = ink[3:29, 32:48] = 1
+        self.assertEqual(consensus(ink, "12V", "2V"), "12V")
+        self.assertFalse(consensus(ink, "12V", "13V"))
+        ink[3:29, 6:11] = 1
+        self.assertFalse(consensus(ink, "12V", "2V"))
+        ink[:, :12] = 0
+        self.assertFalse(consensus(ink, "12V", "2V"))
+
+    def test_leveling_keeps_box_and_rejects_conflicting_values(self):
+        ink = np.zeros((30, 76), np.uint8)
+        ink[3:27, 6:21] = ink[3:27, 32:48] = ink[3:27, 56:70] = 1
+        box = [10, 15, 86, 45]
+        for alternate in ("2uF", "3uF"):
+            shape = dict(kind="capacitor", box=[30, 60, 66, 75])
+            with (
+                patch("circuit2dsp.sketch_readings.captions", return_value=[(ink, box, "")]),
+                patch(
+                    "circuit2dsp.sketch_readings.read_strip",
+                    side_effect=[["2uF"], ["2uF"], [alternate], [alternate]],
+                ),
+            ):
+                suggest_readings(ink, [shape], 7)
+            if alternate == "2uF":
+                self.assertEqual(shape["value_hint"]["box"], box)
+                self.assertEqual(shape["value_hint"]["value_si"], 2e-6)
+            else:
+                self.assertNotIn("value_hint", shape)

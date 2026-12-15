@@ -117,6 +117,9 @@ async function auditMobileAccessibility(browser) {
         await page.locator("#ac-review summary").press("Enter");
       }
       await reviewPhoto(divider);
+      assert.match(await page.locator("#ac-help").textContent(), /IN W1 · ground W2 · OUT W3/);
+      assert.equal(await page.locator("#ac-drive").inputValue(), "");
+      assert.equal(await page.locator("#ac-out").inputValue(), "");
       await check("AC review");
       await page.selectOption("#ac-drive","W1");
       await page.selectOption("#ac-out","W3");

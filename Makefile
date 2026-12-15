@@ -10,6 +10,7 @@ verify: fidelity-report recognition-report
 	$(PYTHON) scripts/build_library.py --check
 	$(PYTHON) scripts/build_live.py --check
 	$(NODE) scripts/check_falstad_oscillator.cjs
+	$(NODE) scripts/check_monotron.cjs
 	$(PYTHON) scripts/check_bmc011.py
 	$(PYTHON) scripts/check_drive.py
 	$(PYTHON) -m unittest discover -s tests -v

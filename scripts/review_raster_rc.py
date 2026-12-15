@@ -971,7 +971,7 @@ def recover_clipped_suffix(image, parts):
         candidates = set()
         tried = set()
         for reading in list(field["readings"]):
-            if reading.get("rotation") or not re.fullmatch(r"\d+\.\d{2,}", reading.get("raw", "")):
+            if reading.get("rotation") or not re.fullmatch(r"\d+\.\d+", reading.get("raw", "")):
                 continue
             x, y, u, v = reading["box"]
             if (x, y, u, v) in tried or len(tried) >= 2 or min(x,y)<2 or v+4>image.height:
@@ -985,8 +985,21 @@ def recover_clipped_suffix(image, parts):
                 check = read_field(image, box, *field_options(part["kind"], "value"), scale=scale)
                 field["readings"].append({"box": box, "pass": "expanded_suffix", "scale": scale, **check})
                 choices.add(check["candidate"])
-            if len(choices) == 1 and (token := choices.pop()) and "." in token:
-                if token[:-1] == reading["raw"][:-1]:
+            if len(choices) != 1 or not (token := choices.pop()):
+                continue
+            match = re.fullmatch(r"(\d+\.\d+)(?:meg|[kmunp])", token)
+            if not match:
+                continue
+            # The crop can lose the whole suffix or leave a stroke that
+            # reads as one digit. Never change the observed decimal place.
+            number = match[1]
+            raw = reading["raw"]
+            if raw[:-1] == number:
+                candidates.add(token)
+            elif raw == number and u < box[2] and has_decimal_ink(image, box, isolated=True):
+                # An inferred suffix also needs new ink beyond the old edge.
+                extension = np.asarray(image.crop((u, y, box[2], v)))
+                if (extension < 190).any(axis=0).sum() >= 2:
                     candidates.add(token)
         if len(candidates) == 1:
             field["candidate"] = candidates.pop()

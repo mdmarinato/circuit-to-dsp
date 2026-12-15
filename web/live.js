@@ -16,7 +16,8 @@ const liveModels = {
     file: 'monotron_delay',
     title: 'Monotron Delay · behavioral instrument',
     probes: ['Headphones · 2 × 32 Ω','Speaker · 8 Ω','VCO · TP11','LFO · TP10','IC4D mix','VCF audio',
-      'PT2399 return','IC6A pin 7 · before C44','IC6A pin 1 · before C43'],
+      'PT2399 return','IC6A pin 7 · before C44','IC6A pin 1 · before C43',
+      'Q12 · C18','Q13 · C19','PT2399 send · pin 15','PT2399 wet · pin 14'],
     controls: [['Ribbon pitch','Hz',30,1760,1,220],['Ribbon gate',['Off','On'],0,1,1,1],
       ['LFO rate','Hz',.1,30,.1,2],['LFO intensity','oct',0,1,.01,.15],
       ['LFO waveform',['Triangle','Square'],0,1,1,0],['VCF cutoff','Hz',20,20000,10,1800],
@@ -222,7 +223,7 @@ function openCatalogModel(item, match) {
   showReferenceCard(null);
   const korg=item.mode==='instrument';
   const scope=korg
-    ? 'Ribbon and LFO → VCO → IC4D mix → VCF → headphones and speaker. PT2399 returns to IC4D. Only the isolated R71 branch has a pin audit.'
+    ? 'Ribbon and LFO → VCO → IC4D mix → VCF → headphones and speaker. PT2399 returns to IC4D. The filter and delay use reviewed schematic connections and approximate device models.'
     : 'Ken Stone CGS26 v1.2 · A is the input signal. B and C are control voltages. Both banks share the inputs. Unity span, ideal selection, no optional mixer.';
   $('#reference-status').textContent=match || 'Behavioral model · hardware comparison pending.';
   if (match && !korg) {

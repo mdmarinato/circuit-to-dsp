@@ -205,7 +205,10 @@ def extract_pdf(pdf_path: Path) -> Dict[str, Any]:
             cap = next(part for part in parts if part.get("id") == "C44")
             if cap["value_box"][1] <= cap["box"][3]:
                 raise ValueError("Check the C44 label below the output capacitor.")
-            result["instrument_labels"] = {"C44": cap["text"]}
+            # R82 is split into separate digits and a trailing K in the text pass.
+            result["instrument_labels"] = {
+                part["id"]: part["text"] for part in parts if part.get("id") in ("C44", "R82")
+            }
         for i, page in enumerate(pdf.pages):
             page_data = extract_page(page, i + 1)
             result["paginas"].append(page_data)

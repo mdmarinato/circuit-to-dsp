@@ -60,6 +60,18 @@ def divider(angle=0, broken=False):
 
 
 class SketchTests(TestCase):
+    def test_monochrome_sketch_requires_marked_source_and_preserves_opens(self):
+        from circuit2dsp.inspection_raster import graph_signature, ink_only_sketch
+
+        for broken in (False, True):
+            image = divider(0, broken).convert("L").point(lambda x: 255 if x > 100 else 0)
+            report = raster_report(image, ocr=False)
+            self.assertEqual(report["mode"], "pen strokes")
+            self.assertEqual(graph_signature(report) is None, broken)
+            self.assertEqual(bool(report["possible_gaps"]), broken)
+            ImageDraw.Draw(image).rectangle((120, 225, 175, 290), fill=255)
+            self.assertIsNone(ink_only_sketch(image))
+
     def test_tilted_divider(self):
         for angle in (-17, 0, 14):
             with self.subTest(angle=angle):
@@ -98,6 +110,35 @@ class SketchTests(TestCase):
             self.assertEqual(graph_signature(report) is None, broken)
             if not broken:
                 self.assertEqual(graph_signature(report)[1], ((0, 1), (0, 2), (1, 2)))
+
+    def test_crossing_preserves_pin_groups_or_withholds_ambiguous_routes(self):
+        for dot, end, expected in (
+            (False, (120, 220), "crossing"),
+            (True, (120, 220), "junction"),
+            (False, (200, 190), "ambiguous crossing"),
+        ):
+            with self.subTest(expected=expected):
+                image = Image.new("L", (250, 250))
+                draw = ImageDraw.Draw(image)
+                parts = []
+                for x, y in [(20, 120), (220, 120), (120, 20), end]:
+                    draw.line(((120, 120), (x, y)), fill=1, width=3)
+                    parts.append(
+                        dict(shape=True, box=[x - 5, y - 5, x + 5, y + 5], pins=[{"point": [x, y]}])
+                    )
+                if dot:
+                    draw.ellipse((112, 112, 128, 128), fill=1)
+                graph = sketch_graph(np.asarray(image), parts)
+                self.assertEqual([c["type"] for c in graph["contacts"]], [expected])
+                left, right, top, bottom = [p["pins"][0]["net"] for p in parts]
+                if expected == "ambiguous crossing":
+                    self.assertEqual({left, right, top, bottom}, {None})
+                else:
+                    self.assertIsNotNone(left)
+                    self.assertIsNotNone(top)
+                    self.assertEqual(left, right)
+                    self.assertEqual(top, bottom)
+                    self.assertEqual(left == top, dot)
 
     def test_pen_crossing(self):
         for dot in (False, True):

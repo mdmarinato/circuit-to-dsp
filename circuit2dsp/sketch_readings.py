@@ -70,6 +70,22 @@ def source_symbol(ink, shape):
     return None
 
 
+def open_omega(glyph):
+    """Look for a round arch, a gap between the feet and a foot on each side."""
+    h, w = glyph.shape
+    band = glyph[-max(2, h // 5) :].any(axis=0)
+    middle = glyph[h // 3 : 2 * h // 3].any(axis=0)
+    return (
+        band[: w // 5].any()
+        and band[-w // 5 :].any()
+        and not band[2 * w // 5 : 3 * w // 5].all()
+        and glyph[: h // 4, w // 3 : 2 * w // 3].any()
+        and middle[: w // 3].any()
+        and middle[-w // 3 :].any()
+        and not middle[2 * w // 5 : 3 * w // 5].any()
+    )
+
+
 def captions(ink, shapes):
     """Isolate small disconnected pen marks, then group nearby glyphs by row."""
     _, groups, stats, _ = cv2.connectedComponentsWithStats(ink)
@@ -98,7 +114,7 @@ def captions(ink, shapes):
                 and not glyph[-max(1, height // 8) :, width // 2].any()
                 and not glyph[: height // 3, : width // 6].any()
                 and not glyph[: height // 3, -width // 6 :].any()
-            ):
+            ) or open_omega(glyph):
                 crop = crop[:, :a]
                 unit = "Ω"
         if not crop.any():
@@ -109,8 +125,9 @@ def captions(ink, shapes):
     return crops
 
 
-def read_strip(crops, height):
+def read_strip(crops, height, *, reactive=False):
     """One bounded OCR invocation per scale, keeping row ownership by position."""
+    alphabet = "0123456789.,AVmKkRΩ" + ("FHpnuµμ" if reactive else "")
     stride = 96
     sheet = np.zeros((stride * len(crops), 420), np.uint8)
     for i, (crop, _, _) in enumerate(crops):
@@ -127,7 +144,7 @@ def read_strip(crops, height):
             "--psm",
             "6",
             "-c",
-            "tessedit_char_whitelist=0123456789.AVmKkΩ",
+            "tessedit_char_whitelist=" + alphabet,
             "tsv",
         ],
         input=data.getvalue(),
@@ -142,7 +159,8 @@ def read_strip(crops, height):
     ):
         if row["level"] == "5":
             index = int(row["top"]) // stride
-            rows[index] += row["text"].strip()
+            if 0 <= index < len(rows):
+                rows[index] += row["text"].strip()
     return rows
 
 
@@ -153,7 +171,7 @@ def supports_token(crop, token):
         return False
     height = max(g[3] for g in glyphs)
     for char, (x, y, w, h, area) in zip(token, glyphs):
-        if char == ".":
+        if char in ".,":
             if max(w, h) > height * 0.30 or y < crop.shape[0] * 0.55 or min(w, h) < max(w, h) * 0.6:
                 return False
         elif h < height * 0.42:
@@ -169,41 +187,92 @@ def supports_token(crop, token):
     return True
 
 
-def suggest_readings(ink, shapes):
+def reading(token):
+    """Require an explicit unit or an unambiguous embedded resistor multiplier."""
+    if len(token) > 16:
+        return None
+    number = r"(?:[1-9]\d{0,5}|0)(?:[.,]\d+)?"
+    if re.fullmatch(number + r"m?[AV]", token):
+        value = float(token[:-1].rstrip("m").replace(",", ".")) * (0.001 if token[-2] == "m" else 1)
+        return ("source candidate", value) if value else None
+    for kind, suffix in (
+        ("resistor", r"(?:[kK]Ω?|Ω)"),
+        ("capacitor", r"[pnuµμm]?F"),
+        ("inductor", r"[nuµμm]?H"),
+    ):
+        embedded = kind == "resistor" and re.fullmatch(r"\d{1,6}[RkK]\d{1,4}Ω?", token)
+        if embedded or re.fullmatch(number + suffix, token):
+            value = value_si(token, kind)
+            if value:
+                return kind, value
+
+
+def consensus(crop, a, b):
+    if a == b:
+        return a
+    # OCR may omit a thin leading 1. Restore it only when the other pass
+    # contains it and the crop has exactly one extra tall, narrow stroke.
+    short, long = sorted([a, b], key=len)
+    if short and long == "1" + short:
+        glyphs = cv2.connectedComponentsWithStats(crop)[2][1:]
+        if len(glyphs) == len(long):
+            x, y, w, h, area = min(glyphs, key=lambda g: g[0])
+            if w <= 0.22 * h and h >= 0.70 * crop.shape[0] and area >= 0.35 * w * h:
+                return long
+    return ""
+
+
+def suggest_readings(ink, shapes, angle=None):
     for shape in shapes:
         if shape["kind"] == "source candidate" and (hint := source_mark(ink, shape)):
             shape["polarity_hint"] = hint
     crops = captions(ink, shapes)
     if not crops:
         return
+    reactive = any(s["kind"] in ("capacitor", "inductor") for s in shapes)
     options = {}
-    for (crop, box, unit), a, b in zip(crops, read_strip(crops, 42), read_strip(crops, 54)):
-        if not a or a != b:
-            continue
-        token = a + unit
-        match = re.fullmatch(r"([1-9]\d{0,5}|0)(?:\.(\d+))?([kKΩ]|m?[AV])", token)
-        if not match or not supports_token(crop, a):
-            continue
-        kind = "resistor" if token[-1] in "kKΩ" else "source candidate"
-        value = (
-            value_si(token, kind)
-            if kind == "resistor"
-            else float(token[:-1].rstrip("m")) * (0.001 if token[-2] == "m" else 1)
-        )
-        if not value:
-            continue
-        x, y = center(box)
-        choices = []
-        for index, item in enumerate(shapes):
-            if item["kind"] != kind:
+    batches = [crops]
+    if angle is not None:
+        # Level individual labels on a padded canvas. Preserve the original
+        # image coordinates for association and review.
+        leveled = []
+        for crop, box, unit in crops:
+            h, w = crop.shape
+            side = int(hypot(w, h)) + 4
+            transform = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0)
+            transform[:, 2] += [(side - w) / 2, (side - h) / 2]
+            mask = cv2.warpAffine(crop, transform, (side, side), flags=cv2.INTER_NEAREST)
+            x, y, w, h = cv2.boundingRect(mask)
+            normalized = mask[max(0, y - 2) : y + h + 2, max(0, x - 2) : x + w + 2]
+            leveled.append((normalized if w and h else crop, box, unit))
+        batches.append(leveled)
+    for batch in batches:
+        for (crop, box, unit), a, b in zip(
+            batch, read_strip(batch, 42, reactive=reactive), read_strip(batch, 54, reactive=reactive)
+        ):
+            word = consensus(crop, a, b)
+            token = word + unit
+            parsed = reading(token)
+            if not parsed or not supports_token(crop, word):
                 continue
-            u, v = center(item["box"])
-            distance = hypot(x - u, y - v)
-            if distance < 3.5 * (box[3] - box[1]):
-                choices.append((distance, index))
-        choices.sort()
-        if choices and (len(choices) == 1 or choices[1][0] > 1.4 * choices[0][0]):
-            options.setdefault(choices[0][1], []).append({"text": token, "box": box, "value_si": value})
+            kind, value = parsed
+            x, y = center(box)
+            choices = []
+            for index, item in enumerate(shapes):
+                if item["kind"] != kind:
+                    continue
+                u, v = center(item["box"])
+                distance = hypot(x - u, y - v)
+                if distance < 3.5 * (box[3] - box[1]):
+                    choices.append((distance, index))
+            choices.sort()
+            if choices and (len(choices) == 1 or choices[1][0] > 1.4 * choices[0][0]):
+                key = (tuple(box), token)
+                options.setdefault(choices[0][1], {})[key] = {
+                    "text": token,
+                    "box": box,
+                    "value_si": value,
+                }
     for index, hints in options.items():
         if len(hints) == 1:
-            shapes[index]["value_hint"] = hints[0]
+            shapes[index]["value_hint"] = next(iter(hints.values()))

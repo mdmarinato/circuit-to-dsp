@@ -54,7 +54,35 @@ class MonotronAuditTests(TestCase):
         pdf = Path(__file__).resolve().parents[1] / "examples/monotron_DELAY_sch.pdf"
         parts = inspect_drawing(pdf.read_bytes())["components"]
         values = instrument_values(parts)
+        self.assertEqual(len(values), 46)
+        self.assertEqual(values["R82"], 15000)
+        self.assertEqual(values["R59"], 330000)
+        self.assertAlmostEqual(values["C12"], 1e-6, places=14)
+        self.assertAlmostEqual(values["C19"], 3.3e-9, places=14)
         self.assertEqual(values["R89"], 270000)
+        for name, index in (
+            ("Q11", 1),
+            ("Q12", 2),
+            ("Q13", 1),
+            ("C18", 0),
+            ("C19", 1),
+            ("C24", 0),
+            ("C29", 1),
+            ("R82", 0),
+            ("R81", 1),
+            ("C33", 0),
+        ):
+            with self.subTest(name=name):
+                pin = next(c for c in parts if c.get("id") == name)["pins"][index]
+                with patch.dict(pin, net="broken"), self.assertRaises(ValueError):
+                    instrument_values(parts)
+        clamp = next(c for c in parts if c.get("id") == "IC4C")
+        nets = {clamp["pins"][i]["net"] for i in (0, 2)}
+        diode = next(
+            c for c in parts if c["kind"] == "diode" and {p["net"] for p in c.get("pins", [])} == nets
+        )
+        with patch.dict(diode, pins=diode["pins"][::-1]), self.assertRaisesRegex(ValueError, "diodes"):
+            instrument_values(parts)
         self.assertAlmostEqual(values["C44"], 330e-6)
         self.assertEqual(values["R64"], 470)
         link = next(c for c in parts if c.get("id") == "R86")

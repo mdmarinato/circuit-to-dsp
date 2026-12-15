@@ -8,7 +8,7 @@ import pdfplumber
 from PIL import Image, ImageOps
 
 from circuit2dsp.inspection_vector import vector_report
-from circuit2dsp.inspection_wires import assign_ports
+from circuit2dsp.inspection_wires import ac_anchor_hints, assign_ports
 
 
 def inspect_drawing(data, number=1):
@@ -53,6 +53,8 @@ def inspect_drawing(data, number=1):
             report = raster_report(image)
         report["bounds"] = [0, 0, *image.size]
     assign_ports(report)
+    if anchors := ac_anchor_hints(report):
+        report["ac_anchor_hints"] = anchors
     for index, item in enumerate(report["components"], 1):
         item["index"] = index
         item["evidence"] = (

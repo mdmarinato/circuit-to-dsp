@@ -13,6 +13,7 @@ from PIL import Image
 
 from circuit2dsp.inspection_labels import associate, center, labels
 from circuit2dsp.inspection_sketch import (
+    ellipses,
     level_text,
     paper_mask,
     restore_box,
@@ -686,16 +687,33 @@ def sketch_report(ink, ocr, image=None):
     if image is not None:
         graph = try_level_geometry(image, graph)
     shapes = graph.pop("components")
+    segments = [w["line"] for w in graph["wires"]]
     if ocr:
         from circuit2dsp.sketch_readings import suggest_readings
 
-        suggest_readings(ink, shapes)
-    segments = [w["line"] for w in graph["wires"]]
+        suggest_readings(ink, shapes, wire_angle(segments))
     words = read_words(ink, shapes, segments, correct_angle=True) if ocr else []
     parts, rails = labels([word for word in words if not word.get("conflict")])
     rails.extend(ground_symbols(ink))
     associate(parts, shapes)
     return {"mode": "pen strokes", "components": parts, "ports": rails, "readings": words, **graph}
+
+
+def ink_only_sketch(image):
+    """Route a high-contrast scan only with an enclosed source mark and two leads."""
+    from circuit2dsp.sketch_readings import source_symbol
+
+    if min(image.size) < 100:
+        return None
+    gray = np.asarray(image.convert("L"))
+    if np.mean((gray > 12) & (gray < 243)) >= 0.05:
+        return None
+    _, mask = cv2.threshold(gray, 0, 1, cv2.THRESH_BINARY_INV | cv2.THRESH_OTSU)
+    if not 0.001 < mask.mean() < 0.12:
+        return None
+    contours, _ = cv2.findContours(mask, cv2.RETR_LIST, cv2.CHAIN_APPROX_SIMPLE)
+    if len(contours) <= 3500 and any(source_symbol(mask, s) for s in ellipses(contours, mask)):
+        return mask
 
 
 def raster_report(image, *, ocr=True):
@@ -704,6 +722,15 @@ def raster_report(image, *, ocr=True):
         report = sketch_report(paper, ocr, image)
         if report:
             return report
+    else:
+        mask = ink_only_sketch(image)
+        if mask is not None:
+            report = sketch_report(mask, ocr)
+            if report and any(
+                p["kind"] in ("resistor", "capacitor", "inductor") and p.get("shape")
+                for p in report["components"]
+            ):
+                return report
     ink = binarize(image)
     if ink.mean() > 0.32:
         raise ValueError("Too much background detail. Crop to a schematic on plain paper.")

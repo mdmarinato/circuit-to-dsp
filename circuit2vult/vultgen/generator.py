@@ -7,13 +7,11 @@ from pathlib import Path
 from typing import Dict, List, Any, Optional
 from dataclasses import dataclass
 
-import sys
-from pathlib import Path
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-from linear import LinearCircuitToVult
-from nonlinear import NonLinearModels
-from templates import BehavioralTemplates, generate_all_templates
+from circuit2vult.vultgen.linear import LinearCircuitToVult
+from circuit2vult.vultgen.nonlinear import NonLinearModels
+from circuit2vult.vultgen.templates import BehavioralTemplates, generate_all_templates
 
 
 @dataclass

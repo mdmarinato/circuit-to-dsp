@@ -47,6 +47,10 @@ const schematicInspection = (() => {
     }
     if ($('#inspection-marks').checked) {
       for (const {type,point:[cx,cy]} of report.contacts) {
+        if (type==='ambiguous crossing') {
+          mark('circle',{cx,cy,r:5,stroke:'#b32b19','stroke-width':2,fill:'none'});
+          continue;
+        }
         const joined = type==='junction';
         mark('circle',{cx,cy,r:2,stroke:joined?'#06643c':'#104ca6',fill:joined?'#159463':'none'});
       }

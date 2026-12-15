@@ -132,3 +132,52 @@ def assign_ports(report):
             if order and (len(order) == 1 or order[1][0] - order[0][0] > limit * 0.25)
             else None
         )
+
+
+def ac_anchor_hints(report):
+    """Suggest wires under the AC review convention of one grounded voltage source."""
+    parts = report["components"]
+    if report["possible_gaps"] or not 3 <= len(parts) <= 33:
+        return None
+    sources = [p for p in parts if p["kind"] == "source candidate"]
+    if len(sources) != 1:
+        return None
+    hint = sources[0].get("polarity_hint", {})
+    if hint.get("mark") != "positive" or sources[0].get("value_hint", {}).get("text", "").endswith("A"):
+        return None
+    seen = {w["net"] for w in report["wires"]}
+    links = defaultdict(list)
+    for part in parts:
+        if part["kind"] not in ("source candidate", "resistor", "capacitor", "inductor"):
+            return None
+        pins = [pin.get("net") for pin in part.get("pins", [])]
+        if len(pins) != 2 or len(set(pins)) != 2 or not all(n and n in seen for n in pins):
+            return None
+        a, b = pins
+        links[a].append(b)
+        links[b].append(a)
+    source = {p["net"] for p in sources[0]["pins"]}
+    drive = hint.get("first")
+    if drive not in source or any(len(neighbors) < 2 for neighbors in links.values()):
+        return None
+    ground = (source - {drive}).pop()
+    reachable = set()
+    pending = [drive]
+    while pending:
+        node = pending.pop()
+        if node not in reachable:
+            reachable.add(node)
+            pending.extend(links[node])
+    if reachable != set(links) or not 3 <= len(links) <= 14:
+        return None
+    outputs = reachable - source
+    for port in report.get("ports", []):
+        label, net = port["label"], port.get("net")
+        if label in ("GND", "AGND", "DGND", "ground symbol") and net != ground:
+            return None
+        if label == "IN" and net != drive:
+            return None
+        if label == "OUT":
+            outputs &= {net}
+    if len(outputs) == 1:
+        return {"input": drive, "ground": ground, "output": outputs.pop()}

@@ -38,7 +38,9 @@ The [photo reader](../circuit2dsp/inspection_sketch.py) estimates paper brightne
 
 For tilted photos with 2–16 detected parts and no reported break, the reader can retry up to nine angles around the dominant wire direction. It compares device classes and the parts meeting at each node. A replacement needs at least two matching views with a source, distinct terminals and no dangling nodes. With no common tilt and an incomplete graph, the reader can search around zero degrees. If the first retries disagree it can check two contrast thresholds and two larger sizes within the 1200-pixel limit. It maps the selected geometry back to the uploaded image. Check the overlay even when several views agree.
 
-The [handwriting reader](../circuit2dsp/sketch_readings.py) looks for resistance, voltage and current labels. It requires agreement at two scales, checks the glyph count and decimal ink, then looks for a single nearby part. A trailing **?** in the list marks a suggested value. Source details can suggest a positive terminal or the tail of an arrow. These hints appear in the review JSON. The electrical fields stay blank until you enter them.
+High-contrast scans can also enter pen-stroke review. The reader requires a source outline with two leads and a visible sign pair or arrow, plus a passive component. It preserves open strokes. Unmarked four-way crossings need one unambiguous pairing of opposite arms. A red ring marks an ambiguous crossing and the affected pin assignments stay empty.
+
+The [handwriting reader](../circuit2dsp/sketch_readings.py) checks resistance, voltage, current, capacitance and inductance labels. Examples include `2R2`, `4k7`, `10mV`, `4,7uF` and `5mH`. It checks the number of glyphs, decimal ink and proximity to a single compatible part. A wide arch with two feet can indicate Ω. Tilted labels get a second pass aligned to the wires. Two scales must agree except for a missing leading 1 supported by a separate tall, narrow stroke. Competing values for the same part stay unresolved. A trailing **?** in the list marks a suggested value. Source details can suggest a positive terminal or the tail of an arrow. These hints appear in the review JSON. The electrical fields stay blank until you enter them.
 
 [Regression tests](../tests/test_sketch.py) cover an unevenly lit divider at −17°, 0° and +14°, an open lead at +12° and oblique crossings with and without a dot. Strong glare, perspective distortion, an incomplete crop or handwriting touching a wire can change the result. The input file stays unchanged.
 
@@ -61,7 +63,7 @@ The [local AC tool](../scripts/review_ac.py) supports one grounded voltage sourc
 
 1. Choose **Inspect schematic → Review AC network**. The section appears for a candidate voltage source and two to 32 passive devices. Stop if a part is missing or the drawing contains a current source. Open pins and suspected wire breaks block the form.
 2. Use each **Inspect** button to locate the part on the drawing. Check both wires and enter the value in the indicated unit. For capacitors and inductors you can select signed **Reactance (Ω)** at the reference frequency.
-3. Select the source's positive terminal. Verify the ground shown for the other terminal, select an output and fill in frequency and phase. Check the confirmation box and select **Validate AC and compile Vult**.
+3. Check any suggested IN, ground and OUT wires. The reader needs a visible positive sign, a connected passive network and a unique internal wire or explicit OUT label. It assumes the other source terminal is ground for this review. Ambiguous or conflicting port labels suppress the suggestion. The CLI exposes the same optional `ac_anchor_hints`. Select the source's positive terminal. Verify the ground shown for the other terminal, select an output and fill in frequency and phase. Check the confirmation box and select **Validate AC and compile Vult**.
 4. After validation, use **Compare at** to inspect each internal wire's gain and phase relative to the input. The table uses the physical ngspice frequencies. Only the wire marked **Vult** is compiled. To switch outputs, select another wire in the form and confirm again.
 5. Download the validated Vult and AC results. The JSON includes the review, netlist, output phasor, frequency grids and errors. Changes to the form invalidate both downloads. Switching pages or files clears the form.
 
@@ -137,6 +139,27 @@ The five projects contribute evaluation inputs. Their code, weights and media st
 
 The same check verifies the [CGS26](references.md#cgs26-analog-logic) photo, logic drawing and mixer separately. Six JPEG variants use widths of 300, 400 and 800 pixels at quality 80, alone and on a white canvas. All six yielded a tentative match.
 
+## Public handwriting collection
+
+Use the [preparation script](../scripts/prepare_handwriting.py) with Python, Pillow and curl. Choose a local directory outside the repository. Omit `--download` to verify existing files offline.
+
+```sh
+python scripts/prepare_handwriting.py ../circuit2dsp-handwriting --download
+```
+
+| Source | Development | Reserved | Rights information |
+| --- | ---: | ---: | --- |
+| [Circuit1K v1, Mohammad Kawsar](https://www.kaggle.com/datasets/mohammadkawsar/circuit1k/versions/1) | 200 | 800 | Kaggle lists the license as unknown. |
+| [fding253 / CircuitReaderCV](https://github.com/fding253/CircuitReaderCV/tree/246d9500588c39ca060a7c56b068664e63e88a74/img) | 2 | 2 | No top-level license found. |
+| [Team-Vibhav / Circuit-Solver](https://github.com/Team-Vibhav/Circuit-Solver/tree/bdf2afdeb5c2030e60d7f261901bf463aac5b5a8/Sample%20Images) | 0 | 4 | No top-level license found. |
+| [garimaa-goyal / Circuit-Solver-1](https://github.com/garimaa-goyal/Circuit-Solver-1/tree/a15bfe3a2861fe78f0826fe792ef6c1d04779127/Sample%20Images) | 0 | 6 | No top-level license found. |
+
+The script verifies the pinned ZIP and [individual originals](../fixtures/handwriting/sources.json) by SHA-256 before indexing. The local `index.json` records 1,014 distinct JPEG hashes, dimensions, original URLs and split assignments. It reads the ZIP in place. Each of the 5,782 Circuit1K boxes has a raw class ID (0–5), normalized center x and y, width and height. The archive supplies no class map or reference netlists. Review usage rights before reuse. Images and upstream labels remain outside Git.
+
+Circuit1K entries 1–200 and [IMG_4818](https://raw.githubusercontent.com/fding253/CircuitReaderCV/246d9500588c39ca060a7c56b068664e63e88a74/img/IMG_4818.jpg) and [IMG_4819](https://raw.githubusercontent.com/fding253/CircuitReaderCV/246d9500588c39ca060a7c56b068664e63e88a74/img/IMG_4819.jpg) are development material. The two photographs depict one RLC circuit. Its [manual reference](../fixtures/handwriting/parallel-rlc.json) includes component centers in each image and a common nominal netlist. The drawing specifies a 20 mV cell and gives no AC test frequency or measured values. Recognition remains incomplete even on the first Circuit1K drawing, where the reader finds both source marks but misses passive devices.
+
+Keep the 812 reserved images out of tuning. Exact hashes do not identify repeated layouts or writers. Group related drawings and verify annotations before any independent evaluation. These counts describe the inventory only.
+
 ## Reproduce the external check
 
 From the project root with the review environment active, run the following command. It needs Git, curl, network access and a separate directory for the upstream files. Existing clones must already be at the pinned commits. Omit `--clone` to reuse the copies. The report includes individual image hashes and reasons for review.
@@ -172,11 +195,11 @@ The script scores suggestions separately against the transcription. An absent su
 
 | DC input | Field | Correct | Incorrect | Unresolved |
 | --- | --- | ---: | ---: | ---: |
-| Six originals | Value and unit | 12 | 0 | 16 |
+| Six originals | Value and unit | 17 | 0 | 11 |
 | Six originals | Source direction | 9 | 0 | 1 |
-| 24 rotations | Value and unit | 29 | 0 | 83 |
+| 24 rotations | Value and unit | 60 | 0 | 52 |
 | 24 rotations | Source direction | 32 | 0 | 8 |
-| 36 additional rotations | Value and unit | 43 | 0 | 125 |
+| 36 additional rotations | Value and unit | 83 | 0 | 85 |
 | 36 additional rotations | Source direction | 43 | 0 | 17 |
 
 ### Perspective comparison
@@ -185,8 +208,8 @@ Add `--perspective` to project each of the six originals onto eight trapezoids. 
 
 | Inset per corner | Reviewed connectivity and voltages | Correct values | Correct directions |
 | --- | ---: | ---: | ---: |
-| 5% | 24/24 | 50/112 | 37/40 |
-| 10% | 24/24 | 47/112 | 37/40 |
+| 5% | 24/24 | 67/112 | 37/40 |
+| 10% | 24/24 | 59/112 | 37/40 |
 
 The baseline passed 38 of 48 views. A nearby label sometimes looked like a third source terminal, small letters resembled capacitor plates and faint strokes broke resistor contacts. The reader now checks for a polarity mark inside the source, requires external lead evidence for tiny plates and retries ambiguous geometry. All 48 views passed after these changes. The remaining handwritten fields were unresolved. An independent synthetic divider with a projected open wire must still be blocked.
 
