@@ -1,0 +1,22 @@
+# Contributing to Circuit2DSP
+
+Report a [bug or feature request](https://github.com/mdmarinato/circuit2dsp/issues/new) with the Studio version, input type and expected result. Follow the [security policy](SECURITY.md) for sensitive issues.
+
+Start a focused branch from the latest `main`. Write user-facing text, documentation, code comments, new filenames, commit messages, pull requests and release notes in English. Preserve source identifiers and third-party attribution.
+
+## Set up and verify
+
+Follow the [build guide](../docs/build.md) and run the checks that exercise your change.
+
+## Prepare a change
+
+- Include a reproducible input, expected behavior and regression test. For scans, add an ambiguous or disconnected control and check that unsafe drafts remain blocked.
+- Separate extraction accuracy, simulation, compiled Vult comparisons and measured hardware evidence. Mark missing comparisons as unverified. Document the stimulus, probe, sample rate, tolerances and reference for numerical claims.
+- For interface changes, test keyboard navigation, narrow screens and the exported files. Keep private uploads and generated reports out of Git.
+- Stage new files and run `python .github/check-references.py` and `git diff --cached --check`. Describe the tested cases and remaining limits in the pull request. Update the [roadmap](../docs/roadmap.md#circuit2dsp-conversion-and-validation-roadmap) when coverage changes.
+
+## Publish a release
+
+Use a verified commit on `main`. Update both npm manifests, the version and release link in Studio, the root download links and the installation guide. Write the download links, changes, test results and remaining limits in `downloads/vX.Y.Z/README.md`. Check redistribution rights for fixtures and preserve third-party credits.
+
+Push the matching `vX.Y.Z` tag to run the [release workflow](../.github/workflows/release.yml). It runs the checks, builds the source archive, packages the standalone player and appends the archive hash and maintainer credit to the release notes. Download the three assets, verify both hashes and save the published `SHA256SUMS.txt` alongside the versioned notes. [Hosting](../docs/deployment.md) is a separate step.

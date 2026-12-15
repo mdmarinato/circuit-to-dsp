@@ -1,0 +1,28 @@
+# Circuit2DSP documentation
+
+## Use Studio
+
+- [Install and verify](install.md) covers the packaged source, checksums and local setup.
+- [Controls](controls.md) explains the circuit library, listening probe, switches and potentiometer.
+- [Import a schematic](import.md) includes sample drawings, netlists and a scan review walkthrough.
+- [Measure and compare](validation.md) explains the reference data, listening tests and exported reports.
+
+## Check the evidence
+
+- [Reference circuits](references.md) covers the Falstad oscillator and the audited Monotron Delay branch.
+- [BMC011 Wave Animator](bmc011.md) records the pin audit, scan tests and audio model.
+- [Scan benchmarks](scans.md) compares recognition across layouts, resolutions and failure cases.
+- [Hardware and accessibility](testing.md) separates automated checks from physical trials.
+- [Schematic sources](catalog.md) documents the catalog, reuse terms and file intake results.
+
+## Develop and maintain
+
+- [Build and test](build.md) covers the toolchain, verification reports and experimental CLI.
+- [Repository layout](architecture.md) maps the source files to each stage of the converter.
+- [Deployment](deployment.md) covers the Python service, Freeforge routing and rollback.
+- [Roadmap](roadmap.md) lists delivered features, known limits and planned work.
+- [Contributing](../.github/CONTRIBUTING.md) explains how to report issues and prepare changes.
+- [Security and privacy](../.github/SECURITY.md) covers uploads and responsible reporting.
+- [Licenses and credits](licenses.md) identifies third-party dependencies and their terms.
+
+[Release 0.3.2](../downloads/v0.3.2/README.md) · [Circuit2DSP home](../README.md) · mdmarinato

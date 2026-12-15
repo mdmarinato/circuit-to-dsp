@@ -1,0 +1,37 @@
+# Studio controls
+
+[Circuit2DSP](../README.md) · [Documentation](README.md)
+
+Choose a category in **Circuit library**, then select a circuit. All 11 entries use the same workspace. **Listen**, **Export Vult** and the Inspector follow the selection. Switching circuits stops the previous audio. Open **Validation** to check which evidence applies to the active circuit.
+
+| Category | Circuits | What to check |
+| --- | --- | --- |
+| Effects | Monotron Delay | Probe the R71/C21 branch with R73 and the test load. **Inspect source branch** opens the pin audit. The optional full player models the effect separately. |
+| Filters | RC low-pass, RC high-pass, loaded RC ladder, three series RLC outputs and Sallen-Key low-pass | Edit values, probe nodes and capture runs. **Run validation** compares OUT with compiled Vult and checks matching ngspice data. |
+| Filters | RC ladder with potentiometer | Set VR1, listen, validate the response and export the selected position. |
+| Oscillators | Relaxation oscillator | Switch between the Schmitt trigger and buffered output. Compare the stored CircuitJS and Vult traces, frequency and RMS error. The four-second preview repeats a Vult cycle with DC removed. |
+| Wave shaping | BMC011 Wave Animator | Play the generated audio, read the pin audit, inspect the SPICE netlist and download the model or record. Hardware comparison is pending. |
+
+**Convert circuit** imports a file. For editable circuits the listening probe controls playback and the measurement graph. Vult export and validation target OUT. Reference models expose their recorded evidence and source in the same Inspector. Live probe and component controls apply only to editable models.
+
+## Adjust a circuit
+
+Use a slider for continuous changes, the preset selector for repeatable values and **Reset** to restore a component. The Components tab compares original and current values. Each edit clears the previous validation. Capture a run before changing settings to compare it later.
+
+**RC ladder with potentiometer** models a 22 kΩ potentiometer wired as a two-terminal variable resistor. Select 50% for 11 kΩ. **Run validation** compares the browser solver and compiled Vult at that position. Reset VR1 to 100% to restore the nominal ngspice comparison. The minimum is 1% (220 Ω) to avoid a zero-resistance branch.
+
+In local Vult exports, `process(x)` uses the selected position. Call `filter_sample(x, setting)` to vary the resistance while retaining capacitor state. The two-stage model supports one variable series or load resistor. The model does not simulate a three-terminal divider.
+
+### Switch the signal path
+
+Both RC ladders have two ideal switches under **Signal path**. **Output capacitor** connects either C2 or C3 between OUT and ground. **Output load** connects or disconnects a 22 kΩ resistor across those nodes. Use the arrow keys on the selector and Space on the load button. The status line names the connected capacitor and load state.
+
+Changing a contact rebuilds the active netlist, clears earlier measurements and preserves component adjustments. Inspect **Netlist** to see the connected parts. **Export Vult** uses that wiring. Choose another position and export again for a different topology. The model omits contact bounce and switching transients.
+
+Each ladder has four nominal ngspice comparisons. The nine editable circuits and six extra switch configurations give 15 reference responses. Edited component values require a new comparison. A captured run includes the contact positions and active netlist.
+
+## Check an exported setting
+
+For a 50% potentiometer setting, inspect `process(x)` in **Vult source**. It should call `filter_sample(x, 0.5)`. If a hosted export shows `1.0` instead, [run Studio locally](install.md#run-locally) and export again. A proxy must forward `X-Resistance-Fraction` to preserve the selected position.
+
+[Measure the output](validation.md) · [Import your own circuit](import.md)

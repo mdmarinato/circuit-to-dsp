@@ -36,8 +36,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          sed -n '/^<!-- release-start -->$/,/^<!-- release-end -->$/p' README.md | sed '1d;$d' > "$RUNNER_TEMP/notes.md"
-          test -s "$RUNNER_TEMP/notes.md"
+          version="${GITHUB_REF_NAME#v}"
+          notes="downloads/$GITHUB_REF_NAME/README.md"
+          test -s "$notes"
+          digest=$(sha256sum "release/circuit2dsp-$version.tar.gz" | cut -d ' ' -f 1)
+          {
+            cat "$notes"
+            printf '\nArchive SHA-256 `%s`\n\nmdmarinato\n' "$digest"
+          } > "$RUNNER_TEMP/notes.md"
           gh release create "$GITHUB_REF_NAME" release/* \
             --verify-tag --title "Circuit2DSP ${GITHUB_REF_NAME#v}" \
             --notes-file "$RUNNER_TEMP/notes.md"

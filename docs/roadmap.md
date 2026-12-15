@@ -1,0 +1,75 @@
+# Circuit2DSP conversion and validation roadmap
+
+[Circuit2DSP](../README.md) · [Documentation](README.md)
+
+The workflow is **upload → convert → listen and download Vult**. Preserve circuit behavior under the same measured conditions. Expose the netlist and the evidence behind the result. Manual review can resolve missing values or connections when there is sufficient information.
+
+## General-purpose conversion
+
+The goal is to accept arbitrary analog, digital, and mixed-signal designs and generate Vult when their behavior can be modeled and verified. File recognition and DSP coverage can expand independently. When a design reaches a modeling limit, preserve its recognized graph and evidence and identify the unsupported part or behavior that blocks export.
+
+Use the same graph and review workflow for user uploads and reference cases. Add support by component model, circuit behavior, or input capability. Keep design-specific models and source matching scoped to their examples. Test each reusable capability on independently drawn circuits before claiming wider support. See [verified coverage](validation.md#verified-coverage) for the current limits.
+
+## Status and next work
+
+Start from `main` and follow the [contribution guide](../.github/CONTRIBUTING.md#contributing-to-circuit2dsp). Reproduce the [independent scan baseline](scans.md#independent-layout-recognition-baseline) with `make recognition-report`.
+
+| Status | Work |
+| --- | --- |
+| Delivered | All library entries share one workspace. The two-stage RC ladder accepts one variable resistor with a controllable Vult export. [Studio controls](controls.md#adjust-a-circuit) |
+| Delivered | Studio uploads, audition and Vult export for the verified RC, series RLC and ideal Sallen-Key circuits. A searchable library, contextual Inspector and [measurement tools](validation.md) share the active circuit. [Verified coverage](validation.md#verified-coverage) · [Audio comparison](validation.md#circuit-record-and-audio-comparison) |
+| Delivered | Reviewed export matches the reference on 12/12 independent RC cases. Six controls cover open wiring and conflicting anchors. [Independent scan results](scans.md#independent-layout-recognition-baseline) |
+| Delivered | OCR can read labels below or to the left of symbols in the independent offset-label regression at 72 and 96 DPI. A source-grid check withholds an uncorroborated value. [Label placement regression](scans.md#labels-below-or-to-the-left-of-a-symbol) |
+| Delivered | Direct source crops recover a missing reference in a small-label RC case at 96 DPI and improve the manually bounded OCR benchmark on a published KiCad drawing. [Source crop results](scans.md#direct-source-crops-for-small-labels) |
+| Delivered | Ink-based localization finds shifted labels at 72 and 96 DPI in a drawn RC regression. A decimal-ink check keeps ambiguous values in review. [Shifted-label results](scans.md#locating-shifted-labels-by-their-ink) |
+| Delivered | Series RLC netlists support low-pass, band-pass, and high-pass outputs validated against ngspice and the Studio solver. [Model verification](validation.md#series-rlc-output-models) |
+| Delivered | Scan review consolidates repeated crops and provides keyboard access to the next field that needs correction. Chromium and axe cover the incomplete review at 320 px. [Studio audit](testing.md#studio-upload-audit) |
+| Delivered | Two additional layouts export with OCR labels at 96 DPI after wider localization and quarter-turn label recovery. The separate benchmark records numeric token and suffix errors and blocks both open-ground controls. [Additional layouts](scans.md#additional-low-resolution-layouts) |
+| Next | Run generated Vult and SPICE under matched stimuli in the experimental CLI. Keep missing comparisons unverified. [CLI behavior](build.md#experimental-cli-validation) |
+| Next | Improve recognition on the 72 DPI cases that combine low contrast and tilt. Keep the reviewed exports exact and compare the results with independent scans. [Recognition benchmark](scans.md#independent-layout-recognition-baseline) |
+| Next | Evaluate upload, review and listening on physical devices and with assistive technology. Gather calibrated paired BMC011 captures for hardware validation. [Validation protocol](testing.md#physical-and-assistive-validation-for-circuit2dsp) |
+| Candidate | Extend shared support for sheet hierarchy, nonlinear components, digital timing, and mixed-signal interfaces as independently verified examples become available. |
+
+## Inputs
+
+| Input | Conversion path | Required evidence |
+| --- | --- | --- |
+| Netlists in CIR, NET, SP, SPICE, NETLIST, or TXT | Interpret text, units, models, and subcircuits | Topology, parameters, supply, input, and output |
+| Markdown | Locate an unambiguous netlist block or linked file | Netlist and available dependencies |
+| Vector or text PDF | Preserve native lines, symbols, and text | Junctions, pins, hierarchy, pages, and cross-references |
+| Scanned PDF, PNG, JPEG, or static GIF | Correct orientation and reconstruct the netlist from labels, symbols, and wires | Values and connections consistent with the schematic |
+| Schematic or board photo | Account for perspective and glare. Compare board sides with the pinout and parts list | Trace continuity, vias, orientation, and pinout. Internal layers and firmware need supporting evidence. |
+
+These inputs describe the roadmap. Current format and topology coverage is recorded separately. [Project record](validation.md#verified-coverage) · [Image and text intake](https://github.com/mdmarinato/circuit2dsp/pull/31)
+
+## From input to code
+
+1. Identify the content and relevant pages. Prefer native text and geometry and preserve provenance for each observation.
+2. Build a graph with components, pins, nodes, values, units, and supporting evidence. Distinguish crossings from junctions, check supplies, and flag ambiguous values. Add OCR passes when measurement shows a benefit.
+3. Validate the graph against pinouts and electrical rules. Block automatic export for material open pins, inconsistent connections, or missing models. Locate uncertainties in the input. Treat external schematic readers as sources of proposals and require source evidence for each accepted pin, value, and suffix.
+4. Simulate the reviewed circuit in ngspice and compare compiled Vult against it. Check DC operating points, small-signal response, and transient behavior where relevant. Record device models and approximations so agreement with SPICE can be scoped to the reference circuit and conditions. For digital circuits, check levels, vectors, state, reset, clock, timing, and firmware where applicable. Verify hybrid blocks and their interactions.
+5. Render with the same stimulus, amplitude, frequency, settings, supply, initial state, load, and sample rate as the reference. Measure each output separately and disclose DC removal or listening gain.
+
+## Criteria for a 1:1 claim
+
+| Layer | Acceptance criterion |
+| --- | --- |
+| Circuit | Match components, values, polarity, and the pin-level graph, including supply, controls, and outputs. Equivalent node names are acceptable. |
+| Code | Compile and run Vult with reproducible stimuli, nominal settings, extremes, and input/output conditioning. |
+| Behavior | Compare against independent simulation and a physical capture when available. Measure relevant amplitude, offset, frequency, transients, and spectra. Digital state transitions must match within a defined timing window. |
+| Audio | Compare captures with known stimulus and settings. State the error, alignment, and predeclared tolerance for each output. Compare distributions and spectra for noisy or stochastic parts. Demos with unknown settings can support a listening comparison. |
+| Automation | Run representative files from upload through audio and code generation. Report correct results, errors, and abstentions with denominators. |
+
+Publish examples with provenance, netlist, Vult, stimulus, and measured results. Identify handwritten reference models and converter-supported circuits.
+
+## Source catalog and recognition
+
+- Select references from the catalog and other sources by the capability each design can exercise. Preserve official identity and category, technical classification, revision, dependencies, and file rights. [Source catalog](catalog.md#schematic-sources)
+- Review each module's schematic and pinout, save a reference netlist, and prepare test cases. Distinguish consultation rights from redistribution and training rights. Record photos or examples with known conditions when available. Generated stimuli support conversion and testing without reference audio.
+- Measure 96 and 72 DPI degradation with tilt, noise, and compression. Add independent layouts and physical photos. Separate development and evaluation by circuit family before degrading the inputs. Track symbols, fields, pins, wires, and review corrections. Keep user uploads out of training by default.
+- Preserve the controlled scan benchmark and publish separate results for full modules and independent layouts. [Degraded scan benchmark](scans.md#degraded-scan-benchmark) · [Independent-layout benchmark](scans.md#independent-layout-recognition-baseline)
+- **BMC011 reference:** the Wave Animator supports compatible color signal-page scans of the audited revision. Physical validation requires a paired capture. [Module guide](bmc011.md#bmc011-wave-animator) · [Record](../database/circuits/bmc011/record.json)
+
+## Integrated Studio direction
+
+Keep the active circuit, controls and validation evidence together. Extend coverage through reproducible fixtures, independent comparisons and documented limits. Prioritize physical validation and assistive technology testing before making broader fidelity or accessibility claims.
