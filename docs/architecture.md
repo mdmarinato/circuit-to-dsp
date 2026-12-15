@@ -1,0 +1,34 @@
+# Repository layout
+
+[Circuit2DSP](../README.md) · [Documentation](README.md)
+
+| Path | Contents |
+| --- | --- |
+| [`app.py`](../app.py) and [`web/`](../web) | Studio HTTP server and browser code |
+| [`circuit2dsp/`](../circuit2dsp) | Schematic intake, graphs, circuit models and audits |
+| [`circuit2vult/`](../circuit2vult) | Experimental staged schematic conversion CLI |
+| [`database/`](../database) | Schematic source catalog, audits and references |
+| [`examples/`](../examples) and [`fixtures/`](../fixtures) | Sample inputs and regression cases |
+| [`scripts/`](../scripts) and [`tests/`](../tests) | Build, audit and test tools |
+
+## Project map
+
+| Path | Purpose |
+| --- | --- |
+| `app.py`, `circuit2dsp/converter.py`, `circuit2dsp/circuit_graph.py` | HTTP routes, PDF ingestion, shared netlist graph and RC code export |
+| `circuit2dsp/vector_rc.py`, `circuit2dsp/rc_ladder.py`, `circuit2dsp/second_order.py` | Vector RC recognition, wire tracing, and two-stage RC export with an optional variable resistor, RLC and Sallen-Key export |
+| `circuit2dsp/vector_kicad.py` | Default-color KiCad RLC and ideal Sallen-Key recognition and pin provenance |
+| `web/circuit-studio.html`, `web/studio.css`, `web/audit.js` | Browser solver, Studio layout and session test log |
+| `circuit2dsp/monotron_audit.py`, `fixtures/monotron/` | Scoped Korg pin audit, reference annotation and schematic crop |
+| `circuit2vult/` | General reference extraction, block classification and Vult generation |
+| `examples/`, `fixtures/` | End-user samples and ground-truth inputs for verification |
+| `scripts/`, `tests/` | Reproducible lab build, regression tests and browser verification |
+
+## Engineering baseline
+
+| Stage | Current implementation | Coverage and limits |
+| --- | --- | --- |
+| Intake, extraction, and review | `app.py` and `circuit2dsp/converter.py` connect upload and analysis. `circuit2dsp/vector_rc.py`, `circuit2dsp/vector_kicad.py`, `circuit2dsp/scan_terminals.py`, and `scripts/review_raster_rc.py` interpret geometry, pins, and text in supported workflows. | Tests cover crossings, junctions, rotation, open pins, OCR, and KiCad export variants. Low-resolution and independent layouts exercise alternate values and sources. |
+| Circuit graph and generation | `circuit2dsp/circuit_graph.py` reads and serializes the graph. `circuit2dsp/rc_ladder.py`, `circuit2dsp/second_order.py`, and `circuit2dsp/parallel_rc.py` implement bounded families. Experimental `circuit2vult/` extracts parts and nets, classifies blocks, and includes SPICE, MNA, templates, and validation. | Netlists, PDFs, and reviewed graphs have regression cases. General block-level MNA integration is partial. Pultec and LA-2A stages need specific topologies and references. |
+| Verification and repeatability | `scripts/spice_decks.py` builds reference decks. The Studio tests compare gain, phase, and impulse responses. BMC011 and Falstad have dedicated trials. | The tests cover documented cases and stimuli. Shared electrical reporting beyond RC and paired hardware comparisons remain open. `make verify` serves local and CI runs. |
+| Catalog and listening | `database/circuits/<id>/record.json` stores provenance and verification. `circuit2dsp/circuit_catalog.py` supplies the Studio list. `web/circuit-studio.html` and `web/workbench.html` provide playback and review. | BMC011 is the current end-to-end module. The catalog separates verification axes and supports generated stimuli when reference audio is unavailable. |

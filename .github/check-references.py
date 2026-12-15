@@ -10,7 +10,7 @@ from urllib.parse import unquote, urlsplit
 root = Path(__file__).resolve().parents[1]
 tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root)
 files = [root / name for name in tracked.decode().split("\0") if name]
-links = re.compile(r"\]\(<?([^\s)>]+)")
+links = re.compile(r"\]\(<?([^\s)>]*)")
 errors = []
 
 
@@ -35,6 +35,9 @@ def heading_anchors(path):
 for source in sorted(path for path in files if path.suffix == ".md" and path.is_file()):
     prose = markdown_prose(source)
     for link in links.findall(prose):
+        if not link:
+            errors.append(f"{source.relative_to(root)}: empty link")
+            continue
         target = urlsplit(link)
         if target.scheme or target.netloc:
             continue
