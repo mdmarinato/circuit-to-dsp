@@ -14,7 +14,7 @@
     "category_url": "https://www.bartonmusicalcircuits.com/synthstuff.html#analog",
     "master_url": "https://www.bartonmusicalcircuits.com/synthstuff.html#master"
   },
-  "readme": "database/circuits/bmc011/README.md",
+  "readme": "README.md#bmc011-wave-animator",
   "site": "https://www.bartonmusicalcircuits.com/saw/index.html",
   "photo": {
     "url": "https://www.bartonmusicalcircuits.com/saw/pic.jpg",
@@ -49,7 +49,7 @@
   },
   "example": {"listed": true, "status": "reference"},
   "validation": {
-    "pin_audit": {"status": "passed", "evidence": "database/circuits/bmc011/README.md#pin-level-audit"},
+    "pin_audit": {"status": "passed", "evidence": "README.md#pin-level-audit"},
     "simulation": {"status": "passed", "evidence": "scripts/check_bmc011.py"},
     "studio": {"status": "passed", "evidence": "scripts/check_studio.cjs"},
     "automatic_topology": {

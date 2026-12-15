@@ -26,6 +26,8 @@ function renderLibrary() {
       note.textContent = {simulation:'Live circuit', module:'Audio reference', branch:'Live branch', player:'Trace comparison'}[item.mode];
       button.append(note);
       button.dataset.id = item.id;
+      const active = item.mode === 'branch' ? 'Monotron · R71 / C21' : item.name;
+      if ($('#current').textContent === active) button.setAttribute('aria-current','true');
       button.disabled = !hostedStudio && item.mode === 'module';
       button.onclick = () => { $('#library').close(); openEntry(item); };
       entries.append(button);
@@ -46,6 +48,7 @@ $('#pre').onclick = () => {
   category = 'All';
   renderLibrary();
   $('#library').showModal();
+  $('#entries').scrollTop=0;
 };
 $('#search').oninput = renderLibrary;
 $('#dismiss').onclick = () => $('#library').close();
@@ -65,6 +68,7 @@ $('#export').onclick = () => {
   }
 };
 async function openEntry(item) {
+  closePlayer();
   cancelPendingUpload();
   clearImportState();
   const version = ++uploadVersion;

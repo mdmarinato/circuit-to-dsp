@@ -4,7 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 
-from converter import analyze
+from circuit2dsp.converter import analyze
 
 
 def vector_fixture(rotation=0, scale=1, crossing=False, split=False, dot=False, tee=False,

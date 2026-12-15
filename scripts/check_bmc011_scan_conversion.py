@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw
 from pypdfium2 import PdfDocument
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bmc011_scan import SIZE, audited_deck, read_scan
+from circuit2dsp.bmc011_scan import SIZE, audited_deck, read_scan
 
 
 def encode(image, fmt, dpi):

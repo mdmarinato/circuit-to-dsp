@@ -6,7 +6,7 @@ from unittest import TestCase
 
 import pdfplumber
 
-from converter import ROOT, analyze, analyze_netlist
+from circuit2dsp.converter import ROOT, analyze, analyze_netlist
 
 
 class KiCadFixtureTests(TestCase):

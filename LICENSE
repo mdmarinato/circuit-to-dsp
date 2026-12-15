@@ -19,17 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
----
-
-Third-party libraries used in this project:
-
-- M5Unified: MIT License (Copyright M5Stack)
-- M5GFX: MIT License (Copyright M5Stack)
-- ESP-ADF: Apache License 2.0 (Copyright Espressif Systems)
-- ArduinoJson: MIT License (Copyright Benoit Blanchon)
-- ESP8266Audio: LGPL v2.1 (Copyright Earlevel Engineering)
-- ArduinoMIDI: MIT License (Copyright Francois Best)
-- ESPAsyncWebServer: GPL v3 (Copyright me-no-dev)
-
-See individual library licenses for details.

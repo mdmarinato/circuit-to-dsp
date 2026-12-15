@@ -1,8 +1,8 @@
 from pathlib import Path
 from unittest import TestCase
 
-from circuit_graph import parse_netlist, to_netlist
-from converter import analyze, analyze_netlist, pdf_circuit_graph, studio_netlist
+from circuit2dsp.circuit_graph import parse_netlist, to_netlist
+from circuit2dsp.converter import analyze, analyze_netlist, pdf_circuit_graph, studio_netlist
 
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"

@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
-from converter import analyze_netlist
+from circuit2dsp.converter import analyze_netlist
 from scripts.check_degraded_scans import measure, prepare_scan
 from test_vector_topology import vector_fixture
 

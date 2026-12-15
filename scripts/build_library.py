@@ -7,7 +7,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from circuit_catalog import studio_records
+from circuit2dsp.circuit_catalog import studio_records
 from spice_decks import ac_responses
 
 FREQUENCIES = (125, 500, 2000, 6000, 12000)

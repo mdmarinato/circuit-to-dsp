@@ -19,6 +19,8 @@ class ReleaseTest(unittest.TestCase):
         self.assertIn(f'<title>Circuit2DSP {version} ', studio)
         self.assertIn(f'href="{url}"', studio)
         self.assertIn(url, (ROOT / "README.md").read_text())
-        notes = (ROOT / "RELEASE.md").read_text()
-        self.assertTrue(notes.startswith(f"# Circuit2DSP {version}\n"))
+        readme = (ROOT / "README.md").read_text()
+        self.assertIn(f"## Release {version}", readme)
+        notes = readme.split("<!-- release-start -->")[1].split("<!-- release-end -->")[0]
+        self.assertIn("mdmarinato", notes)
         self.assertIn(f"circuit2dsp-{version}.tar.gz", notes)

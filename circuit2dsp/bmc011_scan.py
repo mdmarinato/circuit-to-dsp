@@ -11,8 +11,8 @@ import numpy as np
 from PIL import Image
 from pypdfium2 import PdfDocument, PdfiumError
 
-from bmc011 import NETLIST
-from scan_terminals import find_opamp_terminals
+from circuit2dsp.bmc011 import NETLIST
+from circuit2dsp.scan_terminals import find_opamp_terminals
 
 SIZE = (954, 1350)
 

@@ -69,6 +69,7 @@ function changedStimulus(){resetMeasurement();invalidateAnalysis();}
 $('#wave').addEventListener('change', changedStimulus);
 $('#freq').addEventListener('input', changedStimulus);
 $('#close-audit').onclick = () => {
+  closePlayer();
   $('#audit-panel').hidden = true;
   $('#pre').focus();
 };

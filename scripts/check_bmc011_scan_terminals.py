@@ -9,7 +9,7 @@ from PIL import Image
 from pypdfium2 import PdfDocument
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scan_terminals import find_opamp_terminals
+from circuit2dsp.scan_terminals import find_opamp_terminals
 
 # Pixel marks on the 954 x 1350 rendering, checked against page 3.
 PINS = (

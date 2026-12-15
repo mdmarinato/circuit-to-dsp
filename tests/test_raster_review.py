@@ -13,8 +13,8 @@ from unittest.mock import patch
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-from circuit_graph import parse_netlist
-from converter import ROOT, analyze, analyze_netlist
+from circuit2dsp.circuit_graph import parse_netlist
+from circuit2dsp.converter import ROOT, analyze, analyze_netlist
 from scripts.check_degraded_scans import prepare_scan
 from test_vector_topology import vector_fixture
 from scripts.review_raster_rc import (

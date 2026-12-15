@@ -12,14 +12,14 @@ from pypdfium2 import PdfiumError
 from pdfplumber.utils.exceptions import PdfminerException
 from PIL import Image, UnidentifiedImageError
 
-import bmc011
-from bmc011_scan import read_scan as read_bmc011_scan
-from circuit_catalog import listed_examples
+from circuit2dsp import bmc011
+from circuit2dsp.bmc011_scan import read_scan as read_bmc011_scan
+from circuit2dsp.circuit_catalog import listed_examples
 from circuit2vult.triage import page_summary
-from circuit_graph import parse_text_netlist, to_netlist
-from converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
-from monotron_audit import FIXTURE as MONOTRON_FIXTURE, audit_monotron
-from scan_terminals import find_opamp_terminals
+from circuit2dsp.circuit_graph import parse_text_netlist, to_netlist
+from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
+from circuit2dsp.monotron_audit import FIXTURE as MONOTRON_FIXTURE, audit_monotron
+from circuit2dsp.scan_terminals import find_opamp_terminals
 from scripts.review_raster_rc import open_scan_image, propose_scan, review_image, review as review_raster
 
 
@@ -93,7 +93,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/workbench.html").read_bytes())
             return
         if self.route == "/references/poc-00":
-            self.reply(200, "text/html; charset=utf-8", (ROOT / "monotron.html").read_bytes())
+            self.reply(200, "text/html; charset=utf-8", (ROOT / "web/monotron.html").read_bytes())
             return
         if self.route in self.oscillator_reference:
             asset = ROOT / "web" / self.route.lstrip("/")

@@ -260,7 +260,7 @@ class PipelineRunner:
         end_idx = STAGE_ORDER.index(end_stage)
         
         print(f"\n{'#'*60}")
-        print(f"CIRCUIT-TO-VULT PIPELINE")
+        print(f"Circuit2DSP conversion pipeline")
         print(f"PDF: {self.pdf_path}")
         print(f"Output: {self.out_dir}")
         print(f"Stages: {start_stage.value} -> {end_stage.value}")

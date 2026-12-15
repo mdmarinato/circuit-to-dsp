@@ -23,8 +23,8 @@ fi
 previous_revision=$(git rev-parse HEAD)
 previous_branch=$(git symbolic-ref --quiet --short HEAD || true)
 git fetch --no-tags origin "$ref"
-if ! git merge-base --is-ancestor "$revision" FETCH_HEAD; then
-    printf 'Commit %s was not found in the fetched ref %s.\n' "$revision" "$ref" >&2
+if [[ $(git rev-parse "FETCH_HEAD^{commit}") != "$revision" ]]; then
+    printf 'Commit %s does not match the fetched ref %s.\n' "$revision" "$ref" >&2
     exit 1
 fi
 
@@ -43,6 +43,8 @@ rollback() {
     exit "$exit_code"
 }
 
+# Obtain authorization before changing the service checkout.
+sudo -v
 trap rollback EXIT
 git switch --detach "$revision"
 sudo systemctl restart "$service"
@@ -66,6 +68,21 @@ for attempt in range(20):
         if attempt == 19:
             raise
         sleep(1)
+
+# Check the exact frontend revision, legacy mount and active DSP compiler.
+for route, asset in (("/", "web/circuit-studio.html"), ("/library.js", "web/library.js"),
+                     ("/instruments.js", "web/instruments.js"), ("/references/poc-00", "web/monotron.html")):
+    with urlopen(base + route, timeout=10) as response:
+        if response.read() != Path(asset).read_bytes():
+            raise SystemExit("Unexpected deployed file: " + asset)
+
+probe = Request(base + "/analyze",
+                data=b"VR1 in a 22k\nC1 a 0 10n\nR2 a out 10k\nC3 out 0 47n\nRLOAD out 0 22k\n",
+                headers={"Content-Type": "text/plain", "X-Resistance-Fraction": "0.5"})
+with urlopen(probe, timeout=45) as response:
+    model = json.load(response)
+    if model.get("control") != "VR1" or "filter_sample(x, 0.5)" not in model["source"] or not model.get("kernel"):
+        raise SystemExit("The adjustable ladder did not compile at 50%.")
 
 fixtures = Path("fixtures/raster")
 annotation = json.loads((fixtures / "high_pass_scan_review.json").read_text())

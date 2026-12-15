@@ -4,7 +4,7 @@ from collections import defaultdict
 from math import dist
 import re
 
-from vector_rc import KICAD_SYMBOL, KICAD_WIRE, filled_junction, orthogonal_segment, wire_graph
+from circuit2dsp.vector_rc import KICAD_SYMBOL, KICAD_WIRE, filled_junction, orthogonal_segment, wire_graph
 
 
 PROPERTY_PAIR = re.compile(

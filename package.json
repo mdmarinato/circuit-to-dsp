@@ -1,5 +1,5 @@
 {
-  "name": "circuit2vult",
+  "name": "circuit2dsp",
   "author": "mdmarinato",
   "private": true,
   "dependencies": {
@@ -9,5 +9,17 @@
     "axe-core": "4.10.3",
     "playwright": "1.62.1"
   },
-  "version": "0.3.2"
+  "version": "0.3.2",
+  "license": "MIT",
+  "description": "Inspect schematics, compare circuit responses and export Vult DSP.",
+  "homepage": "https://circuit2dsp.mdmarinato.dpdns.org/",
+  "repository": "github:mdmarinato/circuit2dsp",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "python3 app.py",
+    "test": "make verify",
+    "check:studio": "python3 scripts/check_studio.py"
+  }
 }

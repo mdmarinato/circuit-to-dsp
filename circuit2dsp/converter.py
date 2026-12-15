@@ -12,15 +12,15 @@ import tempfile
 
 import pdfplumber
 
-from circuit_graph import NETLIST_BLOCK, component_statement, parse_netlist, parse_text_netlist
+from circuit2dsp.circuit_graph import NETLIST_BLOCK, component_statement, parse_netlist, parse_text_netlist
 from circuit2vult.triage import summarize_page
-from parallel_rc import parallel_rc_source
-from rc_ladder import ladder_source
-from second_order import second_order_model
-from vector_kicad import trace_kicad
-from vector_rc import trace_vector_rc
+from circuit2dsp.parallel_rc import parallel_rc_source
+from circuit2dsp.rc_ladder import ladder_source
+from circuit2dsp.second_order import second_order_model
+from circuit2dsp.vector_kicad import trace_kicad
+from circuit2dsp.vector_rc import trace_vector_rc
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 MONOTRON = "ce0d8d050366265ff3b909af76357342763815105aacfebd1146abd0c52020ae"
 PDF_INPUT_ERROR = "Use a supported vector drawing or one selectable .netlist block."
 

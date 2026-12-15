@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pdfplumber
 
-from circuit_graph import parse_netlist
+from circuit2dsp.circuit_graph import parse_netlist
 
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "fixtures/monotron/r71-c21.json"
 TOLERANCE = 0.08
 

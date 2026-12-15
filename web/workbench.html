@@ -1,8 +1,17 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Converter · circuit2vult</title>
+<title>Converter · Circuit2DSP 0.3.2</title>
 <style>
 [hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#eff1eb;color:#21342c;font:16px/1.6 "DM Sans",system-ui,sans-serif}main{max-width:760px;margin:5vh auto;padding:24px}h1{font-size:3rem;letter-spacing:-.05em;margin:.3em 0}h2{font-size:1.3rem}section,form{padding:24px;background:white;border:1px solid #bcc8bd;border-radius:12px;margin:1rem 0}a{color:#225e48}button{background:#204e3d;color:white;padding:9px 16px;border:0;border-radius:5px;font:inherit;cursor:pointer}input{max-width:100%;font:inherit}label{display:block;margin-bottom:.75rem}pre{overflow:auto;max-height:20rem;background:#eff3ed;padding:12px}summary{cursor:pointer}output{display:block}
-</style><main><nav><a href="/">circuit2vult</a> / Converter</nav><h1>Circuit converter</h1>
+
+:root{color-scheme:dark}
+body{background:#0a1018;color:#e6eef6}
+main{background:#121c29;border:1px solid #2a394b;border-radius:14px;padding:clamp(16px,4vw,36px);overflow-wrap:anywhere}
+a,summary{color:#54dec8}
+button{background:#54dec8;color:#09231e;border:0;border-radius:7px;padding:10px 16px}
+form,section,pre,details{color:inherit;background:#101a27;border-color:#34465c}
+input{max-width:100%;accent-color:#54dec8}
+:focus-visible{outline:2px solid #ffbf74;outline-offset:3px}
+</style><main><nav><a href="/">Circuit2DSP Studio</a> / Converter</nav><h1>Circuit converter</h1>
 <p>Upload a schematic PDF or a text netlist. Inspect the extracted circuit, then play and export a supported model.</p>
 <form><label>Schematic PDF or netlist · up to 10 MB <input required type="file" accept=".pdf,.txt,.cir,.net"></label><button>Generate model</button>
 <details><summary>Supported inputs</summary><p>For a vector RC drawing, use one IEC rectangular resistor, one parallel-plate capacitor, straight horizontal or vertical wires and selectable labels IN, OUT and GND. Place each value beside its designator. <a href="/examples/vector_rc.pdf">Download the RC example</a>. The supported RLC and ideal Sallen-Key drawings use default-color KiCad PDFs with property popups. <a href="/examples/series_rlc.pdf">Download the RLC example</a> or <a href="/examples/sallen_key.pdf">the Sallen-Key example</a>.</p><p>Image-based pages can be reviewed before you supply a verified netlist. <a href="/examples/high_pass_open_scan.pdf">Download a scan with an open pin</a>.</p><p>For text-based input, put the circuit between <code>.netlist</code> and <code>.end</code>. One selectable block can span multiple PDF pages. Exports cover supported RC filters and ladders, series RLC low-pass, band-pass and high-pass circuits, and ideal unity-gain Sallen-Key low-pass circuits. Use VR1 for a two-terminal variable resistor in a first-order RC filter. <a href="/examples/loaded_rc_multipage.pdf">Download the two-page example</a>.</p><pre>.netlist

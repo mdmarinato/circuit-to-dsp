@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 
 from check_studio import spice_responses
-from monotron_audit import audit_monotron
+from circuit2dsp.monotron_audit import audit_monotron
 from spice_decks import ac_deck, korg_variants
 
 

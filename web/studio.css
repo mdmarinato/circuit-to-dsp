@@ -276,3 +276,22 @@ input[type=checkbox] { accent-color:var(--a); }
 #switches label { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
 #switches output { font-size:13px; color:var(--dim) }
 #load-contact[aria-pressed=true] { color:var(--a); border-color:var(--a) }
+
+.library-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap }
+#entries button[aria-current=true] { box-shadow:inset 3px 0 var(--a); background:#132f36; color:var(--a) }
+#entries button { scroll-margin-top:42px; text-align:left }
+#entries small { flex-shrink:0 }
+#reference-result .wave-preview { margin:16px 0 }
+.wave-preview figcaption { color:var(--dim); font-size:13px; margin-bottom:8px }
+#module-wave { background:#0b1520; border-radius:8px; width:100%; height:auto }
+#reference-card dl { grid-template-columns:1fr }
+#reference-card dt { border-bottom:0; padding-bottom:0; color:var(--a) }
+#reference-card dd { padding-top:3px; font-size:12px }
+#reference-result button { margin:4px 0 }
+@media(max-width:480px){
+  #entries button { align-items:flex-start; flex-direction:column; gap:3px }
+  .part-actions > * { width:100% }
+  #library { max-height:94dvh }
+  #entries { max-height:40dvh }
+}
+#player-host iframe { width:100%; height:min(78vh,800px); border:0; margin-top:12px; border-radius:8px }

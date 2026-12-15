@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="author" content="mdmarinato">
+<meta name="description" content="Explore circuit models, compare audio and measurements, and export Vult DSP.">
 <title>Circuit2DSP 0.3.2 · Live circuit to sound</title>
-<link rel="stylesheet" href="studio.css?v=3"></head><body>
+<link rel="stylesheet" href="studio.css?v=032"></head><body>
 <a class="skip" href="#circuit-workspace">Skip to circuit</a>
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
@@ -24,7 +26,8 @@
 </section>
 <section id="audit-panel" class="card" hidden>
 <button type="button" id="close-audit">Close audit</button><h2>Korg Monotron Delay · R71 / C21</h2>
-<a id="reference-player" href="/references/poc-00" target="_blank" rel="noopener">Open full behavioral player ↗</a><p id="audit-source"></p>
+<button id="reference-player" aria-expanded="false" aria-controls="player-host">Behavioral player</button>
+<div id="player-host" hidden></div><p id="audit-source"></p>
 <div style="position:relative;max-width:780px">
   <img id="audit-crop" alt="Korg schematic crop showing R71 and C21 in series, in parallel with R73" style="width:100%;display:block">
   <svg id="audit-markers" aria-hidden="true" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg>
@@ -38,7 +41,11 @@
 <section id="reference-result" class="card" hidden>
 <h2 id="reference-title"></h2>
 <p id="reference-designer"></p>
-<div id="module-info"><ul class="reference-links">
+<div id="module-info">
+<figure class="wave-preview">
+<figcaption>Generated output · first 40 ms</figcaption>
+<canvas id="module-wave" width="900" height="240" role="img" aria-label="Wave Animator signal from the generated audio preview"></canvas>
+</figure><ul class="reference-links">
   <li><a id="reference-site">Original project</a></li>
   <li><a id="reference-readme">Module README and validation</a></li>
   <li><a id="reference-photo">Module photo</a></li>
@@ -224,10 +231,10 @@
 <div class="panel-head"><h2 id="library-title">Circuit library</h2><button id="dismiss" aria-label="Close library">×</button></div>
 <input type="search" id="search" placeholder="Search circuits, categories or designers" aria-label="Search circuits" autofocus>
 <div class="actions" id="categories"></div><div id="entries"></div>
-<button id="import-library">Import circuit</button>
-<p><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2" target="_blank" rel="noopener">Circuit2DSP 0.3.2</a> by mdmarinato</p>
+<div class="library-footer"><button id="import-library">Import circuit</button>
+<small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2" target="_blank" rel="noopener">Circuit2DSP 0.3.2</a> by mdmarinato</small></div>
 </dialog>
-<script src="library.js?v=3"></script>
+<script src="library.js?v=032"></script>
 <script>
 const mount=location.pathname.startsWith('/circuit2vult/')?'/circuit2vult':'';
 const hostedStudio=['/', '/studio'].includes(location.pathname.slice(mount.length)) && location.protocol !== 'file:';
@@ -495,6 +502,7 @@ function changeContacts(state){
   load(active.netlist,null,null,state.item.name,state);
 }
 function load(t,graph,preview,title="Edited netlist",contacts=null){
+  closePlayer();
   routing=contacts;
   $('#switches').hidden=!contacts;
   if(contacts){
@@ -1188,6 +1196,22 @@ function showReferenceCard(card){
   $('#reference-download-card').onclick=()=>downloadBlob(
     new Blob([JSON.stringify(card,null,2)+'\n'],{type:'application/json'}),card.id+'-record.json');
 }
+function drawModuleAudio(bytes){
+  // render_bmc011.cjs writes 16-bit mono PCM at 48 kHz after a 44-byte header.
+  const samples=new DataView(bytes.buffer,44);
+  const canvas=$('#module-wave'), g=canvas.getContext('2d');
+  const {width,height}=canvas;
+  g.clearRect(0,0,width,height);
+  g.strokeStyle='#34485d';
+  g.beginPath();
+  for(let i=0;i<=8;i++){g.moveTo(i*width/8,0);g.lineTo(i*width/8,height);}
+  g.moveTo(0,height/2);g.lineTo(width,height/2);g.stroke();
+  g.beginPath();
+  for(let i=0;i<1920;i++)g.lineTo(i*width/1919,height*(0.5-0.47*samples.getInt16(2*i,true)/32768));
+  g.strokeStyle='#54dec8';
+  g.lineWidth=2.5;
+  g.stroke();
+}
 function showReferenceResult(model, uploaded=false){
   if(playing)$('#play').click();
   $('#audit-panel').hidden=true;
@@ -1213,6 +1237,7 @@ function showReferenceResult(model, uploaded=false){
   $('#reference-netlist').textContent=model.netlist;
   $('#reference-source').textContent=model.source;
   const bytes=Uint8Array.from(atob(model.wav), character=>character.charCodeAt(0));
+  drawModuleAudio(bytes);
   const audio=new Blob([bytes],{type:'audio/wav'});
   referenceAudioUrl=URL.createObjectURL(audio);
   referenceAudio.src=referenceAudioUrl;
@@ -1308,6 +1333,7 @@ $('#cancel-upload').onclick=()=>{
 };
 async function openFile(file){
   if(!file)return;
+  closePlayer();
   cancelPendingUpload();
   const version=++uploadVersion;
   activeFile={name:file.name,size:file.size};
@@ -1363,7 +1389,22 @@ async function openFile(file){
     if(pendingUpload===request)cancelPendingUpload();
   }
 }
-$('#reference-player').href=hostedStudio?mount+'/references/poc-00':'../monotron.html';
+function closePlayer(){
+  $('#player-host').replaceChildren();
+  $('#player-host').hidden=true;
+  $('#reference-player').setAttribute('aria-expanded','false');
+}
+$('#reference-player').onclick=()=>{
+  if(!$('#player-host').hidden)return closePlayer();
+  if(playing)$('#play').click();
+  stopComparison();
+  const player=document.createElement('iframe');
+  player.title='Monotron Delay behavioral player';
+  player.src=hostedStudio?mount+'/references/poc-00':'monotron.html';
+  $('#player-host').replaceChildren(player);
+  $('#player-host').hidden=false;
+  $('#reference-player').setAttribute('aria-expanded','true');
+};
 $('#convert-file').onclick=()=>$('#file').click();
 $('#file').onchange=e=>{
   const file=e.target.files[0];
@@ -1373,9 +1414,9 @@ $('#file').onchange=e=>{
 addEventListener('dragover',e=>{e.preventDefault();document.body.id='drop'});addEventListener('dragleave',()=>document.body.id='');addEventListener('drop',e=>{e.preventDefault();document.body.id='';openFile(e.dataTransfer.files[0])});
 const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+path;
 </script>
-<script src="audit.js?v=3"></script>
-<script src="instruments.js?v=3"></script>
-<script src="comparison.js?v=3"></script>
+<script src="audit.js?v=032"></script>
+<script src="instruments.js?v=032"></script>
+<script src="comparison.js?v=032"></script>
 <script>
 openEntry(library.find(item=>item.id==="rc-low-pass"));
 frame();

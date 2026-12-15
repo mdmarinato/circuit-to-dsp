@@ -18,9 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 from app import ConverterHandler
-from converter import analyze, analyze_graph, analyze_netlist
+from circuit2dsp.converter import analyze, analyze_graph, analyze_netlist
 from scripts.review_raster_rc import propose_scan, review_image
-from monotron_audit import audit_monotron
+from circuit2dsp.monotron_audit import audit_monotron
 from test_pdf_intake import mixed_pdf, scan_pdf
 from test_vector_topology import vector_fixture
 from spice_decks import ac_responses, korg_variants

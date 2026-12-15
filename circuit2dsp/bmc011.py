@@ -4,7 +4,7 @@ from functools import lru_cache
 from hashlib import sha256
 import subprocess
 
-from circuit_catalog import ROOT, load_record
+from circuit2dsp.circuit_catalog import ROOT, load_record
 
 RECORD = load_record("bmc011")
 PDF_SHA256 = RECORD["documentation"]["sha256"]
