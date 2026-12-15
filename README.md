@@ -19,7 +19,7 @@ Turn a supported schematic or netlist into Vult DSP. Listen to a circuit, change
 
 ## Verify and contribute
 
-[Development changes](CHANGELOG.md#unreleased) · [Schematic recognition](docs/recognition.md) · [Check model coverage](docs/validation.md#verified-coverage) · [Contributing](.github/CONTRIBUTING.md)
+[Development changes](CHANGELOG.md#unreleased) · [Inspect a schematic](docs/recognition.md#inspect-a-schematic) · [Check model coverage](docs/validation.md#verified-coverage) · [Contributing](.github/CONTRIBUTING.md)
 
 <a name="bmc011-wave-animator"></a>
 <a name="pin-level-audit"></a>

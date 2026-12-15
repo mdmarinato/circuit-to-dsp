@@ -15,6 +15,8 @@ Files can be up to 10 MB. PDFs are limited to 20 pages and standalone images to 
 
 ## Automatic detection in the current source tree
 
+Use [Inspect schematic](recognition.md#inspect-a-schematic) to examine components and wire groups on the same page. You can download the evidence even when a circuit requires more modeling work.
+
 With [local review tools](install.md#optional-features) installed, open a single scan and select **Detect circuit and wires**. Check the suggested ports and every label before confirming. A broken path requires a better drawing. [Supported layouts and examples](recognition.md)
 
 Studio also reads selected [CircuitJS text drawings](recognition.md#circuitjs-text-drawings). To load the Monotron instrument, use the [original Korg PDF](references.md#korg-monotron-delay). A match selects a known model.

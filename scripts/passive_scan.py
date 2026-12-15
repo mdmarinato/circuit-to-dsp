@@ -25,7 +25,7 @@ def prepare(image):
     if mask.mean() > .15 or mask.sum() < 100:
         raise ValueError("Choose a clear cropped filter drawing.")
     lines = cv2.HoughLinesP(mask, 1, np.pi/720, 25, minLineLength=34, maxLineGap=2)
-    if lines is None:
+    if lines is None or not lines.size:
         return image, None
     segments = lines.reshape(-1, 4).astype(float)
     slopes = np.degrees(np.arctan2(segments[:, 3]-segments[:, 1], segments[:, 2]-segments[:, 0]))

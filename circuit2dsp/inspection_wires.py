@@ -1,0 +1,127 @@
+"""Group observed orthogonal wire segments without completing missing strokes."""
+
+from collections import defaultdict
+from math import isfinite
+
+
+def trace_wires(segments, symbols, dotted, *, tolerance, gap_limit):
+    """Return provisional nets. Perpendicular interiors join only at a dot."""
+    if len(segments) > 1800:
+        raise ValueError("Too many wire segments. Crop to a smaller circuit.")
+    parents = list(range(len(segments)))
+
+    def root(i):
+        while parents[i] != i:
+            parents[i] = parents[parents[i]]
+            i = parents[i]
+        return i
+
+    def join(i, j):
+        parents[root(i)] = root(j)
+
+    axes = []
+    buckets = defaultdict(list)
+    for i, (x, y, u, v) in enumerate(segments):
+        if not all(isfinite(n) and abs(n) <= 10000 for n in (x, y, u, v)):
+            raise ValueError("Wire coordinates exceed the page limit.")
+        horizontal = y == v
+        pos, start, end = (y, x, u) if horizontal else (x, y, v)
+        axes.append((horizontal, pos, start, end))
+        for cell in range(int(start // 40), int(end // 40) + 1):
+            buckets[(horizontal, cell)].append(i)
+    gaps, contacts = [], {}
+    groups = defaultdict(list)
+    for i, (horizontal, pos, start, end) in enumerate(axes):
+        groups[horizontal].append((pos, start, end, i))
+        if horizontal:
+            continue
+        candidates = set()
+        for k in range(int((pos - tolerance) // 40), int((pos + tolerance) // 40) + 1):
+            candidates.update(buckets[True, k])
+        for j in candidates:
+            _, row, left, right = axes[j]
+            if (
+                left - tolerance <= pos <= right + tolerance
+                and start - tolerance <= row <= end + tolerance
+            ):
+                inside_h = left + tolerance < pos < right - tolerance
+                inside_v = start + tolerance < row < end - tolerance
+                if len(contacts) >= 4000:
+                    raise ValueError("Too many crossings. Crop the drawing.")
+                point = (pos, row)
+                if inside_h and inside_v and not dotted(pos, row):
+                    contacts[point] = "crossing"
+                    continue
+                join(i, j)
+                if inside_h or inside_v or dotted(pos, row):
+                    contacts[point] = "junction"
+
+    def in_body(x, y):
+        for s in symbols:
+            if "shape" in s:
+                a, b, c, d = s["box"]
+                if a - tolerance <= x <= c + tolerance and b - tolerance <= y <= d + tolerance:
+                    return True
+        return False
+
+    for group in groups.values():
+        group.sort()
+        for index, (pos, start, end, i) in enumerate(group):
+            for other, left, right, j in group[index + 1 :]:
+                if other - pos > tolerance:
+                    break
+                gap = max(start, left) - min(end, right)
+                if gap <= tolerance:
+                    join(i, j)
+                elif gap <= gap_limit and abs(pos - other) < 0.5 and len(gaps) < 200:
+                    mid = (max(start, left) + min(end, right)) / 2
+                    x, y = (mid, pos) if axes[i][0] else (pos, mid)
+                    if not in_body(x, y):
+                        gaps.append({"point": [x, y], "width": gap, "segments": [i, j]})
+
+    nets = {}
+    wires = []
+    for i, segment in enumerate(segments):
+        name = nets.setdefault(root(i), f"W{len(nets) + 1}")
+        wires.append({"line": segment, "net": name})
+    for symbol in symbols:
+        for pin in symbol.get("pins", []):
+            x, y = pin["point"]
+            choices = set()
+            for i, (horizontal, pos, start, end) in enumerate(axes):
+                along, across = (x, y) if horizontal else (y, x)
+                if abs(pos - across) <= tolerance and start - tolerance <= along <= end + tolerance:
+                    choices.add(wires[i]["net"])
+            pin["net"] = choices.pop() if len(choices) == 1 else None
+    gaps = [g for g in gaps if len({root(i) for i in g["segments"]}) > 1]
+    return {
+        "wires": wires,
+        "contacts": [{"point": list(p), "type": t} for p, t in contacts.items()],
+        "possible_gaps": gaps,
+    }
+
+
+def assign_ports(report):
+    """Keep repeated power labels separate until their net identity is verified."""
+    if len(report["ports"]) > 500:
+        raise ValueError("Too many supply or port labels. Crop the drawing.")
+    for port in report["ports"]:
+        if "point" in port:
+            x, y = port["point"]
+            limit = 1
+        else:
+            x, y, u, v = port["box"]
+            limit = min(v - y, u - x) * 1.3
+            y = v
+        candidates = {}
+        for wire in report["wires"]:
+            a, b, c, d = wire["line"]
+            gap = max(a - x, x - c, b - y, y - d, 0)
+            if gap <= limit:
+                candidates[wire["net"]] = min(gap, candidates.get(wire["net"], limit))
+        order = sorted((gap, net) for net, gap in candidates.items())
+        port["net"] = (
+            order[0][1]
+            if order and (len(order) == 1 or order[1][0] - order[0][0] > limit * 0.25)
+            else None
+        )

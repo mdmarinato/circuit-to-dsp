@@ -1,5 +1,5 @@
 import argparse
-from urllib.parse import unquote
+from urllib.parse import parse_qs, unquote
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import base64
@@ -22,6 +22,7 @@ from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analy
 from circuit2dsp.monotron_audit import FIXTURE as MONOTRON_FIXTURE, audit_monotron
 from circuit2dsp.scan_terminals import find_opamp_terminals
 from circuit2dsp.board_reference import identify
+from circuit2dsp.inspection import inspect_drawing
 from scripts.review_raster_rc import open_scan_image, propose_scan, review_image, review as review_raster
 
 
@@ -60,7 +61,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/circuit-studio.html").read_bytes())
             return
         asset = self.route.partition("?")[0]
-        if asset in ("/studio.css", "/live.js", "/live-kernels.js", "/audit.js", "/library.js", "/instruments.js", "/comparison.js"):
+        if asset in ("/studio.css", "/live.js", "/live-kernels.js", "/audit.js", "/library.js", "/inspection.js", "/instruments.js", "/comparison.js"):
             mime = "text/css" if asset.endswith(".css") else "text/javascript"
             self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
             return
@@ -220,7 +221,11 @@ class ConverterHandler(BaseHTTPRequestHandler):
         })
 
     def do_POST(self):
-        if self.route not in ("/convert", "/analyze", "/netlist", "/circuit-graph", "/raster-export", "/raster-proposal", "/scan-terminals"):
+        route, _, query = self.route.partition("?")
+        if (query and route != "/schematic-review") or route not in (
+            "/convert", "/analyze", "/netlist", "/circuit-graph", "/raster-export", "/raster-proposal",
+            "/scan-terminals", "/schematic-review"
+        ):
             self.send_error(404)
             return
         try:
@@ -229,6 +234,19 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 self.reply(413, "text/plain", "Upload a file of up to 10 MB.".encode())
                 return
             data = self.rfile.read(size)
+            if route == "/schematic-review":
+                try:
+                    selection = parse_qs(query, max_num_fields=1, strict_parsing=True)
+                    report = inspect_drawing(data, int(selection.get("page", ["1"])[0]))
+                except (ImportError, FileNotFoundError):
+                    self.reply(503, "text/plain", b"Install OpenCV and Tesseract for image inspection.")
+                    return
+                except (PdfiumError, PdfminerException, Image.DecompressionBombError, OSError, IndexError) as exc:
+                    raise ValueError("Use a readable schematic PDF, PNG, JPEG or still GIF.") from exc
+                except subprocess.SubprocessError as exc:
+                    raise ValueError("OCR failed. Try a smaller, clearer drawing.") from exc
+                self.reply_json(200, report)
+                return
             if self.route == "/scan-terminals":
                 self.reply_scan_terminals(data)
                 return

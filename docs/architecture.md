@@ -13,6 +13,8 @@
 
 ## Project map
 
+[Inspection](../circuit2dsp/inspection.py) serves one page per request through `POST /schematic-review?page=1`. [Studio](../web/inspection.js) displays the provisional graph separately from the simulation graph. The JSON download omits the image.
+
 | Path | Purpose |
 | --- | --- |
 | `app.py`, `circuit2dsp/converter.py`, `circuit2dsp/circuit_graph.py` | HTTP routes, PDF ingestion, shared netlist graph and RC code export |

@@ -101,6 +101,11 @@ async function auditMobileAccessibility(browser) {
     await page.locator("#file").setInputFiles("fixtures/raster/high_pass_open_scan.pdf");
     await page.getByRole("button",{name:"Open Manual review"}).press("Enter");
     await check("manual review");
+    await page.locator("#inspect-upload").press("Enter");
+    await page.locator("#inspection-body").waitFor();
+    await check("schematic inspection");
+    await page.locator("#close-inspection").press("Enter");
+    assert.equal(await page.evaluate(()=>document.activeElement.id),"inspect-upload");
     if (raster_reports) {
       const report = structuredClone(raster_reports.high_pass_scan);
       delete report.draft_review;
@@ -811,6 +816,16 @@ async function main() {
       ["Page 1 · Mixed vector and image · selectable text", "Page 2 · Raster image"]);
     await page.waitForFunction(() => document.querySelector("#pdf-review img").naturalWidth > 0);
     assert.match(await page.locator("#pdf-review figcaption").textContent(), /^Page 1/);
+    await page.click("#inspect-upload");
+    await page.selectOption("#inspection-page","2");
+    await page.locator("#inspection-body").waitFor();
+    const reviewFile = page.waitForEvent("download");
+    await page.click("#save-inspection");
+    const reviewData = JSON.parse(fs.readFileSync(await (await reviewFile).path(),"utf8"));
+    assert.equal(reviewData.page,2);
+    assert.equal(reviewData.status,"needs_review");
+    assert.equal(reviewData.sha256,createHash("sha256").update(Buffer.from(mixed_pdf,"base64")).digest("hex"));
+    assert.ok(!("preview" in reviewData || "source" in reviewData));
 
     await page.locator("#file").setInputFiles("fixtures/raster/high_pass_open_scan.pdf");
     await page.locator("#pdf-pages").getByText("Page 1 · Raster image", { exact: true }).waitFor({ state: "attached" });
@@ -996,6 +1011,11 @@ async function main() {
     await page.locator("#file").setInputFiles("examples/monotron_DELAY_sch.pdf");
     await page.getByText('Monotron Delay loaded.',{exact:false}).waitFor();
     assert.match(await page.locator("#reference-source").textContent(), /fun instrument/);
+    await page.click("#inspect-upload");
+    await page.fill("#inspection-filter","R71");
+    await page.locator("#inspection-items button").first().click();
+    assert.match(await page.textContent("#inspection-detail"),/R71.*4.7K.*Pin groups/);
+    await page.click("#close-inspection");
     await page.click('#audit');
     await page.locator("#audit-panel").waitFor();
     assert.equal(await page.locator("#audit-terminals li").count(), 6);

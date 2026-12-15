@@ -12,6 +12,8 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
+[Page inspection](recognition.md#inspect-a-schematic) now covers mixed component evidence, control symbols, wire groups and supply labels. Improve the [external shape scores](recognition.md#external-drawings), confirm device pin roles and validate power nets before enabling automatic export for more circuit families.
+
 Start from `main` and follow the [contribution guide](../.github/CONTRIBUTING.md#contributing-to-circuit2dsp). Reproduce the [independent scan baseline](scans.md#independent-layout-recognition-baseline) with `make recognition-report`.
 
 | Status | Work |
