@@ -4,7 +4,7 @@
 
 The live Circuit2DSP Studio runs on the Oracle VPS behind a Cloudflare Tunnel. The Freeforge Worker routes Studio and API requests to the tunnel. The current public address and the legacy Freeforge path both responded after deployment. [Live Studio](https://circuit2dsp.mdmarinato.dpdns.org/) · [Freeforge Worker](https://github.com/mdmarinato/freeforge) · [Legacy address](https://freeforge.mdmarinato.workers.dev/circuit2vult/)
 
-On December 9, 2026, production moved from `ae0e178` to `92333d8` from `codex/circuit2dsp-foundation`. The VPS runs `circuit2vult.service` on loopback port 3010. After deployment, the public API returned the Studio catalog, recognized and exported the intact high-pass RC scan as Vult, and withheld the draft for the open-wire scan. Use the [deployment procedure](#deploy-under-the-freeforge-domain) for future application updates and repeat those public checks. [Deployed commit](https://github.com/mdmarinato/circuit-to-vult/commit/92333d8fa1d8185799a5e031b3ef15a95daaf6db) · [Revision checks](https://github.com/mdmarinato/circuit-to-vult/actions/runs/48396116176)
+Production moved from `92333d8` to `ee3a549` on `codex/circuit2dsp-foundation`. The VPS runs `circuit2vult.service` on loopback port 3010. The deployment checks confirmed Vult export for an intact high-pass RC scan and blocked the open-wire scan. Both public routes returned the Studio catalog and generated Vult for the series RLC band-pass and high-pass examples. See the [deployment procedure](#deploy-under-the-freeforge-domain) for updates and rollback. [Deployed commit](https://github.com/mdmarinato/circuit-to-vult/commit/ee3a5495ee568e8329b3c4994a90fae96c3426d2) · [Revision checks](https://github.com/mdmarinato/circuit-to-vult/actions/runs/48692826863)
 
 The origin hostname also accepts public requests. Routing it exclusively through the Worker requires an Access policy and service credentials.
 
@@ -19,7 +19,7 @@ The origin hostname also accepts public requests. Routing it exclusively through
 | Open resistor pin | All eleven conditions withhold the draft. |
 | Alternate RC values | The 144 DPI rotated-label fixture recovers 22 kΩ and 220 nF from pixels and exports the reference Vult after confirmation. |
 
-The production revision passed 67 Python tests and the Chromium checks for Studio import, review, compilation, audition and export. The fixtures cover specific RC layouts. Performance on arbitrary scanned pages remains unmeasured.
+The production revision passed 71 Python tests and the Chromium checks for Studio import, review, compilation, audition and export. The fixtures cover specific RC layouts. Performance on arbitrary scanned pages remains unmeasured.
 
 ### Series RLC output models
 
