@@ -16,6 +16,8 @@ The origin hostname also accepts public requests. Routing it exclusively through
 
 ## Verified coverage
 
+All 11 library entries share the Studio workspace. Nine editable models have nominal ngspice references. The oscillator uses CircuitJS traces and the Wave Animator has its own pin and audio checks. See [controls and export](studio.md#adjust-a-circuit) for the two-terminal potentiometer model.
+
 | Input | Result |
 | --- | --- |
 | Vector RC, series RLC, ideal Sallen-Key and two-page ladder | Graph and model checks use native KiCad or netlist fixtures. Studio compares compiled Vult with browser impulse responses and ngspice. |
@@ -209,7 +211,7 @@ The staged CLI writes `vultgen/validation_report.json` under the output director
 | Path | Purpose |
 | --- | --- |
 | `app.py`, `converter.py`, `circuit_graph.py` | HTTP routes, PDF ingestion, shared netlist graph and RC code export |
-| `vector_rc.py`, `rc_ladder.py`, `second_order.py` | Vector RC recognition, wire tracing, and fixed two-stage RC, RLC, and Sallen-Key export |
+| `vector_rc.py`, `rc_ladder.py`, `second_order.py` | Vector RC recognition, wire tracing, and two-stage RC export with an optional variable resistor, RLC and Sallen-Key export |
 | `vector_kicad.py` | Default-color KiCad RLC and ideal Sallen-Key recognition and pin provenance |
 | `web/circuit-studio.html`, `web/studio.css`, `web/audit.js` | Browser solver, Studio layout and session test log |
 | `monotron_audit.py`, `fixtures/monotron/` | Scoped Korg pin audit, reference annotation and schematic crop |

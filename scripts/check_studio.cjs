@@ -286,7 +286,7 @@ async function main() {
     await page.locator("#reference-result").waitFor({ state: "hidden" });
     // Every available SPICE baseline must agree with both independent implementations.
     const referenceNames = await page.evaluate(()=>library.filter(i=>i.ac).map(i=>i.name));
-    assert.ok(referenceNames.length>=8);
+    assert.ok(referenceNames.length>=9);
     for (const name of referenceNames) {
       const result = await page.evaluate(async name=>{
         await openEntry(library.find(item=>item.name===name));
@@ -309,9 +309,22 @@ async function main() {
     await page.fill("#search","variable-rc");
     await page.locator("#entries button").click();
     await page.click("#validation-tab");
-    await page.click("#verify");
-    await page.waitForFunction(()=>validation?.compilation==="Unsupported");
-    assert.equal(await page.evaluate(()=>validation.fidelity),"Not tested");
+    for (const percent of [1,25,50,75]) {
+      await page.selectOption('select[aria-label="VR1 preset"]', String(percent));
+      await page.waitForFunction(() => !dirty);
+      await page.click("#verify");
+      await page.waitForFunction(() => validation !== null);
+      const result = await page.evaluate(() => ({...validation, source:compiled?.source}));
+      assert.equal(result.fidelity, "Passed", result.detail);
+      assert.equal(result.matched_reference, null);
+      assert.ok(result.source.includes("return filter_sample(x, " + percent/100 + ");"));
+    }
+    const potFile = page.waitForEvent("download");
+    await page.click("#export");
+    assert.match(fs.readFileSync(await (await potFile).path(),"utf8"), /return filter_sample\(x, 0\.75\)/);
+    await page.click('[aria-label="Reset VR1"]');
+    await page.waitForFunction(() => !dirty && matched?.id === "variable-rc");
+    assert.equal(await page.inputValue('#ctl input[data-n="VR1"]'), "100");
     await page.click("#t2");
     await page.fill("#net","invalid netlist");
     assert.ok(await page.locator("#capture").isDisabled());
@@ -369,12 +382,38 @@ async function main() {
       await page.goto(url + "/");
     }
     await page.click("#pre");
-    const oscillatorUrl = await page.locator("#entries a").evaluate(link => link.href);
-    assert.equal(oscillatorUrl, url + "/references/falstad-oscillator.html");
-    await page.goto(oscillatorUrl);
-    await page.waitForFunction(() => document.querySelector("#summary").textContent.includes("frequency difference"));
+    const studioUrl = page.url();
+    const ids = await page.locator("#entries button").evaluateAll(items => items.map(item => item.dataset.id));
+    assert.equal(ids.length, await page.evaluate(() => library.length));
+    for (const id of ids) {
+      await page.click('#entries button[data-id="' + id + '"]');
+      await page.waitForFunction(id => {
+        const entry = library.find(item => item.id === id);
+        return document.querySelector("#current").textContent ===
+          (entry.mode === "branch" ? "Monotron · R71 / C21" : entry.name);
+      }, id);
+      assert.equal(page.url(), studioUrl);
+      for (const selector of ["#circuit-workspace", "#validation-tab", "#play", "#export"])
+        assert.ok(await page.locator(selector).isVisible(), id + " " + selector);
+      await page.click("#validation-tab");
+      assert.ok(await page.locator("#validation").isVisible());
+      await page.click("#pre");
+    }
+    await page.click('[data-id="relaxation-oscillator"]');
+    await page.waitForFunction(() => document.querySelector("#trace-summary").textContent.includes("frequency difference"));
     assert.match(await page.locator("#square-error").textContent(), /RMS error/);
     assert.match(await page.locator("#buffered-error").textContent(), /RMS error/);
+    await page.selectOption("#osc-output", {index:1});
+    await page.waitForFunction(() => document.querySelector("#reference-result audio").duration === 4);
+    await page.click("#play");
+    await page.waitForSelector('#play[aria-pressed="true"]');
+    await page.click("#t3");
+    assert.match(await page.textContent("#reference-source"), /fun process/);
+    await page.click("#pre");
+    await page.click('[data-id="rc-low-pass"]');
+    assert.ok(await page.locator("#bench").isVisible());
+    assert.equal(await page.getAttribute("#play","aria-pressed"), "false");
+    assert.ok(await page.locator("#reference-source").isHidden());
     const vultSource = await page.request.get(url + "/references/falstad_oscillator.vult");
     assert.equal(vultSource.status(), 200);
     assert.match(await vultSource.text(), /fun process/);

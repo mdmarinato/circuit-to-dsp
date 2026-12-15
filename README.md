@@ -10,9 +10,9 @@ The hosted Studio is deployed separately. Open **Circuit library** to check the 
 
 ## Quick start
 
-1. Search **Circuit library** by name, function or designer. To use your own schematic, choose **Convert circuit**. A successful conversion opens **Vult source**. The BMC011 manual or a compatible color scan produces a SPICE download, Vult and an audio preview.
-2. Change a component value and click **Listen**. Click a node to move the listening probe.
-3. Open **Vult source** to generate code for the circuit output. If automatic conversion needs help with a scan, open **Manual review**, mark the region and anchors, review the values and paths, then choose **Load circuit and export Vult**. [Scan review guide](docs/project.md#reviewed-rc-netlist)
+1. Choose a category in **Circuit library** or search by name or designer. Select any of the 11 entries to switch circuits in the same workspace. To use your own schematic, choose **Convert circuit**. A successful conversion opens **Vult source**. The BMC011 manual or a compatible color scan produces a SPICE download, Vult and an audio preview.
+2. Click **Listen**. On editable circuits, change a component value or click a node to move the probe. For the oscillator and Wave Animator, open **Validation** to inspect the reference results.
+3. Open **Vult source** to inspect supported models. Try **RC ladder with potentiometer** to export a model with an adjustable resistance. If automatic conversion needs help with a scan, open **Manual review**, mark the region and anchors, review the values and paths, then choose **Load circuit and export Vult**. [Scan review guide](docs/project.md#reviewed-rc-netlist)
 
 | Supported input | Try it |
 | --- | --- |
@@ -30,7 +30,7 @@ Files can be up to 10 MB. PDFs are limited to 20 pages and standalone images to 
 3. Change R1. In **Compare**, select **Original vs modified**, choose **Prepare audio** and switch between **Listen A**, **Listen B** and **Difference**.
 4. Capture again. Compare the two rows in **Test history** or download the full session with **Export report**. Reloading clears the history.
 
-Eight nominal circuits include ngspice measurements. Other supported settings can still be checked against compiled Vult. Hardware comparisons require a paired recording and calibration. [Measurement methods, limits and exports](docs/studio.md) · [Hardware protocol](docs/physical-validation.md)
+Nine nominal circuits include ngspice measurements. Other supported settings can still be checked against compiled Vult. Hardware comparisons require a paired recording and calibration. [Measurement methods, limits and exports](docs/studio.md) · [Hardware protocol](docs/physical-validation.md)
 
 ## Run locally
 

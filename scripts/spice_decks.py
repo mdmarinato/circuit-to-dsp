@@ -13,6 +13,9 @@ def ac_deck(netlist, title="Linear test circuit", sweep=False):
     lines = [title, "VIN in 0 AC 1"]
     for statement in netlist.splitlines()[1:-1]:
         name, *pins = statement.split()
+        # In SPICE, VR would be a voltage source. Use the nominal rheostat value.
+        if name.upper().startswith("VR"):
+            statement = "R" + statement.strip()
         if name.upper().startswith("O"):
             output, minus, plus = pins
             statement = f"E{name} {output} 0 {plus} {minus} 1e9"

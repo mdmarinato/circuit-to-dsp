@@ -279,7 +279,7 @@ const library = [
   },
   {
     "id": "rlc-low-pass",
-    "name": "RLC resonant",
+    "name": "Series RLC low-pass",
     "status": "reference",
     "type": "analog",
     "designer": "Circuit2DSP",
@@ -365,13 +365,45 @@ const library = [
   },
   {
     "id": "variable-rc",
-    "name": "Two RC + pot (loaded)",
+    "name": "RC ladder with potentiometer",
     "status": "reference",
     "type": "analog",
     "designer": "Circuit2DSP",
     "category": "Filters",
     "mode": "simulation",
     "netlist": ".netlist\nVR1 in a 22k\nC1 a 0 10n\nR2 a out 10k\nC2 out 0 4.7n\n.end",
-    "spice": false
+    "spice": true,
+    "ac": [
+      [
+        125,
+        125.002789,
+        -0.301611,
+        -16.319266
+      ],
+      [
+        500,
+        500.178563,
+        -3.346988,
+        -52.355925
+      ],
+      [
+        2000,
+        2011.501993,
+        -13.490778,
+        -97.924865
+      ],
+      [
+        6000,
+        6328.717051,
+        -26.556686,
+        -136.182754
+      ],
+      [
+        12000,
+        15278.874537,
+        -40.067078,
+        -159.338358
+      ]
+    ]
   }
 ];

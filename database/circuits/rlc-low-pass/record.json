@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "rlc-low-pass",
-  "name": "RLC resonant",
+  "name": "Series RLC low-pass",
   "designer": "Circuit2DSP",
   "type": "analog",
   "example": {

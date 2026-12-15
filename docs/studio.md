@@ -1,13 +1,24 @@
 # Studio measurements and validation
 
-Use **Circuit library** to search by name, category, ID or designer. Choose **Convert circuit** to import a file. The Inspector describes the active circuit. The listening probe controls live playback and the measurement graph. Vult export and validation always target OUT.
+Choose a category in **Circuit library**, then select a circuit. All 11 entries use the same workspace. **Listen**, **Export Vult** and the Inspector follow the selection. Switching circuits stops the previous audio. Open **Validation** to check which evidence applies to the active circuit.
 
-| Library view | Available work |
-| --- | --- |
-| Simulation | Edit components, probe nodes, inspect the model and capture runs. The variable RC example supports simulation only. |
-| Partial model | Test the Monotron R71/C21 branch with R73 and the test load. **Inspect source branch** opens the pin audit and links to the separate behavioral player. |
-| Model & audio | Inspect the Wave Animator record and download its reference audio, netlist, source and evidence. |
-| Open player | Open the relaxation oscillator and its trace comparison in a separate tab. |
+| Category | Circuits | What to check |
+| --- | --- | --- |
+| Effects | Monotron Delay | Probe the R71/C21 branch with R73 and the test load. **Inspect source branch** opens the pin audit. The optional full player models the effect separately. |
+| Filters | RC low-pass, RC high-pass, loaded RC ladder, three series RLC outputs and Sallen-Key low-pass | Edit values, probe nodes and capture runs. **Run validation** compares OUT with compiled Vult and checks matching ngspice data. |
+| Filters | RC ladder with potentiometer | Set VR1, listen, validate the response and export the selected position. |
+| Oscillators | Relaxation oscillator | Switch between the Schmitt trigger and buffered output. Compare the stored CircuitJS and Vult traces, frequency and RMS error. The four-second preview repeats a Vult cycle with DC removed. |
+| Wave shaping | BMC011 Wave Animator | Play the generated audio, read the pin audit, inspect the SPICE netlist and download the model or record. Hardware comparison is pending. |
+
+**Convert circuit** imports a file. For editable circuits the listening probe controls playback and the measurement graph. Vult export and validation target OUT. Reference models expose their recorded evidence and source in the same Inspector. Live probe and component controls apply only to editable models.
+
+## Adjust a circuit
+
+Use a slider for continuous changes, the preset selector for repeatable values and **Reset** to restore a component. The Components tab compares original and current values. Each edit clears the previous validation. Capture a run before changing settings to compare it later.
+
+**RC ladder with potentiometer** models a 22 kΩ potentiometer wired as a two-terminal variable resistor. Select 50% for 11 kΩ. **Run validation** compares the browser solver and compiled Vult at that position. Reset VR1 to 100% to restore the nominal ngspice comparison. The minimum is 1% (220 Ω) to avoid a zero-resistance branch.
+
+In exported Vult, `process(x)` uses the selected position. Call `filter_sample(x, setting)` to vary the resistance while retaining capacitor state. The two-stage model supports one variable series or load resistor. A three-terminal divider or a switch that changes wiring requires a separate topology.
 
 ## Measure
 

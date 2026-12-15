@@ -287,7 +287,11 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     self.reply(200, "text/plain; charset=utf-8", netlist.encode())
                     return
                 try:
-                    result = analyze_netlist(data, markdown=markdown) if text_input else analyze(pdf)
+                    if text_input:
+                        setting = float(self.headers.get("X-Resistance-Fraction", "1"))
+                        result = analyze_netlist(data, markdown=markdown, setting=setting)
+                    else:
+                        result = analyze(pdf)
                 except PdfImportError as exc:
                     self.reply_pdf_error(pdf, exc)
                     return

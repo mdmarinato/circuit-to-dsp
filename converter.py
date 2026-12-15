@@ -122,9 +122,9 @@ def analyze(pdf):
     return {**result, "pages": pages}
 
 
-def analyze_netlist(data, *, markdown=False):
+def analyze_netlist(data, *, markdown=False, setting=1.0):
     graph = parse_text_netlist(data.decode("utf-8-sig"), markdown=markdown)
-    return analyze_graph(graph, hashlib.sha256(data).hexdigest())
+    return analyze_graph(graph, hashlib.sha256(data).hexdigest(), setting=setting)
 
 
 def pdf_preview(pdf, page_number):
@@ -138,7 +138,9 @@ def pdf_preview(pdf, page_number):
         return image.bbox, buffer.getvalue()
 
 
-def analyze_graph(graph, digest):
+def analyze_graph(graph, digest, *, setting=1.0):
+    if not 0.01 <= setting <= 1:
+        raise ValueError("Resistance fraction must be between 0.01 and 1.")
     parts = {}
     control = None
     first_origin = graph["components"][0]["origin"]
@@ -157,11 +159,12 @@ def analyze_graph(graph, digest):
             return dict(kind="parallel_rc", filename="parallel_rc.vult", digest=digest,
                         evidence=evidence, control=None, source=source, graph=graph)
     if len(graph["components"]) >= 4:
-        source = ladder_source(graph)
+        source = ladder_source(graph, setting=setting)
+        control = next((part["id"].upper() for part in graph["components"] if part["kind"] == "vr"), None)
         evidence.extend(component_statement(part).upper() for part in graph["components"])
         evidence.append("Two-stage RC ladder · trapezoidal nodal update at 48 kHz.")
         return dict(kind="rc_ladder", filename="rc_ladder.vult", digest=digest, evidence=evidence,
-                    control=None, source=source, graph=graph)
+                    control=control, source=source, graph=graph)
     for component in graph["components"]:
         name = component["id"]
         variable = component["kind"] == "vr"
@@ -211,7 +214,7 @@ fun filter_sample(x:real, setting:real) : real {{
   prev_y = y;
   return y;
 }}
-fun process(x:real) : real {{ return filter_sample(x, 1.0); }}
+fun process(x:real) : real {{ return filter_sample(x, {setting if control else 1.0}); }}
 fun noteOn(note:int, velocity:int, channel:int) {{}}
 fun noteOff(note:int, channel:int) {{}}
 fun controlChange(control:int, value:int, channel:int) {{}}

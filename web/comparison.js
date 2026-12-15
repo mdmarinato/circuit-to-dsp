@@ -87,8 +87,7 @@ function tones(points) {
   }
   return audio;
 }
-$('#stimulus').onclick = () => {
-  const values = stimulus();
+function monoWav(values) {
   const bytes = new ArrayBuffer(44+2*values.length), view = new DataView(bytes);
   for (const [offset,tag] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']])
     new Uint8Array(bytes,offset,tag.length).set(new TextEncoder().encode(tag));
@@ -96,8 +95,9 @@ $('#stimulus').onclick = () => {
     view.setUint32(pos,num,true);
   for (const [pos,num] of [[20,1],[22,1],[32,2],[34,16]]) view.setUint16(pos,num,true);
   values.forEach((v,i)=>view.setInt16(44+i*2,Math.round(v*32768),true));
-  downloadBlob(new Blob([bytes],{type:'audio/wav'}),'stimulus-48k.wav');
-};
+  return new Blob([bytes],{type:'audio/wav'});
+}
+$('#stimulus').onclick = () => downloadBlob(monoWav(stimulus()),'stimulus-48k.wav');
 async function hardware(file, offset) {
   if (!file || file.size>24*1024*1024) throw Error('Select a mono WAV up to 24 MB.');
   const bytes = await file.arrayBuffer();

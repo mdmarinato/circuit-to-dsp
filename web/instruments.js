@@ -1,5 +1,7 @@
 // The library contains data only. Playback and validation capabilities are separate.
 const categories = ['All', ...new Set(library.map(item => item.category).sort())];
+const filterOrder = ['rc-low-pass','rc-high-pass','rc-ladder','variable-rc','rlc-low-pass','rlc-band-pass','rlc-high-pass','sallen-key'];
+const position = item => filterOrder.includes(item.id) ? filterOrder.indexOf(item.id) : filterOrder.length;
 let category = 'All';
 const studioRate = 48000;
 let revision = 0, measurementTimer, analysis, validation, compiled, matched, comparisonEvidence;
@@ -12,24 +14,20 @@ function renderLibrary() {
     if (category !== 'All' && group !== category) continue;
     const results = library.filter(item => item.category === group &&
       [item.name, item.id, item.category, item.designer].join(' ').toLowerCase().includes(query));
+    results.sort((a,b) => position(a)-position(b) || a.name.localeCompare(b.name));
     if (!results.length) continue;
     const heading = document.createElement('h3');
     heading.textContent = group;
     entries.append(heading);
     for (const item of results) {
-      const button = document.createElement(item.mode === 'player' ? 'a' : 'button');
+      const button = document.createElement('button');
       button.textContent = item.name;
       const note = document.createElement('small');
-      note.textContent = {simulation:'Simulation', module:'Model & audio', branch:'Partial model', player:'Open player ↗'}[item.mode];
+      note.textContent = {simulation:'Live circuit', module:'Audio reference', branch:'Live branch', player:'Trace comparison'}[item.mode];
       button.append(note);
-      if (item.mode === 'player') {
-        button.href = hostedStudio ? mount + '/' + item.path : item.path;
-        button.target = '_blank';
-        button.rel = 'noopener';
-      } else {
-        button.disabled = !hostedStudio && item.mode === 'module';
-        button.onclick = () => { $('#library').close(); openEntry(item); };
-      }
+      button.dataset.id = item.id;
+      button.disabled = !hostedStudio && item.mode === 'module';
+      button.onclick = () => { $('#library').close(); openEntry(item); };
       entries.append(button);
     }
   }
@@ -54,6 +52,7 @@ $('#dismiss').onclick = () => $('#library').close();
 $('#import-library').onclick = () => { $('#library').close(); $('#file').click(); };
 $('#inspect-checks').onclick = () => $('#validation-tab').click();
 $('#export').onclick = () => {
+  if (!referenceResult.hidden) return $('#reference-download-vult').click();
   if (downloadableVult || compiled) downloadVult(downloadableVult || compiled.source, 'circuit.vult');
   else {
     $('#t3').focus();
@@ -61,7 +60,7 @@ $('#export').onclick = () => {
     $('#export').disabled = true;
     $('#t3').onclick().then(() => {
       if (token === revision && downloadableVult) downloadVult(downloadableVult, 'circuit.vult');
-      $('#export').disabled = !circuitReady;
+      if (token === revision) $('#export').disabled = !circuitReady;
     });
   }
 };
@@ -71,9 +70,17 @@ async function openEntry(item) {
   const version = ++uploadVersion;
   $('#audit-panel').hidden = true;
   showPdfIntake();
-  if (item.mode === 'module') {
+  if (playing) $('#play').click();
+  referenceAudio.pause();
+  stopComparison();
+  if (item.mode === 'player' || item.mode === 'module') {
     $('#msg').textContent = 'Preparing ' + item.name + '…';
     try {
+      if (item.mode === 'player') {
+        await openOscillator(item, version);
+        if (version === uploadVersion) $('#msg').textContent = '';
+        return;
+      }
       const response = await fetch(mount + '/studio/circuits/' + encodeURIComponent(item.id));
       if (!response.ok) throw Error('Model unavailable. Check server dependencies.');
       const model = await response.json();
@@ -243,8 +250,8 @@ function invalidateAnalysis() {
     ['SPICE reference', matched ? matched.name : 'No matching record']]);
   $('#scope-note').textContent = matched ? 'Validate OUT against five stored ngspice measurements and freshly compiled Vult at 48 kHz.' :
     'Validation checks the supported Vult output against the browser solver. No matching SPICE data is available.';
-  if (original?.id==='variable-rc')
-    $('#scope-note').textContent='Simulation only. Replace VR1 with a fixed resistor to use supported export models.';
+  if (C.some(isPot))
+    $('#scope-note').textContent += ' VR sets the resistance from 1% to 100%. Export keeps this setting.';
   renderGates();
   configureComparison();
   measurementTimer = setTimeout(measureResponse,140);
@@ -279,7 +286,8 @@ async function sha256Text(text) {
 }
 async function compileActive(token) {
   if (compiled) return compiled;
-  const response = await fetch(mount+'/analyze', {method:'POST', body:currentNetlist(), headers:{'Content-Type':'text/plain'}});
+  const setting = resistanceFraction();
+  const response = await fetch(mount+'/analyze', modelRequest());
   if (!response.ok) {
     const error = Error((await response.text()).slice(0,220));
     error.unsupported = response.status===422;
@@ -294,7 +302,7 @@ async function compileActive(token) {
   engine.Circuit_filter_sample_init();
   compiled = {source:result.source, render(input) {
     const state = engine.Circuit_filter_sample_init();
-    const out = Float64Array.from(input, value=>engine.Circuit_filter_sample(state,value,1));
+    const out = Float64Array.from(input, value=>engine.Circuit_filter_sample(state,value,setting));
     if (!out.every(Number.isFinite)) throw Error('Non-finite Vult output.');
     return out;
   }};
@@ -347,3 +355,71 @@ $('#verify').onclick = async () => {
     }
   }
 };
+
+// Audition a measured cycle at the recorded Vult frequency, with DC removed.
+function oscillatorAudio(report, channel) {
+  const cycle = report.vult.samples.map(pair => pair[channel]);
+  const mean = cycle.reduce((a,b) => a+b, 0) / cycle.length;
+  const samples = Float32Array.from({length:4*studioRate}, (_,i) => {
+    const phase = i * report.vult.hertz / studioRate % 1;
+    const fade = Math.min(1, i/240, (4*studioRate-1-i)/240);
+    return (cycle[Math.floor(phase*cycle.length)] - mean) * 0.08 * fade;
+  });
+  return monoWav(samples);
+}
+
+function drawTrace(canvas, report, channel) {
+  const g = canvas.getContext('2d');
+  const {width, height} = canvas;
+  g.clearRect(0,0,width,height);
+  g.font = '20px system-ui';
+  g.fillStyle = '#adc4d7';
+  for (const v of [0, 2.5, 5]) g.fillText(v+' V', 2, height-13-v*34);
+  for (const [series,color,dash] of [[report.falstad,'#82d7ff',[]],[report.vult,'#ffb86c',[8,6]]]) {
+    g.beginPath();
+    g.setLineDash(dash);
+    g.lineWidth = 3;
+    g.strokeStyle = color;
+    series.samples.forEach((pair,i) => g.lineTo(64+(width-70)*i/series.samples.length,height-20-pair[channel]*34));
+    g.stroke();
+  }
+}
+
+async function openOscillator(item, version) {
+  const base = hostedStudio ? mount+'/references/' : 'references/';
+  const [data, code] = await Promise.all(['falstad-oscillator.json','falstad_oscillator.vult'].map(async file => {
+    const response = await fetch(base+file);
+    if (!response.ok) throw Error('Oscillator reference unavailable.');
+    return response.text();
+  }));
+  if (version !== uploadVersion) return;
+  const report = JSON.parse(data);
+  clearReferenceResult();
+  showReferenceCard(null);
+  $('#reference-netlist').textContent = '';
+  $('#reference-source').textContent = code;
+  $('#reference-download-vult').onclick = () => downloadVult(code,'falstad_oscillator.vult');
+  $('#osc-original').href = report.falstad.source;
+  $('#osc-data').href = base+'falstad-oscillator.json';
+  const summary = 'CircuitJS '+report.falstad.hertz.toFixed(2)+' Hz · Vult '+report.vult.hertz.toFixed(2)
+    +' Hz · '+report.frequencyErrorPercent.toFixed(2)+'% frequency difference';
+  $('#trace-summary').textContent = summary;
+  $('#reference-status').textContent = '5 V Schmitt trigger · 100.5 kΩ timing path · 39 nF capacitor';
+  $('#reference-stimulus').textContent = 'Four-second preview from the Vult cycle at 48 kHz, with DC removed.';
+  for (const [channel,id] of ['square','buffered'].entries()) {
+    drawTrace($('#'+id), report, channel);
+    $('#'+id+'-error').textContent = (channel?'Buffered':'Schmitt')+' phase-aligned RMS error: '+report.rmse[channel].toFixed(3)+' V';
+  }
+  activateReference(item.name,item.designer,item,summary);
+  const output = $('#osc-output');
+  output.selectedIndex = 0;
+  output.onchange = () => {
+    referenceAudio.pause();
+    if (referenceAudioUrl) URL.revokeObjectURL(referenceAudioUrl);
+    const audio = oscillatorAudio(report,output.selectedIndex);
+    referenceAudioUrl = URL.createObjectURL(audio);
+    referenceAudio.src = referenceAudioUrl;
+    $('#reference-download-audio').onclick = () => downloadBlob(audio,output.selectedIndex?'buffered.wav':'schmitt.wav');
+  };
+  output.onchange();
+}

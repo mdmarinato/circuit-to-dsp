@@ -14,6 +14,7 @@ Start from `main` and follow the [contribution guide](../CONTRIBUTING.md). Repro
 
 | Status | Work |
 | --- | --- |
+| Delivered | All library entries share one workspace. The two-stage RC ladder accepts one variable resistor with a controllable Vult export. [Studio controls](studio.md#adjust-a-circuit) |
 | Delivered | Studio uploads, audition and Vult export for the verified RC, series RLC and ideal Sallen-Key circuits. A searchable library, contextual Inspector and [measurement tools](studio.md) share the active circuit. [Verified coverage](project.md#verified-coverage) · [Audio comparison](project.md#circuit-record-and-audio-comparison) |
 | Delivered | Reviewed export matches the reference on 12/12 independent RC cases. Six controls cover open wiring and conflicting anchors. [Independent scan results](project.md#independent-layout-recognition-baseline) |
 | Delivered | OCR can read labels below or to the left of symbols in the independent offset-label regression at 72 and 96 DPI. A source-grid check withholds an uncorroborated value. [Label placement regression](project.md#labels-below-or-to-the-left-of-a-symbol) |
