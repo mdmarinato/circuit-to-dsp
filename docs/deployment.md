@@ -29,6 +29,27 @@ In the existing freeforge Worker, forward just `/circuit2vult` and `/circuit2vul
 
 Verify the existing freeforge homepage and health response alongside a vector upload and raster OCR review at the public path. The same path can be tested locally with `CIRCUIT_PREFIX=1 python scripts/check_studio.py`.
 
+## Deploy 0.4.0
+
+Run this in Bash as the service checkout owner. It checks the release commit before loading its deployment script. The dependency versions are unchanged from 0.3.2.
+
+```bash
+(
+  set -eu
+  cd "$(systemctl show circuit2vult.service -p WorkingDirectory --value)"
+  ref=refs/tags/v0.4.0
+  rev=eae3bb0e30e9b863166f80418904b96f62899689
+  git fetch --no-tags origin "$ref"
+  test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$rev"
+  script=$(mktemp)
+  trap 'rm -f "$script"' EXIT
+  git show "$rev:scripts/deploy-vps.sh" > "$script"
+  bash "$script" "$rev" "$ref"
+)
+```
+
+After the local checks pass, confirm the version on the public host and test a 50% export through the Worker. The deployment script checks loopback only.
+
 ## Deployment history
 
 The live Circuit2DSP Studio runs on the Oracle VPS behind a Cloudflare Tunnel. The Freeforge Worker routes Studio and API requests to the tunnel. The current public address and the legacy Freeforge path both responded after deployment. [Live Studio](https://circuit2dsp.mdmarinato.dpdns.org/) · [Freeforge Worker](https://github.com/mdmarinato/freeforge) · [Legacy address](https://freeforge.mdmarinato.workers.dev/circuit2vult/)

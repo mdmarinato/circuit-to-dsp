@@ -96,7 +96,7 @@ The [Studio comparison tools](#compare) use active circuit settings or selected 
 
 Run `python scripts/check_drive.py` with the development dependencies. The [SPICE deck](../examples/differential_drive.sp) models a matched pair with a common tail current, finite gain, ±5 V clipping and an RC load. The [Vult model](../web/references/differential_drive.vult) uses the differential transfer and a single pole. This example does not establish arbitrary transistor import, amplifier slew rate or physical device accuracy.
 
-Compare OUT over 960 samples at 48 kHz with a held 110 Hz sine. Peak errors were 3.52 µV at 10 mV peak with gain 2 and 73.5 µV at 250 mV peak with gain 3. The regression requires less than 5 mV peak error and both clipping limits in the second run.
+Compare OUT over 960 samples at 48 kHz with a held 110 Hz sine. Local peak errors were 3.52 µV at 10 mV peak with gain 2 and 73.5 µV at 250 mV peak with gain 3. The [Ubuntu 24.04 check](https://github.com/mdmarinato/circuit2dsp/actions/runs/49461430950) measured 3.59 µV and 78.23 µV respectively. The regression requires less than 5 mV peak error and both clipping limits in the second run.
 
 ## Live capture comparison
 
