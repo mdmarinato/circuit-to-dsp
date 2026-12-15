@@ -4,26 +4,19 @@
 
 ## Unreleased
 
-- [Group related layouts](docs/recognition.md#layout-groups) before evaluation. Recognize voltage suffixes touching a digit and withhold readings that conflict with source marks.
-- Show separate JFET terminals and 16 PT2399 pins on the reviewed Korg page. Model the [loaded F3 source follower](docs/references.md#mixer-and-transistor-filter), the feedback wiper and the two clock-dependent losses.
+No pending changes.
 
-- Index [public handwriting sources](docs/recognition.md#public-handwriting-collection) locally with pinned hashes, original links and separate development and reserved files.
-- Read tilted and high-contrast handwriting, check decimal and unit evidence, suggest AC ports and leave ambiguous crossing pins unresolved. [Recognition](docs/recognition.md#hand-drawn-schematics)
-- Bind 50 schematic values in the [Monotron model](docs/references.md#monotron-scope). Separate the VCO and line paths, solve Q12 and Q13 together and model both PT2399 filters, tap smoothing and the return network. Expose 15 probes with compiled stability checks.
+## 0.5.0 · 2026-12-15
 
-- Compare gain and phase on all internal wires in [AC review](docs/recognition.md#in-studio). An inconsistent probe blocks export even if the selected output agrees.
-- [Review an AC network in Studio](docs/recognition.md#in-studio). Confirm the wiring and values, then download the checked Vult model and measurement report.
-- Recover source and resistor connections in [projected photographs](docs/recognition.md#perspective-comparison). Reviewed DC checks improved from 38 to 48 of 48 views.
-- Suggest [handwritten values and source directions](docs/recognition.md#hand-drawn-schematics) for review in Studio. All 24 original and 36 additional DC rotations pass with reviewed inputs.
-- [Validate passive AC drawings](docs/recognition.md#review-an-ac-network) locally. Export Vult after the nodal solution and compiled response agree with ngspice.
-- Correct C44 to 330 µF. Compare [Monotron output stages](docs/references.md#monotron-scope) before and after coupling into assumed resistive loads.
-- [Trace pen strokes](docs/recognition.md#hand-drawn-schematics) on unevenly lit paper, including diagonal wires and irregular components. Show wire identifiers at both terminals of a selected part.
-- [Reconstruct reviewed DC circuits](docs/recognition.md#review-a-dc-network) locally and check six external drawings against ngspice.
-- [Inspect uploaded schematics](docs/recognition.md#inspect-a-schematic) page by page. Search component candidates, inspect provisional wire groups and download the evidence as JSON.
-- [Detect circuits and wires](docs/recognition.md) in selected RC, two-stage RC and series RLC scans. Inspect proposed ports and labels before export.
-- Read passive CircuitJS text drawings and compare three upstream examples with independently specified netlists. Track abstentions across five [external image sets](docs/recognition.md#external-drawings).
-- Play [Monotron Delay](docs/references.md#korg-monotron-delay) in Studio and switch to the isolated branch for electrical checks. Studio, the CLI and the standalone player share the instrument model.
-- Open [CGS26 Analog Logic](docs/references.md#cgs26-analog-logic) from the library, the published board photo or the logic schematic. The model covers four ideal outputs.
+- [Inspect a schematic](docs/recognition.md#inspect-a-schematic) by page. Search references, check terminals and download wire groups. Detect selected RC, two-stage RC and series RLC filters in scans.
+- [Read handwriting](docs/recognition.md#hand-drawn-schematics) under uneven light, tilt and perspective. Suggest values and source directions, separate a touching V suffix and keep ambiguous wires and unit conflicts under review.
+- [Group related drawings](docs/recognition.md#layout-groups) from public source annotations before evaluation. The index keeps 812 images outside development.
+- Reconstruct reviewed DC networks and [export passive AC models](docs/recognition.md#in-studio) through Studio or the CLI. Check every internal wire against ngspice. Keep inconsistent or disconnected reviews blocked.
+- [Play Monotron Delay](docs/references.md#monotron-scope) in Studio or the standalone player. Bind 50 schematic values and expose 15 probes. Trace F1–F3 and the 16 PT2399 pins on the reviewed Korg PDF. Solve Q12, Q13, the loaded F3 follower and the delay filters and return. Correct C44 to 330 µF.
+- Read passive CircuitJS text drawings. Open [CGS26 Analog Logic](docs/references.md#cgs26-analog-logic) from the library, board photo or schematic.
+- Preserve reviewed AC uploads through the public proxy. [Check deployment](docs/deployment.md#runtime-dependencies) with the verified Monotron reference and a 0.5 V divider.
+
+[Release notes](downloads/v0.5.0/README.md) · [Downloads](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.5.0)
 
 ## 0.4.1 · 2026-12-15
 

@@ -12,6 +12,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from circuit2dsp.spice_runtime import load_spice
 from circuit2dsp.bmc011 import NETLIST
 
 FIXTURE = (ROOT / "fixtures/barton/bmc011.cir").read_text()
@@ -20,7 +21,7 @@ LFO_SETTINGS = (50000, 200000, 600000)
 MIX_SETTINGS = ((-2.4, 0.4, 2.1), (2.5, -1.5, -0.25), (0.25, 1.25, -3.25))
 SAMPLE_RATE = 48000
 
-spice = ctypes.CDLL("libngspice.so.0")
+spice = load_spice()
 
 @ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_void_p)
 def spice_log(message, _identifier, _userdata):

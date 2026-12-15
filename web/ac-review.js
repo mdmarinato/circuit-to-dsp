@@ -137,7 +137,7 @@ const acReview = (() => {
       const packet=new Blob([JSON.stringify(review)]);
       try {
         const response=await fetch(mount+'/schematic-ac',{method:'POST',signal:request.signal,
-          headers:{'X-Review-Bytes':String(packet.size)},body:new Blob([packet,file])});
+          headers:{'Content-Type':'application/octet-stream; review-bytes='+packet.size},body:new Blob([packet,file])});
         if (!response.ok) throw Error(await response.text());
         const {vult:source,...result}=await response.json();
         if (pending!==request) return;

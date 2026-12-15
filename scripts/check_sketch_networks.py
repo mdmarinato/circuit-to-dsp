@@ -1,7 +1,6 @@
 """Verify the wire groups in six pinned CircuitVision photographs against DC references."""
 
 import argparse
-import ctypes
 import json
 import subprocess
 import sys
@@ -16,6 +15,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from circuit2dsp.spice_runtime import load_spice
 from circuit2dsp.inspection import inspect_drawing
 from circuit2dsp.inspection_labels import center
 from scripts.check_external_drawings import DRAWINGS
@@ -297,7 +297,7 @@ def check(directory, rotations=False, ac=False, extra_rotations=False, perspecti
         != DRAWINGS["CircuitVision"][0]
     ):
         raise ValueError("Use the pinned CircuitVision revision.")
-    spice = ctypes.CDLL("libngspice.so.0")
+    spice = load_spice()
     spice.ngSpice_Init(*([None] * 7))
     results = {}
     for title, (reference, expected) in CASES.items():

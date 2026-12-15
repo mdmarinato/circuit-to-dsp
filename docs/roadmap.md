@@ -12,7 +12,7 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
-The 0.5.0 work in progress adds [handwriting hints](recognition.md#hand-drawn-schematics) and passes [24 original and 36 additional DC rotations](recognition.md#dc-comparison-with-ngspice) with reviewed values and polarities. The [perspective comparison](recognition.md#perspective-comparison) covers 48 projected views and a separate open-wire control. The [AC review in Studio and the CLI](recognition.md#review-an-ac-network) checks every internal wire against ngspice and verifies compiled Vult for the selected output. The [Monotron model](references.md#monotron-scope) uses 50 schematic values and exposes 15 probes, including both transistor nodes and the send and wet paths of the delay.
+[Release 0.5.0](../downloads/v0.5.0/README.md) adds [handwriting hints](recognition.md#hand-drawn-schematics) and passes [24 original and 36 additional DC rotations](recognition.md#dc-comparison-with-ngspice) with reviewed values and polarities. The [perspective comparison](recognition.md#perspective-comparison) covers 48 projected views and a separate open-wire control. The [AC review in Studio and the CLI](recognition.md#review-an-ac-network) checks every internal wire against ngspice and verifies compiled Vult for the selected output. The [Monotron model](references.md#monotron-scope) uses 50 schematic values and exposes 15 probes, including both transistor nodes and the send and wet paths of the delay.
 
 | Development priority | Current work | Remaining limits |
 | --- | --- | --- |

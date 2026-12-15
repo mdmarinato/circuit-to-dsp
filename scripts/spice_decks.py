@@ -1,11 +1,14 @@
 """Generate reproducible SPICE decks for the circuit2vult comparison benches."""
 
 import argparse
-import ctypes
 import math
 from pathlib import Path
 import sys
 import tempfile
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from circuit2dsp.spice_runtime import load_spice
 
 
 def ac_deck(netlist, title="Linear test circuit", sweep=False):
@@ -31,7 +34,7 @@ def ac_responses(variants, frequencies, *, probes=None):
     if not nodes or any(not n.isascii() or not n.isalnum() for n in nodes):
         raise ValueError("Use simple internal AC node names.")
     vectors = " ".join(f"v({node})" for node in nodes)
-    spice = ctypes.CDLL("libngspice.so.0")
+    spice = load_spice()
     spice.ngSpice_Init(*([None] * 7))
 
     def command(text):
@@ -82,7 +85,6 @@ def korg_variants(audit):
 
 
 if __name__ == "__main__":
-    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     from circuit2dsp.monotron_audit import audit_monotron
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -101,7 +103,7 @@ def diode_traces(netlist, stimulus, sample_rate):
     import numpy as np
     from circuit2dsp.diodes import MODELS
 
-    spice = ctypes.CDLL("libngspice.so.0")
+    spice = load_spice()
     spice.ngSpice_Init(*([None] * 7))
 
     def command(text):

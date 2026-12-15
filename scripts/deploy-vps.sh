@@ -47,6 +47,8 @@ rollback() {
 sudo -v
 trap rollback EXIT
 git switch --detach "$revision"
+.venv/bin/python -m circuit2dsp.spice_runtime --prepare
+.venv/bin/python scripts/prepare_reference.py
 sudo systemctl restart "$service"
 
 python3 - <<'PY'
@@ -72,7 +74,7 @@ for attempt in range(20):
 # Check the exact frontend revision, legacy mount and active DSP compiler.
 for route, asset in (("/", "web/circuit-studio.html"), ("/library.js", "web/library.js"),
                      ("/live.js", "web/live.js"), ("/live-kernels.js", "web/live-kernels.js"),
-                     ("/inspection.js", "web/inspection.js"), ("/ac-review.js", "web/ac-review.js"), ("/comparison.js", "web/comparison.js"), ("/studio.css", "web/studio.css"),
+                     ("/audit.js", "web/audit.js"), ("/inspection.js", "web/inspection.js"), ("/ac-review.js", "web/ac-review.js"), ("/comparison.js", "web/comparison.js"), ("/studio.css", "web/studio.css"),
                      ("/instruments.js", "web/instruments.js"), ("/references/poc-00", "web/monotron.html")):
     with urlopen(base + route, timeout=10) as response:
         if response.read() != Path(asset).read_bytes():
@@ -120,5 +122,6 @@ for name in ("high_pass_scan", "high_pass_open_scan"):
         raise SystemExit("The reviewed export did not return Vult code.")
 PY
 
+.venv/bin/python scripts/check_deployment.py
 trap - EXIT
 printf 'Deployed %s. Previous revision: %s.\n' "$revision" "$previous_revision"

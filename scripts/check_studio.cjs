@@ -129,7 +129,11 @@ async function auditMobileAccessibility(browser) {
         await page.fill("#ac-value-"+(index+1),value);
       assert.equal(await page.locator("#ac-form").evaluate(form=>form.checkValidity()),false);
       await page.locator("#ac-confirm").press("Space");
+      const posted=page.waitForRequest(request=>request.url().endsWith("/schematic-ac"));
       await page.locator("#ac-run").press("Enter");
+      const headers=(await posted).headers();
+      assert.match(headers["content-type"],/^application\/octet-stream; review-bytes=\d+$/);
+      assert.equal(headers["x-review-bytes"],undefined);
       await page.locator("#ac-vult").waitFor();
       await check("validated AC response");
       assert.equal(await page.inputValue("#ac-frequency"),"3");
@@ -147,15 +151,20 @@ async function auditMobileAccessibility(browser) {
       assert.equal(result.review.ground,"W2");
       assert.equal(result.analog_hz.length,7);
       assert.equal(result.review.sha256,createHash("sha256").update(Buffer.from(divider,"base64")).digest("hex"));
-      async function refused(review) {
+      async function refused(review, headers) {
         const packet=Buffer.from(JSON.stringify(review));
         const response=await page.request.post(url+"/schematic-ac",{
-          headers:{"X-Review-Bytes":String(packet.length)},
+          headers:headers ?? {"X-Review-Bytes":String(packet.length)},
           data:Buffer.concat([packet,Buffer.from(divider,"base64")]),
         });
         assert.equal(response.status(),422);
         assert.doesNotMatch(await response.text(),/fun filter_sample/);
       }
+      const bytes=Buffer.byteLength(JSON.stringify(result.review));
+      const mime="application/octet-stream; review-bytes="+bytes;
+      await refused(result.review,{"Content-Type":mime,"X-Review-Bytes":String(bytes)});
+      await refused(result.review,{"Content-Type":mime+"; review-bytes=1"});
+      await refused(result.review,{"Content-Type":"application/octet-stream; review-bytes=0"});
       await refused({...result.review,confirmed:false});
       await refused({...result.review,sha256:"different"});
       const stale=structuredClone(result.review);
