@@ -4,6 +4,36 @@
 
 These changes apply to the current source tree. The 0.4.1 download predates automatic detection.
 
+## Inspect a schematic
+
+Open a PDF, PNG, JPEG or still GIF with **Convert circuit**. In the upload status area select **Inspect schematic**. The [local review dependencies](install.md#optional-features) enable raster analysis. Inspection can run even when the converter cannot simulate the input.
+
+1. For a PDF, choose a page. Inspect one page at a time.
+2. Search by reference, type or value. Selecting a row magnifies the evidence and highlights the wire groups at its pins. **Fit page** restores the whole drawing.
+3. Compare the outline, label and value with the original. Turn **Wire groups** or **Junctions and gaps** off to see the underlying strokes.
+4. Choose **Download review JSON** to keep the results. The report includes the original file digest, page number, coordinates, component candidates, provisional pin groups and possible breaks. The image stays out of the download.
+5. To simulate a supported filter, use [Detect circuit and wires](#detect-a-filter) in Manual review. For other designs, supply a separately checked netlist. Inspection leaves the active simulation unchanged.
+
+Try the [KiCad RLC](../fixtures/kicad/series_rlc.pdf) and search for L1. In the [Korg PDF](references.md#korg-monotron-delay), search for R71, C21 and R73. Each pair shares one wire group. The three groups agree with the [isolated branch audit](../circuit2dsp/monotron_audit.py).
+
+### How to read the evidence
+
+| Evidence | Interpretation |
+| --- | --- |
+| Label only | A reference was found. Its box marks the text or KiCad field area. The body and terminals still need inspection. |
+| Shape only | The geometry resembles a supported symbol. The row number is local to this report. |
+| Label and shape | A compatible label was paired with a nearby outline or KiCad contacts. Check the pairing, especially on crowded sheets. |
+| Wire group | A provisional group of visible horizontal and vertical segments. Group names are local to a page. Pin order alone does not establish polarity or transistor pin roles. |
+| Port or supply | A power, signal or ground label or a recognized ground shape. The report suggests a nearby wire group when unambiguous. Matching names on separate rails remain separate. |
+
+The [inspection endpoint](../circuit2dsp/inspection.py) reads vector geometry and selectable text directly. KiCad field extraction reads literal metadata. For images, the detector uses local contrast, alternating strokes, plates, arcs, circles, triangles and contact geometry. The general label reader runs Tesseract at up to two scales. Conflicting tokens remain in the readings for review. Engineering values include 4k7, 4R7, 0.47 µF and 10 mH when given as single tokens. A bare uppercase M is ambiguous in a drawing.
+
+Supported evidence includes resistors, capacitors, inductors, diodes, transistors, op-amps, potentiometer wipers, open switches, two-throw selectors, rows of connectors and named test points. Pushbutton identification uses reference or type text. Wire tracing treats a four-way crossing without a dot as separate paths. A visible dot or T contact can join paths. Gaps, thick lines, oblique leads, small symbols, overlapping labels and unfamiliar styles can lead to extra or missing groups. The inspector does not reconstruct hidden PCB traces or validate electrical behavior.
+
+### Regression cases
+
+The [inspection tests](../tests/test_inspection.py) cover switch contacts, a separate wiper, three transistor leads, a four-pin connector, op-amp inputs, a diode, a crossing, a junction, an open conductor and multi-page selection. The KiCad examples exercise RLC and Sallen-Key layouts. The Korg test checks a subset of references, values and connectivity. The general inspection report contains 156 paired references, 44 label-only candidates and 12 shape-only candidates on that PDF. These counts include multi-unit parts and test points. They cannot be interpreted as a count of verified physical devices.
+
 ## Detect a filter
 
 1. Install the [review tools](install.md#optional-features). Open a PNG, JPEG, still GIF or single-page raster PDF in **Convert circuit**. Start with the [high-pass scan](../fixtures/raster/high_pass_scan.pdf).
@@ -45,7 +75,15 @@ The [external check](../scripts/check_external_drawings.py) reads only sample im
 | [wanghaoyu6661 / Hand-Drawn-Circuit-Diagram-Recognition](https://github.com/wanghaoyu6661/Hand-Drawn-Circuit-Diagram-Recognition/tree/5e5a957f41bdb60f4835fb7c887452a6dc469520) | 5 input images | No top-level license found. |
 | [gadhvirushiraj / page2circuit](https://github.com/gadhvirushiraj/page2circuit/tree/a523b7626ed97d51a6ecd47cd3b6a489b134d796) | 1 README input | No top-level license found. |
 
-**Result** — 26 of 26 drawings required review. None produced an automatic graph or a CGS26 match. These examples span different circuit families and lack a shared verified netlist set. The result measures abstention only. None of the five projects contributes executable code, weights or bundled media to Circuit2DSP.
+**Automatic conversion** required review for all 26 images. No image triggered a CGS26 match. The examples cover different circuit families and lack a shared verified netlist set.
+
+**Symbol inspection** produced candidate regions on all 26 inputs. The offline geometry check fits each input within 1200 × 1200 pixels and disables OCR. Finding a region does not establish that its type, pins or value are correct.
+
+- On the two CircuitSchematicImageInterpreter TIFFs the expected inventories were 12 resistors, then two resistors, four inductors, one capacitor and one cell. The check recovered these counts and attached all 40 terminals to provisional wire groups. The central crossing of the first drawing has no explicit dot. Its intended connectivity needs confirmation.
+- On CircuitVision the check compares detections to the 39 points in the eight original annotations, accepting one match per class and point within 5% of image width. Voltage and current sources share one candidate class. The development run matched 13 points, missed 26 and returned 12 unmatched detections. This set was used during tuning.
+- CircuitNet, Hand-Drawn-Circuit-Diagram-Recognition and page2circuit supply additional photographic and hand-drawn cases. The report lists candidate counts per file. No accuracy estimate is available for those inputs.
+
+The five projects contribute evaluation inputs. Their code, weights and media stay outside the application.
 
 The same check verifies the [CGS26](references.md#cgs26-analog-logic) photo, logic drawing and mixer separately. Six JPEG variants use widths of 300, 400 and 800 pixels at quality 80, alone and on a white canvas. All six yielded a tentative match.
 

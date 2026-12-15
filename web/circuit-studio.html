@@ -4,7 +4,7 @@
 <meta name="author" content="mdmarinato">
 <meta name="description" content="Explore circuit models, compare audio and measurements, and export Vult DSP.">
 <title>Circuit2DSP 0.4.1 · Live circuit to sound</title>
-<link rel="stylesheet" href="studio.css?v=041-2"></head><body>
+<link rel="stylesheet" href="studio.css?v=inspection1"></head><body>
 <a class="skip" href="#circuit-workspace">Skip to circuit</a>
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
@@ -24,8 +24,36 @@
     <button id="save-graph" type="button" hidden>Download recognized graph</button>
     <button id="check-import" type="button" hidden>Validate output</button>
     <button id="cancel-upload" type="button" hidden>Cancel upload</button>
+    <button id="inspect-upload" type="button" aria-controls="drawing-inspection" aria-expanded="false" hidden>Inspect schematic</button>
     <button id="open-manual-review" type="button" aria-controls="pdf-intake" hidden>Open Manual review</button>
     <button id="pick-another-file" type="button" hidden>Choose another file</button>
+  </div>
+</section>
+<section id="drawing-inspection" class="card" hidden aria-labelledby="inspection-title">
+  <div class="inspection-bar">
+    <h2 id="inspection-title" tabindex="-1">Schematic inspection</h2>
+    <label id="inspection-pages" hidden>Page <select id="inspection-page"></select></label>
+    <button id="save-inspection" type="button" hidden>Download review JSON</button>
+    <button id="close-inspection" type="button">Close inspection</button>
+  </div>
+  <p id="inspection-summary" role="status"></p>
+  <div id="inspection-body" hidden>
+    <div>
+      <div class="inspection-bar">
+        <button type="button" id="inspection-fit">Fit page</button>
+        <label><input type="checkbox" checked id="inspection-wires"> Wire groups</label>
+        <label><input type="checkbox" checked id="inspection-marks"> Junctions and gaps</label>
+      </div>
+      <svg id="inspection-map" role="img" aria-label="Drawing with detected components and tentative connections"></svg>
+      <p>Blue lines show wire groups. Green dots mark junctions, blue rings mark crossings and red rings flag possible breaks. Gold squares mark port and supply candidates.</p>
+      <p id="inspection-detail" role="status"></p>
+    </div>
+    <div>
+      <label for="inspection-filter">Find a component</label>
+      <input id="inspection-filter" type="search" placeholder="R71, transistor, switch…">
+      <div id="inspection-items"></div>
+      <p id="inspection-ports"></p>
+    </div>
   </div>
 </section>
 <section id="audit-panel" class="card" hidden>
@@ -1568,6 +1596,7 @@ const importTitles={
   canceled:'Upload canceled'
 };
 function clearImportState(){
+  schematicInspection.reset();
   $('#save-graph').hidden=true;
   $('#save-graph').onclick=null;
   activeFile=undefined;
@@ -1688,7 +1717,11 @@ async function openFile(file){
         : error.message);
     }
   }finally{
-    if(pendingUpload===request)cancelPendingUpload();
+    if(pendingUpload===request){
+      cancelPendingUpload();
+      if(hostedStudio && version===uploadVersion && /^(application\/pdf|image\/(jpeg|png|gif))$/.test(uploadType(file)))
+        schematicInspection.offer(file);
+    }
   }
 }
 $('#instrument-mode').onclick=()=>openEntry(library.find(i=>i.mode==='instrument'));
@@ -1738,6 +1771,7 @@ const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+
 <script src="live.js?v=041-2"></script>
 <script src="audit.js?v=041-2"></script>
 <script src="instruments.js?v=041-2"></script>
+<script src="inspection.js?v=inspection1"></script>
 <script src="comparison.js?v=041-2"></script>
 <script>
 $('#public-deck').href=hostedStudio?mount+'/studio/sources/differential-drive/differential_drive.sp':'../examples/differential_drive.sp';

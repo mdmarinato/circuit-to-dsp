@@ -312,3 +312,20 @@ input[type=checkbox] { accent-color:var(--a); }
 #original-content img { max-width:100%; height:auto }
 #live-hardware label { display:grid; gap:4px; margin:12px 0 }
 #live-hardware input { max-width:100%; min-width:0 }
+
+#drawing-inspection { margin: 0 1rem 1rem }
+.inspection-bar { display:flex; align-items:center; flex-wrap:wrap; gap: .6rem }
+.inspection-bar h2 { margin:0 auto 0 0 }
+#inspection-body { display:grid; grid-template-columns:minmax(0,2fr) minmax(15rem,1fr); gap:1rem }
+#inspection-body > div { min-width:0 }
+#inspection-map { display:block; margin-top:.7rem; width:100%; aspect-ratio:10/7; background:#fff; border-radius:6px }
+#inspection-filter { width:100%; margin:.4rem 0; padding:.55rem; color:var(--ink); background:var(--bg); border:1px solid var(--line); border-radius:6px }
+#inspection-items { max-height:52vh; overflow:auto; padding:4px }
+#inspection-items button { display:block; width:100%; text-align:left; margin-bottom:.35rem; overflow-wrap:anywhere }
+#inspection-items button[aria-pressed=true] { border-color:var(--a); color:var(--a) }
+#inspection-items small { display:block; color:var(--dim) }
+#inspection-detail, #inspection-summary, #inspection-ports { overflow-wrap:anywhere }
+@media (max-width:760px) {
+  #inspection-body { grid-template-columns:minmax(0,1fr) }
+  #inspection-items { max-height:28vh }
+}

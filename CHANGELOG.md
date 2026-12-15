@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- [Inspect uploaded schematics](docs/recognition.md#inspect-a-schematic) page by page. Search component candidates, inspect provisional wire groups and download the evidence as JSON.
+
 - [Detect circuits and wires](docs/recognition.md) in selected RC, two-stage RC and series RLC scans. Inspect proposed ports and labels before export.
 - Read passive CircuitJS text drawings and compare three upstream examples with independently specified netlists. Track abstentions across five [external image sets](docs/recognition.md#external-drawings).
 - Play [Monotron Delay](docs/references.md#korg-monotron-delay) in Studio and switch to the isolated branch for electrical checks. Studio, the CLI and the standalone player share the instrument model.

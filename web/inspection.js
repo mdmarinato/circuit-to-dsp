@@ -1,0 +1,145 @@
+// Evidence stays separate from the active simulation until a supported review succeeds.
+const schematicInspection = (() => {
+  const panel = $('#drawing-inspection'), trigger = $('#inspect-upload');
+  const page = $('#inspection-page'), save = $('#save-inspection');
+  const map = $('#inspection-map'), filter = $('#inspection-filter');
+  let file, pending, report, selected;
+
+  function close() {
+    pending?.abort();
+    pending = null;
+    panel.hidden = true;
+    trigger.setAttribute('aria-expanded','false');
+  }
+  function reset() {
+    close();
+    trigger.hidden = true;
+    file = report = selected = null;
+    map.replaceChildren();
+    $('#inspection-items').replaceChildren();
+    $('#inspection-body').hidden = save.hidden = $('#inspection-pages').hidden = true;
+    filter.value = '';
+  }
+  function draw() {
+    if (!report) return;
+    const [x,y,u,v] = report.bounds;
+    const bounds = [x,y,u-x,v-y];
+    const active = new Set((selected?.pins || []).map(pin=>pin.net).filter(Boolean));
+    map.replaceChildren();
+    markInk('image',{x,y,width:u-x,height:v-y,preserveAspectRatio:'none',
+      href:'data:image/png;base64,'+report.preview},map);
+    if (selected) {
+      const [a,b,c,d] = selected.box;
+      const size = Math.min(Math.max(u-x,v-y),Math.max(c-a,d-b,16)*5);
+      map.setAttribute('viewBox',[(a+c-size)/2,(b+d-size*.7)/2,size,size*.7].join(' '));
+    } else map.setAttribute('viewBox',bounds.join(' '));
+    function mark(shape,attrs) {
+      markInk(shape,{fill:'none','vector-effect':'non-scaling-stroke',...attrs},map);
+    }
+    if ($('#inspection-wires').checked) {
+      for (const {line:[x1,y1,x2,y2],net} of report.wires) {
+        const on = active.has(net);
+        mark('line',{x1,y1,x2,y2,stroke:on?'#b73707':'#1265b0','stroke-width':on?3:1,
+          opacity:on?1:.55});
+      }
+    }
+    if ($('#inspection-marks').checked) {
+      for (const {type,point:[cx,cy]} of report.contacts) {
+        const joined = type==='junction';
+        mark('circle',{cx,cy,r:2,stroke:joined?'#06643c':'#104ca6',fill:joined?'#159463':'none'});
+      }
+      for (const {point:[cx,cy]} of report.possible_gaps)
+        mark('circle',{cx,cy,r:4,stroke:'#b32b19','stroke-width':2});
+    }
+    for (const port of report.ports) {
+      if (selected && !active.has(port.net)) continue;
+      const [cx,cy] = port.point || [port.box[0],port.box[3]];
+      mark('rect',{x:cx-2,y:cy-2,width:4,height:4,stroke:'#77430e',fill:'#ffc35b'});
+    }
+    for (const item of selected?[selected]:report.components) {
+      for (const box of selected?[item.box,item.label_box,item.value_box]:[item.box]) {
+        if (!box) continue;
+        const [a,b,c,d] = box;
+        mark('rect',{x:a,y:b,width:c-a,height:d-b,stroke:box===item.box?'#723ac9':'#ad4107',
+          'stroke-width':selected?2:1});
+      }
+    }
+    $('#inspection-detail').textContent = selected
+      ? [selected.id||'Unlabelled',selected.kind,selected.text,selected.evidence,
+          selected.pins?.length?'Pin groups '+selected.pins.map(p=>p.net||'unresolved').join(' / '):'Pins unresolved']
+          .filter(Boolean).join(' · ')
+      : 'Choose a row to magnify the symbol or label. Verify all readings and wire groups before use.';
+  }
+  function list() {
+    const items = $('#inspection-items');
+    items.replaceChildren();
+    for (const entry of report.components) {
+      const label = [entry.id||'#'+entry.index,entry.kind,entry.text].filter(Boolean).join(' · ');
+      if (!label.toLowerCase().includes(filter.value.trim().toLowerCase())) continue;
+      const button=document.createElement('button'), evidence=document.createElement('small');
+      button.type='button';
+      button.textContent=label;
+      evidence.textContent=entry.evidence;
+      button.append(evidence);
+      button.setAttribute('aria-pressed',String(entry===selected));
+      button.onclick=()=>{
+        selected=entry;
+        items.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
+        button.setAttribute('aria-pressed','true');
+        draw();
+      };
+      items.append(button);
+    }
+    if (!items.childElementCount) items.textContent='No matching components.';
+  }
+  async function inspect(number) {
+    pending?.abort();
+    const request=pending=new AbortController();
+    selected=report=null;
+    save.hidden=$('#inspection-body').hidden=true;
+    filter.value='';
+    const message=$('#inspection-summary');
+    message.textContent='Reading components and wire paths…';
+    try {
+      const response=await fetch(mount+'/schematic-review?page='+number,{
+        method:'POST',body:file,signal:request.signal,headers:{'Content-Type':uploadType(file)}
+      });
+      if (!response.ok) throw Error(await response.text());
+      const data=await response.json();
+      if (pending!==request) return;
+      report=data;
+      page.replaceChildren(...Array.from({length:data.pages},(_,i)=>new Option(i+1,i+1)));
+      page.value=data.page;
+      $('#inspection-pages').hidden=data.pages===1;
+      message.textContent=data.mode+' · '+data.components.length+' component candidates · '+
+        new Set(data.wires.map(w=>w.net)).size+' wire groups · '+data.possible_gaps.length+
+        ' possible breaks. Review only. The simulation is unchanged.';
+      $('#inspection-ports').textContent='Port and supply labels · '+
+        ([...new Set(data.ports.map(p=>p.label))].join(', ')||'none detected');
+      save.hidden=$('#inspection-body').hidden=false;
+      list();
+      draw();
+    } catch(error) {
+      if (request===pending) message.textContent='Inspection failed. '+error.message;
+    } finally {
+      if (request===pending) pending=null;
+    }
+  }
+  save.onclick=()=>{
+    const {preview,...evidence}=report;
+    downloadBlob(new Blob([JSON.stringify(evidence,null,2)],{type:'application/json'}),
+      'schematic-review-page-'+report.page+'.json');
+  };
+  trigger.onclick=()=>{
+    panel.hidden=false;
+    trigger.setAttribute('aria-expanded','true');
+    $('#inspection-title').focus();
+    if (!report && !pending) inspect(1);
+  };
+  $('#close-inspection').onclick=()=>{close();trigger.focus();};
+  page.onchange=()=>inspect(page.value);
+  $('#inspection-wires').onchange=$('#inspection-marks').onchange=draw;
+  $('#inspection-fit').onclick=()=>{selected=null;list();draw();};
+  filter.oninput=list;
+  return {reset,offer(source){file=source;trigger.hidden=false;}};
+})();
