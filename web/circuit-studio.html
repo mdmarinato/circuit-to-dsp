@@ -4,7 +4,7 @@
 <meta name="author" content="mdmarinato">
 <meta name="description" content="Explore circuit models, compare audio and measurements, and export Vult DSP.">
 <title>Circuit2DSP 0.3.2 · Live circuit to sound</title>
-<link rel="stylesheet" href="studio.css?v=032"></head><body>
+<link rel="stylesheet" href="studio.css?v=033"></head><body>
 <a class="skip" href="#circuit-workspace">Skip to circuit</a>
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
@@ -30,8 +30,7 @@
 </section>
 <section id="audit-panel" class="card" hidden>
 <button type="button" id="close-audit">Close audit</button><h2>Korg Monotron Delay · R71 / C21</h2>
-<button id="reference-player" aria-expanded="false" aria-controls="player-host">Behavioral player</button>
-<div id="player-host" hidden></div><p id="audit-source"></p>
+<p id="audit-source"></p>
 <div style="position:relative;max-width:780px">
   <img id="audit-crop" alt="Korg schematic crop showing R71 and C21 in series, in parallel with R73" style="width:100%;display:block">
   <svg id="audit-markers" aria-hidden="true" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg>
@@ -42,9 +41,9 @@
 <button id="audit-simulate" hidden>Simulate verified branch</button>
 </section>
 <main id="circuit-workspace" tabindex="-1">
-<section id="reference-result" class="card" hidden>
-<h2 id="reference-title"></h2>
-<p id="reference-designer"></p>
+<section class="card" id="bench" aria-labelledby="circuit-name">
+<div class="panel-head"><h2 id="circuit-name"></h2><span id="circuit-size"></span></div>
+<div id="reference-result" hidden>
 <div id="module-info">
 <figure class="wave-preview">
 <figcaption>Generated output · first 40 ms</figcaption>
@@ -53,7 +52,6 @@
   <li><a id="reference-site">Original project</a></li>
   <li><a id="reference-readme">Module README and validation</a></li>
   <li><a id="reference-photo">Module photo</a></li>
-  <li><a id="reference-documentation">Original manual and schematic</a></li>
 </ul>
 <details id="reference-demos-section" hidden><summary>Original audio demos</summary><ul id="reference-demos"></ul></details>
 </div>
@@ -63,17 +61,20 @@
 <canvas width="800" height="210" id="square" role="img" aria-label="Schmitt output voltage comparison"></canvas>
 <h3>Buffered timing node</h3>
 <canvas width="800" height="210" id="buffered" role="img" aria-label="Buffered output voltage comparison"></canvas>
-<label>Listen to <select id="osc-output"><option>Schmitt trigger</option><option>Buffered timing node</option></select></label>
 </div>
 <p id="reference-status" role="status"></p>
 <p id="reference-stimulus"></p>
+<div class="bar" id="osc-probe" hidden>
+<label>Listening probe <select id="osc-output"><option>Schmitt trigger</option><option>Buffered timing node</option></select></label>
+</div>
 <audio controls preload="metadata" aria-label="Generated circuit audio"></audio>
+<div class="actions">
 <button id="reference-download-audio" type="button">Download WAV</button>
 <button id="reference-download-netlist" type="button">Download SPICE netlist</button>
 <button id="reference-download-vult" type="button">Download Vult</button>
-</section>
-<section class="card" id="bench">
-<div class="panel-head"><h2 id="circuit-name"></h2><span id="circuit-size"></span></div>
+</div>
+</div>
+<div id="live-circuit">
 <div id="stage"><svg id="svg" viewBox="0 0 1000 520" role="group" aria-label="Live circuit visualization" aria-describedby="circuit-summary"></svg><p id="circuit-summary" class="sr"></p></div><div class="meter">
 <div class="trace"><div class="legend"><span>Input</span><span>Probe · <b id="pn"></b></span></div>
 <canvas id="scope" width="300" height="70" role="img" aria-label="Input and listening probe waveforms"></canvas></div>
@@ -94,7 +95,8 @@
 <output id="contact-state" aria-live="polite"></output>
 </fieldset>
 <div id="ctl"></div>
-<details id="graph-evidence" hidden><summary>Component sources</summary><ul id="graph-sources"></ul></details></section>
+<details id="graph-evidence" hidden><summary>Component sources</summary><ul id="graph-sources"></ul></details>
+</div></section>
 <aside class="card"><h2>Inspector</h2>
 <details id="pdf-intake" hidden>
   <summary id="pdf-details-label">PDF details</summary>
@@ -145,8 +147,12 @@
 <div role="tabpanel" id="overview" aria-labelledby="overview-tab">
 <dl id="metadata" class="readings"></dl>
 <p id="scope-note"></p>
+<div class="actions">
 <button id="inspect-checks">View validation →</button>
+<a id="original-source" class="btn" target="_blank" rel="noopener" hidden>Open source file</a>
 <button id="audit" hidden>Inspect source branch</button>
+<a id="monotron-emulator" class="btn" href="monotron.html" target="_blank" rel="noopener" hidden>Open Monotron emulator</a>
+</div>
 </div>
 <div role="tabpanel" id="components" aria-labelledby="parts-tab" hidden><div class="panel-head"><h3>Component audit</h3><span id="edit-count"></span></div>
 <div class="scroll"><table aria-label="Component audit">
@@ -238,7 +244,7 @@
 <div class="library-footer"><button id="import-library">Import circuit</button>
 <small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2" target="_blank" rel="noopener">Circuit2DSP 0.3.2</a> by mdmarinato</small></div>
 </dialog>
-<script src="library.js?v=032"></script>
+<script src="library.js?v=033"></script>
 <script>
 const mount=location.pathname.startsWith('/circuit2vult/')?'/circuit2vult':'';
 const hostedStudio=['/', '/studio'].includes(location.pathname.slice(mount.length)) && location.protocol !== 'file:';
@@ -584,7 +590,6 @@ function changeContacts(state){
   load(active.netlist,null,null,state.item.name,state);
 }
 function load(t,graph,preview,title="Edited netlist",contacts=null){
-  closePlayer();
   routing=contacts;
   $('#switches').hidden=!contacts;
   if(contacts){
@@ -611,9 +616,12 @@ function load(t,graph,preview,title="Edited netlist",contacts=null){
   }
   circuitReady=true;
   $('#current').textContent=title;
-  if(title!=='Monotron · R71 / C21')$('#audit-panel').hidden=true;
+  const monotron=title==='Monotron · R71 / C21';
+  if(!monotron)$('#audit-panel').hidden=true;
   $('#export').hidden=!hostedStudio;
-  $('#audit').hidden=!hostedStudio || title!=='Monotron · R71 / C21';
+  $('#audit').hidden=!hostedStudio || !monotron;
+  $('#monotron-emulator').hidden=!monotron;
+  showOriginalSource(library.find(item=>item.name===title || (monotron && item.mode==='branch')));
   dirty=0;
   $('#circuit-name').textContent=title;
   $('#capture-status').textContent='Browser simulation · 4,096 samples before volume and clipping. Export runs before reloading.';
@@ -1276,7 +1284,7 @@ function clearReferenceResult(){
     selectTab('overview-tab');
     invalidateAnalysis();
   }
-  $('#bench').hidden=false;
+  $('#live-circuit').hidden=false;
   $('#model-checks').hidden=true;
   for(const id of ['parts-tab','t1','t2','verify','probe-hint'])$('#'+id).hidden=false;
   $('#t3').hidden=!hostedStudio;
@@ -1338,7 +1346,6 @@ function showReferenceResult(model, uploaded=false){
   $('#reference-site').href=model.site;
   $('#reference-readme').href=repoDocument(model.readme);
   $('#reference-photo').href=model.photo_url;
-  $('#reference-documentation').href=model.documentation_url;
   const demos=model.reference_audio??[];
   $('#reference-demos-section').hidden=!demos.length;
   $('#reference-demos').replaceChildren(...demos.map(demo=>{
@@ -1368,22 +1375,36 @@ function showReferenceResult(model, uploaded=false){
 function activateReference(title,designer,item,scope){
   invalidateVult();
   const oscillator=item.mode==='player';
-  $('#bench').hidden=true;
-  $('#oscillator-traces').hidden=$('#trace-checks').hidden=!oscillator;
+  $('#live-circuit').hidden=true;
+  $('#oscillator-traces').hidden=$('#osc-probe').hidden=$('#trace-checks').hidden=!oscillator;
   $('#module-info').hidden=$('#reference-download-netlist').hidden=oscillator;
   $('#model-checks').hidden=false;
-  for(const id of ['parts-tab','t1','verify','probe-hint','audit'])$('#'+id).hidden=true;
+  for(const id of ['parts-tab','t1','verify','probe-hint','audit','monotron-emulator'])$('#'+id).hidden=true;
   $('#t2').hidden=oscillator;
   $('#t3').hidden=false;
   referenceResult.hidden=false;
   $('#audit-log').hidden=true;
-  $('#current').textContent=$('#reference-title').textContent=title;
-  $('#reference-designer').textContent=designer;
+  $('#current').textContent=$('#circuit-name').textContent=title;
+  $('#circuit-size').textContent=oscillator?'2 outputs':'1 output';
   invalidateAnalysis();
   $('#export').hidden=$('#export').disabled=false;
   pairs('metadata',[['Circuit',title],['Category',item.category],['Source',designer],['Model',oscillator?'Steady-state oscillator':'Wave Animator']]);
   $('#scope-note').textContent=scope;
-  selectTab('validation-tab');
+  showOriginalSource(item);
+  selectTab('overview-tab');
+}
+function showOriginalSource(item){
+  const link=$('#original-source');
+  link.hidden=!item?.source_asset;
+  if(link.hidden){
+    link.removeAttribute('href');
+    return;
+  }
+  const source=item.source_asset;
+  if(source.startsWith('https://'))link.href=source;
+  else if(hostedStudio)link.href=mount+'/studio/sources/'+item.id+'/'+source.split('/').at(-1);
+  else if(location.protocol==='file:')link.href='../'+source;
+  else link.href=repoDocument(source);
 }
 async function localNetlist(file,type){
   if(type==='application/pdf')return pdfNetlist(file);
@@ -1460,7 +1481,6 @@ async function openFile(file){
   if(playing)$('#play').click();
   referenceAudio.pause();
   stopComparison();
-  closePlayer();
   cancelPendingUpload();
   const version=++uploadVersion;
   clearImportState();
@@ -1495,7 +1515,7 @@ async function openFile(file){
     showPdfIntake(model.pages,model.review,file,type);
     if(model.kind==='verified_reference'){
       showReferenceResult(model,true);
-      setImportState('module','Opened '+$('#reference-title').textContent+'.');
+      setImportState('module','Opened '+model.title+'.');
       return;
     }
     if(model.message){
@@ -1523,21 +1543,11 @@ async function openFile(file){
     if(pendingUpload===request)cancelPendingUpload();
   }
 }
-function closePlayer(){
-  $('#player-host').replaceChildren();
-  $('#player-host').hidden=true;
-  $('#reference-player').setAttribute('aria-expanded','false');
-}
-$('#reference-player').onclick=()=>{
-  if(!$('#player-host').hidden)return closePlayer();
+const monotronEmulator=$('#monotron-emulator');
+if(hostedStudio)monotronEmulator.href=mount+'/references/poc-00';
+monotronEmulator.onclick=()=>{
   if(playing)$('#play').click();
   stopComparison();
-  const player=document.createElement('iframe');
-  player.title='Monotron Delay behavioral player';
-  player.src=hostedStudio?mount+'/references/poc-00':'monotron.html';
-  $('#player-host').replaceChildren(player);
-  $('#player-host').hidden=false;
-  $('#reference-player').setAttribute('aria-expanded','true');
 };
 $('#convert-file').onclick=()=>$('#file').click();
 const dropHint=$('#drop-hint');
@@ -1568,8 +1578,8 @@ $('#file').onchange=e=>{
 addEventListener('dragover',e=>{e.preventDefault();document.body.id='drop'});addEventListener('dragleave',()=>document.body.id='');addEventListener('drop',e=>{e.preventDefault();document.body.id='';openFile(e.dataTransfer.files[0])});
 const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+path;
 </script>
-<script src="audit.js?v=032"></script>
-<script src="instruments.js?v=032"></script>
+<script src="audit.js?v=033"></script>
+<script src="instruments.js?v=033"></script>
 <script src="comparison.js?v=032"></script>
 <script>
 openEntry(library.find(item=>item.id==="rc-low-pass"));

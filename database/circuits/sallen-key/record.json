@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "source_asset": "examples/sallen_key.cir",
   "id": "sallen-key",
   "name": "Sallen-Key low-pass (op-amp)",
   "designer": "Circuit2DSP",

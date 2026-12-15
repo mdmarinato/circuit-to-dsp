@@ -2,11 +2,11 @@
 
 [Circuit2DSP](../README.md) · [Documentation](README.md)
 
-Choose a category in **Circuit library**, then select a circuit. All 13 entries use the same workspace. **Listen**, **Export Vult** and the Inspector follow the selection. Switching circuits stops the previous audio. Open **Validation** to check which evidence applies to the active circuit.
+Choose a category in **Circuit library**, then select a circuit. All 13 entries open in the same bench with **Overview** selected in the Inspector. **Listen** and **Export Vult** follow the selection. Switching circuits stops the previous audio. Open **Validation** to check which evidence applies to the active circuit.
 
 | Category | Circuits | What to check |
 | --- | --- | --- |
-| Effects | Monotron Delay | Probe the R71/C21 branch with R73 and the test load. **Inspect source branch** opens the pin audit. The optional full player models the effect separately. |
+| Effects | Monotron Delay | Probe the R71/C21 branch with R73 and the test load. **Inspect source branch** opens the pin audit. **Open Monotron emulator** opens the full player in a new tab. |
 | Filters | RC low-pass, RC high-pass, loaded RC ladder, three series RLC outputs and Sallen-Key low-pass | Edit values, probe nodes and capture runs. **Run validation** compares OUT with compiled Vult and checks matching ngspice data. |
 | Filters | RC ladder with potentiometer | Set VR1, listen, validate the response and export the selected position. |
 | Oscillators | Relaxation oscillator | Switch between the Schmitt trigger and buffered output. Compare the stored CircuitJS and Vult traces, frequency and RMS error. The four-second preview repeats a Vult cycle with DC removed. |

@@ -6,6 +6,7 @@ import base64
 import hashlib
 from io import BytesIO
 import json
+from mimetypes import guess_type
 import subprocess
 import tempfile
 from pypdfium2 import PdfiumError
@@ -14,7 +15,7 @@ from PIL import Image, UnidentifiedImageError
 
 from circuit2dsp import bmc011
 from circuit2dsp.bmc011_scan import read_scan as read_bmc011_scan
-from circuit2dsp.circuit_catalog import listed_examples
+from circuit2dsp.circuit_catalog import listed_examples, studio_records
 from circuit2vult.triage import page_summary
 from circuit2dsp.circuit_graph import missing_models, parse_text_netlist, to_netlist
 from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_graph, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
@@ -39,6 +40,10 @@ class ConverterHandler(BaseHTTPRequestHandler):
     }
 
     circuit_examples = {"bmc011": bmc011.conversion}
+    studio_sources = {
+        f"/studio/sources/{item['id']}/{Path(item['source_asset']).name}": ROOT / item["source_asset"]
+        for item in studio_records() if not item["source_asset"].startswith("https://")
+    }
 
     @property
     def route(self):
@@ -60,6 +65,11 @@ class ConverterHandler(BaseHTTPRequestHandler):
             return
         if self.route == "/studio/circuits":
             self.reply_json(200, [item for item in listed_examples() if item["id"] in self.circuit_examples])
+            return
+        if self.route in self.studio_sources:
+            source = self.studio_sources[self.route]
+            mime = guess_type(source.name)[0] or "text/plain; charset=utf-8"
+            self.reply(200, mime, source.read_bytes())
             return
         if self.route.startswith("/studio/circuits/"):
             build_example = self.circuit_examples.get(self.route.removeprefix("/studio/circuits/"))

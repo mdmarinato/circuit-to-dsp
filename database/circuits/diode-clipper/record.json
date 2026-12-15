@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "source_asset": "examples/diode_clipper.cir",
   "id": "diode-clipper",
   "name": "Symmetric diode clipper",
   "designer": "Circuit2DSP",

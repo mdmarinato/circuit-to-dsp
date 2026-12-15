@@ -68,7 +68,6 @@ $('#export').onclick = () => {
   }
 };
 async function openEntry(item) {
-  closePlayer();
   cancelPendingUpload();
   clearImportState();
   const version = ++uploadVersion;

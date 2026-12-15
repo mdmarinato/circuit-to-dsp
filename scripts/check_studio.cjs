@@ -92,11 +92,15 @@ async function auditMobileAccessibility(browser) {
     }
     await page.click("#pre");
     await page.getByRole("button",{name:/Wave Animator/}).click();
+    await page.locator("#reference-result").waitFor();
+    await page.getByRole("button",{name:"View validation →"}).press("Enter");
     await page.getByRole("heading",{name:"Circuit record"}).waitFor();
     await check("BMC011 record");
     await page.click("#pre");
     await check("circuit library");
     await page.locator('[data-id="relaxation-oscillator"]').press("Enter");
+    await page.locator("#osc-probe").waitFor();
+    await page.getByRole("button",{name:"View validation →"}).press("Enter");
     await page.waitForSelector("#trace-checks");
     await check("oscillator outputs");
     await page.click("#pre");
@@ -217,6 +221,9 @@ async function main() {
     assert.equal(await page.locator("#entries button").count(),1);
     await page.getByRole("button",{name:/Wave Animator/}).click();
     await page.locator("#reference-result").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#bench #circuit-name").textContent(), "BMC011 Wave Animator");
+    assert.equal(await page.locator("#overview-tab").getAttribute("aria-selected"), "true");
+    assert.ok(await page.locator("#live-circuit").isHidden());
     assert.match(await page.locator("#reference-status").textContent(), /Test reference/);
     assert.equal(await page.locator("#reference-site").getAttribute("href"),
       "https://www.bartonmusicalcircuits.com/saw/index.html");
@@ -224,6 +231,7 @@ async function main() {
       "https://www.bartonmusicalcircuits.com/saw/pic.jpg");
     assert.equal(await page.locator("#reference-demos a").count(), 3);
     await page.waitForFunction(() => document.querySelector("#reference-result audio").duration === 4);
+    await page.click("#inspect-checks");
     const card = page.locator("#reference-card");
     await card.getByText(/18 nominal color-scan cases passed/).waitFor();
     await card.getByText("Paired physical audio pending.", {exact:true}).waitFor();
@@ -386,7 +394,8 @@ async function main() {
       const original = fs.readFileSync(bmcPdf);
       await page.locator("#file").setInputFiles(bmcPdf);
       await page.locator("#reference-result").waitFor({ state: "visible" });
-      assert.match(await page.locator("#reference-title").textContent(), /BMC011/);
+      assert.match(await page.locator("#bench #circuit-name").textContent(), /BMC011/);
+      await page.click("#inspect-checks");
       const recordRequest = page.waitForEvent("download");
       await page.locator("#reference-download-card").click();
       const uploadedCard = JSON.parse(fs.readFileSync(await (await recordRequest).path(), "utf8"));
@@ -442,12 +451,40 @@ async function main() {
       assert.equal(page.url(), studioUrl);
       for (const selector of ["#circuit-workspace", "#validation-tab", "#play", "#export"])
         assert.ok(await page.locator(selector).isVisible(), id + " " + selector);
+      assert.equal(await page.locator("#bench #circuit-name").textContent(), await page.locator("#current").textContent());
+      assert.equal(await page.locator("#overview-tab").getAttribute("aria-selected"), "true");
+      const original = await page.evaluate(id => library.find(entry => entry.id === id).source_asset, id);
+      const sourceLink = page.getByRole("link", { name: "Open source file" });
+      assert.ok(await sourceLink.isVisible(), id);
+      const sourceUrl = new URL(await sourceLink.getAttribute("href"), studioUrl).href;
+      if (original.startsWith("https://")) {
+        assert.equal(sourceUrl, original);
+      } else {
+        assert.equal(sourceUrl, url + "/studio/sources/" + id + "/" + original.split("/").at(-1));
+        const file = await page.request.get(sourceUrl);
+        assert.equal(file.status(), 200);
+        assert.deepEqual(await file.body(), fs.readFileSync(original));
+      }
+      const emulatorLink = page.getByRole("link", { name: "Open Monotron emulator" });
+      if (id === "monotron-delay") {
+        assert.equal(await emulatorLink.count(), 1);
+        const popupPromise = page.waitForEvent("popup");
+        await emulatorLink.click();
+        const emulator = await popupPromise;
+        await emulator.waitForLoadState();
+        assert.equal(emulator.url(), url + "/references/poc-00");
+        assert.match(await emulator.title(), /Monotron Delay behavioral player/);
+        await emulator.close();
+      } else {
+        assert.equal(await emulatorLink.count(), 0);
+      }
       await page.click("#validation-tab");
       assert.ok(await page.locator("#validation").isVisible());
       await page.click("#pre");
     }
     await page.click('[data-id="relaxation-oscillator"]');
     await page.waitForFunction(() => document.querySelector("#trace-summary").textContent.includes("frequency difference"));
+    await page.click("#inspect-checks");
     assert.match(await page.locator("#square-error").textContent(), /RMS error/);
     assert.match(await page.locator("#buffered-error").textContent(), /RMS error/);
     await page.selectOption("#osc-output", {index:1});
@@ -459,6 +496,7 @@ async function main() {
     await page.click("#pre");
     await page.click('[data-id="rc-low-pass"]');
     assert.ok(await page.locator("#bench").isVisible());
+    assert.ok(await page.locator("#live-circuit").isVisible());
     assert.equal(await page.getAttribute("#play","aria-pressed"), "false");
     assert.ok(await page.locator("#reference-source").isHidden());
     const vultSource = await page.request.get(url + "/references/falstad_oscillator.vult");

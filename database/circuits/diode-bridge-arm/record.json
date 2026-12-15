@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "source_asset": "examples/diode_bridge_arm.cir",
   "id": "diode-bridge-arm",
   "name": "Schottky bypass",
   "designer": "Circuit2DSP",

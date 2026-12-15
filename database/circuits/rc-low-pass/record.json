@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "source_asset": "examples/rc_low_pass.cir",
   "id": "rc-low-pass",
   "name": "RC low-pass",
   "designer": "Circuit2DSP",
