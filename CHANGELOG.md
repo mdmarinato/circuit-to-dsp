@@ -16,7 +16,7 @@ No pending changes.
 - Read passive CircuitJS text drawings. Open [CGS26 Analog Logic](docs/references.md#cgs26-analog-logic) from the library, board photo or schematic.
 - Preserve reviewed AC uploads through the public proxy. [Check deployment](docs/deployment.md#runtime-dependencies) with the verified Monotron reference and a 0.5 V divider.
 
-[Release notes](downloads/v0.5.0/README.md) · [Downloads](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.5.0)
+[Release notes](downloads/v0.5.0/README.md) · [Checksums](downloads/v0.5.0/SHA256SUMS.txt) · [Downloads](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.5.0)
 
 ## 0.4.1 · 2026-12-15
 

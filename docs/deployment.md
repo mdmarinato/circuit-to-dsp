@@ -43,26 +43,28 @@ The AC validator prefers the system `libngspice.so.0`. If unavailable on Linux x
 
 The application restart interrupts active requests briefly. Failed loopback checks restore the previous Git revision and restart the service. Verified files under `.venv` and the ignored reference files remain cached. Run `.venv/bin/python scripts/check_deployment.py --public` on the service checkout to verify both public routes after a 0.5.0 update. This sends only a generated divider image and its review. Public network failures do not trigger a rollback.
 
-## Deploy 0.4.1
+## Deploy 0.5.0
 
-Run this in Bash as the service checkout owner. It checks the release commit before loading its deployment script. The dependency versions are unchanged from 0.3.2.
+Run this in Bash as the service checkout owner. The command verifies the tagged commit before loading its deployment script. Keep the existing virtual environment and Node dependencies. See [runtime dependencies](#runtime-dependencies) for the Korg reference and ngspice setup.
 
 ```bash
 (
-  set -eu
+  set -euo pipefail
   cd "$(systemctl show circuit2vult.service -p WorkingDirectory --value)"
-  ref=refs/tags/v0.4.1
-  rev=c8f11e693af619f31833c4b5883c4a7f55dcc5cb
+  ref=refs/tags/v0.5.0
+  rev=8ba495bb82b29b9b2b4e5b3396a8c404b9617eaf
   git fetch --no-tags origin "$ref"
   test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$rev"
   script=$(mktemp)
   trap 'rm -f "$script"' EXIT
   git show "$rev:scripts/deploy-vps.sh" > "$script"
   bash "$script" "$rev" "$ref"
+  .venv/bin/python scripts/check_deployment.py --public
+  .venv/bin/python scripts/check_public.py
 )
 ```
 
-After the local checks pass, confirm the public Studio title shows 0.4.1 and run `python3 scripts/check_public.py` to test both hosts. The deployment script checks loopback only.
+A successful update prints the deployed and previous commits, then checks the two public routes. If only a public check fails, the local service remains on 0.5.0. Verify the Worker and tunnel before retrying.
 
 ## Deployment history
 
