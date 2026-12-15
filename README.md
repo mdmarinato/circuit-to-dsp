@@ -30,7 +30,7 @@ Files can be up to 10 MB. PDFs are limited to 20 pages and standalone images to 
 3. Change R1. In **Compare**, select **Original vs modified**, choose **Prepare audio** and switch between **Listen A**, **Listen B** and **Difference**.
 4. Capture again. Compare the two rows in **Test history** or download the full session with **Export report**. Reloading clears the history.
 
-Nine nominal circuits include ngspice measurements. Other supported settings can still be checked against compiled Vult. Hardware comparisons require a paired recording and calibration. [Measurement methods, limits and exports](docs/studio.md) · [Hardware protocol](docs/physical-validation.md)
+Nine circuits include ngspice measurements for 15 configurations. On either RC ladder, use [Signal path](docs/studio.md#switch-the-signal-path) to change the output capacitor or disconnect the load. Other supported settings can still be checked against compiled Vult. Hardware comparisons require a paired recording and calibration. [Measurement methods, limits and exports](docs/studio.md) · [Hardware protocol](docs/physical-validation.md)
 
 ## Run locally
 

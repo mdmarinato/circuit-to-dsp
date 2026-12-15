@@ -105,6 +105,126 @@ const library = [
     "mode": "simulation",
     "netlist": ".netlist\nR1 in stage 10k\nR2 stage out 15k\nC1 stage 0 100n\nC2 out 0 47n\nRLOAD out 0 22k\n.end",
     "spice": true,
+    "switches": {
+      "load": "RLOAD out 0 22k",
+      "alternate": "C3 out 0 4.7n"
+    },
+    "positions": [
+      {
+        "id": "rc-ladder-c2-disconnected",
+        "name": "Loaded RC ladder \u00b7 C2 \u00b7 load disconnected",
+        "netlist": ".netlist\nR1 in stage 10k\nR2 stage out 15k\nC1 stage 0 100n\nC2 out 0 47n\n.end",
+        "spice": true,
+        "ac": [
+          [
+            125,
+            125.002789,
+            -5.102174,
+            -71.695712
+          ],
+          [
+            500,
+            500.178563,
+            -19.152976,
+            -131.10066
+          ],
+          [
+            2000,
+            2011.501993,
+            -41.210074,
+            -166.164093
+          ],
+          [
+            6000,
+            6328.717051,
+            -60.961919,
+            -175.559659
+          ],
+          [
+            12000,
+            15278.874537,
+            -76.257779,
+            -178.159063
+          ]
+        ]
+      },
+      {
+        "id": "rc-ladder-c3-disconnected",
+        "name": "Loaded RC ladder \u00b7 C3 \u00b7 load disconnected",
+        "netlist": ".netlist\nR1 in stage 10k\nR2 stage out 15k\nC1 stage 0 100n\nC3 out 0 4.7n\n.end",
+        "spice": true,
+        "ac": [
+          [
+            125,
+            125.002789,
+            -2.266701,
+            -42.539764
+          ],
+          [
+            500,
+            500.178563,
+            -10.943404,
+            -85.05769
+          ],
+          [
+            2000,
+            2011.501993,
+            -24.839769,
+            -125.999678
+          ],
+          [
+            6000,
+            6328.717051,
+            -41.516613,
+            -158.088444
+          ],
+          [
+            12000,
+            15278.874537,
+            -56.358425,
+            -170.609991
+          ]
+        ]
+      },
+      {
+        "id": "rc-ladder-c3-connected",
+        "name": "Loaded RC ladder \u00b7 C3 \u00b7 load connected",
+        "netlist": ".netlist\nR1 in stage 10k\nR2 stage out 15k\nC1 stage 0 100n\nC3 out 0 4.7n\nRLOAD out 0 22k\n.end",
+        "spice": true,
+        "ac": [
+          [
+            125,
+            125.002789,
+            -8.046362,
+            -34.029184
+          ],
+          [
+            500,
+            500.178563,
+            -15.321158,
+            -75.712527
+          ],
+          [
+            2000,
+            2011.501993,
+            -27.784516,
+            -111.863491
+          ],
+          [
+            6000,
+            6328.717051,
+            -42.323442,
+            -146.800244
+          ],
+          [
+            12000,
+            15278.874537,
+            -56.524515,
+            -165.064994
+          ]
+        ]
+      }
+    ],
     "ac": [
       [
         125,
@@ -373,6 +493,126 @@ const library = [
     "mode": "simulation",
     "netlist": ".netlist\nVR1 in a 22k\nC1 a 0 10n\nR2 a out 10k\nC2 out 0 4.7n\n.end",
     "spice": true,
+    "switches": {
+      "load": "RLOAD out 0 22k",
+      "alternate": "C3 out 0 47n"
+    },
+    "positions": [
+      {
+        "id": "variable-rc-c2-connected",
+        "name": "RC ladder with potentiometer \u00b7 C2 \u00b7 load connected",
+        "netlist": ".netlist\nVR1 in a 22k\nC1 a 0 10n\nR2 a out 10k\nC2 out 0 4.7n\nRLOAD out 0 22k\n.end",
+        "spice": true,
+        "ac": [
+          [
+            125,
+            125.002789,
+            -7.87462,
+            -8.581903
+          ],
+          [
+            500,
+            500.178563,
+            -8.875809,
+            -32.146506
+          ],
+          [
+            2000,
+            2011.501993,
+            -15.561845,
+            -82.30891
+          ],
+          [
+            6000,
+            6328.717051,
+            -27.347699,
+            -126.60691
+          ],
+          [
+            12000,
+            15278.874537,
+            -40.276896,
+            -154.060932
+          ]
+        ]
+      },
+      {
+        "id": "variable-rc-c3-disconnected",
+        "name": "RC ladder with potentiometer \u00b7 C3 \u00b7 load disconnected",
+        "netlist": ".netlist\nVR1 in a 22k\nC1 a 0 10n\nR2 a out 10k\nC3 out 0 47n\n.end",
+        "spice": true,
+        "ac": [
+          [
+            125,
+            125.002789,
+            -4.329641,
+            -55.339443
+          ],
+          [
+            500,
+            500.178563,
+            -14.676911,
+            -90.224677
+          ],
+          [
+            2000,
+            2011.501993,
+            -28.546258,
+            -125.455826
+          ],
+          [
+            6000,
+            6328.717051,
+            -44.928323,
+            -157.126249
+          ],
+          [
+            12000,
+            15278.874537,
+            -59.701472,
+            -170.137103
+          ]
+        ]
+      },
+      {
+        "id": "variable-rc-c3-connected",
+        "name": "RC ladder with potentiometer \u00b7 C3 \u00b7 load connected",
+        "netlist": ".netlist\nVR1 in a 22k\nC1 a 0 10n\nR2 a out 10k\nC3 out 0 47n\nRLOAD out 0 22k\n.end",
+        "spice": true,
+        "ac": [
+          [
+            125,
+            125.002789,
+            -8.903133,
+            -30.931005
+          ],
+          [
+            500,
+            500.178563,
+            -15.429964,
+            -75.961673
+          ],
+          [
+            2000,
+            2011.501993,
+            -28.628331,
+            -121.382864
+          ],
+          [
+            6000,
+            6328.717051,
+            -44.940928,
+            -155.754199
+          ],
+          [
+            12000,
+            15278.874537,
+            -59.70381,
+            -169.561615
+          ]
+        ]
+      }
+    ],
     "ac": [
       [
         125,

@@ -37,7 +37,7 @@ function resetComparison() {
   modePicker.value = 'io';
 }
 function configureComparison() {
-  const canCompile = hostedStudio && !!NI.out && !C.some(c=>c.n.startsWith('VR'));
+  const canCompile = hostedStudio && !!NI.out && C.filter(isPot).length<=1;
   const available = {io:!!NI.out, spice:canCompile && !!matched, edit:!!NI.out && C.some(c=>c.v!==c.v0),
     runs:!!selectedRuns, vult:canCompile, hardware:canCompile};
   for (const option of modePicker.options) option.disabled = available[option.value]===false;

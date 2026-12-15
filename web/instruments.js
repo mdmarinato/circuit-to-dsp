@@ -96,7 +96,7 @@ async function openEntry(item) {
   clearReferenceResult();
   selectTab('overview-tab');
   $('#measure-tab').click();
-  load(item.netlist, null, null, item.mode === 'branch' ? 'Monotron · R71 / C21' : item.name);
+  load(item.netlist, null, null, item.mode === 'branch' ? 'Monotron · R71 / C21' : item.name, configureContacts(item));
 }
 
 // Use fresh solver state for offline tests. Never disturb the listening probe or live history.
@@ -124,7 +124,7 @@ function signature(netlist) {
   return isolated(netlist, () => C.map(c =>
     [c.n, nodes[c.o], nodes[c.a], nodes[c.b], c.v?.toPrecision(14)].join(':')).sort().join('|'));
 }
-const references = new Map(library.filter(item => item.ac).map(item => [signature(item.netlist), item]));
+const references = new Map(library.flatMap(item => [item,...(item.positions || [])]).filter(item => item.ac).map(item => [signature(item.netlist), item]));
 const impulse = new Float64Array(8192);
 impulse[0] = 1;
 function spectrum(signal, hz) {

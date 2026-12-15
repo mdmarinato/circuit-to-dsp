@@ -15,6 +15,6 @@ The Studio and Chromium/ngspice suite reproduce the R71/C21/R73 audit and open-w
 
 ## Device and screen reader checks
 
-The Chromium suite has an optional axe test for the Studio, A/B panel, scan review, a proposal with an unresolved value, and BMC011 record at 320 px. Run `AXE_CORE=/path/to/axe.min.js python scripts/check_studio.py` with axe-core 4.10.3 and the test dependencies. Automated coverage also includes keyboard navigation to the next invalid proposal field. [Studio audit](audit/studio-upload.md)
+Run `python scripts/check_studio.py` after installing the test dependencies. Chromium and axe-core 4.10.3 check eight states at 320 px, including the library, oscillator, switched ladder and scan review. Keyboard tests exercise the load switch, capacitor selector and navigation to unresolved fields. [Studio audit](audit/studio-upload.md)
 
 On a physical device, test file selection and coordinate review with the on-screen keyboard, touch, zoom, and orientation changes. Repeat with VoiceOver or TalkBack and record focus, control names, and announcements during import, review, and export. Include the device, version, and reproduction steps.

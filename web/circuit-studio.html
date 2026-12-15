@@ -76,6 +76,12 @@
 <label>Volume <input id="vol" type="range" min="0" max="1" step=".01" value=".4"></label>
 <label>Listening probe <select id="probe-node"></select></label>
 </div>
+<fieldset id="switches" hidden>
+<legend>Signal path</legend>
+<label>Output capacitor <select id="capacitor-contact"></select></label>
+<button type="button" id="load-contact" aria-pressed="false">Output load · 22 kΩ</button>
+<output id="contact-state" aria-live="polite"></output>
+</fieldset>
 <div id="ctl"></div>
 <details id="graph-evidence" hidden><summary>Component sources</summary><ul id="graph-sources"></ul></details></section>
 <aside class="card"><h2>Inspector</h2>
@@ -372,6 +378,7 @@ function controls(){
       <div class="part-actions"><select aria-label="${c.n} preset"></select>
       <button type="button" aria-label="Reset ${c.n}">Reset</button></div>`;
     const slider=box.querySelector('input'), presets=box.querySelector('select');
+    slider.value=pot?Math.round(100*c.v/c.v0):Math.log10(c.v/c.v0);
     const values=pot?[1,25,50,75,100]:[-1,-.5,0,.5,1];
     presets.add(new Option('Custom',''));
     presets.options[0].disabled=true;
@@ -463,13 +470,44 @@ function showGraphSources(graph, preview){
     if(first)selectSource(first.textContent);
   }
 }
-function load(t,graph,preview,title="Edited netlist"){
+let routing = null;
+function configureContacts(item){
+  const panel=$('#switches');
+  panel.hidden=!item?.switches;
+  if(panel.hidden)return null;
+  const positions=[item,...item.positions];
+  const caps=[...new Set(positions.map(p=>p.netlist.split('\n').find(line=>/^C[23] /.test(line))))];
+  $('#capacitor-contact').replaceChildren(...caps.map(line=>{
+    const [id,,,value]=line.split(' ');
+    return new Option(id+' · '+value+'F',id);
+  }));
+  const state={item,positions,values:new Map(),loaded:item.netlist.includes('RLOAD '),capacitor:'C2'};
+  $('#load-contact').onclick=()=>{state.loaded=!state.loaded; changeContacts(state);};
+  $('#capacitor-contact').onchange=e=>{state.capacitor=e.target.value;changeContacts(state);};
+  return state;
+}
+function changeContacts(state){
+  cancelPendingUpload();
+  ++uploadVersion;
+  for(const part of C)state.values.set(part.n,part.v);
+  const active=state.positions.find(p=>p.netlist.includes(state.capacitor+' ') &&
+    p.netlist.includes('RLOAD ')===state.loaded);
+  load(active.netlist,null,null,state.item.name,state);
+}
+function load(t,graph,preview,title="Edited netlist",contacts=null){
+  routing=contacts;
+  $('#switches').hidden=!contacts;
+  if(contacts){
+    $('#load-contact').setAttribute('aria-pressed',String(contacts.loaded));
+    $('#contact-state').textContent=contacts.capacitor+' connected · load '+(contacts.loaded?'connected':'disconnected');
+  }
   resetMeasurement();
   invalidateVult();
   const previous=[C,nodes,NI,N,M,Ainv,probe,x];
   try{
     if(graph)loadGraph(graph);
     else parse(t);
+    if(contacts)for(const part of C)part.v=contacts.values.get(part.n)??part.v0;
     build();
   }
   catch(error){

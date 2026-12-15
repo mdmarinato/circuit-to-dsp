@@ -271,3 +271,8 @@ input[type=checkbox] { accent-color:var(--a); }
 .part-actions { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap }
 .part-actions :is(select,button) { min-width:0; flex:1 1 auto; padding:5px; font-size:12px }
 .k output { float:none; display:block; overflow-wrap:anywhere }
+#switches { min-width:0; border:1px solid var(--line); border-radius:8px; margin:14px 0 0; display:flex; flex-wrap:wrap; gap:10px; align-items:center }
+#switches legend { color:var(--a); padding:0 6px }
+#switches label { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+#switches output { font-size:13px; color:var(--dim) }
+#load-contact[aria-pressed=true] { color:var(--a); border-color:var(--a) }

@@ -6,6 +6,7 @@
     "vult": "0.4.15"
   },
   "devDependencies": {
+    "axe-core": "4.10.3",
     "playwright": "1.62.1"
   },
   "version": "0.3.2"

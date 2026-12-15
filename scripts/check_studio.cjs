@@ -49,7 +49,7 @@ async function auditMobileAccessibility(browser) {
   });
   try {
     await page.goto(url + "/");
-    await page.addScriptTag({path: process.env.AXE_CORE});
+    await page.addScriptTag({path: process.env.AXE_CORE || require.resolve("axe-core/axe.min.js")});
     async function check(state) {
       const findings = await page.evaluate(async () => ({
         overflow: document.documentElement.scrollWidth > innerWidth,
@@ -92,6 +92,16 @@ async function auditMobileAccessibility(browser) {
     await page.getByRole("button",{name:/Wave Animator/}).click();
     await page.getByRole("heading",{name:"Circuit record"}).waitFor();
     await check("BMC011 record");
+    await page.click("#pre");
+    await check("circuit library");
+    await page.locator('[data-id="relaxation-oscillator"]').press("Enter");
+    await page.waitForSelector("#trace-checks");
+    await check("oscillator outputs");
+    await page.click("#pre");
+    await page.locator('[data-id="variable-rc"]').press("Enter");
+    await page.locator("#load-contact").press("Space");
+    await page.locator("#capacitor-contact").press("End");
+    await check("switched RC ladder");
   } finally {
     await page.close();
   }
@@ -102,7 +112,7 @@ async function main() {
     executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
   });
   try {
-    if(process.env.AXE_CORE)await auditMobileAccessibility(browser);
+    await auditMobileAccessibility(browser);
     const page = await browser.newPage();
     await page.route("**/*", route => {
       const requestUrl = new URL(route.request().url());
@@ -305,6 +315,29 @@ async function main() {
         return validation.fidelity;
       } finally { row[2]=saved; }
     }),"Failed");
+    for (const id of ["rc-ladder", "variable-rc"]) {
+      await page.click("#pre");
+      await page.click('[data-id="' + id + '"]');
+      await page.click("#validation-tab");
+      const positions = new Set();
+      for (const capacitor of ["C2","C3"]) {
+        await page.selectOption("#capacitor-contact", capacitor);
+        for (const loaded of [true,false]) {
+          if (await page.getAttribute("#load-contact","aria-pressed") !== String(loaded))
+            await page.locator("#load-contact").press("Space");
+          const netlist = await page.inputValue("#net");
+          assert.ok(netlist.includes(capacitor+" out 0 "));
+          assert.equal(netlist.includes("RLOAD out 0"), loaded);
+          await page.click("#verify");
+          await page.waitForFunction(() => validation !== null);
+          const result = await page.evaluate(() => validation);
+          assert.equal(result.fidelity,"Passed",result.detail);
+          assert.equal(result.points.length,5);
+          positions.add(result.matched_reference);
+        }
+      }
+      assert.equal(positions.size,4);
+    }
     await page.click("#pre");
     await page.fill("#search","variable-rc");
     await page.locator("#entries button").click();
@@ -319,6 +352,11 @@ async function main() {
       assert.equal(result.matched_reference, null);
       assert.ok(result.source.includes("return filter_sample(x, " + percent/100 + ");"));
     }
+    assert.ok(await page.evaluate(() => !modePicker.querySelector('[value=vult]').disabled));
+    await page.click("#load-contact");
+    assert.equal(await page.inputValue('#ctl input[data-n="VR1"]'), "75");
+    assert.equal(await page.evaluate(() => validation), null);
+    await page.click("#load-contact");
     const potFile = page.waitForEvent("download");
     await page.click("#export");
     assert.match(fs.readFileSync(await (await potFile).path(),"utf8"), /return filter_sample\(x, 0\.75\)/);
