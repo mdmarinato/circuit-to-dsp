@@ -108,6 +108,7 @@ def check_reference(work):
     # Hold the block assignment and net graph fixed to isolate each value.
     for name, label, value in (
         ("R71", "9.4K", 9400.0), ("C21", "6600p", 6.6e-9),
+        ("C23", "68n", 68e-9), ("C28", "56n", 56e-9), ("R67", "12K", 12000.0),
         ("C18", "0.02u", 2e-8), ("C19", "6800p", 6.8e-9), ("R82", "22K", 22000.0),
     ):
         changed_components = [

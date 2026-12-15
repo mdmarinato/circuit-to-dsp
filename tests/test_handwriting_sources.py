@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
-from scripts.prepare_handwriting import FIXTURES, annotations, verified
+from scripts.prepare_handwriting import FIXTURES, annotations, group_layouts, verified
 
 
 class SourceTests(TestCase):
@@ -49,3 +49,31 @@ class SourceTests(TestCase):
         for line in ("", "6 .5 .5 1 1", "0 .5 .5 1", "1 nan .5 .1 .1", "2 .2 .2 .5 .5", "1 .5 .5 .5 0"):
             with self.subTest(line=line), self.assertRaises(ValueError):
                 annotations(line)
+
+    def test_grouping_ignores_position_scale_rotation_and_annotation_order(self):
+        def drawing(key, points, split="reserved"):
+            return dict(
+                sha256=key,
+                split=split,
+                size=[200, 100],
+                boxes=[[c, x / 200, y / 100, 0.01, 0.02] for c, x, y in points],
+            )
+
+        original = [(1, 10, 10), (2, 50, 10), (1, 50, 40)]
+        records = [
+            drawing("b", original, "development"),
+            drawing("a", [(c, 110 - y * 2, 2 * x - 5) for c, x, y in reversed(original)]),
+            drawing("c", [(1, 10, 10), (2, 50, 10), (1, 50, 16)]),
+            drawing("d", [(1, 10, 10), (1, 50, 10), (1, 50, 40)]),
+            drawing("e", original[:2]),
+            dict(sha256="f", split="reserved"),
+        ]
+        group_layouts(records)
+        self.assertEqual(
+            [x["split"] for x in records],
+            ["development", "quarantine", "reserved", "reserved", "unclassified", "unclassified"],
+        )
+        self.assertEqual(records[0]["layout_group"], records[1]["layout_group"])
+        self.assertNotEqual(records[0]["layout_group"], records[2]["layout_group"])
+        self.assertNotEqual(records[0]["layout_group"], records[3]["layout_group"])
+        self.assertEqual(records[0]["layout_group"], "a")

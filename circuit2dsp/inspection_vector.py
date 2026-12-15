@@ -120,14 +120,16 @@ def kicad_report(page, rails):
     return {"mode": "KiCad", "components": items, "ports": rails, **graph}
 
 
-def vector_report(page):
+def vector_report(page, *, monotron=False):
     if len(page.chars) > 30000 or len(page.rects) > 1600 or len(page.curves) + len(page.lines) > 8000:
         raise ValueError("Too many objects. Crop the source page.")
     words = [
         {"text": word["text"], "box": bounds(word)}
         for word in page.extract_words(x_tolerance=1, y_tolerance=1)
     ]
-    parts, rails = labels(words)
+    # The F references on this sheet denote JFETs. Reserve their model
+    # captions before generic nearest-label matching can assign them to ICs.
+    parts, rails = labels([w for w in words if not monotron or w["text"] != "2SK433"])
     if page.pdf.metadata.get("Producer") == "KiCad PDF" and (report := kicad_report(page, rails)):
         return report
     shapes = list(capacitor_pairs(page.rects))
@@ -165,6 +167,10 @@ def vector_report(page):
                 segments.append([*min(a, b), *max(a, b)])
     if len(segments) > 1800 or len(circles) > 400 or len(shapes) > 800:
         raise ValueError("Too many lines. Crop to a single circuit.")
+    if monotron:
+        from circuit2dsp.monotron_symbols import recover_jfets, attach_delay
+
+        jfets = recover_jfets(words, circles, segments)
     # Three contracting bars and a vertical stem mark a ground reference.
     bars = {(round((x + u) / 2, 1), round(y, 1)): u - x for x, y, u, v in segments if y == v}
     for x, y, u, v in segments:
@@ -205,6 +211,9 @@ def vector_report(page):
         ):
             shapes.append(part("transistor", box, pins))
     associate(parts, shapes)
+    if monotron:
+        parts.extend(jfets)
+        attach_delay(parts, [bounds(r) for r in page.rects], segments)
     graph = trace_wires(
         segments, parts, lambda x, y: (round(x), round(y)) in dots, tolerance=0.48, gap_limit=1.8
     )

@@ -70,20 +70,25 @@ const schematicInspection = (() => {
           'stroke-width':selected?2:1});
       }
     }
-    if (selected?.pins?.length===2 && $('#inspection-wires').checked) {
-      const font = map.viewBox.baseVal.width / 38;
-      for (const {point:[cx,cy],net} of selected.pins) {
+    const namedPins=selected?.pins?.length && selected.pins.every(pin=>pin.role);
+    if ((selected?.pins?.length===2 || namedPins) && $('#inspection-wires').checked) {
+      const chip = namedPins && selected.pins.length===16;
+      const font = map.viewBox.baseVal.width / (chip?64:38);
+      for (const {point:[cx,cy],net,role} of selected.pins) {
+        const side = chip ? (Number(role)<=8?-1:1) : role==='gate'?-1:0;
+        const y = side ? cy+font*.32 : cy+(role==='source'?1.4:-.7)*font;
         mark('circle',{cx,cy,r:font*.35,fill:net?'#b73707':'#993e73',stroke:'white','stroke-width':1});
-        mark('text',{x:cx,y:cy-font*.7,'font-size':font,'font-weight':700,'text-anchor':'middle',
+        mark('text',{x:cx+side*font*.85,y,'font-size':font,'font-weight':700,
+          'text-anchor':side<0?'end':side>0?'start':'middle',
           'paint-order':'stroke',stroke:'white','stroke-width':3,fill:'#172938'});
-        map.lastElementChild.textContent=net||'?';
+        map.lastElementChild.textContent=(role?role+' · ':'')+(net||'?');
       }
     }
     $('#inspection-detail').textContent = selected
       ? [selected.id||'Unlabelled',selected.kind,selected.text,selected.evidence,
           selected.value_hint && 'Check reading '+selected.value_hint.text,
           selected.polarity_hint && 'Check '+selected.polarity_hint.mark+' at '+selected.polarity_hint.first,
-          selected.pins?.length?'Pin groups '+selected.pins.map(p=>p.net||'unresolved').join(' / '):'Pins unresolved']
+          selected.pins?.length?'Pin groups '+selected.pins.map(p=>(p.role?p.role+' · ':'')+(p.net||'unresolved')).join(' / '):'Pins unresolved']
           .filter(Boolean).join(' · ')
       : 'Choose a row to magnify the symbol or label. Verify all readings and wire groups before use.';
   }

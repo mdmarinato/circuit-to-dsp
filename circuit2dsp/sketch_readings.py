@@ -125,6 +125,51 @@ def captions(ink, shapes):
     return crops
 
 
+def separate_voltage(crop):
+    """Find a voltage suffix joined to the previous digit only at the baseline."""
+    _, groups, stats, _ = cv2.connectedComponentsWithStats(crop)
+    glyphs = sorted(enumerate(stats[1:], 1), key=lambda g: g[1][0])
+    if not glyphs:
+        return None
+    index, (x, y, w, h, _) = glyphs[-1]
+    if h < 14 or not 1.35 * h <= w <= 2.25 * h:
+        return None
+    ink = groups[y : y + h, x : x + w] == index
+    # Locate a narrow band of ink spanning a clear valley between the tops.
+    bridge = (~ink[: int(0.70 * h)].any(axis=0)) & (ink.sum(axis=0) <= 0.18 * h)
+    columns = np.arange(w)
+    bridge &= (columns >= 0.35 * w) & (columns <= 0.63 * w)
+    runs = np.flatnonzero(np.diff(np.r_[False, bridge, False])).reshape(-1, 2)
+    gaps = [(a, b) for a, b in runs if b - a >= 0.12 * h]
+    if len(gaps) != 1:
+        return None
+    a, b = gaps[0]
+    unit = ink[:, b:]
+    unit = unit[unit.any(axis=1)]
+    height, width = unit.shape
+    if height < 0.5 * h or not 0.5 * height <= width <= 1.35 * height:
+        return None
+    # The two arms of a V must converge to one central foot.
+    top = unit[: height // 4].any(axis=0)
+    foot = np.flatnonzero(unit[-max(1, height // 10) :].mean(axis=0) > 0.5)
+    if not (
+        top[: width // 4].any()
+        and top[-width // 4 :].any()
+        and not top[width // 3 : 2 * width // 3].any()
+        and len(foot)
+        and np.ptp(foot) < 0.50 * width
+        and 0.27 * width < np.mean(foot) < 0.73 * width
+    ):
+        return None
+    # Add white space between the remaining strokes without altering the ink.
+    digits = crop[:, : x + (a + b) // 2]
+    spans = np.flatnonzero(np.diff(np.r_[False, digits.any(axis=0), False])).reshape(-1, 2)
+    if not 1 <= len(spans) <= 6:
+        return None
+    pad = max(1, round(0.21 * h))
+    return np.hstack([np.pad(digits[:, a:b], ((0, 0), (pad, pad))) for a, b in spans])
+
+
 def read_strip(crops, height, *, reactive=False):
     """One bounded OCR invocation per scale, keeping row ownership by position."""
     alphabet = "0123456789.,AVmKkRΩ" + ("FHpnuµμ" if reactive else "")
@@ -167,7 +212,12 @@ def read_strip(crops, height, *, reactive=False):
 def supports_token(crop, token):
     """Check independent ink evidence for dropped digits and inserted decimal points."""
     glyphs = sorted(cv2.connectedComponentsWithStats(crop)[2][1:], key=lambda g: g[0])
-    if len(token) != len(glyphs):
+    if glyphs and len(glyphs) == len(token) + 1:
+        # A small speck above the first glyph cannot be a baseline decimal.
+        x, y, w, h, area = glyphs[0]
+        if area <= 6 and max(w, h) <= 3 and y + h < crop.shape[0] * 0.35 and x + w <= glyphs[1][0]:
+            glyphs = glyphs[1:]
+    if not token or len(token) != len(glyphs):
         return False
     height = max(g[3] for g in glyphs)
     for char, (x, y, w, h, area) in zip(token, glyphs):
@@ -232,6 +282,15 @@ def suggest_readings(ink, shapes, angle=None):
     reactive = any(s["kind"] in ("capacitor", "inductor") for s in shapes)
     options = {}
     batches = [crops]
+    # Use this fallback only for sources. A resistance arch cannot be a V.
+    if any(s["kind"] == "source candidate" for s in shapes):
+        separated = [
+            (digits, box, "V")
+            for crop, box, unit in crops
+            if not unit and (digits := separate_voltage(crop)) is not None
+        ]
+        if separated:
+            batches.append(separated)
     if angle is not None:
         # Level individual labels on a padded canvas. Preserve the original
         # image coordinates for association and review.
@@ -267,6 +326,9 @@ def suggest_readings(ink, shapes, angle=None):
                     choices.append((distance, index))
             choices.sort()
             if choices and (len(choices) == 1 or choices[1][0] > 1.4 * choices[0][0]):
+                mark = shapes[choices[0][1]].get("polarity_hint")
+                if mark and token.endswith("V") != (mark["mark"] == "positive"):
+                    continue
                 key = (tuple(box), token)
                 options.setdefault(choices[0][1], {})[key] = {
                     "text": token,

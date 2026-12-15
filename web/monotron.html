@@ -181,6 +181,17 @@ fun multiFeedback(x:real, ri:real, rg:real, rf:real, cg:real, cf:real) : real {
   z2 = feed - (1.0-a+b)*norm*y;
   return y;
 }
+// Saturated Shockley JFET with a source resistor. Solve Vs = R * Idss *
+// ((Vg - Vs + |Vp|) / |Vp|)^2 for the physical root, relative to ground.
+fun sourceVoltage(gate:real, resistance:real) : real {
+  val pinch = 0.8;
+  val idss = 0.0003;
+  val head = gate + pinch;
+  if (head &lt;= 0.0) { return 0.0; }
+  val factor = resistance * idss / (pinch * pinch);
+  val overdrive = 2.0 * head / (1.0 + pow(1.0 + 4.0 * factor * head, 0.5));
+  return factor * overdrive * overdrive;
+}
 fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:real,
                cutoff:real, seconds:real, feedback:real, volume:real, probe:real) : real {
   mem lfo:real;
@@ -193,6 +204,7 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   mem state18:real;
   mem state19:real;
   mem state21:real;
+  mem state20:real;
   mem state30:real;
   mem state33:real;
   mem feedbackBus:real;
@@ -208,6 +220,7 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   val r61 = 3.3000000000e+02;
   val c18 = 1.0000000000e-08;
   val c19 = 3.3000000000e-09;
+  val r67 = 1.0000000000e+04;
   val r65 = 2.2000000000e+02;
   val r78 = 3.3000000000e+03;
   val r73 = 5.6000000000e+03;
@@ -219,6 +232,8 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   val c26 = 1.0000000000e-05;
   val r79 = 1.0000000000e+04;
   val c27 = 1.0000000000e-05;
+  val c23 = 4.7000000000e-08;
+  val c28 = 4.7000000000e-08;
   val r74 = 1.5000000000e+04;
   val r75 = 1.5000000000e+04;
   val c24 = 3.3000000000e-09;
@@ -272,21 +287,31 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
 
   // IC5 pins 12-14. R81 feeds C30 in parallel with the C33/VR7A branch.
   val wet = multiFeedback(delayed, r82, r77, r76, c31, c29);
+  // Reduce the loaded VR7A wiper to a Thevenin source. R58 and C20
+  // draw current from the pot even while the delay feedback is changing.
+  val control = if feedback &lt; 0.0 then 0.0 else (if feedback &gt; 1.0 then 1.0 else feedback);
+  val amount = control * control;
+  val wiperR = vr7a * amount * (1.0-amount);
+  val k20 = 96000.0*c20;
+  val k33 = 96000.0*c33;
+  val g20 = 1.0/(r58 + wiperR + 1.0/k20);
+  val potG = 1.0/vr7a + amount*amount*g20;
+  val divider = 1.0/(1.0 + potG/k33);
+  val g33 = potG * divider;
+  val history = amount*g20*state20*divider;
   val g30 = 96000.0*c30;
-  val g33 = 1.0/(vr7a + 1.0/(96000.0*c33));
-  val node = (wet/r81 + g30*state30 + g33*state33) / (1.0/r81 + g30 + g33);
-  val i33 = g33 * (node - state33);
-  val echo = vr7a * i33;
+  val node = (wet/r81 + g30*state30 + g33*state33 + history) / (1.0/r81 + g30 + g33);
+  val i33 = g33 * (node - state33) - history;
+  val echo = node - state33 - i33/k33;
+  val i20 = g20 * (amount*echo - state20);
+  state20 = state20 + 2.0*i20/k20;
   state30 = 2.0*node - state30;
-  state33 = state33 + 2.0*i33/(96000.0*c33);
+  state33 = state33 + 2.0*i33/k33;
 
   // IC4D virtual ground. Both line channels receive the same mono input.
   val lineR = 1.0 / (1.0/r41 + 1.0/r42 + 1.0/r56);
   val lineV = line*lineR*(1.0/r41 + 1.0/r42);
-  // Square the control for finer adjustment below sustained feedback.
-  val amount = feedback * feedback;
-  val mix = -r61 * (couple(vco, r55*c12)/r55 + couple(lineV, lineR*c15)/lineR
-                  + couple(echo*amount, r58*c20)/r58);
+  val mix = -r61 * (couple(vco, r55*c12)/r55 + couple(lineV, lineR*c15)/lineR + i20);
 
   // Q12/Q13 share the bias from Q11. Solve both nodes together, with
   // the lower terminal of C18 driven through R78 and R73 || (R71 + C21).
@@ -315,17 +340,17 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   drop12 = mix - q12;
   drop13 = q12 - q13;
 
-  // Estimated F3 follower gain, IC4C gain and soft D1/D2 clamp. Feed the AC bus
+  // Self-biased F3 follower, IC4C gain and soft D1/D2 clamp. Feed the AC bus
   // back on the next sample. Approximate the C26 load with the send input.
-  val follower = 0.75*q13;
+  val follower = sourceVoltage(q13, r67) - sourceVoltage(0.0, r67);
   val drive = couple(follower, r69*c17) * r59/r69;
   val audio = couple(follower + 0.55*tanh(drive/0.55), r79*c26);
   feedbackBus = audio;
 
-  // IC5 pins 15-16. Approximate clock loss with a time-dependent pole.
+  // IC5 pins 15-16. Approximate the two clock-dependent integrator losses.
   val send = multiFeedback(couple(audio, r79*c27), r79, r74, r75, c24, c25);
-  val clockRC = 0.000016 * pow(tapTime/0.03, 0.5);
-  delay[cursor] = pole(tanh(send), clockRC);
+  val clockR = 220.0 * pow(tapTime/0.03, 0.5);
+  delay[cursor] = pole(pole(tanh(send), clockR*c23), clockR*c28);
   cursor = (cursor + 1) % 16384;
   // Separate IC6A monitor paths. C40 is treated as a link.
   val pin7 = tanh(amplifier(audio*volume, r87, c41, r88, c45));
@@ -346,7 +371,9 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   if (probe &lt; 9.5) { return q12; }
   if (probe &lt; 10.5) { return q13; }
   if (probe &lt; 11.5) { return send; }
-  return wet;
+  if (probe &lt; 12.5) { return wet; }
+  if (probe &lt; 13.5) { return follower; }
+  return i20*r58;
 }
 fun process(input:real) : real {
   return instrument(input, 220.0, 1.0, 2.0, 0.15, 0.0, 1800.0, 0.18, 0.45, 0.7, 0.0);
@@ -356,8 +383,8 @@ fun noteOff(note:int, channel:int) {}
 fun controlChange(control:int, value:int, channel:int) {}
 </pre></details>
   <details><summary>Build fingerprints · SHA-256</summary><pre>PDF     ce0d8d050366265ff3b909af76357342763815105aacfebd1146abd0c52020ae
-Vult    db3ac20dc58459db3ff9bf6e1a6e169f23e3f8b87da2495d1ae1c765adb57929
-JS      ecf98088b85f76657824a15fad2b963d4015257acb7ba013f16d915be509ee4b</pre></details>
+Vult    e1ee8d8d89784dea9e4b9b8bdeb0d6ba3e4921254313b364decd3c0ae1bdcb08
+JS      3585f0d97889937e54c19bc89724540134112138d3584c14c9b5e6a2f4e5f85e</pre></details>
 <details><summary>Extraction evidence</summary><pre>VCO: 19 candidates; e.g. C10 on page 1.
 LFO: 22 candidates; e.g. AHC14 on page 1.
 VCF: 17 candidates; e.g. C14 on page 1.
@@ -448,12 +475,22 @@ this.Player_multiFeedback = function(_ctx,x,ri,rg,rf,cg,cf){
    _ctx.z2 = (feed + (- (norm * y * (1. + b + (- a)))));
    return y;
 }
-this.Player__ctx_type_6_init = function(){
+this.Player_sourceVoltage = function(gate,resistance){
+   var pinch = 0.8;
+   var idss = 0.0003;
+   var head = (gate + pinch);
+   if((head <= 0.))return 0.;
+   var factor = ((idss * resistance) / (pinch * pinch));
+   var overdrive = ((2. * head) / (1. + this.pow((1. + (4. * factor * head)),0.5)));
+   return (factor * overdrive * overdrive);
+}
+this.Player__ctx_type_7_init = function(){
    var _ctx = {};
    _ctx.tapTime = 0.;
    _ctx.state33 = 0.;
    _ctx.state30 = 0.;
    _ctx.state21 = 0.;
+   _ctx.state20 = 0.;
    _ctx.state19 = 0.;
    _ctx.state18 = 0.;
    _ctx.phase = 0.;
@@ -474,11 +511,11 @@ this.Player__ctx_type_6_init = function(){
    _ctx._inst1456 = this.Player__ctx_type_2_init();
    _ctx._inst1356 = this.Player__ctx_type_2_init();
    _ctx._inst1297 = this.Player__ctx_type_1_init();
-   _ctx._inst119b = this.Player__ctx_type_5_init();
-   _ctx._inst1019 = this.Player__ctx_type_0_init();
+   _ctx._inst1197 = this.Player__ctx_type_1_init();
+   _ctx._inst109b = this.Player__ctx_type_5_init();
    return _ctx;
 }
-this.Player_instrument_init = function() { return this.Player__ctx_type_6_init(); }
+this.Player_instrument_init = function() { return this.Player__ctx_type_7_init(); }
 this.Player_instrument = function(_ctx,line,pitch,gate,rate,depth,square,cutoff,seconds,feedback,volume,probe){
    var c12 = 1e-06;
    var r55 = 100000.;
@@ -491,6 +528,7 @@ this.Player_instrument = function(_ctx,line,pitch,gate,rate,depth,square,cutoff,
    var r61 = 330.;
    var c18 = 1e-08;
    var c19 = 3.3e-09;
+   var r67 = 10000.;
    var r65 = 220.;
    var r78 = 3300.;
    var r73 = 5600.;
@@ -502,6 +540,8 @@ this.Player_instrument = function(_ctx,line,pitch,gate,rate,depth,square,cutoff,
    var c26 = 1e-05;
    var r79 = 10000.;
    var c27 = 1e-05;
+   var c23 = 4.7e-08;
+   var c28 = 4.7e-08;
    var r74 = 15000.;
    var r75 = 15000.;
    var c24 = 3.3e-09;
@@ -563,17 +603,32 @@ this.Player_instrument = function(_ctx,line,pitch,gate,rate,depth,square,cutoff,
    var tap = ((((16384|0) + _ctx.cursor + (- whole)) % (16384|0))|0);
    var delayed = ((blend * _ctx.delay[(((16383|0) + tap) % (16384|0))]) + (_ctx.delay[tap] * (1. + (- blend))));
    var wet = this.Player_multiFeedback(_ctx._inst49b,delayed,r82,r77,r76,c31,c29);
+   var control = 0.0;
+   if((feedback < 0.))control = 0.;
+   else
+   if((feedback > 1.))control = 1.;
+   else
+   control = feedback;
+   var amount = (control * control);
+   var wiperR = (amount * vr7a * (1. + (- amount)));
+   var k20 = (96000. * c20);
+   var k33 = (96000. * c33);
+   var g20 = (1. / (r58 + wiperR + (1. / k20)));
+   var potG = ((amount * amount * g20) + (1. / vr7a));
+   var divider = (1. / (1. + (potG / k33)));
+   var g33 = (divider * potG);
+   var history = (_ctx.state20 * amount * divider * g20);
    var g30 = (96000. * c30);
-   var g33 = (1. / (vr7a + (1. / (96000. * c33))));
-   var node = (((_ctx.state30 * g30) + (_ctx.state33 * g33) + (wet / r81)) / (g30 + g33 + (1. / r81)));
-   var i33 = (g33 * (node + (- _ctx.state33)));
-   var echo = (i33 * vr7a);
+   var node = ((history + (_ctx.state30 * g30) + (_ctx.state33 * g33) + (wet / r81)) / (g30 + g33 + (1. / r81)));
+   var i33 = ((- history) + (g33 * (node + (- _ctx.state33))));
+   var echo = (node + (- _ctx.state33) + (- (i33 / k33)));
+   var i20 = (g20 * ((- _ctx.state20) + (amount * echo)));
+   _ctx.state20 = (_ctx.state20 + ((2. * i20) / k20));
    _ctx.state30 = ((- _ctx.state30) + (2. * node));
-   _ctx.state33 = (_ctx.state33 + ((2. * i33) / (96000. * c33)));
+   _ctx.state33 = (_ctx.state33 + ((2. * i33) / k33));
    var lineR = (1. / ((1. / r41) + (1. / r42) + (1. / r56)));
    var lineV = (line * lineR * ((1. / r41) + (1. / r42)));
-   var amount = (feedback * feedback);
-   var mix = ((- r61) * ((this.Player_couple(_ctx._inst519,vco,(c12 * r55)) / r55) + (this.Player_couple(_ctx._inst619,lineV,(c15 * lineR)) / lineR) + (this.Player_couple(_ctx._inst719,(amount * echo),(c20 * r58)) / r58)));
+   var mix = ((- r61) * (i20 + (this.Player_couple(_ctx._inst519,vco,(c12 * r55)) / r55) + (this.Player_couple(_ctx._inst619,lineV,(c15 * lineR)) / lineR)));
    var hz = 0.0;
    if((cutoff < 20.))hz = 20.;
    else
@@ -603,13 +658,13 @@ this.Player_instrument = function(_ctx,line,pitch,gate,rate,depth,square,cutoff,
    _ctx.state21 = (_ctx.state21 + ((2. * series * (across + (- _ctx.state21))) / k21));
    _ctx.drop12 = (mix + (- q12));
    _ctx.drop13 = (q12 + (- q13));
-   var follower = (0.75 * q13);
-   var drive = ((r59 * this.Player_couple(_ctx._inst819,follower,(c17 * r69))) / r69);
-   var audio = this.Player_couple(_ctx._inst919,(follower + (0.55 * this.tanh((1.81818181818 * drive)))),(c26 * r79));
+   var follower = (this.Player_sourceVoltage(q13,r67) + (- this.Player_sourceVoltage(0.,r67)));
+   var drive = ((r59 * this.Player_couple(_ctx._inst719,follower,(c17 * r69))) / r69);
+   var audio = this.Player_couple(_ctx._inst819,(follower + (0.55 * this.tanh((1.81818181818 * drive)))),(c26 * r79));
    _ctx.feedbackBus = audio;
-   var send = this.Player_multiFeedback(_ctx._inst119b,this.Player_couple(_ctx._inst1019,audio,(c27 * r79)),r79,r74,r75,c24,c25);
-   var clockRC = (1.6e-05 * this.pow((33.3333333333 * _ctx.tapTime),0.5));
-   _ctx.delay[_ctx.cursor] = this.Player_pole(_ctx._inst1297,this.tanh(send),clockRC);
+   var send = this.Player_multiFeedback(_ctx._inst109b,this.Player_couple(_ctx._inst919,audio,(c27 * r79)),r79,r74,r75,c24,c25);
+   var clockR = (220. * this.pow((33.3333333333 * _ctx.tapTime),0.5));
+   _ctx.delay[_ctx.cursor] = this.Player_pole(_ctx._inst1297,this.Player_pole(_ctx._inst1197,this.tanh(send),(c23 * clockR)),(c28 * clockR));
    _ctx.cursor = ((((1|0) + _ctx.cursor) % (16384|0))|0);
    var pin7 = this.tanh(this.Player_amplifier(_ctx._inst1356,(audio * volume),r87,c41,r88,c45));
    var pin1 = this.tanh(this.Player_amplifier(_ctx._inst1456,(audio * volume),(r84 + r85),c32,r89,c42));
@@ -627,14 +682,16 @@ this.Player_instrument = function(_ctx,line,pitch,gate,rate,depth,square,cutoff,
    if((probe < 9.5))return q12;
    if((probe < 10.5))return q13;
    if((probe < 11.5))return send;
-   return wet;
+   if((probe < 12.5))return wet;
+   if((probe < 13.5))return follower;
+   return (i20 * r58);
 }
-this.Player__ctx_type_7_init = function(){
+this.Player__ctx_type_8_init = function(){
    var _ctx = {};
-   _ctx._inst120 = this.Player__ctx_type_6_init();
+   _ctx._inst120 = this.Player__ctx_type_7_init();
    return _ctx;
 }
-this.Player_process_init = function() { return this.Player__ctx_type_7_init(); }
+this.Player_process_init = function() { return this.Player__ctx_type_8_init(); }
 this.Player_process = function(_ctx,input) { return this.Player_instrument(_ctx._inst120,input,220.,1.,2.,0.15,0.,1800.,0.18,0.45,0.7,0.); }
 this.Player_noteOn = function(_ctx,note,velocity,channel){
 }

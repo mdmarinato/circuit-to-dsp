@@ -21,6 +21,23 @@ class HintsTests(TestCase):
         ink[61:86, 48:52] = 1
         self.assertIsNone(source_mark(ink, source))
 
+    def test_source_unit_must_match_the_visible_mark(self):
+        ink = np.zeros((34, 60), np.uint8)
+        ink[3:31, 4:15] = ink[3:31, 24:43] = 1
+        for mark, allowed in (("positive", "2V"), ("arrow tail", "2A")):
+            for word in ("2V", "2A"):
+                shape = dict(kind="source candidate", box=[20, 50, 60, 90])
+                with (
+                    self.subTest(mark=mark, word=word),
+                    patch("circuit2dsp.sketch_readings.source_mark", return_value={"mark": mark}),
+                    patch(
+                        "circuit2dsp.sketch_readings.captions", return_value=[(ink, [0, 0, 60, 34], "")]
+                    ),
+                    patch("circuit2dsp.sketch_readings.read_strip", return_value=[word]),
+                ):
+                    suggest_readings(ink, [shape])
+                    self.assertEqual("value_hint" in shape, word == allowed)
+
     def test_ambiguous_digits_and_decimal_points(self):
         ink = np.zeros((40, 72), np.uint8)
         ink[4:34, 4:7] = 1
@@ -106,3 +123,31 @@ class HintsTests(TestCase):
                 self.assertEqual(shape["value_hint"]["value_si"], 2e-6)
             else:
                 self.assertNotIn("value_hint", shape)
+
+    def test_separate_touching_voltage_only_with_two_converging_arms(self):
+        import cv2
+        from circuit2dsp.sketch_readings import separate_voltage
+
+        ink = np.zeros((42, 78), np.uint8)
+        cv2.line(ink, (5, 3), (5, 36), 1, 3)
+        cv2.polylines(ink, [np.array([(18, 6), (35, 6), (18, 34), (55, 34)])], False, 1, 3)
+        cv2.line(ink, (46, 7), (57, 36), 1, 3)
+        self.assertIsNone(separate_voltage(ink))
+        cv2.line(ink, (57, 36), (69, 7), 1, 3)
+        source = ink.copy()
+        digits = separate_voltage(ink)
+        self.assertIsNotNone(digits)
+        self.assertTrue(supports_token(digits, "12"))
+        self.assertFalse(supports_token(digits, "1.2"))
+        np.testing.assert_array_equal(ink, source)
+        cv2.line(ink, (35, 14), (49, 14), 1, 3)
+        self.assertIsNone(separate_voltage(ink))
+
+    def test_speck_must_be_above_and_before_all_digits(self):
+        ink = np.zeros((44, 48), np.uint8)
+        ink[3:39, 12:31] = 1
+        ink[4:6, 8:10] = 1
+        self.assertTrue(supports_token(ink, "3"))
+        self.assertFalse(supports_token(ink[::-1], "3"))
+        ink[3:8, 6:10] = 1
+        self.assertFalse(supports_token(ink, "3"))

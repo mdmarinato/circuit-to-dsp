@@ -54,13 +54,29 @@ class MonotronAuditTests(TestCase):
         pdf = Path(__file__).resolve().parents[1] / "examples/monotron_DELAY_sch.pdf"
         parts = inspect_drawing(pdf.read_bytes())["components"]
         values = instrument_values(parts)
-        self.assertEqual(len(values), 46)
+        self.assertEqual(len(values), 49)
+        self.assertEqual(values["R67"], 10000)
+        self.assertAlmostEqual(values["C28"], 47e-9, places=14)
+        self.assertAlmostEqual(values["C23"], 47e-9, places=14)
         self.assertEqual(values["R82"], 15000)
         self.assertEqual(values["R59"], 330000)
         self.assertAlmostEqual(values["C12"], 1e-6, places=14)
         self.assertAlmostEqual(values["C19"], 3.3e-9, places=14)
         self.assertEqual(values["R89"], 270000)
         for name, index in (
+            ("F3", 1),
+            ("F3", 2),
+            ("R67", 1),
+            ("R51", 0),
+            ("R60", 0),
+            ("IC5", 2),
+            ("IC5", 5),
+            ("IC5", 8),
+            ("IC5", 13),
+            ("IC5", 15),
+            ("R80", 0),
+            ("C28", 1),
+            ("C23", 0),
             ("Q11", 1),
             ("Q12", 2),
             ("Q13", 1),
@@ -76,6 +92,15 @@ class MonotronAuditTests(TestCase):
                 pin = next(c for c in parts if c.get("id") == name)["pins"][index]
                 with patch.dict(pin, net="broken"), self.assertRaises(ValueError):
                     instrument_values(parts)
+        jfet = next(c for c in parts if c.get("id") == "F3")
+        with (
+            patch.dict(jfet["pins"][1], net=jfet["pins"][2]["net"]),
+            self.assertRaisesRegex(ValueError, "F3"),
+        ):
+            instrument_values(parts)
+        package = next(c for c in parts if c.get("id") == "IC5")
+        with patch.dict(package["pins"][15], role="1"), self.assertRaisesRegex(ValueError, "pin order"):
+            instrument_values(parts)
         clamp = next(c for c in parts if c.get("id") == "IC4C")
         nets = {clamp["pins"][i]["net"] for i in (0, 2)}
         diode = next(

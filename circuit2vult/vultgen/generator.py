@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from circuit2dsp.monotron_symbols import MONOTRON
 from circuit2vult.vultgen.linear import LinearCircuitToVult
 from circuit2vult.vultgen.nonlinear import NonLinearModels
 from circuit2vult.vultgen.templates import BehavioralTemplates, generate_all_templates
@@ -143,7 +144,7 @@ class VultGenerator:
                 f.write(vult_code)
         
         # Build a self-contained top-level file.
-        if components_data.get("sha256") != "ce0d8d050366265ff3b909af76357342763815105aacfebd1146abd0c52020ae":
+        if components_data.get("sha256") != MONOTRON:
             return resultados
         main_code = self.templates.monotron_delay_complete(
             components_data["componentes"], components_data.get("instrument_values", {})

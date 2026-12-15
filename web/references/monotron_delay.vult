@@ -55,6 +55,17 @@ fun multiFeedback(x:real, ri:real, rg:real, rf:real, cg:real, cf:real) : real {
   z2 = feed - (1.0-a+b)*norm*y;
   return y;
 }
+// Saturated Shockley JFET with a source resistor. Solve Vs = R * Idss *
+// ((Vg - Vs + |Vp|) / |Vp|)^2 for the physical root, relative to ground.
+fun sourceVoltage(gate:real, resistance:real) : real {
+  val pinch = 0.8;
+  val idss = 0.0003;
+  val head = gate + pinch;
+  if (head <= 0.0) { return 0.0; }
+  val factor = resistance * idss / (pinch * pinch);
+  val overdrive = 2.0 * head / (1.0 + pow(1.0 + 4.0 * factor * head, 0.5));
+  return factor * overdrive * overdrive;
+}
 fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:real,
                cutoff:real, seconds:real, feedback:real, volume:real, probe:real) : real {
   mem lfo:real;
@@ -67,6 +78,7 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   mem state18:real;
   mem state19:real;
   mem state21:real;
+  mem state20:real;
   mem state30:real;
   mem state33:real;
   mem feedbackBus:real;
@@ -82,6 +94,7 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   val r61 = 3.3000000000e+02;
   val c18 = 1.0000000000e-08;
   val c19 = 3.3000000000e-09;
+  val r67 = 1.0000000000e+04;
   val r65 = 2.2000000000e+02;
   val r78 = 3.3000000000e+03;
   val r73 = 5.6000000000e+03;
@@ -93,6 +106,8 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   val c26 = 1.0000000000e-05;
   val r79 = 1.0000000000e+04;
   val c27 = 1.0000000000e-05;
+  val c23 = 4.7000000000e-08;
+  val c28 = 4.7000000000e-08;
   val r74 = 1.5000000000e+04;
   val r75 = 1.5000000000e+04;
   val c24 = 3.3000000000e-09;
@@ -146,21 +161,31 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
 
   // IC5 pins 12-14. R81 feeds C30 in parallel with the C33/VR7A branch.
   val wet = multiFeedback(delayed, r82, r77, r76, c31, c29);
+  // Reduce the loaded VR7A wiper to a Thevenin source. R58 and C20
+  // draw current from the pot even while the delay feedback is changing.
+  val control = if feedback < 0.0 then 0.0 else (if feedback > 1.0 then 1.0 else feedback);
+  val amount = control * control;
+  val wiperR = vr7a * amount * (1.0-amount);
+  val k20 = 96000.0*c20;
+  val k33 = 96000.0*c33;
+  val g20 = 1.0/(r58 + wiperR + 1.0/k20);
+  val potG = 1.0/vr7a + amount*amount*g20;
+  val divider = 1.0/(1.0 + potG/k33);
+  val g33 = potG * divider;
+  val history = amount*g20*state20*divider;
   val g30 = 96000.0*c30;
-  val g33 = 1.0/(vr7a + 1.0/(96000.0*c33));
-  val node = (wet/r81 + g30*state30 + g33*state33) / (1.0/r81 + g30 + g33);
-  val i33 = g33 * (node - state33);
-  val echo = vr7a * i33;
+  val node = (wet/r81 + g30*state30 + g33*state33 + history) / (1.0/r81 + g30 + g33);
+  val i33 = g33 * (node - state33) - history;
+  val echo = node - state33 - i33/k33;
+  val i20 = g20 * (amount*echo - state20);
+  state20 = state20 + 2.0*i20/k20;
   state30 = 2.0*node - state30;
-  state33 = state33 + 2.0*i33/(96000.0*c33);
+  state33 = state33 + 2.0*i33/k33;
 
   // IC4D virtual ground. Both line channels receive the same mono input.
   val lineR = 1.0 / (1.0/r41 + 1.0/r42 + 1.0/r56);
   val lineV = line*lineR*(1.0/r41 + 1.0/r42);
-  // Square the control for finer adjustment below sustained feedback.
-  val amount = feedback * feedback;
-  val mix = -r61 * (couple(vco, r55*c12)/r55 + couple(lineV, lineR*c15)/lineR
-                  + couple(echo*amount, r58*c20)/r58);
+  val mix = -r61 * (couple(vco, r55*c12)/r55 + couple(lineV, lineR*c15)/lineR + i20);
 
   // Q12/Q13 share the bias from Q11. Solve both nodes together, with
   // the lower terminal of C18 driven through R78 and R73 || (R71 + C21).
@@ -189,17 +214,17 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   drop12 = mix - q12;
   drop13 = q12 - q13;
 
-  // Estimated F3 follower gain, IC4C gain and soft D1/D2 clamp. Feed the AC bus
+  // Self-biased F3 follower, IC4C gain and soft D1/D2 clamp. Feed the AC bus
   // back on the next sample. Approximate the C26 load with the send input.
-  val follower = 0.75*q13;
+  val follower = sourceVoltage(q13, r67) - sourceVoltage(0.0, r67);
   val drive = couple(follower, r69*c17) * r59/r69;
   val audio = couple(follower + 0.55*tanh(drive/0.55), r79*c26);
   feedbackBus = audio;
 
-  // IC5 pins 15-16. Approximate clock loss with a time-dependent pole.
+  // IC5 pins 15-16. Approximate the two clock-dependent integrator losses.
   val send = multiFeedback(couple(audio, r79*c27), r79, r74, r75, c24, c25);
-  val clockRC = 0.000016 * pow(tapTime/0.03, 0.5);
-  delay[cursor] = pole(tanh(send), clockRC);
+  val clockR = 220.0 * pow(tapTime/0.03, 0.5);
+  delay[cursor] = pole(pole(tanh(send), clockR*c23), clockR*c28);
   cursor = (cursor + 1) % 16384;
   // Separate IC6A monitor paths. C40 is treated as a link.
   val pin7 = tanh(amplifier(audio*volume, r87, c41, r88, c45));
@@ -220,7 +245,9 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   if (probe < 9.5) { return q12; }
   if (probe < 10.5) { return q13; }
   if (probe < 11.5) { return send; }
-  return wet;
+  if (probe < 12.5) { return wet; }
+  if (probe < 13.5) { return follower; }
+  return i20*r58;
 }
 fun process(input:real) : real {
   return instrument(input, 220.0, 1.0, 2.0, 0.15, 0.0, 1800.0, 0.18, 0.45, 0.7, 0.0);

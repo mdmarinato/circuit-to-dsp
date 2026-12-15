@@ -116,8 +116,8 @@ def audit_monotron(open_wire=False):
 
 # C43 has a combined rating and value in the text extractor.
 INSTRUMENT_PARTS = """C12 R55 R41 R42 R56 C15 C20 R58 R61
-C18 C19 R65 R78 R73 R71 C21 R59 R69 C17 C26
-R79 C27 R74 R75 C24 C25 R82 R77 R76 C31 C29 R81 C30 C33 VR7A
+C18 C19 R67 R65 R78 R73 R71 C21 R59 R69 C17 C26
+R79 C27 C23 C28 R74 R75 C24 C25 R82 R77 R76 C31 C29 R81 C30 C33 VR7A
 C41 R87 R88 C45 R84 R85 C32 R89 C42 C43 C44 R64""".split()
 
 
@@ -170,6 +170,49 @@ def instrument_values(parts):
     if sorted(clamps) != sorted([[minus, output], [output, minus]]):
         raise ValueError("Check the two opposing IC4C feedback diodes.")
 
+    # The reviewed package runs down the left side then up the right.
+    chip = unique("IC5")
+    contacts = chip.get("pins", [])
+    if chip.get("text") != "PT2399" or [p.get("role") for p in contacts] != [
+        str(i) for i in range(1, 17)
+    ]:
+        raise ValueError("Check the PT2399 pin order.")
+    nets = {i: pin["net"] for i, pin in enumerate(contacts, 1)}
+    if (
+        not all(nets.values())
+        or len(set(nets.values())) != 15
+        or nets[3] != nets[4]
+        or pair("C23") != {nets[9], nets[10]}
+        or pair("C28") != {nets[11], nets[12]}
+        or pair("C25") != {nets[15], nets[16]}
+        or pair("C29") != {nets[13], nets[14]}
+        or nets[6] not in pair("R80")
+        or nets[3] not in pair("VR6A")
+        or pair("R80") - {nets[6]} != pair("VR6A") - {nets[3]}
+        or pair("R80") & pair("VR6A") & set(nets.values())
+    ):
+        raise ValueError("Check PT2399 grounds, timing resistor and capacitor pairs.")
+    for number, group in (
+        (12, ("R82",)),
+        (13, ("R77",)),
+        (14, ("R76", "R81")),
+        (15, ("R75",)),
+        (16, ("R74",)),
+    ):
+        if any(nets[number] not in pair(name) for name in group):
+            raise ValueError(f"Check PT2399 pin {number}.")
+
+    drain, gate, source = pins("F3", 3)
+    if (
+        unique("F3").get("text") != "2SK433"
+        or [p.get("role") for p in unique("F3")["pins"]] != ["drain", "gate", "source"]
+        or source != sense
+        or source not in pair("R67")
+        or gate not in pair("C19")
+        or drain in pair("R67") | pair("C19")
+        or gate in pair("R67")
+    ):
+        raise ValueError("Check the F3 gate and loaded source follower.")
     q12 = pins("Q12", 3)
     q13 = pins("Q13", 3)
     bias = [p["net"] for p in unique("Q11").get("pins", [])]
@@ -181,8 +224,11 @@ def instrument_values(parts):
         or not all(bias)
         or bias[:2] != [q12[1], q12[1]]
         or bias[2] in {drive, q12[1], q12[2], sense}
-        or q13[2] != sense
-        or len({drive, q12[1], q12[2], sense}) != 4
+        or bias[0] not in pair("R60")
+        or bias[2] not in pair("R47")
+        or pair("R51") != {bias[2], pins("IC4A", 3)[2]}
+        or q13[2] != gate
+        or len({drive, q12[1], q12[2], sense, gate, drain}) != 6
         or any(unique(q).get("text") != "2SC4617" for q in ("Q11", "Q12", "Q13"))
     ):
         raise ValueError("Check Q11 bias and the Q12/Q13 filter contacts.")
@@ -191,7 +237,6 @@ def instrument_values(parts):
         (summing, ("R55", "C15", "R58", "R61")),
         (drive, ("R61",)),
         (q12[2], ("C18",)),
-        (sense, ("C19",)),
         (minus, ("R69", "R59")),
         (output, ("C26", "R59")),
     ):
@@ -199,7 +244,7 @@ def instrument_values(parts):
             raise ValueError(f"Check the instrument junction at {group}.")
 
     # Each row describes a single junction. Distinct rows must stay distinct.
-    junctions = {summing, drive, q12[1], q12[2], sense, minus, output}
+    junctions = {summing, drive, q12[1], q12[2], sense, gate, drain, minus, output}
     for group in (
         ("R41", "R42", "R56", "C15"),
         ("C18", "R65", "R71", "R73"),
