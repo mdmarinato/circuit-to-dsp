@@ -245,9 +245,8 @@ fun {instance_name}_do() : real {{
             ]
             if values != [("0", 0)]:
                 raise ValueError(f"Expected a zero-ohm output link at {link}.")
-        names = ("R71", "R73", "C21", "R75", "C25", "R79", "R55", "R88", "C15", "C27",
-                 "C41", "R87", "C45", "R84", "R85", "C32", "R89", "C42", "C43", "C44", "R64")
-        for name in names:
+        from circuit2dsp.monotron_audit import INSTRUMENT_PARTS
+        for name in INSTRUMENT_PARTS:
             matches = [part["valor_normalizado"] for part in components if part["designador"] == name]
             if name in inspected:
                 if matches and (

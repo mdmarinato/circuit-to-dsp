@@ -21,6 +21,7 @@ from scripts.review_raster_rc import (
     candidate_paths,
     coarse_word,
     recover_coarse_pair,
+    recover_clipped_suffix,
     resolve_suffix,
     has_decimal_ink,
     crosscheck_native_field,
@@ -126,6 +127,29 @@ class RasterReviewTests(TestCase):
                     _, source = review(scan, {**draft, "confirmed": True})
                     net = "\n".join(f"{ref} {' '.join(nodes)} {values[ref]}" for ref, nodes in pins.items())
                     self.assertEqual(source, analyze_netlist(net.encode())["source"])
+
+    @skipUnless(find_spec("cv2"), "OpenCV is optional")
+    def test_clipped_unit_requires_an_isolated_decimal_and_new_ink(self):
+        for dot, ink, other, expected in (
+            (True, True, "1.2meg", "1.2meg"),
+            (False, True, "1.2meg", None),
+            (True, False, "1.2meg", None),
+            (True, True, "1.2m", None),
+        ):
+            image = Image.new("L", (52, 24), 255)
+            draw = ImageDraw.Draw(image)
+            for x in (6, 20):
+                draw.rectangle((x, 5, x+4, 16), fill=0)
+            if dot:
+                draw.rectangle((14, 15, 15, 16), fill=0)
+            draw.rectangle((29, 7, 35 if ink else 29, 16), fill=0)
+            field = {"candidate": None, "readings": [{"box": [4, 3, 30, 18], "raw": "1.2"}]}
+            checks = [{"candidate": "1.2meg"}, {"candidate": other}]
+            with self.subTest(dot=dot, ink=ink, other=other), patch(
+                "scripts.review_raster_rc.read_field", side_effect=checks
+            ):
+                recover_clipped_suffix(image, [{"kind": "R", "fields": {"value": field}}])
+                self.assertEqual(field["candidate"], expected)
 
     def test_suffix_tie_requires_both_thresholds_and_source_support(self):
         box = (2, 2, 38, 18)

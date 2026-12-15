@@ -82,6 +82,10 @@ const acReview = (() => {
     }
     form.hidden=false;
     help.textContent='Inspect each numbered part before entering its value. Use positive SI values or signed reactance at the stated frequency (+L, −C). The negative source terminal is ground. Validation leaves the active simulation unchanged.';
+    const hints=report.ac_anchor_hints;
+    if (hints) {
+      help.textContent+=' Check suggested wires · IN '+hints.input+' · ground '+hints.ground+' · OUT '+hints.output+'.';
+    }
     choices(drive,sourcePins);
     choices(output,outputs);
     const ground=()=>sourcePins.find(w=>w!==drive.value);

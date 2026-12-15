@@ -99,6 +99,8 @@ A smaller-label variant of the drawn RC fixture at 96 DPI recovers `R3` through 
 
 ### Locating shifted labels by their ink
 
+When a partial decimal value touches the right crop boundary, the reader can expand the crop and recheck the suffix at two scales. If the original crop lacks the entire suffix, recovery also requires an isolated decimal point and at least two new columns of ink. The [regression](../tests/test_raster_review.py) withholds the result for a missing decimal, an empty extension or conflicting multipliers.
+
 When a low-resolution proposal has one route per pin and labels still need review, the reviewer searches wider regions above or to the right of each symbol. It groups dark pixels into horizontal word crops, keeps the crop coordinates as evidence, and reuses the two-scale source reader. A small baseline mark between taller strokes can indicate a decimal point. In that case an OCR reading with a missing decimal point is withheld for review.
 
 In the shifted-label regression, the reviewer now produces an exact reviewed export for `R7 125k` and `C3 47n` at 72 DPI and for `R7 12.5k` and `C3 4.7n` at 96 DPI. Earlier OCR left at least one reference unresolved in each case. At 72 DPI the decimal variant remains incomplete. The reviewer withholds `125k` and `47n` for the labels that contain decimal points. The regression uses one drawn layout with different label values and operator-provided anchors.

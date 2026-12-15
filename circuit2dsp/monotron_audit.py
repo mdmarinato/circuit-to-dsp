@@ -114,24 +114,116 @@ def audit_monotron(open_wire=False):
     )
 
 
+# C43 has a combined rating and value in the text extractor.
+INSTRUMENT_PARTS = """C12 R55 R41 R42 R56 C15 C20 R58 R61
+C18 C19 R65 R78 R73 R71 C21 R59 R69 C17 C26
+R79 C27 R74 R75 C24 C25 R82 R77 R76 C31 C29 R81 C30 C33 VR7A
+C41 R87 R88 C45 R84 R85 C32 R89 C42 C43 C44 R64""".split()
+
+
 def instrument_values(parts):
-    """Cross-check passive contacts of the pinned Korg instrument before binding values."""
+    """Check the reviewed contacts of the pinned Korg page before binding values."""
     by_id = {}
     for part in parts:
         if "id" in part:
             by_id.setdefault(part["id"], []).append(part)
 
-    def pair(name):
+    def unique(name):
         matches = by_id.get(name, [])
-        if len(matches) != 1 or len(matches[0].get("pins", [])) != 2:
+        if len(matches) != 1:
             raise ValueError(f"Ambiguous instrument symbol {name}.")
-        nets = {p["net"] for p in matches[0]["pins"]}
-        if None in nets or len(nets) != 2:
+        return matches[0]
+
+    def pins(name, count):
+        contacts = [p["net"] for p in unique(name).get("pins", [])]
+        if len(contacts) != count or not all(contacts) or len(set(contacts)) != count:
             raise ValueError(f"Unresolved instrument terminals at {name}.")
-        return nets
+        return contacts
+
+    def pair(name):
+        return set(pins(name, 2))
+
+    # Two split labels lie outside the generic association radius. Resolve
+    # their unlabelled symbols by contact evidence on this exact page only.
+    summing, _, drive = pins("IC4D", 3)
+    minus, sense, output = pins("IC4C", 3)
+    input_net = pair("R55") - {summing}
+    feedback = {minus, output}
+    for name, nets in (("C12", input_net), ("R59", feedback)):
+        label = unique(name)
+        candidates = [
+            item
+            for item in parts
+            if "id" not in item
+            and item["kind"] == label["kind"]
+            and nets <= {p["net"] for p in item.get("pins", [])}
+        ]
+        if len(candidates) != 1 or label.get("pins"):
+            raise ValueError(f"Check the separate label and symbol for {name}.")
+        by_id[name] = [{**label, "pins": candidates[0]["pins"]}]
+
+    clamps = [
+        [p["net"] for p in part.get("pins", [])]
+        for part in parts
+        if part["kind"] == "diode" and {p["net"] for p in part.get("pins", [])} == feedback
+    ]
+    if sorted(clamps) != sorted([[minus, output], [output, minus]]):
+        raise ValueError("Check the two opposing IC4C feedback diodes.")
+
+    q12 = pins("Q12", 3)
+    q13 = pins("Q13", 3)
+    bias = [p["net"] for p in unique("Q11").get("pins", [])]
+    if (
+        q12[0] != drive
+        or q12[2] != q13[0]
+        or q12[1] != q13[1]
+        or len(bias) != 3
+        or not all(bias)
+        or bias[:2] != [q12[1], q12[1]]
+        or bias[2] in {drive, q12[1], q12[2], sense}
+        or q13[2] != sense
+        or len({drive, q12[1], q12[2], sense}) != 4
+        or any(unique(q).get("text") != "2SC4617" for q in ("Q11", "Q12", "Q13"))
+    ):
+        raise ValueError("Check Q11 bias and the Q12/Q13 filter contacts.")
+
+    for net, group in (
+        (summing, ("R55", "C15", "R58", "R61")),
+        (drive, ("R61",)),
+        (q12[2], ("C18",)),
+        (sense, ("C19",)),
+        (minus, ("R69", "R59")),
+        (output, ("C26", "R59")),
+    ):
+        if any(net not in pair(name) for name in group):
+            raise ValueError(f"Check the instrument junction at {group}.")
+
+    # Each row describes a single junction. Distinct rows must stay distinct.
+    junctions = {summing, drive, q12[1], q12[2], sense, minus, output}
+    for group in (
+        ("R41", "R42", "R56", "C15"),
+        ("C18", "R65", "R71", "R73"),
+        ("R78", "R73", "C21"),
+        ("R71", "C21"),
+        ("C27", "C24", "R74", "R75"),
+        ("R74", "C25"),
+        ("R75", "C25"),
+        ("R82", "C31", "R77", "R76"),
+        ("R77", "C29"),
+        ("R76", "C29", "R81"),
+        ("R81", "C30", "C33"),
+        ("C33", "VR7A"),
+        ("C30", "VR7A"),
+    ):
+        shared = set.intersection(*(pair(name) for name in group))
+        if len(shared) != 1 or shared & junctions:
+            raise ValueError(f"Check the instrument junction at {group}.")
+        junctions.update(shared)
 
     for chain in (
-        ("R55", "C15"),
+        ("C12", "R55", "R61"),
+        ("C20", "R58", "R61"),
+        ("C17", "R69", "R59", "C26", "R78", "R73"),
         ("R79", "C27", "R75", "C25"),
         ("C41", "R87", "R88", "C44", "R63", "R64"),
         ("C32", "R84", "R85", "C40", "R89", "C43", "R86"),
@@ -145,28 +237,7 @@ def instrument_values(parts):
     for r, c in (("R88", "C45"), ("R89", "C42")):
         if pair(r) != pair(c):
             raise ValueError(f"Check the parallel feedback pair {r} and {c}.")
-    values = {
-        name: by_id[name][0].get("value_si")
-        for name in (
-            "C15",
-            "R55",
-            "R79",
-            "C27",
-            "R75",
-            "C25",
-            "C41",
-            "R87",
-            "R88",
-            "C45",
-            "R84",
-            "R85",
-            "C32",
-            "R89",
-            "C42",
-            "C44",
-            "R64",
-        )
-    }
+    values = {name: unique(name).get("value_si") for name in INSTRUMENT_PARTS if name != "C43"}
     for name, value in values.items():
         if type(value) not in (int, float) or not 0 < value < float("inf"):
             raise ValueError(f"Check the instrument value for {name}.")

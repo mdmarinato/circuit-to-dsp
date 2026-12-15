@@ -4,7 +4,6 @@ import json
 from hashlib import sha256
 from math import pi
 from pathlib import Path
-import re
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -12,6 +11,7 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from circuit2dsp.converter import analyze
+from circuit2vult.vultgen import BehavioralTemplates
 
 
 def run(*args):
@@ -81,7 +81,9 @@ def read_report(work, name, key):
 def check_reference(work):
     run(sys.executable, ROOT / "circuit2vult/circuit2vult.py",
         ROOT / "examples/monotron_DELAY_sch.pdf", "--out", work, "--end", "vultgen")
-    components = read_report(work, "components.json", "componentes")
+    report = json.loads((work / "components.json").read_text())
+    components = report["componentes"]
+    inspected = report["instrument_values"]
     nets = read_report(work, "nets.json", "redes")
     by_name = {component["designador"]: component for component in components}
     for name, expected in (("C43", 100e-6), ("C44", 330e-6), ("R64", 470.0)):
@@ -104,20 +106,36 @@ def check_reference(work):
     modified = work / "components-modified.json"
     regenerated = work / "modified-vult"
     # Hold the block assignment and net graph fixed to isolate each value.
-    for name, label, value in (("R71", "9.4K", 9400.0), ("C21", "6600p", 6.6e-9)):
+    for name, label, value in (
+        ("R71", "9.4K", 9400.0), ("C21", "6600p", 6.6e-9),
+        ("C18", "0.02u", 2e-8), ("C19", "6800p", 6.8e-9), ("R82", "22K", 22000.0),
+    ):
         changed_components = [
             dict(component, valor=label, valor_normalizado=value)
             if component["designador"] == name else component
             for component in components
         ]
-        modified.write_text(json.dumps({**json.loads((work / "components.json").read_text()),
-                                         "componentes": changed_components}))
+        # A text edit alone must fail when both extraction passes saw the
+        # component. Some labels (including C19) exist only in vector inspection.
+        if name in by_name:
+            try:
+                BehavioralTemplates.monotron_delay_complete(changed_components, inspected)
+            except ValueError as exc:
+                if str(exc) != f"Conflicting instrument value for {name}.":
+                    raise
+            else:
+                raise ValueError(f"Accepted conflicting readings for {name}.")
+        modified.write_text(json.dumps({
+            **report, "componentes": changed_components,
+            "instrument_values": {**inspected, name: value},
+        }))
         run(sys.executable, ROOT / "circuit2vult/vultgen/generator.py", work / "blocks.json",
             modified, work / "nets.json", "--out-dir", regenerated)
         changed = (regenerated / "monotron_delay.vult").read_text()
-        comments = r"//[^\n]*"
-        if re.sub(comments, "", original) == re.sub(comments, "", changed):
-            raise ValueError(f"The generated instrument ignored the change to {name}.")
+        before = f"val {name.lower()} = {inspected[name]:.10e};"
+        after = f"val {name.lower()} = {value:.10e};"
+        if original.count(before) != 1 or changed != original.replace(before, after):
+            raise ValueError(f"Expected exactly one updated Vult parameter for {name}.")
 
 
 if __name__ == "__main__":

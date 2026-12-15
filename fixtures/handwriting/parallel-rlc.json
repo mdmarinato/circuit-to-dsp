@@ -1,0 +1,15 @@
+{
+  "source": "fding253/CircuitReaderCV",
+  "method": "Manual transcription. The longer cell plate is positive. The bottom rail is grounded. Values are nominal. No AC frequency is specified.",
+  "netlist": [
+    "V1 in 0 DC 20m",
+    "R1 in mid 50",
+    "R2 mid right 2k",
+    "C1 mid 0 5u",
+    "L1 right 0 5m"
+  ],
+  "centers_px": {
+    "IMG_4818.jpg": {"V1": [221, 339], "R1": [385, 158], "R2": [625, 153], "C1": [521, 309], "L1": [755, 351]},
+    "IMG_4819.jpg": {"V1": [193, 363], "R1": [389, 169], "R2": [751, 166], "C1": [566, 332], "L1": [851, 361]}
+  }
+}

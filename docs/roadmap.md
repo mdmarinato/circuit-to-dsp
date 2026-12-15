@@ -12,9 +12,15 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
-The 0.5.0 work in progress adds [handwriting hints](recognition.md#hand-drawn-schematics) and passes [24 original and 36 additional DC rotations](recognition.md#dc-comparison-with-ngspice) with reviewed values and polarities. The [perspective comparison](recognition.md#perspective-comparison) covers 48 projected views and a separate open-wire control. The [AC review in Studio and the CLI](recognition.md#review-an-ac-network) checks every internal wire against ngspice and verifies compiled Vult for the selected output. The [Monotron model](references.md#monotron-scope) now uses 21 schematic values, with separate probes before and after the headphone and speaker coupling capacitors.
+The 0.5.0 work in progress adds [handwriting hints](recognition.md#hand-drawn-schematics) and passes [24 original and 36 additional DC rotations](recognition.md#dc-comparison-with-ngspice) with reviewed values and polarities. The [perspective comparison](recognition.md#perspective-comparison) covers 48 projected views and a separate open-wire control. The [AC review in Studio and the CLI](recognition.md#review-an-ac-network) checks every internal wire against ngspice and verifies compiled Vult for the selected output. The [Monotron model](references.md#monotron-scope) uses 47 schematic values and exposes 13 probes, including both transistor nodes and the send and wet paths of the delay.
 
-Next, collect independently annotated photos with known frequencies and measured component values. Improve handwriting coverage and [symbol placement](recognition.md#external-drawings), compare real phone photos with flat originals and cover additional source types. Measure the actual Monotron loads, confirm C40 and compare the filter, jack switching and delay return against the hardware.
+| Development priority | Current work | Remaining limits |
+| --- | --- | --- |
+| 1. Expand public drawings | [Index 1,014 images](recognition.md#public-handwriting-collection) and 5,782 boxes locally. Two photographs share one manually transcribed RLC layout. | Group repeated circuit families before using the 812 reserved images. Obtain measurements and reference frequencies where available. |
+| 2. Read handwriting | Level tilted captions, recognize more units and check missing leading digits. [Review AC anchors](recognition.md#in-studio) and block ambiguous crossing assignments. | Resolve touching characters and improve symbol placement. Review all electrical inputs. |
+| 3. Reconstruct the filter | [Trace Q11–Q13](references.md#mixer-and-transistor-filter) and solve the two coupled capacitor nodes. | Recover F3 separately and model the bias network and device characteristics. |
+| 4. Develop the delay | [Model the active filters](references.md#pt2399-delay), clock loss, variable tap and loaded return. | The internal clock, modulator and potentiometers remain approximate. |
+| 5. Compare with hardware | Paused. Existing regression checks remain active. | Acquire paired audio and measured loads, confirm C40 and check jack switching before making hardware claims. |
 
 Start from `main` and follow the [contribution guide](../.github/CONTRIBUTING.md#contributing-to-circuit2dsp). Reproduce the [independent scan baseline](scans.md#independent-layout-recognition-baseline) with `make recognition-report`.
 
@@ -45,7 +51,7 @@ Start from `main` and follow the [contribution guide](../.github/CONTRIBUTING.md
 
 [Progress on checks 1–6](recognition.md) includes CircuitJS source comparisons, a clipped suffix regression, controlled illumination and rotation, automatic anchors and graph checks for two additional filter layouts. All 26 external drawings still need review. Measurements on real phone photos and additional symbol families remain open.
 
-Run the existing benchmarks before each change. Record exact matches, incorrect drafts and abstentions separately. Keep development drawings out of the independent evaluation set.
+Keep the existing regression checks active. New comparative studies and hardware captures are paused. Record exact matches, incorrect drafts and abstentions separately. Keep development drawings out of the independent evaluation set.
 
 | Priority | Work | Acceptance check |
 | --- | --- | --- |

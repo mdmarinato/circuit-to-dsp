@@ -44,6 +44,30 @@ def series():
 
 
 class ReviewedACTests(TestCase):
+    def test_anchor_hints_do_not_choose_between_multiple_outputs(self):
+        from circuit2dsp.inspection_wires import ac_anchor_hints
+
+        report, _ = series()
+        source = report["components"][0]
+        source["polarity_hint"] = {"mark": "positive", "first": "drive"}
+        self.assertIsNone(ac_anchor_hints(report))
+        report["ports"] = [{"label": "OUT", "net": "probe"}]
+        hints = ac_anchor_hints(report)
+        self.assertEqual(hints, {"input": "drive", "ground": "common", "output": "probe"})
+        review = ac_template({**report, "ac_anchor_hints": hints})
+        self.assertEqual(review["ac_anchor_hints"], hints)
+        self.assertFalse(review["confirmed"])
+        self.assertIsNone(review["output"])
+        self.assertIsNone(review["ground"])
+        self.assertIsNone(review["parts"]["1"]["first"])
+        for label, net in [("OUT", "mid"), ("IN", "common"), ("GND", "drive"), ("ground symbol", None)]:
+            with self.subTest(label=label):
+                controls = report["ports"] + [{"label": label, "net": net}]
+                self.assertIsNone(ac_anchor_hints({**report, "ports": controls}))
+        self.assertIsNone(ac_anchor_hints({**report, "possible_gaps": [{}]}))
+        source["polarity_hint"]["mark"] = "arrow tail"
+        self.assertIsNone(ac_anchor_hints(report))
+
     def test_series_impedance(self):
         report, q = series()
         parts, _, _ = passive_network(report, q)

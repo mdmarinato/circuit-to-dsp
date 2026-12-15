@@ -74,6 +74,16 @@ def paths(ink):
     return strokes
 
 
+def crossing_pairs(directions):
+    """An undotted intersection must have exactly one pair of through paths."""
+    matches = []
+    for opposite in (1, 2, 3):
+        a, b = (i for i in (1, 2, 3) if i != opposite)
+        if directions[0] @ directions[opposite] < -0.8 and directions[a] @ directions[b] < -0.8:
+            matches.append(((0, opposite), (a, b)))
+    return matches[0] if len(matches) == 1 else None
+
+
 def sketch_graph(ink, parts):
     """Separate devices from wires. Preserve open gaps and unmarked crossovers."""
     mask = ink.copy()
@@ -125,25 +135,24 @@ def sketch_graph(ink, parts):
         ):
             branches[cluster.get(start, start)].append((i, end))
     contacts = []
+    uncertain = set()
     for (x, y), arms in branches.items():
         if len(arms) < 2 or len(arms) > 4:
             continue
         if len(arms) == 4:
             dirs = np.array([[a - x, b - y] for _, (a, b) in arms], float)
             dirs /= np.maximum(1, np.linalg.norm(dirs, axis=1))[:, None]
-            opposite = int(np.argmin(dirs @ dirs[0]))
-            rest = [k for k in (1, 2, 3) if k != opposite]
             widths = [distance[b, a] for _, (a, b) in arms]
             radius = distance[max(0, y - 3) : y + 4, max(0, x - 3) : x + 4].max()
             if radius < max(3.5, 1.8 * np.median(widths)):
-                if (
-                    opposite
-                    and dirs[0] @ dirs[opposite] < -0.8
-                    and dirs[rest[0]] @ dirs[rest[1]] < -0.8
-                ):
-                    join(arms[0][0], arms[opposite][0])
-                    join(arms[rest[0]][0], arms[rest[1]][0])
-                contacts.append((arms, {"point": [x, y], "type": "crossing"}))
+                pairs = crossing_pairs(dirs)
+                if pairs:
+                    for i, j in pairs:
+                        join(arms[i][0], arms[j][0])
+                else:
+                    uncertain.update(i for i, _ in arms)
+                kind = "crossing" if pairs else "ambiguous crossing"
+                contacts.append((arms, {"point": [x, y], "type": kind}))
                 continue
         for i, _ in arms[1:]:
             join(arms[0][0], i)
@@ -176,6 +185,9 @@ def sketch_graph(ink, parts):
         return None
     # Compare the observed endpoint to the edge of the component, allowing
     # for sloped leads and the width of the pen.
+    # Keep the ink visible, but withhold pin assignments on every affected
+    # wire even if it reaches another junction farther down the page.
+    unresolved = {names.get(root(i)) for i in uncertain}
     occupied = set()
     for item in parts:
         if "shape" not in item:
@@ -201,7 +213,7 @@ def sketch_graph(ink, parts):
             pin["net"] = None
             if choices and (len(choices) == 1 or choices[1][0] - choices[0][0] > 3):
                 _, j, name = choices[0]
-                if j not in occupied:
+                if j not in occupied and name not in unresolved:
                     pin.update(net=name, point=list(ends[j][0]))
                     occupied.add(j)
     # Exclude isolated handwriting from the overlay and the OCR erase mask.

@@ -1,0 +1,72 @@
+[
+  {
+    "file": "C10_D1_P1.jpg",
+    "url": "https://raw.githubusercontent.com/fding253/CircuitReaderCV/246d9500588c39ca060a7c56b068664e63e88a74/img/C10_D1_P1.jpg",
+    "sha256": "8aed2e731650905e60b7037499da2eca83b72f3af2927127477c51ef7e3c6217"
+  },
+  {
+    "file": "IMG_4818.jpg",
+    "url": "https://raw.githubusercontent.com/fding253/CircuitReaderCV/246d9500588c39ca060a7c56b068664e63e88a74/img/IMG_4818.jpg",
+    "sha256": "8640d93149d237733d2a453c98782810b47f4bee04f00d7e081be06ebf660b40"
+  },
+  {
+    "file": "IMG_4819.jpg",
+    "url": "https://raw.githubusercontent.com/fding253/CircuitReaderCV/246d9500588c39ca060a7c56b068664e63e88a74/img/IMG_4819.jpg",
+    "sha256": "496ac6e7e6a15e2b9f68fdfe6b247c83d6f549f9d68341ba903dec67de1d96b2"
+  },
+  {
+    "file": "digitizeHCD_circuit_8.jpg",
+    "url": "https://raw.githubusercontent.com/fding253/CircuitReaderCV/246d9500588c39ca060a7c56b068664e63e88a74/img/digitizeHCD_circuit_8.jpg",
+    "sha256": "cefbc995569935c45c6639d06bb53154e1a43e2d3c68db23cc73314f6412adca"
+  },
+  {
+    "file": "Circuit-7.jpeg",
+    "url": "https://raw.githubusercontent.com/Team-Vibhav/Circuit-Solver/bdf2afdeb5c2030e60d7f261901bf463aac5b5a8/Sample%20Images/Circuit%207.jpeg",
+    "sha256": "16fa78877299021f996f2144e0acc1462d07b3d08c60622ff5421ebcec2d2f1e"
+  },
+  {
+    "file": "Circuit-8.jpeg",
+    "url": "https://raw.githubusercontent.com/Team-Vibhav/Circuit-Solver/bdf2afdeb5c2030e60d7f261901bf463aac5b5a8/Sample%20Images/Circuit%208.jpeg",
+    "sha256": "8d40be92b4bd480d3499ebf9dd89068cbc08b280c1b648f03a9598c5f818f617"
+  },
+  {
+    "file": "Circuit-9.jpeg",
+    "url": "https://raw.githubusercontent.com/Team-Vibhav/Circuit-Solver/bdf2afdeb5c2030e60d7f261901bf463aac5b5a8/Sample%20Images/Circuit%209.jpeg",
+    "sha256": "e4567208ec385e35da6544346108c8a11a427058fee2b39bd657a53408a03d86"
+  },
+  {
+    "file": "Circuit-10.jpeg",
+    "url": "https://raw.githubusercontent.com/Team-Vibhav/Circuit-Solver/bdf2afdeb5c2030e60d7f261901bf463aac5b5a8/Sample%20Images/Circuit%2010.jpeg",
+    "sha256": "9adb0b733eb6cc452c406494300be7d740d7667f4e1401fb6c66b1fc7d81344b"
+  },
+  {
+    "file": "Circuit-1.jpeg",
+    "url": "https://raw.githubusercontent.com/garimaa-goyal/Circuit-Solver-1/a15bfe3a2861fe78f0826fe792ef6c1d04779127/Sample%20Images/Circuit%201.jpeg",
+    "sha256": "f0a86c6e80f33a2c05b6401468ef4b909c865ae724ef87a0c21c35ca1b82934b"
+  },
+  {
+    "file": "Circuit-2.jpeg",
+    "url": "https://raw.githubusercontent.com/garimaa-goyal/Circuit-Solver-1/a15bfe3a2861fe78f0826fe792ef6c1d04779127/Sample%20Images/Circuit%202.jpeg",
+    "sha256": "e7a2572f1bb95aba1950d810a4a68c5e71974595f56de6357549c42cb1551bf3"
+  },
+  {
+    "file": "Circuit-3.jpeg",
+    "url": "https://raw.githubusercontent.com/garimaa-goyal/Circuit-Solver-1/a15bfe3a2861fe78f0826fe792ef6c1d04779127/Sample%20Images/Circuit%203.jpeg",
+    "sha256": "c99df51acb1c1571b22e0cc3bee7f1c75c02db3518c31e55dd8cd465e73fa17a"
+  },
+  {
+    "file": "Circuit-4.jpeg",
+    "url": "https://raw.githubusercontent.com/garimaa-goyal/Circuit-Solver-1/a15bfe3a2861fe78f0826fe792ef6c1d04779127/Sample%20Images/Circuit%204.jpeg",
+    "sha256": "cb91dc8c8348a4ddffda74bad31e9b4e729488e5aa1177d105c70ef4d9ffc1a1"
+  },
+  {
+    "file": "Circuit-5.jpeg",
+    "url": "https://raw.githubusercontent.com/garimaa-goyal/Circuit-Solver-1/a15bfe3a2861fe78f0826fe792ef6c1d04779127/Sample%20Images/Circuit%205.jpeg",
+    "sha256": "f90a61c9a35ec0d66ea44920de31be41cd2d21d245ff6cdf5a48b0ef63973a7f"
+  },
+  {
+    "file": "Circuit-6.jpg",
+    "url": "https://raw.githubusercontent.com/garimaa-goyal/Circuit-Solver-1/a15bfe3a2861fe78f0826fe792ef6c1d04779127/Sample%20Images/Circuit%206.jpg",
+    "sha256": "06d15c56b6400102c6a5ff94346824a3f1468d1a47c03b2854de6987e3aaa192"
+  }
+]
