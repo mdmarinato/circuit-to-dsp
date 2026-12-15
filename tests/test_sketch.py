@@ -81,6 +81,24 @@ class SketchTests(TestCase):
         self.assertEqual(len({p["net"] for item in graph["components"] for p in item["pins"]}), 4)
         self.assertTrue(graph["possible_gaps"])
 
+    def test_projected_divider_preserves_open_pin(self):
+        import cv2
+        from circuit2dsp.inspection_raster import graph_signature
+
+        source = np.float32([[0, 0], [760, 0], [760, 520], [0, 520]])
+        target = np.float32([[76, 0], [684, 0], [760, 520], [0, 520]])
+        transform = cv2.getPerspectiveTransform(source, target)
+        for broken in (False, True):
+            image = divider(broken=broken)
+            array = cv2.warpPerspective(
+                np.asarray(image), transform, image.size, borderValue=(210, 211, 166)
+            )
+            report = raster_report(Image.fromarray(array), ocr=False)
+            self.assertEqual(bool(report["possible_gaps"]), broken)
+            self.assertEqual(graph_signature(report) is None, broken)
+            if not broken:
+                self.assertEqual(graph_signature(report)[1], ((0, 1), (0, 2), (1, 2)))
+
     def test_pen_crossing(self):
         for dot in (False, True):
             with self.subTest(dot=dot):

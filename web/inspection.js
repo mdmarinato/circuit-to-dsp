@@ -6,6 +6,7 @@ const schematicInspection = (() => {
   let file, pending, report, selected;
 
   function close() {
+    acReview.invalidate();
     pending?.abort();
     pending = null;
     panel.hidden = true;
@@ -13,6 +14,7 @@ const schematicInspection = (() => {
   }
   function reset() {
     close();
+    acReview.clear();
     trigger.hidden = true;
     file = report = selected = null;
     map.replaceChildren();
@@ -104,6 +106,7 @@ const schematicInspection = (() => {
     if (!items.childElementCount) items.textContent='No matching components.';
   }
   async function inspect(number) {
+    acReview.clear();
     pending?.abort();
     const request=pending=new AbortController();
     selected=report=null;
@@ -119,6 +122,13 @@ const schematicInspection = (() => {
       const data=await response.json();
       if (pending!==request) return;
       report=data;
+      acReview.show(file,data,entry=>{
+        selected=entry;
+        filter.value='';
+        list();
+        draw();
+        map.scrollIntoView({block:'center'});
+      });
       page.replaceChildren(...Array.from({length:data.pages},(_,i)=>new Option(i+1,i+1)));
       page.value=data.page;
       $('#inspection-pages').hidden=data.pages===1;

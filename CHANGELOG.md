@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- [Review an AC network in Studio](docs/recognition.md#in-studio). Confirm the wiring and values, then download the checked Vult model and measurement report.
+- Recover source and resistor connections in [projected photographs](docs/recognition.md#perspective-comparison). Reviewed DC checks improved from 38 to 48 of 48 views.
 - Suggest [handwritten values and source directions](docs/recognition.md#hand-drawn-schematics) for review in Studio. All 24 original and 36 additional DC rotations pass with reviewed inputs.
 - [Validate passive AC drawings](docs/recognition.md#review-an-ac-network) locally. Export Vult after the nodal solution and compiled response agree with ngspice.
 - Bind 18 values from the Korg schematic and check both [Monotron output stages](docs/references.md#monotron-scope) against ideal amplifier simulations.

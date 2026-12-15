@@ -4,7 +4,7 @@
 <meta name="author" content="mdmarinato">
 <meta name="description" content="Explore circuit models, compare audio and measurements, and export Vult DSP.">
 <title>Circuit2DSP 0.4.1 · Live circuit to sound</title>
-<link rel="stylesheet" href="studio.css?v=inspection1"></head><body>
+<link rel="stylesheet" href="studio.css?v=inspection2"></head><body>
 <a class="skip" href="#circuit-workspace">Skip to circuit</a>
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
@@ -55,6 +55,27 @@
       <p id="inspection-ports"></p>
     </div>
   </div>
+  <details id="ac-review" hidden>
+    <summary>Review AC network</summary>
+    <p id="ac-help"></p>
+    <form id="ac-form">
+      <div id="ac-parts"></div>
+      <div class="ac-grid">
+        <label>Positive terminal<select required id="ac-drive"></select></label>
+        <label>Output wire<select required id="ac-out"></select></label>
+        <label>Reference frequency (Hz)<input required type="number" step="any" min="1" max="20000" id="ac-hz"></label>
+        <label>Source phase (°)<input required type="number" step="any" min="-180" max="180" id="ac-phase"></label>
+      </div>
+      <p id="ac-ground"></p>
+      <label><input type="checkbox" required id="ac-confirm"> I checked every part, value, connection and port against the drawing.</label>
+      <div class="inspection-bar">
+        <button id="ac-run" type="submit">Validate AC and compile Vult</button>
+        <button id="ac-vult" type="button" hidden>Download validated Vult</button>
+        <button id="ac-save" type="button" hidden>Download AC results</button>
+      </div>
+      <p role="status" id="ac-status"></p>
+    </form>
+  </details>
 </section>
 <section id="audit-panel" class="card" hidden>
 <button type="button" id="close-audit">Close audit</button><h2>Korg Monotron Delay · R71 / C21</h2>
@@ -1771,7 +1792,8 @@ const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+
 <script src="live.js?v=041-2"></script>
 <script src="audit.js?v=041-2"></script>
 <script src="instruments.js?v=041-2"></script>
-<script src="inspection.js?v=inspection2"></script>
+<script src="ac-review.js?v=1"></script>
+<script src="inspection.js?v=inspection3"></script>
 <script src="comparison.js?v=041-2"></script>
 <script>
 $('#public-deck').href=hostedStudio?mount+'/studio/sources/differential-drive/differential_drive.sp':'../examples/differential_drive.sp';
