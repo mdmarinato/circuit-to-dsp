@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "source_asset": "examples/diode_bridge_arm.cir",
+  "id": "diode-bridge-arm",
+  "name": "Schottky bypass",
+  "designer": "Circuit2DSP",
+  "type": "analog",
+  "example": {
+    "listed": true,
+    "status": "reference"
+  },
+  "studio": {
+    "category": "Wave shaping",
+    "mode": "simulation",
+    "netlist": ".netlist\nR1 in a 2k2\nR2 a out 10k\nR3 out 0 4k7\nD1 a out DSCHOTTKY\n.end",
+    "dc_reference": true
+  }
+}

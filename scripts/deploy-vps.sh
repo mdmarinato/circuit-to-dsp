@@ -71,6 +71,8 @@ for attempt in range(20):
 
 # Check the exact frontend revision, legacy mount and active DSP compiler.
 for route, asset in (("/", "web/circuit-studio.html"), ("/library.js", "web/library.js"),
+                     ("/live.js", "web/live.js"), ("/live-kernels.js", "web/live-kernels.js"),
+                     ("/comparison.js", "web/comparison.js"), ("/studio.css", "web/studio.css"),
                      ("/instruments.js", "web/instruments.js"), ("/references/poc-00", "web/monotron.html")):
     with urlopen(base + route, timeout=10) as response:
         if response.read() != Path(asset).read_bytes():

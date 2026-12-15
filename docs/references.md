@@ -20,7 +20,7 @@ The frequency difference is 0.33%. The phase-aligned RMS differences are 0.074 V
 
 ## Korg Monotron Delay
 
-Open **Monotron Delay** in the library, then choose **Inspect source branch** for the audit and the POC 00 player.
+Open **Monotron Delay** in the library. **Open Monotron emulator** opens the POC 00 player in a new tab. **Inspect source branch** opens the pin audit.
 
 The instrument is a behavioral player. The electrical audit covers the R71/C21/R73 branch and its open-wire control. Follow the [schematic preparation instructions](install.md#optional-features). Full schematic recovery and electrical validation of the complete instrument remain open.
 

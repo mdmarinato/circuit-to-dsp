@@ -135,7 +135,7 @@ def draw_label(image, position, text, font, angle=0):
     image.paste(label.rotate(angle, expand=True, fillcolor=255), position)
 
 
-def held_out_layouts():
+def held_out_layouts(*, rotated=("6.8k", "150n"), compact=("39k", "0.22u")):
     """Draw additional layouts before degradation, with connectivity specified independently."""
     low_pass = Image.new("L", (500, 320), 255)
     draw = ImageDraw.Draw(low_pass)
@@ -144,12 +144,12 @@ def held_out_layouts():
                  ((292, 172), (318, 172)), ((292, 181), (318, 181)), ((305, 181), (305, 267))):
         draw.line(path, fill=0, width=2)
     font = ImageFont.load_default(size=15)
-    for position, label, angle in (((125, 65), "R1", 90), ((153, 55), "6.8k", 90),
-                                   ((325, 154), "C1", 0), ((325, 174), "150n", 0)):
+    for position, label, angle in (((125, 65), "R1", 90), ((153, 55), rotated[0], 90),
+                                   ((325, 154), "C1", 0), ((325, 174), rotated[1], 0)):
         draw_label(low_pass, position, label, font, angle)
     yield ("rotated-resistor", low_pass,
            {"symbol_region": [70, 49, 415, 271], "net_anchors": {"in": [78, 106], "out": [403, 106], "0": [305, 256]}},
-           {"R1": ["in", "out"], "C1": ["out", "0"]}, {"R1": "6.8k", "C1": "150n"}, False)
+           {"R1": ["in", "out"], "C1": ["out", "0"]}, {"R1": rotated[0], "C1": rotated[1]}, False)
 
     high_pass = Image.new("L", (500, 320), 255)
     draw = ImageDraw.Draw(high_pass)
@@ -158,12 +158,12 @@ def held_out_layouts():
                  ((159, 106), (420, 106)), ((330, 106), (330, 174)), ((330, 206), (330, 265))):
         draw.line(path, fill=0, width=2)
     font = ImageFont.load_default(size=16)
-    for position, label in (((112, 70), "C1"), ((150, 70), "0.22u"),
-                            ((345, 173), "R1"), ((345, 194), "39k")):
+    for position, label in (((112, 70), "C1"), ((150, 70), compact[1]),
+                            ((345, 173), "R1"), ((345, 194), compact[0])):
         draw_label(high_pass, position, label, font)
     selection = {"symbol_region": [70, 65, 425, 270],
                  "net_anchors": {"in": [78, 106], "out": [414, 106], "0": [330, 255]}}
-    values = {"C1": "0.22u", "R1": "39k"}
+    values = {"C1": compact[1], "R1": compact[0]}
     yield "compact-high-pass", high_pass, selection, {"C1": ["in", "out"], "R1": ["out", "0"]}, values, False
     opened = high_pass.copy()
     ImageDraw.Draw(opened).rectangle((324, 225, 336, 234), fill=255)

@@ -1,0 +1,89 @@
+"""Generate a fixed 48 kHz trapezoidal model from passive branch incidence."""
+
+import numpy as np
+
+from circuit2dsp.diodes import diode_lines, diode_port
+
+
+def passive_source(graph):
+    parts = graph["components"]
+    nodes = sorted(set(graph["nodes"]) - {"in", "0"})
+    if len(parts) > 32 or len(nodes) > 12:
+        raise ValueError("Passive export supports at most 32 parts and 12 unknown voltages.")
+    if not {"in", "out", "0"} <= set(graph["nodes"]):
+        raise ValueError("Connect IN, OUT and ground.")
+    port = diode_port(parts)
+    names = ["in", *nodes, "0"]
+    incidence = np.zeros((len(names), len(parts)))
+    edges = {name: [] for name in names}
+    conductance, dynamic, signs = [], [], []
+    for j, part in enumerate(parts):
+        a, b = (pin["node"] for pin in part["pins"])
+        edges[a].append(b)
+        edges[b].append(a)
+        incidence[names.index(a), j] = 1
+        incidence[names.index(b), j] = -1
+        kind, value = part["kind"], part["value"]
+        if kind == "r":
+            conductance.append(1 / value)
+        elif kind == "d":
+            conductance.append(0.0)
+        elif kind in ("c", "l"):
+            dynamic.append(j)
+            signs.append(-1 if kind == "c" else 1)
+            conductance.append(96000 * value if kind == "c" else 1 / value / 96000)
+        else:
+            raise ValueError("Only fixed R, L and C branches are supported.")
+    seen, pending = set(), ["in"]
+    while pending:
+        name = pending.pop()
+        if name not in seen:
+            seen.add(name)
+            if name != "0":
+                pending.extend(edges[name])
+    if seen != set(names) or any(len(edges[name]) < 2 for name in nodes):
+        raise ValueError("Remove isolated branches and open terminals before export.")
+    if len(dynamic) > 12:
+        raise ValueError("Passive export supports at most 12 reactive branches.")
+
+    # Each branch current is g*(v + history). Solve once for the response
+    # of all node voltages to [input, history_0, ..., history_n].
+    b = incidence[1:-1]
+    drive = np.column_stack((incidence[0], np.eye(len(parts))[:, dynamic]))
+    with np.errstate(over="raise", invalid="raise", divide="raise"):
+        try:
+            weighted = b * conductance
+            matrix = weighted @ b.T
+            if not np.isfinite(matrix).all() or np.linalg.cond(matrix) > 1e10:
+                raise ValueError("The passive network is ill-conditioned.")
+            volts = np.linalg.solve(matrix, -weighted @ drive)
+            drops = (b.T @ volts)[dynamic]
+            drops[:, 0] += incidence[0, dynamic]
+            update = np.asarray(signs)[:, None] * (2 * drops + drive[dynamic])
+            if not np.isfinite(volts).all() or not np.isfinite(update).all():
+                raise ValueError("Nonfinite network coefficients.")
+            if dynamic and max(abs(np.linalg.eigvals(update[:, 1:]))) >= 1 - 1e-10:
+                raise ValueError("The network has an undamped or redundant state.")
+        except (FloatingPointError, np.linalg.LinAlgError) as exc:
+            raise ValueError("Cannot solve the passive network reliably.") from exc
+
+    states = [f"hist_{i}" for i in range(len(dynamic))]
+
+    def expression(row):
+        return " + ".join(f"({weight:.16e}) * {name}" for weight, name in zip(row, ["x", *states]))
+
+    if port:
+        lines = diode_lines(port, incidence, matrix, volts, nodes.index("out"))
+    else:
+        lines = ["// Passive network, trapezoidal integration at 48000 Hz.",
+                 "fun filter_sample(x:real, setting:real) : real {"]
+        lines.extend(f"  mem {state};" for state in states)
+        lines.append(f"  val y = {expression(volts[nodes.index('out')])};")
+        lines.extend(f"  val next_{i} = {expression(row)};" for i, row in enumerate(update))
+        lines.extend(f"  {state} = next_{i};" for i, state in enumerate(states))
+        lines.append("  return y;")
+    return "\n".join([*lines, "}",
+                      "fun process(x:real) : real { return filter_sample(x, 1.0); }",
+                      "fun noteOn(note:int, velocity:int, channel:int) {}",
+                      "fun noteOff(note:int, channel:int) {}",
+                      "fun controlChange(control:int, value:int, channel:int) {}", ""])

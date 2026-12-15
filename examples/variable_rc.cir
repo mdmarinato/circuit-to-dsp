@@ -1,0 +1,6 @@
+.netlist
+VR1 in a 22k
+C1 a 0 10n
+R2 a out 10k
+C2 out 0 4.7n
+.end

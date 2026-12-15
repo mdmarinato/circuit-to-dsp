@@ -6,8 +6,120 @@ const library = [
     "status": "reference",
     "type": "analog",
     "designer": "Barton Musical Circuits",
+    "source_asset": "https://www.bartonmusicalcircuits.com/saw/documentation.pdf",
     "category": "Wave shaping",
     "mode": "module"
+  },
+  {
+    "id": "differential-drive",
+    "name": "NPN differential drive",
+    "status": "reference",
+    "type": "analog",
+    "designer": "Circuit2DSP",
+    "source_asset": "examples/differential_drive.sp",
+    "category": "Wave shaping",
+    "mode": "drive",
+    "deck": "Matched NPN pair with a finite-gain, single-pole limiting amplifier\nVIN in 0 DC 0 SIN(0 0.1 110)\nVCC supply 0 12\nITAIL emit 0 1m\nQ1 left in emit MATCHED\nQ2 right 0 emit MATCHED\n.model MATCHED NPN(IS=1e-15 BF=1e6)\nR1 supply left 4.7k\nR2 supply right 4.7k\nBAMP drive 0 V=min(5,max(-5,2*(v(right)-v(left))))\nR3 drive out 1k\nC1 out 0 10n\n.temp 27\n.tran 2u 20m\n.end\n"
+  },
+  {
+    "id": "diode-bridge-arm",
+    "name": "Schottky bypass",
+    "status": "reference",
+    "type": "analog",
+    "designer": "Circuit2DSP",
+    "source_asset": "examples/diode_bridge_arm.cir",
+    "category": "Wave shaping",
+    "mode": "simulation",
+    "netlist": ".netlist\nR1 in a 2k2\nR2 a out 10k\nR3 out 0 4k7\nD1 a out DSCHOTTKY\n.end",
+    "dc_reference": true,
+    "dc": [
+      [
+        -1.0,
+        -0.27838458
+      ],
+      [
+        -0.75,
+        -0.2088579
+      ],
+      [
+        -0.5,
+        -0.13933107
+      ],
+      [
+        -0.25,
+        -0.0698024
+      ],
+      [
+        0.0,
+        -0.0
+      ],
+      [
+        0.25,
+        0.09027321
+      ],
+      [
+        0.5,
+        0.23284518
+      ],
+      [
+        0.75,
+        0.39086874
+      ],
+      [
+        1.0,
+        0.55353305
+      ]
+    ]
+  },
+  {
+    "id": "diode-clipper",
+    "name": "Symmetric diode clipper",
+    "status": "reference",
+    "type": "analog",
+    "designer": "Circuit2DSP",
+    "source_asset": "examples/diode_clipper.cir",
+    "category": "Wave shaping",
+    "mode": "simulation",
+    "netlist": ".netlist\nR1 in out 4k7\nR2 out 0 47k\nD1 out 0 DSI\nD2 0 out DSI\n.end",
+    "dc_reference": true,
+    "dc": [
+      [
+        -1.0,
+        -0.47675413
+      ],
+      [
+        -0.75,
+        -0.45954613
+      ],
+      [
+        -0.5,
+        -0.41493445
+      ],
+      [
+        -0.25,
+        -0.22724478
+      ],
+      [
+        0.0,
+        0.0
+      ],
+      [
+        0.25,
+        0.22724478
+      ],
+      [
+        0.5,
+        0.41493445
+      ],
+      [
+        0.75,
+        0.45954613
+      ],
+      [
+        1.0,
+        0.47675413
+      ]
+    ]
   },
   {
     "id": "monotron-delay",
@@ -15,6 +127,7 @@ const library = [
     "status": "reference",
     "type": "analog",
     "designer": "Korg",
+    "source_asset": "https://www.korg.com/download/global/monotron_delay_schematic/monotron_DELAY_sch.pdf",
     "category": "Effects",
     "mode": "branch",
     "netlist": ".netlist\nR71 in series 4.7k\nC21 series out 3300p\nR73 in out 5.6k\nRLOAD out 0 10k\n.end",
@@ -58,6 +171,7 @@ const library = [
     "status": "reference",
     "type": "analog",
     "designer": "Circuit2DSP",
+    "source_asset": "examples/rc_high_pass.cir",
     "category": "Filters",
     "mode": "simulation",
     "netlist": ".netlist\nC1 in out 100n\nR1 out 0 10k\n.end",
@@ -101,6 +215,7 @@ const library = [
     "status": "reference",
     "type": "analog",
     "designer": "Circuit2DSP",
+    "source_asset": "examples/loaded_rc.cir",
     "category": "Filters",
     "mode": "simulation",
     "netlist": ".netlist\nR1 in stage 10k\nR2 stage out 15k\nC1 stage 0 100n\nC2 out 0 47n\nRLOAD out 0 22k\n.end",
@@ -264,6 +379,7 @@ const library = [
     "status": "reference",
     "type": "analog",
     "designer": "Circuit2DSP",
+    "source_asset": "examples/rc_low_pass.cir",
     "category": "Filters",
     "mode": "simulation",
     "netlist": ".netlist\nR1 in out 10k\nC1 out 0 100n\n.end",
@@ -307,6 +423,7 @@ const library = [
     "status": "reference",
     "type": "analog",
     "designer": "Falstad",
+    "source_asset": "fixtures/falstad/relaxation-oscillator.ctz",
     "category": "Oscillators",
     "mode": "player",
     "path": "references/falstad-oscillator.html"
@@ -317,6 +434,7 @@ const library = [
     "status": "reference",
     "type": "analog",
     "designer": "Circuit2DSP",
+    "source_asset": "examples/series_rlc_band_pass.cir",
     "category": "Filters",
     "mode": "simulation",
     "netlist": ".netlist\nL1 in a 100m\nC1 a out 100n\nR1 out 0 300\n.end",
@@ -360,6 +478,7 @@ const library = [
     "status": "reference",
     "type": "analog",
     "designer": "Circuit2DSP",
+    "source_asset": "examples/series_rlc_high_pass.cir",
     "category": "Filters",
     "mode": "simulation",
     "netlist": ".netlist\nR1 in a 300\nC1 a out 100n\nL1 out 0 100m\n.end",
@@ -403,6 +522,7 @@ const library = [
     "status": "reference",
     "type": "analog",
     "designer": "Circuit2DSP",
+    "source_asset": "examples/series_rlc.cir",
     "category": "Filters",
     "mode": "simulation",
     "netlist": ".netlist\nR1 in a 300\nL1 a out 100m\nC1 out 0 100n\n.end",
@@ -446,6 +566,7 @@ const library = [
     "status": "reference",
     "type": "analog",
     "designer": "Circuit2DSP",
+    "source_asset": "examples/sallen_key.cir",
     "category": "Filters",
     "mode": "simulation",
     "netlist": ".netlist\nR1 in a 10k\nR2 a b 10k\nC1 a out 20n\nC2 b 0 5n\nO1 out out b\n.end",
@@ -489,6 +610,7 @@ const library = [
     "status": "reference",
     "type": "analog",
     "designer": "Circuit2DSP",
+    "source_asset": "examples/variable_rc.cir",
     "category": "Filters",
     "mode": "simulation",
     "netlist": ".netlist\nVR1 in a 22k\nC1 a 0 10n\nR2 a out 10k\nC2 out 0 4.7n\n.end",

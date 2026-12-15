@@ -6,6 +6,7 @@ import base64
 import hashlib
 from io import BytesIO
 import json
+from mimetypes import guess_type
 import subprocess
 import tempfile
 from pypdfium2 import PdfiumError
@@ -14,10 +15,10 @@ from PIL import Image, UnidentifiedImageError
 
 from circuit2dsp import bmc011
 from circuit2dsp.bmc011_scan import read_scan as read_bmc011_scan
-from circuit2dsp.circuit_catalog import listed_examples
+from circuit2dsp.circuit_catalog import listed_examples, studio_records
 from circuit2vult.triage import page_summary
-from circuit2dsp.circuit_graph import parse_text_netlist, to_netlist
-from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
+from circuit2dsp.circuit_graph import missing_models, parse_text_netlist, to_netlist
+from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_graph, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
 from circuit2dsp.monotron_audit import FIXTURE as MONOTRON_FIXTURE, audit_monotron
 from circuit2dsp.scan_terminals import find_opamp_terminals
 from scripts.review_raster_rc import open_scan_image, propose_scan, review_image, review as review_raster
@@ -39,6 +40,10 @@ class ConverterHandler(BaseHTTPRequestHandler):
     }
 
     circuit_examples = {"bmc011": bmc011.conversion}
+    studio_sources = {
+        f"/studio/sources/{item['id']}/{Path(item['source_asset']).name}": ROOT / item["source_asset"]
+        for item in studio_records() if not item["source_asset"].startswith("https://")
+    }
 
     @property
     def route(self):
@@ -54,12 +59,17 @@ class ConverterHandler(BaseHTTPRequestHandler):
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/circuit-studio.html").read_bytes())
             return
         asset = self.route.partition("?")[0]
-        if asset in ("/studio.css", "/audit.js", "/library.js", "/instruments.js", "/comparison.js"):
+        if asset in ("/studio.css", "/live.js", "/live-kernels.js", "/audit.js", "/library.js", "/instruments.js", "/comparison.js"):
             mime = "text/css" if asset.endswith(".css") else "text/javascript"
             self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
             return
         if self.route == "/studio/circuits":
             self.reply_json(200, [item for item in listed_examples() if item["id"] in self.circuit_examples])
+            return
+        if self.route in self.studio_sources:
+            source = self.studio_sources[self.route]
+            mime = guess_type(source.name)[0] or "text/plain; charset=utf-8"
+            self.reply(200, mime, source.read_bytes())
             return
         if self.route.startswith("/studio/circuits/"):
             build_example = self.circuit_examples.get(self.route.removeprefix("/studio/circuits/"))
@@ -132,6 +142,14 @@ class ConverterHandler(BaseHTTPRequestHandler):
 
     def reply_graph(self, graph, pdf=None, pages=None):
         payload = {"graph": graph, "netlist": to_netlist(graph), "pages": pages or []}
+        reason = missing_models(graph)
+        if not reason and any(part["kind"] == "d" for part in graph["components"]):
+            try:
+                analyze_graph(graph, None)
+            except ValueError as exc:
+                reason = str(exc)
+        if reason:
+            payload["message"] = reason + " The previous circuit remains active. Download the recognized graph for inspection."
         origin = graph["components"][0]["origin"]
         if pdf is not None and origin["kind"] == "pdf_vector":
             payload["preview"] = self.page_preview(pdf, origin["page"])
@@ -306,6 +324,8 @@ class ConverterHandler(BaseHTTPRequestHandler):
                         kernel = subprocess.check_output([compiler, "-jscode", model], text=True, timeout=15)
                         if "this.Circuit_filter_sample = function(" not in kernel:
                             raise ValueError("The browser compiler could not build this model.")
+                        if result["kind"] == "diode_network":
+                            kernel = "this.abs = Math.abs; this.exp = Math.exp;\n" + kernel
                         result["kernel"] = kernel
                     self.reply_json(200, result)
                     return

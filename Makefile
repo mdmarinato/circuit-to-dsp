@@ -8,8 +8,10 @@ INDEPENDENT_SCAN_REPORT ?= build/independent-scans.json
 verify: fidelity-report recognition-report
 	$(PYTHON) scripts/prepare_reference.py
 	$(PYTHON) scripts/build_library.py --check
+	$(PYTHON) scripts/build_live.py --check
 	$(NODE) scripts/check_falstad_oscillator.cjs
 	$(PYTHON) scripts/check_bmc011.py
+	$(PYTHON) scripts/check_drive.py
 	$(PYTHON) -m unittest discover -s tests -v
 	mkdir -p "$(dir $(SCAN_REPORT))"
 	$(PYTHON) scripts/check_degraded_scans.py "$(SCAN_REPORT)"

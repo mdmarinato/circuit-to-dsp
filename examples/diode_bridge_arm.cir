@@ -1,0 +1,6 @@
+.netlist
+R1 in a 2k2
+R2 a out 10k
+R3 out 0 4k7
+D1 a out DSCHOTTKY
+.end

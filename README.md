@@ -1,10 +1,13 @@
 # Circuit2DSP
 
-Turn a schematic or netlist into Vult DSP. Listen to a circuit, change its components and check the result against a reference model.
+[![Build and tests](https://github.com/mdmarinato/circuit2dsp/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit2dsp/actions/workflows/check.yml)
+[![Public Studio](https://github.com/mdmarinato/circuit2dsp/actions/workflows/studio.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit2dsp/actions/workflows/studio.yml)
 
-**[Open Circuit2DSP Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download Circuit2DSP 0.3.2](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.3.2/circuit2dsp-0.3.2.tar.gz)**
+Turn a supported schematic or netlist into Vult DSP. Listen to a circuit, change its components and check the result against a reference model.
 
-[Install and verify](docs/install.md) · [Controls](docs/controls.md) · [Build and test](docs/build.md) · [Release notes](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2)
+**[Open Circuit2DSP Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download Circuit2DSP 0.4.0](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.4.0/circuit2dsp-0.4.0.tar.gz)**
+
+[Install and verify](docs/install.md) · [Controls](docs/controls.md) · [Build and test](docs/build.md) · [Release notes](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.4.0)
 
 ## Quick start
 
@@ -12,11 +15,11 @@ Turn a schematic or netlist into Vult DSP. Listen to a circuit, change its compo
 2. Move the R1 slider to hear the cutoff change. Press **Reset** to restore the original value.
 3. Choose **Inspector → Validation → Run validation**, then **Export Vult**.
 
-[Try a schematic](docs/import.md) · [Compare two settings](docs/validation.md#audit-a-circuit) · [Explore all 11 circuits](docs/controls.md)
+[Try a schematic](docs/import.md) · [Compare two settings](docs/validation.md#audit-a-circuit) · [Explore the circuit library](docs/controls.md)
 
 ## Verify and contribute
 
-[Verify the download](docs/install.md#verify-the-download) · [Check model coverage](docs/validation.md#verified-coverage) · [Contributing](.github/CONTRIBUTING.md)
+[Changelog](CHANGELOG.md) · [Check model coverage](docs/validation.md#verified-coverage) · [Contributing](.github/CONTRIBUTING.md)
 
 <a name="bmc011-wave-animator"></a>
 <a name="pin-level-audit"></a>

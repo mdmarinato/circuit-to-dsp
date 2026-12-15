@@ -11,7 +11,7 @@ from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 
 from circuit2dsp.circuit_graph import parse_netlist
 from circuit2dsp.converter import ROOT, analyze, analyze_netlist
@@ -19,9 +19,14 @@ from scripts.check_degraded_scans import prepare_scan
 from test_vector_topology import vector_fixture
 from scripts.review_raster_rc import (
     candidate_paths,
+    coarse_word,
+    recover_coarse_pair,
+    resolve_suffix,
+    has_decimal_ink,
     crosscheck_native_field,
     field_options,
     propose_scan,
+    review_image,
     read_source_label,
     retry_unresolved_fields,
     review,
@@ -49,6 +54,98 @@ def draw_labeled_rc(labels, font_size):
 class RasterReviewTests(TestCase):
     def setUp(self):
         self.annotation = json.loads((FIXTURES / "high_pass_scan_review.json").read_text())
+
+    @skipUnless(find_spec("cv2") and shutil.which("tesseract"), "proposal tools are optional")
+    def test_faded_jpeg_preserves_labels_and_open_wire(self):
+        with TemporaryDirectory() as directory:
+            for opened in (False, True):
+                pdf = FIXTURES / ("high_pass_open_scan.pdf" if opened else "high_pass_scan.pdf")
+                annotation = dict(self.annotation, pdf_sha256=hashlib.sha256(pdf.read_bytes()).hexdigest())
+                image = review_image(pdf, annotation)
+                photo = Path(directory) / "faded.jpg"
+                ImageEnhance.Contrast(image).enhance(.28).save(photo, quality=82)
+                annotation["pdf_sha256"] = hashlib.sha256(photo.read_bytes()).hexdigest()
+                proposal = propose_scan(photo, annotation)
+                self.assertEqual("draft_review" in proposal, not opened)
+                if not opened:
+                    draft = proposal["draft_review"]
+                    self.assertFalse(draft["confirmed"])
+                    _, source = review(photo, {**draft, "confirmed": True})
+                    self.assertEqual(source, analyze(ROOT / "fixtures/kicad/high_pass.pdf")["source"])
+
+    @skipUnless(find_spec("cv2") and shutil.which("tesseract"), "proposal tools are optional")
+    def test_changed_suffix_and_decimal_are_read_or_withheld(self):
+        from scripts.report_independent_scans import held_out_layouts
+
+        with TemporaryDirectory() as directory:
+            cases = held_out_layouts(rotated=("8.2k", "150m"), compact=("33k", "0.47u"))
+            for name, image, selection, pins, values, blocked in cases:
+                if blocked:
+                    continue
+                scan = Path(directory) / (name + ".pdf")
+                annotation = prepare_scan(scan, image, selection, 72, 0.65, 0.7)
+                report = propose_scan(scan, annotation)
+                self.assertEqual(len(report["components"]), 2)
+                for part in report["components"]:
+                    expected = values[part["kind"] + "1"]
+                    self.assertIn(part["fields"]["value"]["candidate"], (None, expected))
+                if draft := report.get("draft_review"):
+                    self.assertFalse(draft["confirmed"])
+                    _, source = review(scan, {**draft, "confirmed": True})
+                    net = "\n".join(f"{ref} {' '.join(nodes)} {values[ref]}" for ref, nodes in pins.items())
+                    self.assertEqual(source, analyze_netlist(net.encode())["source"])
+
+    def test_suffix_tie_requires_both_thresholds_and_source_support(self):
+        box = (2, 2, 38, 18)
+        match = {"candidate": "150n", "box": box}
+        for disagree, supported in ((False, True), (True, True), (False, False)):
+            readings = [match, {**match, "pass": "native_value"}] if supported else [match]
+            attempts = [{"candidate": "150n"}] * 5 + [{"candidate": "150m" if disagree else "150n"}]
+            with patch("scripts.review_raster_rc.read_source_label", side_effect=attempts):
+                token = resolve_suffix(None, (40, 20), box, 0, field_options("C", "value"),
+                                       {"readings": readings}, {"150n": {5}, "150m": {3}})
+                self.assertEqual(token, "150n" if supported and not disagree else None)
+
+    @skipUnless(find_spec("cv2"), "OpenCV is optional")
+    def test_decimal_mark_must_be_separate_from_an_upper_stroke(self):
+        image = Image.new("L", (30, 16), 255)
+        draw = ImageDraw.Draw(image)
+        for x in (3, 21):
+            draw.rectangle((x, 2, x + 4, 13), fill=0)
+        draw.rectangle((13, 12, 14, 13), fill=0)
+        self.assertTrue(has_decimal_ink(image, (0, 0, 30, 16), isolated=True))
+        draw.rectangle((12, 2, 16, 7), fill=0)
+        self.assertFalse(has_decimal_ink(image, (0, 0, 30, 16), isolated=True))
+
+    def test_coarse_values_require_distinct_scales_and_preserve_decimals(self):
+        image = Image.new("L", (40, 20), 255)
+        cases = [
+            (["150m", None, "150n", None, None, "150n"], None),
+            (["150n", "150n", None, None, "150m", "150m"], None),
+            (["68k", "68k", None, "6.8k", None, None], None),
+            (["022u"] * 6, None),
+            (["022u", "0.22u", "0.22u", "0.22u", "022u", "022u"], "0.22u"),
+        ]
+        for tokens, expected in cases:
+            readings = [{"raw": token or "", "candidate": token} for token in tokens]
+            evidence = {"readings": []}
+            with self.subTest(tokens=tokens), patch(
+                "scripts.review_raster_rc.recognize_label", side_effect=readings
+            ), patch("scripts.review_raster_rc.has_decimal_ink", return_value=False):
+                actual = coarse_word(image, image, (2, 2, 38, 18), 0, "C", "value", evidence)
+                self.assertEqual(actual, expected)
+                self.assertEqual([item["scale"] for item in evidence["readings"]], [3, 4, 5] * 2)
+
+    def test_coarse_pair_never_overwrites_a_conflicting_reference(self):
+        image = Image.new("L", (60, 40), 255)
+        fields = {"id": {"candidate": "R2"}, "value": {"candidate": None}}
+        boxes = [(2, 3, 20, 15), (2, 21, 30, 36)]
+        with patch("scripts.review_raster_rc.label_ink_boxes", return_value=boxes), patch(
+            "scripts.review_raster_rc.coarse_word", side_effect=["R1", None, "39k"]
+        ):
+            recover_coarse_pair(image, image, image, (0, 0, 60, 40), {"kind": "R", "fields": fields})
+        self.assertEqual(fields["id"]["candidate"], "R2")
+        self.assertIsNone(fields["value"]["candidate"])
 
     def test_ocr_retry_adds_only_agreeing_unresolved_labels(self):
         box = [3, 4, 12, 10]

@@ -31,31 +31,38 @@ Verify the existing freeforge homepage and health response alongside a vector up
 
 ## Check a public deployment
 
-The VPS checks use loopback. A proxy can still drop the potentiometer setting. Run this check from a Linux shell after changing the Worker. Both routes on both hosts should return the selected value in the Vult source. A successful HTTP response alone cannot confirm the setting.
+Run `python3 scripts/check_public.py` with curl installed. The [Studio monitor](../.github/workflows/studio.yml) runs this check on a 15-minute schedule and supports manual runs. It loads both public pages and submits a synthetic ladder to each host. It checks for a 50% Vult default on `/convert` and a compiled model with a 75% default on `/analyze`. A second failure after a retry fails the run.
+
+If the public check fails, compare with the loopback checks below. If only public settings fail, check that the Worker forwards `X-Resistance-Fraction`. Scheduled checks can be delayed and cannot detect every outage.
+
+## Deploy 0.4.0
+
+Run this in Bash as the service checkout owner. It checks the release commit before loading its deployment script. The dependency versions are unchanged from 0.3.2.
 
 ```bash
 (
-set -eo pipefail
-for base in https://circuit2dsp.mdmarinato.dpdns.org https://freeforge.mdmarinato.workers.dev/circuit2vult; do
-  for route in convert analyze; do
-    setting=0.5
-    if [ "$route" = analyze ]; then setting=0.75; fi
-    echo "Checking $base/$route at $setting"
-    printf 'VR1 in a 22k\nC1 a 0 10n\nR2 a out 10k\nC3 out 0 47n\nRLOAD out 0 22k\n' |
-      curl --fail --silent --show-error --max-time 60 \
-        -H 'Content-Type: text/plain' -H "X-Resistance-Fraction: $setting" \
-        --data-binary @- "$base/$route" |
-      grep -Fo "return filter_sample(x, $setting);"
-  done
-done
+  set -eu
+  cd "$(systemctl show circuit2vult.service -p WorkingDirectory --value)"
+  ref=refs/tags/v0.4.0
+  rev=eae3bb0e30e9b863166f80418904b96f62899689
+  git fetch --no-tags origin "$ref"
+  test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$rev"
+  script=$(mktemp)
+  trap 'rm -f "$script"' EXIT
+  git show "$rev:scripts/deploy-vps.sh" > "$script"
+  bash "$script" "$rev" "$ref"
 )
 ```
+
+After the local checks pass, confirm the version on the public host and test a 50% export through the Worker. The deployment script checks loopback only.
 
 ## Deployment history
 
 The live Circuit2DSP Studio runs on the Oracle VPS behind a Cloudflare Tunnel. The Freeforge Worker routes Studio and API requests to the tunnel. The current public address and the legacy Freeforge path both responded after deployment. [Live Studio](https://circuit2dsp.mdmarinato.dpdns.org/) · [Freeforge Worker](https://github.com/mdmarinato/freeforge) · [Legacy address](https://freeforge.mdmarinato.workers.dev/circuit2vult/)
 
-On December 15, 2026, the public Studio assets matched [v0.3.2](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2). Public exports returned the full resistance at both 50% and 75%. If the [public check](#check-a-public-deployment) fails, use the [local service](install.md#run-locally) for adjustable exports.
+On December 15, 2026, [Freeforge #23](https://github.com/mdmarinato/freeforge/pull/23) restored potentiometer settings on both public hosts. The 50% and 75% checks passed on Studio 0.4.0. The VPS required no changes.
+
+Earlier that day, the public Studio assets matched [v0.3.2](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2). Public exports returned the full resistance at both 50% and 75%. If the [public check](#check-a-public-deployment) fails, use the [local service](install.md#run-locally) for adjustable exports.
 
 On December 14, 2026, the VPS moved from `ee3a549` to `bf77678`. The public Studio assets matched the revision and a two-run JSON export passed.
 

@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Converter · Circuit2DSP 0.3.2</title>
+<title>Converter · Circuit2DSP 0.4.0</title>
 <style>
 [hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;background:#eff1eb;color:#21342c;font:16px/1.6 "DM Sans",system-ui,sans-serif}main{max-width:760px;margin:5vh auto;padding:24px}h1{font-size:3rem;letter-spacing:-.05em;margin:.3em 0}h2{font-size:1.3rem}section,form{padding:24px;background:white;border:1px solid #bcc8bd;border-radius:12px;margin:1rem 0}a{color:#225e48}button{background:#204e3d;color:white;padding:9px 16px;border:0;border-radius:5px;font:inherit;cursor:pointer}input{max-width:100%;font:inherit}label{display:block;margin-bottom:.75rem}pre{overflow:auto;max-height:20rem;background:#eff3ed;padding:12px}summary{cursor:pointer}output{display:block}
 
@@ -14,7 +14,7 @@ input{max-width:100%;accent-color:#54dec8}
 </style><main><nav><a href="/">Circuit2DSP Studio</a> / Converter</nav><h1>Circuit converter</h1>
 <p>Upload a schematic PDF or a text netlist. Inspect the extracted circuit, then play and export a supported model.</p>
 <form><label>Schematic PDF or netlist · up to 10 MB <input required type="file" accept=".pdf,.txt,.cir,.net"></label><button>Generate model</button>
-<details><summary>Supported inputs</summary><p>For a vector RC drawing, use one IEC rectangular resistor, one parallel-plate capacitor, straight horizontal or vertical wires and selectable labels IN, OUT and GND. Place each value beside its designator. <a href="/examples/vector_rc.pdf">Download the RC example</a>. The supported RLC and ideal Sallen-Key drawings use default-color KiCad PDFs with property popups. <a href="/examples/series_rlc.pdf">Download the RLC example</a> or <a href="/examples/sallen_key.pdf">the Sallen-Key example</a>.</p><p>Image-based pages can be reviewed before you supply a verified netlist. <a href="/examples/high_pass_open_scan.pdf">Download a scan with an open pin</a>.</p><p>For text-based input, put the circuit between <code>.netlist</code> and <code>.end</code>. One selectable block can span multiple PDF pages. Exports cover supported RC filters and ladders, series RLC low-pass, band-pass and high-pass circuits, and ideal unity-gain Sallen-Key low-pass circuits. Use VR1 for a two-terminal variable resistor in a first-order RC filter. <a href="/examples/loaded_rc_multipage.pdf">Download the two-page example</a>.</p><pre>.netlist
+<details><summary>Supported inputs</summary><p>For a vector RC drawing, use one IEC rectangular resistor, one parallel-plate capacitor, straight horizontal or vertical wires and selectable labels IN, OUT and GND. Place each value beside its designator. <a href="/examples/vector_rc.pdf">Download the RC example</a>. The supported RLC and ideal Sallen-Key drawings use default-color KiCad PDFs with property popups. <a href="/examples/series_rlc.pdf">Download the RLC example</a> or <a href="/examples/sallen_key.pdf">the Sallen-Key example</a>.</p><p>Image-based pages can be reviewed before you supply a verified netlist. <a href="/examples/high_pass_open_scan.pdf">Download a scan with an open pin</a>.</p><p>For text-based input, put the circuit between <code>.netlist</code> and <code>.end</code>. One selectable block can span multiple PDF pages. Exports cover resistive networks with DSI or DSCHOTTKY junctions, fixed passive networks, supported RC filters and ladders, series RLC low-pass, band-pass and high-pass circuits, and ideal unity-gain Sallen-Key low-pass circuits. Use VR1 for a two-terminal variable resistor in a first-order RC filter. <a href="/examples/loaded_rc_multipage.pdf">Download the two-page example</a>.</p><pre>.netlist
 VR1 in out 10k
 C1 out 0 100n
 .end</pre></details></form><output id="status" role="status"></output>
@@ -57,11 +57,11 @@ el('play').onclick=async()=>{
   if(audio){await stop();return;}
   try{
     audio=new AudioContext({sampleRate:48000});
-    const ctx=engine.Circuit_filter_sample_init(), node=audio.createScriptProcessor(1024,1,1);
+    const ctx=engine.Circuit_filter_sample_init?.(), node=audio.createScriptProcessor(1024,1,1);
     const osc=audio.createOscillator();osc.type='sawtooth';osc.frequency.value=220;
     node.onaudioprocess=e=>{
       const input=e.inputBuffer.getChannelData(0), output=e.outputBuffer.getChannelData(0);
-      for(let i=0;i<output.length;i++)output[i]=engine.Circuit_filter_sample(ctx,input[i]*.12,slider.value/100);
+      for(let i=0;i<output.length;i++)output[i]=ctx===undefined?engine.Circuit_filter_sample(input[i]*.12,1):engine.Circuit_filter_sample(ctx,input[i]*.12,slider.value/100);
     };
     osc.connect(node);node.connect(audio.destination);osc.start();await audio.resume();
     el('play').textContent='Stop';
@@ -86,7 +86,7 @@ form.onsubmit=async event=>{
     const data=await response.json(), reference=data.kind==='reference';
     showPdfIntake(data.pages,data.review);
     if(!response.ok)throw Error(data.message);
-    const titles={reference:'Reference circuit',rc_ladder:'Two-stage RC ladder',parallel_rc:'Loaded parallel RC branch',
+    const titles={diode_network:'Static diode network',passive_network:'Passive network',reference:'Reference circuit',rc_ladder:'Two-stage RC ladder',parallel_rc:'Loaded parallel RC branch',
       rlc_low_pass:'Series RLC low-pass',rlc_band_pass:'Series RLC band-pass',
       rlc_high_pass:'Series RLC high-pass',sallen_key:'Unity-gain Sallen-Key low-pass'};
     el('title').textContent=titles[data.kind]||data.kind.replace('_','-')+' RC filter';

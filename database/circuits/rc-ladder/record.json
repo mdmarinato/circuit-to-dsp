@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "source_asset": "examples/loaded_rc.cir",
   "id": "rc-ladder",
   "name": "Loaded RC ladder",
   "designer": "Circuit2DSP",

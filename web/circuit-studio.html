@@ -3,22 +3,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="author" content="mdmarinato">
 <meta name="description" content="Explore circuit models, compare audio and measurements, and export Vult DSP.">
-<title>Circuit2DSP 0.3.2 · Live circuit to sound</title>
-<link rel="stylesheet" href="studio.css?v=032"></head><body>
+<title>Circuit2DSP 0.4.0 · Live circuit to sound</title>
+<link rel="stylesheet" href="studio.css?v=040"></head><body>
 <a class="skip" href="#circuit-workspace">Skip to circuit</a>
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
-<button id="convert-file" type="button">Convert circuit</button>
+<button id="convert-file" title="Choose a file or drop one anywhere in Studio" type="button">Convert circuit</button>
 <input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.md,.markdown" hidden>
 <button id="play" aria-pressed="false">▶ Listen</button>
 <button id="export">Export Vult</button>
 </header>
+<div id="drop-hint" hidden>Drop one schematic or netlist to open it in Studio</div>
 <section id="import-status" aria-label="Import status">
   <h2 id="import-title" tabindex="-1" hidden></h2>
   <p id="import-file" hidden></p>
   <progress id="import-progress" aria-label="Analyzing circuit" hidden></progress>
   <p id="msg" role="status"></p>
   <div class="import-actions">
+    <button id="audition-import" type="button" aria-pressed="false" hidden>Listen to circuit</button>
+    <button id="save-graph" type="button" hidden>Download recognized graph</button>
+    <button id="check-import" type="button" hidden>Validate output</button>
     <button id="cancel-upload" type="button" hidden>Cancel upload</button>
     <button id="open-manual-review" type="button" aria-controls="pdf-intake" hidden>Open Manual review</button>
     <button id="pick-another-file" type="button" hidden>Choose another file</button>
@@ -26,8 +30,7 @@
 </section>
 <section id="audit-panel" class="card" hidden>
 <button type="button" id="close-audit">Close audit</button><h2>Korg Monotron Delay · R71 / C21</h2>
-<button id="reference-player" aria-expanded="false" aria-controls="player-host">Behavioral player</button>
-<div id="player-host" hidden></div><p id="audit-source"></p>
+<p id="audit-source"></p>
 <div style="position:relative;max-width:780px">
   <img id="audit-crop" alt="Korg schematic crop showing R71 and C21 in series, in parallel with R73" style="width:100%;display:block">
   <svg id="audit-markers" aria-hidden="true" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none"></svg>
@@ -38,9 +41,19 @@
 <button id="audit-simulate" hidden>Simulate verified branch</button>
 </section>
 <main id="circuit-workspace" tabindex="-1">
-<section id="reference-result" class="card" hidden>
-<h2 id="reference-title"></h2>
-<p id="reference-designer"></p>
+<section class="card" id="bench" aria-labelledby="circuit-name">
+<div class="panel-head"><h2 id="circuit-name"></h2><span id="circuit-size"></span></div>
+<div id="reference-result" hidden>
+<canvas id="live-trace" width="1024" height="140" role="img" aria-label="Live probe voltage"></canvas>
+<p id="live-meter"></p>
+<div class="bar" id="osc-probe">
+<label>Input <select id="live-wave"><option>sine</option><option>saw</option><option>square</option></select></label>
+<label>Listening probe <select id="osc-output"></select></label>
+</div>
+<div id="live-controls"></div>
+<div class="actions"><button id="live-reset">Reset controls</button><button id="live-wav">Save probe WAV</button><button id="reference-download-vult" type="button">Download Vult</button></div>
+<p id="live-status" role="status"></p>
+<h3>Nominal reference</h3>
 <div id="module-info">
 <figure class="wave-preview">
 <figcaption>Generated output · first 40 ms</figcaption>
@@ -49,7 +62,6 @@
   <li><a id="reference-site">Original project</a></li>
   <li><a id="reference-readme">Module README and validation</a></li>
   <li><a id="reference-photo">Module photo</a></li>
-  <li><a id="reference-documentation">Original manual and schematic</a></li>
 </ul>
 <details id="reference-demos-section" hidden><summary>Original audio demos</summary><ul id="reference-demos"></ul></details>
 </div>
@@ -59,17 +71,16 @@
 <canvas width="800" height="210" id="square" role="img" aria-label="Schmitt output voltage comparison"></canvas>
 <h3>Buffered timing node</h3>
 <canvas width="800" height="210" id="buffered" role="img" aria-label="Buffered output voltage comparison"></canvas>
-<label>Listen to <select id="osc-output"><option>Schmitt trigger</option><option>Buffered timing node</option></select></label>
 </div>
 <p id="reference-status" role="status"></p>
 <p id="reference-stimulus"></p>
 <audio controls preload="metadata" aria-label="Generated circuit audio"></audio>
+<div class="actions">
 <button id="reference-download-audio" type="button">Download WAV</button>
 <button id="reference-download-netlist" type="button">Download SPICE netlist</button>
-<button id="reference-download-vult" type="button">Download Vult</button>
-</section>
-<section class="card" id="bench">
-<div class="panel-head"><h2 id="circuit-name"></h2><span id="circuit-size"></span></div>
+</div>
+</div>
+<div id="live-circuit">
 <div id="stage"><svg id="svg" viewBox="0 0 1000 520" role="group" aria-label="Live circuit visualization" aria-describedby="circuit-summary"></svg><p id="circuit-summary" class="sr"></p></div><div class="meter">
 <div class="trace"><div class="legend"><span>Input</span><span>Probe · <b id="pn"></b></span></div>
 <canvas id="scope" width="300" height="70" role="img" aria-label="Input and listening probe waveforms"></canvas></div>
@@ -90,8 +101,13 @@
 <output id="contact-state" aria-live="polite"></output>
 </fieldset>
 <div id="ctl"></div>
-<details id="graph-evidence" hidden><summary>Component sources</summary><ul id="graph-sources"></ul></details></section>
+<details id="graph-evidence" hidden><summary>Component sources</summary><ul id="graph-sources"></ul></details>
+</div></section>
 <aside class="card"><h2>Inspector</h2>
+<details id="original-view" hidden>
+  <summary>Compare with original</summary>
+  <div id="original-content"></div>
+</details>
 <details id="pdf-intake" hidden>
   <summary id="pdf-details-label">PDF details</summary>
   <ul id="pdf-pages"></ul>
@@ -141,8 +157,12 @@
 <div role="tabpanel" id="overview" aria-labelledby="overview-tab">
 <dl id="metadata" class="readings"></dl>
 <p id="scope-note"></p>
+<div class="actions">
 <button id="inspect-checks">View validation →</button>
+<a id="original-source" class="btn" target="_blank" rel="noopener" hidden>Open source file</a>
 <button id="audit" hidden>Inspect source branch</button>
+<a id="monotron-emulator" class="btn" href="monotron.html" target="_blank" rel="noopener" hidden>Open Monotron emulator</a>
+</div>
 </div>
 <div role="tabpanel" id="components" aria-labelledby="parts-tab" hidden><div class="panel-head"><h3>Component audit</h3><span id="edit-count"></span></div>
 <div class="scroll"><table aria-label="Component audit">
@@ -151,11 +171,23 @@
 </div>
 <div role="tabpanel" id="validation" aria-labelledby="validation-tab" hidden>
 <section id="model-checks" hidden>
+<details id="live-hardware">
+<summary>Hardware vs live Vult</summary>
+<p>Record the selected probe at 48 kHz in mono. Match the stimulus and initial phase. Compare two seconds from the chosen delay.</p>
+<label>Probe WAV <input id="live-recording" type="file" accept=".wav"></label>
+<label>Volts at full scale <input type="number" id="live-scale" min="0" step="any" value="1"></label>
+<label>Delay in samples <input type="number" id="live-offset" min="0" value="0"></label>
+<button id="live-compare">Compare probe</button>
+<p id="live-comparison" role="status"></p>
+<button id="live-report" hidden>Save probe comparison</button>
+</details>
 <section id="reference-card" aria-labelledby="reference-card-heading" hidden>
 <h3 id="reference-card-heading">Circuit record</h3>
 <dl id="reference-card-details"></dl>
 <button id="reference-download-card" type="button">Download record JSON</button>
 </section>
+<div id="drive-checks" hidden><h3>Matched NPN pair</h3>
+<p>Nominal differential transfer and output settling are checked against the SPICE deck. The model assumes matched transistors, high current gain and a limited amplifier with one output pole.</p></div>
 <div id="trace-checks" hidden>
 <h3>Frequency and waveform comparison</h3>
 <p id="trace-summary"></p><p id="square-error"></p><p id="buffered-error"></p>
@@ -172,7 +204,7 @@
 <div id="netlist-panel" role="tabpanel" aria-labelledby="t2" hidden><pre id="reference-netlist" hidden></pre><textarea id="net" spellcheck="false" hidden aria-label="Netlist"></textarea></div>
 <div id="vult-panel" role="tabpanel" aria-labelledby="t3" tabindex="0" hidden>
 <button id="download-vult" type="button" hidden disabled>Download Vult</button>
-<pre id="reference-source" hidden></pre><pre id="vult" hidden></pre></div>
+<pre id="reference-source" hidden></pre><pre id="vult" tabindex="0" hidden></pre></div>
 <p id="probe-hint" style="color:var(--dim);margin:.6rem 0 0;font-size:12px">Hover a line or a part to link them. The probe follows the selected node. Vult exports the circuit output.</p></aside>
 </main>
 <section id="audit-log" class="card" aria-label="Test bench">
@@ -188,9 +220,9 @@
 <p id="capture-status" role="status"></p>
 <div role="tabpanel" id="measurements" aria-labelledby="measure-tab">
 <div class="chart-grid">
-<div><div class="legend"><span>Gain · dB</span><span>Phase · degrees</span><small>Frequency · Hz</small></div>
+<div><div id="response-legend" class="legend"><span>Gain · dB</span><span>Phase · degrees</span><small>Frequency · Hz</small></div>
 <canvas id="response" width="960" height="238" role="img" aria-label="Probe response from 20 Hz to 20 kHz"></canvas></div>
-<div><dl class="readings" id="readings"></dl><small>Probe response at 48 kHz using an 8,192-sample impulse. THD uses a coherent sine near the selected pitch. Latency is the impulse peak index.</small></div>
+<div><dl class="readings" id="readings"></dl><small id="response-note">Probe response at 48 kHz using an 8,192-sample impulse. THD uses a coherent sine near the selected pitch. Latency is the impulse peak index.</small></div>
 </div>
 </div>
 <div role="tabpanel" id="compare" aria-labelledby="compare-tab" hidden>
@@ -217,6 +249,7 @@
 <button data-track="0" disabled>Listen A</button><button data-track="1" disabled>Listen B</button>
 <button data-track="2" disabled>Difference</button><button id="stop" disabled>Stop</button></div>
 <p id="comparison-result" role="status"></p>
+<button id="save-comparison" hidden>Save comparison JSON</button>
 </div>
 <div role="tabpanel" id="history" aria-labelledby="history-tab" hidden>
 <div class="actions"><button id="compare-runs" disabled>Compare selected</button>
@@ -231,10 +264,21 @@
 <div class="panel-head"><h2 id="library-title">Circuit library</h2><button id="dismiss" aria-label="Close library">×</button></div>
 <input type="search" id="search" placeholder="Search circuits, categories or designers" aria-label="Search circuits" autofocus>
 <div class="actions" id="categories"></div><div id="entries"></div>
+<details id="public-files">
+<summary>Public source examples</summary>
+<ul>
+<li><a target="_blank" rel="noopener" href="https://www.bartonmusicalcircuits.com/saw/documentation.pdf">Barton Wave Animator · PDF</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.bartonmusicalcircuits.com/saw/pic.jpg">Barton Wave Animator · panel photo</a></li>
+<li><a target="_blank" rel="noopener" href="https://haraldswerk.de/VCO/VCO_III_IV/VCO_IV_401_A_schematic.png">Haralds Werk VCO IV · PNG</a></li>
+<li><a target="_blank" rel="noopener" href="https://www.bartonmusicalcircuits.com/4046/documentation.pdf">Barton 4046 Shaper · PDF</a></li>
+<li><a target="_blank" rel="noopener" id="public-deck">NPN differential drive · SPICE</a></li>
+</ul>
+<p>Use Import circuit to review a saved schematic. Panel photos show the hardware. Wiring needs a schematic or netlist.</p>
+</details>
 <div class="library-footer"><button id="import-library">Import circuit</button>
-<small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2" target="_blank" rel="noopener">Circuit2DSP 0.3.2</a> by mdmarinato</small></div>
+<small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.4.0" target="_blank" rel="noopener">Circuit2DSP 0.4.0</a> by mdmarinato</small></div>
 </dialog>
-<script src="library.js?v=032"></script>
+<script src="library.js?v=040"></script>
 <script>
 const mount=location.pathname.startsWith('/circuit2vult/')?'/circuit2vult':'';
 const hostedStudio=['/', '/studio'].includes(location.pathname.slice(mount.length)) && location.protocol !== 'file:';
@@ -242,6 +286,16 @@ const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const $=s=>document.querySelector(s),SI={g:1e9,meg:1e6,k:1e3,m:1e-3,u:1e-6,n:1e-9,p:1e-12};
 let C=[],nodes,NI,N,M,Ainv,fs=48000,probe,pos={},x=new Float64Array(1),ctx,proc,playing=0,ph=0,ring=new Float32Array(300),rin=new Float32Array(300),rw=0,dirty=0,ES=[];
 const fmt=v=>{const a=Math.abs(v);for(const[s,u]of[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']])if(a>=s*.9995)return+(v/s).toPrecision(3)+u;return v.toPrecision(3)};
+function engineeringValue(text,kind){
+  const unit={R:'ohm',C:'f',L:'h'}[kind];
+  if(kind==='R')text=text.replace(/M(?=Ω$|[oO][hH][mM]$|[0-9])/,'meg');
+  const raw=text.toLowerCase().replace('ω','ohm').replace(/[µμ]/g,'u');
+  const token=raw.endsWith(unit)?raw.slice(0,-unit.length):raw;
+  return token.replace(/^([0-9]+)(meg|[rkmunp])([0-9]+)$/,(_,a,u,b)=>{
+    if(u==='r' && kind!=='R')throw Error('Use R notation only for resistors.');
+    return a+'.'+b+(u==='r'?'':u);
+  });
+}
 const val=s=>{const m=/^([\d.]+)(meg|[gkmunp])?$/i.exec(s||'');if(!m)throw Error('Bad value “'+s+'”');const v=+m[1]*(SI[(m[2]||'').toLowerCase()]||1);if(!Number.isFinite(v)||v<=0)throw Error('Value must be finite and positive');return v};
 const nm=i=>i?nodes[i].toUpperCase():'GND';
 function resetCircuit(){
@@ -255,12 +309,47 @@ function nodeId(name){
   if(!(node in NI)){NI[node]=nodes.length;nodes.push(node);}
   return NI[node];
 }
+const junctions=new Map([['dsi',[1e-12,1]],['dschottky',[1e-7,1.05]]]);
+function diodeNetwork(){return C.some(c=>c.k==='D')}
+function preparePort(){
+  const diodes=C.filter(c=>c.k==='D');
+  if(!diodes.length)return;
+  if(!NI.out || N>13 || C.length>32 || diodes.length>4 ||
+     C.some(c=>c.k!=='D' && (c.k!=='R'||isPot(c)||c.v<1||c.v>1e6)))
+    throw Error('Use fixed resistors (1 Ω to 1 MΩ) and up to four diodes across one node pair.');
+  const {a,b}=diodes[0];
+  const terms=diodes.map(c=>{
+    const sign=c.a===a && c.b===b?1:c.a===b && c.b===a?-1:0;
+    if(!sign || !junctions.has(c.model))throw Error('Use DSI or DSCHOTTKY across one node pair.');
+    const [current,n]=junctions.get(c.model);
+    return {scale:sign*current,exponent:sign/(n*8.617333262145e-5*300.15)};
+  });
+  const z=Ainv.map(row=>(row[a-1]||0)-(row[b-1]||0));
+  const resistance=(z[a-1]||0)-(z[b-1]||0);
+  if(!(resistance>0) || Math.abs(z[N])<1e-12 || Math.abs(z[NI.out-1])<1e-12)
+    throw Error('The diode port must be driven and affect OUT.');
+  Ainv.port={a,b,z,resistance,terms};
+}
+function solvePort({a,b,z,resistance,terms}){
+  const drive=(x[a-1]||0)-(x[b-1]||0);
+  let lo=Math.min(0,drive),hi=Math.max(0,drive);
+  for(let j=0;j<36;j++){
+    const voltage=(lo+hi)/2;
+    let current=0;
+    for(const term of terms)current+=term.scale*Math.expm1(term.exponent*voltage);
+    if(voltage+resistance*current<drive)lo=voltage;
+    else hi=voltage;
+  }
+  const correction=((lo+hi)/2-drive)/resistance;
+  for(let i=0;i<M;i++)x[i]+=z[i]*correction;
+}
 function addPart(name,kind,pins,value){
   const [first,second,third]=pins.map(nodeId);
   if(kind==='O')C.push({n:name,k:kind,o:first,a:second,b:third});
   else{
     if(first===second)throw Error(name+' has both ends on one node');
-    C.push({n:name,k:kind,a:first,b:second,v:value,v0:value});
+    if(kind==='D')C.push({n:name,k:kind,a:first,b:second,model:value.toLowerCase()});
+    else C.push({n:name,k:kind,a:first,b:second,v:value,v0:value});
   }
 }
 function finishCircuit(){
@@ -273,16 +362,17 @@ function parse(t){
   resetCircuit();
   const block=/\.netlist([\s\S]*?)\.end/i.exec(t);
   if(!block&&/%PDF/.test(t.slice(0,8)))throw Error('No text netlist found');
+  if(/^\s*\.model\b/im.test(t) && /^\s*d\w+\s/im.test(t))throw Error('Custom diode model cards are unsupported.');
   for(const row of (block?block[1]:t).split('\n')){
     const line=row.trim();
     if(!line||line[0]==='*'||line[0]==='.')continue;
     const fields=line.split(/\s+/),name=fields[0].toUpperCase();
     const kind=name.startsWith('VR')?'R':name[0];
     const pins=fields.slice(1,kind==='O'?4:3);
-    if(!/^(?:VR|[RCLO])[A-Z0-9_]+$/.test(name)||fields.length!==4||
+    if(!/^(?:VR|[RCLOD])[A-Z0-9_]+$/.test(name)||fields.length!==4||
        !pins.every(node=>/^[a-z0-9_]+$/i.test(node)))throw Error('Invalid component line: '+line);
     if(C.some(c=>c.n===name))throw Error('Duplicate component: '+name);
-    addPart(name,kind,pins,kind==='O'?null:val(fields[3]));
+    addPart(name,kind,pins,kind==='O'?null:kind==='D'?fields[3]:val(engineeringValue(fields[3],kind)));
   }
   finishCircuit();
 }
@@ -291,7 +381,7 @@ function loadGraph(graph){
   resetCircuit();
   for(const part of graph.components){
     const kind=part.kind==='vr'?'R':part.kind.toUpperCase();
-    addPart(part.id.toUpperCase(),kind,part.pins.map(pin=>pin.node),part.value);
+    addPart(part.id.toUpperCase(),kind,part.pins.map(pin=>pin.node),kind==='D'?part.literal:part.value);
   }
   finishCircuit();
 }
@@ -301,12 +391,16 @@ function inv(A){const n=A.length,I=A.map((r,i)=>{const z=new Float64Array(n);z[i
 function build(){const T=1/fs,ops=C.filter(c=>c.k=='O');M=N+1+ops.length;const A=Array.from({length:M},()=>new Float64Array(M));
  const st=(a,b,g)=>{if(a){A[a-1][a-1]+=g;if(b)A[a-1][b-1]-=g}if(b){A[b-1][b-1]+=g;if(a)A[b-1][a-1]-=g}};
  for(const c of C){if(c.k=='R')c.g=1/c.v;if(c.k=='C')c.g=2*c.v*fs;if(c.k=='L')c.g=T/(2*c.v);if(c.g){st(c.a,c.b,c.g);c.h=c.h||0}}
- const i0=NI.in-1;A[i0][N]=1;A[N][i0]=1;ops.forEach((o,j)=>{const r=N+1+j;o.r=r;if(o.o)A[o.o-1][r]=1;if(o.a)A[r][o.a-1]-=1;if(o.b)A[r][o.b-1]+=1});Ainv=inv(A)}
+ const i0=NI.in-1;A[i0][N]=1;A[N][i0]=1;ops.forEach((o,j)=>{const r=N+1+j;o.r=r;if(o.o)A[o.o-1][r]=1;if(o.a)A[r][o.a-1]-=1;if(o.b)A[r][o.b-1]+=1});Ainv=inv(A);preparePort()}
 const rhs=()=>new Float64Array(M);let R_=null;
 function step(u){
   R_=R_&&R_.length==M?R_:rhs();
   R_.fill(0);R_[N]=u;for(const c of C)if(c.h!==undefined){const h=c.h*(c.k=='C'?1:-1);if(c.a)R_[c.a-1]+=h;if(c.b)R_[c.b-1]-=h}
   for(let i=0;i<M;i++){const r=Ainv[i];let q=0;for(let j=0;j<M;j++)q+=r[j]*R_[j];x[i]=q}
+  if(Ainv.port){
+    solvePort(Ainv.port);
+    for(const c of C)if(c.k==='D')c.vd=(x[c.a-1]||0)-(x[c.b-1]||0);
+  }
   for(const c of C)if(c.g){const vd=(c.a?x[c.a-1]:0)-(c.b?x[c.b-1]:0);c.vd=vd;if(c.k=='R')c.i=vd*c.g;else if(c.k=='C'){c.i=c.g*vd-c.h;c.h=2*c.g*vd-c.h}else{c.i=c.g*vd+c.h;c.h=2*c.g*vd+c.h}}
   return x[probe-1];
 }
@@ -319,13 +413,33 @@ function layout(){const adj=nodes.map(()=>[]);C.forEach(c=>{const p=c.k=='O'?[c.
  const d={[NI.in]:0},q=[NI.in];while(q.length){const a=q.shift();adj[a].forEach(b=>{if(b&&!(b in d)){d[b]=d[a]+1;q.push(b)}})}nodes.forEach((_,i)=>i&&!(i in d)&&(d[i]=0));
  const lv={},md=Math.max(1,...Object.values(d));Object.keys(d).forEach(i=>(lv[d[i]]=lv[d[i]]||[]).push(+i));pos={};
  Object.entries(lv).forEach(([k,a])=>a.forEach((n,j)=>pos[n]={x:90+k/md*820,y:90+(j+1)*(235/(a.length+1))+(k%2)*26}))}
+// Route parallel branches together, independent of their terminal order.
+function branchGeometry(c){
+  const group=C.filter(p=>p.k!=='O' && ((p.a===c.a && p.b===c.b)||(p.a===c.b && p.b===c.a)));
+  const count=group.length,index=group.indexOf(c);
+  if(!c.a||!c.b){
+    const node=pos[c.a||c.b];
+    const gap=Math.min(240,780/Math.max(1,count-1)),width=(count-1)*gap;
+    const left=Math.max(110,Math.min(890-width,node.x-width/2));
+    const x=left+gap*index,y=390;
+    const path=c.a?`M${node.x} ${node.y} L${x} 325 V470`:`M${x} 470 V325 L${node.x} ${node.y}`;
+    return {path,x,y,angle:c.a?90:-90};
+  }
+  const A=pos[c.a],B=pos[c.b],dx=B.x-A.x,dy=B.y-A.y,length=Math.hypot(dx,dy)||1;
+  const offset=count===1?13:(index-(count-1)/2)*(c.a<c.b?1:-1)*72;
+  const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,x=mx-dy/length*offset,y=my+dx/length*offset;
+  const path=`M${A.x} ${A.y}Q${2*x-mx} ${2*y-my} ${B.x} ${B.y}`;
+  return {path,x,y,angle:Math.atan2(dy,dx)*180/Math.PI};
+}
 function draw(){layout();let s='<defs><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M30 480Q500 455 970 480" fill="none" stroke="var(--line)" stroke-width="2"/><text class="nt" x="500" y="506">GROUND</text>';
- const gc={};C.forEach((c,k)=>{const col=c.k=='R'?'--c':c.k=='C'?'--a':'--b';let P;
+ C.forEach((c,k)=>{const col=c.k=='R'?'--c':c.k=='C'?'--a':'--b';let P;
   if(c.k=='O'){const q=[c.o,c.a,c.b].map(n=>pos[n]),mx=(q[0].x+q[1].x+q[2].x)/3,my=(q[0].y+q[1].y+q[2].y)/3;
    s+=`<g class="comp" data-c="${c.n}"><path class="base" d="M${q[0].x} ${q[0].y}L${mx} ${my}L${q[1].x} ${q[1].y}M${mx} ${my}L${q[2].x} ${q[2].y}"/><path d="M${mx-18} ${my-18}L${mx+22} ${my}L${mx-18} ${my+18}Z" fill="none" stroke="var(--b)" stroke-width="2.5" filter="url(#g)"/><text x="${mx}" y="${my+34}">${c.n}</text></g>`;return}
-  const A=pos[c.a]||{x:pos[c.b].x,y:470},B=pos[c.b]||{x:pos[c.a].x,y:470};if(!c.a||!c.b){const n=c.a||c.b;gc[n]=(gc[n]||0)+1;const o=(gc[n]-1)*34;(c.a?B:A).x+=o;(c.a?B:A).y=470-o*.15}
-  const mx=(A.x+B.x)/2,my=(A.y+B.y)/2,dx=B.x-A.x,dy=B.y-A.y,l=Math.hypot(dx,dy)||1,cx=mx-dy/l*26,cy=my+dx/l*26,d=`M${A.x} ${A.y}Q${cx} ${cy} ${B.x} ${B.y}`;
-  s+=`<g class="comp" data-c="${c.n}" id="e${k}"><path class="base" d="${d}"/><path class="w" id="w${k}" d="${d}" stroke="var(${col})"/><text x="${(mx+cx)/2}" y="${(my+cy)/2-8}">${c.n} · <tspan id="l${k}">${fmt(c.v)}</tspan></text></g>`});
+  const {path,x,y,angle}=branchGeometry(c);
+  const symbol=c.k==='D'?`<g transform="translate(${x} ${y}) rotate(${angle})" stroke="var(--b)" stroke-width="3">
+    <path d="M-12 -13 L11 0 L-12 13 Z M12 -14 V14" fill="var(--bg)"/></g>`:'';
+  s+=`<g class="comp" data-c="${c.n}" id="e${k}"><path class="base" d="${path}"/><path class="w" id="w${k}" d="${path}" stroke="var(${col})"/>
+    ${symbol}<text x="${x}" y="${y-(symbol?25:8)}">${c.n} · <tspan id="l${k}">${c.model?.toUpperCase()||fmt(c.v)}</tspan></text></g>`});
  nodes.forEach((n,i)=>{if(!i)return;const p=pos[i];s+=`<g data-c="N:${n}"><circle class="nd" id="n${i}" cx="${p.x}" cy="${p.y}" r="9" fill="var(--a)" data-i="${i}"/><text class="nt" x="${p.x}" y="${p.y-22}">${nm(i)}</text></g>`});
  $('#svg').innerHTML=s;
  for(const point of $('#svg').querySelectorAll('.nd')){
@@ -359,21 +473,25 @@ function gen(){
  updateParts();
  $('#circuit-summary').textContent=C.map(c=>c.k==='O'
    ? `${c.n}: output ${nm(c.o)}, negative input ${nm(c.a)}, positive input ${nm(c.b)}`
+   : c.k==='D' ? `${c.n} ${c.model} anode ${nm(c.a)}, cathode ${nm(c.b)}`
    : `${c.n} ${fmt(c.v)} between ${nm(c.a)} and ${nm(c.b)}`).join('; ')+`. Listening at ${nm(probe)}.`;
  const L=(c,t)=>`<span class="ln" data-c="${c}">${t}</span>`;let h=L('',`<i>// Circuit2DSP · generated live from the netlist\n// fs = ${fs} Hz · trapezoidal companion models</i>`),v=[];
  C.forEach(c=>{const e=nm(c.a);if(c.k=='O')h+=L(c.n,`<i>// ${c.n} ideal op-amp: v(${nm(c.b)}) − v(${nm(c.a)}) = 0 → drives ${nm(c.o)}</i>`);
+  else if(c.k==='D')h+=L(c.n,`I_${c.n} = Is · (exp((${e} − ${nm(c.b)}) / (n · VT)) − 1)  <i>// ${c.model} at 27 °C</i>`);
   else if(c.k=='R')h+=L(c.n,`val g_${c.n} = 1/${fmt(c.v)};   <i>// ${nm(c.a)} ↔ ${nm(c.b)}</i>`);
   else h+=L(c.n,`val geq_${c.n} = ${fmt(c.g)}; mem ih_${c.n};   <i>// ${c.k=='C'?'2·C·fs':'T/2L'}, ${nm(c.a)} ↔ ${nm(c.b)}</i>`)});
  h+='\n';for(let i=1;i<=N;i++){const t=[],r=[],cs=['N:'+nodes[i]];
   if(i==NI.in){h+=L(cs[0],`${nm(i)} = input signal  <i>→</i> <b class="v" data-v="${i}">0</b>`);continue}
   C.forEach(c=>{const nn=c.k=='O'?(c.o==i?'I_'+c.n:''):'';if(c.k=='O'){if(c.o==i){t.push(nn);cs.push(c.n)}return}
-   if(c.a!=i&&c.b!=i)return;cs.push(c.n);const o=c.a==i?c.b:c.a,g=(c.k=='R'?'g_':'geq_')+c.n;t.push(`${g}·(${nm(i)}−${nm(o)})`);
+   if(c.a!=i&&c.b!=i)return;cs.push(c.n);
+   if(c.k==='D'){t.push((c.a===i?'':'−')+'I_'+c.n);return}
+   const o=c.a==i?c.b:c.a,g=(c.k=='R'?'g_':'geq_')+c.n;t.push(`${g}·(${nm(i)}−${nm(o)})`);
    if(c.k!='R'){const sg=(c.k=='C')==(c.a==i)?'+':'−';r.push(sg+' ih_'+c.n)}});
   h+=L(cs.join(' '),`KCL ${nm(i)}: ${t.join(' + ')} = ${r.join(' ')||'0'}  <i>→</i> <b class="v" data-v="${i}">0</b>`)}
  h+='\n'+L('',`fun process(u) { solve KCL (${M}×${M}) ; return ${nm(probe)}; }`);C.forEach(c=>{if(c.k=='C')h+=L(c.n,`ih_${c.n} = 2·geq_${c.n}·Δv − ih_${c.n};`);if(c.k=='L')h+=L(c.n,`ih_${c.n} = 2·geq_${c.n}·Δv + ih_${c.n};`)});
  $('#code').innerHTML=h}
 function controls(){
-  const parts=C.filter(c=>c.k!=='O').sort((a,b)=>Number(isPot(b))-Number(isPot(a)) || a.n.localeCompare(b.n));
+  const parts=C.filter(c=>c.k!=='O' && c.k!=='D').sort((a,b)=>Number(isPot(b))-Number(isPot(a)) || a.n.localeCompare(b.n));
   $('#ctl').replaceChildren(...parts.map(c=>{
     const pot=isPot(c);
     const box=document.createElement('div');
@@ -399,6 +517,10 @@ function controls(){
     };
     slider.oninput=()=>{
       c.v=c.v0*(pot?slider.value/100:10**slider.value);
+      if(diodeNetwork()){
+        c.v=Math.min(1e6,Math.max(1,c.v));
+        slider.value=Math.log10(c.v/c.v0);
+      }
       refresh();
       dirty=1;
       resetMeasurement();
@@ -502,7 +624,6 @@ function changeContacts(state){
   load(active.netlist,null,null,state.item.name,state);
 }
 function load(t,graph,preview,title="Edited netlist",contacts=null){
-  closePlayer();
   routing=contacts;
   $('#switches').hidden=!contacts;
   if(contacts){
@@ -529,9 +650,12 @@ function load(t,graph,preview,title="Edited netlist",contacts=null){
   }
   circuitReady=true;
   $('#current').textContent=title;
-  if(title!=='Monotron · R71 / C21')$('#audit-panel').hidden=true;
+  const monotron=title==='Monotron · R71 / C21';
+  if(!monotron)$('#audit-panel').hidden=true;
   $('#export').hidden=!hostedStudio;
-  $('#audit').hidden=!hostedStudio || title!=='Monotron · R71 / C21';
+  $('#audit').hidden=!hostedStudio || !monotron;
+  $('#monotron-emulator').hidden=!monotron;
+  showOriginalSource(library.find(item=>item.name===title || (monotron && item.mode==='branch')));
   dirty=0;
   $('#circuit-name').textContent=title;
   $('#capture-status').textContent='Browser simulation · 4,096 samples before volume and clipping. Export runs before reloading.';
@@ -544,7 +668,7 @@ function load(t,graph,preview,title="Edited netlist",contacts=null){
 function frame(){
  if(!referenceResult.hidden){requestAnimationFrame(frame);return}
  if(!playing)run(800);if(dirty){dirty=0;try{build();gen()}catch(e){$('#msg').textContent=e.message}}
- C.forEach((c,k)=>{if(c.k=='O')return;const w=$('#w'+k);if(!w)return;const o=+w.dataset.o||0;w.dataset.o=o-c.vd*40;w.style.strokeDashoffset=reducedMotion.matches?'0':w.dataset.o;w.style.opacity=.3+Math.min(.7,Math.abs(c.vd||0)*1.4);const l=$('#l'+k);if(l)l.textContent=fmt(c.v)});
+ C.forEach((c,k)=>{if(c.k=='O')return;const w=$('#w'+k);if(!w)return;const o=+w.dataset.o||0;w.dataset.o=o-c.vd*40;w.style.strokeDashoffset=reducedMotion.matches?'0':w.dataset.o;w.style.opacity=.3+Math.min(.7,Math.abs(c.vd||0)*1.4);const l=$('#l'+k);if(l)l.textContent=c.model?.toUpperCase()||fmt(c.v)});
  for(let i=1;i<=N;i++){const e=$('#n'+i),v=x[i-1]||0;if(e){e.setAttribute('r',8+Math.min(18,Math.abs(v)*12+(i==probe?4:0)));e.setAttribute('fill',v>=0?'var(--a)':'var(--b)');e.style.opacity=.55+Math.min(.45,Math.abs(v))}}
  document.querySelectorAll('[data-v]').forEach(e=>e.textContent=(x[e.dataset.v-1]||0).toFixed(3)+' V');
  const sc=$('#scope'),g=sc.getContext('2d'),st=getComputedStyle(document.documentElement);g.clearRect(0,0,300,70);
@@ -656,9 +780,15 @@ if(hostedStudio){
       if(revision===vultRevision){
         $('#vult').textContent=source;
         setVultDownload(source);
+        if($('#import-status').dataset.state==='recognized')
+          $('#msg').textContent=C.length+' components · Ready to listen. Vult export available.';
       }
     }catch(error){
-      if(revision===vultRevision)$('#vult').textContent=error.message;
+      if(revision===vultRevision){
+        $('#vult').textContent=error.message;
+        if($('#import-status').dataset.state==='recognized')
+          $('#msg').textContent='Simulation available. Vult export unavailable. '+error.message;
+      }
     }
   };
 }
@@ -674,21 +804,40 @@ function modelRequest(){
 function currentNetlist(nominalPot=false){
   return C.map(c=>c.k==='O'
       ? [c.n,nodes[c.o],nodes[c.a],nodes[c.b]].join(' ')
-      : [c.n,nodes[c.a],nodes[c.b],(nominalPot&&isPot(c)?c.v0:c.v).toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:20})].join(' ')).join('\n');
+      : [c.n,nodes[c.a],nodes[c.b],c.model || (nominalPot&&isPot(c)?c.v0:c.v).toLocaleString('en-US',{useGrouping:false,maximumFractionDigits:20})].join(' ')).join('\n');
 }
 function setListenState(active){
   $('#play').setAttribute('aria-pressed',String(active));
   $('#play').classList.toggle('on',active);
+  $('#audition-import').setAttribute('aria-pressed',String(active));
+  $('#audition-import').textContent=active?'Stop listening':'Listen to circuit';
   $('#play').textContent=active?'■ Stop':'▶ Listen';
 }
 $('#play').onclick=async()=>{
  if(!referenceResult.hidden){
-   if(referenceAudio.paused)await referenceAudio.play();
-   else {referenceAudio.pause();referenceAudio.currentTime=0;}
-   return;
+   return toggleLive();
  }
- stopComparison();if(playing){proc.disconnect();playing=0;$('#play').setAttribute('aria-pressed','false');$('#play').className='';$('#play').textContent='▶ Listen';return}
- ctx=ctx||new AudioContext();await ctx.resume();if(ctx.sampleRate!=fs){fs=ctx.sampleRate;build();gen()}proc=ctx.createScriptProcessor(1024,0,1);proc.onaudioprocess=e=>run(1024,e.outputBuffer.getChannelData(0));proc.connect(ctx.destination);playing=1;$('#play').setAttribute('aria-pressed','true');$('#play').className='on';$('#play').textContent='■ Stop'};
+ stopComparison();
+ if(playing){proc.disconnect();playing=0;setListenState(false);return;}
+ const version=uploadVersion;
+ try{
+   ctx=ctx||new AudioContext();
+   await ctx.resume();
+   if(version!==uploadVersion || playing || !circuitReady)return;
+   if(ctx.sampleRate!==fs){fs=ctx.sampleRate;build();gen();}
+   proc=ctx.createScriptProcessor(1024,0,1);
+   proc.onaudioprocess=e=>run(1024,e.outputBuffer.getChannelData(0));
+   proc.connect(ctx.destination);
+   playing=1;
+   setListenState(true);
+ }catch(error){$('#msg').textContent='Could not start audio. '+error.message;}
+};
+$('#audition-import').onclick=()=>$('#play').click();
+$('#check-import').onclick=()=>{
+  $('#validation-tab').click();
+  $('#verify').focus();
+  $('#verify').click();
+};
 async function pdfText(f){if(!window.pdfjsLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=()=>no(Error('PDF reader could not load (offline?). Paste the netlist instead.'));document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
  const d=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let t='';for(let i=1;i<=Math.min(d.numPages,20);i++){const c=await(await d.getPage(i)).getTextContent();let y=null;for(const it of c.items){const q=Math.round(it.transform[5]);t+=(y!==null&&q!==y?'\n':' ')+it.str;y=q}t+='\n'}return t}
 async function openAudit(signal,isCurrent=()=>true){
@@ -990,6 +1139,16 @@ function renderProposal(report){
             proposalConfirm.checked=false;
             updateProposalExport(true);
           });
+          if(field==='value' && !part.value){
+            const tokens=new Set((components[index].fields?.value?.readings||[]).map(item=>item.candidate).filter(Boolean));
+            if(tokens.size>1){
+              const hint=document.createElement('small');
+              hint.id='value-hint-'+index;
+              hint.textContent='Conflicting readings: '+[...tokens].slice(0,5).join(' / ')+'. Check the decimal point and unit in the scan.';
+              input.setAttribute('aria-describedby',hint.id);
+              $('#proposal-fields').append(hint);
+            }
+          }
           label.append(input);
           $('#proposal-fields').append(label);
         }
@@ -1085,6 +1244,7 @@ proposalExport.onclick=async()=>{
     const {netlist,source}=await response.json();
     if(version!==proposalVersion)return;
     if(!load(netlist,null,null,proposalSource.file.name+" · reviewed"))return;
+    showOriginalSource(null,proposalSource.file);
     selectTab('t3');
     $('#vult').textContent=source;
     setVultDownload(source);
@@ -1140,11 +1300,11 @@ async function pdfNetlist(file){
 }
 const referenceResult=$('#reference-result');
 const referenceAudio=$('#reference-result audio');
-for(const event of ['play','pause','ended'])referenceAudio.addEventListener(event,()=>{
-  if(!referenceResult.hidden)setListenState(!referenceAudio.paused);
-});
+referenceAudio.addEventListener('play',()=>stopLive());
 let referenceAudioUrl;
 function clearReferenceResult(){
+  stopLive();
+  liveSession=null;
   if(referenceAudioUrl){
     referenceAudio.pause();
     referenceAudio.removeAttribute('src');
@@ -1157,7 +1317,7 @@ function clearReferenceResult(){
     selectTab('overview-tab');
     invalidateAnalysis();
   }
-  $('#bench').hidden=false;
+  $('#live-circuit').hidden=false;
   $('#model-checks').hidden=true;
   for(const id of ['parts-tab','t1','t2','verify','probe-hint'])$('#'+id).hidden=false;
   $('#t3').hidden=!hostedStudio;
@@ -1219,7 +1379,6 @@ function showReferenceResult(model, uploaded=false){
   $('#reference-site').href=model.site;
   $('#reference-readme').href=repoDocument(model.readme);
   $('#reference-photo').href=model.photo_url;
-  $('#reference-documentation').href=model.documentation_url;
   const demos=model.reference_audio??[];
   $('#reference-demos-section').hidden=!demos.length;
   $('#reference-demos').replaceChildren(...demos.map(demo=>{
@@ -1249,22 +1408,94 @@ function showReferenceResult(model, uploaded=false){
 function activateReference(title,designer,item,scope){
   invalidateVult();
   const oscillator=item.mode==='player';
-  $('#bench').hidden=true;
+  $('#live-circuit').hidden=true;
+  const drive=item.mode==='drive';
   $('#oscillator-traces').hidden=$('#trace-checks').hidden=!oscillator;
-  $('#module-info').hidden=$('#reference-download-netlist').hidden=oscillator;
+  $('#drive-checks').hidden=!drive;
+  referenceAudio.hidden=$('#reference-download-audio').hidden=drive;
+  $('#module-info').hidden=item.mode!=='module';
+  $('#reference-download-netlist').hidden=oscillator;
   $('#model-checks').hidden=false;
-  for(const id of ['parts-tab','t1','verify','probe-hint','audit'])$('#'+id).hidden=true;
+  for(const id of ['parts-tab','t1','verify','probe-hint','audit','monotron-emulator'])$('#'+id).hidden=true;
   $('#t2').hidden=oscillator;
   $('#t3').hidden=false;
   referenceResult.hidden=false;
   $('#audit-log').hidden=true;
-  $('#current').textContent=$('#reference-title').textContent=title;
-  $('#reference-designer').textContent=designer;
+  $('#current').textContent=$('#circuit-name').textContent=title;
+  $('#circuit-size').textContent=oscillator?'2 outputs':'1 output';
   invalidateAnalysis();
   $('#export').hidden=$('#export').disabled=false;
-  pairs('metadata',[['Circuit',title],['Category',item.category],['Source',designer],['Model',oscillator?'Steady-state oscillator':'Wave Animator']]);
+  pairs('metadata',[['Circuit',title],['Category',item.category],['Source',designer],['Model',oscillator?'Steady-state oscillator':drive?'NPN pair and limited amplifier':'Wave Animator']]);
   $('#scope-note').textContent=scope;
-  selectTab('validation-tab');
+  showGraphSources(null,null);
+  configureLive(item.mode);
+  showOriginalSource(item);
+  selectTab('overview-tab');
+}
+let originalUploadUrl;
+function showOriginalSource(item,upload){
+  if(originalUploadUrl){
+    URL.revokeObjectURL(originalUploadUrl);
+    originalUploadUrl=undefined;
+  }
+  const panel=$('#original-view');
+  const content=$('#original-content');
+  panel.hidden=!item?.source_asset && !upload;
+  panel.open=false;
+  panel.ontoggle=null;
+  content.replaceChildren();
+  const link=$('#original-source');
+  link.hidden=panel.hidden;
+  if(link.hidden){
+    link.removeAttribute('href');
+    return;
+  }
+  if(upload){
+    const type=uploadType(upload);
+    const isImage=type.startsWith('image/');
+    const isPDF=type==='application/pdf';
+    const blob=new Blob([upload],{type:isPDF || isImage ? type : 'text/plain'});
+    originalUploadUrl=URL.createObjectURL(blob);
+    link.href=originalUploadUrl;
+    panel.ontoggle=async()=>{
+      if(!panel.open || content.childElementCount)return;
+      const node=document.createElement(isImage?'img':isPDF?'iframe':'pre');
+      node.title=upload.name;
+      content.append(node);
+      if(isImage)node.alt='Original uploaded scan';
+      if(isPDF || isImage)node.src=originalUploadUrl;
+      else node.textContent=await upload.text();
+    };
+    return;
+  }
+  const source=item.source_asset;
+  if(source.startsWith('https://'))link.href=source;
+  else if(hostedStudio)link.href=mount+'/studio/sources/'+item.id+'/'+source.split('/').at(-1);
+  else if(location.protocol==='file:')link.href='../'+source;
+  else link.href=repoDocument(source);
+  panel.ontoggle=()=>{
+    if(!panel.open || content.childElementCount)return;
+    if(source.endsWith('.pdf')){
+      const frame=document.createElement('iframe');
+      frame.title=item.name+' original schematic';
+      frame.src=link.href+(item.mode==='module'?'#page=3':'');
+      content.append(frame);
+    }else if(item.mode==='player'){
+      const simulation=document.createElement('a');
+      simulation.href=$('#osc-original').href;
+      simulation.textContent='Open original CircuitJS circuit';
+      simulation.target='_blank';
+      simulation.rel='noopener';
+      const frame=document.createElement('iframe');
+      frame.title='Original Falstad simulation';
+      frame.src=simulation.href;
+      content.append(simulation,frame);
+    }else{
+      const original=document.createElement('pre');
+      original.textContent=item.deck || item.netlist;
+      content.append(original);
+    }
+  };
 }
 async function localNetlist(file,type){
   if(type==='application/pdf')return pdfNetlist(file);
@@ -1291,8 +1522,11 @@ const importTitles={
   canceled:'Upload canceled'
 };
 function clearImportState(){
+  $('#save-graph').hidden=true;
+  $('#save-graph').onclick=null;
   activeFile=undefined;
   $('#import-status').removeAttribute('data-state');
+  $('#audition-import').hidden=$('#check-import').hidden=true;
   $('#import-title').hidden=true;
   $('#import-file').hidden=true;
   $('#pick-another-file').hidden=true;
@@ -1302,6 +1536,8 @@ function setImportState(state,message){
   const focus=document.activeElement;
   const busy=state==='analyzing';
   $('#import-status').dataset.state=state;
+  $('#audition-import').hidden=state!=='recognized';
+  $('#check-import').hidden=!hostedStudio || state!=='recognized';
   title.textContent=importTitles[state];
   title.hidden=false;
   const metadata=$('#import-file');
@@ -1333,9 +1569,13 @@ $('#cancel-upload').onclick=()=>{
 };
 async function openFile(file){
   if(!file)return;
-  closePlayer();
+  stopLive();
+  if(playing)$('#play').click();
+  referenceAudio.pause();
+  stopComparison();
   cancelPendingUpload();
   const version=++uploadVersion;
+  clearImportState();
   activeFile={name:file.name,size:file.size};
   showPdfIntake();
   if(file.size>10*1024*1024){
@@ -1367,16 +1607,24 @@ async function openFile(file){
     showPdfIntake(model.pages,model.review,file,type);
     if(model.kind==='verified_reference'){
       showReferenceResult(model,true);
-      setImportState('module','Opened '+$('#reference-title').textContent+'.');
+      showOriginalSource(null,file);
+      setImportState('module','Opened '+model.title+'.');
       return;
     }
     if(model.message){
+      if(model.graph){
+        $('#save-graph').hidden=false;
+        $('#save-graph').onclick=()=>downloadBlob(
+          new Blob([JSON.stringify(model.graph,null,2)],{type:'application/json'}),'recognized-graph.json');
+      }
       setImportState(model.review?.image_size?'review':'unsupported',model.review?.image_size ? model.message+' Open Manual review to continue.' : model.message);
       return;
     }
     selectTab('t1');
     if(load(model.netlist,model.graph,model.preview,file.name)){
-      setImportState('recognized','Circuit converted.');
+      showOriginalSource(null,file);
+      setImportState('recognized',C.length+' components · Probe '+nm(probe)+'. '+
+        (hostedStudio?'Generating Vult…':'Browser simulation ready.'));
       if(hostedStudio)$('#t3').click();
     }else setImportState('unsupported',$('#msg').textContent);
   }catch(error){
@@ -1389,23 +1637,33 @@ async function openFile(file){
     if(pendingUpload===request)cancelPendingUpload();
   }
 }
-function closePlayer(){
-  $('#player-host').replaceChildren();
-  $('#player-host').hidden=true;
-  $('#reference-player').setAttribute('aria-expanded','false');
-}
-$('#reference-player').onclick=()=>{
-  if(!$('#player-host').hidden)return closePlayer();
+const monotronEmulator=$('#monotron-emulator');
+if(hostedStudio)monotronEmulator.href=mount+'/references/poc-00';
+monotronEmulator.onclick=()=>{
   if(playing)$('#play').click();
   stopComparison();
-  const player=document.createElement('iframe');
-  player.title='Monotron Delay behavioral player';
-  player.src=hostedStudio?mount+'/references/poc-00':'monotron.html';
-  $('#player-host').replaceChildren(player);
-  $('#player-host').hidden=false;
-  $('#reference-player').setAttribute('aria-expanded','true');
 };
 $('#convert-file').onclick=()=>$('#file').click();
+const dropHint=$('#drop-hint');
+document.addEventListener('dragover',event=>{
+  if(!event.dataTransfer.types.includes('Files'))return;
+  event.preventDefault();
+  dropHint.hidden=false;
+});
+document.addEventListener('dragleave',event=>{
+  if(!event.relatedTarget)dropHint.hidden=true;
+});
+document.addEventListener('drop',event=>{
+  dropHint.hidden=true;
+  if(!event.dataTransfer.types.includes('Files'))return;
+  event.preventDefault();
+  if($('#library').open)$('#library').close();
+  if(event.dataTransfer.files.length!==1){
+    $('#msg').textContent='Drop one file at a time.';
+    return;
+  }
+  openFile(event.dataTransfer.files[0]);
+});
 $('#file').onchange=e=>{
   const file=e.target.files[0];
   e.target.value='';
@@ -1414,10 +1672,13 @@ $('#file').onchange=e=>{
 addEventListener('dragover',e=>{e.preventDefault();document.body.id='drop'});addEventListener('dragleave',()=>document.body.id='');addEventListener('drop',e=>{e.preventDefault();document.body.id='';openFile(e.dataTransfer.files[0])});
 const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+path;
 </script>
-<script src="audit.js?v=032"></script>
-<script src="instruments.js?v=032"></script>
-<script src="comparison.js?v=032"></script>
+<script src="live-kernels.js?v=040"></script>
+<script src="live.js?v=040"></script>
+<script src="audit.js?v=040"></script>
+<script src="instruments.js?v=040"></script>
+<script src="comparison.js?v=040"></script>
 <script>
+$('#public-deck').href=hostedStudio?mount+'/studio/sources/differential-drive/differential_drive.sp':'../examples/differential_drive.sp';
 openEntry(library.find(item=>item.id==="rc-low-pass"));
 frame();
 </script></body></html>

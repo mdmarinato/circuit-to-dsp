@@ -69,7 +69,12 @@ def review_image(pdf, annotation):
         raise ValueError("The review belongs to a different image." if raster_image
                          else "The review belongs to a different PDF.")
     if raster_image:
-        return open_scan_image(pdf).convert("L")
+        image = open_scan_image(pdf).convert("L")
+        dark, light = image.getextrema()
+        # Recover faded camera scans without amplifying nearly blank frames.
+        if 32 <= light - dark < 192:
+            image = ImageOps.autocontrast(image)
+        return image
     with pdfplumber.open(pdf) as doc:
         if len(doc.pages) != 1:
             raise ValueError("Supply a single-page raster PDF.")
@@ -554,7 +559,7 @@ def label_ink_boxes(image, bounds):
     return boxes
 
 
-def has_decimal_ink(image, box, rotation=0):
+def has_decimal_ink(image, box, rotation=0, *, isolated=False):
     """Find a small baseline mark between larger strokes in a value crop."""
     import cv2
 
@@ -570,6 +575,10 @@ def has_decimal_ink(image, box, rotation=0):
         strokes = [(x, y + h, x + w) for x, y, w, h, _ in glyphs if h >= height * 2 / 3]
         for x, y, w, h, area in glyphs:
             if 1 < area and max(w, h) <= limit:
+                # At low contrast a digit can split into small baseline fragments.
+                # An isolated decimal has no upper stroke directly above it.
+                if isolated and (gray[:y, x:x+w] < cutoff).any():
+                    continue
                 neighbors = [(start, end) for start, baseline, end in strokes
                              if abs(baseline - (y + h)) <= limit]
                 if any(end <= x for _, end in neighbors) and any(start >= x + w for start, _ in neighbors):
@@ -617,7 +626,101 @@ def recover_rotated_label_ink(image, native, region, part, reader, scales):
                 part["fields"][name]["candidate"] = value
 
 
-def recover_label_ink(image, native, parts, reader, scales, source_dpi):
+def resolve_suffix(native, size, box, rotation, options, evidence, votes):
+    """Recheck a suffix tie without inferring a unit from the component type."""
+    numbers = {re.match(r"[0-9.]+", token)[0] for token in votes}
+    if len(votes) < 2 or len(numbers) != 1 or any(len(scales) > 1 for scales in votes.values()):
+        return None
+    # Require the original reading and a source-grid check on the same word.
+    support = {}
+    for item in evidence["readings"]:
+        token = item.get("candidate")
+        if token in votes and item.get("rotation", 0) == rotation and all(
+                abs(a - b) <= 2 for a, b in zip(item["box"], box)):
+            support.setdefault(token, set()).add(item.get("pass"))
+    matches = [token for token, methods in support.items() if {None, "native_value"} <= methods]
+    if len(matches) != 1:
+        return None
+    token = matches[0]
+    for cutoff in (135, 160):
+        for scale in (3, 4, 5):
+            reading = read_source_label(native, box, *options, preview_size=size, rotation=rotation,
+                                        scale=scale, cutoff=cutoff)
+            evidence["readings"].append({"box": list(box), "rotation": rotation, "scale": scale,
+                                         "pass": "suffix_check", "cutoff": cutoff, **reading})
+            if reading["candidate"] != token:
+                return None
+    return token
+
+
+def coarse_word(native, smooth, box, rotation, kind, field, evidence):
+    """Require the same token at two scales and reject competing stable readings."""
+    pattern, alphabet = field_options(kind, field)
+    crop = ImageOps.autocontrast(smooth.crop(box).rotate(rotation, expand=True))
+    sharp = crop.filter(ImageFilter.UnsharpMask(2, 150, 3))
+    votes = {}
+    for method, sample in (("native", None), ("sharp", sharp), ("smooth", crop)):
+        if method == "smooth" and field == "value":
+            # Smoothing can erase the decimal point in a small value.
+            continue
+        for scale in (3, 4, 5):
+            if sample is None:
+                reading = read_source_label(native, box, pattern, alphabet, preview_size=smooth.size,
+                                            rotation=rotation, scale=scale, cutoff=None)
+            else:
+                enlarged = sample.resize((sample.width * scale, sample.height * scale), Image.Resampling.LANCZOS)
+                reading = recognize_label(enlarged, pattern, alphabet)
+            evidence["readings"].append({"box": list(box), "rotation": rotation, "scale": scale,
+                                         "pass": f"coarse_{method}", **reading})
+            if token := reading["candidate"]:
+                votes.setdefault(token, set()).add(scale)
+    # A leading zero before another digit can be a lost decimal point.
+    # Never insert a point or infer the unit from the component type.
+    stable = [token for token, scales in votes.items()
+              if len(scales) >= 2 and not re.match(r"0[0-9]", token)]
+    token = stable[0] if len(stable) == 1 else None
+    if field == "value" and not stable:
+        token = resolve_suffix(native, smooth.size, box, rotation, (pattern, alphabet), evidence, votes)
+    if not token or re.match(r"0[0-9]", token):
+        return None
+    if field == "value" and "." not in token:
+        if has_decimal_ink(smooth, box, rotation, isolated=True) or any("." in t for t in votes):
+            return None
+    return token
+
+
+def recover_coarse_pair(preview, smooth, native, region, part):
+    """Locate two isolated words on the preview before resampling the source."""
+    left, top, _, _ = region
+    boxes = label_ink_boxes(preview, region)
+    orientations = (0,)
+    if len(boxes) != 2 and horizontal_pin_pair(part):
+        transposed = preview.crop(region).transpose(Image.Transpose.TRANSPOSE)
+        boxes = [(left + y0, top + x0, left + y1, top + x1)
+                 for x0, y0, x1, y1 in label_ink_boxes(transposed, (0, 0, *transposed.size))]
+        orientations = (90, 270)
+    if len(boxes) != 2:
+        return
+    fields = part["fields"]
+    pairs = set()
+    for rotation in orientations:
+        ids = [coarse_word(native, smooth, box, rotation, part["kind"], "id", fields["id"])
+               for box in boxes]
+        if sum(bool(item) for item in ids) != 1:
+            continue
+        reference = ids[0] or ids[1]
+        value_box = boxes[ids.index(None)]
+        value = coarse_word(native, smooth, value_box, rotation, part["kind"], "value", fields["value"])
+        if value:
+            pairs.add((reference, value))
+    if len(pairs) == 1:
+        pair = dict(zip(("id", "value"), pairs.pop()))
+        if all(fields[name]["candidate"] in (None, value) for name, value in pair.items()):
+            for name, value in pair.items():
+                fields[name]["candidate"] = value
+
+
+def recover_label_ink(image, native, parts, reader, scales, source_dpi, preview):
     """Try ink-based crops after OCR segmentation leaves fields unresolved."""
     for part in parts:
         if all(field["candidate"] for field in part["fields"].values()):
@@ -641,7 +744,11 @@ def recover_label_ink(image, native, parts, reader, scales, source_dpi):
         guarded_reader = partial(read_ink_label, reader=reader, decimal_boxes=decimal_boxes)
         retry_unresolved_fields(native, [part], "ink_crop", guarded_reader, scales=scales,
                                 crops=[(box, 0) for box in boxes])
-        if horizontal and source_dpi >= 80 and any(not field["candidate"] for field in part["fields"].values()):
+        if all(field["candidate"] for field in part["fields"].values()):
+            continue
+        if source_dpi < 80:
+            recover_coarse_pair(preview, image, native, region, part)
+        elif horizontal:
             recover_rotated_label_ink(image, native, region, part, reader, scales)
 
 
@@ -899,7 +1006,7 @@ def propose_scan(pdf, annotation):
         reader, scales = source_label_reader(image.size, source_dpi)
         try:
             retry_unresolved_fields(native, parts, "source_crop", reader, scales=scales)
-            recover_label_ink(offset_image, native, parts, reader, scales, source_dpi)
+            recover_label_ink(offset_image, native, parts, reader, scales, source_dpi, image)
         except subprocess.SubprocessError:
             logging.getLogger(__name__).warning("Source-grid OCR failed", exc_info=True)
     # The last OCR pass can complete the labels after the routes were selected.

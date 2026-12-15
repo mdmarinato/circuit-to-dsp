@@ -1,11 +1,9 @@
 // Falstad single-supply Schmitt oscillator at the saved pot setting.
 // Select Audio Out with 0.0 or the buffered Audio 2 with 1.0.
 // Run one instance per channel to read both in sync. Outputs are in volts.
-fun process(channel:real) : real {
+fun oscillator(channel:real, timingR:real, capacitance:real) : real {
   mem phase:real;
   val supply = 5.0;
-  val timingR = 100500.0;
-  val capacitance = 39.0e-9;
   val positiveFeedbackR = 10000.0;
   val biasFeedbackR = 100000.0;
   val seriesFeedback = positiveFeedbackR + biasFeedbackR;
@@ -28,6 +26,9 @@ fun process(channel:real) : real {
   phase = phase + 1.0 / (samplerate() * halfPeriod);
   if (phase >= 2.0) { phase = phase - 2.0; }
   return if channel < 0.5 then output else bias + cap;
+}
+fun process(channel:real) : real {
+  return oscillator(channel, 100500.0, 39.0e-9);
 }
 fun noteOn(note:int, velocity:int, channel:int) {}
 fun noteOff(note:int, channel:int) {}

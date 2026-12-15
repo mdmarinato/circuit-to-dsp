@@ -1,5 +1,6 @@
 {
   "schema_version": 1,
+  "source_asset": "fixtures/falstad/relaxation-oscillator.ctz",
   "id": "relaxation-oscillator",
   "name": "Relaxation oscillator",
   "designer": "Falstad",

@@ -83,3 +83,48 @@ if __name__ == "__main__":
         path = args.output / f"korg-c21-{capacitance}.cir"
         path.write_text(ac_deck(netlist, f"Korg audited branch C21={capacitance}", sweep=True))
         print(path)
+
+
+def diode_traces(netlist, stimulus, sample_rate):
+    """Measure a normalized R/diode deck at DC and at the supplied PWL knots."""
+    import numpy as np
+    from circuit2dsp.diodes import MODELS
+
+    spice = ctypes.CDLL("libngspice.so.0")
+    spice.ngSpice_Init(*([None] * 7))
+
+    def command(text):
+        if spice.ngSpice_Command(text.encode()):
+            raise RuntimeError(f"ngspice command failed: {text}")
+
+    times = np.arange(len(stimulus)) / sample_rate
+    step = 1 / sample_rate
+    lines = ["Static diode comparison", "VIN in 0 DC 0 PWL("]
+    lines.extend(f"+ {t:.16g} {v:.16g}" for t, v in zip(times, stimulus))
+    lines.extend(["+ )", *netlist.splitlines()[1:-1], ".temp 27",
+                  ".options tnom=27 reltol=1e-8 abstol=1e-14 vntol=1e-10"])
+    lines.extend(f".model {model} D(IS={current} N={emission})"
+                 for model, (current, emission) in MODELS.items())
+    with tempfile.TemporaryDirectory() as tmp:
+        path = Path(tmp) / "diodes.cir"
+        path.write_text("\n".join([*lines, ".end", ""]))
+        command(f"source {path}")
+        command("set numdgt=16")
+
+        def measure(analysis, name):
+            output = Path(tmp) / name
+            command(analysis)
+            command(f"wrdata {output} v(in) v(out)")
+            data = np.loadtxt(output)
+            if data.ndim != 2 or data.shape[1] != 4 or not np.isfinite(data).all():
+                raise ValueError("Incomplete ngspice trace.")
+            return data[:, 0], data[:, 1], data[:, 3]
+
+        _, dc_in, dc_out = measure("dc vin -1 1 0.01", "dc.txt")
+        if len(dc_in) != 201 or not np.allclose(dc_in, np.linspace(-1, 1, 201), atol=1e-9, rtol=0):
+            raise ValueError("Unexpected DC sweep.")
+        t, vin, vout = measure(f"tran {step:.16g} {times[-1]:.16g} 0 {step / 4:.16g}", "audio.txt")
+        if (t[0] > 0 or t[-1] < times[-1] - 1e-12 or not np.all(np.diff(t) > 0)
+                or not np.allclose(np.interp(times, t, vin), stimulus, atol=1e-7, rtol=0)):
+            raise ValueError("Transient stimulus does not match the Vult samples.")
+    return dc_in, dc_out, np.interp(times, t, vout)

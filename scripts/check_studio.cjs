@@ -73,7 +73,8 @@ async function auditMobileAccessibility(browser) {
       delete report.draft_review;
       const field = report.components.find(part => part.kind === "C").fields.value;
       field.candidate = null;
-      field.readings.push(...field.readings);
+      field.readings.push(...field.readings, ...["100n", "100m"].map(candidate =>
+        ({...field.readings[0], candidate, raw:candidate})));
       await page.locator("#file").setInputFiles("fixtures/raster/high_pass_scan.pdf");
       await page.getByRole("button", {name:"Open Manual review"}).press("Enter");
       await page.locator("#proposal-file").setInputFiles({
@@ -81,6 +82,7 @@ async function auditMobileAccessibility(browser) {
         buffer: Buffer.from(JSON.stringify(report)),
       });
       await page.getByRole("button", {name:"Go to next label"}).waitFor();
+      await page.locator("#proposal-fields small").getByText(/Check the decimal point and unit/).waitFor();
       const summary = page.locator("#proposal-evidence summary").getByText("C1 value · Review needed");
       await summary.press("Enter");
       const group = summary.locator("..");
@@ -90,11 +92,15 @@ async function auditMobileAccessibility(browser) {
     }
     await page.click("#pre");
     await page.getByRole("button",{name:/Wave Animator/}).click();
+    await page.locator("#reference-result").waitFor();
+    await page.getByRole("button",{name:"View validation →"}).press("Enter");
     await page.getByRole("heading",{name:"Circuit record"}).waitFor();
     await check("BMC011 record");
     await page.click("#pre");
     await check("circuit library");
     await page.locator('[data-id="relaxation-oscillator"]').press("Enter");
+    await page.locator("#osc-probe").waitFor();
+    await page.getByRole("button",{name:"View validation →"}).press("Enter");
     await page.waitForSelector("#trace-checks");
     await check("oscillator outputs");
     await page.click("#pre");
@@ -102,6 +108,13 @@ async function auditMobileAccessibility(browser) {
     await page.locator("#load-contact").press("Space");
     await page.locator("#capacitor-contact").press("End");
     await check("switched RC ladder");
+    await page.setInputFiles("#file", "examples/bridge_rc.cir");
+    await page.locator("#msg").getByText(/Vult export available/).waitFor();
+    await check("uploaded passive network");
+    await page.click("#pre");
+    await page.click('[data-id="diode-clipper"]');
+    await page.waitForFunction(()=>analysis?.dc_transfer?.length===201);
+    await check("diode transfer");
   } finally {
     await page.close();
   }
@@ -208,6 +221,9 @@ async function main() {
     assert.equal(await page.locator("#entries button").count(),1);
     await page.getByRole("button",{name:/Wave Animator/}).click();
     await page.locator("#reference-result").waitFor({ state: "visible" });
+    assert.equal(await page.locator("#bench #circuit-name").textContent(), "BMC011 Wave Animator");
+    assert.equal(await page.locator("#overview-tab").getAttribute("aria-selected"), "true");
+    assert.ok(await page.locator("#live-circuit").isHidden());
     assert.match(await page.locator("#reference-status").textContent(), /Test reference/);
     assert.equal(await page.locator("#reference-site").getAttribute("href"),
       "https://www.bartonmusicalcircuits.com/saw/index.html");
@@ -215,6 +231,7 @@ async function main() {
       "https://www.bartonmusicalcircuits.com/saw/pic.jpg");
     assert.equal(await page.locator("#reference-demos a").count(), 3);
     await page.waitForFunction(() => document.querySelector("#reference-result audio").duration === 4);
+    await page.click("#inspect-checks");
     const card = page.locator("#reference-card");
     await card.getByText(/18 nominal color-scan cases passed/).waitFor();
     await card.getByText("Paired physical audio pending.", {exact:true}).waitFor();
@@ -265,8 +282,9 @@ async function main() {
     const wav=fs.readFileSync(await (await pendingWav).path());
     assert.equal(wav.readUInt32LE(24),48000);
     await page.setInputFiles("#recording",{name:"loopback.wav",mimeType:"audio/wav",buffer:wav});
-    await page.click("#prepare");
     await page.waitForFunction(()=>comparisonEvidence?.mode==="hardware");
+    assert.ok(await page.evaluate(()=>comparisonEvidence.peak_error >= comparisonEvidence.difference_rms));
+    assert.ok(await page.locator("#save-comparison").isVisible());
     assert.equal(await page.evaluate(()=>comparisonEvidence.status),"review");
     await page.click("#capture");
     await page.locator('#ctl input[data-n="R1"]').press("End");
@@ -377,7 +395,8 @@ async function main() {
       const original = fs.readFileSync(bmcPdf);
       await page.locator("#file").setInputFiles(bmcPdf);
       await page.locator("#reference-result").waitFor({ state: "visible" });
-      assert.match(await page.locator("#reference-title").textContent(), /BMC011/);
+      assert.match(await page.locator("#bench #circuit-name").textContent(), /BMC011/);
+      await page.click("#inspect-checks");
       const recordRequest = page.waitForEvent("download");
       await page.locator("#reference-download-card").click();
       const uploadedCard = JSON.parse(fs.readFileSync(await (await recordRequest).path(), "utf8"));
@@ -433,12 +452,72 @@ async function main() {
       assert.equal(page.url(), studioUrl);
       for (const selector of ["#circuit-workspace", "#validation-tab", "#play", "#export"])
         assert.ok(await page.locator(selector).isVisible(), id + " " + selector);
+      assert.equal(await page.locator("#bench #circuit-name").textContent(), await page.locator("#current").textContent());
+      assert.equal(await page.locator("#overview-tab").getAttribute("aria-selected"), "true");
+      const original = await page.evaluate(id => library.find(entry => entry.id === id).source_asset, id);
+      const sourceLink = page.getByRole("link", { name: "Open source file" });
+      assert.ok(await sourceLink.isVisible(), id);
+      const sourceUrl = new URL(await sourceLink.getAttribute("href"), studioUrl).href;
+      if (original.startsWith("https://")) {
+        assert.equal(sourceUrl, original);
+      } else {
+        assert.equal(sourceUrl, url + "/studio/sources/" + id + "/" + original.split("/").at(-1));
+        const file = await page.request.get(sourceUrl);
+        assert.equal(file.status(), 200);
+        assert.deepEqual(await file.body(), fs.readFileSync(original));
+      }
+      assert.ok(await page.locator("#original-view").isVisible());
+      if (["bmc011","relaxation-oscillator","differential-drive"].includes(id)) {
+        const settings = page.locator("#live-controls input");
+        const nominal = await page.locator("#reference-source").textContent();
+        await page.click("#play");
+        await page.waitForSelector('#play[aria-pressed="true"]');
+        await settings.first().press("Home");
+        await page.selectOption("#osc-output",{index:1});
+        assert.notEqual(await page.locator("#reference-source").textContent(), nominal);
+        assert.ok(await page.evaluate(()=>liveSession.trace.every(Number.isFinite) && maxAbs(liveSession.trace)>0));
+        if (id === "bmc011") {
+          assert.match(await page.locator("#reference-source").textContent(), /potA = resistance - 0\.0/);
+          const result = await page.evaluate(async () => {
+            const fullScale = await monoWav([1]).arrayBuffer();
+            if (new DataView(fullScale).getInt16(44,true) !== 32767) throw Error("PCM overflow");
+            const next = makeVoice(liveSession);
+            const wav = monoWav(Float32Array.from({length:96000}, () => next()/11));
+            const transfer = new DataTransfer();
+            transfer.items.add(new File([wav], "loopback.wav", {type:"audio/wav"}));
+            document.querySelector("#live-scale").value = "11";
+            document.querySelector("#live-recording").files = transfer.files;
+            await compareLiveCapture();
+            return document.querySelector("#live-comparison").textContent;
+          });
+          assert.match(result, /^RMS error /);
+          assert.ok(parseFloat(result.slice(10)) < .0002, result);
+        }
+        await page.click("#live-reset");
+        assert.ok(await page.locator("#live-report").isHidden());
+        assert.equal(await page.locator("#reference-source").textContent(), nominal);
+        await page.click("#play");
+      }
+      const emulatorLink = page.getByRole("link", { name: "Open Monotron emulator" });
+      if (id === "monotron-delay") {
+        assert.equal(await emulatorLink.count(), 1);
+        const popupPromise = page.waitForEvent("popup");
+        await emulatorLink.click();
+        const emulator = await popupPromise;
+        await emulator.waitForLoadState();
+        assert.equal(emulator.url(), url + "/references/poc-00");
+        assert.match(await emulator.title(), /Monotron Delay behavioral player/);
+        await emulator.close();
+      } else {
+        assert.equal(await emulatorLink.count(), 0);
+      }
       await page.click("#validation-tab");
       assert.ok(await page.locator("#validation").isVisible());
       await page.click("#pre");
     }
     await page.click('[data-id="relaxation-oscillator"]');
     await page.waitForFunction(() => document.querySelector("#trace-summary").textContent.includes("frequency difference"));
+    await page.click("#inspect-checks");
     assert.match(await page.locator("#square-error").textContent(), /RMS error/);
     assert.match(await page.locator("#buffered-error").textContent(), /RMS error/);
     await page.selectOption("#osc-output", {index:1});
@@ -450,12 +529,82 @@ async function main() {
     await page.click("#pre");
     await page.click('[data-id="rc-low-pass"]');
     assert.ok(await page.locator("#bench").isVisible());
+    assert.ok(await page.locator("#live-circuit").isVisible());
     assert.equal(await page.getAttribute("#play","aria-pressed"), "false");
     assert.ok(await page.locator("#reference-source").isHidden());
     const vultSource = await page.request.get(url + "/references/falstad_oscillator.vult");
     assert.equal(vultSource.status(), 200);
     assert.match(await vultSource.text(), /fun process/);
     await page.goto(url + "/");
+    await page.evaluate(text => {
+      const dataTransfer = new DataTransfer();
+      dataTransfer.items.add(new File([text], "bridge.cir", {type:"text/plain"}));
+      document.dispatchEvent(new DragEvent("drop", {dataTransfer, cancelable:true}));
+    }, fs.readFileSync("examples/bridge_rc.cir", "utf8"));
+    await page.locator("#msg").getByText(/Vult export available/).waitFor();
+    assert.match(await page.locator("#vult").textContent(), /Passive network/);
+    await page.click("#audition-import");
+    await page.waitForSelector('#play[aria-pressed="true"]');
+    await page.click("#check-import");
+    await page.locator("#verify-status").getByText(/peak impulse error/).waitFor();
+    assert.equal(await page.evaluate(() => validation.fidelity), "Passed");
+    await page.setInputFiles("#file", {name:"divider.cir", mimeType:"text/plain",
+      buffer:Buffer.from("R1 in out 10k\nR2 out 0 10k")});
+    await page.locator("#import-file").getByText(/divider.cir/).waitFor();
+    await page.locator("#msg").getByText(/Vult export available/).waitFor();
+    assert.equal(await page.getAttribute("#play","aria-pressed"), "false");
+    await page.click("#check-import");
+    await page.locator("#verify-status").getByText(/peak impulse error/).waitFor();
+    assert.equal(await page.evaluate(() => validation.fidelity), "Passed");
+    await page.setInputFiles("#file", {name:"clipper.cir", mimeType:"text/plain",
+      buffer:Buffer.from("R1 in out 1k\nD1 out 0 1N4148")});
+    await page.locator("#save-graph").waitFor();
+    assert.match(await page.locator("#msg").textContent(), /D1.*1n4148/);
+    assert.equal(await page.locator("#audition-import").isVisible(), false);
+    const graphDownload = page.waitForEvent("download");
+    await page.click("#save-graph");
+    const recognized = JSON.parse(fs.readFileSync(await (await graphDownload).path(), "utf8"));
+    assert.deepEqual(recognized.components[1].pins.map(pin=>pin.role), ["anode","cathode"]);
+    for (const id of ["diode-clipper", "diode-bridge-arm"]) {
+      await page.click("#pre");
+      await page.click('[data-id="'+id+'"]');
+      await page.waitForFunction(()=>analysis?.dc_transfer?.length===201);
+      const labels=await page.locator('#svg .comp text').evaluateAll(items=>items.map(el=>{
+        const {x,y,width,height}=el.getBBox();
+        return {x,y,width,height};
+      }));
+      for(const [i,a] of labels.entries())for(const b of labels.slice(i+1)){
+        assert.ok(a.x+a.width<=b.x || b.x+b.width<=a.x || a.y+a.height<=b.y || b.y+b.height<=a.y,
+          id+' component labels overlap');
+      }
+      await page.click("#validation-tab");
+      await page.click("#verify");
+      await page.waitForFunction(()=>validation!==null);
+      const checked=await page.evaluate(()=>validation);
+      assert.equal(checked.fidelity, "Passed", checked.detail);
+      assert.equal(checked.dc_points.length, 9);
+      await page.waitForFunction(()=>measurement!==null);
+      assert.match(await page.locator('#readings').textContent(), /27 °C/);
+      assert.match(await page.locator('#dc-offset').textContent(), / V$/);
+      assert.equal(await page.evaluate(()=>snapshot().independent_comparison),'ngspice_dc');
+      assert.equal(await page.locator('#mode option[value=spice]').evaluate(option=>option.disabled),true);
+      await page.click("#play");
+      await page.waitForSelector('#play[aria-pressed="true"]');
+      await page.click("#play");
+      await page.evaluate(()=>{
+        const slider=document.querySelector('[data-n="R1"]');
+        slider.value="0.25";
+        slider.dispatchEvent(new Event("input"));
+      });
+      await page.waitForFunction(()=>!dirty && !matched && !validation);
+      await page.click("#verify");
+      await page.waitForFunction(()=>validation!==null);
+      assert.deepEqual(await page.evaluate(()=>[validation.fidelity,validation.dc_points.length]),["Passed",0]);
+      console.log(id,checked.detail);
+    }
+    await page.setInputFiles("#file","examples/diode_clipper.cir");
+    await page.locator("#vult").getByText(/Static Shockley/).waitFor();
+    assert.match(await page.inputValue("#net"),/d2 0 out dsi/i);
     const textCircuit = "R1 in out 10k\nC1 out 0 100n\n";
     for (const [name, data] of [
       ["example.txt", textCircuit],
@@ -829,6 +978,7 @@ async function main() {
     assert.equal(sallenSample.status(), 200);
     assert.deepEqual(await sallenSample.body(), fs.readFileSync("fixtures/kicad/sallen_key.pdf"));
     for (const [fixtureName, title, filename] of [
+      ["examples/diode_clipper.cir", "Static diode network", "diode_network.vult"],
       ["examples/loaded_rc.cir", "Two-stage RC ladder", "rc_ladder.vult"],
       ["examples/loaded_rc_multipage.pdf", "Two-stage RC ladder", "rc_ladder.vult"],
       ["examples/series_rlc.cir", "Series RLC low-pass", "rlc_low_pass.vult"],
