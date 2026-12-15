@@ -185,3 +185,19 @@ class SketchTests(TestCase):
                 record.update(name=prefix + key, value=1, first="W1")
             with self.assertRaises(ValueError):
                 reconstruct(report, review)
+
+    def test_ocr_leveling_preserves_original_coordinates(self):
+        from circuit2dsp.inspection_sketch import level_text, restore_box
+
+        ink = np.zeros((220, 300), np.uint8)
+        # A sloped caption is read horizontally, then mapped back to its page.
+        for x in range(70, 146):
+            ink[50 + x // 4 : 55 + x // 4, x] = 1
+        level, inverse = level_text(ink, [[20, 55, 260, 115], [180, 35, 150, 155]])
+        rows, cols = np.nonzero(level)
+        self.assertLess(np.ptp(rows), 8)
+        a, b, c, d = restore_box(
+            [cols.min(), rows.min(), cols.max() + 1, rows.max() + 1], inverse, ink.shape
+        )
+        self.assertTrue(a <= 70 and b <= 67 and c >= 145 and d >= 90)
+        self.assertIsNone(level_text(ink, [[0, 55, 50, 65]])[1])

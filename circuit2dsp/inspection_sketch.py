@@ -108,15 +108,25 @@ def sketch_shapes(ink, candidates):
         if len(c) > 10 and max(cv2.boundingRect(c)[2:]) > 95:
             extra.extend(bends(c))
     shapes = []
+    _, groups, stats, _ = cv2.connectedComponentsWithStats(ink)
+    span = np.max(stats[:, 2:4], axis=1)
+    span[0] = 0
     # Prefer a detected control or three-terminal device over a simpler outline.
     priority = [s for s in candidates if len(s["pins"]) > 2]
     for s in [*priority, *extra, *candidates]:
         x, y, u, v = s["box"]
-        if s["kind"] == "resistor" and max(u - x, v - y) < 20:
-            continue
+        if s["kind"] == "resistor":
+            # Small zigzags in lettering need an actual lead outside the body.
+            length = max(u - x, v - y)
+            if length < 20 or (
+                length < 45
+                and span[groups[max(0, y) : v + 1, max(0, x) : u + 1]].max(initial=0) < length + 28
+            ):
+                continue
         a, b = center(s["box"])
         if any(
-            hypot(a - center(t["box"])[0], b - center(t["box"])[1]) < max(u - x, v - y) * 0.45
+            hypot(a - center(t["box"])[0], b - center(t["box"])[1])
+            < max(u - x, v - y, t["box"][2] - t["box"][0], t["box"][3] - t["box"][1]) * 0.45
             for t in shapes
         ):
             continue
@@ -238,3 +248,32 @@ def loop_rows(ink):
                 continue
             box = [*(low - 13).clip(0).tolist(), *np.minimum(high + 13, ink.shape[::-1]).tolist()]
             yield part("inductor", box, [first, last])
+
+
+def level_text(text, segments):
+    """Use the dominant wire direction for OCR only, leaving the wire mask intact."""
+    slopes = []
+    for x, y, u, v in segments:
+        length = hypot(u - x, v - y)
+        if length >= 42:
+            angle = (np.degrees(np.arctan2(v - y, u - x)) + 45) % 90 - 45
+            slopes.extend([angle] * round(length / 10))
+    if len(slopes) < 20:
+        return text, None
+    angle = float(np.median(slopes))
+    if not 4 <= abs(angle) <= 28 or np.median(abs(np.asarray(slopes) - angle)) > 4:
+        return text, None
+    h, w = text.shape
+    transform = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1)
+    level = cv2.warpAffine(text, transform, (w, h), flags=cv2.INTER_NEAREST)
+    if cv2.countNonZero(level) < 0.98 * cv2.countNonZero(text):
+        return text, None
+    return level, cv2.invertAffineTransform(transform)
+
+
+def restore_box(box, inverse, shape):
+    x, y, u, v = box
+    corners = np.array([[x, y, 1], [x, v, 1], [u, y, 1], [u, v, 1]]) @ inverse.T
+    lo = np.floor(corners.min(0)).astype(int).clip(0)
+    hi = np.minimum(np.ceil(corners.max(0)).astype(int), shape[::-1])
+    return [*lo.tolist(), *hi.tolist()]

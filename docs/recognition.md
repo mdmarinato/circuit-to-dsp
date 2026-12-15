@@ -34,7 +34,7 @@ Supported evidence includes resistors, capacitors, inductors, diodes, transistor
 
 On paper photographs, look for **pen strokes** in the inspection summary. Select a two-terminal part to see each wire identifier at its pin. A question mark means that the inspector could not assign a unique wire. Turn off **Wire groups** to see the original ink.
 
-The [photo reader](../circuit2dsp/inspection_sketch.py) estimates paper brightness in each colour channel. It looks for alternating bends, enclosed loops, opposed capacitor plates and sources with two leads. The [wire tracer](../circuit2dsp/sketch_wires.py) follows thinned strokes at their original angles. At a four-way intersection it checks the ink thickness and arm directions before joining paths. A missing or ambiguous contact can still leave a terminal unresolved.
+The [photo reader](../circuit2dsp/inspection_sketch.py) estimates paper brightness in each colour channel. It looks for alternating bends, enclosed loops, opposed capacitor plates and sources with two leads. The [wire tracer](../circuit2dsp/sketch_wires.py) follows thinned strokes at their original angles. At a four-way intersection it checks the ink thickness and arm directions before joining paths. For tilted captions, the OCR pass estimates a common angle from long wires and maps the text boxes back to the original drawing. A missing or ambiguous contact can still leave a terminal unresolved.
 
 [Regression tests](../tests/test_sketch.py) cover an unevenly lit divider at −17°, 0° and +14°, an open lead at +12° and oblique crossings with and without a dot. Strong glare, perspective distortion, an incomplete crop or handwriting touching a wire can change the result. The input file stays unchanged.
 
@@ -134,6 +134,8 @@ The test inspects each original JPEG, identifies parts using manually reviewed l
 | Wheatstone bridge | 7.258065 and 7.096774 |
 
 All six networks matched the expected connectivity. All eight probes passed. The same photographs informed development. This measures reviewed DC connectivity on those drawings. Automatic value reading, AC phasors, audio fidelity and general accuracy on new photographs remain unverified.
+
+Add `--rotations` to repeat the entire check at −7°, +7°, −15° and +15°. The script rotates each photograph in memory and adjusts the benchmark locations to match. The detector sees only the image. In the development run 17 of 24 rotated cases passed all connectivity and voltage checks. Seven failed on missing or misclassified devices, incomplete pin evidence or a connection mismatch. These are variants of the same six photographs. They do not measure camera perspective or performance on unseen circuits.
 
 Respect upstream terms for individual assets. The [CircuitJS source](https://github.com/sharpie7/circuitjs1/tree/dd47cf43a1baa91e2d6ae0f5884ccf0f589989bf) includes GPL v2 terms. The checker validates the downloaded text and CGS26 files by SHA-256 and keeps them outside the repository.
 

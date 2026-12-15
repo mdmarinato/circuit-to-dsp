@@ -11,7 +11,12 @@ import numpy as np
 from PIL import Image
 
 from circuit2dsp.inspection_labels import associate, center, labels
-from circuit2dsp.inspection_sketch import paper_mask, sketch_shapes
+from circuit2dsp.inspection_sketch import (
+    level_text,
+    paper_mask,
+    restore_box,
+    sketch_shapes,
+)
 from circuit2dsp.inspection_vector import part
 from circuit2dsp.inspection_wires import trace_wires
 from circuit2dsp.sketch_wires import sketch_graph
@@ -32,7 +37,7 @@ def binarize(image):
     ).astype(np.uint8)
 
 
-def read_words(ink, shapes, lines):
+def read_words(ink, shapes, lines, *, correct_angle=False):
     text = ink.copy()
     for x, y, u, v in lines:
         cv2.line(text, (x, y), (u, v), 0, 5)
@@ -41,6 +46,9 @@ def read_words(ink, shapes, lines):
         text[b : d + 1, a : c + 1] = 0
     if text.sum() < 12:
         return []
+    inverse = None
+    if correct_angle:
+        text, inverse = level_text(text, lines)
     words = []
     for scale in [2, 3]:
         # Cap each recognition pass even for a large phone photo.
@@ -84,6 +92,10 @@ def read_words(ink, shapes, lines):
             words.append({"text": token, "box": box})
             if len(words) > 500:
                 raise ValueError("Crop the scan to fewer labels.")
+    if inverse is not None:
+        for word in words:
+            word["box"] = restore_box(word["box"], inverse, ink.shape)
+        words = [w for w in words if w["box"][2] > w["box"][0] and w["box"][3] > w["box"][1]]
     return words
 
 
@@ -568,7 +580,7 @@ def sketch_report(ink, ocr):
     if not graph or not any(p["net"] for s in shapes for p in s["pins"]):
         return None
     segments = [w["line"] for w in graph["wires"]]
-    words = read_words(ink, shapes, segments) if ocr else []
+    words = read_words(ink, shapes, segments, correct_angle=True) if ocr else []
     parts, rails = labels([word for word in words if not word.get("conflict")])
     rails.extend(ground_symbols(ink))
     associate(parts, shapes)

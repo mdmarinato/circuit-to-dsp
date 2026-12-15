@@ -6,9 +6,13 @@ import json
 import subprocess
 import sys
 from collections import defaultdict
-from math import hypot
+from io import BytesIO
+from math import cos, hypot, radians, sin
 from pathlib import Path
 from tempfile import TemporaryDirectory
+
+import numpy as np
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -148,7 +152,37 @@ def simulate(spice, rows, probes):
     return voltages
 
 
-def check(directory):
+def angle_checks(spice, data, reference, expected):
+    """Measure full recognition and connectivity after in-plane rotations."""
+    photo = Image.open(BytesIO(data)).convert("RGB")
+    photo.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
+    fill = tuple(map(int, np.median(np.asarray(photo)[::8, ::8], axis=(0, 1))))
+    for angle in (-7, 7, -15, 15):
+        rotated = photo.rotate(angle, Image.Resampling.BICUBIC, expand=True, fillcolor=fill)
+        buffer = BytesIO()
+        rotated.save(buffer, format="PNG")
+        # Move only the bench's reference coordinates into the new frame.
+        a = radians(angle)
+        transformed = []
+        for name, x, y, start, end, value in reference:
+            dx, dy = (x - 0.5) * photo.width, (y - 0.5) * photo.height
+            u = 0.5 + (dx * cos(a) + dy * sin(a)) / rotated.width
+            v = 0.5 + (-dx * sin(a) + dy * cos(a)) / rotated.height
+            transformed.append((name, u, v, start, end, value))
+        try:
+            report = inspect_drawing(buffer.getvalue())
+            if report["status"] != "needs_review":
+                raise RuntimeError("Inspection must leave conversion pending.")
+            rows, mapping, _ = compare(report, transformed)
+        except ValueError as exc:
+            yield {"angle": angle, "passed": False, "reason": str(exc)}
+            continue
+        values = simulate(spice, rows, {k: mapping[k] for k in expected})
+        error = max(abs(values[k] - v) for k, v in expected.items())
+        yield {"angle": angle, "passed": error <= 1e-6, "max_error_volts": error}
+
+
+def check(directory, rotations=False):
     repo = directory / "CircuitVision"
     if (
         subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
@@ -172,11 +206,14 @@ def check(directory):
             "ngspice_volts": actual,
             "reference_volts": expected,
         }
+        if rotations:
+            results[title]["rotations"] = list(angle_checks(spice, data, reference, expected))
     return results
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path, help="Folder containing the pinned CircuitVision clone")
+    parser.add_argument("--rotations", action="store_true", help="Also measure 24 rotated photographs.")
     args = parser.parse_args()
-    print(json.dumps(check(args.directory), indent=2, allow_nan=False))
+    print(json.dumps(check(args.directory, args.rotations), indent=2, allow_nan=False))
