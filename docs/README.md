@@ -5,7 +5,7 @@
 - [Install and verify](install.md) covers the packaged source, checksums and local setup.
 - [Controls](controls.md) explains the circuit library, listening probe, switches and potentiometer.
 - [Play music](controls.md#play-music) explains recording, audio files, line input and MIDI.
-- [Build a plugin](plugins.md) takes an exported Vult file into a Linux music session.
+- [Build a plugin](plugins.md) takes an exported Vult file into a 48 kHz music session.
 - [Import a schematic](import.md) includes sample drawings, netlists and a scan review walkthrough.
 - [Measure and compare](validation.md) explains the reference data, listening tests and exported reports.
 
@@ -28,4 +28,4 @@
 - [Security and privacy](../.github/SECURITY.md) covers uploads and responsible reporting.
 - [Licenses and credits](licenses.md) identifies third-party dependencies and their terms.
 
-[Changelog](../CHANGELOG.md) · [Release 0.6.0](../downloads/v0.6.0/README.md) · [VPS update](deployment.md#deploy-060) · [Circuit2DSP home](../README.md) · mdmarinato
+[Changelog](../CHANGELOG.md) · [Release 0.7.0](../downloads/v0.7.0/README.md) · [VPS update](deployment.md#deploy-060) · [Circuit2DSP home](../README.md) · mdmarinato

@@ -6,9 +6,10 @@ from circuit2dsp.diodes import diode_lines, diode_port
 
 
 def passive_source(graph):
-    parts = graph["components"]
+    parts = [p for p in graph["components"] if p["kind"] != "o"]
+    amplifiers = [p for p in graph["components"] if p["kind"] == "o"]
     nodes = sorted(set(graph["nodes"]) - {"in", "0"})
-    if len(parts) > 32 or len(nodes) > 12:
+    if len(graph["components"]) > 32 or len(nodes) > 12:
         raise ValueError("Passive export supports at most 32 parts and 12 unknown voltages.")
     if not {"in", "out", "0"} <= set(graph["nodes"]):
         raise ValueError("Connect IN, OUT and ground.")
@@ -34,6 +35,19 @@ def passive_source(graph):
             conductance.append(96000 * value if kind == "c" else 1 / value / 96000)
         else:
             raise ValueError("Only fixed R, L and C branches are supported.")
+    constraints = {}
+    for op in amplifiers:
+        out, minus, plus = (p["node"] for p in op["pins"])
+        if (out not in nodes or out in constraints or plus in (out, minus)
+                or minus in ("in","0")
+                or (minus != out and not any(
+                    p["kind"] == "r" and {pin["node"] for pin in p["pins"]} == {out,minus}
+                    for p in parts))):
+            raise ValueError("Use a distinct output and direct or resistive negative feedback.")
+        constraints[out] = (minus,plus)
+        for terminal in (minus,plus):
+            edges[out].append(terminal)
+            edges[terminal].append(out)
     seen, pending = set(), ["in"]
     while pending:
         name = pending.pop()
@@ -54,9 +68,21 @@ def passive_source(graph):
         try:
             weighted = b * conductance
             matrix = weighted @ b.T
+            rhs = -weighted @ drive
+            # Ideal amplifier output current is unconstrained. Replace its KCL
+            # row by the virtual short Vminus = Vplus, including a driven input.
+            for out,(minus,plus) in constraints.items():
+                row = nodes.index(out)
+                matrix[row] = 0
+                rhs[row] = 0
+                for node, sign in ((minus, 1), (plus, -1)):
+                    if node == "in":
+                        rhs[row,0] -= sign
+                    elif node != "0":
+                        matrix[row,nodes.index(node)] += sign
             if not np.isfinite(matrix).all() or np.linalg.cond(matrix) > 1e10:
                 raise ValueError("The passive network is ill-conditioned.")
-            volts = np.linalg.solve(matrix, -weighted @ drive)
+            volts = np.linalg.solve(matrix, rhs)
             drops = (b.T @ volts)[dynamic]
             drops[:, 0] += incidence[0, dynamic]
             update = np.asarray(signs)[:, None] * (2 * drops + drive[dynamic])
@@ -75,7 +101,8 @@ def passive_source(graph):
     if port:
         lines = diode_lines(port, incidence, matrix, volts, nodes.index("out"), states, dynamic, update, expression)
     else:
-        lines = ["// Passive network, trapezoidal integration at 48000 Hz.",
+        label = "Ideal feedback network" if constraints else "Passive network"
+        lines = [f"// {label}, trapezoidal integration at 48000 Hz.",
                  "fun filter_sample(x:real, setting:real) : real {"]
         lines.extend(f"  mem {state};" for state in states)
         lines.append(f"  val y = {expression(volts[nodes.index('out')])};")

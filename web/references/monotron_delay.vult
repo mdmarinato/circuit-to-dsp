@@ -97,8 +97,10 @@ fun sourceVoltage(gate:real, resistance:real) : real {
 }
 fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:real,
                cutoff:real, seconds:real, feedback:real, volume:real, probe:real) : real {
-  mem lfo:real;
-  mem phase:real;
+  mem charge9:real;
+  mem falling:bool;
+  mem charge8:real;
+  mem loadCurrent:real;
   mem delay[16384];
   mem cursor:int;
   mem tapTime:real;
@@ -114,6 +116,13 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   mem state33:real;
   mem feedbackBus:real;
   // Nominal values bound by the PDF pipeline.
+  val c8 = 1.0000000000e-09;
+  val c9 = 1.0000000000e-08;
+  val r35 = 1.0000000000e+03;
+  val r36 = 1.5000000000e+03;
+  val r5 = 8.2000000000e+05;
+  val r8 = 9.1000000000e+04;
+  val c4 = 3.3000000000e-04;
   val c12 = 1.0000000000e-06;
   val r55 = 1.0000000000e+05;
   val r41 = 1.0000000000e+04;
@@ -173,20 +182,39 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   val c44 = 3.3000000000e-04;
   val r64 = 4.7000000000e+02;
 
-  // VR3A, VR4A, SW1A -> pitch. Ribbon gate mutes only the oscillator.
-  lfo = lfo + rate / 48000.0;
-  if (lfo >= 1.0) { lfo = lfo - 1.0; }
-  val triangle = 1.0 - 4.0 * abs(lfo - 0.5);
-  val modulation = if square > 0.5 then (if triangle > 0.0 then 1.0 else -1.0) else triangle;
-  val increment = pitch * pow(2.0, modulation * depth) / 48000.0;
-  phase = phase + increment;
-  if (phase >= 1.0) { phase = phase - 1.0; }
+  // Approximate TPS61071 regulation at 0.5 V FB and 3 ohms dynamic
+  // source impedance. The previous monitor current discharges C4.
+  val nominal = 0.5 * (1.0 + r5/r8);
+  val sag = pole(loadCurrent*3.0, 3.0*c4);
+  val rail = nominal - sag;
+  val swing = 0.4 * rail;
+  // Q1/Q2 and their mirrors steer current into C9. Reflect excess charge
+  // at the two estimated Schmitt thresholds. F1 has an estimated 2.2k load.
+  val limit9 = swing*c9;
+  val step9 = 4.0e-8 * rate / 48000.0;
+  charge9 = if falling then charge9-step9 else charge9+step9;
+  if (charge9 > limit9) { charge9 = 2.0*limit9-charge9; falling = true; }
+  if (charge9 < 0.0) { charge9 = -charge9; falling = false; }
+  val triangle = 2.0*charge9/limit9 - 1.0;
+  val f1 = sourceVoltage(0.45*triangle, 2200.0);
+  val lfoOut = (f1 - sourceVoltage(0.0, 2200.0))*2.0;
+  val modulation = if square > 0.5 then (if falling then -1.0 else 1.0) else lfoOut;
+  // IC2D integrates onto C8. Q8 reset pulse duration is approximated by
+  // a fractional wrap. Keep the residual charge and smooth the reset edge.
+  val current8 = 2.0e-9 * pitch * pow(2.0, modulation * depth) * 1000.0/r35;
+  val limit8 = swing*c8;
+  val increment = current8 / (limit8 * 48000.0);
+  charge8 = charge8 + current8 / 48000.0;
+  if (charge8 >= limit8) { charge8 = charge8 - limit8; }
+  val phase = charge8 / limit8;
   val saw = 2.0 * phase - 1.0;
+  val f2 = sourceVoltage(0.5*saw, r36);
   val edge = phase / increment;
   val tail = (phase - 1.0) / increment;
   val correction = if edge < 1.0 then 2.0*edge - edge*edge - 1.0 else
                    (if tail > -1.0 then tail*tail + 2.0*tail + 1.0 else 0.0);
-  val vco = gate * (saw - correction);
+  val span2 = sourceVoltage(0.5, r36) - sourceVoltage(-0.5, r36);
+  val vco = gate * (2.0*(f2-sourceVoltage(-0.5, r36))/span2 - 1.0 - correction);
 
   // Start at the requested time. Slew subsequent changes over about 12 ms.
   val target = if seconds < 0.03 then 0.03 else (if seconds > 0.34 then 0.34 else seconds);
@@ -274,7 +302,12 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   // Approximate the time pot as linear between the two control endpoints.
   val timingR = r80 + vr6a * (tapTime - 0.03) / 0.31;
   val clockR = 220.0 * pow((0.0269 + 0.0000031*timingR)/0.03, 0.5);
-  delay[cursor] = pole(pole(tanh(send), clockR*c23), clockR*c28);
+  // Approximate 0.66 million clock periods per buffer and a clock-linked
+  // bandwidth limit. Clock and converter response are estimates.
+  val clockMHz = 0.66 / tapTime;
+  val bw = 1800.0 + 510.0*clockMHz;
+  val encoded = pole(tanh(send*5.0/rail), 1.0/(6.2831853*bw));
+  delay[cursor] = pole(pole(encoded, clockR*c23), clockR*c28);
   cursor = (cursor + 1) % 16384;
   // Separate IC6A monitor paths. C40 is treated as a link.
   val pin7 = tanh(amplifier(audio*volume, r87, c41, r88, c45));
@@ -283,6 +316,7 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   // Both CN3 channels see the same mono output. R64 shunts the pair.
   val headphones = loadedOutput(pin7, c44, 1.0/(1.0/r64 + 2.0/32.0));
   val speaker = loadedOutput(pin1, c43, 8.0);
+  loadCurrent = abs(headphones)/16.0 + abs(speaker)/8.0;
   if (probe < 0.5) { return headphones; }
   if (probe < 1.5) { return speaker; }
   if (probe < 2.5) { return vco; }
@@ -299,7 +333,11 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   if (probe < 13.5) { return follower; }
   if (probe < 14.5) { return i20*r58; }
   if (probe < 15.5) { return shift; }
-  return clamped;
+  if (probe < 16.5) { return clamped; }
+  if (probe < 17.5) { return f1; }
+  if (probe < 18.5) { return f2; }
+  if (probe < 19.5) { return sag; }
+  return clockMHz / 10.0;
 }
 fun process(input:real) : real {
   return instrument(input, 220.0, 1.0, 2.0, 0.15, 0.0, 1800.0, 0.18, 0.45, 0.7, 0.0);

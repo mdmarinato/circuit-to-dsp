@@ -12,6 +12,7 @@ from circuit2dsp.inspection_labels import (
     value_si,
 )
 from circuit2dsp.inspection_wires import trace_wires
+from circuit2dsp.terminals import attach_terminals
 from circuit2dsp.vector_kicad import (
     _component_properties,
     _paper_segment,
@@ -188,6 +189,17 @@ def vector_report(page, *, monotron=False):
                     circles.append(box)
             if len(points) == 4 and w > 2 and h > 2:
                 for first, second, tip in (points[:3], points[1:], points[2:] + [points[1]]):
+                    if (not monotron and abs(first[1]-second[1]) < .1
+                            and abs(tip[0]-(x+u)/2) < .2):
+                        if h >= 12 and .6 < w/h < 1.6:
+                            shapes.append(part("op-amp",box,[(x+w/6,first[1]),(u-w/6,first[1]),tip]))
+                        elif h < 12 and w > h and any(
+                            p["kind"] in ("LED","diode") and
+                            hypot(center(p["box"])[0]-tip[0], center(p["box"])[1]-tip[1])<4*w
+                            for p in parts
+                        ):
+                            shapes.append(part("diode",box,[(tip[0],first[1]),tip]))
+                        break
                     if abs(first[0] - second[0]) < 0.1 and abs(tip[1] - (y + v) / 2) < 0.2:
                         if w >= 12 and 0.6 < h / w < 1.6:
                             shapes.append(
@@ -243,7 +255,7 @@ def vector_report(page, *, monotron=False):
                 ):
                     pins.append(a)
         if len(pins) == 3 and any(
-            p["kind"] == "transistor"
+            p["kind"] in ("transistor","MOSFET")
             and hypot(center(p["box"])[0] - cx, center(p["box"])[1] - cy) < 4 * radius
             for p in parts
         ):
@@ -251,6 +263,8 @@ def vector_report(page, *, monotron=False):
     if not monotron:
         attach_packages(parts, map(bounds, page.rects), segments)
     associate(parts, shapes)
+    if not monotron:
+        attach_terminals(parts, words, segments)
     if monotron:
         parts.extend(jfets)
         attach_delay(parts, [bounds(r) for r in page.rects], segments)

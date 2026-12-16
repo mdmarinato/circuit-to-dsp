@@ -12,6 +12,20 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
+[Release 0.7.0](../downloads/v0.7.0/README.md) brings the recognition, modeling and performance changes together. The original source and its proposed graph stay available after corrections.
+
+| Area | Implemented | Next verification |
+| --- | --- | --- |
+| Read and connect | Tiny print fallback, handwritten units, terminal labels and bar orientation | Check fresh layouts, more handwriting, crossed leads and package pinouts. |
+| Correct and export | Visual pin reassignment, undo, explicit review and compiled OUT checks | Expand the independent electrical checks beyond supported networks. |
+| Active models | Ideal feedback matrix, red LED and two bounded listening stages | Extend transistor bias networks and nonlinear ports in the general converter. |
+| Monotron | C8/C9 integration, F1/F2, estimated rail drop and clock bandwidth | Resolve remaining control and power contacts and characterize the delay converter. |
+| Performance | AudioWorklet, stereo, drums, presets, effects and MIDI controls | Measure end-to-end latency and test physical interfaces when comparisons resume. |
+| Plugins | Stereo VST3 and CLAP builds, editor and host controls | Test installation, editor interaction and automation in individual DAWs. |
+| Physical comparisons | Paused | Resume only with calibrated captures. |
+
+### Previous milestones
+
 [Release 0.6.0](../downloads/v0.6.0/README.md) connects reviewed AC circuits to [music playback and recording](controls.md#play-music). It adds [native Linux builds](plugins.md), split-wire crossing checks, more handwriting formats and a [17-probe Monotron](references.md#monotron-scope) with 58 schematic values.
 
 | Area | Available | Remaining work |

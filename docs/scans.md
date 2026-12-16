@@ -65,7 +65,11 @@ Download the pinned PNG from that source and run `python scripts/check_external_
 
 ## Independent-layout recognition baseline
 
-Run `make recognition-report` to generate `build/independent-scans.json`. The suite digitizes KiCad and authored RC layouts with alternate values, rotated labels, a detour, a sideways capacitor, an open connection and a crossing conflict. It uses operator-provided anchors at 144, 96 and 72 DPI. With Tesseract 5.5.0 alone, **2/12 intact cases exported using OCR labels**. Among the 48 label fields of intact cases, 11 were correct, 0 incorrect and 37 unresolved. The two cases use the KiCad fixture at 144 and 96 DPI. With optional RapidOCR, **3/12 exported using OCR labels**. Low-DPI runs include correlated variants of the same layouts. Scans from physical devices remain a separate measurement.
+The 0.7.0 reader tries small printed pairs after the normal OCR and wire checks. It fits reference and value strings at four horizontal subpixel positions and preserves faint edges. A competing digit, missing suffix, inconsistent reading or unclear wire path can keep the result open for review. The authored layouts now count as development examples.
+
+### Earlier baseline
+
+Run `make recognition-report` to generate `build/independent-scans.json`. The suite digitizes KiCad and authored RC layouts with alternate values, rotated labels, a detour, a sideways capacitor, an open connection and a crossing conflict. It uses operator-provided anchors at 144, 96 and 72 DPI. In the baseline before the small-print reader, with Tesseract 5.5.0 alone, **2/12 intact cases exported using OCR labels**. Among the 48 label fields of intact cases, 11 were correct, 0 incorrect and 37 unresolved. The two cases use the KiCad fixture at 144 and 96 DPI. With optional RapidOCR, **3/12 exported using OCR labels**. Low-DPI runs include correlated variants of the same layouts. Scans from physical devices remain a separate measurement.
 
 With reference labels supplied to simulate manual entry, **12/12 intact cases exported** with Vult identical to the vector reference. This pass uses the proposed wire paths and rechecks them through the reviewed exporter. The report records the anchor coordinates and both export outcomes for each case. Ground anchors now sit on the wire, just inside the drawn endpoint, across the authored layouts and negative controls. Both export paths blocked **6/6 negative controls** in both OCR configurations. The crossed layout reports an OUT-to-ground conflict even when the four individual pin routes are available.
 

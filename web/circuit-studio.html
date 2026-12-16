@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="author" content="mdmarinato">
 <meta name="description" content="Explore circuit models, compare audio and measurements, and export Vult DSP.">
-<title>Circuit2DSP 0.6.0 · Live circuit to sound</title>
-<link rel="stylesheet" href="studio.css?v=060"></head><body>
+<title>Circuit2DSP 0.7.0 · Live circuit to sound</title>
+<link rel="stylesheet" href="studio.css?v=070"></head><body>
 <a class="skip" href="#circuit-workspace">Skip to circuit</a>
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
@@ -22,7 +22,7 @@
   </div>
   <div class="music-row">
     <label>Source <select id="music-mode">
-      <option value="riff">Bass sequence</option>
+      <option value="riff">Groove</option>
       <option value="file">Audio file</option>
       <option value="line">Mic / line in</option>
       <option value="keys">Keys / MIDI</option>
@@ -30,6 +30,14 @@
     <label class="music-control">Wet <output id="wet-value">100%</output><input type="range" id="wet" value="100" min="0" max="100"></label>
     <label class="music-control">Monitor <output id="monitor-value">20%</output><input type="range" id="monitor" value="20" min="0" max="100"></label>
     <canvas width="480" height="76" id="music-trace" aria-label="Processed audio waveform" role="img"></canvas>
+  </div>
+  <div class="music-row" id="groove-row">
+    <label>Part <select id="part"><option value="band">Bass + plucks</option><option value="bass">Bass only</option><option value="drums">Drums only</option></select></label>
+    <label>Drums <select id="drums"><option value="break">Breakbeat</option><option value="house">House</option><option value="off">Off</option></select></label>
+    <label>Drum routing <select id="drum-route"><option value="send">Through circuit</option><option value="parallel">Alongside</option></select></label>
+    <label class="music-control">BPM <output id="tempo-value">108</output><input type="range" id="tempo" value="108" min="60" max="180"></label>
+    <label class="music-control">Drums <output id="kit-value">48%</output><input type="range" id="kit" value="48" min="0" max="100"></label>
+    <div class="beat-meter" aria-hidden="true"></div>
   </div>
   <div class="music-row" id="music-file-row" hidden>
     <label>Local audio <input id="music-file" type="file" accept="audio/*"></label>
@@ -44,14 +52,28 @@
     <div id="piano" role="group" aria-label="One octave keyboard"></div>
   </div>
   <p id="music-tip"></p>
+  <details id="music-effects">
+    <summary>Effects, presets and recording format</summary>
+    <div class="music-row">
+      <label>Channels <select id="channels"><option value="1">Mono</option><option value="2">Stereo</option></select></label>
+      <label>WAV rate <select id="wav-rate"><option value="48000">48 kHz</option><option value="44100">44.1 kHz</option><option value="96000">96 kHz</option></select></label>
+      <label class="music-control">Drive <output id="drive-value">0 dB</output><input type="range" id="drive" min="-18" max="18" value="0"></label>
+      <label>After circuit <select id="fx1"></select></label>
+      <label>Then <select id="fx2"></select></label>
+      <label>Preset <select id="bank"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+      <button id="store-preset">Save mix</button><button id="recall-preset">Recall mix</button>
+    </div>
+    <p>Mix presets stay in this browser. MIDI CC 1 controls wet, 7 monitor and 74 drive. Audio and circuit files stay out of presets.</p>
+  </details>
   <div class="music-row">
     <button id="music-start">Start</button>
     <button id="music-stop" disabled>Stop</button>
+    <button id="music-bypass" aria-pressed="false">Hear original</button>
     <button id="music-record" aria-pressed="false" disabled>Record</button>
     <button id="music-save" disabled>Save take WAV</button>
     <span id="music-status" role="status"></span>
   </div>
-  <p>Mono · 48 kHz · Local audio only · Record up to 2 minutes before monitor gain. <a href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/plugins.md" target="_blank" rel="noopener">Build a plugin from Vult</a></p>
+  <p>48 kHz processing · Local audio only · Record up to 2 minutes before monitor gain. <a href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/plugins.md" target="_blank" rel="noopener">Build a plugin from Vult</a></p>
 </section>
 <div id="drop-hint" hidden>Drop one schematic or netlist to open it in Studio</div>
 <section id="import-status" aria-label="Import status">
@@ -95,6 +117,26 @@
       <p id="inspection-ports"></p>
     </div>
   </div>
+  <details id="drawing-editor" hidden>
+    <summary>Correct symbols and wiring</summary>
+    <p>Select a symbol here or on the drawing. Type wire names to join pins, or choose a pin and click a blue wire. Use a new name to split a connection. Check every gap and crossing.</p>
+    <div class="inspection-bar">
+      <label>Symbol <select id="edit-part"></select></label>
+      <button id="edit-add">Add part</button><button id="edit-remove">Remove part</button>
+      <button id="edit-undo">Undo</button><button id="edit-reset">Reset page</button>
+    </div>
+    <datalist id="edit-wires"></datalist>
+    <div id="edit-fields" class="ac-grid"></div>
+    <div id="edit-ports" class="ac-grid"></div>
+    <p>For a grounded source, remove its symbol and assign the input and ground wires. Only explicitly modeled parts can be converted. A red LED uses the approximate DRED model.</p>
+    <label><input type="checkbox" id="edit-confirm"> I checked the parts, polarity, values and wiring against this page.</label>
+    <div class="inspection-bar">
+      <button id="edit-check" disabled>Validate and open Play music</button>
+      <button id="edit-json">Save corrections</button>
+      <button id="edit-vult" disabled>Download verified Vult</button>
+    </div>
+    <p id="edit-status" role="status"></p>
+  </details>
   <details id="ac-review" hidden>
     <summary>Review AC network</summary>
     <p id="ac-help"></p>
@@ -378,9 +420,9 @@
 <p>Use Import circuit to review a saved schematic. Panel photos show the hardware. Wiring needs a schematic or netlist.</p>
 </details>
 <div class="library-footer"><button id="import-library">Import circuit</button>
-<small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.6.0" target="_blank" rel="noopener">Circuit2DSP 0.6.0</a> by mdmarinato</small></div>
+<small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.7.0" target="_blank" rel="noopener">Circuit2DSP 0.7.0</a> by mdmarinato</small></div>
 </dialog>
-<script src="library.js?v=060"></script>
+<script src="library.js?v=070"></script>
 <script>
 const mount=location.pathname.startsWith('/circuit2vult/')?'/circuit2vult':'';
 const hostedStudio=['/', '/studio'].includes(location.pathname.slice(mount.length)) && location.protocol !== 'file:';
@@ -411,7 +453,7 @@ function nodeId(name){
   if(!(node in NI)){NI[node]=nodes.length;nodes.push(node);}
   return NI[node];
 }
-const junctions=new Map([['dsi',[1e-12,1]],['dge',[2e-6,1.3]],['dschottky',[1e-7,1.05]]]);
+const junctions=new Map([['dsi',[1e-12,1]],['dge',[2e-6,1.3]],['dred',[1e-18,2]],['dschottky',[1e-7,1.05]]]);
 function diodeNetwork(){return C.some(c=>c.k==='D')}
 function preparePort(){
   const diodes=C.filter(c=>c.k==='D');
@@ -422,7 +464,7 @@ function preparePort(){
   const {a,b}=diodes[0];
   const terms=diodes.map(c=>{
     const sign=c.a===a && c.b===b?1:c.a===b && c.b===a?-1:0;
-    if(!sign || !junctions.has(c.model))throw Error('Use DSI, DGE or DSCHOTTKY across one node pair.');
+    if(!sign || !junctions.has(c.model))throw Error('Use DSI, DGE, DRED or DSCHOTTKY across one node pair.');
     const [current,n]=junctions.get(c.model);
     return {scale:sign*current,exponent:sign/(n*8.617333262145e-5*300.15)};
   });
@@ -431,19 +473,6 @@ function preparePort(){
   if(!(resistance>0) || Math.abs(z[N])<1e-12 || Math.abs(z[NI.out-1])<1e-12)
     throw Error('The diode port must be driven and affect OUT.');
   Ainv.port={a,b,z,resistance,terms};
-}
-function solvePort({a,b,z,resistance,terms}){
-  const drive=(x[a-1]||0)-(x[b-1]||0);
-  let lo=Math.min(0,drive),hi=Math.max(0,drive);
-  for(let j=0;j<36;j++){
-    const voltage=(lo+hi)/2;
-    let current=0;
-    for(const term of terms)current+=term.scale*Math.expm1(term.exponent*voltage);
-    if(voltage+resistance*current<drive)lo=voltage;
-    else hi=voltage;
-  }
-  const correction=((lo+hi)/2-drive)/resistance;
-  for(let i=0;i<M;i++)x[i]+=z[i]*correction;
 }
 function addPart(name,kind,pins,value){
   const [first,second,third]=pins.map(nodeId);
@@ -497,29 +526,7 @@ function build(){const T=1/fs,ops=C.filter(c=>c.k=='O');M=N+1+ops.length;const A
 const rhs=()=>new Float64Array(M);let R_=null;
 function step(u){
   R_=R_&&R_.length==M?R_:rhs();
-  R_.fill(0);R_[N]=u;for(const c of C)if(c.h!==undefined){const h=c.h*(c.k=='C'?1:-1);if(c.a)R_[c.a-1]+=h;if(c.b)R_[c.b-1]-=h}
-  for(let i=0;i<M;i++){const r=Ainv[i];let q=0;for(let j=0;j<M;j++)q+=r[j]*R_[j];x[i]=q}
-  if(Ainv.port){
-    solvePort(Ainv.port);
-    for(const c of C)if(c.k==='D')c.vd=(x[c.a-1]||0)-(x[c.b-1]||0);
-  }
-  for(const c of C)if(c.g){const vd=(c.a?x[c.a-1]:0)-(c.b?x[c.b-1]:0);c.vd=vd;if(c.k=='R')c.i=vd*c.g;else if(c.k=='C'){c.i=c.g*vd-c.h;c.h=2*c.g*vd-c.h}else{c.i=c.g*vd+c.h;c.h=2*c.g*vd+c.h}}
-  return x[probe-1];
-}
-// PolyBLEP smooths each discontinuity over one sample on either side.
-function polyBlep(phase, dt) {
-  if (phase < dt) return -((phase / dt - 1) ** 2);
-  if (phase > 1 - dt) return ((phase - 1) / dt + 1) ** 2;
-  return 0;
-}
-function stimulusMetadata(wave) {
-  return wave === 'saw' || wave === 'square' ? {edge_smoothing:'PolyBLEP'} : {};
-}
-function studioTone(wave, phase, dt) {
-  if (wave === 'saw') return 2*phase - 1 - polyBlep(phase, dt);
-  if (wave === 'square') return (phase < .5 ? 1 : -1)
-    + polyBlep(phase, dt) - polyBlep((phase + .5) % 1, dt);
-  return Math.sin(2*Math.PI*phase);
+  return solveSample(u,C,N,M,Ainv,probe,x,R_);
 }
 function run(n,out){const w=$('#wave').value,f=40*Math.pow(100,+$('#freq').value),vol=+$('#vol').value;
  for(let s=0;s<n;s++){ph=(ph+f/fs)%1;const u=w==='noise'?Math.random()*2-1:studioTone(w,ph,f/fs);
@@ -741,7 +748,7 @@ function changeContacts(state){
   load(active.netlist,null,null,state.item.name,state);
 }
 function load(t,graph,preview,title="Edited netlist",contacts=null){
-  window.music?.stop();
+  window.music?.stopForChange();
   routing=contacts;
   $('#switches').hidden=!contacts;
   if(contacts){
@@ -1442,7 +1449,7 @@ const referenceAudio=$('#reference-result audio');
 referenceAudio.addEventListener('play',()=>{stopLive();window.music?.stop();});
 let referenceAudioUrl;
 function clearReferenceResult(){
-  window.music?.stop();
+  window.music?.stopForChange();
   stopLive();
   liveSession=null;
   if(referenceAudioUrl){
@@ -1842,14 +1849,17 @@ $('#file').onchange=e=>{
 addEventListener('dragover',e=>{e.preventDefault();document.body.id='drop'});addEventListener('dragleave',()=>document.body.id='');addEventListener('drop',e=>{e.preventDefault();document.body.id=''});
 const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+path;
 </script>
-<script src="live-kernels.js?v=060"></script>
-<script src="live.js?v=060"></script>
-<script src="audit.js?v=060"></script>
-<script src="instruments.js?v=060"></script>
-<script src="ac-review.js?v=060"></script>
-<script src="inspection.js?v=060"></script>
-<script src="comparison.js?v=060"></script>
-<script src="music.js?v=060"></script>
+<script src="live-kernels.js?v=070"></script>
+<script src="dsp-core.js?v=070"></script>
+<script src="performance.js?v=070"></script>
+<script src="live.js?v=070"></script>
+<script src="audit.js?v=070"></script>
+<script src="instruments.js?v=070"></script>
+<script src="ac-review.js?v=070"></script>
+<script src="drawing-editor.js?v=070"></script>
+<script src="inspection.js?v=070"></script>
+<script src="comparison.js?v=070"></script>
+<script src="music.js?v=070"></script>
 <script>
 $('#public-deck').href=hostedStudio?mount+'/studio/sources/differential-drive/differential_drive.sp':'../examples/differential_drive.sp';
 openEntry(library.find(item=>item.id==="rc-low-pass"));

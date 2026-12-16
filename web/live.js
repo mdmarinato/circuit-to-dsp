@@ -1,89 +1,3 @@
-// Live reference circuits use the same 48 kHz Vult kernels as the offline exports.
-const liveModels = {
-  logic: {
-    file: 'cgs26',
-    title: 'Ideal analog minimum and maximum',
-    probes: ['OR · maximum','NOR · inverted maximum','AND · minimum','NAND · inverted minimum'],
-    controls: [['Input B','V',-10,10,.1,0],['Input C','V',-10,10,.1,-1]],
-    init: () => null,
-    sample: (_,input,[b,c],probe) => liveKernels.Cgs26_logic(input,b,c,probe),
-    source([b,c],probe) {
-      return liveSources.cgs26.replace('logic(input, 0.0, -1.0, 0.0)',
-        'logic(input, '+[b,c,probe].map(v=>v.toFixed(1)).join(', ')+')');
-    }
-  },
-  instrument: {
-    file: 'monotron_delay',
-    title: 'Monotron Delay · behavioral instrument',
-    probes: ['Headphones · 2 × 32 Ω','Speaker · 8 Ω','VCO · TP11','LFO · TP10','IC4D mix','VCF audio',
-      'PT2399 return','IC6A pin 7 · before C44','IC6A pin 1 · before C43',
-      'Q12 · C18','Q13 · C19','PT2399 send · pin 15','PT2399 wet · pin 14',
-      'F3 source · R67','Feedback · R58','Q11 bias shift','D1 / D2 clamp'],
-    controls: [['Ribbon pitch','Hz',30,1760,1,220],['Ribbon gate',['Off','On'],0,1,1,1],
-      ['LFO rate','Hz',.1,30,.1,2],['LFO intensity','oct',0,1,.01,.15],
-      ['LFO waveform',['Triangle','Square'],0,1,1,0],['VCF cutoff','Hz',20,20000,10,1800],
-      ['Delay time','ms',30,340,1,180],['Feedback','%',0,97,1,45],
-      ['Output level','%',0,100,1,70],['Line input','%',0,100,1,0]],
-    init: () => liveKernels.Monotron_delay_instrument_init(),
-    sample(state,input,v,probe) {
-      return liveKernels.Monotron_delay_instrument(state,input*v[9]/100,v[0],v[1],v[2],v[3],
-        v[4],v[5],v[6]/1000,v[7]/100,v[8]/100,probe);
-    },
-    source(v,probe) {
-      const args=[...v.slice(0,6),v[6]/1000,v[7]/100,v[8]/100,probe].map(x=>x.toFixed(4));
-      return liveSources.monotron_delay.replace(/return instrument\(input, .*?\);/,
-        'return instrument(input * '+(v[9]/100).toFixed(4)+', '+args.join(', ')+');');
-    }
-  },
-  module: {
-    file: 'bmc011_wave_animator',
-    probes: ['OUT', 'LFO A', 'LFO B', 'LFO C', 'IN'],
-    controls: ['A','B','C'].map((name,i)=>['Pot '+name, 'kΩ', 0, 1000, 1, [50,200,600][i]]),
-    init: () => liveKernels.Bmc011_wave_animator_process_init(),
-    sample(state, input, values, probe) {
-      state.potA = values[0]*1000-50000;
-      state.potB = values[1]*1000-200000;
-      state.potC = values[2]*1000-600000;
-      const phase = probe===1 ? state.phaseA : probe===2 ? state.phaseB+.23 : state.phaseC+.51;
-      const output = liveKernels.Bmc011_wave_animator_process(state,input);
-      if (probe===4) return input;
-      return probe ? liveKernels.Bmc011_wave_animator_triangle(phase) : output;
-    },
-    source(values) {
-      return liveSources.bmc011_wave_animator.replace(/pot([ABC])( = resistance - | \+ )[0-9]+\.0/g,
-        (_,letter,sign)=>'pot'+letter+sign+values['ABC'.indexOf(letter)]*1000+'.0');
-    }
-  },
-  player: {
-    file: 'falstad_oscillator',
-    probes: ['Schmitt trigger', 'Buffered timing node'],
-    controls: [['Timing R','kΩ',10,101,.5,100.5], ['C','nF',5,100,1,39]],
-    init: () => liveKernels.Falstad_oscillator_oscillator_init(),
-    sample(state, input, values, probe) {
-      return liveKernels.Falstad_oscillator_oscillator(state,probe,values[0]*1000,values[1]*1e-9);
-    },
-    source(values) {
-      return liveSources.falstad_oscillator.replace('100500.0, 39.0e-9', values[0]*1000+'.0, '+values[1]+'.0e-9');
-    }
-  },
-  drive: {
-    file: 'differential_drive',
-    probes: ['OUT','Collector difference','Amplifier before RC','IN'],
-    controls: [['R1 / R2','Ω',1000,10000,100,4700],['Gain','V/V',1,10,.1,2],['C1','nF',1,100,1,10],
-      ['Temperature','°C',0,70,1,27],['Tail current','mA',.1,2,.1,1]],
-    init: () => liveKernels.Differential_drive_stage_init(),
-    sample(state,input,values,probe,rate=48000) {
-      const output = liveKernels.Differential_drive_stage(state,input,values[0],values[1],values[2]*1e-9,
-        probe,values[3],values[4],rate);
-      return probe===3 ? input : output;
-    },
-    source(values) {
-      return liveSources.differential_drive.replace('4700.0, 2.0, 10.0e-9',
-        values[0]+'.0, '+values[1].toFixed(1)+', '+values[2]+'.0e-9').replace('27.0, 1.0, samplerate()',
-        values[3].toFixed(1)+', '+values[4].toFixed(1)+', samplerate()');
-    }
-  }
-};
 let liveSession, liveContext, liveNode;
 function stopLive() {
   if (liveNode) {
@@ -102,10 +16,6 @@ function makeVoice(session) {
     phase = (phase + dt) % 1;
     return session.model.sample(state,tone*session.amplitude,session.values,session.probe);
   };
-}
-function monitorVoltage(session, voltage) {
-  if (session.mode==='instrument') return voltage/2;
-  return session.mode==='player' ? (voltage-2.5)/3 : voltage/(session.mode==='drive'?10:11);
 }
 async function toggleLive() {
   if (liveNode) return stopLive();

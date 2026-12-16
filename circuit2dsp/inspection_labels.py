@@ -11,6 +11,7 @@ PREFIXES = {
     "L": "inductor",
     "D": "diode",
     "LED": "LED",
+    "TR": "transistor",
     "Q": "transistor",
     "M": "MOSFET",
     "U": "IC",
@@ -80,7 +81,7 @@ def labels(words):
                 "NU",
                 "DNP",
             }
-            or re.match(r"(?:PT\d|SN\d|BC\d|1N\d|TL\d|JRC\d)", token)
+            or re.match(r"(?:NE\d|BD\d|IRF\d|CD\d|PT\d|SN\d|BC\d|1N\d|TL\d|JRC\d)", token)
         ):
             values.append(word)
     if len(parts) > 400:
@@ -110,7 +111,7 @@ def labels(words):
             elif kind in ("IC", "op-amp", "transistor", "diode", "MOSFET"):
                 if not (
                     MODEL.fullmatch(token)
-                    or re.match(r"(?:2S[ACKJ]|2N|1N|1SS|PT|BC|SN|JRC|TL)\d+", token)
+                    or re.match(r"(?:2S[ACKJ]|2N|1N|1SS|NE|BD|CD|IRF|PT|BC|SN|JRC|TL)\d+", token)
                 ):
                     continue
             else:

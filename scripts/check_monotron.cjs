@@ -71,7 +71,7 @@ for (const [time, arrival] of [[0, 1440], [.03001, 1440], [.18, 8640], [.5, 1632
 
 for (const cutoff of [20, 100, 440, 1800, 5000, 10000, 20000]) {
   const state = init();
-  const peaks = Array(17).fill(0);
+  const peaks = Array(21).fill(0);
   for (let i = 0; i < 96000; ++i) {
     const probe = i % peaks.length;
     const x = sample(state, 0, Number(i < 20000), cutoff, .18, .45, probe);
@@ -85,6 +85,6 @@ for (const cutoff of [20, 100, 440, 1800, 5000, 10000, 20000]) {
 const state = init();
 for (let i = 0; i < 96000; ++i) {
   sample(state, Math.sin(i / 10), 1, i % 4096 < 2048 ? 20 : 20000,
-    i % 16000 < 8000 ? .03 : .34, .97, i % 17);
+    i % 16000 < 8000 ? .03 : .34, .97, i % 21);
 }
-console.log('Monotron passed delay, release and stability checks on 17 probes.');
+console.log('Monotron passed delay, release and stability checks on 21 probes.');

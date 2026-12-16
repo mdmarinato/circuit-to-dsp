@@ -20,6 +20,7 @@ def bundle():
             raise RuntimeError(f"vultc did not emit a process for {name}.")
         sections.extend(["(function(){", *[line.rstrip() for line in code.splitlines()], "}).call(liveKernels);"])
     sections.append("const liveSources = " + json.dumps(sources, indent=2) + ";")
+    sections.append("Object.assign(globalThis,{liveKernels,liveSources});")
     return "\n".join(sections) + "\n"
 
 

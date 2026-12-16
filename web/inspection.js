@@ -7,6 +7,7 @@ const schematicInspection = (() => {
 
   function close() {
     acReview.invalidate();
+    drawingEditor.invalidate();
     pending?.abort();
     pending = null;
     panel.hidden = true;
@@ -14,6 +15,7 @@ const schematicInspection = (() => {
   }
   function reset() {
     close();
+    drawingEditor.clear();
     acReview.clear();
     trigger.hidden = true;
     file = report = selected = null;
@@ -42,7 +44,7 @@ const schematicInspection = (() => {
       for (const {line:[x1,y1,x2,y2],net} of report.wires) {
         const on = active.has(net);
         mark('line',{x1,y1,x2,y2,stroke:on?'#b73707':'#1265b0','stroke-width':on?3:1,
-          opacity:on?1:.55});
+          opacity:on?1:.55,'data-net':net});
       }
     }
     if ($('#inspection-marks').checked) {
@@ -67,7 +69,7 @@ const schematicInspection = (() => {
         if (!box) continue;
         const [a,b,c,d] = box;
         mark('rect',{x:a,y:b,width:c-a,height:d-b,stroke:box===item.box?'#723ac9':'#ad4107',
-          'stroke-width':selected?2:1});
+          'data-symbol':item.index,'pointer-events':'all','stroke-width':selected?2:1});
       }
     }
     const namedPins=selected?.pins?.length && selected.pins.every(pin=>pin.role);
@@ -84,6 +86,7 @@ const schematicInspection = (() => {
         map.lastElementChild.textContent=(role?role+' · ':'')+(net||'?');
       }
     }
+    drawingEditor.overlay(selected);
     $('#inspection-detail').textContent = selected
       ? [selected.id||'Unlabelled',selected.kind,selected.text,selected.evidence,
           selected.value_hint && 'Check reading '+selected.value_hint.text,
@@ -115,6 +118,7 @@ const schematicInspection = (() => {
     if (!items.childElementCount) items.textContent='No matching components.';
   }
   async function inspect(number) {
+    drawingEditor.clear();
     acReview.clear();
     pending?.abort();
     const request=pending=new AbortController();
@@ -131,6 +135,12 @@ const schematicInspection = (() => {
       const data=await response.json();
       if (pending!==request) return;
       report=data;
+      drawingEditor.open(data,entry=>{
+        selected=entry;
+        filter.value='';
+        list();
+        draw();
+      });
       acReview.show(file,data,entry=>{
         selected=entry;
         filter.value='';

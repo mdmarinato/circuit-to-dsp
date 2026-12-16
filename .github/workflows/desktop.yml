@@ -1,0 +1,53 @@
+name: Desktop plugins
+on:
+  push:
+    branches: ['**']
+    paths:
+      - '.github/workflows/desktop.yml'
+      - 'plugins/**'
+      - 'scripts/build_plugin.py'
+      - 'scripts/check_stereo_plugin.py'
+      - 'web/references/differential_drive.vult'
+      - 'package-lock.json'
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  stereo:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, macos-15-intel, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: DISTRHO/DPF
+          ref: 4238e1c7f0351bbe488d79f0899c540543ac7583
+          submodules: true
+          path: build/dpf
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgl-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev xvfb
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          C:\msys64\usr\bin\bash.exe -lc "pacman -S --noconfirm --needed make mingw-w64-x86_64-gcc"
+          "C:\msys64\mingw64\bin" >> $env:GITHUB_PATH
+          "C:\msys64\usr\bin" >> $env:GITHUB_PATH
+      - run: npm ci
+      - run: python -m pip install numpy==2.3.5 pedalboard==0.9.26
+      - name: Compile stereo VST3 and CLAP with native editor
+        run: python scripts/build_plugin.py web/references/differential_drive.vult --dpf build/dpf --stereo --editor --output build/stereo
+      - if: runner.os == 'Linux'
+        run: xvfb-run -a python scripts/check_stereo_plugin.py build/stereo
+      - if: runner.os != 'Linux'
+        run: python scripts/check_stereo_plugin.py build/stereo

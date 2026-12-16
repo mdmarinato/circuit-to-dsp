@@ -115,7 +115,7 @@ def audit_monotron(open_wire=False):
 
 
 # C43 has a combined rating and value in the text extractor.
-INSTRUMENT_PARTS = """C12 R55 R41 R42 R56 C15 C20 R58 R61
+INSTRUMENT_PARTS = """C8 C9 R35 R36 R5 R8 C4 C12 R55 R41 R42 R56 C15 C20 R58 R61
 R60 R47 R52 R51 R54 R57 R80 VR6A C18 C19 R67 R65 R78 R73 R71 C21 R59 R69 C17 C26
 R79 C27 C23 C28 R74 R75 C24 C25 R82 R77 R76 C31 C29 R81 C30 C33 VR7A
 C41 R87 R88 C45 R84 R85 C32 R89 C42 C43 C44 R64""".split()
@@ -142,6 +142,17 @@ def instrument_values(parts):
 
     def pair(name):
         return set(pins(name, 2))
+
+    # Trace the feedback capacitor, both JFET buffers and the boost divider.
+    # C4 is a value-only observation. Its leads are obscured by the rail labels.
+    _, gate1, _ = pins("F1", 3)
+    _, gate2, source2 = pins("F2", 3)
+    inv, _, out = pins("IC2D", 3)
+    if (pair("C8") != {inv,out} or gate1 not in pair("C9")
+            or gate2 not in pins("Q4", 3) or source2 not in pair("R36")
+            or len(pair("R35") & set(pins("Q8", 3))) != 1
+            or len(pair("R5") & pair("R8")) != 1):
+        raise ValueError("Review the oscillator or supply contacts.")
 
     # Two split labels lie outside the generic association radius. Resolve
     # their unlabelled symbols by contact evidence on this exact page only.

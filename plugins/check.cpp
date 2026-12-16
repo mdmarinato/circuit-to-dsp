@@ -62,7 +62,7 @@ int main(int argc, char** argv) {
     checkClap(argv[2]);
     auto descriptor = reinterpret_cast<LADSPA_Descriptor_Function>(symbol(argv[3], "ladspa_descriptor"));
     const auto* d = descriptor(0);
-    assert(d && d->PortCount == 3);
+    assert(d && d->PortCount == 5);
     for (unsigned rate : {48000u, 44100u}) {
         std::vector<float> input(4096), output(4096), first;
         for (size_t i = 0; i < input.size(); ++i) input[i] = 0.25f * std::sin(i * .083f);

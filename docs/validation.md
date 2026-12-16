@@ -11,6 +11,12 @@
 
 Nine linear circuits include ngspice AC measurements for 15 configurations. Two [diode networks](#diode-networks) include DC measurements. On either RC ladder, use [Signal path](controls.md#switch-the-signal-path) to change the output capacitor or disconnect the load. Other supported settings can still be checked against compiled Vult. Hardware comparisons require a paired recording and calibration. [Measurement methods, limits and exports](#validate-and-export) · [Hardware protocol](testing.md#physical-and-assistive-validation-for-circuit2dsp)
 
+## Edited active networks
+
+The converter can eliminate the ideal op-amp output current from a fixed companion network. It replaces the output current equation with the constraint that both inputs have equal voltage. Use `O1 out minus plus` with direct or resistive negative feedback. The [solver](../circuit2dsp/passive.py) rejects open branches, singular systems and undamped states. The limited amplifier and biased NPN in the [music chain](controls.md#play-music) are listening effects and stay outside a netlist export.
+
+The [groove regression](../scripts/check_groove.cjs) uses the first 32,000 samples of the same 108 BPM sequence on both default RC filters. The bypassed signals match sample for sample. The RMS of the difference with the circuits engaged is about 0.316 full scale. A separate check covers muting and routing the drums. This is a routing test.
+
 ## Measure
 
 RMS, absolute peak and DC offset use the most recent 4,096 probe samples before monitor gain and soft clipping. The live rate follows the audio device when listening. The simulation runs independently when playback is off.
@@ -72,7 +78,7 @@ The current source tree has 15 Studio entries. Eleven editable models have nomin
 
 Try [Symmetric diode clipper](../examples/diode_clipper.cir) or [Schottky bypass](../examples/diode_bridge_arm.cir) under **Wave shaping**. The first limits both polarities. In the second, the junction bypasses a resistor between two signal nodes on positive swings. **Measurements** plots the selected probe against input voltage. **Validation** always checks OUT.
 
-The static junction law is `I = Is × (exp(Vak / (n × VT)) − 1)` at 27 °C. The generic `DSI` model uses Is = 1 pA and n = 1. The generic `DSCHOTTKY` model uses Is = 100 nA and n = 1.05. The generic germanium approximation `DGE` uses Is = 2 µA and n = 1.3. All three models omit junction capacitance, series resistance, reverse breakdown and hardware calibration.
+The static junction law is `I = Is × (exp(Vak / (n × VT)) − 1)` at 27 °C. The generic `DSI` model uses Is = 1 pA and n = 1. The generic `DSCHOTTKY` model uses Is = 100 nA and n = 1.05. The generic germanium approximation `DGE` uses Is = 2 µA and n = 1.3. The red LED approximation `DRED` uses Is = 10⁻¹⁸ A and n = 2. All four models omit junction capacitance, series resistance, reverse breakdown and hardware calibration.
 
 Use fixed resistors from 1 Ω to 1 MΩ, optional fixed capacitors and up to four junctions sharing a single pair of nodes. Either polarity is allowed. The linear network must be solvable with the diodes removed. The diode voltage must respond to IN and the junction current must affect OUT. The solver reduces the linear branches to a Thevenin source at that pair and solves its monotonic current balance by bisection. The passive network size limits below also apply.
 
@@ -80,7 +86,7 @@ Studio compares 201 browser and compiled Vult outputs from −1 to +1 V with a 1
 
 With capacitors, the 201 values are a transient ramp from rest at 48 kHz. The solver applies the diode correction to every capacitor before updating history. Studio checks the ramp against compiled Vult. The memoryless DC reference is disabled. A [current balance regression](../tests/test_diodes.py) checks a 1 kΩ, 10 nF germanium clipper to 1 nA per sample.
 
-[Play music](controls.md#play-music) uses 2× oversampling for memoryless diode networks and the NPN drive. Two 15-tap half-band filters add seven samples of delay, matched on the dry path. The [browser regression](../scripts/check_music.cjs) sends a 10 kHz sine through `tanh(3x)` at 48 kHz. The folded 18 kHz component drops from 0.284 to 0.029 while the fundamental changes from 1.207 to 1.217. This measures that stimulus and filter only. Other paths, voltage validation and Vult exports stay at 48 kHz. Nonlinear models can still alias.
+[Play music](controls.md#play-music) uses 2× oversampling for diode circuits including capacitive histories, NPN drive, analog logic and the two nonlinear mix effects. Two 15-tap half-band filters add seven samples of delay, matched on the dry path. The [browser regression](../scripts/check_music.cjs) sends a 10 kHz sine through `tanh(3x)` at 48 kHz. The folded 18 kHz component drops from 0.284 to 0.029 while the fundamental changes from 1.207 to 1.217. This measures that stimulus and filter only. Other paths, voltage validation and Vult exports stay at 48 kHz. Nonlinear models can still alias.
 
 For resistive networks, the [CLI](build.md#experimental-cli-validation) checks the full DC sweep and 480 transient samples at 48 kHz against ngspice. Each sample must agree within 10 µV. The stimulus is a 1 kHz, 1 V peak sine with linear interpolation between SPICE input samples. The maximum absolute error across both checks was 0.16 µV or less for the symmetric example and 1.13 µV or less for the bypass. Reversing only the bypass diode in the compiled model produced errors above 0.2 V in both checks.
 

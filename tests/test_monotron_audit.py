@@ -54,7 +54,7 @@ class MonotronAuditTests(TestCase):
         pdf = Path(__file__).resolve().parents[1] / "examples/monotron_DELAY_sch.pdf"
         parts = inspect_drawing(pdf.read_bytes())["components"]
         values = instrument_values(parts)
-        self.assertEqual(len(values), 57)
+        self.assertEqual(len(values), 64)
         self.assertEqual(values["R52"], 3300)
         self.assertEqual(values["VR6A"], 100000)
         self.assertEqual(values["R67"], 10000)
@@ -66,6 +66,7 @@ class MonotronAuditTests(TestCase):
         self.assertAlmostEqual(values["C19"], 3.3e-9, places=14)
         self.assertEqual(values["R89"], 270000)
         for name, index in (
+            ("C8", 0), ("C9", 0), ("F2", 1), ("R5", 0),
             ("F3", 1),
             ("F3", 2),
             ("R67", 1),

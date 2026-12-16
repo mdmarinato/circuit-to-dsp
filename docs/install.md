@@ -1,4 +1,4 @@
-# Install Circuit2DSP 0.6.0
+# Install Circuit2DSP 0.7.0
 
 [Circuit2DSP](../README.md) · [Documentation](README.md)
 
@@ -6,21 +6,21 @@ Use [Studio online](https://circuit2dsp.mdmarinato.dpdns.org/) to try a circuit 
 
 ## Verify the download
 
-Save these three files in the same directory. The archive includes the guides that shipped with v0.6.0. The [online guides](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/README.md) include later documentation corrections.
+Save these three files in the same directory. The archive includes the guides that shipped with v0.7.0. The [online guides](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/README.md) include later documentation corrections.
 
-- [circuit2dsp-0.6.0.tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.6.0/circuit2dsp-0.6.0.tar.gz) contains the source, examples and tests.
-- [poc-00.html](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.6.0/poc-00.html) is the standalone Monotron Delay behavioral player.
-- [SHA256SUMS.txt](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.6.0/SHA256SUMS.txt) lists both hashes.
+- [circuit2dsp-0.7.0.tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.7.0/circuit2dsp-0.7.0.tar.gz) contains the source, examples and tests.
+- [poc-00.html](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.7.0/poc-00.html) is the standalone Monotron Delay behavioral player.
+- [SHA256SUMS.txt](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.7.0/SHA256SUMS.txt) lists both hashes.
 
-Run `sha256sum -c SHA256SUMS.txt` on Linux or `shasum -a 256 -c SHA256SUMS.txt` on macOS. Both files should report `OK`. In PowerShell, run `Get-FileHash -Algorithm SHA256 -Path circuit2dsp-0.6.0.tar.gz,poc-00.html` and compare each hash with the corresponding entry. Stop if a hash differs. A [copy of the checksums](../downloads/v0.6.0/SHA256SUMS.txt) is also in the repository.
+Run `sha256sum -c SHA256SUMS.txt` on Linux or `shasum -a 256 -c SHA256SUMS.txt` on macOS. Both files should report `OK`. In PowerShell, run `Get-FileHash -Algorithm SHA256 -Path circuit2dsp-0.7.0.tar.gz,poc-00.html` and compare each hash with the corresponding entry. Stop if a hash differs.
 
 ## Run locally
 
 Use Python 3.12 and Node.js 22 or newer. These commands target a Linux shell. If you already cloned the repository, start in its root and skip the first two lines.
 
 ```sh
-tar -xzf circuit2dsp-0.6.0.tar.gz
-cd circuit2dsp-0.6.0
+tar -xzf circuit2dsp-0.7.0.tar.gz
+cd circuit2dsp-0.7.0
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt

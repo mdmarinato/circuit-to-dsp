@@ -152,6 +152,15 @@ def analyze_graph(graph, digest, *, setting=1.0):
     try:
         return specialized_model(graph, digest, setting)
     except ValueError as original:
+        if any(p["kind"] == "o" for p in graph["components"]):
+            try:
+                source = passive_source(graph)
+            except ValueError as exc:
+                raise ValueError(f"{original} Feedback network: {exc}") from exc
+            evidence = [component_statement(p) for p in graph["components"]]
+            evidence.append("Ideal op-amps with negative feedback at 48 kHz. No swing or slew limits.")
+            return dict(kind="feedback_network", filename="feedback_network.vult", digest=digest,
+                        evidence=evidence, control=None, source=source, graph=graph)
         if any(part["kind"] not in {"r", "c", "l"} for part in graph["components"]):
             raise
         try:

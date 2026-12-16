@@ -2,7 +2,7 @@
 
 [Circuit2DSP](../README.md) · [Play music](controls.md#play-music) · [Build and test](build.md)
 
-Use a local Linux x86-64 workstation with Git, GNU Make, g++, Python 3.12 and Node 22. The hosted service never builds native code. Only compile code you trust. A Vult file and its native output can execute code on your computer.
+The baseline build uses Linux x86-64 with Git, GNU Make, g++, Python 3.12 and Node 22. The hosted service never builds native code. Only compile code you trust. A Vult file and its native output can execute code on your computer.
 
 ## From Studio to a track
 
@@ -19,10 +19,21 @@ python3 scripts/build_plugin.py web/references/differential_drive.vult --dpf bui
 3. Add the appropriate location to your host's plugin search path or copy the entire `.vst3` directory to `~/.vst3/`, the `.clap` file to `~/.clap/` or the `-ladspa.so` file to `~/.ladspa/`. The default output is `build/plugins/`. Rescan and search for the printed name starting with **C2**.
 4. Start a 48 kHz mono track at low volume. Automate **Wet** from 0 to 1. Other sample rates pass through unchanged. The generated processor mixes the original sample with the Vult output, smooths the mix over about 5 ms, silences nonfinite results and limits the result to ±1. A full-scale input sample corresponds to one input unit in the exported code. Voltage probes can clip. Reduce input gain before testing.
 
+## Stereo and editor
+
+For independent stereo processing and a native gain and mix editor, initialize the pinned graphics submodule and build a separate bundle.
+
+```bash
+git -C build/dpf submodule update --init --recursive
+python3 scripts/build_plugin.py web/references/differential_drive.vult --dpf build/dpf --stereo --editor --output build/stereo
+```
+
+The stereo ID differs from mono. Input gain, wet mix and output gain support host automation. Linux editor builds require the X11 and OpenGL development headers. Windows builds use MSYS2 Make and MinGW-w64 GCC in PATH with native Python and Node. macOS uses the Xcode command line tools. See the [desktop matrix](../.github/workflows/desktop.yml) for reproducible hosts and current build status. The stereo check compiles VST3 and CLAP, then renders both channels and tests automation with Pedalboard on VST3. [Verification on Linux, Windows and Intel macOS](https://github.com/mdmarinato/circuit2dsp/actions/runs/49710186616) passed for the differential drive. Windows opens the inner VST3 module. Apple Silicon remains unverified. The check does not operate the editor or certify host discovery.
+
 ## Scope and checks
 
 The [builder](../scripts/build_plugin.py) handles a single real input and output through `process` using the locked Vult compiler and a small float runtime. Each instance owns its history. The source digest supplies the plugin ID. A changed export creates a separate plugin. Keep older builds for existing sessions. The native plugin uses the exported DSP and the host's parameter view. The browser's MIDI keyboard, recording and listening filters stay in Studio.
 
-In an isolated Python environment install `python3 -m pip install numpy==2.3.5 pedalboard==0.9.26`. Run `bash scripts/check_plugins.sh build/dpf` to build the Monotron, CGS26 and differential drive. The [Linux host test](../plugins/check.cpp) loads the VST3 factory symbol and processes a tone in CLAP and LADSPA. LADSPA additionally checks reset and 44.1 kHz bypass. The [VST3 host check](../scripts/check_vst3.py) uses Pedalboard to render one second of a 440 Hz tone, test the wet control and verify 44.1 kHz bypass. DPF can report reference-count warnings when this host unloads the processor. Full DAW compatibility, Windows and macOS remain unverified.
+In an isolated Python environment install `python3 -m pip install numpy==2.3.5 pedalboard==0.9.26`. Run `bash scripts/check_plugins.sh build/dpf` to build the Monotron, CGS26 and differential drive. The [Linux host test](../plugins/check.cpp) loads the VST3 factory symbol and processes a tone in CLAP and LADSPA. LADSPA additionally checks reset and 44.1 kHz bypass. The [VST3 host check](../scripts/check_vst3.py) uses Pedalboard to render one second of a 440 Hz tone, test the wet control and verify 44.1 kHz bypass. DPF can report reference-count warnings when this host unloads the processor. Individual DAWs, signing and notarization remain unverified.
 
 Keep the DPF notice copied to the output directory. Check [licenses](licenses.md) and your source material before redistributing builds. Native binaries and DPF are excluded from the source release.
