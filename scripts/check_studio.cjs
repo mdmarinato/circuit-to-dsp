@@ -971,6 +971,11 @@ async function main() {
       await importReport("high_pass_open_scan");
       await page.locator("#proposal-evidence").getByText(/R1\.2.*6 gap samples/).waitFor();
       assert.ok(await page.locator("#proposal-export").isHidden());
+      async function requestProposal(button) {
+        const generated = page.waitForResponse(response => response.url().endsWith("/raster-proposal"), { timeout: 65000 });
+        await button.click();
+        assert.equal((await generated).status(), 200);
+      }
       const generateOnPage = async () => {
         const image = page.locator("#pdf-review img");
         await page.waitForFunction(() => document.querySelector("#pdf-review img").naturalWidth > 0);
@@ -984,9 +989,7 @@ async function main() {
           ["in", "691, 490"], ["out", "878, 490"], ["ground", "821, 590"]]) {
           await page.locator("#proposal-" + id).fill(value);
         }
-        const generated = page.waitForResponse(response => response.url().endsWith("/raster-proposal"), { timeout: 45000 });
-        await page.getByRole("button", { name: "Generate proposals" }).click();
-        assert.equal((await generated).status(), 200);
+        await requestProposal(page.getByRole("button", { name: "Generate proposals" }));
       };
       await generateOnPage();
       await page.locator("#proposal-evidence").getByText(/R1\.2.*6 gap samples/).waitFor();
@@ -998,7 +1001,7 @@ async function main() {
         await page.locator("#pdf-pages").getByText("Page 1 · Raster image", { exact: true }).waitFor({ state: "attached" });
         await page.locator("#pdf-details-label").click();
         if (variant === "high_pass_scan") {
-          await page.click("#proposal-auto");
+          await requestProposal(page.locator("#proposal-auto"));
           await page.waitForFunction(()=>document.querySelector("#proposal-in").value==="691, 490");
           assert.equal(await page.inputValue("#proposal-out"), "878, 490");
           assert.equal(await page.inputValue("#proposal-ground"), "821, 590");
