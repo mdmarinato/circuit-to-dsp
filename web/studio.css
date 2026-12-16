@@ -367,3 +367,16 @@ input[type=checkbox] { accent-color:var(--a); }
   #piano button {height:62px}
   #piano .sharp {height:48px;width:11%}
 }
+#music-effects {margin-top:12px}
+#music-bypass[aria-pressed=true] {border-color:var(--a);color:var(--a)}
+.beat-meter {display:flex;gap:4px;align-self:center}
+.beat-meter span {height:12px;width:7px;border-radius:2px;background:#43566a}
+.beat-meter .beat {background:var(--a)}
+@media (prefers-reduced-motion:reduce){.beat-meter {display:none}}
+#drawing-editor {margin:1rem 0;border-top:1px solid var(--line);padding-top:1rem;overflow-wrap:anywhere}
+#drawing-editor summary {color:var(--a);font-weight:600;cursor:pointer}
+#drawing-editor .inspection-bar {margin-top:.8rem}
+#drawing-editor label,#edit-part {max-width:100%;min-width:0}
+#inspection-map [data-symbol],#inspection-map [data-net] {cursor:pointer}
+#inspection-map [data-net]:hover {stroke-width:5}
+#edit-fields button[aria-pressed=true] {border-color:var(--a);color:var(--a)}

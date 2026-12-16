@@ -88,13 +88,14 @@ function tones(points) {
   }
   return audio;
 }
-function monoWav(values) {
+function monoWav(values) { return pcmWav(values,1,studioRate); }
+function pcmWav(values,channels,rate) {
   const bytes = new ArrayBuffer(44+2*values.length), view = new DataView(bytes);
   for (const [offset,tag] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']])
     new Uint8Array(bytes,offset,tag.length).set(new TextEncoder().encode(tag));
-  for (const [pos,num] of [[4,bytes.byteLength-8],[16,16],[24,studioRate],[28,studioRate*2],[40,2*values.length]])
+  for (const [pos,num] of [[4,bytes.byteLength-8],[16,16],[24,rate],[28,rate*channels*2],[40,2*values.length]])
     view.setUint32(pos,num,true);
-  for (const [pos,num] of [[20,1],[22,1],[32,2],[34,16]]) view.setUint16(pos,num,true);
+  for (const [pos,num] of [[20,1],[22,channels],[32,2*channels],[34,16]]) view.setUint16(pos,num,true);
   values.forEach((v,i)=>view.setInt16(44+i*2,Math.max(-32768,Math.min(32767,Math.round(v*32768))),true));
   return new Blob([bytes],{type:'audio/wav'});
 }

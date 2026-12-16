@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Monotron Delay behavioral player · Circuit2DSP 0.6.0</title>
+<title>Monotron Delay behavioral player · Circuit2DSP 0.7.0</title>
 <style>
 :root{
   --bg:#d9d3c4; --ink:#1d1b16; --muted:#5b564a;
@@ -77,7 +77,7 @@ h1{margin:0;font-size:clamp(18px,3vw,26px);font-weight:700;letter-spacing:.04em}
 </style>
 </head>
 <body>
-<h1>Monotron Delay · Circuit2DSP 0.6.0 by mdmarinato</h1>
+<h1>Monotron Delay · Circuit2DSP 0.7.0 by mdmarinato</h1>
 
 <div class="synth" id="synth">
   <span class="abs edge" style="left:19%">◢ vol</span>
@@ -223,8 +223,10 @@ fun sourceVoltage(gate:real, resistance:real) : real {
 }
 fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:real,
                cutoff:real, seconds:real, feedback:real, volume:real, probe:real) : real {
-  mem lfo:real;
-  mem phase:real;
+  mem charge9:real;
+  mem falling:bool;
+  mem charge8:real;
+  mem loadCurrent:real;
   mem delay[16384];
   mem cursor:int;
   mem tapTime:real;
@@ -240,6 +242,13 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   mem state33:real;
   mem feedbackBus:real;
   // Nominal values bound by the PDF pipeline.
+  val c8 = 1.0000000000e-09;
+  val c9 = 1.0000000000e-08;
+  val r35 = 1.0000000000e+03;
+  val r36 = 1.5000000000e+03;
+  val r5 = 8.2000000000e+05;
+  val r8 = 9.1000000000e+04;
+  val c4 = 3.3000000000e-04;
   val c12 = 1.0000000000e-06;
   val r55 = 1.0000000000e+05;
   val r41 = 1.0000000000e+04;
@@ -299,20 +308,39 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   val c44 = 3.3000000000e-04;
   val r64 = 4.7000000000e+02;
 
-  // VR3A, VR4A, SW1A -&gt; pitch. Ribbon gate mutes only the oscillator.
-  lfo = lfo + rate / 48000.0;
-  if (lfo &gt;= 1.0) { lfo = lfo - 1.0; }
-  val triangle = 1.0 - 4.0 * abs(lfo - 0.5);
-  val modulation = if square &gt; 0.5 then (if triangle &gt; 0.0 then 1.0 else -1.0) else triangle;
-  val increment = pitch * pow(2.0, modulation * depth) / 48000.0;
-  phase = phase + increment;
-  if (phase &gt;= 1.0) { phase = phase - 1.0; }
+  // Approximate TPS61071 regulation at 0.5 V FB and 3 ohms dynamic
+  // source impedance. The previous monitor current discharges C4.
+  val nominal = 0.5 * (1.0 + r5/r8);
+  val sag = pole(loadCurrent*3.0, 3.0*c4);
+  val rail = nominal - sag;
+  val swing = 0.4 * rail;
+  // Q1/Q2 and their mirrors steer current into C9. Reflect excess charge
+  // at the two estimated Schmitt thresholds. F1 has an estimated 2.2k load.
+  val limit9 = swing*c9;
+  val step9 = 4.0e-8 * rate / 48000.0;
+  charge9 = if falling then charge9-step9 else charge9+step9;
+  if (charge9 &gt; limit9) { charge9 = 2.0*limit9-charge9; falling = true; }
+  if (charge9 &lt; 0.0) { charge9 = -charge9; falling = false; }
+  val triangle = 2.0*charge9/limit9 - 1.0;
+  val f1 = sourceVoltage(0.45*triangle, 2200.0);
+  val lfoOut = (f1 - sourceVoltage(0.0, 2200.0))*2.0;
+  val modulation = if square &gt; 0.5 then (if falling then -1.0 else 1.0) else lfoOut;
+  // IC2D integrates onto C8. Q8 reset pulse duration is approximated by
+  // a fractional wrap. Keep the residual charge and smooth the reset edge.
+  val current8 = 2.0e-9 * pitch * pow(2.0, modulation * depth) * 1000.0/r35;
+  val limit8 = swing*c8;
+  val increment = current8 / (limit8 * 48000.0);
+  charge8 = charge8 + current8 / 48000.0;
+  if (charge8 &gt;= limit8) { charge8 = charge8 - limit8; }
+  val phase = charge8 / limit8;
   val saw = 2.0 * phase - 1.0;
+  val f2 = sourceVoltage(0.5*saw, r36);
   val edge = phase / increment;
   val tail = (phase - 1.0) / increment;
   val correction = if edge &lt; 1.0 then 2.0*edge - edge*edge - 1.0 else
                    (if tail &gt; -1.0 then tail*tail + 2.0*tail + 1.0 else 0.0);
-  val vco = gate * (saw - correction);
+  val span2 = sourceVoltage(0.5, r36) - sourceVoltage(-0.5, r36);
+  val vco = gate * (2.0*(f2-sourceVoltage(-0.5, r36))/span2 - 1.0 - correction);
 
   // Start at the requested time. Slew subsequent changes over about 12 ms.
   val target = if seconds &lt; 0.03 then 0.03 else (if seconds &gt; 0.34 then 0.34 else seconds);
@@ -400,7 +428,12 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   // Approximate the time pot as linear between the two control endpoints.
   val timingR = r80 + vr6a * (tapTime - 0.03) / 0.31;
   val clockR = 220.0 * pow((0.0269 + 0.0000031*timingR)/0.03, 0.5);
-  delay[cursor] = pole(pole(tanh(send), clockR*c23), clockR*c28);
+  // Approximate 0.66 million clock periods per buffer and a clock-linked
+  // bandwidth limit. Clock and converter response are estimates.
+  val clockMHz = 0.66 / tapTime;
+  val bw = 1800.0 + 510.0*clockMHz;
+  val encoded = pole(tanh(send*5.0/rail), 1.0/(6.2831853*bw));
+  delay[cursor] = pole(pole(encoded, clockR*c23), clockR*c28);
   cursor = (cursor + 1) % 16384;
   // Separate IC6A monitor paths. C40 is treated as a link.
   val pin7 = tanh(amplifier(audio*volume, r87, c41, r88, c45));
@@ -409,6 +442,7 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   // Both CN3 channels see the same mono output. R64 shunts the pair.
   val headphones = loadedOutput(pin7, c44, 1.0/(1.0/r64 + 2.0/32.0));
   val speaker = loadedOutput(pin1, c43, 8.0);
+  loadCurrent = abs(headphones)/16.0 + abs(speaker)/8.0;
   if (probe &lt; 0.5) { return headphones; }
   if (probe &lt; 1.5) { return speaker; }
   if (probe &lt; 2.5) { return vco; }
@@ -425,7 +459,11 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   if (probe &lt; 13.5) { return follower; }
   if (probe &lt; 14.5) { return i20*r58; }
   if (probe &lt; 15.5) { return shift; }
-  return clamped;
+  if (probe &lt; 16.5) { return clamped; }
+  if (probe &lt; 17.5) { return f1; }
+  if (probe &lt; 18.5) { return f2; }
+  if (probe &lt; 19.5) { return sag; }
+  return clockMHz / 10.0;
 }
 fun process(input:real) : real {
   return instrument(input, 220.0, 1.0, 2.0, 0.15, 0.0, 1800.0, 0.18, 0.45, 0.7, 0.0);
@@ -435,8 +473,8 @@ fun noteOff(note:int, channel:int) {}
 fun controlChange(control:int, value:int, channel:int) {}
 </pre></details>
   <details><summary>Build fingerprints · SHA-256</summary><pre>PDF     ce0d8d050366265ff3b909af76357342763815105aacfebd1146abd0c52020ae
-Vult    73ee6232dd3e152f8837fbd4ef1613f2a268310e8a4acf8ce9b29b936bc9a206
-JS      a2454b5a3645001027956dbbc9368fc6d95eb5ac6424e9e527523a85609e0c86</pre></details>
+Vult    0b8e709da0f39caf989611ce4194e64a834844b85fbf5c563a8ba272e92330c8
+JS      c779bafdc76363b7baee8b40c868f8ff84d80f566696a0b2e5ec8da5c75b3136</pre></details>
 <details><summary>Extraction evidence</summary><pre>VCO: 19 candidates; e.g. C10 on page 1.
 LFO: 22 candidates; e.g. AHC14 on page 1.
 VCF: 17 candidates; e.g. C14 on page 1.
@@ -577,32 +615,43 @@ this.Player__ctx_type_9_init = function(){
    _ctx.state20 = 0.;
    _ctx.state19 = 0.;
    _ctx.state18 = 0.;
-   _ctx.phase = 0.;
-   _ctx.lfo = 0.;
+   _ctx.loadCurrent = 0.;
    _ctx.initialized = false;
    _ctx.feedbackBus = 0.;
+   _ctx.falling = false;
    _ctx.drop13 = 0.;
    _ctx.drop12 = 0.;
    _ctx.delay = this.makeArray((16384|0),0.);
    _ctx.cursor = ((0|0)|0);
    _ctx.controlV = 0.;
-   _ctx._inst919 = this.Player__ctx_type_0_init();
+   _ctx.charge9 = 0.;
+   _ctx.charge8 = 0.;
    _ctx._inst819 = this.Player__ctx_type_0_init();
-   _ctx._inst619 = this.Player__ctx_type_0_init();
-   _ctx._inst519 = this.Player__ctx_type_0_init();
-   _ctx._inst49b = this.Player__ctx_type_7_init();
-   _ctx._inst178a = this.Player__ctx_type_3_init();
-   _ctx._inst168a = this.Player__ctx_type_3_init();
-   _ctx._inst1556 = this.Player__ctx_type_2_init();
-   _ctx._inst1456 = this.Player__ctx_type_2_init();
-   _ctx._inst1397 = this.Player__ctx_type_1_init();
-   _ctx._inst1297 = this.Player__ctx_type_1_init();
-   _ctx._inst119b = this.Player__ctx_type_7_init();
+   _ctx._inst719 = this.Player__ctx_type_0_init();
+   _ctx._inst69b = this.Player__ctx_type_7_init();
+   _ctx._inst208a = this.Player__ctx_type_3_init();
+   _ctx._inst198a = this.Player__ctx_type_3_init();
+   _ctx._inst197 = this.Player__ctx_type_1_init();
+   _ctx._inst1856 = this.Player__ctx_type_2_init();
+   _ctx._inst1756 = this.Player__ctx_type_2_init();
+   _ctx._inst1697 = this.Player__ctx_type_1_init();
+   _ctx._inst1597 = this.Player__ctx_type_1_init();
+   _ctx._inst1497 = this.Player__ctx_type_1_init();
+   _ctx._inst139b = this.Player__ctx_type_7_init();
+   _ctx._inst1219 = this.Player__ctx_type_0_init();
+   _ctx._inst1119 = this.Player__ctx_type_0_init();
    _ctx._inst1019 = this.Player__ctx_type_0_init();
    return _ctx;
 }
 this.Player_instrument_init = function() { return this.Player__ctx_type_9_init(); }
 this.Player_instrument = function(_ctx,line,pitch,gate,rate,depth,square,cutoff,seconds,feedback,volume,probe){
+   var c8 = 1e-09;
+   var c9 = 1e-08;
+   var r35 = 1000.;
+   var r36 = 1500.;
+   var r5 = 820000.;
+   var r8 = 91000.;
+   var c4 = 0.00033;
    var c12 = 1e-06;
    var r55 = 100000.;
    var r41 = 10000.;
@@ -661,28 +710,50 @@ this.Player_instrument = function(_ctx,line,pitch,gate,rate,depth,square,cutoff,
    var c43 = 0.0001;
    var c44 = 0.00033;
    var r64 = 470.;
-   _ctx.lfo = (_ctx.lfo + (2.08333333333e-05 * rate));
-   if((_ctx.lfo >= 1.))_ctx.lfo = ((-1.) + _ctx.lfo);
-   var triangle = (1. + ((-4.) * this.abs(((-0.5) + _ctx.lfo))));
+   var nominal = (0.5 * (1. + (r5 / r8)));
+   var sag = this.Player_pole(_ctx._inst197,(3. * _ctx.loadCurrent),(3. * c4));
+   var rail = (nominal + (- sag));
+   var swing = (0.4 * rail);
+   var limit9 = (c9 * swing);
+   var step9 = (8.33333333333e-13 * rate);
+   if(_ctx.falling)_ctx.charge9 = (_ctx.charge9 + (- step9));
+   else
+   _ctx.charge9 = (_ctx.charge9 + step9);
+   if((_ctx.charge9 > limit9)){
+      _ctx.charge9 = ((- _ctx.charge9) + (2. * limit9));
+      _ctx.falling = true;
+   }
+   if((_ctx.charge9 < 0.)){
+      _ctx.charge9 = (- _ctx.charge9);
+      _ctx.falling = false;
+   }
+   var triangle = ((-1.) + ((2. * _ctx.charge9) / limit9));
+   var f1 = this.Player_sourceVoltage((0.45 * triangle),2200.);
+   var lfoOut = (2. * ((-0.279445267717) + f1));
    var modulation = 0.0;
-   if((square > 0.5))if((triangle > 0.))modulation = 1.;
+   if((square > 0.5))if(_ctx.falling)modulation = (-1.);
    else
-   modulation = (-1.);
+   modulation = 1.;
    else
-   modulation = triangle;
-   var increment = (2.08333333333e-05 * pitch * this.pow(2.,(depth * modulation)));
-   _ctx.phase = (_ctx.phase + increment);
-   if((_ctx.phase >= 1.))_ctx.phase = ((-1.) + _ctx.phase);
-   var saw = ((-1.) + (2. * _ctx.phase));
-   var edge = (_ctx.phase / increment);
-   var tail = (((-1.) + _ctx.phase) / increment);
+   modulation = lfoOut;
+   var current8 = ((2e-06 * pitch * this.pow(2.,(depth * modulation))) / r35);
+   var limit8 = (c8 * swing);
+   var increment = (current8 / (48000. * limit8));
+   _ctx.charge8 = (_ctx.charge8 + (2.08333333333e-05 * current8));
+   if((_ctx.charge8 >= limit8))_ctx.charge8 = (_ctx.charge8 + (- limit8));
+   var phase = (_ctx.charge8 / limit8);
+   var saw = ((-1.) + (2. * phase));
+   var f2 = this.Player_sourceVoltage((0.5 * saw),r36);
+   var edge = (phase / increment);
+   var tail = (((-1.) + phase) / increment);
    var correction = 0.0;
    if((edge < 1.))correction = ((-1.) + (- (edge * edge)) + (2. * edge));
    else
    if((tail > (-1.)))correction = (1. + (2. * tail) + (tail * tail));
    else
    correction = 0.;
-   var vco = (gate * (saw + (- correction)));
+   var span2 = (this.Player_sourceVoltage(0.5,r36) + (- this.Player_sourceVoltage((-0.5),r36)));
+   var vco = (gate * ((-1.) + (- correction) + ((2. * (f2 + (- this.Player_sourceVoltage((-0.5),r36)))) / span2)));
    var target = 0.0;
    if((seconds < 0.03))target = 0.03;
    else
@@ -696,7 +767,7 @@ this.Player_instrument = function(_ctx,line,pitch,gate,rate,depth,square,cutoff,
    var blend = (distance + (- this.real(whole)));
    var tap = ((((16384|0) + _ctx.cursor + (- whole)) % (16384|0))|0);
    var delayed = ((blend * _ctx.delay[(((16383|0) + tap) % (16384|0))]) + (_ctx.delay[tap] * (1. + (- blend))));
-   var wet = this.Player_multiFeedback(_ctx._inst49b,delayed,r82,r77,r76,c31,c29);
+   var wet = this.Player_multiFeedback(_ctx._inst69b,delayed,r82,r77,r76,c31,c29);
    var control = 0.0;
    if((feedback < 0.))control = 0.;
    else
@@ -722,7 +793,7 @@ this.Player_instrument = function(_ctx,line,pitch,gate,rate,depth,square,cutoff,
    _ctx.state33 = (_ctx.state33 + ((2. * i33) / k33));
    var lineR = (1. / ((1. / r41) + (1. / r42) + (1. / r56)));
    var lineV = (line * lineR * ((1. / r41) + (1. / r42)));
-   var mix = ((- r61) * (i20 + (this.Player_couple(_ctx._inst519,vco,(c12 * r55)) / r55) + (this.Player_couple(_ctx._inst619,lineV,(c15 * lineR)) / lineR)));
+   var mix = ((- r61) * (i20 + (this.Player_couple(_ctx._inst719,vco,(c12 * r55)) / r55) + (this.Player_couple(_ctx._inst819,lineV,(c15 * lineR)) / lineR)));
    var hz = 0.0;
    if((cutoff < 20.))hz = 20.;
    else
@@ -762,19 +833,23 @@ this.Player_instrument = function(_ctx,line,pitch,gate,rate,depth,square,cutoff,
    _ctx.drop12 = (mix + (- q12));
    _ctx.drop13 = (q12 + (- q13));
    var follower = (this.Player_sourceVoltage(q13,r67) + (- this.Player_sourceVoltage(0.,r67)));
-   var drive = ((r59 * this.Player_couple(_ctx._inst819,follower,(c17 * r69))) / r69);
+   var drive = ((r59 * this.Player_couple(_ctx._inst1019,follower,(c17 * r69))) / r69);
    var clamped = this.Player_feedbackClamp(drive,r59);
-   var audio = this.Player_couple(_ctx._inst919,(clamped + follower),(c26 * r79));
+   var audio = this.Player_couple(_ctx._inst1119,(clamped + follower),(c26 * r79));
    _ctx.feedbackBus = audio;
-   var send = this.Player_multiFeedback(_ctx._inst119b,this.Player_couple(_ctx._inst1019,audio,(c27 * r79)),r79,r74,r75,c24,c25);
+   var send = this.Player_multiFeedback(_ctx._inst139b,this.Player_couple(_ctx._inst1219,audio,(c27 * r79)),r79,r74,r75,c24,c25);
    var timingR = (r80 + (3.22580645161 * vr6a * ((-0.03) + _ctx.tapTime)));
    var clockR = (220. * this.pow((33.3333333333 * (0.0269 + (3.1e-06 * timingR))),0.5));
-   _ctx.delay[_ctx.cursor] = this.Player_pole(_ctx._inst1397,this.Player_pole(_ctx._inst1297,this.tanh(send),(c23 * clockR)),(c28 * clockR));
+   var clockMHz = (0.66 / _ctx.tapTime);
+   var bw = (1800. + (510. * clockMHz));
+   var encoded = this.Player_pole(_ctx._inst1497,this.tanh(((5. * send) / rail)),(1. / (6.2831853 * bw)));
+   _ctx.delay[_ctx.cursor] = this.Player_pole(_ctx._inst1697,this.Player_pole(_ctx._inst1597,encoded,(c23 * clockR)),(c28 * clockR));
    _ctx.cursor = ((((1|0) + _ctx.cursor) % (16384|0))|0);
-   var pin7 = this.tanh(this.Player_amplifier(_ctx._inst1456,(audio * volume),r87,c41,r88,c45));
-   var pin1 = this.tanh(this.Player_amplifier(_ctx._inst1556,(audio * volume),(r84 + r85),c32,r89,c42));
-   var headphones = this.Player_loadedOutput(_ctx._inst168a,pin7,c44,(1. / (0.0625 + (1. / r64))));
-   var speaker = this.Player_loadedOutput(_ctx._inst178a,pin1,c43,8.);
+   var pin7 = this.tanh(this.Player_amplifier(_ctx._inst1756,(audio * volume),r87,c41,r88,c45));
+   var pin1 = this.tanh(this.Player_amplifier(_ctx._inst1856,(audio * volume),(r84 + r85),c32,r89,c42));
+   var headphones = this.Player_loadedOutput(_ctx._inst198a,pin7,c44,(1. / (0.0625 + (1. / r64))));
+   var speaker = this.Player_loadedOutput(_ctx._inst208a,pin1,c43,8.);
+   _ctx.loadCurrent = ((0.0625 * this.abs(headphones)) + (0.125 * this.abs(speaker)));
    if((probe < 0.5))return headphones;
    if((probe < 1.5))return speaker;
    if((probe < 2.5))return vco;
@@ -791,7 +866,11 @@ this.Player_instrument = function(_ctx,line,pitch,gate,rate,depth,square,cutoff,
    if((probe < 13.5))return follower;
    if((probe < 14.5))return (i20 * r58);
    if((probe < 15.5))return shift;
-   return clamped;
+   if((probe < 16.5))return clamped;
+   if((probe < 17.5))return f1;
+   if((probe < 18.5))return f2;
+   if((probe < 19.5))return sag;
+   return (0.1 * clockMHz);
 }
 this.Player__ctx_type_10_init = function(){
    var _ctx = {};

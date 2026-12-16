@@ -1,25 +1,3 @@
-// Two 15-tap half-band FIRs, implemented as their even and odd phases.
-// The combined group delay is seven input samples, also applied to the dry path.
-function oversample2x(process) {
-  const a=new Float64Array(8), b=new Float64Array(8), c=new Float64Array(8);
-  function half(x,i) {
-    return .30609409*(x[(i+3)&7]+x[(i+4)&7])-.068669*(x[(i+2)&7]+x[(i+5)&7])
-      +.01624009*(x[(i+1)&7]+x[(i+6)&7])-.00366518*(x[i]+x[(i+7)&7]);
-  }
-  let i=0;
-  return {
-    dry:0,
-    sample(u) {
-      i=(i+7)&7;
-      a[i]=u;
-      this.dry=a[(i+7)&7];
-      b[i]=process(2*half(a,i));
-      c[i]=process(a[(i+3)&7]);
-      return half(b,i)+.5*c[(i+4)&7];
-    }
-  };
-}
-
 // Local performance audio stays separate from voltage measurements and validation.
 window.music = (() => {
   const panel=$('#music'), mode=$('#music-mode'), message=$('#music-status'), midiStatus=$('#midi-status');
@@ -28,10 +6,9 @@ window.music = (() => {
   let context, active, version=0, localFile, take, recording=false, length=0;
   let midi, port, bend=0;
   const held=new Map(), buttons=new Map();
-  const sequence=[36,36,43,48,39,39,46,43,34,34,41,46,43,39,38,31];
   const tips={
-    riff:'A repeating bass line. Change the circuit controls while it plays.',
-    file:'Choose or drop a browser-readable audio file up to 24 MB and 3 minutes. Stereo is mixed to mono.',
+    riff:'Switch between original and circuit while the groove plays. Drum routing follows the selected mix.',
+    file:'Choose or drop a browser-readable audio file up to 24 MB and 3 minutes. Choose Stereo to keep both channels.',
     line:'Use headphones to avoid feedback. Start requests microphone permission. Stop releases the input.',
     keys:'Press Start, then play the keys below or use A W S E D F T G Y H U J K. MIDI uses the last held note.'
   };
@@ -48,6 +25,7 @@ window.music = (() => {
     for (const [number,button] of buttons)
       button.setAttribute('aria-pressed',String([...held.values()].some(n=>n.pitch===number)));
     active.note=[...held.values()].at(-1);
+    sendControls();
   }
   function panic() {
     notesOff();
@@ -59,7 +37,16 @@ window.music = (() => {
     if (command===144 || command===128)
       note((status&15)+'/'+key,key,command===144?value/127:0);
     if (command===224) bend=2*((key+128*value)-8192)/8192;
-    if (command===176 && (key===123 || key===120)) panic();
+    if (command===176) {
+      if (key===123 || key===120) panic();
+      const id={1:'wet',7:'monitor',74:'drive'}[key];
+      if (id) {
+        const slider=field(id);
+        slider.value=Math.round(+slider.min+value/127*(slider.max-slider.min));
+        labels();
+      }
+    }
+    sendControls();
   }
   function selectDevice() {
     if (port) port.onmidimessage=null;
@@ -129,100 +116,176 @@ window.music = (() => {
   });
   window.addEventListener('blur',panic);
 
-  // Save the solver once per block. Don't run calibration or scope bookkeeping on music.
-  function solverState() { return [C,nodes,NI,N,M,Ainv,probe,x,fs,R_]; }
-  function restore(state) { [C,nodes,NI,N,M,Ainv,probe,x,fs,R_]=state; }
+  const ids=['part','drums','drum-route','tempo','kit','wet','monitor','channels','wav-rate','drive','fx1','fx2'];
+  const field=id=>$('#'+id);
+  let takeChannels=1, serial=0, bypass=false, moduleReady;
+  for (const id of ['fx1','fx2'])
+    for (const [value,name] of Object.entries({off:'Off',npn:'NPN preamp',opamp:'Op-amp limiter',lowpass:'Low-pass',echo:'Stereo echo'}))
+      field(id).add(new Option(name,value));
+  const beats=Array.from({length:4},()=>$('.beat-meter').appendChild(document.createElement('span')));
+  function labels() {
+    for (const [id,unit] of Object.entries({tempo:'',kit:'%',wet:'%',monitor:'%',drive:' dB'}))
+      field(id+'-value').textContent=field(id).value+unit;
+  }
+  function toggleBypass(value) {
+    bypass=value;
+    $('#music-bypass').setAttribute('aria-pressed',String(value));
+    $('#music-bypass').textContent=value?'Hear circuit':'Hear original';
+    sendControls();
+  }
+  $('#music-bypass').onclick=()=>toggleBypass(!bypass);
+  function presetKey() {return 'c2dsp.mix.v1.'+$('#bank').value;}
+  $('#store-preset').onclick=()=>{
+    try {
+      localStorage.setItem(presetKey(),JSON.stringify(ids.map(id=>field(id).value)));
+      message.textContent='Mix saved on this device.';
+    } catch {message.textContent='Local preset storage unavailable.';}
+  };
+  $('#recall-preset').onclick=()=>{
+    try {
+      const saved=JSON.parse(localStorage.getItem(presetKey()));
+      if (!Array.isArray(saved) || saved.length!==ids.length) throw Error();
+      const valid=ids.every((id,i)=>{
+        const test=field(id).cloneNode(true);
+        test.value=saved[i];
+        return test.value!=='' && test.value===saved[i];
+      });
+      if (!valid) throw Error();
+      if (active && +saved[ids.indexOf('channels')]!==active.channels) stop();
+      ids.forEach((id,i)=>field(id).value=saved[i]);
+      labels();
+      toggleBypass(false);
+      message.textContent='Mix recalled.';
+    } catch {message.textContent='Save a valid mix in this slot first.';}
+  };
+  $('#channels').onchange=stop;
+  function controls(s) {
+    return {values:liveSession?.values.slice(),probe:liveSession?.probe??probe,
+      wet:bypass?0:+$('#wet').value/100, volume:+$('#monitor').value/100,
+      key:(s.note?.pitch??60)+bend, velocity:s.note?.velocity||0,loop:$('#music-loop').checked,
+      gain:10**(+$('#drive').value/20),first:$('#fx1').value,second:$('#fx2').value,
+      part:$('#part').value,tempo:+$('#tempo').value,drums:$('#drums').value,
+      drumLevel:+$('#kit').value/100,route:$('#drum-route').value};
+  }
   function prepareCircuit(s) {
     if (liveSession) {
-      if (liveSession.mode==='player') throw Error('The relaxation oscillator has no audio input. Choose a filter or Monotron.');
-      s.model=liveSession.model;
-      s.state=s.model.init();
-      s.values=liveSession.values.slice();
-      const session=liveSession;
-      if (session.mode==='drive') {
-        s.oversampled=oversample2x(u=>monitorVoltage(session,
-          s.model.sample(s.state,u*session.amplitude,s.values,session.probe,96000)));
-      }
-      return;
+      const {mode,amplitude}=liveSession;
+      if (mode==='player') throw Error('This oscillator has no audio input. Choose a filter or Monotron.');
+      return {mode,amplitude,rate:['drive','logic'].includes(mode)?96000:rate};
     }
     if (!circuitReady || dirty || N>32) throw Error('Load a valid circuit with at most 32 nodes.');
-    const net=currentNetlist(), target=nm(probe).toLowerCase();
     s.parts=C;
     s.values=C.map(c=>c.v);
-    s.oversampled=diodeNetwork() && !dynamicPort()?oversample2x(step):null;
-    s.circuit=isolated(net,()=>{
-      probe=NI[target];
-      if (!probe) throw Error('Select a connected listening probe.');
+    const net=currentNetlist();
+    return isolated(net,()=>{
+      // Rebuild companion coefficients at the actual oversampled rate.
+      if (diodeNetwork()) fs=96000;
       build();
-      return solverState();
+      return {C,N,M,Ainv,port:Ainv.port,rate:fs};
     });
   }
-  function playBlock(s,input,out) {
-    const session=liveSession, keysMode=s.mode==='keys', riff=s.mode==='riff';
-    const instrument=session?.mode==='instrument', line=!keysMode&&!riff;
-    const wet=$('#wet').valueAsNumber/100, volume=$('#monitor').valueAsNumber/100;
-    const loop=$('#music-loop').checked;
-    if (session) {
-      for (let i=0;i<s.values.length;i++) s.values[i]=session.values[i];
-      if (instrument) {
-        s.values[1]=0;
-        s.values[9]=line?100:0;
-      }
-    } else {
-      if (dirty) return;
-      if (s.parts!==C || C.some((part,i)=>part.v!==s.values[i])) prepareCircuit(s);
-      s.circuit[6]=probe;
+  // Preserve the sequencer, file position and recording across library changes.
+  let switching=null;
+  function stopForChange() {
+    if (!switching || active!==switching) stop();
+  }
+  async function changeCircuit(item,loadEntry) {
+    const s=active;
+    if (!s?.post || item.mode==='player' || s.mode==='line') {
+      stop();
+      return loadEntry(item);
     }
-    const saved=solverState();
-    if (!session) restore(s.circuit);
+    const token=s.change=(s.change||0)+1;
+    switching=s;
     try {
-      const pitch=s.note?.pitch??60, velocity=s.note?.velocity??0;
-      const hz=440*2**((pitch+bend-69)/12);
-      for (let i=0;i<out.length;++i) {
-        let u=0;
-        if (s.mode==='file') {
-          if (s.position>=s.samples.length && loop) s.position=0;
-          if (s.position>=s.samples.length+rate) { s.done=true; break; }
-          u=s.samples[s.position++]||0;
-        } else if (s.mode==='line') u=input[i];
-        else {
-          const frame=s.position%7200;
-          if (riff && frame===0)
-            s.frequency=440*2**((sequence[Math.floor(s.position/7200)%sequence.length]-69)/12);
-          if (keysMode && velocity) s.frequency=Math.min(1760,Math.max(30,hz));
-          const amplitude=riff?(frame<5300 ? .8 : 0):velocity;
-          s.env+=(amplitude-s.env)*(amplitude>s.env ? .012 : .003);
-          const dt=s.frequency/rate;
-          u=studioTone('saw',s.phase,dt)*s.env;
-          s.phase=(s.phase+dt)%1;
-          if (instrument) {
-            s.values[0]=s.frequency;
-            s.values[1]=s.env;
-          }
-          s.position++;
-        }
-        let y;
-        if (s.oversampled) {
-          y=s.oversampled.sample(u);
-          u=s.oversampled.dry;
-        } else if (session) {
-          const volts=s.model.sample(s.state,u*session.amplitude,s.values,session.probe);
-          y=monitorVoltage(session,volts);
-        } else y=step(u);
-        if (!Number.isFinite(y)) throw Error('Playback stopped because the circuit became unstable.');
-        s.wet+=(wet-s.wet)*.004;
-        s.level+=(volume-s.level)*.004;
-        const mixed=Math.max(-1,Math.min(1,u+(y-u)*s.wet));
-        s.trace[i]=mixed;
-        out[i]=mixed*s.level;
-        if (recording && length<limit) take[length++]=mixed;
-      }
+      await loadEntry(item);
+      if (active!==s || token!==s.change) return;
+      if ($('#current').textContent!==item.name) throw Error('Could not load '+item.name);
+      s.post({config:prepareCircuit(s),controls:controls(s)});
+      update();
+    } catch(error) {
+      if (active===s) {stop();message.textContent=error.message;}
     } finally {
-      if (!session) {
-        s.circuit[9]=R_;
-        restore(saved);
-      }
+      if (token===s.change) switching=null;
     }
+  }
+  function sendControls() {
+    const s=active;
+    if (!s?.post || switching===s) return;
+    try {
+      const config=!liveSession && !dirty && (s.parts!==C || C.some((p,i)=>p.v!==s.values[i]))?prepareCircuit(s):null;
+      const next=controls(s), signature=JSON.stringify(next);
+      if (config || signature!==s.last) {
+        s.post({config,controls:next});
+        s.last=signature;
+      }
+    } catch (error) {stop();message.textContent=error.message;}
+  }
+  function animate(s) {
+    if (active!==s) return;
+    sendControls();
+    if (s.changed) {
+      draw(s);
+      beats.forEach((node,i)=>node.classList.toggle('beat',i===s.beat));
+      s.changed=false;
+    }
+    requestAnimationFrame(()=>animate(s));
+  }
+  function receive(s,data) {
+    if (s!==active) return;
+    if (data.error || data.done) {
+      stop();
+      if (data.error) message.textContent=data.error;
+      return;
+    }
+    const {pcm}=data;
+    for (let i=0;i<pcm.length;i+=s.channels) s.trace[s.cursor++%480]=pcm[i];
+    s.changed=true;
+    s.beat=data.beat;
+    if (recording && data.record===serial) {
+      const count=Math.min(pcm.length,take.length-length);
+      take.set(pcm.subarray(0,count),length);
+      length+=count;
+      if (length===take.length) endTake();
+    }
+  }
+  async function connect(s) {
+    const config=prepareCircuit(s);
+    const options={config,mode:s.mode,channels:s.channels,controls:controls(s),samples:s.samples};
+    if (context.audioWorklet && location.protocol!=='file:') {
+      moduleReady??=context.audioWorklet.addModule(mount+'/music-worklet.js?v=070').catch(error=>{
+        moduleReady=null;
+        throw error;
+      });
+      await moduleReady;
+      if (active!==s) return;
+      const node=new AudioWorkletNode(context,'circuit-performance',{
+        processorOptions:options,numberOfInputs:s.input?1:0,numberOfOutputs:1,outputChannelCount:[s.channels]});
+      node.port.onmessage=event=>receive(s,event.data);
+      node.onprocessorerror=()=>receive(s,{error:'Audio processor stopped.'});
+      s.proc=node;
+      s.post=data=>node.port.postMessage(data);
+      panel.dataset.engine='worklet';
+    } else {
+      const engine=new PerformanceEngine(options);
+      let rec=0;
+      s.post=data=>{
+        if (data.config) engine.configure(data.config);
+        if (data.controls) engine.controls=data.controls;
+        if (data.record!==undefined) rec=data.record;
+      };
+      const pcm=new Float32Array(1024*s.channels);
+      s.proc=context.createScriptProcessor(1024,s.input?s.channels:0,s.channels);
+      s.proc.onaudioprocess=e=>{
+        const channels=buffer=>Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));
+        try {
+          engine.render(channels(e.inputBuffer),channels(e.outputBuffer),pcm);
+          receive(s,{pcm,record:rec,done:engine.done,beat:(engine.groove.tick>>2)%4});
+        } catch(error) {receive(s,{error:error.message});}
+      };
+      panel.dataset.engine='fallback';
+    }
+    animate(s);
   }
   function draw(s) {
     const canvas=$('#music-trace'), g=canvas.getContext('2d');
@@ -231,22 +294,29 @@ window.music = (() => {
     g.beginPath();g.moveTo(0,38);g.lineTo(480,38);g.stroke();
     g.strokeStyle='#53dfc5';
     g.beginPath();
-    for (let i=0;i<480;i++) g.lineTo(i,38-36*s.trace[i]);
+    for (let i=0;i<480;i++) g.lineTo(i,38-36*s.trace[(s.cursor+i)%480]);
     g.stroke();
   }
   function endTake() {
+    active?.post?.({record:0});
     recording=false;
     record.textContent='Record';
     record.setAttribute('aria-pressed','false');
     save.disabled=!length;
-    if (length) save.textContent='Save take · '+(length/rate).toFixed(1)+' s WAV';
+    if (length) save.textContent='Save take · '+(length/takeChannels/rate).toFixed(1)+' s WAV';
   }
   function stop() {
     ++version;
     const s=active;
     active=null;
     panic();
-    if (s?.proc) {s.proc.onaudioprocess=null;s.proc.disconnect();}
+    if (s?.proc) {
+      s.post({stop:true});
+      if (s.proc.port) s.proc.port.close();
+      else s.proc.onaudioprocess=null;
+      s.proc.disconnect();
+    }
+    beats.forEach(node=>node.classList.remove('beat'));
     s?.input?.disconnect();
     s?.stream?.getTracks().forEach(track=>track.stop());
     if (recording) endTake();
@@ -256,45 +326,64 @@ window.music = (() => {
   }
   record.onclick=()=>{
     if (recording) return endTake();
-    take=new Float32Array(limit);
+    takeChannels=active.channels;
+    take=new Float32Array(limit*takeChannels);
+    active.post({record:++serial});
     length=0;
     recording=true;
     save.disabled=true;
     record.textContent='End take';
     record.setAttribute('aria-pressed','true');
   };
-  save.onclick=()=>downloadBlob(monoWav(take.subarray(0,length)),'circuit2dsp-take.wav');
+  save.onclick=async()=>{
+    const outputRate=+$('#wav-rate').value, channels=takeChannels;
+    let pcm=take.subarray(0,length);
+    try {
+      if (outputRate!==rate) {
+        const frames=pcm.length/channels;
+        const ctx=new OfflineAudioContext(channels,Math.round(frames*outputRate/rate),outputRate);
+        const source=ctx.createBufferSource();
+        source.buffer=ctx.createBuffer(channels,frames,rate);
+        for (let i=0;i<channels;i++) {
+          const channel=source.buffer.getChannelData(i);
+          for (let j=0;j<frames;j++) channel[j]=pcm[j*channels+i];
+        }
+        source.connect(ctx.destination);
+        source.start();
+        const buffer=await ctx.startRendering();
+        pcm=new Float32Array(buffer.length*channels);
+        for (let i=0;i<channels;i++) {
+          const channel=buffer.getChannelData(i);
+          for (let j=0;j<channel.length;j++) pcm[j*channels+i]=channel[j];
+        }
+      }
+      downloadBlob(pcmWav(pcm,channels,outputRate),'circuit2dsp-take.wav');
+    } catch(error) {message.textContent=error.message;}
+  };
   async function decode(file,ctx) {
     if (!file || file.size>24*1024*1024) throw Error('Choose a local audio file up to 24 MB.');
     const buffer=await ctx.decodeAudioData(await file.arrayBuffer());
     if (!buffer.length || buffer.duration>180 || buffer.numberOfChannels>2)
       throw Error('Use a mono or stereo recording up to 3 minutes.');
-    const mono=buffer.getChannelData(0);
-    if (buffer.numberOfChannels===2) {
-      const right=buffer.getChannelData(1);
-      for (let i=0;i<mono.length;i++) mono[i]=(mono[i]+right[i])*.5;
-    }
-    return mono;
+    return Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));
   }
   startButton.onclick=async()=>{
     if (playing) $('#play').click();
     stopLive();stopComparison();referenceAudio.pause();stop();
-    const s=active={mode:mode.value,frequency:220,env:0,phase:0,position:0,level:0,
-      wet:$('#wet').valueAsNumber/100,trace:new Float32Array(1024)};
+    const s=active={mode:mode.value,channels:+$('#channels').value,trace:new Float32Array(480),cursor:0};
     const token=version;
     startButton.disabled=true;
     stopButton.disabled=false;
     message.textContent='Preparing audio…';
     try {
-      prepareCircuit(s);
-      context??=new AudioContext({sampleRate:rate});
+      context??=new AudioContext({sampleRate:rate,latencyHint:'interactive'});
       await context.resume();
       if (version!==token) return;
       if (context.sampleRate!==rate) throw Error('This input requires a 48 kHz audio context.');
       if (s.mode==='line') {
         if (!navigator.mediaDevices?.getUserMedia) throw Error('Audio input requires HTTPS or localhost.');
         const stream=await navigator.mediaDevices.getUserMedia({audio:{
-          echoCancellation:false,autoGainControl:false,noiseSuppression:false,channelCount:1
+          echoCancellation:false,autoGainControl:false,noiseSuppression:false,channelCount:s.channels
         }});
         if (version!==token) {stream.getTracks().forEach(t=>t.stop());return;}
         s.stream=stream;
@@ -303,17 +392,8 @@ window.music = (() => {
       }
       if (s.mode==='file') s.samples=await decode(localFile,context);
       if (version!==token) return;
-      s.proc=context.createScriptProcessor(1024,s.input?1:0,1);
-      s.proc.onaudioprocess=e=>{
-        if (s!==active) return;
-        const out=e.outputBuffer.getChannelData(0);
-        try {
-          playBlock(s,s.input?e.inputBuffer.getChannelData(0):null,out);
-          if (recording && length===limit) endTake();
-          draw(s);
-          if (s.done) stop();
-        } catch (error) {out.fill(0);stop();message.textContent=error.message;}
-      };
+      await connect(s);
+      if (version!==token) return;
       s.input?.connect(s.proc);
       s.proc.connect(context.destination);
       record.disabled=false;
@@ -342,6 +422,7 @@ window.music = (() => {
   }
   mode.onchange=()=>{
     stop();disconnect();
+    $('#groove-row').hidden=mode.value!=='riff';
     $('#music-file-row').hidden=mode.value!=='file';
     $('#music-key-row').hidden=mode.value!=='keys';
     update();
@@ -357,8 +438,7 @@ window.music = (() => {
     localFile=e.target.files[0];
     message.textContent=localFile?.name||'';
   };
-  for (const id of ['wet','monitor'])
-    $('#'+id).oninput=e=>$('#'+id+'-value').textContent=e.target.value+'%';
+  for (const id of ids) field(id).oninput=()=>{labels();sendControls();};
   $('#perform').onclick=()=>panel.hidden?open():close();
   $('#music-close').onclick=close;
   const observer=new MutationObserver(()=>{if (!panel.hidden) update();});
@@ -366,5 +446,5 @@ window.music = (() => {
   $('#osc-output').addEventListener('change',()=>queueMicrotask(update));
   window.addEventListener('pagehide',()=>{stop();disconnect();});
   document.addEventListener('visibilitychange',()=>{if (document.hidden) stop();});
-  return {open,stop,accept};
+  return {open,stop,accept,changeCircuit,stopForChange};
 })();

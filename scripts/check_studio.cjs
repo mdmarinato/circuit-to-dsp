@@ -97,6 +97,9 @@ async function auditMobileAccessibility(browser) {
     await page.click("#perform");
     await page.selectOption("#music-mode","keys");
     await check("mobile piano");
+    await page.selectOption("#music-mode","riff");
+    await page.locator("#music-effects summary").press("Enter");
+    await check("groove and effects");
     await page.click("#music-close");
     await page.click("#compare-tab");
     await page.click("#prepare");
@@ -108,6 +111,10 @@ async function auditMobileAccessibility(browser) {
     await page.locator("#inspect-upload").press("Enter");
     await page.locator("#inspection-body").waitFor();
     await check("schematic inspection");
+    await page.locator("#drawing-editor summary").press("Enter");
+    await page.click("#edit-add");
+    await check("terminal corrections");
+    await page.click("#edit-undo");
     await page.locator("#close-inspection").press("Enter");
     assert.equal(await page.evaluate(()=>document.activeElement.id),"inspect-upload");
     if (divider) {

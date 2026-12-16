@@ -1,0 +1,33 @@
+import './live-kernels.js?v=070';
+import './dsp-core.js?v=070';
+import './performance.js?v=070';
+
+class CircuitPerformance extends AudioWorkletProcessor {
+  constructor({processorOptions}) {
+    super();
+    this.engine=new PerformanceEngine(processorOptions);
+    this.count=0;
+    this.port.onmessage=({data})=>{
+      if (data.stop) this.stopped=true;
+      if (data.config) this.engine.configure(data.config);
+      if (data.controls) this.engine.controls=data.controls;
+      if (data.record!==undefined) this.record=data.record;
+    };
+  }
+  process(inputs,outputs) {
+    if (this.stopped) return false;
+    const out=outputs[0], size=out[0].length*this.engine.count;
+    if (this.pcm?.length!==size) this.pcm=new Float32Array(size);
+    try {
+      this.engine.render(inputs[0],out,this.pcm);
+      if (this.record || this.count++%4===0)
+        this.port.postMessage({pcm:this.pcm,record:this.record,beat:(this.engine.groove.tick>>2)%4});
+      if (this.engine.done) this.port.postMessage({done:true});
+      return !this.engine.done;
+    } catch(error) {
+      this.port.postMessage({error:error.message});
+      return false;
+    }
+  }
+}
+registerProcessor('circuit-performance',CircuitPerformance);

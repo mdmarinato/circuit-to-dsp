@@ -68,6 +68,9 @@ $('#export').onclick = () => {
   }
 };
 async function openEntry(item) {
+  return window.music ? music.changeCircuit(item,loadEntry) : loadEntry(item);
+}
+async function loadEntry(item) {
   cancelPendingUpload();
   clearImportState();
   const version = ++uploadVersion;
@@ -368,17 +371,19 @@ async function compileActive(token) {
   }
   const result = await response.json();
   if (token!==revision) throw Error('Settings changed.');
+  return compiled=compiledFilter(result,setting);
+}
+function compiledFilter(result,setting){
   if (!result.kernel) throw Error('No compiled filter available.');
   // Only run the compiler response from the same-origin converter, never uploaded code.
   const engine = {};
   new Function(result.kernel).call(engine);
-  compiled = {source:result.source, render(input) {
+  return {source:result.source, render(input) {
     const state = engine.Circuit_filter_sample_init?.();
     const out = Float64Array.from(input, value=>state===undefined ? engine.Circuit_filter_sample(value,setting) : engine.Circuit_filter_sample(state,value,setting));
     if (!out.every(Number.isFinite)) throw Error('Non-finite Vult output.');
     return out;
   }};
-  return compiled;
 }
 $('#verify').onclick = async () => {
   const token = revision;

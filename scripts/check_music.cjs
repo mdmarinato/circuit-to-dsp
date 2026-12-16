@@ -6,15 +6,17 @@ module.exports=async function checkMusic(browser, url) {
   const errors=[], posts=[];
   page.on("pageerror",e=>errors.push(e.message));
   page.on("request",r=>{if(r.method()==="POST") posts.push(r.url());});
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(25000);
   try {
     await page.goto(url+"/");
+    await require("./check_groove.cjs")(page);
     await page.click("#perform");
     async function start(){
       await page.click("#music-start");
       await page.waitForFunction(()=>!document.querySelector("#music-record").disabled);
     }
     await start();
+    assert.equal(await page.getAttribute("#music","data-engine"),"worklet");
     await page.click("#music-record");
     await page.waitForTimeout(600);
     await page.click("#music-stop");
@@ -25,6 +27,40 @@ module.exports=async function checkMusic(browser, url) {
     assert.equal(wav.readUInt32LE(24),48000);
     assert.equal(wav.readUInt16LE(22),1);
     assert.ok(wav.subarray(44).some(v=>v));
+    await page.locator("#music-effects summary").press("Enter");
+    await page.selectOption("#channels","2");
+    await page.selectOption("#wav-rate","44100");
+    await page.selectOption("#fx1","opamp");
+    await page.selectOption("#fx2","echo");
+    await page.selectOption("#drums","house");
+    await page.click("#store-preset");
+    await page.selectOption("#drums","off");
+    await page.click("#recall-preset");
+    assert.equal(await page.inputValue("#drums"),"house");
+    await start();
+    await page.click("#music-record");
+    await page.click("#pre");
+    await page.click('[data-id="rc-high-pass"]');
+    await page.waitForFunction(()=>document.querySelector("#current").textContent==="RC high-pass");
+    assert.equal(await page.getAttribute("#music-record","aria-pressed"),"true");
+    await page.click("#music-bypass");
+    assert.equal(await page.innerText("#music-bypass"),"Hear circuit");
+    await page.click("#music-bypass");
+    await page.waitForTimeout(850);
+    await page.click("#music-stop");
+    const stereo=page.waitForEvent("download");
+    await page.click("#music-save");
+    const bytes=fs.readFileSync(await (await stereo).path());
+    assert.equal(bytes.readUInt32LE(24),44100);
+    assert.equal(bytes.readUInt16LE(22),2);
+    assert.ok(bytes.readUInt32LE(40)>44100*2);
+    let spatial=false;
+    for (let pos=44;pos+3<bytes.length;pos+=4)
+      if (bytes.readInt16LE(pos)!==bytes.readInt16LE(pos+2)) spatial=true;
+    assert.ok(spatial,"independent delay taps");
+    await page.selectOption("#channels","1");
+    await page.selectOption("#fx1","off");
+    await page.selectOption("#fx2","off");
     posts.length=0;
     await page.selectOption("#music-mode","file");
     await page.setInputFiles("#music-file",{name:"riff.wav",mimeType:"audio/wav",buffer:wav});
@@ -57,6 +93,9 @@ module.exports=async function checkMusic(browser, url) {
     await page.keyboard.up("a");
     assert.equal(await c.getAttribute("aria-pressed"),"false");
     const dispatch=data=>page.evaluate(data=>portMock.onmidimessage({data}),data);
+    await dispatch([176,1,0]);
+    assert.equal(await page.inputValue("#wet"),"0");
+    await dispatch([176,1,127]);
     await dispatch([144,60,120]);
     await dispatch([224,100,82]);
     assert.equal(await c.getAttribute("aria-pressed"),"true");
@@ -94,6 +133,7 @@ module.exports=async function checkMusic(browser, url) {
     assert.ok(result.filtered[0]>result.raw[0]*.90);
     assert.ok(result.hot<result.nominal && Math.abs(result.doubled-2*result.hot)<1e-6);
     assert.deepEqual(errors,[]);
+    await require("./check_editor.cjs")(page);
     console.log("Music controls, local WAV, simulated MIDI and audio input passed",result);
   } finally {await page.close();}
 };

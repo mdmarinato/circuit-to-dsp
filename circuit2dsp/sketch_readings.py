@@ -197,7 +197,7 @@ def separate_digits(crop):
 
 def read_strip(crops, height, *, reactive=False):
     """One bounded OCR invocation per scale, keeping row ownership by position."""
-    alphabet = "0123456789.,AVmMKkRΩ" + ("FHpnuµμ" if reactive else "")
+    alphabet = "0123456789.,AVmMKkRΩ" + ("uµμOhms" if not reactive else "Ohms") + ("FHpnuµμ" if reactive else "")
     stride = 96
     sheet = np.zeros((stride * len(crops), 420), np.uint8)
     for i, (crop, _, _) in enumerate(crops):
@@ -267,6 +267,10 @@ def reading(token):
     if len(token) > 16:
         return None
     number = r"(?:[1-9]\d{0,5}|0)(?:[.,]\d+)?"
+    token = re.sub(r"(?<=\d)([kKM]?)(?:[Oo]hms?)$", r"\1Ω", token)
+    if re.fullmatch(number + r"[uµμ][AV]", token):
+        value = float(token[:-2].replace(",", ".")) * 1e-6
+        return ("source candidate", value) if value else None
     if re.fullmatch(number + r"m?[AV]", token):
         value = float(token[:-1].rstrip("m").replace(",", ".")) * (0.001 if token[-2] == "m" else 1)
         return ("source candidate", value) if value else None

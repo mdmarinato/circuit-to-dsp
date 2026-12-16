@@ -1069,6 +1069,11 @@ def propose_scan(pdf, annotation):
     if native is not None and "draft_review" not in report:
         aligned = align_image(image, **report["deskew"]) if report.get("deskew") else image
         recover_clipped_suffix(aligned, report.get("components", []))
+    if ("draft_review" not in report and not report.get("deskew")
+            and (parts := report.get("components")) and all(
+                len(pin["candidate_paths"]) == 1 for part in parts for pin in part["pins"])):
+        from circuit2dsp.small_print import tiny_pairs
+        tiny_pairs(image, parts)
     # The last OCR pass can complete the labels after the routes were selected.
     attach_review_draft(report)
     return report

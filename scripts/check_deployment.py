@@ -39,8 +39,9 @@ def check(host):
     version = json.loads((ROOT / "package.json").read_text())["version"]
     if f"<title>Circuit2DSP {version} ·" not in fetch(host + "/").decode():
         raise ValueError(f"Expected Studio {version} on {host}")
-    if fetch(host + "/music.js") != (ROOT / "web/music.js").read_bytes():
-        raise ValueError(f"Unexpected Studio music controls on {host}")
+    for name in ("music.js", "performance.js", "music-worklet.js", "dsp-core.js", "drawing-editor.js"):
+        if fetch(host + "/" + name) != (ROOT / "web" / name).read_bytes():
+            raise ValueError(f"Unexpected Studio asset {name} on {host}")
     audit = json.loads(fetch(host + "/studio/monotron-audit"))
     if "C21 series out 3300p" not in (audit.get("netlist") or "").splitlines():
         raise ValueError("The Monotron reference audit did not recover C21.")
