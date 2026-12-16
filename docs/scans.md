@@ -67,6 +67,8 @@ Download the pinned PNG from that source and run `python scripts/check_external_
 
 The 0.7.0 reader tries small printed pairs after the normal OCR and wire checks. It fits reference and value strings at four horizontal subpixel positions and preserves faint edges. A competing digit, missing suffix, inconsistent reading or unclear wire path can keep the result open for review. The authored layouts now count as development examples.
 
+[Version 0.7.0](https://github.com/mdmarinato/circuit2dsp/actions/runs/49711551699) with tesseract 5.3.4 and the small-print reader produced exact Vult on **5/12** intact cases from OCR, including 4/4 at 144 DPI, 1/4 at 96 DPI and 0/4 at 72 DPI. Of 48 fields, 20 were correct, 0 incorrect and 28 unresolved. Providing reviewed labels yielded 12/12. All six controls stayed blocked, with zero false acceptances. The separate additional layouts retained 4/4 exact results and blocked both negative controls.
+
 ### Earlier baseline
 
 Run `make recognition-report` to generate `build/independent-scans.json`. The suite digitizes KiCad and authored RC layouts with alternate values, rotated labels, a detour, a sideways capacitor, an open connection and a crossing conflict. It uses operator-provided anchors at 144, 96 and 72 DPI. In the baseline before the small-print reader, with Tesseract 5.5.0 alone, **2/12 intact cases exported using OCR labels**. Among the 48 label fields of intact cases, 11 were correct, 0 incorrect and 37 unresolved. The two cases use the KiCad fixture at 144 and 96 DPI. With optional RapidOCR, **3/12 exported using OCR labels**. Low-DPI runs include correlated variants of the same layouts. Scans from physical devices remain a separate measurement.

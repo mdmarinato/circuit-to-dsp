@@ -17,6 +17,10 @@ The converter can eliminate the ideal op-amp output current from a fixed compani
 
 The [groove regression](../scripts/check_groove.cjs) uses the first 32,000 samples of the same 108 BPM sequence on both default RC filters. The bypassed signals match sample for sample. The RMS of the difference with the circuits engaged is about 0.316 full scale. A separate check covers muting and routing the drums. This is a routing test.
 
+A separate local Chromium run rendered 48,000 samples at the default output for each of the 14 library entries with audio input. All signals were finite and nonzero. No two sample arrays were identical. The oscillator generates its own signal and was excluded. An additional 96 kHz stereo WAV test kept the same AudioWorklet recording active across the differential drive, Monotron, RC low-pass, symmetric clipper and RC high-pass on the legacy mount. These tests do not measure audible similarity or device latency.
+
+The compiled inverting and non-inverting stages with 10 kΩ input or ground resistance and 22 kΩ feedback in parallel with 10 nF gave impulse sums of −2.2 and 3.2 within 10⁻¹⁰ at 48 kHz over 8192 samples. The red LED test drove 1 kΩ in series with DRED from −2.8 to 2.8 V in 201 steps. Peak current imbalance was below 10⁻¹¹ A for the stated law.
+
 ## Measure
 
 RMS, absolute peak and DC offset use the most recent 4,096 probe samples before monitor gain and soft clipping. The live rate follows the audio device when listening. The simulation runs independently when playback is off.
@@ -65,6 +69,8 @@ The current source tree has 15 Studio entries. Eleven editable models have nomin
 | Lower resolution and rotation | Small-angle alignment and one-pixel wire offsets are handled during proposal generation. Some degraded scans still require manual OCR correction or a better source scan. [Degraded scan benchmark](scans.md#degraded-scan-benchmark) |
 | Open resistor pin | All eleven conditions withhold the draft. |
 | Alternate RC values | The 144 DPI rotated-label fixture recovers 22 kΩ and 220 nF from pixels and exports the reference Vult after confirmation. |
+
+[0.7.0 verification](https://github.com/mdmarinato/circuit2dsp/actions/runs/49711551699) passed 164 Python tests, Chromium checks including the worklet and 16 mobile accessibility states, and Linux plugin checks. See the [scan results](scans.md#independent-layout-recognition-baseline) and [desktop stereo tests](plugins.md#stereo-and-editor). The [release workflow](https://github.com/mdmarinato/circuit2dsp/actions/runs/49712697830) checks the tag and packages both downloads. A local update rehearsal verified the editor and audio assets and restored 0.6.0 after a forced failure. Hardware comparisons remain paused.
 
 [0.6.0 verification](https://github.com/mdmarinato/circuit2dsp/actions/runs/49690999444) passed 157 Python tests, the Chromium Studio checks and three Linux plugin formats. The Studio checks exercise the music panel at 320 px, WAV recording, simulated audio and MIDI input, the reviewed 0.5 V divider and a germanium RC ramp. A local rerun of the [handwriting checks](recognition.md#dc-comparison-with-ngspice) again passed 114 DC views with reviewed fields. Original photographs retained 19 of 28 correct value hints and 9 of 10 correct source directions. The remaining hints were unresolved. [Release build](https://github.com/mdmarinato/circuit2dsp/actions/runs/49692465449) · [Checksums](../downloads/v0.6.0/SHA256SUMS.txt) · [VPS update](deployment.md#deploy-060)
 
