@@ -43,6 +43,43 @@ The AC validator prefers the system `libngspice.so.0`. If unavailable on Linux x
 
 The application restart interrupts active requests briefly. Failed loopback checks restore the previous Git revision and restart the service. Verified files under `.venv` and the ignored reference files remain cached. Use the [public verification procedure](#verify-050-without-restarting) on a 0.5.0 checkout. It sends only a generated divider image, its review and a synthetic RC ladder. Public network failures do not trigger a rollback.
 
+## Deploy 0.7.0
+
+Run this in Bash as the service checkout owner. The command verifies the tagged commit before loading its deployment script. Keep the existing virtual environment and Node dependencies. See [runtime dependencies](#runtime-dependencies) for the Korg reference and ngspice setup.
+
+```bash
+(
+  set -euo pipefail
+  cd "$(systemctl show circuit2vult.service -p WorkingDirectory --value)"
+  ref=refs/tags/v0.7.0
+  rev=e968b2216bc3eee71e8257034944469564f0f63c
+  git fetch --no-tags origin "$ref"
+  test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$rev"
+  script=$(mktemp)
+  trap 'rm -f "$script"' EXIT
+  git show "$rev:scripts/deploy-vps.sh" > "$script"
+  bash "$script" "$rev" "$ref"
+  .venv/bin/python scripts/check_deployment.py --public
+  .venv/bin/python scripts/check_public.py
+)
+```
+
+The update checks the worklet, performance engine, music controls, schematic editor, the Korg reference and the 0.5 V AC divider locally. After the service restarts, it checks both public paths using the deployment checker identifier. The final probes exercise conversion and compilation with two potentiometer settings. A public check failure after the `Deployed` message leaves the new revision active.
+
+## Verify 0.7.0 without restarting
+
+Run these checks from the service directory to retry after a public route or cache problem. The editor and music assets must match their tagged files. The optional plugin build tools stay on your music workstation.
+
+```bash
+(
+  set -euo pipefail
+  cd "$(systemctl show circuit2vult.service -p WorkingDirectory --value)"
+  .venv/bin/python scripts/check_deployment.py
+  .venv/bin/python scripts/check_deployment.py --public
+  .venv/bin/python scripts/check_public.py
+)
+```
+
 ## Deploy 0.6.0
 
 Run this in Bash as the service checkout owner. The command verifies the tagged commit before loading its deployment script. Keep the existing virtual environment and Node dependencies. See [runtime dependencies](#runtime-dependencies) for the Korg reference and ngspice setup.
