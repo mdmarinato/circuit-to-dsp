@@ -28,9 +28,15 @@ Set the ribbon gate to **On** and vary pitch, LFO rate, depth and waveform. To h
 
 | Path | Evidence |
 | --- | --- |
-| Instrument | The [48 kHz Vult model](../web/references/monotron_delay.vult) drives the Studio bench and standalone player. The 17 probes cover Q11 bias shift, the D1/D2 clamp, headphones, speaker, VCO (TP11), LFO (TP10), IC4D mix, Q12, Q13, F3, VCF audio, PT2399 send and wet pins, the filtered return, feedback at R58 and both IC6A pins before output coupling. |
-| PDF extraction | The general extractor found 142 candidate components. It found value text for 132 and connected at least one pin on 63. These counts measure extraction coverage. For this exact revision the CLI binds 58 positive component values, including 57 from vector inspection and C43 from the combined rating and value. R63 and R86 are checked separately. |
+| Instrument | The [48 kHz Vult model](../web/references/monotron_delay.vult) drives the Studio bench and standalone player. The 21 probes cover F1, F2, C4 rail drop, the estimated delay clock, Q11 bias shift, the D1/D2 clamp, headphones, speaker, VCO (TP11), LFO (TP10), IC4D mix, Q12, Q13, F3, VCF audio, PT2399 send and wet pins, the filtered return, feedback at R58 and both IC6A pins before output coupling. |
+| PDF extraction | The general extractor found 142 candidate components. It found value text for 132 and connected at least one pin on 63. These counts measure extraction coverage. For this exact revision the CLI binds 65 positive component values, including 64 from vector inspection and C43 from the combined rating and value. R63 and R86 are checked separately. |
 | Branch | **Inspect source branch** opens the [pin audit](../circuit2dsp/monotron_audit.py). **Simulate R71 branch** isolates R71, C21, R73 and a test load for ngspice comparison. An open wire blocks export. **Play full instrument** restores the instrument. |
+
+### Oscillators, supply and clock
+
+C9 accumulates and reflects charge at estimated Schmitt thresholds. F1 buffers its ramp. IC2D integrates onto C8 and the fractional reset retains charge across samples. F2 uses R36 as a load. The oscillator currents come from the pitch and rate controls. The F1 load and switching thresholds are estimates. The extraction checks the C8 feedback, C9 and F1, Q4 and F2, R35 and Q8, R36 and the shared R5/R8 divider node.
+
+The rail approximation uses 0.5 V feedback, R5/R8, a 3 Ω source impedance, C4 and the previous sample's output current. C4 has a reviewed value only. The PT2399 model estimates 0.66 million clock periods per buffer and rolls off the signal before storage. Its clock probe uses 10 MHz per displayed volt. These approximations omit individual converter bits, boost switching, noise and startup.
 
 ### Mixer and transistor filter
 
@@ -57,7 +63,7 @@ Select **IC5** in the schematic inspector. The reader checks the package outline
 
 Both active filters use the bilinear transform. A soft limiter and two poles approximate the clock-dependent loss. Each pole uses a 47 nF capacitor from the drawing (C23 or C28) with an assumed equivalent resistance of `220 Ω × √(delay / 30 ms)`. This approximation omits the chip's internal modulator and clock noise.
 
-With normalized feedback `f`, the wiper position is approximated as `a = f²`. The wiper resistance is `VR7A × a × (1 − a)`. The solver updates C30, C33 and C20 together so the wiper current loads the return path. The control taper is an estimate. The [compiled checks](../scripts/check_monotron.cjs) exercise 17 probes, the F3 current equation, zero and full feedback, delay onset, time changes and release. Hardware measurements remain pending.
+With normalized feedback `f`, the wiper position is approximated as `a = f²`. The wiper resistance is `VR7A × a × (1 − a)`. The solver updates C30, C33 and C20 together so the wiper current loads the return path. The control taper is an estimate. The [compiled checks](../scripts/check_monotron.cjs) exercise 21 probes, the F3 current equation, zero and full feedback, delay onset, time changes and release. Hardware measurements remain pending.
 
 ### Output coupling
 

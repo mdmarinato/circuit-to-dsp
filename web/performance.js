@@ -123,11 +123,11 @@ globalThis.PerformanceEngine = (() => {
     }
     let current, slot1,slot2, first,second;
     const up=config.rate===96000?oversample2x(x=>process(x,current)):null;
-    return (input,c,wet,parallel)=>{
+    return (input,c,wet,parallel,source)=>{
       current=c;
       if (first!==c.first) slot1=effect(first=c.first,side);
       if (second!==c.second) slot2=effect(second=c.second,side);
-      const u=input*c.gain;
+      const u=source*c.gain;
       const y=up?up.sample(u):process(u,c);
       const dry=up?up.dry/c.gain:input;
       const out=slot2(slot1(y));
@@ -178,7 +178,9 @@ globalThis.PerformanceEngine = (() => {
             u=source[j]?.[k]??source[0]?.[k]??0;
             if (this.count===1 && source.length===2) u=(u+(source[1][k]||0))*.5;
           }
-          const mixed=this.voices[j](u,c,this.wet,drum-send)*this.fade;
+          // Ribbon notes already excite the VCO. Route just the drum bus to AUX.
+          const source=this.instrument && (keys||seq)?send:u;
+          const mixed=this.voices[j](u,c,this.wet,drum-send,source)*this.fade;
           pcm[i*this.count+j]=mixed;
           output[j][i]=mixed*this.level;
         }

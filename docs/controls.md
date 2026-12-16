@@ -6,7 +6,7 @@ Choose a category in **Circuit library**, then select a circuit. All 15 entries 
 
 | Category | Circuits | What to check |
 | --- | --- | --- |
-| Effects | Monotron Delay | Set pitch, LFO, filter and delay. Choose one of seven probes. **Simulate R71 branch** isolates the audited network. [Signal path and limits](references.md#monotron-scope) |
+| Effects | Monotron Delay | Set pitch, LFO, filter and delay. Choose one of 21 probes. **Simulate R71 branch** isolates the audited network. [Signal path and limits](references.md#monotron-scope) |
 | Filters | RC low-pass, RC high-pass, loaded RC ladder, three series RLC outputs and Sallen-Key low-pass | Edit values, probe nodes and capture runs. **Run validation** compares OUT with compiled Vult and checks matching ngspice data. |
 | Filters | RC ladder with potentiometer | Set VR1, listen, validate the response and export the selected position. |
 | Oscillators | Relaxation oscillator | Adjust timing resistance and capacitance. Switch between the Schmitt trigger and buffered output. Compare the stored CircuitJS and Vult traces, frequency and RMS error. The four-second preview repeats a Vult cycle with DC removed. |
@@ -25,12 +25,16 @@ Choose a filter and open **Play music**. Set **Monitor** low, press **Start**, t
 
 | Source | How to play |
 | --- | --- |
-| Bass sequence | A repeating 16-note sawtooth pattern starts immediately. Adjust components while listening. |
-| Audio file | Choose or drop one browser-decodable file up to 24 MB and 180 seconds. Stereo is averaged to mono. Enable **Loop** to repeat. Otherwise the circuit gets one second of silence at the end. |
+| Groove | Bass and bright plucks share a clock with kick, snare and hi-hat. Choose **Bass only** or **Drums only** to isolate a part. Choose **Off**, **Breakbeat** or **House**, set drum level and change tempo between 60 and 180 BPM. |
+| Audio file | Choose or drop one browser-decodable file up to 24 MB and 180 seconds. Mono averages both channels. Stereo keeps independent circuit histories. Enable **Loop** to repeat. Otherwise the circuit gets one second of silence at the end. |
 | Mic / line in | Use headphones to avoid feedback. Select your interface as the system input. **Start** requests audio permission on HTTPS or localhost. Stop, close or hide the tab to release the stream. |
-| Keys / MIDI | After **Start**, touch the keys or use A W S E D F T G Y H U J K for C4 through C5. On a browser with Web MIDI, select **Connect MIDI** and a device. The last held note wins. Velocity, pitch bend within two semitones and controllers 120 and 123 are supported. Pitches are limited to 30–1760 Hz. |
+| Keys / MIDI | After **Start**, touch the keys or use A W S E D F T G Y H U J K for C4 through C5. On a browser with Web MIDI, select **Connect MIDI** and a device. The last held note wins. Velocity, pitch bend within two semitones and controllers 120 and 123 are supported. CC 1 moves Wet, CC 7 moves Monitor and CC 74 moves Drive. Pitches are limited to 30–1760 Hz. |
 
-Use **Record**, **End take** and **Save take** for a mono 16-bit 48 kHz WAV of up to two minutes. Starting a new recording replaces the previous in-memory take. Save it before leaving. Audio and MIDI stay in the browser. **Wet** and **Monitor** affect audition only and are excluded from [native builds](plugins.md).
+For an audible filter test, select **Drums only** and **Through circuit**. A low-pass filter softens the hats. A high-pass filter cuts the kick. Switch circuits in the library while the groove runs. **Hear original** bypasses the effect without changing transport position. **Alongside** mixes unfiltered drums after the circuit. Similar circuit responses can still sound alike. Changing circuit with a live microphone releases the device.
+
+Under **Effects, presets and recording format**, choose mono or stereo before starting. Drive sets the level going into the circuit. Choose two effects in series, then mix wet and dry. The NPN preamp uses a 9 V divider-biased common emitter with a finite current limit. The op-amp effect models gain 6, ±3 V rails, a 12 kHz pole and a 0.1 V/µs slew limit. The echo uses a 250 ms left tap and a 350 ms right tap. Four local mix slots retain the routing, groove, gains, effects and recording options. Circuit parameters, device permissions and media are separate.
+
+**Record**, **End take** and **Save take** create a mono or stereo 16-bit WAV of up to two minutes. The performance engine runs at 48 kHz in an AudioWorklet on HTTPS and localhost with browser support. A local file page or older browser uses the main-thread fallback. Choose 44.1, 48 or 96 kHz for WAV output. Other rates use offline resampling. Actual latency depends on the browser, device and load. Starting a new recording replaces the previous in-memory take. Save it before leaving. Audio and MIDI stay in the browser. **Wet** and **Monitor** affect audition only and are excluded from [native builds](plugins.md).
 
 On Monotron, notes drive the ribbon. File and line modes silence the ribbon and use full line input during playback. The standalone relaxation oscillator has no audio input. After [AC validation](recognition.md#review-an-ac-network), **Open in music** loads the normalized circuit for audition. Changes to the review invalidate that action.
 

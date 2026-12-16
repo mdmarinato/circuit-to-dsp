@@ -6,6 +6,13 @@
 
 See the [roadmap](docs/roadmap.md#status-and-next-work) for pending verification and coverage.
 
+## 0.7.0 · 2026-12-16
+
+- [Play music](docs/controls.md#play-music) adds bass, plucks, synchronized drums, original/circuit switching and two effect slots. Switch filters during a take. Use stereo, MIDI controllers, local mix presets and 44.1, 48 or 96 kHz WAV output.
+- [Correct a drawing](docs/recognition.md#edit-a-drawing) and check the reviewed netlist against compiled Vult. Read small reference/value pairs, additional handwritten units and printed terminal marks.
+- Export ideal negative-feedback networks and red LED models. Explore [21 Monotron probes](docs/references.md#monotron-scope) and 65 schematic values, including oscillator integration, rail drop and delay bandwidth estimates.
+- Build [stereo plugins with an editor](docs/plugins.md#stereo-and-editor). Keep hardware comparisons paused.
+
 ## 0.6.0 · 2026-12-16
 
 - [Play music](docs/controls.md#play-music) through a supported circuit, record mono WAV and open a validated AC circuit for audition. Use a local file, microphone, line input, computer keyboard or Web MIDI.

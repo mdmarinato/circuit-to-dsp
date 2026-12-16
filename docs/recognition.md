@@ -2,7 +2,7 @@
 
 [Import guide](import.md) · [Scan benchmarks](scans.md) · [Roadmap](roadmap.md)
 
-Studio 0.6.0 includes page inspection, handwritten suggestions and reviewed passive AC export. Install the [review dependencies](install.md#optional-features) for local use.
+Studio 0.7.0 includes page inspection, handwritten suggestions and reviewed passive AC export. Install the [review dependencies](install.md#optional-features) for local use.
 
 ## Inspect a schematic
 
@@ -13,6 +13,14 @@ Open a PDF, PNG, JPEG or still GIF with **Convert circuit**. In the upload statu
 3. Compare the outline, label and value with the original. Turn **Wire groups** or **Junctions and gaps** off to see the underlying strokes.
 4. Choose **Download review JSON** to keep the results. The report includes the original file digest, page number, coordinates, component candidates, provisional pin groups and possible breaks. The image stays out of the download.
 5. To simulate a supported filter, use [Detect circuit and wires](#detect-a-filter) in Manual review. For a passive network driven by one voltage source, try [Review AC network](#review-an-ac-network). For other designs, supply a separately checked netlist. Inspection leaves the active simulation unchanged.
+
+### Edit a drawing
+
+Open **Correct symbols and wiring**. Pick a highlighted symbol or use the keyboard selector. Add a missing part, remove a false detection or undo a correction. For each pin type a wire group name, or use **Pick** and click a blue wire. Use the same name to join two ends and a new name to separate them. Assign distinct input, output and ground wires. The source preview and original JSON remain unchanged. **Save corrections** records the document hash, page, edited parts, wire assignments and any verified output.
+
+Check the source before confirming. **Validate and open Play music** sends the corrected netlist to the local or hosted converter. It checks OUT against the independent browser solver at 48 kHz with an 8192-sample impulse or a 201-sample diode sweep. Peak disagreement above 1 µV blocks handoff. Editing the draft invalidates its export. This checks two implementations of the chosen circuit. Only the separate [AC review](#review-an-ac-network) checks the source topology and ngspice results.
+
+For vector pages the reader checks nearby printed pin numbers, transistor letters, signs and bar orientation. An unambiguous perpendicular lead suggests a potentiometer wiper. Ambiguous marks, incomplete packages and unmodeled devices need review. Explicit microamp and ohm labels can be handwritten hints. A bounded second reader for tiny horizontal RC pairs fits PDF glyphs and rejects close alternatives. These layouts are development data.
 
 Try the [KiCad RLC](../fixtures/kicad/series_rlc.pdf) and search for L1. In the [Korg PDF](references.md#korg-monotron-delay), search for R71, C21 and R73. Each pair shares one wire group. The three groups agree with the [isolated branch audit](../circuit2dsp/monotron_audit.py).
 

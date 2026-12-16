@@ -29,7 +29,7 @@ window.music = (() => {
   }
   function panic() {
     notesOff();
-    if (active) active.note=null;
+    if (active) {active.note=null;sendControls();}
   }
   function midiMessage({data}) {
     const [status,key,value]=data, command=status&240;
@@ -312,7 +312,7 @@ window.music = (() => {
     panic();
     if (s?.proc) {
       s.post({stop:true});
-      if (s.proc.port) s.proc.port.close();
+      if (s.proc.port) {s.proc.port.onmessage=null;s.proc.port.close();}
       else s.proc.onaudioprocess=null;
       s.proc.disconnect();
     }
@@ -380,6 +380,7 @@ window.music = (() => {
       await context.resume();
       if (version!==token) return;
       if (context.sampleRate!==rate) throw Error('This input requires a 48 kHz audio context.');
+      if (liveSession?.mode==='player') throw Error('This oscillator has no audio input. Choose a filter or Monotron.');
       if (s.mode==='line') {
         if (!navigator.mediaDevices?.getUserMedia) throw Error('Audio input requires HTTPS or localhost.');
         const stream=await navigator.mediaDevices.getUserMedia({audio:{

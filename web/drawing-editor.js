@@ -9,7 +9,7 @@ const drawingEditor=(()=>{
   function invalidate() {
     pending?.abort();
     pending=verified=pick=null;
-    confirm.checked=false;
+    confirm.disabled=confirm.checked=false;
     check.disabled=$('#edit-vult').disabled=true;
     status.textContent='';
   }
@@ -117,7 +117,11 @@ const drawingEditor=(()=>{
       if (p.type!=='O') field(fields,p.type==='D'?'Diode model':'Value',p.value,v=>p.value=v);
       p.pins.forEach((net,i)=>field(fields,roles[p.type]?.[i]||'Pin '+(i+1),net,v=>{
         p.pins[i]=v;
-        p.conflict=false;
+        if (p.conflict) {
+          p.reassigned??=[];
+          p.reassigned[i]=true;
+          if (p.pins.every((_,k)=>p.reassigned[k])) p.conflict=false;
+        }
       },true));
     }
     state.ports.forEach((value,i)=>field(ports,['Input','Output','Ground'][i],value,v=>state.ports[i]=v,true));
@@ -167,7 +171,8 @@ const drawingEditor=(()=>{
     if (new Set(wires).size!==3) throw Error('Choose three distinct port wires.');
     const nets=new Map(wires.map((name,i)=>[name,['in','out','0'][i]])), names=new Set();
     const rows=state.parts.map(p=>{
-      if (!roles[p.type] || p.conflict) throw Error('Review type and polarity for '+title(p)+'.');
+      if (p.conflict) throw Error('Conflicting terminal marks on '+title(p)+'. Reassign every pin.');
+      if (!roles[p.type]) throw Error('Review type and polarity for '+title(p)+'.');
       if (!/^[RCLOD][A-Z0-9_]+$/.test(p.id) || !p.id.startsWith(p.type) || names.has(p.id))
         throw Error('Use a unique '+p.type+' designator for '+title(p)+'.');
       names.add(p.id);
@@ -179,11 +184,14 @@ const drawingEditor=(()=>{
       });
       if (p.type!=='O' && (pins[0]===pins[1] || !/^[a-zA-Z0-9.µμΩ,]+$/.test(p.value)))
         throw Error('Check the value and connections of '+p.id+'.');
-      return [p.id,...pins,...(p.type==='O'?[]:[p.value])].join(' ');
+      return [p.id,...pins,...(p.type==='O'?[]:[p.value.replace(',','.')])].join(' ');
     });
     return '.netlist\n'+rows.join('\n')+'\n.end';
   }
-  confirm.onchange=()=>check.disabled=!confirm.checked;
+  confirm.onchange=()=>{
+    if (!confirm.checked) invalidate();
+    else check.disabled=false;
+  };
   check.onclick=async()=>{
     const task=pending=new AbortController();
     check.disabled=confirm.disabled=true;
@@ -212,8 +220,7 @@ const drawingEditor=(()=>{
     } catch(error) {
       if (pending===task) status.textContent='Review blocked. '+error.message;
     } finally {
-      if (pending===task) {pending=null;check.disabled=!confirm.checked;}
-      confirm.disabled=false;
+      if (pending===task) {pending=null;confirm.disabled=false;check.disabled=!confirm.checked;}
     }
   };
   $('#edit-json').onclick=()=>{
