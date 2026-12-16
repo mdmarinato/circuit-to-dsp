@@ -195,9 +195,11 @@ def separate_digits(crop):
     return np.insert(crop, [cut] * max(2, h // 5), 0, axis=1)
 
 
-def read_strip(crops, height, *, reactive=False):
+def read_strip(crops, height, *, reactive=False, extended=False):
     """One bounded OCR invocation per scale, keeping row ownership by position."""
-    alphabet = "0123456789.,AVmMKkRΩ" + ("uµμOhms" if not reactive else "Ohms") + ("FHpnuµμ" if reactive else "")
+    alphabet = "0123456789.,AVmMKkRΩ" + ("FHpnuµμ" if reactive else "")
+    if extended:
+        alphabet += "Ohms" if reactive else "uµμOhms"
     stride = 96
     sheet = np.zeros((stride * len(crops), 420), np.uint8)
     for i, (crop, _, _) in enumerate(crops):
@@ -349,12 +351,33 @@ def suggest_readings(ink, shapes, angle=None):
             normalized = mask[max(0, y - 2) : y + h + 2, max(0, x - 2) : x + w + 2]
             leveled.append((normalized if w and h else crop, box, unit))
         batches.append(leveled)
-    for batch in batches:
+    # Additional letters change Tesseract's digit hypotheses. Run the
+    # extended alphabet only for still unassigned, multi-glyph captions.
+    primary_count = len(batches)
+    for i in range(primary_count + 1):
+        extended = i == primary_count
+        if extended:
+            if not any(j not in options and item["kind"] in ("resistor", "source candidate")
+                       for j, item in enumerate(shapes)):
+                break
+            primary_indices = set(options)
+            claimed = {box for hints in options.values() for box, _ in hints}
+            batch = [
+                (crop, box, unit) for crop, box, unit in crops
+                if not unit and tuple(box) not in claimed and cv2.connectedComponents(crop)[0] >= 4
+            ]
+            if not batch:
+                break
+        else:
+            batch = batches[i]
         for (crop, box, unit), a, b in zip(
-            batch, read_strip(batch, 42, reactive=reactive), read_strip(batch, 54, reactive=reactive)
+            batch, read_strip(batch, 42, reactive=reactive, extended=extended),
+            read_strip(batch, 54, reactive=reactive, extended=extended)
         ):
             word = consensus(crop, a, b)
             token = word + unit
+            if extended and not re.search(r"(?:[Oo]hms?|[uµμ][AV])$", token):
+                continue
             parsed = reading(token)
             if not parsed or not supports_token(crop, word):
                 continue
@@ -370,6 +393,8 @@ def suggest_readings(ink, shapes, angle=None):
                     choices.append((distance, index))
             choices.sort()
             if choices and (len(choices) == 1 or choices[1][0] > 1.4 * choices[0][0]):
+                if extended and choices[0][1] in primary_indices:
+                    continue
                 mark = shapes[choices[0][1]].get("polarity_hint")
                 if mark and token.endswith("V") != (mark["mark"] == "positive"):
                     continue

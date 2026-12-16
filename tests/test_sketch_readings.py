@@ -52,6 +52,24 @@ class HintsTests(TestCase):
         ink[14:34, 32:36] = 1
         self.assertFalse(supports_token(ink, "2.0"))
 
+    def test_extended_units_are_a_fallback_only(self):
+        ink = np.zeros((36, 96), np.uint8)
+        for start in (4, 24, 44, 64):
+            ink[4:30, start:start+12] = 1
+        crops = [(ink, [4, 4, 80, 30], "")]
+        for original, expected, passes in [("200k", 200000, 2), ("", 2, 4)]:
+            shape = dict(kind="resistor", box=[20, 44, 65, 60])
+            with (
+                self.subTest(original=original),
+                patch("circuit2dsp.sketch_readings.captions", return_value=crops),
+                patch("circuit2dsp.sketch_readings.read_strip",
+                      side_effect=[[original], [original], ["2Ohm"], ["2Ohm"]]) as reader,
+            ):
+                suggest_readings(ink, [shape])
+                self.assertEqual(reader.call_count, passes)
+                self.assertEqual(shape["value_hint"]["value_si"], expected)
+                self.assertEqual(reader.call_args.kwargs["extended"], not original)
+
     def test_hint_is_never_confirmation(self):
         ink = np.zeros((130, 130), np.uint8)
         shape = dict(kind="resistor", box=[40, 50, 85, 65], index=1)
