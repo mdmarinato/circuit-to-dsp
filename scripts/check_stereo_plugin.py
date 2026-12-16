@@ -32,4 +32,7 @@ if __name__ == "__main__":
         library, = path.rglob("*.vst3")
         ctypes.WinDLL(str(library.resolve())).GetPluginFactory
         ctypes.WinDLL(str(clap.resolve()))
+        print("Testing the Windows VST3 module", library)
+        assert library.relative_to(path).parts[:2] == ("Contents", "x86_64-win")
+        path = library
     check(path)
