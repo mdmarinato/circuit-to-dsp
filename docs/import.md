@@ -25,7 +25,7 @@ Studio also reads selected [CircuitJS text drawings](recognition.md#circuitjs-te
 
 Use `in`, `out` and `0` (or `gnd`). Try the [RC bridge](../examples/bridge_rc.cir), [loaded RL filter](../examples/loaded_rl.cir) or [parallel resonator](../examples/parallel_resonator.cir). Values can include `4k7`, `4R7`, `2M2`, `2MΩ`, `47nF`, `0.1µF` and `10mH`. Keep each value in one token. Bare `M` follows SPICE and means milli. Use `meg` for mega.
 
-To import a [diode network](validation.md#diode-networks), use the order `ID anode cathode model`. Choose `DSI` or `DSCHOTTKY` explicitly. For example, the following two junctions conduct in opposite directions.
+To import a [diode network](validation.md#diode-networks), use the order `ID anode cathode model`. Choose `DSI`, `DGE` or `DSCHOTTKY` explicitly. Add a fixed capacitor such as `C1 out 0 10n` to include charge storage in the ramp test. For example, the following two junctions conduct in opposite directions.
 
 ```spice
 R1 in out 4k7

@@ -146,7 +146,7 @@ def analyze_graph(graph, digest, *, setting=1.0):
     if any(part["kind"] == "d" for part in graph["components"]):
         source = passive_source(graph)
         evidence = [component_statement(part) for part in graph["components"]]
-        evidence.append("Static Shockley junctions at 27 °C. No capacitance, breakdown or series resistance.")
+        evidence.append("Static Shockley junctions at 27 °C. No junction capacitance, breakdown or series resistance.")
         return dict(kind="diode_network", filename="diode_network.vult", digest=digest,
                     evidence=evidence, control=None, source=source, graph=graph)
     try:

@@ -5,17 +5,18 @@
 
 Turn a supported schematic or netlist into Vult DSP. Listen to a circuit, change its components and check the result against a reference model.
 
-**[Open Circuit2DSP Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download Circuit2DSP 0.5.0](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.5.0/circuit2dsp-0.5.0.tar.gz)**
+**[Open Circuit2DSP Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download Circuit2DSP 0.6.0](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.6.0/circuit2dsp-0.6.0.tar.gz)**
 
-[Install and verify](docs/install.md) · [Controls](docs/controls.md) · [Build and test](docs/build.md) · [Release notes](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.5.0)
+[Install and verify](docs/install.md) · [Controls](docs/controls.md) · [Build and test](docs/build.md) · [Release notes](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.6.0)
 
 ## Quick start
 
 1. Open **Circuit library**, choose **Filters → RC low-pass** and press **Listen**.
 2. Move the R1 slider to hear the cutoff change. Press **Reset** to restore the original value.
-3. Choose **Inspector → Validation → Run validation**, then **Export Vult**.
+3. Open **[Play music](docs/controls.md#play-music)** for a bass sequence, local file, microphone or MIDI. Record the result as a WAV.
+4. Choose **Inspector → Validation → Run validation**, then **Export Vult**.
 
-[Try a schematic](docs/import.md) · [Compare two settings](docs/validation.md#audit-a-circuit) · [Explore the circuit library](docs/controls.md)
+[Build a VST3, CLAP or LADSPA plugin](docs/plugins.md) · [Try a schematic](docs/import.md) · [Compare two settings](docs/validation.md#audit-a-circuit) · [Explore the circuit library](docs/controls.md)
 
 ## Verify and contribute
 

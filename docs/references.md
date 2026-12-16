@@ -28,8 +28,8 @@ Set the ribbon gate to **On** and vary pitch, LFO rate, depth and waveform. To h
 
 | Path | Evidence |
 | --- | --- |
-| Instrument | The [48 kHz Vult model](../web/references/monotron_delay.vult) drives the Studio bench and standalone player. Probes cover headphones, speaker, VCO (TP11), LFO (TP10), IC4D mix, Q12, Q13, F3, VCF audio, PT2399 send and wet pins, the filtered return, feedback at R58 and both IC6A pins before output coupling. |
-| PDF extraction | The general extractor found 142 candidate components. It found value text for 132 and connected at least one pin on 63. These counts measure extraction coverage. For this exact revision the CLI binds 50 positive component values, including 49 from vector inspection and C43 from the combined rating and value. R63 and R86 are checked separately. |
+| Instrument | The [48 kHz Vult model](../web/references/monotron_delay.vult) drives the Studio bench and standalone player. The 17 probes cover Q11 bias shift, the D1/D2 clamp, headphones, speaker, VCO (TP11), LFO (TP10), IC4D mix, Q12, Q13, F3, VCF audio, PT2399 send and wet pins, the filtered return, feedback at R58 and both IC6A pins before output coupling. |
+| PDF extraction | The general extractor found 142 candidate components. It found value text for 132 and connected at least one pin on 63. These counts measure extraction coverage. For this exact revision the CLI binds 58 positive component values, including 57 from vector inspection and C43 from the combined rating and value. R63 and R86 are checked separately. |
 | Branch | **Inspect source branch** opens the [pin audit](../circuit2dsp/monotron_audit.py). **Simulate R71 branch** isolates R71, C21, R73 and a test load for ngspice comparison. An open wire blocks export. **Play full instrument** restores the instrument. |
 
 ### Mixer and transistor filter
@@ -38,7 +38,7 @@ IC4D sums the oscillator through C12 and R55, the mono line signal through R41, 
 
 The Vult model solves the two filter nodes together using trapezoidal states for C18, C19 and C21. R65 and R78 load the R73 and series R71/C21 feedback network. The audio bus feeds back with one sample of latency. Use **Q12 · C18** and **Q13 · C19** to inspect the two stages before IC4C.
 
-The model estimates the small-signal conductance as `2π × cutoff × √(C18 × C19)`. Each junction uses the previous sample's voltage drop and a bounded tanh current with a 52 mV scale. Cutoff controls nominal conductance. The resulting filter corner also depends on loading and feedback. R59, R69 and C17 set the IC4C gain with a soft 0.55 V clamp. C26 uses the send resistance as its approximate load.
+IC4A uses R54 and R57 with the R47, R52 and R51 emitter network. The Q11 bias estimate includes R60 and assumes 25 µA at rest. TP12 uses an estimated −45 mV per natural log unit relative to 1800 Hz, with 0.5 ms smoothing. The small-signal conductance scales as `2π × 1800 × exp(shift / VT) × √(C18 × C19)`. Each junction uses the previous sample's voltage drop and a bounded tanh current with a 52 mV scale. Cutoff controls nominal conductance. The resulting filter corner also depends on loading and feedback. R59, R69 and C17 set the IC4C gain with opposed D1/D2 junctions across R59. The five-step solver assumes 0.1 nA saturation current and an emission coefficient of 1.75. C26 uses the send resistance as its approximate load.
 
 The [Korg symbol reader](../circuit2dsp/monotron_symbols.py) removes the internal channel strokes from the wire graph for F1, F2 and F3. With **Wire groups** enabled, select F3 to see its drain, gate and source on separate wires. The gate connects to Q13 and C19. The source feeds R67 and IC4C. Shorting gate to source fails the contact checks. The drawing convention and package orientation apply only to the pinned file digest.
 
@@ -46,7 +46,7 @@ The **F3 source · R67** probe reports the AC component of the source voltage. T
 
 ### PT2399 delay
 
-Select **IC5** in the schematic inspector. The reader checks the package outline and eight regularly spaced leads on each side. Pin numbers follow the reviewed orientation. Pins 3 and 4 share a ground wire. The checks cover VR6A and R80 at pin 6, C23 at pins 9–10, C28 at pins 11–12 and the active filter contacts. Delay time remains a direct control in milliseconds.
+Select **IC5** in the schematic inspector. The reader checks the package outline and eight regularly spaced leads on each side. Pin numbers follow the reviewed orientation. Pins 3 and 4 share a ground wire. The checks cover VR6A and R80 at pin 6, C23 at pins 9–10, C28 at pins 11–12 and the active filter contacts. Delay time remains a direct control in milliseconds. The estimated clock law maps the 30–340 ms range to R80 plus a linear fraction of VR6A.
 
 | Path | Model at 48 kHz |
 | --- | --- |
@@ -57,7 +57,7 @@ Select **IC5** in the schematic inspector. The reader checks the package outline
 
 Both active filters use the bilinear transform. A soft limiter and two poles approximate the clock-dependent loss. Each pole uses a 47 nF capacitor from the drawing (C23 or C28) with an assumed equivalent resistance of `220 Ω × √(delay / 30 ms)`. This approximation omits the chip's internal modulator and clock noise.
 
-With normalized feedback `f`, the wiper position is approximated as `a = f²`. The wiper resistance is `VR7A × a × (1 − a)`. The solver updates C30, C33 and C20 together so the wiper current loads the return path. The control taper is an estimate. The [compiled checks](../scripts/check_monotron.cjs) exercise 15 probes, the F3 current equation, zero and full feedback, delay onset, time changes and release. Hardware measurements remain pending.
+With normalized feedback `f`, the wiper position is approximated as `a = f²`. The wiper resistance is `VR7A × a × (1 − a)`. The solver updates C30, C33 and C20 together so the wiper current loads the return path. The control taper is an estimate. The [compiled checks](../scripts/check_monotron.cjs) exercise 17 probes, the F3 current equation, zero and full feedback, delay onset, time changes and release. Hardware measurements remain pending.
 
 ### Output coupling
 

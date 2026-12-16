@@ -8,6 +8,7 @@ def passive_lines(text):
     if len(text) > 65536:
         raise ValueError("Use a small passive CircuitJS drawing.")
     wires, elements, ports = {}, [], {}
+    grounds = set()
     lines = text.splitlines()
     result = [""] * len(lines)
 
@@ -32,8 +33,14 @@ def passive_lines(text):
             wires[root(first)] = root(last)
         elif kind in {"170", "O", "g"}:
             port = {"170": "in", "O": "out", "g": "0"}[kind]
-            if port in ports:
-                raise ValueError("Use a single input, probe and ground.")
+            if kind == "g":
+                if first in grounds:
+                    raise ValueError("Duplicate ground symbol.")
+                grounds.add(first)
+                if port in ports:
+                    wires[root(first)] = root(ports[port])
+            elif port in ports:
+                raise ValueError("Use a single input and probe.")
             ports[port] = first
         else:
             if len(tokens) < 7:

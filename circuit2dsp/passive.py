@@ -73,7 +73,7 @@ def passive_source(graph):
         return " + ".join(f"({weight:.16e}) * {name}" for weight, name in zip(row, ["x", *states]))
 
     if port:
-        lines = diode_lines(port, incidence, matrix, volts, nodes.index("out"))
+        lines = diode_lines(port, incidence, matrix, volts, nodes.index("out"), states, dynamic, update, expression)
     else:
         lines = ["// Passive network, trapezoidal integration at 48000 Hz.",
                  "fun filter_sample(x:real, setting:real) : real {"]

@@ -194,6 +194,7 @@ $('#recording').onchange=()=>{
 $('#stop').onclick=stopComparison;
 for (const button of trackButtons) button.onclick=async()=>{
   if (!pair) return;
+  window.music?.stop();
   if (playing) $('#play').click();
   const token=comparisonToken;
   comparisonAudio ??= new AudioContext();

@@ -76,6 +76,10 @@ class HintsTests(TestCase):
         from circuit2dsp.sketch_readings import reading
 
         for text, kind, value in (
+            ("1M2", "resistor", 1200000),
+            ("2MΩ", "resistor", 2000000),
+            ("4n7F", "capacitor", 4.7e-9),
+            ("3m3H", "inductor", 0.0033),
             ("2R2", "resistor", 2.2),
             ("4k7", "resistor", 4700),
             ("1,5kΩ", "resistor", 1500),
@@ -151,3 +155,14 @@ class HintsTests(TestCase):
         self.assertFalse(supports_token(ink[::-1], "3"))
         ink[3:8, 6:10] = 1
         self.assertFalse(supports_token(ink, "3"))
+
+    def test_touching_digits_need_one_thin_bridge(self):
+        from circuit2dsp.sketch_readings import separate_digits
+
+        ink = np.zeros((32, 50), np.uint8)
+        ink[1:31, 2:20] = ink[1:31, 27:46] = 1
+        ink[14:16, 20:27] = 1
+        self.assertFalse(supports_token(ink, "22"))
+        self.assertTrue(supports_token(separate_digits(ink), "22"))
+        ink[5:15, 20:27] = 1
+        self.assertIsNone(separate_digits(ink))

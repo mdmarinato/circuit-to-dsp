@@ -33,28 +33,6 @@ def trace_wires(segments, symbols, dotted, *, tolerance, gap_limit):
     groups = defaultdict(list)
     for i, (horizontal, pos, start, end) in enumerate(axes):
         groups[horizontal].append((pos, start, end, i))
-        if horizontal:
-            continue
-        candidates = set()
-        for k in range(int((pos - tolerance) // 40), int((pos + tolerance) // 40) + 1):
-            candidates.update(buckets[True, k])
-        for j in candidates:
-            _, row, left, right = axes[j]
-            if (
-                left - tolerance <= pos <= right + tolerance
-                and start - tolerance <= row <= end + tolerance
-            ):
-                inside_h = left + tolerance < pos < right - tolerance
-                inside_v = start + tolerance < row < end - tolerance
-                if len(contacts) >= 4000:
-                    raise ValueError("Too many crossings. Crop the drawing.")
-                point = (pos, row)
-                if inside_h and inside_v and not dotted(pos, row):
-                    contacts[point] = "crossing"
-                    continue
-                join(i, j)
-                if inside_h or inside_v or dotted(pos, row):
-                    contacts[point] = "junction"
 
     def in_body(x, y):
         for s in symbols:
@@ -78,6 +56,39 @@ def trace_wires(segments, symbols, dotted, *, tolerance, gap_limit):
                     x, y = (mid, pos) if axes[i][0] else (pos, mid)
                     if not in_body(x, y):
                         gaps.append({"point": [x, y], "width": gap, "segments": [i, j]})
+
+    # A PDF can split either stroke at a crossing. Measure continuous
+    # extents before any perpendicular junctions change the groups.
+    limits = {}
+    for i, (_, _, start, end) in enumerate(axes):
+        a, b = limits.get(root(i), (start, end))
+        limits[root(i)] = min(a, start), max(b, end)
+    spans = [limits[root(i)] for i in range(len(axes))]
+    for i, (horizontal, pos, start, end) in enumerate(axes):
+        if horizontal:
+            continue
+        candidates = set()
+        for k in range(int((pos - tolerance) // 40), int((pos + tolerance) // 40) + 1):
+            candidates.update(buckets[True, k])
+        for j in candidates:
+            _, row, left, right = axes[j]
+            if (
+                left - tolerance <= pos <= right + tolerance
+                and start - tolerance <= row <= end + tolerance
+            ):
+                x0, x1 = spans[j]
+                y0, y1 = spans[i]
+                inside_h = x0 + tolerance < pos < x1 - tolerance
+                inside_v = y0 + tolerance < row < y1 - tolerance
+                if len(contacts) >= 4000:
+                    raise ValueError("Too many crossings. Crop the drawing.")
+                point = (pos, row)
+                if inside_h and inside_v and not dotted(pos, row):
+                    contacts[point] = "crossing"
+                    continue
+                join(i, j)
+                if inside_h or inside_v or dotted(pos, row):
+                    contacts[point] = "junction"
 
     nets = {}
     wires = []

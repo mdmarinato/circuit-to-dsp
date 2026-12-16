@@ -27,14 +27,52 @@ def part(kind, box, points):
 def zigzag(points):
     if not 7 <= len(points) <= 19:
         return False
-    if abs(points[0][0] - points[-1][0]) < 0.15:
-        points = [(y, x) for x, y in points]
     x, y = points[0]
-    if abs(y - points[-1][1]) > 0.15 or abs(points[-1][0] - x) < 5:
+    dx, dy = points[-1][0] - x, points[-1][1] - y
+    length = hypot(dx, dy)
+    if length < 5:
         return False
-    return all(
-        (u - x) * (points[-1][0] - points[0][0]) > 0 for (x, _), (u, _) in pairwise(points)
-    ) and all((a - y) * (b - y) < 0 for (_, a), (_, b) in pairwise(points[1:-1]))
+    along = [(u - x) * dx + (v - y) * dy for u, v in points]
+    across = [((v - y) * dx - (u - x) * dy) / length for u, v in points[1:-1]]
+    return (
+        all(a < b for a, b in pairwise(along))
+        and all(0.1 < abs(a) < length * 0.5 for a in across)
+        and all(a * b < 0 for a, b in pairwise(across))
+    )
+
+
+def attach_packages(parts, boxes, segments):
+    """Use a unique enclosed IC label and external leads on at least two sides."""
+    candidates = {}
+    for x, y, u, v in boxes:
+        if not (12 <= u - x <= 240 and 12 <= v - y <= 240):
+            continue
+        owners = [
+            i
+            for i, item in enumerate(parts)
+            if item["kind"] == "IC"
+            and x < center(item["box"])[0] < u
+            and y < center(item["box"])[1] < v
+        ]
+        if len(owners) != 1:
+            continue
+        leads = {}
+        for a, b, c, d in segments:
+            if b == d and y + 1 < b < v - 1:
+                if abs(c - x) < 0.48 and a < x - 2:
+                    leads[c, b] = "left"
+                if abs(a - u) < 0.48 and c > u + 2:
+                    leads[a, b] = "right"
+            if a == c and x + 1 < a < u - 1:
+                if abs(d - y) < 0.48 and b < y - 2:
+                    leads[a, d] = "top"
+                if abs(b - v) < 0.48 and d > v + 2:
+                    leads[a, b] = "bottom"
+        if 4 <= len(leads) <= 64 and len(set(leads.values())) >= 2:
+            candidates.setdefault(owners[0], []).append(part("IC", [x, y, u, v], sorted(leads)))
+    for i, choices in candidates.items():
+        if len(choices) == 1:
+            parts[i].update(choices[0])
 
 
 def capacitor_pairs(rectangles):
@@ -210,6 +248,8 @@ def vector_report(page, *, monotron=False):
             for p in parts
         ):
             shapes.append(part("transistor", box, pins))
+    if not monotron:
+        attach_packages(parts, map(bounds, page.rects), segments)
     associate(parts, shapes)
     if monotron:
         parts.extend(jfets)

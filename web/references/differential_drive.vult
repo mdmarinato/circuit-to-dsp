@@ -1,14 +1,19 @@
 // Matched NPN pair at 27 C, 1 mA tail. Voltages are in volts.
-fun drive(input:real, load:real, gain:real, cap:real, probe:real) : real {
+fun stage(input:real, load:real, gain:real, cap:real, probe:real,
+          temp:real, tail:real, rate:real) : real {
   mem voltage:real;
   val x = if input > 1.0 then 1.0 else (if input < -1.0 then -1.0 else input);
-  val ratio = exp(-x / 0.0258649);
-  val pair = 0.001 * load * (1.0 - ratio) / (1.0 + ratio);
+  val thermal = 8.617333262145e-5 * (temp + 273.15);
+  val ratio = exp(-x / thermal);
+  val pair = 0.001 * tail * load * (1.0 - ratio) / (1.0 + ratio);
   val target = gain * pair;
   val limited = if target > 5.0 then 5.0 else (if target < -5.0 then -5.0 else target);
-  val decay = exp(-1.0 / (samplerate() * 1000.0 * cap));
+  val decay = exp(-1.0 / (rate * 1000.0 * cap));
   voltage = limited + decay * (voltage - limited);
   return if probe < 0.5 then voltage else (if probe < 1.5 then pair else limited);
+}
+fun drive(input:real, load:real, gain:real, cap:real, probe:real) : real {
+  return stage(input, load, gain, cap, probe, 27.0, 1.0, samplerate());
 }
 fun process(input:real) : real {
   return drive(input, 4700.0, 2.0, 10.0e-9, 0.0);

@@ -160,15 +160,17 @@ const linearNote=$('#response-note').textContent;
 const linearLabel=$('#response').getAttribute('aria-label');
 const sweep=Float64Array.from({length:201},(_,i)=>(i-100)/100);
 
+function dynamicPort(){return diodeNetwork() && C.some(c=>c.k==='C');}
 function showTransfer(net,node){
   const values=simulate(net,sweep,node);
-  analysis={node,dc_transfer:Array.from(values,(y,i)=>[sweep[i],y])};
+  const field=dynamicPort()?'ramp_transfer':'dc_transfer';
+  analysis={node,[field]:Array.from(values,(y,i)=>[sweep[i],y])};
   pairs('readings',[
     ['Probe',node],['−1 V input',values[0].toFixed(5)+' V'],
     ['Zero input',values[100].toFixed(5)+' V'],['+1 V input',values[200].toFixed(5)+' V'],
     ['Temperature','27 °C'],dcOffsetRow()
   ]);
-  plotTransfer(analysis.dc_transfer);
+  plotTransfer(analysis[field]);
 }
 function plotTransfer(points){
   const canvas=$('#response'),g=canvas.getContext('2d'),w=canvas.clientWidth;
@@ -200,7 +202,7 @@ function validateTransfer(v,baseline,rendered){
   v.scope=matched?'Browser, compiled Vult and ngspice DC':'Browser and compiled Vult only';
   const ok=v.max_error_v<=v.limits.browser_v && v.dc_points.every(p=>Math.abs(p.error_v)<=v.limits.spice_v);
   v.fidelity=ok?'Passed':'Failed';
-  v.detail='Browser vs Vult · peak DC sweep error '+v.max_error_v.toExponential(2)+' V. '+
+  v.detail='Browser vs Vult · peak '+(dynamicPort()?'ramp':'DC sweep')+' error '+v.max_error_v.toExponential(2)+' V. '+
     (matched?'Vult vs ngspice · 9 DC points, peak error '+
       Math.max(...v.dc_points.map(p=>Math.abs(p.error_v))).toExponential(2)+' V.':'SPICE not tested.');
 }
@@ -282,7 +284,7 @@ function plot(points) {
     g.stroke();
   }
 }
-new ResizeObserver(()=>{ if(analysis?.dc_transfer)plotTransfer(analysis.dc_transfer);else if(analysis)plot(analysis.response); }).observe($('#response'));
+new ResizeObserver(()=>{ if(analysis?.ramp_transfer)plotTransfer(analysis.ramp_transfer);else if(analysis?.dc_transfer)plotTransfer(analysis.dc_transfer);else if(analysis)plot(analysis.response); }).observe($('#response'));
 function invalidateAnalysis() {
   revision++;
   analysis = validation = compiled = matched = comparisonEvidence = null;
@@ -316,6 +318,11 @@ function invalidateAnalysis() {
     'Validation checks the supported Vult output against the browser solver. No matching SPICE data is available.';
   if(nonlinear)$('#scope-note').textContent='DC sweep from −1 to +1 V. No junction capacitance, reverse breakdown or oversampling. '+
     (matched?'Validation includes nine ngspice DC points.':'No matching SPICE record.');
+  if(dynamicPort()){
+    $('#response').setAttribute('aria-label','Transient ramp from minus one to plus one volt');
+    $('#response-note').textContent='201 consecutive samples at 48 kHz, starting from rest. Capacitor charge affects this curve.';
+    $('#scope-note').textContent='Transient ramp from −1 to +1 V. Validation checks the browser against compiled Vult only.';
+  }
   if (C.some(isPot))
     $('#scope-note').textContent += ' VR sets the resistance from 1% to 100%. Export keeps this setting.';
   renderGates();
