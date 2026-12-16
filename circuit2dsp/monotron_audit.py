@@ -116,7 +116,7 @@ def audit_monotron(open_wire=False):
 
 # C43 has a combined rating and value in the text extractor.
 INSTRUMENT_PARTS = """C12 R55 R41 R42 R56 C15 C20 R58 R61
-C18 C19 R67 R65 R78 R73 R71 C21 R59 R69 C17 C26
+R60 R47 R52 R51 R54 R57 R80 VR6A C18 C19 R67 R65 R78 R73 R71 C21 R59 R69 C17 C26
 R79 C27 C23 C28 R74 R75 C24 C25 R82 R77 R76 C31 C29 R81 C30 C33 VR7A
 C41 R87 R88 C45 R84 R85 C32 R89 C42 C43 C44 R64""".split()
 
@@ -213,6 +213,9 @@ def instrument_values(parts):
         or gate in pair("R67")
     ):
         raise ValueError("Check the F3 gate and loaded source follower.")
+    minus_a, _, output_a = pins("IC4A", 3)
+    if pair("R54") != {minus_a, output_a} or minus_a not in pair("R57"):
+        raise ValueError("Check the IC4A cutoff amplifier.")
     q12 = pins("Q12", 3)
     q13 = pins("Q13", 3)
     bias = [p["net"] for p in unique("Q11").get("pins", [])]
@@ -226,7 +229,8 @@ def instrument_values(parts):
         or bias[2] in {drive, q12[1], q12[2], sense}
         or bias[0] not in pair("R60")
         or bias[2] not in pair("R47")
-        or pair("R51") != {bias[2], pins("IC4A", 3)[2]}
+        or pair("R51") != {bias[2], output_a}
+        or bias[2] not in pair("R52")
         or q13[2] != gate
         or len({drive, q12[1], q12[2], sense, gate, drain}) != 6
         or any(unique(q).get("text") != "2SC4617" for q in ("Q11", "Q12", "Q13"))

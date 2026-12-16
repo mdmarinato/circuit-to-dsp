@@ -13,11 +13,26 @@ Choose a category in **Circuit library**, then select a circuit. All 15 entries 
 | Wave shaping | Symmetric diode clipper and Schottky bypass | Select a sine wave, listen at OUT and adjust R1. Inspect the [DC transfer curve](validation.md#diode-networks) and compare input with output. |
 | Wave shaping | BMC011 Wave Animator | Adjust the three LFO pots, listen to each probe, read the pin audit, inspect the SPICE netlist and download the model or record. Hardware comparison is pending. |
 | Wave shaping | CGS26 Analog Logic | Set B and C while A follows the input. Listen to the minimum, maximum or either inverted output. |
-| Wave shaping | NPN differential drive | Adjust the matched collector loads, gain and capacitance. Compare the signal before and after the RC load. |
+| Wave shaping | NPN differential drive | Adjust the matched collector loads, gain, capacitance, temperature and tail current. Compare the signal before and after the RC load. |
 
 Open **Compare with original** alongside the bench. **Open source file** provides direct access if the publisher prevents embedding. On BMC011, Falstad and NPN drive, **Save probe WAV** follows the probe and **Download Vult** saves the current component settings. **Nominal reference** keeps the original measurements separate from edits.
 
 **Convert circuit** imports a file. For editable circuits the listening probe controls playback and the measurement graph. Vult export and validation target OUT. Reference models expose their recorded evidence and source in the same Inspector. On Monotron Delay and CGS26, Vult export includes the selected probe and control settings.
+
+## Play music
+
+Choose a filter and open **Play music**. Set **Monitor** low, press **Start**, then move **Wet** between dry input and processed output. The waveform and recording follow the mix before monitor gain. The meter and voltage comparisons on the bench keep their own test signal and solver state. **Listen** and **Play music** stop each other.
+
+| Source | How to play |
+| --- | --- |
+| Bass sequence | A repeating 16-note sawtooth pattern starts immediately. Adjust components while listening. |
+| Audio file | Choose or drop one browser-decodable file up to 24 MB and 180 seconds. Stereo is averaged to mono. Enable **Loop** to repeat. Otherwise the circuit gets one second of silence at the end. |
+| Mic / line in | Use headphones to avoid feedback. Select your interface as the system input. **Start** requests audio permission on HTTPS or localhost. Stop, close or hide the tab to release the stream. |
+| Keys / MIDI | After **Start**, touch the keys or use A W S E D F T G Y H U J K for C4 through C5. On a browser with Web MIDI, select **Connect MIDI** and a device. The last held note wins. Velocity, pitch bend within two semitones and controllers 120 and 123 are supported. Pitches are limited to 30–1760 Hz. |
+
+Use **Record**, **End take** and **Save take** for a mono 16-bit 48 kHz WAV of up to two minutes. Starting a new recording replaces the previous in-memory take. Save it before leaving. Audio and MIDI stay in the browser. **Wet** and **Monitor** affect audition only and are excluded from [native builds](plugins.md).
+
+On Monotron, notes drive the ribbon. File and line modes silence the ribbon and use full line input during playback. The standalone relaxation oscillator has no audio input. After [AC validation](recognition.md#review-an-ac-network), **Open in music** loads the normalized circuit for audition. Changes to the review invalidate that action.
 
 ## Adjust a circuit
 

@@ -16,6 +16,8 @@ def bundle():
         path = ROOT / "web/references" / (name + ".vult")
         sources[name] = path.read_text()
         code = subprocess.check_output([ROOT / "node_modules/.bin/vultc", "-jscode", "-samplerate", "48000", path], text=True)
+        if f"this.{name[0].upper() + name[1:]}_process =" not in code:
+            raise RuntimeError(f"vultc did not emit a process for {name}.")
         sections.extend(["(function(){", *[line.rstrip() for line in code.splitlines()], "}).call(liveKernels);"])
     sections.append("const liveSources = " + json.dumps(sources, indent=2) + ";")
     return "\n".join(sections) + "\n"

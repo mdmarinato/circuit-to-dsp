@@ -18,7 +18,7 @@ const liveModels = {
     probes: ['Headphones · 2 × 32 Ω','Speaker · 8 Ω','VCO · TP11','LFO · TP10','IC4D mix','VCF audio',
       'PT2399 return','IC6A pin 7 · before C44','IC6A pin 1 · before C43',
       'Q12 · C18','Q13 · C19','PT2399 send · pin 15','PT2399 wet · pin 14',
-      'F3 source · R67','Feedback · R58'],
+      'F3 source · R67','Feedback · R58','Q11 bias shift','D1 / D2 clamp'],
     controls: [['Ribbon pitch','Hz',30,1760,1,220],['Ribbon gate',['Off','On'],0,1,1,1],
       ['LFO rate','Hz',.1,30,.1,2],['LFO intensity','oct',0,1,.01,.15],
       ['LFO waveform',['Triangle','Square'],0,1,1,0],['VCF cutoff','Hz',20,20000,10,1800],
@@ -69,15 +69,18 @@ const liveModels = {
   drive: {
     file: 'differential_drive',
     probes: ['OUT','Collector difference','Amplifier before RC','IN'],
-    controls: [['R1 / R2','Ω',1000,10000,100,4700],['Gain','V/V',1,10,.1,2],['C1','nF',1,100,1,10]],
-    init: () => liveKernels.Differential_drive_drive_init(),
-    sample(state,input,values,probe) {
-      const output = liveKernels.Differential_drive_drive(state,input,values[0],values[1],values[2]*1e-9,probe);
+    controls: [['R1 / R2','Ω',1000,10000,100,4700],['Gain','V/V',1,10,.1,2],['C1','nF',1,100,1,10],
+      ['Temperature','°C',0,70,1,27],['Tail current','mA',.1,2,.1,1]],
+    init: () => liveKernels.Differential_drive_stage_init(),
+    sample(state,input,values,probe,rate=48000) {
+      const output = liveKernels.Differential_drive_stage(state,input,values[0],values[1],values[2]*1e-9,
+        probe,values[3],values[4],rate);
       return probe===3 ? input : output;
     },
     source(values) {
       return liveSources.differential_drive.replace('4700.0, 2.0, 10.0e-9',
-        values[0]+'.0, '+values[1].toFixed(1)+', '+values[2]+'.0e-9');
+        values[0]+'.0, '+values[1].toFixed(1)+', '+values[2]+'.0e-9').replace('27.0, 1.0, samplerate()',
+        values[3].toFixed(1)+', '+values[4].toFixed(1)+', samplerate()');
     }
   }
 };

@@ -12,7 +12,18 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
-[Release 0.5.0](../downloads/v0.5.0/README.md) adds [handwriting hints](recognition.md#hand-drawn-schematics) and passes [24 original and 36 additional DC rotations](recognition.md#dc-comparison-with-ngspice) with reviewed values and polarities. The [perspective comparison](recognition.md#perspective-comparison) covers 48 projected views and a separate open-wire control. The [AC review in Studio and the CLI](recognition.md#review-an-ac-network) checks every internal wire against ngspice and verifies compiled Vult for the selected output. The [Monotron model](references.md#monotron-scope) uses 50 schematic values and exposes 15 probes, including both transistor nodes and the send and wet paths of the delay.
+[Release 0.6.0](../downloads/v0.6.0/README.md) connects reviewed AC circuits to [music playback and recording](controls.md#play-music). It adds [native Linux builds](plugins.md), split-wire crossing checks, more handwriting formats and a [17-probe Monotron](references.md#monotron-scope) with 58 schematic values.
+
+| Area | Available | Remaining work |
+| --- | --- | --- |
+| Handwriting and wires | Guarded digit splitting, unit checks, rotated resistor bodies, split crossings and IC outlines | Resolve more handwritten values and marks. Check actual pin numbers and disconnected wires on unfamiliar drawings. |
+| Analog models | Fixed RC networks around one diode pair, generic germanium model, adjustable NPN pair and IC4A feedback | Extend verified device models to multiple independent nonlinear ports, transistor bias networks and real IC limits. |
+| Monotron | Q11 control, D1/D2, F3, Q12/Q13, PT2399 signal paths and stereo load approximation | Reconstruct the VCO and LFO around F1/F2, power rails, delay clock and chip internals. Device parameters remain estimates. |
+| Listening | File and line input, keyboard, MIDI, recording and 2× processing on two nonlinear paths | Check other sample rates, reduce browser scheduling jitter and extend alias reduction to more circuits. |
+| Plugins | Local VST3, CLAP and LADSPA builds for Linux | Test individual DAWs, other platforms and multi-channel configurations. |
+| Physical comparisons | Paused | Obtain calibrated captures when measurements resume. |
+
+[Release 0.5.0](../downloads/v0.5.0/README.md) adds [handwriting hints](recognition.md#hand-drawn-schematics) and passes [24 original and 36 additional DC rotations](recognition.md#dc-comparison-with-ngspice) with reviewed values and polarities. The [perspective comparison](recognition.md#perspective-comparison) covers 48 projected views and a separate open-wire control. The [AC review in Studio and the CLI](recognition.md#review-an-ac-network) checks every internal wire against ngspice and verifies compiled Vult for the selected output. That release of the [Monotron model](references.md#monotron-scope) used 50 schematic values and exposed 15 probes, including both transistor nodes and the send and wet paths of the delay.
 
 | Development priority | Current work | Remaining limits |
 | --- | --- | --- |
@@ -41,7 +52,7 @@ Start from `main` and follow the [contribution guide](../.github/CONTRIBUTING.md
 | Delivered | The two tilted 72 DPI regression drawings yield eight correct fields out of eight. The changed-value test still needs review. [Scan results](scans.md#additional-low-resolution-layouts) |
 | Delivered | Drop one file, audition the result and run validation from the import panel. Studio identifies conflicting OCR readings and separates simulation from export status. [Import guide](import.md) |
 | Next | Test new physical scans and improve changed-value coverage and the four unresolved 72 DPI cases in the original benchmark. |
-| Delivered | [Static diode networks](validation.md#diode-networks) support two explicit junction models, live probes, Vult export and DC and transient checks against ngspice. |
+| Delivered | [Diode networks](validation.md#diode-networks) support three explicit junction models, live probes, Vult export and DC and transient checks against ngspice. |
 | Delivered | [Dark background images](scans.md#dark-background-images) support inverted RC drawings. [Studio input aliasing](validation.md#studio-input-aliasing) measures sawtooth and square wave smoothing before the circuit. |
 | Next | Extend the matched-pair example to independent transistor circuits. Verify bias, dynamics and aliasing before generalizing the import rules. |
 | Next | Evaluate upload, review and listening on physical devices and with assistive technology. Gather calibrated paired BMC011 captures for hardware validation. [Validation protocol](testing.md#physical-and-assistive-validation-for-circuit2dsp) |

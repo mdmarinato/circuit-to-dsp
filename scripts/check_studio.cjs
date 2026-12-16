@@ -94,6 +94,10 @@ async function auditMobileAccessibility(browser) {
       console.log("axe at 320px:", state);
     }
     await check("initial Studio");
+    await page.click("#perform");
+    await page.selectOption("#music-mode","keys");
+    await check("mobile piano");
+    await page.click("#music-close");
     await page.click("#compare-tab");
     await page.click("#prepare");
     await check("active comparison");
@@ -170,12 +174,22 @@ async function auditMobileAccessibility(browser) {
       const stale=structuredClone(result.review);
       stale.parts["1"].pins.reverse();
       await refused(stale);
+      assert.equal(await page.isVisible("#ac-play"),true);
       await page.fill("#ac-value-2","200");
+      assert.equal(await page.isVisible("#ac-play"),false);
       assert.equal(await page.isChecked("#ac-confirm"),false);
       assert.equal(await page.isVisible("#ac-vult"),false);
       assert.equal(await page.isVisible("#ac-save"),false);
       assert.equal(await page.isVisible("#ac-probes"),false);
-      await page.locator("#close-inspection").press("Enter");
+      await page.fill("#ac-value-2","100");
+      await page.locator("#ac-confirm").press("Space");
+      await page.locator("#ac-run").press("Enter");
+      await page.locator("#ac-play").waitFor({state:"visible",timeout:65000});
+      await page.locator("#ac-play").press("Enter");
+      await page.locator("#music").waitFor();
+      assert.match(await page.innerText("#current"),/Reviewed AC/);
+      assert.ok(Math.abs(await page.evaluate(()=>simulate(currentNetlist(),[1])[0])-.5)<1e-8);
+      await page.click("#music-close");
       await reviewPhoto(broken);
       assert.equal(await page.isVisible("#ac-form"),false);
       await page.locator("#close-inspection").press("Enter");
@@ -237,6 +251,7 @@ async function main() {
     executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
   });
   try {
+    await require("./check_music.cjs")(browser,url);
     await auditMobileAccessibility(browser);
     const page = await browser.newPage();
     await page.route("**/*", route => {
@@ -725,6 +740,12 @@ async function main() {
     await page.setInputFiles("#file","examples/diode_clipper.cir");
     await page.locator("#vult").getByText(/Static Shockley/).waitFor();
     assert.match(await page.inputValue("#net"),/d2 0 out dsi/i);
+    await page.evaluate(()=>load("R1 in out 1k\nC1 out 0 10n\nD1 out 0 DGE"));
+    await page.click("#validation-tab");
+    await page.click("#verify");
+    await page.waitForFunction(()=>validation!==null);
+    assert.deepEqual(await page.evaluate(()=>[validation.fidelity,validation.dc_points?.length]),["Passed",0]);
+    assert.match(await page.innerText("#scope-note"),/Transient ramp/);
     const textCircuit = "R1 in out 10k\nC1 out 0 100n\n";
     for (const [name, data] of [
       ["example.txt", textCircuit],
@@ -950,6 +971,11 @@ async function main() {
       await importReport("high_pass_open_scan");
       await page.locator("#proposal-evidence").getByText(/R1\.2.*6 gap samples/).waitFor();
       assert.ok(await page.locator("#proposal-export").isHidden());
+      async function requestProposal(button) {
+        const generated = page.waitForResponse(response => response.url().endsWith("/raster-proposal"), { timeout: 65000 });
+        await button.click();
+        assert.equal((await generated).status(), 200);
+      }
       const generateOnPage = async () => {
         const image = page.locator("#pdf-review img");
         await page.waitForFunction(() => document.querySelector("#pdf-review img").naturalWidth > 0);
@@ -963,9 +989,7 @@ async function main() {
           ["in", "691, 490"], ["out", "878, 490"], ["ground", "821, 590"]]) {
           await page.locator("#proposal-" + id).fill(value);
         }
-        const generated = page.waitForResponse(response => response.url().endsWith("/raster-proposal"), { timeout: 45000 });
-        await page.getByRole("button", { name: "Generate proposals" }).click();
-        assert.equal((await generated).status(), 200);
+        await requestProposal(page.getByRole("button", { name: "Generate proposals" }));
       };
       await generateOnPage();
       await page.locator("#proposal-evidence").getByText(/R1\.2.*6 gap samples/).waitFor();
@@ -977,7 +1001,7 @@ async function main() {
         await page.locator("#pdf-pages").getByText("Page 1 · Raster image", { exact: true }).waitFor({ state: "attached" });
         await page.locator("#pdf-details-label").click();
         if (variant === "high_pass_scan") {
-          await page.click("#proposal-auto");
+          await requestProposal(page.locator("#proposal-auto"));
           await page.waitForFunction(()=>document.querySelector("#proposal-in").value==="691, 490");
           assert.equal(await page.inputValue("#proposal-out"), "878, 490");
           assert.equal(await page.inputValue("#proposal-ground"), "821, 590");

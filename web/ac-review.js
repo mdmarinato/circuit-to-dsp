@@ -4,6 +4,7 @@ const acReview = (() => {
   const drive=$('#ac-drive'), output=$('#ac-out'), confirm=$('#ac-confirm');
   const run=$('#ac-run'), save=$('#ac-save'), vult=$('#ac-vult'), status=$('#ac-status');
   const probes=$('#ac-probes'), frequency=$('#ac-frequency'), results=$('#ac-rows');
+  const play=$('#ac-play');
   let pending;
 
   function compare(result) {
@@ -33,8 +34,8 @@ const acReview = (() => {
     pending=null;
     confirm.checked=false;
     run.disabled=false;
-    save.hidden=vult.hidden=true;
-    save.onclick=vult.onclick=null;
+    play.hidden=save.hidden=vult.hidden=true;
+    play.onclick=save.onclick=vult.onclick=null;
     status.textContent='';
     probes.hidden=true;
     frequency.onchange=null;
@@ -152,7 +153,16 @@ const acReview = (() => {
         save.onclick=()=>downloadBlob(new Blob([JSON.stringify({review,...result},null,2)],
           {type:'application/json'}),'ac-validation.json');
         vult.onclick=()=>downloadBlob(new Blob([source],{type:'text/plain'}),'reviewed-ac.vult');
-        save.hidden=vult.hidden=false;
+        play.onclick=()=>{
+          const net=result.netlist;
+          $('#close-inspection').click();
+          clearReferenceResult();
+          if (load(net,null,null,'Reviewed AC · '+result.output_net)) {
+            selectTab('overview-tab');
+            music.open();
+          }
+        };
+        play.hidden=save.hidden=vult.hidden=false;
       } catch(error) {
         if (request===pending) {
           run.disabled=false;

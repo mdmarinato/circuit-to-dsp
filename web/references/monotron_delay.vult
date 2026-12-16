@@ -41,6 +41,35 @@ fun junction(slope:real, drop:real) : real {
   if (abs(d) < 0.00001) { return slope; }
   return slope * tanh(d) / d;
 }
+// Q11 is diode connected. Solve the bias change from the 1.8 kHz
+// operating point. Assume 25 uA at that point, 27 C and negligible base currents.
+fun biasShift(command:real, supplyR:real, emitterR:real) : real {
+  val nominal = 0.000025;
+  val vt = 0.0258649;
+  val scale = supplyR + emitterR;
+  val delta = command / scale;
+  val current = nominal - delta;
+  val residual = vt * log(current / nominal);
+  val adjusted = delta + residual / (scale + vt / current);
+  return supplyR * adjusted;
+}
+// Opposed D1/D2 across R59. Each diode uses an estimated Is = 0.1 nA
+// and emission coefficient 1.75. Start Newton on the high side of the root.
+fun feedbackClamp(target:real, resistance:real) : real {
+  val vt = 0.045263575;
+  val scale = 0.0000000001 * resistance;
+  val magnitude = abs(target);
+  val limit = vt * log(1.0 + magnitude / scale);
+  val v = if magnitude < limit then magnitude else limit;
+  val i = 0;
+  while (i < 5) {
+    val fwd = exp(v / vt);
+    val rev = 1.0 / fwd;
+    v = v - (v + scale*(fwd-rev) - magnitude) / (1.0 + scale*(fwd+rev)/vt);
+    i = i + 1;
+  }
+  return if target < 0.0 then -v else v;
+}
 // Inverting multiple-feedback low-pass. The shunt capacitor is cg,
 // the capacitor from the op-amp output to its inverting input is cf.
 fun multiFeedback(x:real, ri:real, rg:real, rf:real, cg:real, cf:real) : real {
@@ -73,6 +102,8 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   mem delay[16384];
   mem cursor:int;
   mem tapTime:real;
+  mem controlV:real;
+  mem initialized:bool;
   mem drop12:real;
   mem drop13:real;
   mem state18:real;
@@ -92,6 +123,14 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   val c20 = 1.0000000000e-05;
   val r58 = 1.0000000000e+04;
   val r61 = 3.3000000000e+02;
+  val r60 = 1.0000000000e+05;
+  val r47 = 1.8000000000e+04;
+  val r52 = 3.3000000000e+03;
+  val r51 = 1.0000000000e+04;
+  val r54 = 2.7000000000e+04;
+  val r57 = 1.0000000000e+04;
+  val r80 = 1.0000000000e+03;
+  val vr6a = 1.0000000000e+05;
   val c18 = 1.0000000000e-08;
   val c19 = 3.3000000000e-09;
   val r67 = 1.0000000000e+04;
@@ -190,7 +229,15 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   // Q12/Q13 share the bias from Q11. Solve both nodes together, with
   // the lower terminal of C18 driven through R78 and R73 || (R71 + C21).
   val hz = if cutoff < 20.0 then 20.0 else (if cutoff > 20000.0 then 20000.0 else cutoff);
-  val slope = 6.28318530718 * hz * pow(c18*c19, 0.5);
+  // TP12 control law estimated at -45 mV per natural log unit.
+  // A 0.5 ms control smoother suppresses zipper noise on cutoff sweeps.
+  val cv = -0.045 * log(hz / 1800.0);
+  if (initialized == false) { controlV = cv; initialized = true; }
+  controlV = controlV + (cv - controlV) / 24.0;
+  val emitterR = 1.0 / (1.0/r47 + 1.0/r52 + 1.0/r51);
+  val command = -controlV * (r54/r57) * (emitterR/r51);
+  val shift = biasShift(command, r60, emitterR);
+  val slope = 6.28318530718 * 1800.0 * exp(shift/0.0258649) * pow(c18*c19, 0.5);
   val g12 = junction(slope, drop12);
   val g13 = junction(slope, drop13);
   val k18 = 96000.0*c18;
@@ -214,16 +261,19 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   drop12 = mix - q12;
   drop13 = q12 - q13;
 
-  // Self-biased F3 follower, IC4C gain and soft D1/D2 clamp. Feed the AC bus
+  // Self-biased F3 follower, IC4C gain and opposed D1/D2 clamp. Feed the AC bus
   // back on the next sample. Approximate the C26 load with the send input.
   val follower = sourceVoltage(q13, r67) - sourceVoltage(0.0, r67);
   val drive = couple(follower, r69*c17) * r59/r69;
-  val audio = couple(follower + 0.55*tanh(drive/0.55), r79*c26);
+  val clamped = feedbackClamp(drive,r59);
+  val audio = couple(follower + clamped, r79*c26);
   feedbackBus = audio;
 
   // IC5 pins 15-16. Approximate the two clock-dependent integrator losses.
   val send = multiFeedback(couple(audio, r79*c27), r79, r74, r75, c24, c25);
-  val clockR = 220.0 * pow(tapTime/0.03, 0.5);
+  // Approximate the time pot as linear between the two control endpoints.
+  val timingR = r80 + vr6a * (tapTime - 0.03) / 0.31;
+  val clockR = 220.0 * pow((0.0269 + 0.0000031*timingR)/0.03, 0.5);
   delay[cursor] = pole(pole(tanh(send), clockR*c23), clockR*c28);
   cursor = (cursor + 1) % 16384;
   // Separate IC6A monitor paths. C40 is treated as a link.
@@ -247,7 +297,9 @@ fun instrument(line:real, pitch:real, gate:real, rate:real, depth:real, square:r
   if (probe < 11.5) { return send; }
   if (probe < 12.5) { return wet; }
   if (probe < 13.5) { return follower; }
-  return i20*r58;
+  if (probe < 14.5) { return i20*r58; }
+  if (probe < 15.5) { return shift; }
+  return clamped;
 }
 fun process(input:real) : real {
   return instrument(input, 220.0, 1.0, 2.0, 0.15, 0.0, 1800.0, 0.18, 0.45, 0.7, 0.0);

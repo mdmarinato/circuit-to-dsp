@@ -170,9 +170,34 @@ def separate_voltage(crop):
     return np.hstack([np.pad(digits[:, a:b], ((0, 0), (pad, pad))) for a, b in spans])
 
 
+def separate_digits(crop):
+    """Split one thin bridge between two tall, otherwise separate pen strokes."""
+    _, groups, stats, _ = cv2.connectedComponentsWithStats(crop)
+    wide = [
+        (i, x, y, w, h)
+        for i, (x, y, w, h, _) in enumerate(stats[1:], 1)
+        if h >= 16 and 1.2 * h <= w <= 1.95 * h
+    ]
+    if len(wide) != 1:
+        return None
+    i, x, y, w, h = wide[0]
+    ink = groups[y : y + h, x : x + w] == i
+    thin = ink.sum(axis=0) <= 0.14 * h
+    runs = np.flatnonzero(np.diff(np.r_[False, thin, False])).reshape(-1, 2)
+    bridge = [(a, b) for a, b in runs if a > w * 0.24 and b < w * 0.76 and b - a >= 0.08 * h]
+    if len(bridge) != 1:
+        return None
+    a, b = bridge[0]
+    for side in (ink[:, :a], ink[:, b:]):
+        if side.any(axis=1).sum() < 0.8 * h or cv2.connectedComponents(side.astype(np.uint8))[0] != 2:
+            return None
+    cut = x + (a + b) // 2
+    return np.insert(crop, [cut] * max(2, h // 5), 0, axis=1)
+
+
 def read_strip(crops, height, *, reactive=False):
     """One bounded OCR invocation per scale, keeping row ownership by position."""
-    alphabet = "0123456789.,AVmKkRΩ" + ("FHpnuµμ" if reactive else "")
+    alphabet = "0123456789.,AVmMKkRΩ" + ("FHpnuµμ" if reactive else "")
     stride = 96
     sheet = np.zeros((stride * len(crops), 420), np.uint8)
     for i, (crop, _, _) in enumerate(crops):
@@ -246,11 +271,18 @@ def reading(token):
         value = float(token[:-1].rstrip("m").replace(",", ".")) * (0.001 if token[-2] == "m" else 1)
         return ("source candidate", value) if value else None
     for kind, suffix in (
-        ("resistor", r"(?:[kK]Ω?|Ω)"),
+        ("resistor", r"(?:[kK]Ω?|M?Ω)"),
         ("capacitor", r"[pnuµμm]?F"),
         ("inductor", r"[nuµμm]?H"),
     ):
-        embedded = kind == "resistor" and re.fullmatch(r"\d{1,6}[RkK]\d{1,4}Ω?", token)
+        embedded = re.fullmatch(
+            {
+                "resistor": r"\d{1,6}[RkKM]\d{1,4}Ω?",
+                "capacitor": r"\d{1,6}[pnuµμm]\d{1,4}F",
+                "inductor": r"\d{1,6}[nuµμm]\d{1,4}H",
+            }[kind],
+            token,
+        )
         if embedded or re.fullmatch(number + suffix, token):
             value = value_si(token, kind)
             if value:
@@ -282,6 +314,14 @@ def suggest_readings(ink, shapes, angle=None):
     reactive = any(s["kind"] in ("capacitor", "inductor") for s in shapes)
     options = {}
     batches = [crops]
+    # Only split strokes before a separately identified resistance unit.
+    pairs = [
+        (digits, box, unit)
+        for crop, box, unit in crops
+        if unit == "Ω" and (digits := separate_digits(crop)) is not None
+    ]
+    if pairs:
+        batches.append(pairs)
     # Use this fallback only for sources. A resistance arch cannot be a V.
     if any(s["kind"] == "source candidate" for s in shapes):
         separated = [

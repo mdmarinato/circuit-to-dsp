@@ -26,6 +26,17 @@ for (const gate of [-1, -.8, -.3, 0, .1, .5]) {
   }
 }
 
+// The IC4C feedback voltage must satisfy KCL for both 1SS355 branches.
+for (const target of [-10, -1, -.1, 0, .1, 1, 10]) {
+  const v=engine.Monotron_delay_feedbackClamp(target,330000);
+  assert.ok(Math.abs(v+330000*2e-10*Math.sinh(v/.045263575)-target)<1e-8);
+}
+const bias=init();
+assert.ok(Math.abs(sample(bias,0,0,1800,.18,0,15))<1e-10);
+const first=sample(bias,0,0,20000,.18,0,15);
+for(let i=0;i<300;i++) sample(bias,0,0,20000,.18,0,15);
+assert.ok(first>0 && first<sample(bias,0,0,20000,.18,0,15));
+
 // A grounded wiper carries no return into the mixer. Keep this distinct
 // from the wet probe, which is active even with feedback at zero.
 for (const feedback of [0, .45, 1]) {
@@ -60,20 +71,20 @@ for (const [time, arrival] of [[0, 1440], [.03001, 1440], [.18, 8640], [.5, 1632
 
 for (const cutoff of [20, 100, 440, 1800, 5000, 10000, 20000]) {
   const state = init();
-  const peaks = Array(15).fill(0);
+  const peaks = Array(17).fill(0);
   for (let i = 0; i < 96000; ++i) {
     const probe = i % peaks.length;
     const x = sample(state, 0, Number(i < 20000), cutoff, .18, .45, probe);
     peaks[probe] = Math.max(peaks[probe], Math.abs(x));
     if (i > 88000 && probe === 0) assert.ok(Math.abs(x) < .01, 'Default feedback did not decay');
   }
-  assert.ok(peaks.every(x => x > 1e-6), 'Inactive instrument probe');
+  assert.ok(peaks.every((x,i) => i===15 && cutoff===1800 ? x<1e-10 : x > 1e-6), 'Inactive instrument probe');
 }
 
 // Several ring wraparounds under full line drive, time sweeps and high feedback.
 const state = init();
 for (let i = 0; i < 96000; ++i) {
   sample(state, Math.sin(i / 10), 1, i % 4096 < 2048 ? 20 : 20000,
-    i % 16000 < 8000 ? .03 : .34, .97, i % 15);
+    i % 16000 < 8000 ? .03 : .34, .97, i % 17);
 }
-console.log('Monotron passed delay, release and stability checks on 15 probes.');
+console.log('Monotron passed delay, release and stability checks on 17 probes.');

@@ -3,16 +3,56 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="author" content="mdmarinato">
 <meta name="description" content="Explore circuit models, compare audio and measurements, and export Vult DSP.">
-<title>Circuit2DSP 0.5.0 · Live circuit to sound</title>
-<link rel="stylesheet" href="studio.css?v=050"></head><body>
+<title>Circuit2DSP 0.6.0 · Live circuit to sound</title>
+<link rel="stylesheet" href="studio.css?v=060"></head><body>
 <a class="skip" href="#circuit-workspace">Skip to circuit</a>
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
 <button id="convert-file" title="Choose a file or drop one anywhere in Studio" type="button">Convert circuit</button>
 <input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.md,.markdown" hidden>
 <button id="play" aria-pressed="false">▶ Listen</button>
+<button id="perform" aria-expanded="false" aria-controls="music">Play music</button>
 <button id="export">Export Vult</button>
 </header>
+<section id="music" class="card" aria-labelledby="music-title" hidden>
+  <div class="panel-head">
+    <h2 id="music-title">Play through the circuit</h2>
+    <span id="music-route"></span>
+    <button type="button" id="music-close" aria-label="Close music and stop audio">Close</button>
+  </div>
+  <div class="music-row">
+    <label>Source <select id="music-mode">
+      <option value="riff">Bass sequence</option>
+      <option value="file">Audio file</option>
+      <option value="line">Mic / line in</option>
+      <option value="keys">Keys / MIDI</option>
+    </select></label>
+    <label class="music-control">Wet <output id="wet-value">100%</output><input type="range" id="wet" value="100" min="0" max="100"></label>
+    <label class="music-control">Monitor <output id="monitor-value">20%</output><input type="range" id="monitor" value="20" min="0" max="100"></label>
+    <canvas width="480" height="76" id="music-trace" aria-label="Processed audio waveform" role="img"></canvas>
+  </div>
+  <div class="music-row" id="music-file-row" hidden>
+    <label>Local audio <input id="music-file" type="file" accept="audio/*"></label>
+    <label><input type="checkbox" id="music-loop"> Loop</label>
+  </div>
+  <div id="music-key-row" hidden>
+    <div class="music-row">
+      <button id="music-midi">Connect MIDI</button>
+      <select id="midi-device" aria-label="MIDI input" hidden></select>
+      <span id="midi-status" role="status"></span>
+    </div>
+    <div id="piano" role="group" aria-label="One octave keyboard"></div>
+  </div>
+  <p id="music-tip"></p>
+  <div class="music-row">
+    <button id="music-start">Start</button>
+    <button id="music-stop" disabled>Stop</button>
+    <button id="music-record" aria-pressed="false" disabled>Record</button>
+    <button id="music-save" disabled>Save take WAV</button>
+    <span id="music-status" role="status"></span>
+  </div>
+  <p>Mono · 48 kHz · Local audio only · Record up to 2 minutes before monitor gain. <a href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/plugins.md" target="_blank" rel="noopener">Build a plugin from Vult</a></p>
+</section>
 <div id="drop-hint" hidden>Drop one schematic or netlist to open it in Studio</div>
 <section id="import-status" aria-label="Import status">
   <h2 id="import-title" tabindex="-1" hidden></h2>
@@ -71,6 +111,7 @@
       <div class="inspection-bar">
         <button id="ac-run" type="submit">Validate AC and compile Vult</button>
         <button id="ac-vult" type="button" hidden>Download validated Vult</button>
+        <button id="ac-play" type="button" hidden>Open in music</button>
         <button id="ac-save" type="button" hidden>Download AC results</button>
       </div>
       <p role="status" id="ac-status"></p>
@@ -337,9 +378,9 @@
 <p>Use Import circuit to review a saved schematic. Panel photos show the hardware. Wiring needs a schematic or netlist.</p>
 </details>
 <div class="library-footer"><button id="import-library">Import circuit</button>
-<small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.5.0" target="_blank" rel="noopener">Circuit2DSP 0.5.0</a> by mdmarinato</small></div>
+<small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.6.0" target="_blank" rel="noopener">Circuit2DSP 0.6.0</a> by mdmarinato</small></div>
 </dialog>
-<script src="library.js?v=050"></script>
+<script src="library.js?v=060"></script>
 <script>
 const mount=location.pathname.startsWith('/circuit2vult/')?'/circuit2vult':'';
 const hostedStudio=['/', '/studio'].includes(location.pathname.slice(mount.length)) && location.protocol !== 'file:';
@@ -370,18 +411,18 @@ function nodeId(name){
   if(!(node in NI)){NI[node]=nodes.length;nodes.push(node);}
   return NI[node];
 }
-const junctions=new Map([['dsi',[1e-12,1]],['dschottky',[1e-7,1.05]]]);
+const junctions=new Map([['dsi',[1e-12,1]],['dge',[2e-6,1.3]],['dschottky',[1e-7,1.05]]]);
 function diodeNetwork(){return C.some(c=>c.k==='D')}
 function preparePort(){
   const diodes=C.filter(c=>c.k==='D');
   if(!diodes.length)return;
   if(!NI.out || N>13 || C.length>32 || diodes.length>4 ||
-     C.some(c=>c.k!=='D' && (c.k!=='R'||isPot(c)||c.v<1||c.v>1e6)))
-    throw Error('Use fixed resistors (1 Ω to 1 MΩ) and up to four diodes across one node pair.');
+     C.some(c=>c.k!=='D' && c.k!=='C' && (c.k!=='R'||isPot(c)||c.v<1||c.v>1e6)))
+    throw Error('Use capacitors, fixed resistors (1 Ω to 1 MΩ) and up to four diodes across one node pair.');
   const {a,b}=diodes[0];
   const terms=diodes.map(c=>{
     const sign=c.a===a && c.b===b?1:c.a===b && c.b===a?-1:0;
-    if(!sign || !junctions.has(c.model))throw Error('Use DSI or DSCHOTTKY across one node pair.');
+    if(!sign || !junctions.has(c.model))throw Error('Use DSI, DGE or DSCHOTTKY across one node pair.');
     const [current,n]=junctions.get(c.model);
     return {scale:sign*current,exponent:sign/(n*8.617333262145e-5*300.15)};
   });
@@ -593,7 +634,7 @@ function controls(){
     };
     slider.oninput=()=>{
       c.v=c.v0*(pot?slider.value/100:10**slider.value);
-      if(diodeNetwork()){
+      if(diodeNetwork() && c.k==='R'){
         c.v=Math.min(1e6,Math.max(1,c.v));
         slider.value=Math.log10(c.v/c.v0);
       }
@@ -700,6 +741,7 @@ function changeContacts(state){
   load(active.netlist,null,null,state.item.name,state);
 }
 function load(t,graph,preview,title="Edited netlist",contacts=null){
+  window.music?.stop();
   routing=contacts;
   $('#switches').hidden=!contacts;
   if(contacts){
@@ -892,6 +934,7 @@ function setListenState(active){
   $('#play').textContent=active?'■ Stop':'▶ Listen';
 }
 $('#play').onclick=async()=>{
+ window.music?.stop();
  if(!referenceResult.hidden){
    return toggleLive();
  }
@@ -1396,9 +1439,10 @@ async function pdfNetlist(file){
 }
 const referenceResult=$('#reference-result');
 const referenceAudio=$('#reference-result audio');
-referenceAudio.addEventListener('play',()=>stopLive());
+referenceAudio.addEventListener('play',()=>{stopLive();window.music?.stop();});
 let referenceAudioUrl;
 function clearReferenceResult(){
+  window.music?.stop();
   stopLive();
   liveSession=null;
   if(referenceAudioUrl){
@@ -1673,6 +1717,7 @@ $('#cancel-upload').onclick=()=>{
   $('#convert-file').focus();
 };
 async function openFile(file){
+  if(file && window.music?.accept(file))return;
   if(!file)return;
   stopLive();
   if(playing)$('#play').click();
@@ -1794,16 +1839,17 @@ $('#file').onchange=e=>{
   e.target.value='';
   openFile(file);
 };
-addEventListener('dragover',e=>{e.preventDefault();document.body.id='drop'});addEventListener('dragleave',()=>document.body.id='');addEventListener('drop',e=>{e.preventDefault();document.body.id='';openFile(e.dataTransfer.files[0])});
+addEventListener('dragover',e=>{e.preventDefault();document.body.id='drop'});addEventListener('dragleave',()=>document.body.id='');addEventListener('drop',e=>{e.preventDefault();document.body.id=''});
 const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+path;
 </script>
-<script src="live-kernels.js?v=050"></script>
-<script src="live.js?v=050"></script>
-<script src="audit.js?v=050"></script>
-<script src="instruments.js?v=050"></script>
-<script src="ac-review.js?v=050"></script>
-<script src="inspection.js?v=050"></script>
-<script src="comparison.js?v=050"></script>
+<script src="live-kernels.js?v=060"></script>
+<script src="live.js?v=060"></script>
+<script src="audit.js?v=060"></script>
+<script src="instruments.js?v=060"></script>
+<script src="ac-review.js?v=060"></script>
+<script src="inspection.js?v=060"></script>
+<script src="comparison.js?v=060"></script>
+<script src="music.js?v=060"></script>
 <script>
 $('#public-deck').href=hostedStudio?mount+'/studio/sources/differential-drive/differential_drive.sp':'../examples/differential_drive.sp';
 openEntry(library.find(item=>item.id==="rc-low-pass"));

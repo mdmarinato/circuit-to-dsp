@@ -41,7 +41,24 @@ class DiodeTests(TestCase):
         net = "R1 in out 1k\nD1 out 0 DSI\n"
         with self.assertRaises(ValueError):
             analyze_netlist((".model DSI D(IS=3e-6)\n.netlist\n" + net + ".end").encode())
-        for addition in ("D2 in out DSI", "D2 0 out 1N4148", "C1 out 0 100n",
+        for addition in ("D2 in out DSI", "D2 0 out 1N4148", "L1 out 0 100m",
                          ".model DSI D(IS=3e-6)", "R2 out 0 10meg"):
             with self.subTest(addition=addition), self.assertRaises(ValueError):
                 analyze_netlist((net + addition).encode())
+
+    def test_diode_capacitor_history_obeys_kirchhoff(self):
+        from circuit2vult.validate import render_filter, UnverifiedBlock
+        import numpy as np
+        net = "R1 in out 1k\nC1 out 0 10n\nD1 out 0 DGE"
+        model = analyze_netlist(net.encode())
+        signal = np.repeat([0., .8, 0., -.8, .4], 32)
+        samples, _ = render_filter(model["source"], signal)
+        self.assertEqual(len(samples), len(signal))
+        self.assertGreater(samples[64], 0)
+        g, history = 96000 * 1e-8, 0
+        for x, v in zip(signal, samples):
+            current = 2e-6 * np.expm1(v/(1.3 * 8.617333262145e-5 * 300.15))
+            self.assertAlmostEqual((x-v)/1000, current + g*v - history, delta=1e-9)
+            history = 2*g*v - history
+        with self.assertRaises(UnverifiedBlock):
+            compare_filter("dynamic", net)

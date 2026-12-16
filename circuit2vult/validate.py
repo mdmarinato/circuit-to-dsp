@@ -325,6 +325,8 @@ def compare_filter(name, netlist, source=None, sample_rate=48000):
             raise ValueError("A filter_sample module is required.")
         deck = to_netlist(model["graph"])
         if model["kind"] == "diode_network":
+            if any(c["kind"] == "c" for c in model["graph"]["components"]):
+                raise UnverifiedBlock("The DC reference requires a memoryless diode network.")
             return compare_diodes(name, deck, source)
         samples, kernel_hash = impulse(source)
         hz = np.geomspace(20, 20000, 64)

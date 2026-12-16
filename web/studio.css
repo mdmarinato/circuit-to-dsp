@@ -343,3 +343,27 @@ input[type=checkbox] { accent-color:var(--a); }
 #ac-probes caption { padding:.5rem 0; text-align:left; color:var(--dim) }
 #ac-probes th,#ac-probes td { text-align:right; padding:.5rem .25rem; border-bottom:1px solid var(--line) }
 #ac-probes tr th:first-child { text-align:left }
+
+/* Local music input */
+#perform[aria-expanded=true], #music-start {background:var(--a);color:#08241f;border-color:transparent}
+#music {margin-bottom:16px}
+#music p {font-size:13px;color:var(--dim);margin:10px 0 0}
+#music .music-row {display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin-top:12px}
+#music label {min-width:0;font-size:13px}
+#music select,#music-file {display:block;margin-top:4px;max-width:100%}
+#music .music-control {flex:1 1 100px;max-width:210px}
+#music .music-control input {display:block;margin:10px 0}
+#music output {float:right;color:var(--a);font-variant-numeric:tabular-nums}
+#music-status,#midi-status {font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+#music-record[aria-pressed=true] {border-color:#ffae96;color:#ffae96}
+#music-trace {background:#0b141e;border-radius:7px;flex:1 1 220px;min-width:0;height:68px;max-width:100%}
+#piano {position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;max-width:620px;margin:12px 0}
+#piano button {display:flex;justify-content:center;align-items:flex-end;height:90px;background:#deeaf4;color:#11202b;border:0;padding:5px 0;touch-action:none}
+#piano .sharp {position:absolute;top:0;width:8%;min-width:24px;height:55px;background:#081017;color:#e0f6fa;transform:translateX(-50%)}
+#piano button[aria-pressed=true] {background:var(--a);color:#06171e}
+@media(max-width:680px){#perform{order:2;flex:1}#music{padding:12px}#music .panel-head span{order:3;width:100%}}
+@media(max-width:480px){
+  #piano {padding-top:51px}
+  #piano button {height:62px}
+  #piano .sharp {height:48px;width:11%}
+}

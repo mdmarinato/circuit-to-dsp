@@ -4,6 +4,16 @@
 
 ## Unreleased
 
+See the [roadmap](docs/roadmap.md#status-and-next-work) for pending verification and coverage.
+
+## 0.6.0 · 2026-12-16
+
+- [Play music](docs/controls.md#play-music) through a supported circuit, record mono WAV and open a validated AC circuit for audition. Use a local file, microphone, line input, computer keyboard or Web MIDI.
+- [Build native Linux plugins](docs/plugins.md) from trusted local Vult exports. CI runs VST3, CLAP and LADSPA audio checks.
+- [Read schematics](docs/recognition.md#vector-contact-checks) with split wire crossings, inclined resistors, rectangular ICs and repeated CircuitJS ground symbols. Suggest more explicit handwritten units and check a single thin bridge between digits.
+- [Model diode networks](docs/validation.md#diode-networks) with external capacitors or a generic germanium junction. Adjust temperature and tail current on the matched NPN pair. Apply 2× oversampling in music mode for the NPN drive and resistive diode networks.
+- [Trace and play the Monotron](docs/references.md#monotron-scope) with 58 schematic values and 17 probes. Inspect the estimated Q11 bias shift and D1/D2 feedback clamp. Full chip and hardware behavior remain unverified.
+
 - Identify the deployment checker on public requests, report failed endpoints and check both hosts after an HTTP error. [Verify an existing 0.5.0 deployment](docs/deployment.md#verify-050-without-restarting) without restarting the service.
 
 ## 0.5.0 · 2026-12-15

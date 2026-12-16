@@ -2,7 +2,7 @@
 
 [Import guide](import.md) · [Scan benchmarks](scans.md) · [Roadmap](roadmap.md)
 
-Studio 0.5.0 includes page inspection, handwritten suggestions and reviewed passive AC export. Install the [review dependencies](install.md#optional-features) for local use.
+Studio 0.6.0 includes page inspection, handwritten suggestions and reviewed passive AC export. Install the [review dependencies](install.md#optional-features) for local use.
 
 ## Inspect a schematic
 
@@ -30,6 +30,12 @@ The [inspection endpoint](../circuit2dsp/inspection.py) reads vector geometry an
 
 Supported evidence includes resistors, capacitors, inductors, diodes, transistors, op-amps, potentiometer wipers, open switches, two-throw selectors, rows of connectors and named test points. Pushbutton identification uses reference or type text. Wire tracing treats a four-way crossing without a dot as separate paths. A visible dot or T contact can join paths. Gaps, thick lines, oblique leads, small symbols, overlapping labels and unfamiliar styles can lead to extra or missing groups. The inspector does not reconstruct hidden PCB traces or validate electrical behavior.
 
+### Vector contact checks
+
+A resistor can be rotated in a vector PDF. The reader checks alternation along the symbol's own axis. Orthogonal wire fragments are merged along each axis before the junction test. A four-way crossing requires a dot to join. A T contact still joins. A pin on two distinct groups remains unresolved.
+
+For rectangular ICs, the generic reader needs one enclosed U or IC reference and at least four visible external contacts on two or more sides. Multiple matching outlines block the assignment. Contacts record locations only. Pin numbering, device models and diagonal wire routes need additional evidence.
+
 ### Hand-drawn schematics
 
 On paper photographs, look for **pen strokes** in the inspection summary. Select a two-terminal part to see each wire identifier at its pin. A question mark means that the inspector could not assign a unique wire. Turn off **Wire groups** to see the original ink.
@@ -41,6 +47,8 @@ For tilted photos with 2–16 detected parts and no reported break, the reader c
 High-contrast scans can also enter pen-stroke review. The reader requires a source outline with two leads and a visible sign pair or arrow, plus a passive component. It preserves open strokes. Unmarked four-way crossings need one unambiguous pairing of opposite arms. A red ring marks an ambiguous crossing and the affected pin assignments stay empty.
 
 The [handwriting reader](../circuit2dsp/sketch_readings.py) checks resistance, voltage, current, capacitance and inductance labels. Examples include `2R2`, `4k7`, `10mV`, `4,7uF` and `5mH`. It checks the number of glyphs, decimal ink and proximity to a single compatible part. A wide arch with two feet can indicate Ω. Tilted labels get a second pass aligned to the wires. Two scales must agree except for a missing leading 1 supported by a separate tall, narrow stroke. Competing values for the same part stay unresolved.
+
+The reader accepts explicit `2MΩ`, `1M2`, `4n7F` and `3m3H`. Bare `M` is ambiguous. A narrow bridge between two tall strokes before a separately identified Ω can trigger another two-scale reading. Ambiguous splits or conflicting suggestions leave the value open for review.
 
 A handwritten V can touch the last digit of a voltage. When the strokes meet only near the baseline, the reader checks for two arms converging at a central foot. It can then space the digit crops apart for a second reading. The source overlay keeps its original coordinates. A small speck above and to the left of the first character can be excluded from the count. A mark near the baseline still needs review. The reader withholds a V suffix on an arrow source or an A suffix on a source with polarity signs. A trailing **?** in the list marks a suggested value. Source details can suggest a positive terminal or the tail of an arrow. These hints appear in the review JSON. The electrical fields stay blank until you enter them.
 
@@ -107,7 +115,7 @@ Run [the regression cases](../tests/test_passive_scan.py) with `python -m unitte
 
 ## CircuitJS text drawings
 
-Save one of these original [CircuitJS examples](https://github.com/sharpie7/circuitjs1/tree/dd47cf43a1baa91e2d6ae0f5884ccf0f589989bf/src/com/lushprojects/circuitjs1/public/circuits) as a text file and open it in Studio. The reader maps a single sweep source, output probe and ground. Wires join at explicit endpoints. Passive elements use SI values and zero initial conditions. Scope displays and sweep settings are excluded from the DSP.
+Save one of these original [CircuitJS examples](https://github.com/sharpie7/circuitjs1/tree/dd47cf43a1baa91e2d6ae0f5884ccf0f589989bf/src/com/lushprojects/circuitjs1/public/circuits) as a text file and open it in Studio. The reader maps one sweep source, one output probe and a common return across distinct explicit ground symbols. Duplicate ground markers at identical coordinates are rejected. Wires join at explicit endpoints. Passive elements use SI values and zero initial conditions. Scope displays and sweep settings are excluded from the DSP.
 
 | Original | Independent reference |
 | --- | --- |
