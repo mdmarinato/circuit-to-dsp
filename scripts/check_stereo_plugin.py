@@ -27,4 +27,9 @@ def check(bundle):
 if __name__ == "__main__":
     path, = Path(sys.argv[1]).glob("*.vst3")
     clap, = path.parent.glob("*.clap")
+    if sys.platform == "win32":
+        import ctypes
+        library, = path.rglob("*.vst3")
+        ctypes.WinDLL(str(library.resolve())).GetPluginFactory
+        ctypes.WinDLL(str(clap.resolve()))
     check(path)

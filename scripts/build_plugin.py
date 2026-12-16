@@ -60,6 +60,9 @@ DPF_BUILD_DIR = obj
 DPF_TARGET_DIR = bin
 include dpf/Makefile.plugins.mk
 BUILD_CXX_FLAGS += -fno-fast-math
+ifeq ($(OS),Windows_NT)
+LINK_FLAGS += -static -static-libgcc -static-libstdc++
+endif
 """)
     return name
 
