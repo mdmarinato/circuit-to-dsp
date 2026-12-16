@@ -28,7 +28,7 @@ git -C build/dpf submodule update --init --recursive
 python3 scripts/build_plugin.py web/references/differential_drive.vult --dpf build/dpf --stereo --editor --output build/stereo
 ```
 
-The stereo ID differs from mono. Input gain, wet mix and output gain support host automation. Linux editor builds require the X11 and OpenGL development headers. Windows builds use MSYS2 Make and MinGW-w64 GCC in PATH with native Python and Node. macOS uses the Xcode command line tools. See the [desktop matrix](../.github/workflows/desktop.yml) for reproducible hosts and current build status. The stereo check compiles VST3 and CLAP, then renders both channels and tests automation with Pedalboard on VST3. Windows opens the inner VST3 module. The check does not operate the editor or certify host discovery.
+The stereo ID differs from mono. Input gain, wet mix and output gain support host automation. Linux editor builds require the X11 and OpenGL development headers. Windows builds use MSYS2 Make and MinGW-w64 GCC in PATH with native Python and Node. macOS uses the Xcode command line tools. See the [desktop matrix](../.github/workflows/desktop.yml) for reproducible hosts and current build status. The stereo check compiles VST3 and CLAP, then renders both channels and tests automation with Pedalboard on VST3. [Verification on Linux, Windows and Intel macOS](https://github.com/mdmarinato/circuit2dsp/actions/runs/49710186616) passed for the differential drive. Windows opens the inner VST3 module. Apple Silicon remains unverified. The check does not operate the editor or certify host discovery.
 
 ## Scope and checks
 

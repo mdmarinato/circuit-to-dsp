@@ -5,7 +5,7 @@
 - Export ideal negative-feedback networks and red LED models. Explore [21 Monotron probes](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/references.md#monotron-scope) and 65 schematic values, including oscillator integration, rail drop and delay bandwidth estimates.
 - Build [stereo plugins with an editor](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/plugins.md#stereo-and-editor). Keep hardware comparisons paused.
 
-Verification covers the same groove through both RC filters, stereo WAV export, MIDI and microphone simulations, a corrected network and an intentionally shorted pin. The VST3 stereo check renders each channel separately. Native binaries are built locally. Browser latency, arbitrary hardware, full device recognition and individual DAW behavior remain unverified.
+Verification covers the same groove through both RC filters, stereo WAV export, MIDI and microphone simulations, a corrected network and an intentionally shorted pin. The [VST3 stereo check](https://github.com/mdmarinato/circuit2dsp/actions/runs/49710186616) rendered each channel separately on Linux, Windows and Intel macOS. Native binaries are built locally. Browser latency, arbitrary hardware, full device recognition and individual DAW behavior remain unverified.
 
 For hosted AC export, install the ngspice shared library and the review dependencies. The [VPS procedure](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/deployment.md) prepares the Korg reference, checks a 0.5 V divider and restores the previous revision if a local check fails.
 
