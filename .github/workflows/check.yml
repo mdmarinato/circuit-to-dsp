@@ -21,6 +21,10 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --only-binary=:all: numpy==2.3.5 pedalboard==0.9.26
       - run: bash scripts/check_plugins.sh build/dpf
   checks:
     runs-on: ubuntu-24.04

@@ -8,4 +8,5 @@ for model in monotron_delay cgs26 differential_drive; do
   out="$work/$model"
   python3 scripts/build_plugin.py "web/references/$model.vult" --dpf "$dpf" --output "$out"
   "$work/host" "$out"/*.vst3/Contents/*/*.so "$out"/*.clap "$out"/*-ladspa.so
+  python3 scripts/check_vst3.py "$out"/*.vst3
 done

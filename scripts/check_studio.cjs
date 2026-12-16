@@ -184,6 +184,7 @@ async function auditMobileAccessibility(browser) {
       await page.fill("#ac-value-2","100");
       await page.locator("#ac-confirm").press("Space");
       await page.locator("#ac-run").press("Enter");
+      await page.locator("#ac-play").waitFor({state:"visible",timeout:65000});
       await page.locator("#ac-play").press("Enter");
       await page.locator("#music").waitFor();
       assert.match(await page.innerText("#current"),/Reviewed AC/);
@@ -740,6 +741,7 @@ async function main() {
     await page.locator("#vult").getByText(/Static Shockley/).waitFor();
     assert.match(await page.inputValue("#net"),/d2 0 out dsi/i);
     await page.evaluate(()=>load("R1 in out 1k\nC1 out 0 10n\nD1 out 0 DGE"));
+    await page.click("#validation-tab");
     await page.click("#verify");
     await page.waitForFunction(()=>validation!==null);
     assert.deepEqual(await page.evaluate(()=>[validation.fidelity,validation.dc_points?.length]),["Passed",0]);
