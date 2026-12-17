@@ -86,7 +86,9 @@ Try [Symmetric diode clipper](../examples/diode_clipper.cir) or [Schottky bypass
 
 The static junction law is `I = Is × (exp(Vak / (n × VT)) − 1)` at 27 °C. The generic `DSI` model uses Is = 1 pA and n = 1. The generic `DSCHOTTKY` model uses Is = 100 nA and n = 1.05. The generic germanium approximation `DGE` uses Is = 2 µA and n = 1.3. The red LED approximation `DRED` uses Is = 10⁻¹⁸ A and n = 2. All four models omit junction capacitance, series resistance, reverse breakdown and hardware calibration.
 
-Use fixed resistors from 1 Ω to 1 MΩ, optional fixed capacitors and up to four junctions sharing a single pair of nodes. Either polarity is allowed. The linear network must be solvable with the diodes removed. The diode voltage must respond to IN and the junction current must affect OUT. The solver reduces the linear branches to a Thevenin source at that pair and solves its monotonic current balance by bisection. The passive network size limits below also apply.
+A static ladder can also have two grounded shunts. Use resistors from IN to an intermediate node and from there to OUT, with optional resistive loads to ground. Use up to four DSI, DRED or DSCHOTTKY junctions across the two nodes. OUT current balance determines the upstream voltage at each bisection step. [Tests](../tests/test_diodes.py) check 201 DC points and 480 audio samples against ngspice. DGE stays disabled in ladders after a reverse-biased case exceeded the 10 µV limit at 22.8 µV.
+
+For a single port, use fixed resistors from 1 Ω to 1 MΩ, optional fixed capacitors and up to four junctions sharing a single pair of nodes. Either polarity is allowed. The linear network must be solvable with the diodes removed. The diode voltage must respond to IN and the junction current must affect OUT. The solver reduces the linear branches to a Thevenin source at that pair and solves its monotonic current balance by bisection. The passive network size limits below also apply.
 
 Studio compares 201 browser and compiled Vult outputs from −1 to +1 V with a 1 µV peak error limit. For matching nominal circuits, it also checks nine stored ngspice DC samples within 10 µV. Changing resistance invalidates the matching reference. The linear impulse and AC listening comparisons do not apply.
 
@@ -116,7 +118,7 @@ The [Studio comparison tools](#compare) use active circuit settings or selected 
 
 ## NPN differential drive
 
-Run `python scripts/check_drive.py` with the development dependencies. The [SPICE deck](../examples/differential_drive.sp) models a matched pair with a common tail current, finite gain, ±5 V clipping and an RC load. The [Vult model](../web/references/differential_drive.vult) uses the differential transfer and a single pole. This example does not establish arbitrary transistor import, amplifier slew rate or physical device accuracy.
+Run `python scripts/check_drive.py` with the development dependencies. The test covers 0.5 mA at 10 °C, 1 mA at 27 °C and 1.5 mA at 45 °C. The [SPICE deck](../examples/differential_drive.sp) models a matched pair with a common tail current, finite gain, ±5 V clipping and an RC load. The [Vult model](../web/references/differential_drive.vult) uses the differential transfer and a single pole. This example does not establish arbitrary transistor import, amplifier slew rate or physical device accuracy.
 
 Compare OUT over 960 samples at 48 kHz with a held 110 Hz sine. Local peak errors were 3.52 µV at 10 mV peak with gain 2 and 73.5 µV at 250 mV peak with gain 3. The [Ubuntu 24.04 check](https://github.com/mdmarinato/circuit2dsp/actions/runs/49461430950) measured 3.59 µV and 78.23 µV respectively. The regression requires less than 5 mV peak error and both clipping limits in the second run.
 

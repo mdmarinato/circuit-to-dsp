@@ -94,6 +94,9 @@ class HintsTests(TestCase):
         from circuit2dsp.sketch_readings import reading
 
         for text, kind, value in (
+            (".47µF", "capacitor", 470e-9),
+            (",5mH", "inductor", 0.0005),
+            ("47OHMS", "resistor", 47),
             ("1M2", "resistor", 1200000),
             ("2MΩ", "resistor", 2000000),
             ("4n7F", "capacitor", 4.7e-9),
@@ -183,4 +186,14 @@ class HintsTests(TestCase):
         self.assertFalse(supports_token(ink, "22"))
         self.assertTrue(supports_token(separate_digits(ink), "22"))
         ink[5:15, 20:27] = 1
+        self.assertIsNone(separate_digits(ink))
+
+    def test_three_touching_digits_require_two_bridges_and_tall_strokes(self):
+        from circuit2dsp.sketch_readings import separate_digits
+
+        ink = np.zeros((32, 80), np.uint8)
+        ink[1:31, 2:20] = ink[1:31, 27:46] = ink[1:31, 53:72] = 1
+        ink[14:16, 20:27] = ink[19:21, 46:53] = 1
+        self.assertTrue(supports_token(separate_digits(ink), "222"))
+        ink[:12, 27:46] = 0
         self.assertIsNone(separate_digits(ink))

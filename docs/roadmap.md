@@ -18,8 +18,8 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 | --- | --- | --- |
 | Read and connect | Tiny print fallback, handwritten units, terminal labels and bar orientation | Check fresh layouts, more handwriting, crossed leads and package pinouts. |
 | Correct and export | Visual pin reassignment, undo, explicit review and compiled OUT checks | Expand the independent electrical checks beyond supported networks. |
-| Active models | Ideal feedback matrix, red LED and two bounded listening stages | Extend transistor bias networks and nonlinear ports in the general converter. |
-| Monotron | C8/C9 integration, F1/F2, estimated rail drop and clock bandwidth | Resolve remaining control and power contacts and characterize the delay converter. |
+| Active models | Ideal feedback matrix, static two-shunt ladders and three matched-pair bias points | Extend transistor import and test reactive two-port networks. |
+| Monotron | C8/C9, F1/F2, PT2399 supply, reference and converter capacitor checks | Resolve remaining control and power contacts and characterize the delay converter. |
 | Performance | AudioWorklet, stereo, drums, presets, effects and MIDI controls | Measure end-to-end latency and test physical interfaces when comparisons resume. |
 | Plugins | Stereo VST3 and CLAP builds, editor and host controls | Test installation, editor interaction and automation in individual DAWs. |
 | Physical comparisons | Paused | Resume only with calibrated captures. |

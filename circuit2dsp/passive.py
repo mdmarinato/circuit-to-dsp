@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from circuit2dsp.diodes import diode_lines, diode_port
+from circuit2dsp.diodes import diode_lines, diode_port, ladder_lines
 
 
 def passive_source(graph):
@@ -98,7 +98,11 @@ def passive_source(graph):
     def expression(row):
         return " + ".join(f"({weight:.16e}) * {name}" for weight, name in zip(row, ["x", *states]))
 
-    if port:
+    if isinstance(port, dict):
+        if constraints:
+            raise ValueError("Diode ladders require passive branches.")
+        lines = ladder_lines(port, nodes, matrix, rhs)
+    elif port:
         lines = diode_lines(port, incidence, matrix, volts, nodes.index("out"), states, dynamic, update, expression)
     else:
         label = "Ideal feedback network" if constraints else "Passive network"

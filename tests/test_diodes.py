@@ -62,3 +62,13 @@ class DiodeTests(TestCase):
             history = 2*g*v - history
         with self.assertRaises(UnverifiedBlock):
             compare_filter("dynamic", net)
+
+    def test_two_grounded_ports_against_ngspice(self):
+        net = "R1 in a 1k\nR2 a out 2k\nR3 out 0 47k\nD1 a 0 DSI\nD2 0 out DSCHOTTKY"
+        for variant in (net, net + "\nD3 out 0 DRED\nD4 0 a DSI"):
+            with self.subTest(net=variant):
+                result = compare_filter("ladder", variant)
+                self.assertTrue(result.passou, result.detalhes)
+        for extra in ("C1 a 0 1n", "R4 in out 1k", "D3 a out DSI", "D3 0 a DGE"):
+            with self.subTest(extra=extra), self.assertRaises(ValueError):
+                analyze_netlist((net + "\n" + extra).encode())

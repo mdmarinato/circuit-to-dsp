@@ -54,6 +54,8 @@ For tilted photos with 2–16 detected parts and no reported break, the reader c
 
 High-contrast scans can also enter pen-stroke review. The reader requires a source outline with two leads and a visible sign pair or arrow, plus a passive component. It preserves open strokes. Unmarked four-way crossings need one unambiguous pairing of opposite arms. A red ring marks an ambiguous crossing and the affected pin assignments stay empty.
 
+Before a detached Ω, the reader can split two or three connected digits when every bridge is thin and each resulting stroke is tall and connected. A leading decimal point or comma needs separate baseline ink and an explicit unit, as in `.47µF` or `,5mH`. These remain review hints.
+
 The [handwriting reader](../circuit2dsp/sketch_readings.py) checks resistance, voltage, current, capacitance and inductance labels. Examples include `2R2`, `4k7`, `10mV`, `4,7uF` and `5mH`. It checks the number of glyphs, decimal ink and proximity to a single compatible part. A wide arch with two feet can indicate Ω. Tilted labels get a second pass aligned to the wires. Two scales must agree except for a missing leading 1 supported by a separate tall, narrow stroke. Competing values for the same part stay unresolved.
 
 The reader accepts explicit `2MΩ`, `1M2`, `4n7F` and `3m3H`. Bare `M` is ambiguous. A narrow bridge between two tall strokes before a separately identified Ω can trigger another two-scale reading. Ambiguous splits or conflicting suggestions leave the value open for review.
