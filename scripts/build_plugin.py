@@ -75,6 +75,13 @@ def build(source, dpf, output, stereo=False, editor=False):
         raise ValueError(f"Use DPF revision {DPF_REV}.")
     if editor and not (dpf / "dgl/src/pugl-upstream/include").is_dir():
         raise ValueError("Initialize the DPF pugl submodule before building the editor.")
+    if editor and sys.platform.startswith("linux"):
+        # DPF can silently produce a headless plugin when X11 is undetected.
+        pkg_config = os.environ.get("PKG_CONFIG") or "pkg-config"
+        if not shutil.which(pkg_config) or subprocess.run(
+            [pkg_config, "--exists", "gl", "x11"]
+        ).returncode:
+            raise ValueError("Linux editors require pkg-config, OpenGL and X11 development files.")
     output.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as folder:
         work = Path(folder)

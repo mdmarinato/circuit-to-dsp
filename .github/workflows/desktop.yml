@@ -36,7 +36,7 @@ jobs:
         with:
           python-version: '3.12'
       - if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libgl-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev xvfb
+        run: sudo apt-get update && sudo apt-get install -y pkg-config libgl-dev libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxfixes-dev xvfb
       - if: runner.os == 'Windows'
         shell: pwsh
         run: |
@@ -48,6 +48,9 @@ jobs:
       - name: Compile stereo VST3 and CLAP with native editor
         run: python scripts/build_plugin.py web/references/differential_drive.vult --dpf build/dpf --stereo --editor --output build/stereo
       - if: runner.os == 'Linux'
-        run: xvfb-run -a python scripts/check_stereo_plugin.py build/stereo
+        run: |
+          xvfb-run -a python scripts/check_stereo_plugin.py build/stereo
+          g++ -std=c++17 -Ibuild/dpf plugins/check_editor.cpp -o build/check-editor -ldl -lX11
+          xvfb-run -a build/check-editor build/stereo/*.clap
       - if: runner.os != 'Linux'
         run: python scripts/check_stereo_plugin.py build/stereo
