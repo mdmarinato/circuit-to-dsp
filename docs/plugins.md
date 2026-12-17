@@ -37,3 +37,9 @@ The [builder](../scripts/build_plugin.py) handles a single real input and output
 In an isolated Python environment install `python3 -m pip install numpy==2.3.5 pedalboard==0.9.26`. Run `bash scripts/check_plugins.sh build/dpf` to build the Monotron, CGS26 and differential drive. The [Linux host test](../plugins/check.cpp) loads the VST3 factory symbol and processes a tone in CLAP and LADSPA. LADSPA additionally checks reset and 44.1 kHz bypass. The [VST3 host check](../scripts/check_vst3.py) uses Pedalboard to render one second of a 440 Hz tone, test the wet control and verify 44.1 kHz bypass. DPF can report reference-count warnings when this host unloads the processor. Individual DAWs, signing and notarization remain unverified.
 
 Keep the DPF notice copied to the output directory. Check [licenses](licenses.md) and your source material before redistributing builds. Native binaries and DPF are excluded from the source release.
+
+### Linux host checks
+
+With Qtractor 1.5.4 on Debian 13, the plugin scanner listed the stereo differential drive CLAP and the shared object inside its VST3 bundle. Both reported two inputs, two outputs, three controls and an editor. The VST3 scan also logged a DPF controller initialization assertion. Treat discovery as partial evidence. Editor interaction, automation playback and reopening a Qtractor session still need a host test.
+
+[The stereo test](../scripts/check_stereo_plugin.py) runs the VST3 through Pedalboard. It restores a saved state in a second instance and checks all three controls and rendered audio. On Linux, DPF logged processor and controller lifetime warnings on teardown.

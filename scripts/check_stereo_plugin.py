@@ -21,7 +21,15 @@ def check(bundle):
     fx.wet = 0.
     fx.output_gain = .5
     assert np.allclose(fx(signal, 48000)[:, -512:], .5 * signal[:, -512:], atol=1e-5)
-    print(f"{bundle.name} passed stereo isolation, input, output and wet controls.")
+    # Simulate host session persistence across distinct plugin instances.
+    saved = fx.raw_state
+    assert saved
+    restored = load_plugin(str(bundle.resolve()))
+    restored.raw_state = saved
+    assert abs(restored.wet) < 1e-5 and abs(restored.input_gain) < 1e-5
+    assert abs(restored.output_gain - .5) < 1e-5
+    assert np.allclose(restored(signal, 48000)[:, -512:], .5 * signal[:, -512:], atol=1e-5)
+    print(f"{bundle.name} passed stereo isolation, three controls and state recall.")
 
 
 if __name__ == "__main__":

@@ -87,3 +87,7 @@ Ken Stone's [CGS26 module](https://sdiy.info/wiki/CGS_analog_logic_voltage_proce
 Studio recognizes the published [board photo](https://static.wikitide.net/sdiywikiwiki/f/fd/Cgs_photo_cgs26_analogic.jpg) and [logic drawing](https://static.wikitide.net/sdiywikiwiki/a/ae/Cgs_schem_cgs26_v12_analog_logic.gif) by SHA-256. A visual match for a resized or recompressed photo is tentative. Check it against the schematic. This lookup cannot recover hidden traces, identify an arbitrary PCB or verify the assembled hardware. The [mixer drawing](https://static.wikitide.net/sdiywikiwiki/2/29/Cgs_schem_cgs26_v12_analog_mixer.gif) stays in review. The [catalog record](../database/circuits/cgs26/record.json) stores links and fingerprints. Rights to the original drawings and photo remain with their respective owners.
 
 [Recognition tests](recognition.md) · [Studio controls](controls.md) · mdmarinato
+
+### PT2399 contact checks
+
+The [instrument audit](../circuit2dsp/monotron_audit.py) checks the R83 supply link, C34 and C38 from pin 1 to ground, C35 on reference pin 2 and C36/C37 on pins 7/8. A swapped bypass contact blocks binding. The converter bandwidth and delay remain estimates. These connections establish neither the internal clock transfer nor measured noise or distortion.

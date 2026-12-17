@@ -203,6 +203,17 @@ def instrument_values(parts):
         or pair("R80") & pair("VR6A") & set(nets.values())
     ):
         raise ValueError("Check PT2399 grounds, timing resistor and capacitor pairs.")
+    # Follow the supply link, reference bypass and two converter capacitors
+    # independently. Pin 5 is the clock output, not a supply contact.
+    if (
+        pair("C34") != {nets[1], nets[3]}
+        or pair("C38") != pair("C34")
+        or pair("R83") & set(nets.values()) != {nets[1]}
+        or pair("C35") != {nets[2], nets[3]}
+        or pair("C36") != {nets[7], nets[3]}
+        or pair("C37") != {nets[8], nets[3]}
+    ):
+        raise ValueError("Check PT2399 supply, reference and converter contacts.")
     for number, group in (
         (12, ("R82",)),
         (13, ("R77",)),

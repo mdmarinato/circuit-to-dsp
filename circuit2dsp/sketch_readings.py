@@ -171,12 +171,12 @@ def separate_voltage(crop):
 
 
 def separate_digits(crop):
-    """Split one thin bridge between two tall, otherwise separate pen strokes."""
+    """Split two or three tall strokes joined only by thin bridges."""
     _, groups, stats, _ = cv2.connectedComponentsWithStats(crop)
     wide = [
         (i, x, y, w, h)
         for i, (x, y, w, h, _) in enumerate(stats[1:], 1)
-        if h >= 16 and 1.2 * h <= w <= 1.95 * h
+        if h >= 16 and 1.2 * h <= w <= 2.85 * h
     ]
     if len(wide) != 1:
         return None
@@ -184,15 +184,21 @@ def separate_digits(crop):
     ink = groups[y : y + h, x : x + w] == i
     thin = ink.sum(axis=0) <= 0.14 * h
     runs = np.flatnonzero(np.diff(np.r_[False, thin, False])).reshape(-1, 2)
-    bridge = [(a, b) for a, b in runs if a > w * 0.24 and b < w * 0.76 and b - a >= 0.08 * h]
-    if len(bridge) != 1:
+    count = 2 if w <= 1.95 * h else 3
+    margin = w * (0.24 if count == 2 else 0.14)
+    bridges = [(a, b) for a, b in runs if a > margin and b < w - margin and b - a >= 0.08 * h]
+    if len(bridges) != count - 1:
         return None
-    a, b = bridge[0]
-    for side in (ink[:, :a], ink[:, b:]):
+    start = 0
+    for a, b in [*bridges, (w, w)]:
+        side = ink[:, start:a]
+        if count == 3 and not 0.38 * h <= a - start <= 1.1 * h:
+            return None
         if side.any(axis=1).sum() < 0.8 * h or cv2.connectedComponents(side.astype(np.uint8))[0] != 2:
             return None
-    cut = x + (a + b) // 2
-    return np.insert(crop, [cut] * max(2, h // 5), 0, axis=1)
+        start = b
+    cuts = [x + (a + b) // 2 for a, b in bridges]
+    return np.insert(crop, np.repeat(cuts, max(2, h // 5)), 0, axis=1)
 
 
 def read_strip(crops, height, *, reactive=False, extended=False):
@@ -268,8 +274,10 @@ def reading(token):
     """Require an explicit unit or an unambiguous embedded resistor multiplier."""
     if len(token) > 16:
         return None
+    if token.startswith((".", ",")):
+        token = "0" + token
     number = r"(?:[1-9]\d{0,5}|0)(?:[.,]\d+)?"
-    token = re.sub(r"(?<=\d)([kKM]?)(?:[Oo]hms?)$", r"\1Ω", token)
+    token = re.sub(r"(?<=\d)([kKM]?)(?i:ohms?)$", r"\1Ω", token)
     if re.fullmatch(number + r"[uµμ][AV]", token):
         value = float(token[:-2].replace(",", ".")) * 1e-6
         return ("source candidate", value) if value else None
