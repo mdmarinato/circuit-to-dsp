@@ -28,7 +28,7 @@ git -C build/dpf submodule update --init --recursive
 python3 scripts/build_plugin.py web/references/differential_drive.vult --dpf build/dpf --stereo --editor --output build/stereo
 ```
 
-The stereo ID differs from mono. Input gain, wet mix and output gain support host automation. Linux editor builds require the X11 and OpenGL development headers. Windows builds use MSYS2 Make and MinGW-w64 GCC in PATH with native Python and Node. macOS uses the Xcode command line tools. See the [desktop matrix](../.github/workflows/desktop.yml) for reproducible hosts and current build status. The stereo check compiles VST3 and CLAP, then renders both channels and tests automation with Pedalboard on VST3. [Verification on Linux, Windows and Intel macOS](https://github.com/mdmarinato/circuit2dsp/actions/runs/49710186616) passed for the differential drive. Windows opens the inner VST3 module. Apple Silicon remains unverified. The check does not operate the editor or certify host discovery.
+The stereo ID differs from mono. Input gain, wet mix and output gain support host automation. Linux editor builds require pkg-config and the X11 and OpenGL development headers. The builder checks for both modules before compiling. Windows builds use MSYS2 Make and MinGW-w64 GCC in PATH with native Python and Node. macOS uses the Xcode command line tools. See the [desktop matrix](../.github/workflows/desktop.yml) for reproducible hosts and current build status. The stereo check compiles VST3 and CLAP, then renders both channels and tests automation with Pedalboard on VST3. [Verification on Linux, Windows and Intel macOS](https://github.com/mdmarinato/circuit2dsp/actions/runs/49710186616) passed for the differential drive. Windows opens the inner VST3 module. Apple Silicon remains unverified. On Linux the [CLAP test host](../plugins/check_editor.cpp) also opens and closes the embedded X11 editor twice and restores automated output gain in a new instance.
 
 ## Scope and checks
 
@@ -40,6 +40,6 @@ Keep the DPF notice copied to the output directory. Check [licenses](licenses.md
 
 ### Linux host checks
 
-With Qtractor 1.5.4 on Debian 13, the plugin scanner listed the stereo differential drive CLAP and the shared object inside its VST3 bundle. Both reported two inputs, two outputs, three controls and an editor. The VST3 scan also logged a DPF controller initialization assertion. Treat discovery as partial evidence. Editor interaction, automation playback and reopening a Qtractor session still need a host test.
+With Qtractor 1.5.4 on Debian 13, the scanner listed the differential drive CLAP and the shared object inside its VST3 bundle. With pkg-config and graphics headers installed, both reported an editor, stereo I/O and three controls. An earlier build without pkg-config silently omitted the editor and logged a DPF controller assertion while scanning VST3. Editor interaction, automation playback and reopening a full Qtractor session still need a DAW test.
 
 [The stereo test](../scripts/check_stereo_plugin.py) runs the VST3 through Pedalboard. It restores a saved state in a second instance and checks all three controls and rendered audio. On Linux, DPF logged processor and controller lifetime warnings on teardown.
