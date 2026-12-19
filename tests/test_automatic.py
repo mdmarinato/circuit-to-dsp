@@ -10,7 +10,8 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from circuit2dsp.converter import ROOT, analyze_netlist
-from circuit2vult.automatic import convert
+from circuit2vult.automatic import compare_graphs, convert, read_components
+from scripts.review_raster_rc import review_image
 
 CLI = ROOT / "circuit2vult/circuit2vult.py"
 EXAMPLES = ROOT / "examples"
@@ -100,3 +101,23 @@ class AutomaticConversionTests(unittest.TestCase):
         reference.write_text(deck.replace("10k", "10000").replace(" a ", " mid "))
         result = convert(source, self.out, reference)
         self.assertEqual(result["reference"]["nodes"]["a"], "mid")
+
+    def test_image_suffixes_use_the_scan_reader(self):
+        path = ROOT / "fixtures/raster/high_pass_scan.pdf"
+        image = review_image(path, {"pdf_sha256": sha256(path.read_bytes()).hexdigest()})
+        for suffix in (".PNG", ".jpeg", ".JPEG"):
+            with self.subTest(suffix=suffix):
+                scan = self.work / ("input" + suffix)
+                image.save(scan)
+                packet = {"pdf_sha256": sha256(scan.read_bytes()).hexdigest()}
+                self.assertEqual(review_image(scan, packet).size, image.size)
+        self.invoke(self.work / "input.PNG", "--reference", EXAMPLES / "rc_high_pass.cir")
+        report = json.loads((self.out / "report.json").read_text())
+        self.assertEqual(report["input_kind"], "scan")
+        self.assertEqual(report["reference"]["status"], "matched")
+
+    def test_reference_values_do_not_round_to_a_false_match(self):
+        graph = read_components(b"R1 in out 1k\nC1 out 0 100n")
+        reference = read_components(b"R1 in out 1.0000000000000000000000000000001k\nC1 out 0 100n")
+        with self.assertRaisesRegex(ValueError, "R1 value"):
+            compare_graphs(graph, reference)

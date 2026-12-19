@@ -1,7 +1,7 @@
 """Generate an auditable circuit and publish only measured Vult exports."""
 
 import json
-from decimal import Decimal
+from fractions import Fraction
 from hashlib import sha256
 import re
 from io import BytesIO
@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 from circuit2dsp.circuit_graph import SCALE, parse_text_netlist, to_netlist
 from circuit2dsp.converter import PdfImportError, analyze_graph, read_pdf_circuit
 from circuit2vult.validate import UnverifiedBlock, check_netlist, compare_filter
+from scripts.review_raster_rc import RASTER_IMAGE_FORMATS, propose_scan
 
 
 def read_components(data):
@@ -29,10 +30,8 @@ def read_graph(path, data, digest):
         else:
             check_netlist(statements)
             return graph, "pdf"
-    elif path.suffix.lower() not in {".png", ".gif", ".jpg", ".jpeg"}:
+    elif path.suffix.lower() not in RASTER_IMAGE_FORMATS:
         return read_components(data), "netlist"
-
-    from scripts.review_raster_rc import propose_scan
 
     proposal = propose_scan(path, {"automatic": True, "pdf_sha256": digest})
     draft = proposal.get("draft_review")
@@ -54,7 +53,7 @@ def value(part):
     if part["value"] is None:
         return literal
     number, suffix = re.fullmatch(r"([0-9.]+)([a-z]*)", literal).groups()
-    return Decimal(number) * Decimal(str(SCALE[suffix]))
+    return Fraction(number) * Fraction(str(SCALE[suffix]))
 
 
 def compare_graphs(graph, reference):
