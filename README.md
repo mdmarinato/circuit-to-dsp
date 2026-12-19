@@ -5,9 +5,11 @@
 
 Convert supported schematics and netlists into Vult DSP code. Listen to the circuit, change component values and compare the result with a reference model.
 
-**[Open Circuit2DSP Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download Circuit2DSP 0.7.0](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.7.0/circuit2dsp-0.7.0.tar.gz)**
+**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · [Stable 0.7.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.7.0) · [Install and verify](docs/install.md)
 
-[Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.7.0/SHA256SUMS.txt)
+**[Test 0.8.0-rc.1](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.8.0-rc.1)** · [ZIP](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0-rc.1/circuit2dsp-0.8.0-rc.1.zip) · [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0-rc.1/circuit2dsp-0.8.0-rc.1.tar.gz) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0-rc.1/SHA256SUMS.txt)
+
+Compare two circuits during playback, isolate bass or drums and record a WAV. The [local CLI](docs/build.md#automatic-conversion) checks supported Vult exports against ngspice and can compare a scan with a KiCad reference.
 
 **Working with a private design?** [Run Studio locally](docs/install.md#run-locally). Online conversion sends the schematic or netlist to the server.
 
@@ -15,7 +17,7 @@ Convert supported schematics and netlists into Vult DSP code. Listen to the circ
 
 1. Open **Circuit library**, choose **Filters → RC low-pass** and press **Listen**.
 2. Move the R1 slider to hear the cutoff change. Press **Reset** to restore the original value.
-3. Open **[Play music](docs/controls.md#play-music)** and start **Groove**. Switch to **RC high-pass** without stopping the beat. Choose **Hear original** to bypass the circuit, then record a WAV.
+3. Open **[Play music](docs/controls.md#play-music)** and start **Groove**. Choose **Drums only** and switch between **A** (RC low-pass) and **B** (RC high-pass). Choose **Hear original** to bypass the circuit, then record a WAV.
 4. Choose **Inspector → Validation → Run validation**, then **Export Vult**.
 
 ## Guides
@@ -36,9 +38,9 @@ Convert supported schematics and netlists into Vult DSP code. Listen to the circ
 
 Follow the [build guide](docs/build.md) to install the test dependencies. Run `make verify` for circuit, recognition and browser checks.
 
-[All guides](docs/README.md) · [Architecture](docs/architecture.md) · [Development changes](CHANGELOG.md#unreleased) · [Roadmap](docs/roadmap.md)
+[All guides](docs/README.md) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
-[Current release 0.7.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.7.0) · [Historical release 0.3.2](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2)
+[Stable release 0.7.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.7.0) · [Historical release 0.3.2](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2)
 
 ## Support and security
 

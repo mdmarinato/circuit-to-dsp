@@ -19,6 +19,8 @@ Follow the [build guide](../docs/build.md) and run the checks that exercise your
 
 Use a verified commit on `main`. Record the changes and test limits in the [changelog](../CHANGELOG.md). Update both npm manifests, the version and release link in Studio, the root download links and the installation guide. Write the download links, changes, test results and remaining limits in `downloads/vX.Y.Z/README.md`. Check redistribution rights for fixtures and preserve third-party credits.
 
-Push the matching `vX.Y.Z` tag to run the [release workflow](../.github/workflows/release.yml). It runs the checks, builds the source archive, packages the standalone player and appends the archive hash and maintainer credit to the release notes. Download the three assets, verify both hashes and save the published `SHA256SUMS.txt` alongside the versioned notes. [Hosting](../docs/deployment.md) is a separate step.
+Run `bash scripts/package_release.sh vVERSION release` from a clean checkout to test packaging in a new directory. Push the matching tag to run the [release workflow](../.github/workflows/release.yml). It runs the checks, builds ZIP and tar.gz archives and packages the standalone player. Download all four assets, verify the three hashes and save the published `SHA256SUMS.txt` alongside the versioned notes. [Hosting](../docs/deployment.md) is a separate step.
 
-Keep the first release and the latest stable release public. After verifying a new release, move the previous stable release to drafts. Preserve the tags, assets and changelog. Link historical entries to their source tags.
+Use `vX.Y.Z-rc.N` for public testing. The workflow marks candidates as pre-releases and keeps the current stable release as Latest. Publish a stable `vX.Y.Z` only after approval.
+
+Keep the first release and the latest stable release public. After verifying a new stable release, move the previous stable release and superseded candidates to drafts. Preserve the tags, assets and changelog. Link historical entries to their source tags.

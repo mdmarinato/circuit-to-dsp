@@ -14,7 +14,7 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 The [automatic CLI](build.md#automatic-conversion) uses the Studio graph reader and verifies the generated model before writing an export. The [native KiCad reader](build.md#native-kicad-input-and-reference-checks) supports single-sheet RLC, ideal amplifier and supported diode designs as inputs or independent references. Open leads, joined inductor terminals and reversed follower inputs remain blocked. Single-port and grounded two-shunt RC diode exports require two [transient checks](validation.md#reactive-diode-comparison). Tests cover both orientations of capacitors and inductors connected to IN.
 
-[Release 0.7.0](../downloads/v0.7.0/README.md) brings the recognition, modeling and performance changes together. The original source and its proposed graph stay available after corrections.
+[0.8.0-rc.1](../downloads/v0.8.0-rc.1/README.md) combines verified exports with continuous [A/B playback](controls.md#play-music). Before the stable release, audition the isolated parts, check a recorded take and repeat the reference comparison with a new drawing.
 
 | Area | Implemented | Next verification |
 | --- | --- | --- |
@@ -27,6 +27,8 @@ The [automatic CLI](build.md#automatic-conversion) uses the Studio graph reader 
 | Physical comparisons | Paused | Resume only with calibrated captures. |
 
 ### Previous milestones
+
+[Release 0.7.0](../downloads/v0.7.0/README.md) brings the recognition, modeling and performance changes together. The original source and its proposed graph stay available after corrections.
 
 [Release 0.6.0](../downloads/v0.6.0/README.md) connects reviewed AC circuits to [music playback and recording](controls.md#play-music). It adds [native Linux builds](plugins.md), split-wire crossing checks, more handwriting formats and a [17-probe Monotron](references.md#monotron-scope) with 58 schematic values.
 

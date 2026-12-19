@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import re
 import unittest
 
 
@@ -18,11 +19,21 @@ class ReleaseTest(unittest.TestCase):
         studio = (ROOT / "web/circuit-studio.html").read_text()
         self.assertIn(f'<title>Circuit2DSP {version} ', studio)
         self.assertIn(f'href="{url}"', studio)
+        for page in ("workbench.html", "lab.html.in", "monotron.html"):
+            text = (ROOT / "web" / page).read_text()
+            self.assertIn(f"Circuit2DSP {version}", text)
+        for page in ("circuit-studio.html", "music.js", "music-worklet.js"):
+            text = (ROOT / "web" / page).read_text()
+            versions = re.findall(r"\.(?:js|css)\?v=([\w.-]+)", text)
+            self.assertEqual(set(versions), {version}, page)
         readme = (ROOT / "README.md").read_text()
         self.assertIn(url, readme)
         notes = (ROOT / "downloads" / f"v{version}" / "README.md").read_text()
         download = f"https://github.com/mdmarinato/circuit2dsp/releases/download/v{version}"
         archive = f"{download}/circuit2dsp-{version}.tar.gz"
+        zip_url = f"{download}/circuit2dsp-{version}.zip"
+        self.assertIn(zip_url, readme)
+        self.assertIn(zip_url, notes)
         self.assertIn(archive, readme)
         self.assertIn(f"{download}/SHA256SUMS.txt", readme)
         self.assertIn(archive, notes)

@@ -27,15 +27,7 @@ jobs:
           node-version: '22'
       - name: Package the tagged source and POC 00 reference
         shell: bash
-        run: |
-          version="$(node -p 'require("./package.json").version')"
-          test "$GITHUB_REF_NAME" = "v$version"
-          mkdir release
-          git archive --format=tar.gz --prefix="circuit2dsp-$version/" HEAD > "release/circuit2dsp-$version.tar.gz"
-          cp web/monotron.html release/poc-00.html
-          cd release
-          sha256sum circuit2dsp-*.tar.gz poc-00.html > SHA256SUMS.txt
-          sha256sum -c SHA256SUMS.txt
+        run: bash scripts/package_release.sh "$GITHUB_REF_NAME" release
       - name: Publish verified package
         env:
           GH_TOKEN: ${{ github.token }}
@@ -48,6 +40,10 @@ jobs:
             cat "$notes"
             printf '\nArchive SHA-256 `%s`\n\nmdmarinato\n' "$digest"
           } > "$RUNNER_TEMP/notes.md"
-          gh release create "$GITHUB_REF_NAME" release/* \
+          flags=()
+          if [[ "$version" == *-rc.* ]]; then
+            flags+=(--prerelease --latest=false)
+          fi
+          gh release create "$GITHUB_REF_NAME" release/* "${flags[@]}" \
             --verify-tag --title "Circuit2DSP ${GITHUB_REF_NAME#v}" \
             --notes-file "$RUNNER_TEMP/notes.md"

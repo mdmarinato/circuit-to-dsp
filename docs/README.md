@@ -2,6 +2,8 @@
 
 ## Use Studio
 
+[Try the 0.8.0 release candidate](install.md#try-the-audio-controls) · [Test checklist](../downloads/v0.8.0-rc.1/README.md)
+
 - [Install and verify](install.md) covers the packaged source, checksums and local setup.
 - [Controls](controls.md) explains the circuit library, listening probe, switches and potentiometer.
 - [Play music](controls.md#play-music) explains recording, audio files, line input and MIDI.
