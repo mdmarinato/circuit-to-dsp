@@ -75,6 +75,19 @@ class AutomaticConversionTests(unittest.TestCase):
         self.assertEqual(report["measurement"]["source_sha256"],
                          sha256((self.out / "Circuit.vult").read_bytes()).hexdigest())
 
+    def test_batch_report_keeps_failures_and_missing_evidence(self):
+        from scripts.report_netlists import measure
+
+        self.assertFalse(measure(self.work)["passed"])
+        (self.work / "fast.cir").write_text("R1 in out 1k\nC1 out 0 10n\nD1 out 0 DGE")
+        (self.work / "unknown.cir").write_text("R1 in out 1k\nD1 out 0 mystery")
+        (self.work / "valid.cir").write_bytes((EXAMPLES / "rc_low_pass.cir").read_bytes())
+        report = measure(self.work)
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["counts"], {"passed": 1, "failed": 1, "unverified": 1})
+        self.assertIn("reason", report["cases"]["unknown.cir"])
+        self.assertIn("runs", report["cases"]["fast.cir"]["measurement"])
+
     def test_ambiguous_inputs_and_controls_do_not_export(self):
         path = self.work / "directive.cir"
         path.write_text("R1 in out 10k\nC1 out 0 100n\n.tran 1u 10m\n")
