@@ -27,6 +27,8 @@ Choose a filter and open **Play music**. Set **Monitor** low, press **Start**, t
 
 Try RC low-pass on A and RC high-pass on B. Set Wet to 100%, choose **Drums only** and listen for the kick on A and the hats on B. **Hear original** bypasses processing. Selecting A or B restores processing, sets a fully dry mix to 100% wet and sends a solo drum kit through the circuit. Library changes affect A. B stays available for comparison.
 
+The engine allows seven frames at 48 kHz (about 0.146 ms) for the filters used by circuits that process audio at 96 kHz. The original input, parallel drums and both circuit paths share this timing even when neither circuit uses oversampling. Drive changes leave the original input untouched. Each circuit and effect retains its own phase response and delay.
+
 | Source | How to play |
 | --- | --- |
 | Groove | **Full groove** combines bass and plucks with the selected drum pattern. **Bass only** mutes plucks and both drum routes while preserving the kit settings. **Drums only** mutes pitched notes and selects Breakbeat if the pattern was Off. Set drum level and tempo between 60 and 180 BPM. |

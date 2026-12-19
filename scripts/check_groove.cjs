@@ -8,8 +8,9 @@ module.exports=async function checkGroove(page) {
     function circuit(id) {
       const item=library.find(e=>e.id===id);
       return isolated(item.netlist,()=>{
+        if (diodeNetwork()) fs=96000;
         build();
-        return {C,N,M,Ainv,port:Ainv.port,probe:NI.out,rate:48000};
+        return {C,N,M,Ainv,port:Ainv.port,probe:NI.out,rate:fs};
       });
     }
     function render(id,settings={},reference) {
@@ -33,8 +34,37 @@ module.exports=async function checkGroove(page) {
       initial:rms(switched.subarray(0,8000),low),
       second:rms(switched.subarray(8480,24000),high.subarray(8480)),
       restored:rms(switched.subarray(24480),low.subarray(24480)),
-      bypass:rms(compare(0),original('rc-low-pass'))
+      bypass:rms(compare(0),original('rc-low-pass')),
+      parallel:rms(render('rc-low-pass',{wet:0,route:'parallel'}),original('rc-low-pass'))
     };
+    // Reverse a fade across 128-frame worklet blocks. A Drive change must not
+    // rescale the seven dry samples still in flight from the previous block.
+    function mixedRates(a,b) {
+      const engine=new PerformanceEngine({mode:'line',config:circuit(a),reference:circuit(b),
+        channels:2,controls:{...controls,wet:0,volume:0}});
+      const input=[new Float32Array(1024),new Float32Array(1024)];
+      input[0][0]=.5;
+      input[1][126]=-.75;
+      for (let i=256;i<1024;i++) {
+        input[0][i]=.3*Math.sin(i*.4);
+        input[1][i]=.2*Math.cos(i*.7);
+      }
+      const pcm=new Float32Array(2048), monitor=input.map(x=>new Float32Array(x.length));
+      let peaks;
+      for (let start=0;start<1024;start+=128) {
+        engine.controls.listenB=(start>=128 && start<384) || start>=512;
+        engine.controls.gain=start<128?2:.5;
+        const block=channels=>channels.map(x=>x.subarray(start,start+128));
+        engine.render(block(input),block(monitor),pcm.subarray(start*2,(start+128)*2));
+        if (!start) peaks=[0,1,2,3].map(j=>{
+          const trace=engine.scope.filter((_,i)=>i%4===j).map(Math.abs);
+          return trace.indexOf(Math.max(...trace));
+        });
+      }
+      const expected=Float32Array.from(pcm,(_,i)=>input[i%2][(i>>1)-7]??0);
+      return {peaks,recording:rms(pcm,expected),monitor:monitor.map(x=>rms(x))};
+    }
+    const rates=[mixedRates('rc-high-pass','diode-clipper'),mixedRates('diode-clipper','rc-high-pass')];
     const isolation=[];
     for (const route of ['send','parallel']) {
       const bass={part:'bass',route}, drums={part:'drums',route};
@@ -46,7 +76,7 @@ module.exports=async function checkGroove(page) {
         drums:rms(render('rc-low-pass',drums)),
         toneLeak:rms(render('rc-low-pass',{...drums,drumLevel:0}))});
     }
-    return {ab,isolation,low:rms(low),high:rms(high),difference:rms(low,high),
+    return {ab,rates,isolation,low:rms(low),high:rms(high),difference:rms(low,high),
       dry:rms(original('rc-low-pass'),original('rc-high-pass')),
       kit:rms(render('rc-high-pass',{part:'drums'})),
       mute:rms(render('rc-high-pass',{part:'drums',drums:'off'})),
@@ -54,7 +84,9 @@ module.exports=async function checkGroove(page) {
   });
   assert.ok(result.low>.001 && result.high>.001 && result.difference>.05);
   assert.equal(result.dry,0);
-  assert.deepEqual(result.ab,{initial:0,second:0,restored:0,bypass:0});
+  assert.deepEqual(result.ab,{initial:0,second:0,restored:0,bypass:0,parallel:0});
+  for (const rate of result.rates)
+    assert.deepEqual(rate,{peaks:[7,7,7,7],recording:0,monitor:[0,0]});
   assert.ok(result.kit>.001 && result.routing>.005);
   assert.equal(result.mute,0);
   for (const mix of result.isolation) {
