@@ -28,6 +28,19 @@
     <button id="music-record" aria-pressed="false" disabled>Record</button>
     <button id="music-save" disabled>Save take WAV</button>
   </div>
+  <div class="music-ab" role="group" aria-label="Compare circuits">
+    <div>
+      <button id="hear-a" aria-pressed="true">A</button>
+      <button id="choose-a" aria-haspopup="dialog" aria-controls="library">Choose circuit A</button>
+      <canvas id="trace-a" width="480" height="76" role="img" aria-label="Input and circuit A response"></canvas>
+    </div>
+    <div>
+      <button id="hear-b" aria-pressed="false">B</button>
+      <select id="choose-b" aria-label="Circuit B"></select>
+      <canvas id="trace-b" width="480" height="76" role="img" aria-label="Input and circuit B response"></canvas>
+    </div>
+  </div>
+  <p class="trace-key"><span>Input</span> · <b>A</b> Studio probe · <b>B</b> Circuit OUT · 10 ms before effects, left channel</p>
   <div class="music-mixer">
     <div class="mix-strip" role="group" aria-labelledby="source-title">
       <h3 id="source-title">Input <span class="beat-meter" aria-hidden="true"></span></h3>

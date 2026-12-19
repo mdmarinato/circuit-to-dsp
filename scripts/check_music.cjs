@@ -28,6 +28,19 @@ module.exports=async function checkMusic(browser, url) {
     assert.match(await page.innerText("#music-tip"),/drums are muted/);
     assert.ok(await page.isEnabled("#music-record"));
     await page.click("#music-record");
+    await page.selectOption("#choose-b","rlc-band-pass");
+    assert.equal(await page.getAttribute("#hear-b","aria-pressed"),"true");
+    assert.match(await page.innerText("#music-route"),/B · Series RLC band-pass/);
+    await page.waitForFunction(()=>["trace-a","trace-b","music-trace"].every(id=>
+      document.getElementById(id).getContext("2d").getImageData(0,0,480,76).data.some(x=>x)));
+    await page.click("#hear-a");
+    assert.equal(await page.getAttribute("#hear-a","aria-pressed"),"true");
+    await page.click("#hear-b");
+    await page.click("#music-bypass");
+    assert.equal(await page.innerText("#music-route"),"Original input");
+    await page.click("#hear-a");
+    assert.equal(await page.getAttribute("#music-bypass","aria-pressed"),"false");
+    assert.equal(await page.getAttribute("#music-record","aria-pressed"),"true");
     await page.waitForTimeout(600);
     await page.click("#music-stop");
     const downloading=page.waitForEvent("download");

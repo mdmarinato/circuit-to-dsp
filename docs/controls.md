@@ -23,6 +23,10 @@ Open **Compare with original** alongside the bench. **Open source file** provide
 
 Choose a filter and open **Play music**. Set **Monitor** low, press **Start**, then move **Wet** between dry input and processed output. The waveform and recording follow the mix before monitor gain. The meter and voltage comparisons on the bench keep their own test signal and solver state. **Listen** and **Play music** stop each other.
 
+**Compare two circuits.** A follows the Studio circuit, component settings and listening probe. Click its name to open the library. Choose a second simulation from the B menu to hear its OUT at stock settings. Press **A** or **B** to crossfade over 10 ms without restarting the source or the recording. Both models run continuously. The gray line shows the source and each colored line shows the corresponding normalized response before effects. The Output trace follows the recorded mix. These are left-channel audio traces, not calibrated voltage measurements.
+
+Try RC low-pass on A and RC high-pass on B. Set Wet to 100%, choose **Drums only** and listen for the kick on A and the hats on B. **Hear original** bypasses processing. Selecting A or B restores processing, sets a fully dry mix to 100% wet and sends a solo drum kit through the circuit. Library changes affect A. B stays available for comparison.
+
 | Source | How to play |
 | --- | --- |
 | Groove | **Full groove** combines bass and plucks with the selected drum pattern. **Bass only** mutes plucks and both drum routes while preserving the kit settings. **Drums only** mutes pitched notes and selects Breakbeat if the pattern was Off. Set drum level and tempo between 60 and 180 BPM. |
