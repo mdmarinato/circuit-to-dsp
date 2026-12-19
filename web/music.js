@@ -322,7 +322,9 @@ window.music = (() => {
       s.proc.onaudioprocess=e=>{
         const channels=buffer=>Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));
         try {
-          engine.render(channels(e.inputBuffer),channels(e.outputBuffer),pcm);
+          // Chromium can supply a null buffer for a source with zero input channels.
+          const input=e.inputBuffer?channels(e.inputBuffer):[];
+          engine.render(input,channels(e.outputBuffer),pcm);
           receive(s,{pcm,scope:engine.scope,position:engine.position,record:rec,done:engine.done,beat:(engine.groove.tick>>2)%4});
         } catch(error) {receive(s,{error:error.message});}
       };

@@ -95,7 +95,18 @@ async function checkStandaloneImports(browser) {
         body: "globalThis.unverifiedReader = true",
       });
     });
+    // Exercise the standalone playback path without a microphone or AudioWorklet.
+    await page.addInitScript(() => Object.defineProperty(BaseAudioContext.prototype, "audioWorklet", {value: undefined}));
     await page.goto(url + "/circuit-studio.html");
+    await page.click("#perform");
+    await page.click("#music-start");
+    await page.waitForFunction(() => document.querySelector("#music").dataset.engine === "fallback");
+    await page.click("#music-record", {timeout: 5000});
+    const beat = await page.locator(".beat-meter .beat").elementHandle({timeout: 5000});
+    await page.waitForFunction(first => !first.classList.contains("beat"), beat, {timeout: 5000});
+    await page.click("#music-stop");
+    assert.ok(await page.isEnabled("#music-save"), "Standalone groove should produce a take");
+    await page.click("#music-close");
     assert.match(await page.locator("#import-privacy").textContent(), /in your browser/);
     await page.setInputFiles("#file", "examples/loaded_rc.cir");
     await page.locator('#import-status[data-state="recognized"]').waitFor();

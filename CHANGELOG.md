@@ -9,6 +9,7 @@ See the [roadmap](docs/roadmap.md#status-and-next-work) for pending verification
 ## 0.8.0-rc.1 · 2026-12-19
 
 - [Compare two circuits](docs/controls.md#play-music) without restarting the groove or the recording. A follows the selected probe and B plays a second circuit at its default settings. Isolate the bass or drums and choose how to route the kit.
+- Fix playback and recording for locally opened Studio pages when the browser supplies no audio input buffer.
 - Check additional handwritten units and PT2399 pin connections. Exercise Linux CLAP editor startup and state recall.
 - Check KiCad diode symbols, explicit junction models and anode/cathode assignments before comparing compiled Vult with ngspice.
 - [Read a KiCad schematic or XML netlist](docs/build.md#native-kicad-input-and-reference-checks) directly or compare it with an independently traced PDF or scan.

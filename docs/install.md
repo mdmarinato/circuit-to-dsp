@@ -12,7 +12,9 @@ In PowerShell run `Get-FileHash -Algorithm SHA256 .\circuit2dsp-0.8.0-rc.1.zip`.
 
 ## Try the audio controls
 
-Extract the entire archive. Open `web/circuit-studio.html` in a desktop browser, select **Play music → Groove** and press **Start**. Try [comparing two filters](controls.md#play-music). Keep the adjacent scripts and styles in place. If your browser restricts local files, start the service below. Use the service for server-side conversion and Vult export.
+Extract the entire archive. Open `web/circuit-studio.html` in a desktop browser, select **Play music → Groove** and press **Start**. Try [comparing two filters](controls.md#play-music). Keep the adjacent scripts and styles in place. For server-side conversion and Vult export, start the service below.
+
+If your browser restricts local files, run `py -m http.server 8000 --bind 127.0.0.1 --directory web` in PowerShell from the extracted folder. On Linux or macOS use `python3` instead of `py`. Open **http://127.0.0.1:8000/circuit-studio.html** to use the audio controls. Press Ctrl+C to stop the server.
 
 ## Run locally
 
