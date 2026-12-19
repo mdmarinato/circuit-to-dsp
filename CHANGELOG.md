@@ -4,15 +4,18 @@
 
 ## Unreleased
 
+See the [roadmap](docs/roadmap.md#status-and-next-work) for pending verification and coverage.
+
+## 0.8.0-rc.1 · 2026-12-19
+
+- [Compare two circuits](docs/controls.md#play-music) without restarting the groove or the recording. A follows the selected probe and B plays a second circuit at its default settings. Isolate the bass or drums and choose how to route the kit.
+- Check additional handwritten units and PT2399 pin connections. Exercise Linux CLAP editor startup and state recall.
 - Check KiCad diode symbols, explicit junction models and anode/cathode assignments before comparing compiled Vult with ngspice.
 - [Read a KiCad schematic or XML netlist](docs/build.md#native-kicad-input-and-reference-checks) directly or compare it with an independently traced PDF or scan.
 - [Convert a schematic or netlist](docs/build.md#automatic-conversion) and save the measured Vult export, netlist and pin evidence together. Explicit SPICE simulation failures now exit nonzero.
-
 - Studio explains where imported circuits are processed. The Python service asks browsers and proxies to avoid caching conversion results and upload errors.
 - Standalone PDF import now verifies the PDF.js reader and worker before opening a document. Text netlists still work offline.
 - The [guides](docs/README.md) link to release checksums, private local setup and the corrected ngspice license.
-
-See the [roadmap](docs/roadmap.md#status-and-next-work) for pending verification and coverage.
 
 ## 0.7.0 · 2026-12-16
 
