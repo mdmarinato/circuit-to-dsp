@@ -60,9 +60,12 @@ For diode circuits with fixed resistors and optional capacitors, use numbered re
 
 ```sh
 python circuit2vult/circuit2vult.py fixtures/kicad/diode_clipper.kicad_sch --reference examples/diode_clipper.cir --out build/ki-clipper
+python circuit2vult/circuit2vult.py fixtures/kicad/diode_ac_coupled.kicad_sch --reference examples/diode_ac_coupled.cir --out build/ki-coupled
 ```
 
 The [antiparallel clipper](../fixtures/kicad/diode_clipper.kicad_sch) uses two ideal silicon junctions. Check `measurement` in `report.json` for the 201-point DC sweep and 480 samples of a 1 kHz sine at 48 kHz. These checks use the same 27 °C junction law in Vult and ngspice. They do not characterize a manufactured diode.
+
+The [AC-coupled Schottky fixture](../fixtures/kicad/diode_ac_coupled.kicad_sch) feeds a 220 nF capacitor into a loaded 3.3 kΩ stage. Check `reference.status` for the pin and value match, then `measurement.runs` for both transient comparisons. Replacing 220 nF with 22 nF in the schematic must block export against the original reference.
 
 ## Experimental CLI validation
 

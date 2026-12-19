@@ -122,6 +122,24 @@ class KiCadImportTests(unittest.TestCase):
         self.assertEqual(result["measurement"]["audio_samples"], 480)
 
     @unittest.skipUnless(shutil.which("kicad-cli"), "requires KiCad CLI")
+    def test_native_input_capacitor_and_schottky_transients(self):
+        source = KICAD / "diode_ac_coupled.kicad_sch"
+        reference = ROOT / "examples/diode_ac_coupled.cir"
+        result = convert(source, self.work / "coupled", reference)
+        self.assertEqual(result["reference"]["status"], "matched")
+        self.assertEqual(result["analysis"], "tran")
+        self.assertEqual(result["status"], "passed")
+        parts = {part["id"]: part for part in result["graph"]["components"]}
+        self.assertEqual(parts["c1"]["origin"]["pin_nets"], {"1": "IN", "2": "/AC"})
+        self.assertEqual(parts["d1"]["origin"]["pin_nets"], {"1": "/GND", "2": "/OUT"})
+
+        changed = self.work / "wrong-value.kicad_sch"
+        changed.write_bytes(source.read_bytes().replace(b'"220n"', b'"22n"'))
+        with self.assertRaisesRegex(ValueError, "C1 value"):
+            convert(changed, self.work / "wrong", reference)
+        self.assertFalse((self.work / "wrong").exists())
+
+    @unittest.skipUnless(shutil.which("kicad-cli"), "requires KiCad CLI")
     def test_native_schematics_match_pdf_or_reject_faults(self):
         for name in ("rc", "rc_rotated_fields", "high_pass", "high_pass_short", "series_rlc", "sallen_key"):
             with self.subTest(name=name):
