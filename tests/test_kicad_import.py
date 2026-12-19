@@ -24,6 +24,26 @@ RC = b"""<export>
 </nets></export>"""
 
 
+BRIDGE = b"""<export>
+<design><sheet number="1" name="/"/></design>
+<components>
+  <comp ref="R1"><value>2k2</value><libsource part="R"/></comp>
+  <comp ref="R2"><value>10k</value><libsource part="R"/></comp>
+  <comp ref="R3"><value>4k7</value><libsource part="R"/></comp>
+  <comp ref="D1"><value>DSCHOTTKY</value><libsource part="D_Schottky"/></comp>
+</components>
+<nets>
+  <net name="/IN"><node ref="R1" pin="1" pintype="passive"/></net>
+  <net name="/MID"><node ref="R1" pin="2" pintype="passive"/>
+                   <node ref="R2" pin="1" pintype="passive"/>
+                   <node ref="D1" pin="2" pinfunction="A" pintype="passive"/></net>
+  <net name="/OUT"><node ref="R2" pin="2" pintype="passive"/>
+                   <node ref="R3" pin="1" pintype="passive"/>
+                   <node ref="D1" pin="1" pinfunction="K" pintype="passive"/></net>
+  <net name="/GND"><node ref="R3" pin="2" pintype="passive"/></net>
+</nets></export>"""
+
+
 class KiCadImportTests(unittest.TestCase):
     def setUp(self):
         directory = TemporaryDirectory()
@@ -57,6 +77,49 @@ class KiCadImportTests(unittest.TestCase):
         ):
             with self.subTest(xml=invalid), self.assertRaises(ValueError):
                 read_kicad(invalid)
+
+    def test_schottky_bridge_compares_polarity_before_export(self):
+        xml = self.work / "bridge.xml"
+        xml.write_bytes(BRIDGE)
+        reference = ROOT / "examples/diode_bridge_arm.cir"
+        result = convert(xml, self.work / "bridge", reference)
+        self.assertEqual(result["status"], "passed")
+        self.assertEqual(result["analysis"], "dc_tran")
+        diode = result["graph"]["components"][-1]
+        self.assertEqual(diode["origin"]["pin_nets"], {"1": "/OUT", "2": "/MID"})
+        nodes = result["reference"]["nodes"]
+        self.assertEqual([(pin["role"], nodes[pin["node"]]) for pin in diode["pins"]],
+                         [("anode", "a"), ("cathode", "out")])
+        anode = b'pin="2" pinfunction="A"'
+        cathode = b'pin="1" pinfunction="K"'
+        xml.write_bytes(BRIDGE.replace(anode, b"TEMP").replace(cathode, anode).replace(b"TEMP", cathode))
+        with self.assertRaisesRegex(ValueError, "D1 pin anode"):
+            convert(xml, self.work / "reversed", reference)
+        self.assertFalse((self.work / "reversed").exists())
+
+    def test_diode_models_and_pin_evidence(self):
+        for symbol, model in ((b"D", b"DSI"), (b"D_Small", b"DGE"), (b"LED_Small", b"DRED")):
+            graph = read_kicad(BRIDGE.replace(b"D_Schottky", symbol).replace(b"DSCHOTTKY", model))
+            self.assertEqual(graph["components"][-1]["literal"], model.decode().lower())
+        for invalid in (
+            BRIDGE.replace(b'pinfunction="K"', b'pinfunction="A"'),
+            BRIDGE.replace(b'pinfunction="A"', b''),
+            BRIDGE.replace(b"DSCHOTTKY", b"1N5819"),
+            BRIDGE.replace(b"DSCHOTTKY", b"DSI"),
+            BRIDGE.replace(b"D_Schottky", b"LED"),
+            BRIDGE.replace(b"D_Schottky", b"D_Zener"),
+        ):
+            with self.subTest(xml=invalid), self.assertRaisesRegex(ValueError, "D1"):
+                read_kicad(invalid)
+
+    @unittest.skipUnless(shutil.which("kicad-cli"), "requires KiCad CLI")
+    def test_native_antiparallel_clipper(self):
+        result = convert(KICAD / "diode_clipper.kicad_sch", self.work / "clipper",
+                         ROOT / "examples/diode_clipper.cir")
+        self.assertEqual(result["status"], "passed")
+        self.assertEqual(result["reference"]["status"], "matched")
+        self.assertEqual(result["measurement"]["dc_points"], 201)
+        self.assertEqual(result["measurement"]["audio_samples"], 480)
 
     @unittest.skipUnless(shutil.which("kicad-cli"), "requires KiCad CLI")
     def test_native_schematics_match_pdf_or_reject_faults(self):

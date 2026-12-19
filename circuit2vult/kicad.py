@@ -7,6 +7,11 @@ from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
 from circuit2dsp.circuit_graph import parse_netlist
+from circuit2dsp.diodes import MODELS
+
+
+# A generic diode needs a named junction model. More specific symbols must agree with it.
+DIODE_MODELS = {"D": MODELS.keys(), "D_Schottky": {"dschottky"}, "LED": {"dred"}}
 
 
 def export_xml(data):
@@ -45,7 +50,7 @@ def read_kicad(data):
         symbol = part.find("libsource")
         kind = symbol.get("part") if symbol is not None else None
         literal = (part.findtext("value") or "").strip()
-        if ref in parts or not re.fullmatch(r"[RCLO][0-9]+", ref):
+        if ref in parts or not re.fullmatch(r"[RCLOD][0-9]+", ref):
             raise ValueError(f"Unsupported or duplicate KiCad reference: {ref}.")
         if part.find("property[@name='dnp']") is not None:
             raise ValueError(f"Resolve the unpopulated component {ref} before conversion.")
@@ -53,6 +58,10 @@ def read_kicad(data):
             if kind != "IdealOpAmp" or literal != "IdealOpAmp":
                 raise ValueError(f"{ref} requires an explicit IdealOpAmp symbol.")
             literal = None
+        elif ref.startswith("D"):
+            allowed = DIODE_MODELS.get((kind or "").removesuffix("_Small"), ())
+            if literal.lower() not in allowed:
+                raise ValueError(f"{ref} requires an explicit diode model compatible with its KiCad symbol.")
         elif kind not in (ref[0], ref[0] + "_Small") or len(literal.split()) != 1:
             raise ValueError(f"Unsupported KiCad symbol or missing value for {ref}.")
         parts[ref] = literal
@@ -81,6 +90,8 @@ def read_kicad(data):
                     raise ValueError(f"Unrecognized ideal amplifier pin: {ref}.{number}.")
             elif number not in ("1", "2") or contact.get("pintype") != "passive":
                 raise ValueError(f"Expected two passive pins on {ref}.")
+            elif ref.startswith("D") and contact.get("pinfunction") != {"1": "K", "2": "A"}[number]:
+                raise ValueError(f"{ref} requires KiCad pin 1 (K) and pin 2 (A).")
             pins[key] = name
     if not {"in", "out", "0"} <= used:
         raise ValueError("Label the KiCad ports IN, OUT and GND.")
@@ -91,7 +102,9 @@ def read_kicad(data):
         if any((ref, n) not in pins for n in numbers):
             raise ValueError(f"Missing KiCad pin on {ref}.")
         labels = {n: pins[ref, n] for n in numbers}
-        fields = [ref, *(nets[label] for label in labels.values())]
+        # Keep original pin numbers in the evidence. SPICE puts the anode first.
+        order = ("2", "1") if ref.startswith("D") else numbers
+        fields = [ref, *(nets[labels[n]] for n in order)]
         if literal is not None:
             fields.append(literal)
         lines.append(" ".join(fields))

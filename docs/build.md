@@ -53,7 +53,15 @@ python circuit2vult/circuit2vult.py fixtures/kicad/series_rlc.kicad_sch --out bu
 python circuit2vult/circuit2vult.py fixtures/kicad/sallen_key.pdf --reference fixtures/kicad/sallen_key.kicad_sch --out build/checked-filter
 ```
 
-Label the ports IN, OUT and GND (or 0). Supported symbols are two-pin R, C and L including their `_Small` variants, plus the explicit three-pin `IdealOpAmp` with output, minus and plus on pins 1, 2 and 3. Use numbered references such as R1 and O1. Native imports retain the original net names by pin under `graph.components[].origin.pin_nets`. Internal labels are mapped to unique solver nodes. Verify that the XML contains the intended assembly. The comparison covers the exported connectivity and values, and cannot account for parts excluded from the export, parasitics or physical device limits.
+Label the ports IN, OUT and GND (or 0). Supported linear symbols are two-pin R, C and L including their `_Small` variants, plus the explicit three-pin `IdealOpAmp` with output, minus and plus on pins 1, 2 and 3. Use numbered references such as R1 and O1. Native imports retain the original net names by pin under `graph.components[].origin.pin_nets`. Internal labels are mapped to unique solver nodes. Verify that the XML contains the intended assembly. The comparison covers the exported connectivity and values, and cannot account for parts excluded from the export, parasitics or physical device limits.
+
+For memoryless resistor and diode circuits, use numbered references such as D1. Set the KiCad **Value** to an explicit model. Generic `D` accepts DSI, DGE, DSCHOTTKY or DRED. `D_Schottky` requires DSCHOTTKY and `LED` requires DRED. The same rules apply to their `_Small` variants. Both pins must be passive, with pin 1 labeled K and pin 2 labeled A. The converter writes the anode first in SPICE and retains KiCad numbering in the report. Ambiguous polarity and unmatched part numbers block export.
+
+```sh
+python circuit2vult/circuit2vult.py fixtures/kicad/diode_clipper.kicad_sch --reference examples/diode_clipper.cir --out build/ki-clipper
+```
+
+The [antiparallel clipper](../fixtures/kicad/diode_clipper.kicad_sch) uses two ideal silicon junctions. Check `measurement` in `report.json` for the 201-point DC sweep and 480 samples of a 1 kHz sine at 48 kHz. These checks use the same 27 °C junction law in Vult and ngspice. They do not characterize a manufactured diode.
 
 ## Experimental CLI validation
 
