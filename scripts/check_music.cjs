@@ -15,8 +15,18 @@ module.exports=async function checkMusic(browser, url) {
       await page.click("#music-start");
       await page.waitForFunction(()=>!document.querySelector("#music-record").disabled);
     }
+    await page.selectOption("#drums","off");
+    await page.selectOption("#part","drums");
+    assert.equal(await page.inputValue("#drums"),"break");
+    assert.ok(await page.locator('#drums option[value="off"]').evaluate(option=>option.disabled));
+    await page.selectOption("#drums","house");
+    await page.selectOption("#drum-route","parallel");
     await start();
     assert.equal(await page.getAttribute("#music","data-engine"),"worklet");
+    await page.selectOption("#part","bass");
+    for(const selector of ["#drums","#drum-route","#kit"]) assert.ok(await page.isDisabled(selector));
+    assert.match(await page.innerText("#music-tip"),/drums are muted/);
+    assert.ok(await page.isEnabled("#music-record"));
     await page.click("#music-record");
     await page.waitForTimeout(600);
     await page.click("#music-stop");
@@ -32,11 +42,18 @@ module.exports=async function checkMusic(browser, url) {
     await page.selectOption("#wav-rate","44100");
     await page.selectOption("#fx1","opamp");
     await page.selectOption("#fx2","echo");
-    await page.selectOption("#drums","house");
     await page.click("#store-preset");
+    await page.selectOption("#part","band");
+    assert.ok(await page.isEnabled("#drums"));
     await page.selectOption("#drums","off");
     await page.click("#recall-preset");
     assert.equal(await page.inputValue("#drums"),"house");
+    assert.equal(await page.inputValue("#part"),"bass");
+    assert.ok(await page.isDisabled("#kit"));
+    await page.selectOption("#part","drums");
+    assert.ok(await page.isEnabled("#kit"));
+    assert.equal(await page.inputValue("#drum-route"),"parallel");
+    await page.selectOption("#drum-route","send");
     await start();
     await page.click("#music-record");
     await page.click("#pre");
@@ -63,6 +80,7 @@ module.exports=async function checkMusic(browser, url) {
     await page.selectOption("#fx2","off");
     posts.length=0;
     await page.selectOption("#music-mode","file");
+    for(const selector of ["#groove-row","#part","#tempo",".beat-meter"]) assert.ok(await page.isHidden(selector));
     await page.setInputFiles("#music-file",{name:"riff.wav",mimeType:"audio/wav",buffer:wav});
     await page.check("#music-loop");
     await start();

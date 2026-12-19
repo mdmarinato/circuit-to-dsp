@@ -25,7 +25,7 @@ Choose a filter and open **Play music**. Set **Monitor** low, press **Start**, t
 
 | Source | How to play |
 | --- | --- |
-| Groove | Bass and bright plucks share a clock with kick, snare and hi-hat. Choose **Bass only** or **Drums only** to isolate a part. Choose **Off**, **Breakbeat** or **House**, set drum level and change tempo between 60 and 180 BPM. |
+| Groove | **Full groove** combines bass and plucks with the selected drum pattern. **Bass only** mutes plucks and both drum routes while preserving the kit settings. **Drums only** mutes pitched notes and selects Breakbeat if the pattern was Off. Set drum level and tempo between 60 and 180 BPM. |
 | Audio file | Choose or drop one browser-decodable file up to 24 MB and 180 seconds. Mono averages both channels. Stereo keeps independent circuit histories. Enable **Loop** to repeat. Otherwise the circuit gets one second of silence at the end. |
 | Mic / line in | Use headphones to avoid feedback. Select your interface as the system input. **Start** requests audio permission on HTTPS or localhost. Stop, close or hide the tab to release the stream. |
 | Keys / MIDI | After **Start**, touch the keys or use A W S E D F T G Y H U J K for C4 through C5. On a browser with Web MIDI, select **Connect MIDI** and a device. The last held note wins. Velocity, pitch bend within two semitones and controllers 120 and 123 are supported. CC 1 moves Wet, CC 7 moves Monitor and CC 74 moves Drive. Pitches are limited to 30–1760 Hz. |

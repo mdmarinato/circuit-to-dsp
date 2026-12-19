@@ -4,7 +4,7 @@
 <meta name="author" content="mdmarinato">
 <meta name="description" content="Explore circuit models, compare audio and measurements, and export Vult DSP.">
 <title>Circuit2DSP 0.7.0 · Live circuit to sound</title>
-<link rel="stylesheet" href="studio.css?v=070"></head><body>
+<link rel="stylesheet" href="studio.css?v=070-mix"></head><body>
 <a class="skip" href="#circuit-workspace">Skip to circuit</a>
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
@@ -20,24 +20,38 @@
     <span id="music-route"></span>
     <button type="button" id="music-close" aria-label="Close music and stop audio">Close</button>
   </div>
-  <div class="music-row">
-    <label>Source <select id="music-mode">
-      <option value="riff">Groove</option>
-      <option value="file">Audio file</option>
-      <option value="line">Mic / line in</option>
-      <option value="keys">Keys / MIDI</option>
-    </select></label>
-    <label class="music-control">Wet <output id="wet-value">100%</output><input type="range" id="wet" value="100" min="0" max="100"></label>
-    <label class="music-control">Monitor <output id="monitor-value">20%</output><input type="range" id="monitor" value="20" min="0" max="100"></label>
-    <canvas width="480" height="76" id="music-trace" aria-label="Processed audio waveform" role="img"></canvas>
+  <div id="transport" role="group" aria-label="Playback and recording">
+    <button id="music-start">Start</button>
+    <button id="music-stop" disabled>Stop</button>
+    <button id="music-bypass" aria-pressed="false">Hear original</button>
+    <span id="music-status" role="status">Ready</span>
+    <button id="music-record" aria-pressed="false" disabled>Record</button>
+    <button id="music-save" disabled>Save take WAV</button>
   </div>
-  <div class="music-row" id="groove-row">
-    <label>Part <select id="part"><option value="band">Bass + plucks</option><option value="bass">Bass only</option><option value="drums">Drums only</option></select></label>
-    <label>Drums <select id="drums"><option value="break">Breakbeat</option><option value="house">House</option><option value="off">Off</option></select></label>
-    <label>Drum routing <select id="drum-route"><option value="send">Through circuit</option><option value="parallel">Alongside</option></select></label>
-    <label class="music-control">BPM <output id="tempo-value">108</output><input type="range" id="tempo" value="108" min="60" max="180"></label>
-    <label class="music-control">Drums <output id="kit-value">48%</output><input type="range" id="kit" value="48" min="0" max="100"></label>
-    <div class="beat-meter" aria-hidden="true"></div>
+  <div class="music-mixer">
+    <div class="mix-strip" role="group" aria-labelledby="source-title">
+      <h3 id="source-title">Input <span class="beat-meter" aria-hidden="true"></span></h3>
+      <label>Source <select id="music-mode">
+        <option value="riff">Groove</option>
+        <option value="file">Audio file</option>
+        <option value="line">Mic / line in</option>
+        <option value="keys">Keys / MIDI</option>
+      </select></label>
+      <label id="part-label">Part <select id="part"><option value="band">Full groove</option><option value="bass">Bass only</option><option value="drums">Drums only</option></select></label>
+      <label class="music-control" id="tempo-label">Tempo <output id="tempo-value">108 BPM</output><input type="range" id="tempo" value="108" min="60" max="180" aria-label="Tempo in BPM"></label>
+    </div>
+    <div class="mix-strip" id="groove-row" role="group" aria-labelledby="drums-title">
+      <h3 id="drums-title">Drums <span id="drums-state"></span></h3>
+      <label>Pattern <select id="drums"><option value="break">Breakbeat</option><option value="house">House</option><option value="off">Off</option></select></label>
+      <label>Routing <select id="drum-route"><option value="send">Through circuit</option><option value="parallel">Alongside</option></select></label>
+      <label class="music-control">Drum level <output id="kit-value">48%</output><input type="range" id="kit" value="48" min="0" max="100"></label>
+    </div>
+    <div class="mix-strip" role="group" aria-labelledby="mix-title">
+      <h3 id="mix-title">Output</h3>
+      <canvas width="480" height="76" id="music-trace" aria-label="Processed audio waveform" role="img"></canvas>
+      <label class="music-control">Wet <output id="wet-value">100%</output><input type="range" id="wet" value="100" min="0" max="100"></label>
+      <label class="music-control">Monitor <output id="monitor-value">20%</output><input type="range" id="monitor" value="20" min="0" max="100"></label>
+    </div>
   </div>
   <div class="music-row" id="music-file-row" hidden>
     <label>Local audio <input id="music-file" type="file" accept="audio/*"></label>
@@ -51,7 +65,7 @@
     </div>
     <div id="piano" role="group" aria-label="One octave keyboard"></div>
   </div>
-  <p id="music-tip"></p>
+  <p id="music-tip" aria-live="polite"></p>
   <details id="music-effects">
     <summary>Effects, presets and recording format</summary>
     <div class="music-row">
@@ -65,14 +79,6 @@
     </div>
     <p>Mix presets stay in this browser. MIDI CC 1 controls wet, 7 monitor and 74 drive. Audio and circuit files stay out of presets.</p>
   </details>
-  <div class="music-row">
-    <button id="music-start">Start</button>
-    <button id="music-stop" disabled>Stop</button>
-    <button id="music-bypass" aria-pressed="false">Hear original</button>
-    <button id="music-record" aria-pressed="false" disabled>Record</button>
-    <button id="music-save" disabled>Save take WAV</button>
-    <span id="music-status" role="status"></span>
-  </div>
   <p>48 kHz processing · Local audio only · Record up to 2 minutes before monitor gain. <a href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/plugins.md" target="_blank" rel="noopener">Build a plugin from Vult</a></p>
 </section>
 <div id="drop-hint" hidden>Drop one schematic or netlist to open it in Studio</div>
@@ -1910,7 +1916,7 @@ const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+
 </script>
 <script src="live-kernels.js?v=070"></script>
 <script src="dsp-core.js?v=070"></script>
-<script src="performance.js?v=070"></script>
+<script src="performance.js?v=070-mix"></script>
 <script src="live.js?v=070"></script>
 <script src="audit.js?v=070"></script>
 <script src="instruments.js?v=070"></script>
@@ -1918,7 +1924,7 @@ const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+
 <script src="drawing-editor.js?v=070"></script>
 <script src="inspection.js?v=070"></script>
 <script src="comparison.js?v=070"></script>
-<script src="music.js?v=070"></script>
+<script src="music.js?v=070-mix"></script>
 <script>
 $('#public-deck').href=hostedStudio?mount+'/studio/sources/differential-drive/differential_drive.sp':'../examples/differential_drive.sp';
 openEntry(library.find(item=>item.id==="rc-low-pass"));

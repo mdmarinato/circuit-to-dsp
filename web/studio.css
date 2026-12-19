@@ -347,6 +347,48 @@ input[type=checkbox] { accent-color:var(--a); }
 /* Local music input */
 #perform[aria-expanded=true], #music-start {background:var(--a);color:#08241f;border-color:transparent}
 #music {margin-bottom:16px}
+#transport {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+#transport button {min-width:74px}
+#music-status {flex:1 1 100px;min-width:0;text-align:center}
+#music-record::before {content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff9988;margin-right:7px}
+.music-mixer {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mix-strip {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 62px auto;
+  align-content:start;gap:10px 12px;min-width:0;padding:14px;background:var(--bg);border:1px solid var(--line);border-radius:12px}
+.mix-strip h3 {display:flex;justify-content:space-between;align-items:center;color:var(--a)}
+.mix-strip h3,#music-trace,#tempo-label,#groove-row .music-control {grid-column:1/-1}
+#music .mix-strip .music-control {max-width:none}
+#music .mix-strip select {width:100%;padding-inline:8px}
+#music .mix-strip label:has(:disabled) {color:var(--dim)}
+#drums-state {color:var(--c);font-size:12px}
+.music-mixer:has(#groove-row[hidden]) {grid-template-columns:minmax(140px,1fr) minmax(0,2fr)}
+.music-mixer:has(#groove-row[hidden]) .mix-strip:first-child label {grid-column:1/-1}
+#music-effects {border-block:1px solid var(--line);padding:10px 0}
+#music-effects summary {cursor:pointer;font-weight:600}
+#music-effects[open] .music-row {align-items:end}
+@media(min-width:721px) and (max-width:1080px){
+  .music-mixer {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .music-mixer:not(:has(#groove-row[hidden])) .mix-strip:last-child {grid-column:1/-1;grid-template-columns:2fr 1fr 1fr;grid-template-rows:auto auto}
+  .music-mixer:not(:has(#groove-row[hidden])) #music-trace {grid-column:auto}
+}
+@media(max-width:720px){
+  #music .music-mixer {grid-template-columns:minmax(0,1fr);gap:8px}
+  #music .mix-strip {padding:10px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:8px}
+  #music .music-mixer #music-trace {grid-column:1/-1;height:44px}
+  #transport {display:grid;grid-template-columns:1fr 1fr 2fr;gap:6px}
+  #transport button {min-width:0;padding-inline:5px}
+  #music-save {grid-column:2/-1}
+  #music-status {grid-column:1/-1;grid-row:3}
+  #music .mix-strip select {padding-inline:4px}
+  #music .mix-strip .music-control input {margin-bottom:0}
+  #music .panel-head h2 {flex:1 1 165px;font-size:16px}
+  #music #groove-row {grid-template-columns:minmax(0,1fr) minmax(134px,1.2fr)}
+  #music .mix-strip select {font-size:12px}
+  #music-record::before {display:none}
+  #music-effects .music-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #music-effects select {width:100%;padding-inline:4px}
+  #music-effects .music-control {max-width:none}
+  #music .panel-head span {order:3;width:100%}
+}
 #music p {font-size:13px;color:var(--dim);margin:10px 0 0}
 #music .music-row {display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin-top:12px}
 #music label {min-width:0;font-size:13px}
@@ -356,12 +398,12 @@ input[type=checkbox] { accent-color:var(--a); }
 #music output {float:right;color:var(--a);font-variant-numeric:tabular-nums}
 #music-status,#midi-status {font-size:13px;color:var(--dim);overflow-wrap:anywhere}
 #music-record[aria-pressed=true] {border-color:#ffae96;color:#ffae96}
-#music-trace {background:#0b141e;border-radius:7px;flex:1 1 220px;min-width:0;height:68px;max-width:100%}
+#music-trace {background:linear-gradient(#2b3b4c,#2b3b4c) center/100% 1px no-repeat #121f2c;border-radius:7px;width:100%;min-width:0;height:62px}
 #piano {position:relative;display:grid;grid-template-columns:repeat(8,1fr);gap:3px;max-width:620px;margin:12px 0}
 #piano button {display:flex;justify-content:center;align-items:flex-end;height:90px;background:#deeaf4;color:#11202b;border:0;padding:5px 0;touch-action:none}
 #piano .sharp {position:absolute;top:0;width:8%;min-width:24px;height:55px;background:#081017;color:#e0f6fa;transform:translateX(-50%)}
 #piano button[aria-pressed=true] {background:var(--a);color:#06171e}
-@media(max-width:680px){#perform{order:2;flex:1}#music{padding:12px}#music .panel-head span{order:3;width:100%}}
+@media(max-width:680px){#perform{order:2;flex:1}#music{padding:12px}}
 @media(max-width:480px){
   #piano {padding-top:51px}
   #piano button {height:62px}

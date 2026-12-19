@@ -7,7 +7,6 @@ window.music = (() => {
   let midi, port, bend=0;
   const held=new Map(), buttons=new Map();
   const tips={
-    riff:'Switch between original and circuit while the groove plays. Drum routing follows the selected mix.',
     file:'Choose or drop a browser-readable audio file up to 24 MB and 3 minutes. Choose Stereo to keep both channels.',
     line:'Use headphones to avoid feedback. Start requests microphone permission. Stop releases the input.',
     keys:'Press Start, then play the keys below or use A W S E D F T G Y H U J K. MIDI uses the last held note.'
@@ -124,8 +123,17 @@ window.music = (() => {
       field(id).add(new Option(name,value));
   const beats=Array.from({length:4},()=>$('.beat-meter').appendChild(document.createElement('span')));
   function labels() {
-    for (const [id,unit] of Object.entries({tempo:'',kit:'%',wet:'%',monitor:'%',drive:' dB'}))
+    for (const [id,unit] of Object.entries({tempo:' BPM',kit:'%',wet:'%',monitor:'%',drive:' dB'}))
       field(id+'-value').textContent=field(id).value+unit;
+    const bass=$('#part').value==='bass', solo=$('#part').value==='drums';
+    const drums=$('#drums');
+    drums.disabled=bass;
+    drums.querySelector('[value="off"]').disabled=solo;
+    if (solo && drums.value==='off') drums.value='break';
+    const off=bass || drums.value==='off';
+    $('#kit').disabled=$('#drum-route').disabled=off;
+    $('#drums-state').textContent=off || +$('#kit').value===0?'Muted':solo?'Solo':'';
+    update();
   }
   function toggleBypass(value) {
     bypass=value;
@@ -253,7 +261,7 @@ window.music = (() => {
     const config=prepareCircuit(s);
     const options={config,mode:s.mode,channels:s.channels,controls:controls(s),samples:s.samples};
     if (context.audioWorklet && location.protocol!=='file:') {
-      moduleReady??=context.audioWorklet.addModule(mount+'/music-worklet.js?v=070').catch(error=>{
+      moduleReady??=context.audioWorklet.addModule(mount+'/music-worklet.js?v=070-mix').catch(error=>{
         moduleReady=null;
         throw error;
       });
@@ -406,13 +414,23 @@ window.music = (() => {
   stopButton.onclick=stop;
   function update() {
     $('#music-route').textContent=$('#current').textContent+' · '+(liveSession?.model.probes[liveSession.probe] || (circuitReady?nm(probe):'Choose a circuit'));
-    $('#music-tip').textContent=tips[mode.value]+(liveSession?.mode==='instrument'?
+    let tip=tips[mode.value];
+    if (mode.value==='riff') {
+      const part=$('#part').value;
+      const muted=$('#drums').value==='off' || +$('#kit').value===0;
+      const route=$('#drum-route').value==='parallel'?'Drums bypass the circuit.':'Drums go through the circuit.';
+      if (part==='bass') tip='Bass only. Plucks and drums are muted.';
+      else if (part==='drums') tip=muted?'Raise the drum level to hear the kit.':'Drums only. '+route;
+      else tip=muted?'Bass and plucks. Drums are muted.':'Bass and plucks. '+route;
+    }
+    const description=tip+(liveSession?.mode==='instrument'?
       (['line','file'].includes(mode.value)?' Monotron uses line input with the ribbon off.':' Notes play the Monotron ribbon.'):'');
+    if ($('#music-tip').textContent!==description) $('#music-tip').textContent=description;
   }
   function open() {
     panel.hidden=false;
     $('#perform').setAttribute('aria-expanded','true');
-    update();
+    labels();
     mode.focus();
   }
   function close() {
@@ -423,7 +441,8 @@ window.music = (() => {
   }
   mode.onchange=()=>{
     stop();disconnect();
-    $('#groove-row').hidden=mode.value!=='riff';
+    for (const selector of ['#groove-row','#part-label','#tempo-label','.beat-meter'])
+      $(selector).hidden=mode.value!=='riff';
     $('#music-file-row').hidden=mode.value!=='file';
     $('#music-key-row').hidden=mode.value!=='keys';
     update();
