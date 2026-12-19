@@ -85,7 +85,11 @@ def passive_source(graph):
             volts = np.linalg.solve(matrix, rhs)
             drops = (b.T @ volts)[dynamic]
             drops[:, 0] += incidence[0, dynamic]
-            update = np.asarray(signs)[:, None] * (2 * drops + drive[dynamic])
+            # The voltage drops already include the input terminal. Only the
+            # previous branch histories are added in h' = +/- (2 * v + h).
+            update = 2 * drops
+            update[:, 1:] += np.eye(len(dynamic))
+            update *= np.asarray(signs)[:, None]
             if not np.isfinite(volts).all() or not np.isfinite(update).all():
                 raise ValueError("Nonfinite network coefficients.")
             if dynamic and max(abs(np.linalg.eigvals(update[:, 1:]))) >= 1 - 1e-10:

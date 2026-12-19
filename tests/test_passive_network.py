@@ -15,6 +15,15 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class PassiveNetworks(unittest.TestCase):
+    def test_reactive_branch_at_input_in_both_orientations(self):
+        for part, value in (("C1", "220n"), ("L1", "50m")):
+            for pins in ("in a", "a in"):
+                with self.subTest(part=part, pins=pins):
+                    deck = f"{part} {pins} {value}\nR1 a out 3k3\nR2 out 0 10k"
+                    result = compare_filter("input branch", deck)
+                    self.assertEqual(result.detalhes["model"], "passive_network")
+                    self.assertTrue(result.passou, result.max_diff)
+
     def test_normalize_labels_and_preserve_connections(self):
         text = "R1 in a 4k7\nR2 a out 4R7\nC1 out 0 0.1µF\nL1 in out 10mH"
         graph = parse_netlist(text)
