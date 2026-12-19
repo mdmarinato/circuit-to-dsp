@@ -2,6 +2,8 @@
 
 [Circuit2DSP](../README.md) · [Documentation](README.md)
 
+**Before importing**, choose where to process the file. Online Studio sends circuit files to the server. For private designs, [run the Python service locally](install.md#run-locally). Opening the standalone HTML file reads netlists in the browser and downloads PDF.js from cdnjs for PDF text extraction. Review [what exported reports include](../.github/SECURITY.md) before sharing them.
+
 Choose **Convert circuit** or drop one file onto Studio. Opening a file stops playback. Once the simulation loads, use **Listen to circuit** or **Validate output**. The import status reports Vult availability separately. A successful conversion opens **Vult source**. If a scan needs corrections, use [manual review](#reviewed-rc-netlist). The BMC011 reference also offers SPICE and a generated WAV.
 
 | Supported input | Try it |

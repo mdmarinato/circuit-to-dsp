@@ -13,3 +13,14 @@ node_modules/
 
 # Local verification reports.
 /build/
+*.py[cod]
+
+# Keep local settings, credentials and private test files out of commits.
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+/private/
+.DS_Store
+Thumbs.db

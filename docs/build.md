@@ -7,6 +7,7 @@ Use Python 3.12 and Node.js 22 or newer. The reference environment is Debian 13 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
+python -m pip install --upgrade pip
 python -m pip install -r requirements-review.txt
 npm ci
 make verify
@@ -43,3 +44,7 @@ For trusted local builds, `python circuit2vult/validate.py blocks.json vultgen -
 ## Live reference models
 
 After editing a reviewed Vult source, run `python scripts/build_live.py` to regenerate the 48 kHz browser kernels. Run `python scripts/build_library.py` after changing circuit records or the drive deck. Both scripts accept `--check`. The full verification also runs `python scripts/check_drive.py` for the [NPN comparison](validation.md#npn-differential-drive).
+
+## Update the standalone PDF reader
+
+Keep the reader and worker on the same PDF.js release. Compare both cdnjs files with the corresponding files in the official `pdfjs-dist` npm package. Compute each digest with `openssl dgst -sha384 -binary FILE | openssl base64 -A`. Update the URL and both integrity values in `loadPdfReader` in [Studio](../web/circuit-studio.html), then update the [license list](licenses.md). Serve `web/` over loopback, open `/circuit-studio.html` and import [the sample PDF](../examples/loaded_rc_multipage.pdf) twice. The browser check also tests an altered download offline.

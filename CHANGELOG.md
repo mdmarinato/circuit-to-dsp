@@ -4,6 +4,10 @@
 
 ## Unreleased
 
+- Studio explains where imported circuits are processed. The Python service asks browsers and proxies to avoid caching conversion results and upload errors.
+- Standalone PDF import now verifies the PDF.js reader and worker before opening a document. Text netlists still work offline.
+- The [guides](docs/README.md) link to release checksums, private local setup and the corrected ngspice license.
+
 See the [roadmap](docs/roadmap.md#status-and-next-work) for pending verification and coverage.
 
 ## 0.7.0 · 2026-12-16

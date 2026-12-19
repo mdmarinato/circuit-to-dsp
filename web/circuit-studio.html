@@ -419,6 +419,7 @@
 </ul>
 <p>Use Import circuit to review a saved schematic. Panel photos show the hardware. Wiring needs a schematic or netlist.</p>
 </details>
+<p id="import-privacy"></p>
 <div class="library-footer"><button id="import-library">Import circuit</button>
 <small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.7.0" target="_blank" rel="noopener">Circuit2DSP 0.7.0</a> by mdmarinato</small></div>
 </dialog>
@@ -966,8 +967,57 @@ $('#check-import').onclick=()=>{
   $('#verify').focus();
   $('#verify').click();
 };
-async function pdfText(f){if(!window.pdfjsLib){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=()=>no(Error('PDF reader could not load (offline?). Paste the netlist instead.'));document.head.appendChild(s)});pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}
- const d=await pdfjsLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;let t='';for(let i=1;i<=Math.min(d.numPages,20);i++){const c=await(await d.getPage(i)).getTextContent();let y=null;for(const it of c.items){const q=Math.round(it.transform[5]);t+=(y!==null&&q!==y?'\n':' ')+it.str;y=q}t+='\n'}return t}
+// Standalone mode only. Match both files to the same pdfjs-dist release.
+let pdfReader;
+async function loadPdfReader(){
+  const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/';
+  async function verifiedModule(name,integrity){
+    const response=await fetch(base+name,{integrity,credentials:'omit',referrerPolicy:'no-referrer'});
+    if(!response.ok)throw Error('PDF reader unavailable');
+    return new Blob([await response.arrayBuffer()],{type:'text/javascript'});
+  }
+  const [reader,worker]=await Promise.all([
+    verifiedModule('pdf.min.mjs','sha384-6MTG6VynDVMfHzijur0VKc9BdrA6HaXHZd+pK6iGWh2acDj3CibR0CRwHizMoy1N'),
+    verifiedModule('pdf.worker.min.mjs','sha384-/+r9qqXFj/8aZJ0d2yiuf6sqAR9T1UyN6NdZoI8cMvzccicdUNx62wDS8JsPedce')
+  ]);
+  const url=URL.createObjectURL(reader);
+  try{
+    const library=await import(url);
+    // PDF.js starts a worker for each document. Reuse this URL for the page lifetime.
+    library.GlobalWorkerOptions.workerSrc=URL.createObjectURL(worker);
+    return library;
+  }finally{
+    URL.revokeObjectURL(url);
+  }
+}
+
+async function pdfText(file){
+  let library;
+  try{
+    library=await (pdfReader??=loadPdfReader());
+  }catch{
+    pdfReader=undefined;
+    throw Error('Could not load and verify the PDF reader. Try a text netlist or run Studio locally.');
+  }
+  const task=library.getDocument({data:await file.arrayBuffer(),isEvalSupported:false});
+  try{
+    const pdf=await task.promise;
+    let text='';
+    for(let i=1;i<=Math.min(pdf.numPages,20);i++){
+      const content=await (await pdf.getPage(i)).getTextContent();
+      let lastY=null;
+      for(const item of content.items){
+        const y=Math.round(item.transform[5]);
+        text+=(lastY!==null && y!==lastY?'\n':' ')+item.str;
+        lastY=y;
+      }
+      text+='\n';
+    }
+    return text;
+  }finally{
+    await task.destroy();
+  }
+}
 async function openAudit(signal,isCurrent=()=>true){
   const open=$('#audit-open').checked;
   const response=await fetch(mount+'/studio/monotron-audit'+(open?'?case=open':''),{signal});
@@ -1822,6 +1872,15 @@ monotronEmulator.onclick=()=>{
 };
 $('#convert-file').onclick=()=>$('#file').click();
 const dropHint=$('#drop-hint');
+const importPrivacy=hostedStudio
+  ? 'Studio sends circuit files to this server for conversion. Run Studio locally for private designs.'
+  : 'This page reads netlists in your browser. Opening a PDF loads PDF.js from cdnjs.';
+$('#import-privacy').textContent=importPrivacy;
+for(const button of [$('#convert-file'), $('#import-library'), $('#pick-another-file')]){
+  button.setAttribute('aria-describedby','import-privacy');
+  button.title=(button.title ? button.title+'. ' : '')+importPrivacy;
+}
+dropHint.textContent+=' · '+importPrivacy;
 document.addEventListener('dragover',event=>{
   if(!event.dataTransfer.types.includes('Files'))return;
   event.preventDefault();

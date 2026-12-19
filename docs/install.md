@@ -23,6 +23,7 @@ tar -xzf circuit2dsp-0.7.0.tar.gz
 cd circuit2dsp-0.7.0
 python3 -m venv .venv
 . .venv/bin/activate
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 npm ci --omit=dev
 python app.py

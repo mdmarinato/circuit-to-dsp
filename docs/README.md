@@ -22,10 +22,10 @@
 
 - [Build and test](build.md) covers the toolchain, verification reports and experimental CLI.
 - [Repository layout](architecture.md) maps the source files to each stage of the converter.
-- [Deployment](deployment.md) covers the Python service, Freeforge routing and rollback.
+- [Deployment](deployment.md) covers hosting, reverse proxy routing and rollback. See [deploying 0.7.0](deployment.md#deploy-070) for the current release.
 - [Roadmap](roadmap.md) lists delivered features, known limits and planned work.
 - [Contributing](../.github/CONTRIBUTING.md) explains how to report issues and prepare changes.
 - [Security and privacy](../.github/SECURITY.md) covers uploads and responsible reporting.
 - [Licenses and credits](licenses.md) identifies third-party dependencies and their terms.
 
-[Changelog](../CHANGELOG.md) · [Release 0.7.0](../downloads/v0.7.0/README.md) · [VPS update](deployment.md#deploy-070) · [Circuit2DSP home](../README.md) · mdmarinato
+[Changelog](../CHANGELOG.md) · [Release 0.7.0](../downloads/v0.7.0/README.md) · [Circuit2DSP home](../README.md)
