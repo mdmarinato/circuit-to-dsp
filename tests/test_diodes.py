@@ -98,6 +98,23 @@ class DiodeTests(TestCase):
             with self.subTest(net=variant):
                 result = compare_filter("ladder", variant)
                 self.assertTrue(result.passou, result.detalhes)
-        for extra in ("C1 a 0 1n", "R4 in out 1k", "D3 a out DSI", "D3 0 a DGE"):
+        for extra in ("C1 a out 1n", "C1 in a 1n", "R4 in out 1k", "D3 a out DSI", "D3 0 a DGE"):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 analyze_netlist((net + "\n" + extra).encode())
+
+    def test_grounded_ladder_history_and_polarity(self):
+        net = (EXAMPLES / "diode_rc_ladder.cir").read_text()
+        reversed_caps = net.replace("a 0 100n", "0 a 100n").replace("out 0 47n", "0 out 47n")
+        mirrored = net.replace("a 0 DSI", "0 a DSI").replace("0 out DSCHOTTKY", "out 0 DSCHOTTKY")
+        for deck in (net, reversed_caps, net.replace("C1 a 0 100n", ""),
+                     net.replace("C2 out 0 47n", ""), mirrored.replace("4k7", "1k5")):
+            with self.subTest(net=deck):
+                result = compare_filter("reactive ladder", deck)
+                self.assertEqual(result.teste, "tran")
+                self.assertTrue(result.passou, result.detalhes)
+                for run in result.detalhes["runs"].values():
+                    self.assertLessEqual(run["release_peak_error_v"], 0.005)
+        wrong = analyze_netlist(mirrored.encode())["source"]
+        mismatch = compare_filter("wrong polarity", net, wrong)
+        self.assertFalse(mismatch.passou)
+        self.assertGreater(mismatch.max_diff, 0.05)

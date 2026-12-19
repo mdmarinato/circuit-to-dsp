@@ -12,7 +12,7 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
-The [automatic CLI](build.md#automatic-conversion) uses the Studio graph reader and verifies the generated model before writing an export. The [native KiCad reader](build.md#native-kicad-input-and-reference-checks) supports single-sheet RLC, ideal amplifier and supported diode designs as inputs or independent references. Open leads, joined inductor terminals and reversed follower inputs remain blocked. Single-port RC diode exports require two [transient checks](validation.md#reactive-diode-comparison). Tests cover both orientations of capacitors and inductors connected to IN.
+The [automatic CLI](build.md#automatic-conversion) uses the Studio graph reader and verifies the generated model before writing an export. The [native KiCad reader](build.md#native-kicad-input-and-reference-checks) supports single-sheet RLC, ideal amplifier and supported diode designs as inputs or independent references. Open leads, joined inductor terminals and reversed follower inputs remain blocked. Single-port and grounded two-shunt RC diode exports require two [transient checks](validation.md#reactive-diode-comparison). Tests cover both orientations of capacitors and inductors connected to IN.
 
 [Release 0.7.0](../downloads/v0.7.0/README.md) brings the recognition, modeling and performance changes together. The original source and its proposed graph stay available after corrections.
 
@@ -20,7 +20,7 @@ The [automatic CLI](build.md#automatic-conversion) uses the Studio graph reader 
 | --- | --- | --- |
 | Read and connect | Tiny print fallback, handwritten units, terminal labels and bar orientation | Check fresh layouts, more handwriting, crossed leads and package pinouts. |
 | Correct and export | Visual pin reassignment, undo, explicit review and compiled OUT checks | Expand the independent electrical checks beyond supported networks. |
-| Active models | Ideal feedback matrix, static two-shunt ladders and three matched-pair bias points | Extend transistor import and test reactive two-port networks. |
+| Active models | Ideal feedback matrix, resistive and RC two-shunt ladders and three matched-pair bias points | Extend transistor import and test capacitive coupling between nonlinear ports. |
 | Monotron | C8/C9, F1/F2, PT2399 supply, reference and converter capacitor checks | Resolve remaining control and power contacts and characterize the delay converter. |
 | Performance | AudioWorklet, stereo, drums, presets, effects and MIDI controls | Measure end-to-end latency and test physical interfaces when comparisons resume. |
 | Plugins | Stereo VST3 and CLAP builds, editor and host controls | Test installation, editor interaction and automation in individual DAWs. |
