@@ -161,7 +161,7 @@ globalThis.PerformanceEngine = (() => {
         if (this.samples && this.position>=this.samples[0].length && c.loop) this.position=0;
         if (this.samples && this.position>=this.samples[0].length+rate) this.done=true;
         const melody=seq||keys?g.next(c,keys):0;
-        const drum=seq?g.drum:0;
+        const drum=seq && c.part!=='bass'?g.drum:0;
         const send=c.route==='send'?drum:0;
         if (this.instrument) {
           if (seq||keys) c.values[0]=g.pitch;
