@@ -6,7 +6,7 @@
 
 See the [roadmap](docs/roadmap.md#status-and-next-work) for pending verification and coverage.
 
-## 0.8.0-rc.1 · 2026-12-19
+## 0.8.0 · 2026-12-19
 
 - [Compare two circuits](docs/controls.md#play-music) without restarting the groove or the recording. A follows the selected probe and B plays a second circuit at its default settings. Isolate the bass or drums and choose how to route the kit.
 - Fix playback and recording for locally opened Studio pages when the browser supplies no audio input buffer.
@@ -71,7 +71,7 @@ See the [roadmap](docs/roadmap.md#status-and-next-work) for pending verification
 - Brought 11 circuits into Studio with switched RC loads, capacitor choices and an adjustable ladder.
 - Added Inspector evidence and comparisons for the selected model.
 
-[Release and downloads](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2) · [Checksums](downloads/v0.3.2/SHA256SUMS.txt)
+[Source at v0.3.2](https://github.com/mdmarinato/circuit2dsp/tree/v0.3.2) · [Checksums](downloads/v0.3.2/SHA256SUMS.txt)
 
 ## Earlier source tags · 2026-12-08
 

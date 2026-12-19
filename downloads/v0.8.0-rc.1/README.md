@@ -1,8 +1,6 @@
-# Circuit2DSP 0.8.0-rc.1
+# Circuit2DSP 0.8.0-rc.1 · Archived
 
-This candidate adds live filter comparison and verified conversion for supported schematics. [0.7.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.7.0) remains the stable release.
-
-[ZIP](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0-rc.1/circuit2dsp-0.8.0-rc.1.zip) · [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0-rc.1/circuit2dsp-0.8.0-rc.1.tar.gz) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0-rc.1/SHA256SUMS.txt) · [Standalone Monotron player](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0-rc.1/poc-00.html)
+[Source at v0.8.0-rc.1](https://github.com/mdmarinato/circuit2dsp/tree/v0.8.0-rc.1) · [Recorded checksums](SHA256SUMS.txt) · [Current downloads](https://github.com/mdmarinato/circuit2dsp/releases/latest)
 
 ## Test the Studio
 
