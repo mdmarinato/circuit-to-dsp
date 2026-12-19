@@ -24,7 +24,7 @@
 
 - [Build and test](build.md) covers the toolchain, verification reports and experimental CLI.
 - [Repository layout](architecture.md) maps the source files to each stage of the converter.
-- [Deployment](deployment.md) covers hosting, reverse proxy routing and rollback.
+- [Deployment](deployment.md) covers hosting, reverse proxy routing and rollback. See [Deploy 0.8.0](deployment.md#deploy-080) for the verified tag and restart procedure.
 - [Roadmap](roadmap.md) lists delivered features, known limits and planned work.
 - [Contributing](../.github/CONTRIBUTING.md) explains how to report issues and prepare changes.
 - [Security and privacy](../.github/SECURITY.md) covers uploads and responsible reporting.
