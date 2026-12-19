@@ -5,9 +5,9 @@
 
 Convert supported schematics and netlists into Vult DSP code. Listen to the circuit, change component values and compare the result with a reference model.
 
-**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · [Stable 0.7.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.7.0) · [Install and verify](docs/install.md)
+**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · [Install and verify](docs/install.md)
 
-**[Test 0.8.0-rc.1](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.8.0-rc.1)** · [ZIP](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0-rc.1/circuit2dsp-0.8.0-rc.1.zip) · [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0-rc.1/circuit2dsp-0.8.0-rc.1.tar.gz) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0-rc.1/SHA256SUMS.txt)
+**[Download Circuit2DSP 0.8.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.8.0)** · [ZIP](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/circuit2dsp-0.8.0.zip) · [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/circuit2dsp-0.8.0.tar.gz) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/SHA256SUMS.txt)
 
 Compare two circuits during playback, isolate bass or drums and record a WAV. The [local CLI](docs/build.md#automatic-conversion) checks supported Vult exports against ngspice and can compare a scan with a KiCad reference.
 
@@ -40,7 +40,7 @@ Follow the [build guide](docs/build.md) to install the test dependencies. Run `m
 
 [All guides](docs/README.md) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
-[Stable release 0.7.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.7.0) · [Historical release 0.3.2](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2)
+[Release notes](downloads/v0.8.0/README.md) · [Source history](https://github.com/mdmarinato/circuit2dsp/tags)
 
 ## Support and security
 

@@ -14,7 +14,7 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 The [automatic CLI](build.md#automatic-conversion) uses the Studio graph reader and verifies the generated model before writing an export. The [native KiCad reader](build.md#native-kicad-input-and-reference-checks) supports single-sheet RLC, ideal amplifier and supported diode designs as inputs or independent references. Open leads, joined inductor terminals and reversed follower inputs remain blocked. Single-port and grounded two-shunt RC diode exports require two [transient checks](validation.md#reactive-diode-comparison). Tests cover both orientations of capacitors and inductors connected to IN.
 
-[0.8.0-rc.1](../downloads/v0.8.0-rc.1/README.md) combines verified exports with continuous [A/B playback](controls.md#play-music). Before the stable release, audition the isolated parts, check a recorded take and repeat the reference comparison with a new drawing.
+[Release 0.8.0](../downloads/v0.8.0/README.md) combines verified exports with continuous [A/B playback](controls.md#play-music). The next checks cover independent drawings, physical interfaces and end-to-end latency.
 
 | Area | Implemented | Next verification |
 | --- | --- | --- |

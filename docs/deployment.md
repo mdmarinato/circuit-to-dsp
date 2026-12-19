@@ -171,7 +171,7 @@ On December 15, 2026, the VPS moved from `2bd37e1` to [0.5.0](https://github.com
 
 On December 15, 2026, [Freeforge #23](https://github.com/mdmarinato/freeforge/pull/23) restored potentiometer settings on both public hosts. The 50% and 75% checks passed on Studio 0.4.0. The VPS required no changes.
 
-Earlier that day, the public Studio assets matched [v0.3.2](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2). Public exports returned the full resistance at both 50% and 75%. If the [public check](#check-a-public-deployment) fails, use the [local service](install.md#run-locally) for adjustable exports.
+Earlier that day, the public Studio assets matched [v0.3.2](https://github.com/mdmarinato/circuit2dsp/tree/v0.3.2). Public exports returned the full resistance at both 50% and 75%. If the [public check](#check-a-public-deployment) fails, use the [local service](install.md#run-locally) for adjustable exports.
 
 On December 14, 2026, the VPS moved from `ee3a549` to `bf77678`. The public Studio assets matched the revision and a two-run JSON export passed.
 

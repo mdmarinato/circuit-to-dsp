@@ -2,7 +2,7 @@
 
 [Import guide](import.md) · [Scan benchmarks](scans.md) · [Roadmap](roadmap.md)
 
-Studio 0.7.0 includes page inspection, handwritten suggestions and reviewed passive AC export. Install the [review dependencies](install.md#optional-features) for local use.
+Studio includes page inspection, handwritten suggestions and reviewed passive AC export. Install the [review dependencies](install.md#optional-features) for local use.
 
 ## Inspect a schematic
 

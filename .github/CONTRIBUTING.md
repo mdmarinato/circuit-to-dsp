@@ -23,4 +23,4 @@ Run `bash scripts/package_release.sh vVERSION release` from a clean checkout to 
 
 Use `vX.Y.Z-rc.N` for public testing. The workflow marks candidates as pre-releases and keeps the current stable release as Latest. Publish a stable `vX.Y.Z` only after approval.
 
-Keep the first release and the latest stable release public. After verifying a new stable release, move the previous stable release and superseded candidates to drafts. Preserve the tags, assets and changelog. Link historical entries to their source tags.
+Keep only the current stable release public after verification. Move earlier releases and superseded candidates to drafts. Preserve the tags, assets and changelog. Link historical entries to their source tags.
