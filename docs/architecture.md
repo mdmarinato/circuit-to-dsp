@@ -24,7 +24,7 @@
 | `circuit2dsp/circuitjs.py`, `scripts/passive_scan.py` | Passive text drawings and coordinate-free raster proposals |
 | `circuit2dsp/board_reference.py`, `web/references/` | CGS26 reference matching and shared Vult models |
 | `circuit2dsp/passive.py` | Graph-based Vult generation for fixed passive networks |
-| `circuit2dsp/diodes.py` | Static Shockley junctions on a shared node pair in a resistive graph |
+| `circuit2dsp/diodes.py` | Shockley junctions on one RC port or two resistive shunts |
 | `circuit2vult/validate.py` | Measured AC or DC and transient checks for generated and paired local filters |
 | `circuit2dsp/vector_kicad.py` | Default-color KiCad RLC and ideal Sallen-Key recognition and pin provenance |
 | `web/circuit-studio.html`, `web/studio.css`, `web/audit.js` | Browser solver, Studio layout and session test log |

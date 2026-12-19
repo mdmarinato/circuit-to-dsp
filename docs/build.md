@@ -32,6 +32,7 @@ Run these commands inside the activated environment. Use a new or empty output d
 ```sh
 python circuit2vult/circuit2vult.py examples/vector_rc.pdf --out build/rc
 python circuit2vult/circuit2vult.py examples/diode_clipper.cir --out build/clipper
+python circuit2vult/circuit2vult.py examples/diode_ac_coupled.cir --out build/coupled
 ```
 
 The CLI reads supported vector PDFs, one selectable PDF netlist or a plain component list. It writes `circuit.cir`, `Circuit.vult` and `report.json` together only after the compiled model passes the comparison below. The report preserves the input hash, component values, pin connections, source locations and measured errors. A mismatch returns `failed`. Missing evidence returns `unverified`. Both exit nonzero. Agreement with the extracted circuit alone cannot establish that the drawing was read correctly or that hardware behaves identically.
@@ -55,7 +56,7 @@ python circuit2vult/circuit2vult.py fixtures/kicad/sallen_key.pdf --reference fi
 
 Label the ports IN, OUT and GND (or 0). Supported linear symbols are two-pin R, C and L including their `_Small` variants, plus the explicit three-pin `IdealOpAmp` with output, minus and plus on pins 1, 2 and 3. Use numbered references such as R1 and O1. Native imports retain the original net names by pin under `graph.components[].origin.pin_nets`. Internal labels are mapped to unique solver nodes. Verify that the XML contains the intended assembly. The comparison covers the exported connectivity and values, and cannot account for parts excluded from the export, parasitics or physical device limits.
 
-For memoryless resistor and diode circuits, use numbered references such as D1. Set the KiCad **Value** to an explicit model. Generic `D` accepts DSI, DGE, DSCHOTTKY or DRED. `D_Schottky` requires DSCHOTTKY and `LED` requires DRED. The same rules apply to their `_Small` variants. Both pins must be passive, with pin 1 labeled K and pin 2 labeled A. The converter writes the anode first in SPICE and retains KiCad numbering in the report. Ambiguous polarity and unmatched part numbers block export.
+For diode circuits with fixed resistors and optional capacitors, use numbered references such as D1. Set the KiCad **Value** to an explicit model. Generic `D` accepts DSI, DGE, DSCHOTTKY or DRED. `D_Schottky` requires DSCHOTTKY and `LED` requires DRED. The same rules apply to their `_Small` variants. Both pins must be passive, with pin 1 labeled K and pin 2 labeled A. The converter writes the anode first in SPICE and retains KiCad numbering in the report. Ambiguous polarity and unmatched part numbers block export.
 
 ```sh
 python circuit2vult/circuit2vult.py fixtures/kicad/diode_clipper.kicad_sch --reference examples/diode_clipper.cir --out build/ki-clipper
@@ -73,7 +74,7 @@ python circuit2vult/validate.py --netlist examples/bridge_rc.cir > bridge-report
 
 For linear circuits the runner compiles `filter_sample` at 48 kHz, measures an 8,192-sample unit impulse from zero state at setting 1 and compares OUT against ngspice with a unity AC source at IN. It samples 64 logarithmic points from 20 Hz to 20 kHz using the [bilinear frequency map](validation.md#validate-and-export). A pass requires maximum errors of 0.001 dB and 0.01° or less. The JSON includes per-point errors, mapped frequencies and SHA-256 hashes of the normalized netlist, source and compiled code.
 
-For [diode networks](validation.md#diode-networks) the runner selects DC and transient checks automatically. Run `python circuit2vult/validate.py --netlist examples/diode_clipper.cir` to inspect the peak errors in volts. The reference uses the same explicitly selected ideal junction parameters.
+For [diode networks](validation.md#diode-networks) the runner uses DC and transient checks for resistive networks. With capacitors it instead requires both zero-state [transient checks](validation.md#reactive-diode-comparison). Run `python circuit2vult/validate.py --netlist examples/diode_clipper.cir` to inspect the peak errors in volts. The reference uses the same explicitly selected ideal junction parameters.
 
 For trusted local builds, `python circuit2vult/validate.py blocks.json vultgen --spice-dir spice` compares each eligible block's existing `.vult` and `.cir` files and writes `vultgen/validation_report.json`. The Vult module must expose the Studio filter interface. The circuit file must follow the same input conventions as the single-netlist command. Cached SPICE traces are ignored. Missing evidence, unsupported blocks and unsettled impulses remain `unverified`. A measured mismatch is `failed`. Both exit nonzero. Physical hardware needs a separate comparison.
 

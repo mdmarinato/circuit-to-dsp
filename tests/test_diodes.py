@@ -47,7 +47,7 @@ class DiodeTests(TestCase):
                 analyze_netlist((net + addition).encode())
 
     def test_diode_capacitor_history_obeys_kirchhoff(self):
-        from circuit2vult.validate import render_filter, UnverifiedBlock
+        from circuit2vult.validate import render_filter
         import numpy as np
         net = "R1 in out 1k\nC1 out 0 10n\nD1 out 0 DGE"
         model = analyze_netlist(net.encode())
@@ -60,8 +60,37 @@ class DiodeTests(TestCase):
             current = 2e-6 * np.expm1(v/(1.3 * 8.617333262145e-5 * 300.15))
             self.assertAlmostEqual((x-v)/1000, current + g*v - history, delta=1e-9)
             history = 2*g*v - history
-        with self.assertRaises(UnverifiedBlock):
-            compare_filter("dynamic", net)
+        # Current balance at a sample is distinct from continuous-time agreement.
+        result = compare_filter("dynamic", net)
+        self.assertFalse(result.passou)
+        self.assertFalse(result.detalhes["runs"]["sine_burst"]["passed"])
+        self.assertTrue(result.detalhes["runs"]["bipolar_ramp"]["passed"])
+
+    def test_zero_state_transients_and_release(self):
+        for name in ("diode_rc_clipper", "diode_ac_coupled"):
+            with self.subTest(name=name):
+                deck = (EXAMPLES / (name + ".cir")).read_text()
+                result = compare_filter(name, deck)
+                self.assertTrue(result.passou, result.detalhes)
+                self.assertEqual(result.teste, "tran")
+                report = result.detalhes
+                self.assertNotIn("dc_points", report)
+                self.assertEqual(set(report["runs"]), {"sine_burst", "bipolar_ramp"})
+                self.assertEqual(report["samples_per_run"] - report["release_start_sample"], 96)
+                for row in report["runs"].values():
+                    self.assertLessEqual(row["peak_error_v"], 0.005)
+                    self.assertLessEqual(row["rms_error_v"], 0.001)
+                    self.assertLessEqual(row["relative_rms_error"], 0.01)
+                    self.assertLessEqual(row["release_peak_error_v"], row["peak_error_v"])
+
+    def test_swapped_capacitance_and_missing_history_fail(self):
+        net = (EXAMPLES / "diode_rc_clipper.cir").read_bytes()
+        for changed in (net.replace(b"47n", b"100n"), net.replace(b"C1 out 0 47n", b"")):
+            with self.subTest(model=changed):
+                wrong = analyze_netlist(changed)["source"]
+                result = compare_filter("mutated", net.decode(), wrong)
+                self.assertFalse(result.passou)
+                self.assertGreater(result.max_diff, 0.05)
 
     def test_two_grounded_ports_against_ngspice(self):
         net = "R1 in a 1k\nR2 a out 2k\nR3 out 0 47k\nD1 a 0 DSI\nD2 0 out DSCHOTTKY"

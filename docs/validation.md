@@ -98,6 +98,15 @@ With capacitors, the 201 values are a transient ramp from rest at 48 kHz. The so
 
 For resistive networks, the [CLI](build.md#experimental-cli-validation) checks the full DC sweep and 480 transient samples at 48 kHz against ngspice. Each sample must agree within 10 µV. The stimulus is a 1 kHz, 1 V peak sine with linear interpolation between SPICE input samples. The maximum absolute error across both checks was 0.16 µV or less for the symmetric example and 1.13 µV or less for the bypass. Reversing only the bypass diode in the compiled model produced errors above 0.2 V in both checks.
 
+### Reactive diode comparison
+
+For a single diode port with external capacitors, the CLI compares compiled Vult and ngspice at OUT under the same 27 °C junction law. Both start from rest for each 480-sample run at 48 kHz. The ngspice source connects input samples with straight lines and takes steps of at most 1/32 of a sample. Measurements use the original timestamps without shifting or fitting gain.
+
+- **Sine burst** uses eight periods at 1 kHz and 1 V peak.
+- **Bipolar ramp** visits 0, +1, +1, −1, −1 and 0 V at sample indices 0, 48, 144, 240, 336 and 384.
+
+Both inputs end in 96 silent samples to test capacitor discharge. Each run must stay within 5 mV peak error, 1 mV RMS error and 1% RMS error relative to the reference RMS. These are project acceptance limits for the discrete approximation. A silent or incomplete reference cannot verify a model. Check `measurement.runs` for each peak, sample index and release error. The tests cover [shunt capacitance](../examples/diode_rc_clipper.cir) and [series coupling](../examples/diode_ac_coupled.cir). A 1 kΩ, 10 nF DGE clipper meets the sample current balance check but misses the burst tolerance, so automatic export is withheld. The checks do not establish hardware equivalence.
+
 ### Passive network export
 
 After checking the specialized models, the converter can solve connected networks of fixed resistors, inductors and capacitors by stamping each branch into a nodal matrix. It solves for the node voltages as functions of IN and the reactive states, then emits a 48 kHz trapezoidal update. This path supports up to 32 branches, 12 unknown node voltages and 12 reactive states. It rejects open terminals, disconnected networks, ill-conditioned matrices and undamped or redundant states. The limits apply to this exporter, independently of scan recognition.

@@ -59,6 +59,22 @@ class AutomaticConversionTests(unittest.TestCase):
                 if analysis == "ac":
                     self.assertEqual({p["origin"]["page"] for p in report["graph"]["components"]}, {1, 2})
 
+    def test_reactive_diode_export_requires_both_transient_checks(self):
+        fast = self.work / "fast.cir"
+        fast.write_text("R1 in out 1k\nC1 out 0 10n\nD1 out 0 DGE")
+        failed = self.invoke(fast, code=1)
+        self.assertEqual(failed["status"], "failed")
+        self.assertFalse(failed["measurement"]["runs"]["sine_burst"]["passed"])
+        self.assertFalse(self.out.exists())
+
+        self.assertEqual(self.invoke(EXAMPLES / "diode_ac_coupled.cir")["analysis"], "tran")
+        report = json.loads((self.out / "report.json").read_text())
+        self.assertEqual(report["hardware"], "not_run")
+        self.assertEqual(report["reference"]["status"], "not_run")
+        self.assertTrue(all(r["passed"] for r in report["measurement"]["runs"].values()))
+        self.assertEqual(report["measurement"]["source_sha256"],
+                         sha256((self.out / "Circuit.vult").read_bytes()).hexdigest())
+
     def test_ambiguous_inputs_and_controls_do_not_export(self):
         path = self.work / "directive.cir"
         path.write_text("R1 in out 10k\nC1 out 0 100n\n.tran 1u 10m\n")
