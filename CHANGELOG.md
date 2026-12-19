@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- [Convert a schematic or netlist](docs/build.md#automatic-conversion) and save the measured Vult export, netlist and pin evidence together. Explicit SPICE simulation failures now exit nonzero.
+
 - Studio explains where imported circuits are processed. The Python service asks browsers and proxies to avoid caching conversion results and upload errors.
 - Standalone PDF import now verifies the PDF.js reader and worker before opening a document. Text netlists still work offline.
 - The [guides](docs/README.md) link to release checksums, private local setup and the corrected ngspice license.

@@ -12,6 +12,8 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
+The [automatic CLI](build.md#automatic-conversion) uses the Studio graph reader and verifies the generated model before writing an export. Open leads, joined inductor terminals and reversed follower inputs remain blocked.
+
 [Release 0.7.0](../downloads/v0.7.0/README.md) brings the recognition, modeling and performance changes together. The original source and its proposed graph stay available after corrections.
 
 | Area | Implemented | Next verification |

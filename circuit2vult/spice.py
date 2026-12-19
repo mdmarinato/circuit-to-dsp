@@ -518,8 +518,7 @@ def main():
                 json.dump(parsed, f, indent=2)
             print(f"  Results written to: {result_path}")
         else:
-            print(f"  Simulation failed:")
-            print(output[:500])
+            sys.exit(f"Simulation failed: {output[:500]}")
 
 
 if __name__ == "__main__":

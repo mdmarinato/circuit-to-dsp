@@ -25,6 +25,19 @@ The CI runs the same `make verify` command. It checks the tracked lab in memory 
 
 To intentionally regenerate the lab, run `python scripts/build_lab.py --compiler node_modules/.bin/vultc`. The lab build regenerates the tracked `web/monotron.html` using the locked Vult compiler. It links to the official reference PDF and embeds the exact compiler input and generated JavaScript. Playback requires only the HTML and a browser.
 
+## Automatic conversion
+
+Run these commands inside the activated environment. Use a new or empty output directory per conversion.
+
+```sh
+python circuit2vult/circuit2vult.py examples/vector_rc.pdf --out build/rc
+python circuit2vult/circuit2vult.py examples/diode_clipper.cir --out build/clipper
+```
+
+The CLI reads supported vector PDFs, one selectable PDF netlist or a plain component list. It writes `circuit.cir`, `Circuit.vult` and `report.json` together only after the compiled model passes the comparison below. The report preserves the input hash, component values, pin connections, source locations and measured errors. A mismatch returns `failed`. Missing evidence returns `unverified`. Both exit nonzero. Agreement with the extracted circuit alone cannot establish that the drawing was read correctly or that hardware behaves identically.
+
+Use explicit stages for experimental block extraction, including `--end vultgen` for the Monotron reference. The SPICE stage generates a deck. Run `circuit2vult/spice.py` with component JSON, net JSON, a destination deck and `--sim` to request a separate simulation. Missing device libraries or a simulation error can block that step.
+
 ## Experimental CLI validation
 
 Compare a supported text netlist with its generated Vult model. Use a plain component list or a single `.netlist` block without simulator commands.

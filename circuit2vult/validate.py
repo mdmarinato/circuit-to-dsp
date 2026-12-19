@@ -305,19 +305,24 @@ def compare_diodes(name, deck, source):
                   "kernel_sha256": kernel_hash})
 
 
+def check_netlist(netlist):
+    """Reject simulator directives before normalizing components."""
+    lines = [line.strip().lower() for line in netlist.splitlines()
+             if line.strip() and not line.lstrip().startswith("*")]
+    if lines and lines[-1] == ".end":
+        lines.pop()
+        if lines and lines[0] == ".netlist":
+            lines.pop(0)
+    if any(line.startswith(".") for line in lines):
+        raise ValueError("Supply one component netlist without SPICE control directives.")
+
+
 def compare_filter(name, netlist, source=None, sample_rate=48000):
     """Compare a trusted local filter_sample module against a normalized component deck."""
     if sample_rate != 48000:
         raise UnverifiedBlock("Studio exports use a fixed 48000 Hz sample rate.")
     try:
-        lines = [line.strip().lower() for line in netlist.splitlines()
-                 if line.strip() and not line.lstrip().startswith("*")]
-        if lines and lines[-1] == ".end":
-            lines.pop()
-            if lines and lines[0] == ".netlist":
-                lines.pop(0)
-        if any(line.startswith(".") for line in lines):
-            raise ValueError("Supply one component netlist without SPICE control directives.")
+        check_netlist(netlist)
         model = analyze_netlist(netlist.encode())
         if source is None:
             source = model["source"]
