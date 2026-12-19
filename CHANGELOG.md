@@ -37,7 +37,7 @@ See the [roadmap](docs/roadmap.md#status-and-next-work) for pending verification
 - Read passive CircuitJS text drawings. Open [CGS26 Analog Logic](docs/references.md#cgs26-analog-logic) from the library, board photo or schematic.
 - Preserve reviewed AC uploads through the public proxy. [Check deployment](docs/deployment.md#runtime-dependencies) with the verified Monotron reference and a 0.5 V divider.
 
-[Release notes](downloads/v0.5.0/README.md) · [Checksums](downloads/v0.5.0/SHA256SUMS.txt) · [Downloads](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.5.0)
+[Release notes](downloads/v0.5.0/README.md) · [Checksums](downloads/v0.5.0/SHA256SUMS.txt) · [Source](https://github.com/mdmarinato/circuit2dsp/tree/v0.5.0)
 
 ## 0.4.1 · 2026-12-15
 
@@ -47,7 +47,7 @@ See the [roadmap](docs/roadmap.md#status-and-next-work) for pending verification
 - Added a [public export check](docs/deployment.md#check-a-public-deployment) for both Studio addresses. It verifies the selected potentiometer value in the generated Vult source.
 - Clarified the difference between the Studio library and the legacy audio catalog. Added OCR tool credits and checks for absolute guide links in release notes.
 
-[Release notes](downloads/v0.4.1/README.md) · [Checksums](downloads/v0.4.1/SHA256SUMS.txt) · [Downloads](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.4.1)
+[Release notes](downloads/v0.4.1/README.md) · [Checksums](downloads/v0.4.1/SHA256SUMS.txt) · [Source](https://github.com/mdmarinato/circuit2dsp/tree/v0.4.1)
 
 ## 0.4.0 · 2026-12-15
 
@@ -56,7 +56,7 @@ See the [roadmap](docs/roadmap.md#status-and-next-work) for pending verification
 - Improved low-resolution label recognition and faded JPEG review. Open wires still block export.
 - Added passive graph analysis, diode models, a matched NPN drive example and calibrated WAV comparisons. Physical validation remains open.
 
-[Release and downloads](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.4.0) · [Checksums](downloads/v0.4.0/SHA256SUMS.txt) · [Validation limits](docs/validation.md)
+[Source](https://github.com/mdmarinato/circuit2dsp/tree/v0.4.0) · [Checksums](downloads/v0.4.0/SHA256SUMS.txt) · [Validation limits](docs/validation.md)
 
 ## 0.3.2 · 2026-12-15
 

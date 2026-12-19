@@ -7,7 +7,7 @@ Convert supported schematics and netlists into Vult DSP code. Listen to the circ
 
 **[Open Circuit2DSP Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download Circuit2DSP 0.7.0](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.7.0/circuit2dsp-0.7.0.tar.gz)**
 
-[Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.7.0/SHA256SUMS.txt) · [Release notes](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.7.0)
+[Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.7.0/SHA256SUMS.txt)
 
 **Working with a private design?** [Run Studio locally](docs/install.md#run-locally). Online conversion sends the schematic or netlist to the server.
 
@@ -37,6 +37,8 @@ Convert supported schematics and netlists into Vult DSP code. Listen to the circ
 Follow the [build guide](docs/build.md) to install the test dependencies. Run `make verify` for circuit, recognition and browser checks.
 
 [All guides](docs/README.md) · [Architecture](docs/architecture.md) · [Development changes](CHANGELOG.md#unreleased) · [Roadmap](docs/roadmap.md)
+
+[Current release 0.7.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.7.0) · [Historical release 0.3.2](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.3.2)
 
 ## Support and security
 

@@ -1,3 +1,7 @@
+# Circuit2DSP 0.3.2 · Historical release
+
+Earliest release retained for reference. For current installation instructions and supported downloads, see [the latest release](https://github.com/mdmarinato/circuit2dsp/releases/latest).
+
 **[Download Circuit2DSP 0.3.2](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.3.2/circuit2dsp-0.3.2.tar.gz)** · [Install and verify](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/install.md) · [Controls](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/controls.md) · [Build and test](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/build.md)
 
 All 11 circuits now open in [Studio](https://circuit2dsp.mdmarinato.dpdns.org/). Switch capacitors, connect a load or adjust the RC ladder’s potentiometer, then compare the sound and export Vult. The Inspector shows the evidence available for each model.
