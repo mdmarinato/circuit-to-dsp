@@ -1,6 +1,6 @@
 import './live-kernels.js?v=070';
 import './dsp-core.js?v=070';
-import './performance.js?v=070';
+import './performance.js?v=070-mix';
 
 class CircuitPerformance extends AudioWorkletProcessor {
   constructor({processorOptions}) {
@@ -9,6 +9,7 @@ class CircuitPerformance extends AudioWorkletProcessor {
     this.count=0;
     this.port.onmessage=({data})=>{
       if (data.stop) this.stopped=true;
+      if (data.reference) this.engine.setReference(data.reference);
       if (data.config) this.engine.configure(data.config);
       if (data.controls) this.engine.controls=data.controls;
       if (data.record!==undefined) this.record=data.record;
@@ -20,8 +21,10 @@ class CircuitPerformance extends AudioWorkletProcessor {
     if (this.pcm?.length!==size) this.pcm=new Float32Array(size);
     try {
       this.engine.render(inputs[0],out,this.pcm);
-      if (this.record || this.count++%4===0)
-        this.port.postMessage({pcm:this.pcm,record:this.record,beat:(this.engine.groove.tick>>2)%4});
+      const display=this.count++%8===0;
+      if (this.record || display)
+        this.port.postMessage({pcm:this.record?this.pcm:null,record:this.record,
+          scope:display?this.engine.scope:null,position:this.engine.position,beat:(this.engine.groove.tick>>2)%4});
       if (this.engine.done) this.port.postMessage({done:true});
       return !this.engine.done;
     } catch(error) {

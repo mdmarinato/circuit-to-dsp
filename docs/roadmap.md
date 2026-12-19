@@ -22,7 +22,7 @@ The [automatic CLI](build.md#automatic-conversion) uses the Studio graph reader 
 | Correct and export | Visual pin reassignment, undo, explicit review and compiled OUT checks | Expand the independent electrical checks beyond supported networks. |
 | Active models | Ideal feedback matrix, resistive and RC two-shunt ladders and three matched-pair bias points | Extend transistor import and test capacitive coupling between nonlinear ports. |
 | Monotron | C8/C9, F1/F2, PT2399 supply, reference and converter capacitor checks | Resolve remaining control and power contacts and characterize the delay converter. |
-| Performance | AudioWorklet, stereo, drums, presets, effects and MIDI controls | Measure end-to-end latency and test physical interfaces when comparisons resume. |
+| Performance | AudioWorklet, stereo, drums, presets, effects, MIDI controls and [A/B timing](controls.md#play-music) checked with a 48 kHz RC high-pass and a 96 kHz diode clipper | Measure end-to-end latency and test physical interfaces when comparisons resume. |
 | Plugins | Stereo VST3 and CLAP builds, editor and host controls | Test installation, editor interaction and automation in individual DAWs. |
 | Physical comparisons | Paused | Resume only with calibrated captures. |
 

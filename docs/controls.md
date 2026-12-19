@@ -23,9 +23,17 @@ Open **Compare with original** alongside the bench. **Open source file** provide
 
 Choose a filter and open **Play music**. Set **Monitor** low, press **Start**, then move **Wet** between dry input and processed output. The waveform and recording follow the mix before monitor gain. The meter and voltage comparisons on the bench keep their own test signal and solver state. **Listen** and **Play music** stop each other.
 
+**Compare two circuits.** A follows the Studio circuit, component settings and listening probe. Click its name to open the library. Choose a second simulation from the B menu to hear its OUT at stock settings. Press **A** or **B** to crossfade over 10 ms without restarting the source or the recording. Both models run continuously. The gray line shows the source and each colored line shows the corresponding normalized response before effects. The Output trace follows the recorded mix. These are left-channel audio traces, not calibrated voltage measurements.
+
+Try RC low-pass on A and RC high-pass on B. Set Wet to 100%, choose **Drums only** and listen for the kick on A and the hats on B. **Hear original** bypasses processing. Selecting A or B restores processing, sets a fully dry mix to 100% wet and sends a solo drum kit through the circuit. Library changes affect A. B stays available for comparison.
+
+The engine allows seven frames at 48 kHz (about 0.146 ms) for the filters used by circuits that process audio at 96 kHz. The original input, parallel drums and both circuit paths share this timing even when neither circuit uses oversampling. Drive changes leave the original input untouched. Each circuit and effect retains its own phase response and delay.
+
+Replacing A during playback fades in its processed signal over 5 ms. The original input and parallel drums keep their levels throughout the change.
+
 | Source | How to play |
 | --- | --- |
-| Groove | Bass and bright plucks share a clock with kick, snare and hi-hat. Choose **Bass only** or **Drums only** to isolate a part. Choose **Off**, **Breakbeat** or **House**, set drum level and change tempo between 60 and 180 BPM. |
+| Groove | **Full groove** combines bass and plucks with the selected drum pattern. **Bass only** mutes plucks and both drum routes while preserving the kit settings. **Drums only** mutes pitched notes and selects Breakbeat if the pattern was Off. Set drum level and tempo between 60 and 180 BPM. |
 | Audio file | Choose or drop one browser-decodable file up to 24 MB and 180 seconds. Mono averages both channels. Stereo keeps independent circuit histories. Enable **Loop** to repeat. Otherwise the circuit gets one second of silence at the end. |
 | Mic / line in | Use headphones to avoid feedback. Select your interface as the system input. **Start** requests audio permission on HTTPS or localhost. Stop, close or hide the tab to release the stream. |
 | Keys / MIDI | After **Start**, touch the keys or use A W S E D F T G Y H U J K for C4 through C5. On a browser with Web MIDI, select **Connect MIDI** and a device. The last held note wins. Velocity, pitch bend within two semitones and controllers 120 and 123 are supported. CC 1 moves Wet, CC 7 moves Monitor and CC 74 moves Drive. Pitches are limited to 30–1760 Hz. |

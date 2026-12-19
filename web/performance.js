@@ -110,6 +110,19 @@ globalThis.PerformanceEngine = (() => {
     return x=>x;
   }
 
+  // Match the seven-frame group delay of oversample2x on every other path.
+  // Keep latency fixed even when a circuit changes during a take.
+  function align() {
+    const history=new Float64Array(7);
+    let index=0;
+    return sample=>{
+      const delayed=history[index];
+      history[index]=sample;
+      index=(index+1)%history.length;
+      return delayed;
+    };
+  }
+
   function channel(config,side) {
     let process;
     if (config.mode) {
@@ -119,20 +132,21 @@ globalThis.PerformanceEngine = (() => {
       const {C,N,M,Ainv,port}=structuredCopy(config);
       Ainv.port=port;
       const x=new Float64Array(M), rhs=new Float64Array(M);
-      process=(u,c)=>solveSample(u,C,N,M,Ainv,c.probe,x,rhs);
+      process=(u,c)=>solveSample(u,C,N,M,Ainv,config.probe??c.probe,x,rhs);
     }
     let current, slot1,slot2, first,second;
     const up=config.rate===96000?oversample2x(x=>process(x,current)):null;
-    return (input,c,wet,parallel,source)=>{
+    const delay=up?null:align();
+    return (dry,c,wet,parallel,source,scope,index,fade=1)=>{
       current=c;
       if (first!==c.first) slot1=effect(first=c.first,side);
       if (second!==c.second) slot2=effect(second=c.second,side);
       const u=source*c.gain;
-      const y=up?up.sample(u):process(u,c);
-      const dry=up?up.dry/c.gain:input;
+      const y=up?up.sample(u):delay(process(u,c));
+      if (!side) scope[index]=y;
       const out=slot2(slot1(y));
       if (!Number.isFinite(out)) throw Error('The circuit became unstable.');
-      return clamp(dry+(out-dry)*wet+parallel);
+      return clamp(dry+(out*fade-dry)*wet+parallel);
     };
   }
   function structuredCopy(config) {
@@ -140,15 +154,24 @@ globalThis.PerformanceEngine = (() => {
     return {...config,C:config.C.map(part=>({...part})),Ainv:config.Ainv.slice()};
   }
   return class {
-    constructor({config,channels,controls,mode,samples}) {
+    constructor({config,channels,controls,mode,samples,reference}) {
       this.mode=mode;
       this.samples=samples;
       this.groove=new Groove();
       this.count=channels;
+      this.dry=Array.from({length:channels},align);
+      this.parallel=align();
       this.controls=controls;
       this.position=this.level=0;
       this.wet=controls.wet;
+      // One continuous 10 ms window of source, A, B and recorded mix (left channel).
+      this.scope=new Float32Array(480*4);
+      this.blend=controls.listenB && reference?1:0;
       this.configure(config);
+      if (reference) this.setReference(reference);
+    }
+    setReference(config) {
+      this.reference=Array.from({length:this.count},(_,i)=>channel(config,i));
     }
     configure(config) {
       this.fade=this.voices?0:1;
@@ -161,13 +184,17 @@ globalThis.PerformanceEngine = (() => {
         if (this.samples && this.position>=this.samples[0].length && c.loop) this.position=0;
         if (this.samples && this.position>=this.samples[0].length+rate) this.done=true;
         const melody=seq||keys?g.next(c,keys):0;
-        const drum=seq?g.drum:0;
+        const drum=seq && c.part!=='bass'?g.drum:0;
         const send=c.route==='send'?drum:0;
+        const parallel=this.parallel(drum-send);
         if (this.instrument) {
           if (seq||keys) c.values[0]=g.pitch;
           c.values[1]=seq||keys?(c.part==='drums'&&seq?0:g.env):0;
           c.values[9]=seq||keys?(send?100:0):100;
         }
+        const target=c.listenB && this.reference?1:0;
+        this.blend+=Math.max(-1/480,Math.min(1/480,target-this.blend));
+        const offset=(this.position%480)*4;
         this.wet+=(c.wet-this.wet)*.004;
         this.level+=(c.volume-this.level)*.004;
         if (this.fade<1) this.fade=Math.min(1,this.fade+1/240);
@@ -180,7 +207,15 @@ globalThis.PerformanceEngine = (() => {
           }
           // Ribbon notes already excite the VCO. Route just the drum bus to AUX.
           const source=this.instrument && (keys||seq)?send:u;
-          const mixed=this.voices[j](u,c,this.wet,drum-send,source)*this.fade;
+          // Both circuits advance on the same input even when only one is heard.
+          const dry=this.dry[j](u);
+          const a=this.voices[j](dry,c,this.wet,parallel,source,this.scope,offset+1,this.fade);
+          const b=this.reference?this.reference[j](dry,c,this.wet,parallel,u,this.scope,offset+2):a;
+          const mixed=this.blend===1?b:a+(b-a)*this.blend;
+          if (!j) {
+            this.scope[offset]=dry;
+            this.scope[offset+3]=mixed;
+          }
           pcm[i*this.count+j]=mixed;
           output[j][i]=mixed*this.level;
         }

@@ -7,7 +7,6 @@ window.music = (() => {
   let midi, port, bend=0;
   const held=new Map(), buttons=new Map();
   const tips={
-    riff:'Switch between original and circuit while the groove plays. Drum routing follows the selected mix.',
     file:'Choose or drop a browser-readable audio file up to 24 MB and 3 minutes. Choose Stereo to keep both channels.',
     line:'Use headphones to avoid feedback. Start requests microphone permission. Stop releases the input.',
     keys:'Press Start, then play the keys below or use A W S E D F T G Y H U J K. MIDI uses the last held note.'
@@ -124,13 +123,52 @@ window.music = (() => {
       field(id).add(new Option(name,value));
   const beats=Array.from({length:4},()=>$('.beat-meter').appendChild(document.createElement('span')));
   function labels() {
-    for (const [id,unit] of Object.entries({tempo:'',kit:'%',wet:'%',monitor:'%',drive:' dB'}))
+    for (const [id,unit] of Object.entries({tempo:' BPM',kit:'%',wet:'%',monitor:'%',drive:' dB'}))
       field(id+'-value').textContent=field(id).value+unit;
+    const bass=$('#part').value==='bass', solo=$('#part').value==='drums';
+    const drums=$('#drums');
+    drums.disabled=bass;
+    drums.querySelector('[value="off"]').disabled=solo;
+    if (solo && drums.value==='off') drums.value='break';
+    const off=bass || drums.value==='off';
+    $('#kit').disabled=$('#drum-route').disabled=off;
+    $('#drums-state').textContent=off || +$('#kit').value===0?'Muted':solo?'Solo':'';
+    update();
   }
+  const choice=$('#choose-b');
+  const candidates=library.filter(item=>item.mode==='simulation');
+  for (const item of candidates) choice.add(new Option(item.name,item.id));
+  choice.value='rc-high-pass';
+  let listenB=false;
+  function referenceCircuit() {
+    const item=candidates.find(item=>item.id===choice.value);
+    return isolated(item.netlist,()=>{
+      if (diodeNetwork()) fs=96000;
+      build();
+      return {C,N,M,Ainv,port:Ainv.port,rate:fs,probe:NI.out};
+    });
+  }
+  function listen(useB) {
+    listenB=useB;
+    if (+$('#wet').value===0) $('#wet').value=100;
+    if (mode.value==='riff' && $('#part').value==='drums') $('#drum-route').value='send';
+    toggleBypass(false);
+    labels();
+  }
+  $('#hear-a').onclick=()=>listen(false);
+  $('#hear-b').onclick=()=>listen(true);
+  $('#choose-a').onclick=()=>$('#pre').click();
+  choice.onchange=()=>{
+    try {
+      active?.post?.({reference:referenceCircuit()});
+      listen(true);
+    } catch (error) {stop();message.textContent=error.message;}
+  };
   function toggleBypass(value) {
     bypass=value;
     $('#music-bypass').setAttribute('aria-pressed',String(value));
     $('#music-bypass').textContent=value?'Hear circuit':'Hear original';
+    update();
     sendControls();
   }
   $('#music-bypass').onclick=()=>toggleBypass(!bypass);
@@ -160,7 +198,7 @@ window.music = (() => {
   };
   $('#channels').onchange=stop;
   function controls(s) {
-    return {values:liveSession?.values.slice(),probe:liveSession?.probe??probe,
+    return {listenB,values:liveSession?.values.slice(),probe:liveSession?.probe??probe,
       wet:bypass?0:+$('#wet').value/100, volume:+$('#monitor').value/100,
       key:(s.note?.pitch??60)+bend, velocity:s.note?.velocity||0,loop:$('#music-loop').checked,
       gain:10**(+$('#drive').value/20),first:$('#fx1').value,second:$('#fx2').value,
@@ -201,6 +239,7 @@ window.music = (() => {
       await loadEntry(item);
       if (active!==s || token!==s.change) return;
       if ($('#current').textContent!==item.name) throw Error('Could not load '+item.name);
+      listenB=false;
       s.post({config:prepareCircuit(s),controls:controls(s)});
       update();
     } catch(error) {
@@ -239,8 +278,11 @@ window.music = (() => {
       return;
     }
     const {pcm}=data;
-    for (let i=0;i<pcm.length;i+=s.channels) s.trace[s.cursor++%480]=pcm[i];
-    s.changed=true;
+    if (data.scope) {
+      s.scope=data.scope;
+      s.cursor=data.position%480;
+      s.changed=true;
+    }
     s.beat=data.beat;
     if (recording && data.record===serial) {
       const count=Math.min(pcm.length,take.length-length);
@@ -251,9 +293,9 @@ window.music = (() => {
   }
   async function connect(s) {
     const config=prepareCircuit(s);
-    const options={config,mode:s.mode,channels:s.channels,controls:controls(s),samples:s.samples};
+    const options={config,reference:referenceCircuit(),mode:s.mode,channels:s.channels,controls:controls(s),samples:s.samples};
     if (context.audioWorklet && location.protocol!=='file:') {
-      moduleReady??=context.audioWorklet.addModule(mount+'/music-worklet.js?v=070').catch(error=>{
+      moduleReady??=context.audioWorklet.addModule(mount+'/music-worklet.js?v=070-mix').catch(error=>{
         moduleReady=null;
         throw error;
       });
@@ -270,6 +312,7 @@ window.music = (() => {
       const engine=new PerformanceEngine(options);
       let rec=0;
       s.post=data=>{
+        if (data.reference) engine.setReference(data.reference);
         if (data.config) engine.configure(data.config);
         if (data.controls) engine.controls=data.controls;
         if (data.record!==undefined) rec=data.record;
@@ -280,7 +323,7 @@ window.music = (() => {
         const channels=buffer=>Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));
         try {
           engine.render(channels(e.inputBuffer),channels(e.outputBuffer),pcm);
-          receive(s,{pcm,record:rec,done:engine.done,beat:(engine.groove.tick>>2)%4});
+          receive(s,{pcm,scope:engine.scope,position:engine.position,record:rec,done:engine.done,beat:(engine.groove.tick>>2)%4});
         } catch(error) {receive(s,{error:error.message});}
       };
       panel.dataset.engine='fallback';
@@ -288,14 +331,19 @@ window.music = (() => {
     animate(s);
   }
   function draw(s) {
-    const canvas=$('#music-trace'), g=canvas.getContext('2d');
-    g.clearRect(0,0,480,76);
-    g.strokeStyle='#294054';
-    g.beginPath();g.moveTo(0,38);g.lineTo(480,38);g.stroke();
-    g.strokeStyle='#53dfc5';
-    g.beginPath();
-    for (let i=0;i<480;i++) g.lineTo(i,38-36*s.trace[(s.cursor+i)%480]);
-    g.stroke();
+    for (const [id,index,color] of [['trace-a',1,'#53dfc5'],['trace-b',2,'#b9a9ff'],['music-trace',3,'#53dfc5']]) {
+      const g=field(id).getContext('2d');
+      g.clearRect(0,0,480,76);
+      function trace(channel,stroke,width) {
+        g.strokeStyle=stroke;
+        g.lineWidth=width;
+        g.beginPath();
+        for (let i=0;i<480;i++) g.lineTo(i,38-36*s.scope[4*((s.cursor+i)%480)+channel]);
+        g.stroke();
+      }
+      if (index!==3) trace(0,'#8392a6',1.5);
+      trace(index,color,2);
+    }
   }
   function endTake() {
     active?.post?.({record:0});
@@ -317,6 +365,7 @@ window.music = (() => {
       s.proc.disconnect();
     }
     beats.forEach(node=>node.classList.remove('beat'));
+    for (const id of ['trace-a','trace-b','music-trace']) field(id).getContext('2d').clearRect(0,0,480,76);
     s?.input?.disconnect();
     s?.stream?.getTracks().forEach(track=>track.stop());
     if (recording) endTake();
@@ -370,7 +419,7 @@ window.music = (() => {
   startButton.onclick=async()=>{
     if (playing) $('#play').click();
     stopLive();stopComparison();referenceAudio.pause();stop();
-    const s=active={mode:mode.value,channels:+$('#channels').value,trace:new Float32Array(480),cursor:0};
+    const s=active={mode:mode.value,channels:+$('#channels').value,cursor:0};
     const token=version;
     startButton.disabled=true;
     stopButton.disabled=false;
@@ -405,14 +454,36 @@ window.music = (() => {
   };
   stopButton.onclick=stop;
   function update() {
-    $('#music-route').textContent=$('#current').textContent+' · '+(liveSession?.model.probes[liveSession.probe] || (circuitReady?nm(probe):'Choose a circuit'));
-    $('#music-tip').textContent=tips[mode.value]+(liveSession?.mode==='instrument'?
+    const name=$('#current').textContent;
+    const node=liveSession?.model.probes[liveSession.probe] || (circuitReady?nm(probe):'Choose a circuit');
+    const dry=bypass || +$('#wet').value===0;
+    const parallel=mode.value==='riff' && $('#part').value==='drums' && $('#drum-route').value==='parallel';
+    $('#choose-a').textContent=name+' · '+node+' ▾';
+    $('#hear-a').setAttribute('aria-pressed',String(!listenB && !dry && !parallel));
+    $('#hear-b').setAttribute('aria-pressed',String(listenB && !dry && !parallel));
+    const route=listenB?'B · '+choice.selectedOptions[0].text+' · OUT':'A · '+name+' · '+node;
+    $('#music-route').textContent=parallel?'Drums bypass both circuits':dry?'Original input':route+' · '+$('#wet').value+'% wet';
+    let tip=tips[mode.value];
+    if (mode.value==='riff') {
+      const part=$('#part').value;
+      const muted=$('#drums').value==='off' || +$('#kit').value===0;
+      const route=$('#drum-route').value==='parallel'?'Drums bypass the circuit.':'Drums go through the circuit.';
+      if (part==='bass') tip='Bass only. Plucks and drums are muted.';
+      else if (part==='drums') tip=muted?'Raise the drum level to hear the kit.':'Drums only. '+route;
+      else tip=muted?'Bass and plucks. Drums are muted.':'Bass and plucks. '+route;
+    }
+    const description=tip+(liveSession?.mode==='instrument'?
       (['line','file'].includes(mode.value)?' Monotron uses line input with the ribbon off.':' Notes play the Monotron ribbon.'):'');
+    if ($('#music-tip').textContent!==description) $('#music-tip').textContent=description;
   }
   function open() {
+    if (!panel.dataset.initialized) {
+      if ($('#current').textContent===choice.selectedOptions[0].text) choice.value='rc-low-pass';
+      panel.dataset.initialized='true';
+    }
     panel.hidden=false;
     $('#perform').setAttribute('aria-expanded','true');
-    update();
+    labels();
     mode.focus();
   }
   function close() {
@@ -423,7 +494,8 @@ window.music = (() => {
   }
   mode.onchange=()=>{
     stop();disconnect();
-    $('#groove-row').hidden=mode.value!=='riff';
+    for (const selector of ['#groove-row','#part-label','#tempo-label','.beat-meter'])
+      $(selector).hidden=mode.value!=='riff';
     $('#music-file-row').hidden=mode.value!=='file';
     $('#music-key-row').hidden=mode.value!=='keys';
     update();
