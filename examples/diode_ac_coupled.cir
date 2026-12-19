@@ -1,0 +1,6 @@
+.netlist
+C1 in a 220n
+R1 a out 3k3
+R2 out 0 10k
+D1 out 0 DSCHOTTKY
+.end

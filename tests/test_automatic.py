@@ -1,0 +1,152 @@
+"""Exercise the default CLI from input bytes to measured export files."""
+
+import json
+import subprocess
+import sys
+import unittest
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from circuit2dsp.converter import ROOT, analyze_netlist
+from circuit2vult.automatic import compare_graphs, convert, read_components
+from scripts.review_raster_rc import review_image
+
+CLI = ROOT / "circuit2vult/circuit2vult.py"
+EXAMPLES = ROOT / "examples"
+KICAD = ROOT / "fixtures/kicad"
+
+
+class AutomaticConversionTests(unittest.TestCase):
+    def setUp(self):
+        work = TemporaryDirectory()
+        self.addCleanup(work.cleanup)
+        self.work = Path(work.name)
+        self.out = self.work / "measured filter"
+
+    def invoke(self, path, *args, code=0):
+        process = subprocess.run(
+            [sys.executable, CLI, path, "--out", self.out, *args],
+            cwd=self.work, text=True, capture_output=True, timeout=60,
+        )
+        self.assertEqual(process.returncode, code, process.stderr + process.stdout)
+        return json.loads(process.stdout)
+
+    def test_vector_to_measured_export_preserves_values_pins_and_exact_bytes(self):
+        path = EXAMPLES / "vector_rc.pdf"
+        self.assertEqual(self.invoke(path)["status"], "passed")
+        report = json.loads((self.out / "report.json").read_text())
+        self.assertEqual(report["input_sha256"], sha256(path.read_bytes()).hexdigest())
+        self.assertEqual(report["hardware"], "not_run")
+        self.assertEqual(len(report["measurement"]["points"]), 64)
+        for name, key in (("circuit.cir", "netlist_sha256"), ("Circuit.vult", "source_sha256")):
+            content = (self.out / name).read_bytes()
+            self.assertEqual(sha256(content).hexdigest(), report["measurement"][key])
+        parts = report["graph"]["components"]
+        self.assertEqual([(p["id"], p["literal"], [pin["node"] for pin in p["pins"]]) for p in parts],
+                         [("r1", "10k", ["in", "out"]), ("c1", "100n", ["out", "0"])])
+        self.assertTrue(all("point" in pin for p in parts for pin in p["pins"]))
+        self.assertIn("empty", self.invoke(path, code=1)["reason"])
+        self.assertEqual(json.loads((self.out / "report.json").read_text()), report)
+
+    def test_multi_page_and_nonlinear_exports(self):
+        for name, analysis in (("loaded_rc_multipage.pdf", "ac"), ("diode_clipper.cir", "dc_tran")):
+            with self.subTest(name=name):
+                report = convert(EXAMPLES / name, self.work / name)
+                self.assertEqual(report["status"], "passed")
+                self.assertEqual(report["analysis"], analysis)
+                if analysis == "ac":
+                    self.assertEqual({p["origin"]["page"] for p in report["graph"]["components"]}, {1, 2})
+
+    def test_reactive_diode_export_requires_both_transient_checks(self):
+        fast = self.work / "fast.cir"
+        fast.write_text("R1 in out 1k\nC1 out 0 10n\nD1 out 0 DGE")
+        failed = self.invoke(fast, code=1)
+        self.assertEqual(failed["status"], "failed")
+        self.assertFalse(failed["measurement"]["runs"]["sine_burst"]["passed"])
+        self.assertFalse(self.out.exists())
+
+        self.assertEqual(self.invoke(EXAMPLES / "diode_ac_coupled.cir")["analysis"], "tran")
+        report = json.loads((self.out / "report.json").read_text())
+        self.assertEqual(report["hardware"], "not_run")
+        self.assertEqual(report["reference"]["status"], "not_run")
+        self.assertTrue(all(r["passed"] for r in report["measurement"]["runs"].values()))
+        self.assertEqual(report["measurement"]["source_sha256"],
+                         sha256((self.out / "Circuit.vult").read_bytes()).hexdigest())
+
+    def test_batch_report_keeps_failures_and_missing_evidence(self):
+        from scripts.report_netlists import measure
+
+        self.assertFalse(measure(self.work)["passed"])
+        (self.work / "fast.cir").write_text("R1 in out 1k\nC1 out 0 10n\nD1 out 0 DGE")
+        (self.work / "unknown.cir").write_text("R1 in out 1k\nD1 out 0 mystery")
+        (self.work / "valid.cir").write_bytes((EXAMPLES / "rc_low_pass.cir").read_bytes())
+        report = measure(self.work)
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["counts"], {"passed": 1, "failed": 1, "unverified": 1})
+        self.assertIn("reason", report["cases"]["unknown.cir"])
+        self.assertIn("runs", report["cases"]["fast.cir"]["measurement"])
+
+    def test_ambiguous_inputs_and_controls_do_not_export(self):
+        path = self.work / "directive.cir"
+        path.write_text("R1 in out 10k\nC1 out 0 100n\n.tran 1u 10m\n")
+        for source in (path, KICAD / "series_rlc_joined.pdf", KICAD / "sallen_key_swapped.pdf",
+                       KICAD / "high_pass_open.pdf"):
+            with self.subTest(source=source):
+                self.assertEqual(self.invoke(source, code=1)["status"], "unverified")
+                self.assertFalse(self.out.exists())
+
+    def test_measured_mismatch_does_not_publish(self):
+        wrong = analyze_netlist((EXAMPLES / "rc_high_pass.cir").read_bytes())
+        with patch("circuit2vult.automatic.analyze_graph", return_value=wrong):
+            report = convert(EXAMPLES / "vector_rc.pdf", self.out)
+        self.assertEqual(report["status"], "failed")
+        self.assertFalse(self.out.exists())
+
+    def test_scan_requires_complete_independent_pin_and_value_match(self):
+        scans = ROOT / "fixtures/raster"
+        path = scans / "high_pass_scan.pdf"
+        reference = EXAMPLES / "rc_high_pass.cir"
+        self.assertIn("--reference", self.invoke(path, code=1)["reason"])
+        self.invoke(scans / "high_pass_open_scan.pdf", "--reference", reference, code=1)
+        self.assertFalse(self.out.exists())
+        self.invoke(path, "--reference", reference)
+        report = json.loads((self.out / "report.json").read_text())
+        self.assertEqual(report["reference"]["status"], "matched")
+        self.assertEqual(report["reference"]["sha256"], sha256(reference.read_bytes()).hexdigest())
+        self.assertEqual(report["graph"]["components"][0]["origin"]["kind"], "scan")
+
+    def test_reference_rejects_different_values_and_pin_roles(self):
+        reference = self.work / "reference.cir"
+        source = KICAD / "sallen_key.pdf"
+        deck = (EXAMPLES / "sallen_key.cir").read_text()
+        for changed in (deck.replace("10k", "11k"), deck.replace("out out b", "out b out"),
+                        deck.replace("in a", "in b"), deck.replace("R2", "R3")):
+            reference.write_text(changed)
+            with self.assertRaisesRegex(ValueError, "reference"):
+                convert(source, self.out, reference)
+            self.assertFalse(self.out.exists())
+        reference.write_text(deck.replace("10k", "10000").replace(" a ", " mid "))
+        result = convert(source, self.out, reference)
+        self.assertEqual(result["reference"]["nodes"]["a"], "mid")
+
+    def test_image_suffixes_use_the_scan_reader(self):
+        path = ROOT / "fixtures/raster/high_pass_scan.pdf"
+        image = review_image(path, {"pdf_sha256": sha256(path.read_bytes()).hexdigest()})
+        for suffix in (".PNG", ".jpeg", ".JPEG"):
+            with self.subTest(suffix=suffix):
+                scan = self.work / ("input" + suffix)
+                image.save(scan)
+                packet = {"pdf_sha256": sha256(scan.read_bytes()).hexdigest()}
+                self.assertEqual(review_image(scan, packet).size, image.size)
+        self.invoke(self.work / "input.PNG", "--reference", EXAMPLES / "rc_high_pass.cir")
+        report = json.loads((self.out / "report.json").read_text())
+        self.assertEqual(report["input_kind"], "scan")
+        self.assertEqual(report["reference"]["status"], "matched")
+
+    def test_reference_values_do_not_round_to_a_false_match(self):
+        graph = read_components(b"R1 in out 1k\nC1 out 0 100n")
+        reference = read_components(b"R1 in out 1.0000000000000000000000000000001k\nC1 out 0 100n")
+        with self.assertRaisesRegex(ValueError, "R1 value"):
+            compare_graphs(graph, reference)

@@ -74,3 +74,13 @@ class PipelineValidationTests(unittest.TestCase):
         )
         self.assertEqual(process.returncode, 1, process.stderr)
         self.assertIn("Skipping validate", process.stdout)
+
+    def test_explicit_simulation_failure_is_not_success(self):
+        self.blocks.write_text("{}")
+        result = subprocess.run(
+            [sys.executable, ROOT / "circuit2vult/spice.py", self.blocks, self.blocks,
+             self.directory / "empty.cir", "--sim"],
+            env={"PATH": str(self.directory)}, capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Simulation failed", result.stderr)

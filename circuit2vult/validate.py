@@ -305,19 +305,75 @@ def compare_diodes(name, deck, source):
                   "kernel_sha256": kernel_hash})
 
 
+# The 48 kHz trapezoidal model and continuous PWL circuit have different
+# integration errors. Bound individual peaks, sustained error and quiet paths.
+TRANSIENT_LIMITS = {"peak_error_v": 0.005, "rms_error_v": 0.001, "relative_rms_error": 0.01}
+
+
+def compare_reactive_diodes(name, deck, source):
+    """Measure two independent zero-state runs, including release into silence."""
+    rate = 48000
+    n = np.arange(480)
+    inputs = {
+        "sine_burst": np.where(n < 384, np.sin(2 * np.pi * 1000 * n / rate), 0),
+        "bipolar_ramp": np.interp(n, [0, 48, 144, 240, 336, 384], [0, 1, 1, -1, -1, 0]),
+    }
+    runs = {}
+    kernel_hash = None
+    for label, stimulus in inputs.items():
+        _, _, reference = diode_traces(deck, stimulus, rate, sweep=False)
+        actual, compiled = render_filter(source, stimulus)
+        if kernel_hash is not None and compiled != kernel_hash:
+            raise ValueError("Transient runs used different compiled kernels.")
+        kernel_hash = compiled
+        if reference.shape != actual.shape or not np.isfinite(reference).all():
+            raise ValueError("Missing or nonfinite transient reference.")
+        reference_rms = float(np.sqrt(np.mean(reference ** 2)))
+        if reference_rms < 1e-9:
+            raise ValueError("Insufficient OUT signal for a relative transient comparison.")
+        residual = actual - reference
+        rms = float(np.sqrt(np.mean(residual ** 2)))
+        metrics = {"peak_error_v": float(np.max(np.abs(residual))),
+                   "rms_error_v": rms, "relative_rms_error": rms / reference_rms}
+        if not all(np.isfinite(v) for v in metrics.values()):
+            raise ValueError("Nonfinite transient comparison.")
+        runs[label] = {
+            **metrics, "passed": all(metrics[k] <= v for k, v in TRANSIENT_LIMITS.items()),
+            "peak_error_sample": int(np.argmax(np.abs(residual))),
+            "release_peak_error_v": float(np.max(np.abs(residual[384:]))),
+            "reference_rms_v": reference_rms, "output_range_v": [float(reference.min()), float(reference.max())],
+            "stimulus_sha256": digest(stimulus.astype("<f8").tobytes()),
+        }
+    return ValidationResult(
+        bloco=name, teste="tran", erro_db=None, correlacao=None,
+        rmse=float(np.sqrt(np.mean([r["rms_error_v"] ** 2 for r in runs.values()]))),
+        max_diff=max(r["peak_error_v"] for r in runs.values()),
+        passou=all(r["passed"] for r in runs.values()),
+        detalhes={"model": "diode_network", "temperature_c": 27, "sample_rate_hz": rate,
+                  "stimulus": "IN to OUT, zero state per run, 1 V peak PWL at 48 kHz, no alignment or gain fit",
+                  "samples_per_run": len(n), "release_start_sample": 384,
+                  "limits": TRANSIENT_LIMITS, "runs": runs, "netlist_sha256": digest(deck.encode()),
+                  "source_sha256": digest(source.encode()), "kernel_sha256": kernel_hash})
+
+
+def check_netlist(netlist):
+    """Reject simulator directives before normalizing components."""
+    lines = [line.strip().lower() for line in netlist.splitlines()
+             if line.strip() and not line.lstrip().startswith("*")]
+    if lines and lines[-1] == ".end":
+        lines.pop()
+        if lines and lines[0] == ".netlist":
+            lines.pop(0)
+    if any(line.startswith(".") for line in lines):
+        raise ValueError("Supply one component netlist without SPICE control directives.")
+
+
 def compare_filter(name, netlist, source=None, sample_rate=48000):
     """Compare a trusted local filter_sample module against a normalized component deck."""
     if sample_rate != 48000:
         raise UnverifiedBlock("Studio exports use a fixed 48000 Hz sample rate.")
     try:
-        lines = [line.strip().lower() for line in netlist.splitlines()
-                 if line.strip() and not line.lstrip().startswith("*")]
-        if lines and lines[-1] == ".end":
-            lines.pop()
-            if lines and lines[0] == ".netlist":
-                lines.pop(0)
-        if any(line.startswith(".") for line in lines):
-            raise ValueError("Supply one component netlist without SPICE control directives.")
+        check_netlist(netlist)
         model = analyze_netlist(netlist.encode())
         if source is None:
             source = model["source"]
@@ -326,7 +382,7 @@ def compare_filter(name, netlist, source=None, sample_rate=48000):
         deck = to_netlist(model["graph"])
         if model["kind"] == "diode_network":
             if any(c["kind"] == "c" for c in model["graph"]["components"]):
-                raise UnverifiedBlock("The DC reference requires a memoryless diode network.")
+                return compare_reactive_diodes(name, deck, source)
             return compare_diodes(name, deck, source)
         samples, kernel_hash = impulse(source)
         hz = np.geomspace(20, 20000, 64)

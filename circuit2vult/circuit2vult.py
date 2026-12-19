@@ -5,19 +5,19 @@ circuit2vult - Main CLI Entry Point
 Convert vector PDF schematics, such as the Korg Monotron Delay schematic,
 to Vult DSP code.
 
-Nine-stage pipeline:
+Use the measured converter by default. Explicit stages select the experimental pipeline:
   0. triage      - Check for vector geometry and text in the PDF
   1. extract     - Extract geometry and text as raw JSON
   2. components  - Detect components and values
   3. nets        - Reconstruct nets and wires
   4. repair      - Repair and validate connections
-  5. spice       - Generate and simulate a SPICE netlist
+  5. spice       - Generate a SPICE netlist
   6. blocks      - Identify functional blocks
   7. vultgen     - Generate Vult code
   8. validate    - Validate Vult against SPICE
 
 Usage:
-  circuit2vult.py monotron_DELAY_sch.pdf --out build/
+  circuit2vult.py examples/vector_rc.pdf --out build/rc
   circuit2vult.py monotron_DELAY_sch.pdf --stage extract
   circuit2vult.py --resume build/extract.json
 """
@@ -62,7 +62,7 @@ STAGE_DESCRIPTIONS = {
     Stage.COMPONENTS: "Detect components and values",
     Stage.NETS: "Reconstruct nets and wires",
     Stage.REPAIR: "Repair and validate connections",
-    Stage.SPICE: "Generate and simulate a SPICE netlist",
+    Stage.SPICE: "Generate a SPICE netlist",
     Stage.BLOCKS: "Identify functional blocks",
     Stage.VULTGEN: "Generate Vult code",
     Stage.VALIDATE: "Validate Vult against SPICE",
@@ -185,8 +185,7 @@ class PipelineRunner:
             cmd.extend([
                 str(self.paths["components"]),
                 str(self.paths["nets"]),
-                str(self.paths["spice"] / "circuit.cir"),
-                "--sim"
+                str(self.paths["spice"] / "circuit.cir")
             ])
         
         elif stage == Stage.BLOCKS:
@@ -325,8 +324,8 @@ def create_argument_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:
-  # Full pipeline
-  python circuit2vult.py schematic.pdf --out build/
+  # Measure a supported circuit before exporting
+  python circuit2vult.py schematic.pdf --out build/filter
   
   # Extract geometry and detect components
   python circuit2vult.py schematic.pdf --stage extract --stage components --out build/
@@ -335,17 +334,18 @@ Examples:
   python circuit2vult.py --resume build/extract.json --out build/
   
   # Generate Vult from previously identified blocks
-  python circuit2vult.py --stage vultgen --out build/
+  python circuit2vult.py schematic.pdf --stage vultgen --out build/
         """
     )
     
-    parser.add_argument("pdf", nargs="?", help="Schematic PDF")
-    parser.add_argument("--out", "-o", default="build", help="Output directory")
+    parser.add_argument("pdf", nargs="?", help="KiCad schematic, XML netlist, PDF, passive scan or text netlist")
+    parser.add_argument("--reference", type=Path, help="Check every value and pin against a KiCad design or text netlist (required for scans)")
+    parser.add_argument("--out", "-o", help="New or empty export directory (default: build/<input stem>)")
     parser.add_argument("--stage", "-s", action="append", choices=[s.value for s in Stage],
-                        help="Stage to run. Repeat the option for multiple stages. Defaults to all.")
-    parser.add_argument("--start", choices=[s.value for s in Stage],
+                        help="Run experimental stages instead of automatic conversion. Repeat for multiple stages.")
+    parser.add_argument("--start", choices=[s.value for s in STAGE_ORDER],
                         help="First stage of the range")
-    parser.add_argument("--end", choices=[s.value for s in Stage],
+    parser.add_argument("--end", choices=[s.value for s in STAGE_ORDER],
                         help="Last stage of the range")
     parser.add_argument("--resume", help="Resume from an intermediate JSON file")
     parser.add_argument("--skip-failed", action="store_true", 
@@ -368,6 +368,22 @@ def main():
             print(f"  {stage.value:12} - {STAGE_DESCRIPTIONS[stage]}")
         return 0
     
+    if not (args.resume or args.stage or args.start or args.end):
+        if not args.pdf:
+            parser.error("Supply a KiCad design, PDF, passive scan or netlist.")
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        from circuit2vult.automatic import run
+        path = Path(args.pdf)
+        return run(path, Path(args.out) if args.out else Path("build") / path.stem, args.reference)
+
+    if args.reference:
+        parser.error("--reference requires automatic conversion.")
+    if args.stage and "all" in args.stage:
+        if len(args.stage) != 1:
+            parser.error("Use --stage all on its own.")
+        args.stage = None
+    args.out = args.out or "build"
+
     # Locate the stage scripts.
     script_dir = Path(__file__).parent
     
@@ -433,6 +449,8 @@ def main():
     elif args.start or args.end:
         start = Stage(args.start) if args.start else Stage.TRIAGE
         end = Stage(args.end) if args.end else Stage.VALIDATE
+        if STAGE_ORDER.index(start) > STAGE_ORDER.index(end):
+            parser.error("--end must not precede --start.")
         return 0 if runner.run_pipeline(start, end, args.skip_failed) else 1
     
     else:

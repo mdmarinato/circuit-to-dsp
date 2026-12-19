@@ -50,6 +50,7 @@ jobs:
       - run: |
           export CHROMIUM_PATH="$(node -p 'require("playwright").chromium.executablePath()')"
           make verify SCAN_REPORT="$RUNNER_TEMP/degraded-scans.json" \
+            NETLIST_REPORT="$RUNNER_TEMP/verified-netlists.json" \
             RC_REPORT="$RUNNER_TEMP/rc-fidelity.json" \
             INDEPENDENT_SCAN_REPORT="$RUNNER_TEMP/independent-scans.json"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -58,5 +59,6 @@ jobs:
           name: verification-reports
           path: |
             ${{ runner.temp }}/degraded-scans.json
+            ${{ runner.temp }}/verified-netlists.json
             ${{ runner.temp }}/rc-fidelity.json
             ${{ runner.temp }}/independent-scans.json

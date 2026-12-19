@@ -98,10 +98,21 @@ if __name__ == "__main__":
         print(path)
 
 
-def diode_traces(netlist, stimulus, sample_rate):
-    """Measure a normalized R/diode deck at DC and at the supplied PWL knots."""
+def diode_traces(netlist, stimulus, sample_rate, *, sweep=True):
+    """Measure OUT at the PWL knots, optionally preceded by a DC sweep.
+
+    A reactive deck starts at zero bias, independently of any previous run.
+    Its capacitor history must not inherit the end of a DC sweep.
+    """
     import numpy as np
     from circuit2dsp.diodes import MODELS
+
+    stimulus = np.asarray(stimulus, dtype=float)
+    if (stimulus.ndim != 1 or len(stimulus) < 2 or not np.isfinite(stimulus).all()
+            or not np.isfinite(sample_rate) or sample_rate <= 0):
+        raise ValueError("Supply finite PWL samples and a positive sample rate.")
+    if not sweep and stimulus[0] != 0:
+        raise ValueError("Reactive comparisons must start at zero input.")
 
     spice = load_spice()
     spice.ngSpice_Init(*([None] * 7))
@@ -112,7 +123,7 @@ def diode_traces(netlist, stimulus, sample_rate):
 
     times = np.arange(len(stimulus)) / sample_rate
     step = 1 / sample_rate
-    lines = ["Static diode comparison", "VIN in 0 DC 0 PWL("]
+    lines = ["Diode comparison", "VIN in 0 DC 0 PWL("]
     lines.extend(f"+ {t:.16g} {v:.16g}" for t, v in zip(times, stimulus))
     lines.extend(["+ )", *netlist.splitlines()[1:-1], ".temp 27",
                   ".options tnom=27 reltol=1e-8 abstol=1e-14 vntol=1e-10"])
@@ -133,10 +144,13 @@ def diode_traces(netlist, stimulus, sample_rate):
                 raise ValueError("Incomplete ngspice trace.")
             return data[:, 0], data[:, 1], data[:, 3]
 
-        _, dc_in, dc_out = measure("dc vin -1 1 0.01", "dc.txt")
-        if len(dc_in) != 201 or not np.allclose(dc_in, np.linspace(-1, 1, 201), atol=1e-9, rtol=0):
-            raise ValueError("Unexpected DC sweep.")
-        t, vin, vout = measure(f"tran {step:.16g} {times[-1]:.16g} 0 {step / 4:.16g}", "audio.txt")
+        dc_in = dc_out = None
+        if sweep:
+            _, dc_in, dc_out = measure("dc vin -1 1 0.01", "dc.txt")
+            if len(dc_in) != 201 or not np.allclose(dc_in, np.linspace(-1, 1, 201), atol=1e-9, rtol=0):
+                raise ValueError("Unexpected DC sweep.")
+        max_step = step / (4 if sweep else 32)
+        t, vin, vout = measure(f"tran {step:.16g} {times[-1]:.16g} 0 {max_step:.16g}", "audio.txt")
         if (t[0] > 0 or t[-1] < times[-1] - 1e-12 or not np.all(np.diff(t) > 0)
                 or not np.allclose(np.interp(times, t, vin), stimulus, atol=1e-7, rtol=0)):
             raise ValueError("Transient stimulus does not match the Vult samples.")
