@@ -137,7 +137,7 @@ globalThis.PerformanceEngine = (() => {
     let current, slot1,slot2, first,second;
     const up=config.rate===96000?oversample2x(x=>process(x,current)):null;
     const delay=up?null:align();
-    return (dry,c,wet,parallel,source,scope,index)=>{
+    return (dry,c,wet,parallel,source,scope,index,fade=1)=>{
       current=c;
       if (first!==c.first) slot1=effect(first=c.first,side);
       if (second!==c.second) slot2=effect(second=c.second,side);
@@ -146,7 +146,7 @@ globalThis.PerformanceEngine = (() => {
       if (!side) scope[index]=y;
       const out=slot2(slot1(y));
       if (!Number.isFinite(out)) throw Error('The circuit became unstable.');
-      return clamp(dry+(out-dry)*wet+parallel);
+      return clamp(dry+(out*fade-dry)*wet+parallel);
     };
   }
   function structuredCopy(config) {
@@ -209,7 +209,7 @@ globalThis.PerformanceEngine = (() => {
           const source=this.instrument && (keys||seq)?send:u;
           // Both circuits advance on the same input even when only one is heard.
           const dry=this.dry[j](u);
-          const a=this.voices[j](dry,c,this.wet,parallel,source,this.scope,offset+1)*this.fade;
+          const a=this.voices[j](dry,c,this.wet,parallel,source,this.scope,offset+1,this.fade);
           const b=this.reference?this.reference[j](dry,c,this.wet,parallel,u,this.scope,offset+2):a;
           const mixed=this.blend===1?b:a+(b-a)*this.blend;
           if (!j) {

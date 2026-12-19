@@ -65,6 +65,28 @@ module.exports=async function checkGroove(page) {
       return {peaks,recording:rms(pcm,expected),monitor:monitor.map(x=>rms(x))};
     }
     const rates=[mixedRates('rc-high-pass','diode-clipper'),mixedRates('diode-clipper','rc-high-pass')];
+    // Replace A inside one scope window. Only its processed signal fades in.
+    function replaceA(settings) {
+      const engine=new PerformanceEngine({mode:'riff',channels:1,controls:{...controls,...settings},
+        config:circuit('rc-low-pass'),reference:circuit('rc-high-pass')});
+      const pcm=new Float32Array(480);
+      engine.render([],[new Float32Array(128)],pcm.subarray(0,128));
+      engine.configure(circuit('rc-high-pass'));
+      engine.render([],[new Float32Array(352)],pcm.subarray(128));
+      return {pcm,scope:engine.scope};
+    }
+    const drums={part:'drums',route:'parallel'};
+    const half=replaceA({wet:.5,gain:.25});
+    const expected=Float32Array.from(half.pcm,(_,i)=>{
+      const fade=i<128?1:Math.min(1,(i-127)/240);
+      return .5*(half.scope[4*i]+fade*half.scope[4*i+1]);
+    });
+    const replacement={
+      dry:rms(replaceA({wet:0}).pcm,original('rc-low-pass')),
+      parallel:rms(replaceA(drums).pcm,render('rc-low-pass',drums)),
+      reference:rms(replaceA({listenB:true}).pcm,high),
+      half:rms(half.pcm,expected)
+    };
     const isolation=[];
     for (const route of ['send','parallel']) {
       const bass={part:'bass',route}, drums={part:'drums',route};
@@ -76,7 +98,7 @@ module.exports=async function checkGroove(page) {
         drums:rms(render('rc-low-pass',drums)),
         toneLeak:rms(render('rc-low-pass',{...drums,drumLevel:0}))});
     }
-    return {ab,rates,isolation,low:rms(low),high:rms(high),difference:rms(low,high),
+    return {ab,rates,replacement,isolation,low:rms(low),high:rms(high),difference:rms(low,high),
       dry:rms(original('rc-low-pass'),original('rc-high-pass')),
       kit:rms(render('rc-high-pass',{part:'drums'})),
       mute:rms(render('rc-high-pass',{part:'drums',drums:'off'})),
@@ -87,6 +109,9 @@ module.exports=async function checkGroove(page) {
   assert.deepEqual(result.ab,{initial:0,second:0,restored:0,bypass:0,parallel:0});
   for (const rate of result.rates)
     assert.deepEqual(rate,{peaks:[7,7,7,7],recording:0,monitor:[0,0]});
+  const {half,...unaffected}=result.replacement;
+  assert.deepEqual(unaffected,{dry:0,parallel:0,reference:0});
+  assert.ok(half<1e-7,'Only the wet signal should fade in over 240 frames');
   assert.ok(result.kit>.001 && result.routing>.005);
   assert.equal(result.mute,0);
   for (const mix of result.isolation) {
