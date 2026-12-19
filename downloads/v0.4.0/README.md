@@ -1,4 +1,6 @@
-**[Download Circuit2DSP 0.4.0](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.4.0/circuit2dsp-0.4.0.tar.gz)** · [Install and verify](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/install.md) · [Controls](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/controls.md) · [Build and test](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/build.md)
+# Circuit2DSP 0.4.0 · Archived
+
+[Source at v0.4.0](https://github.com/mdmarinato/circuit2dsp/tree/v0.4.0) · [Recorded checksums](SHA256SUMS.txt) · [Current downloads](https://github.com/mdmarinato/circuit2dsp/releases/latest)
 
 1. Adjust BMC011 and Falstad timing controls while listening, switch probes and save the edited Vult model or probe WAV. The Monotron branch has one shortcut to the standalone emulator.
 2. Open **Compare with original** beside the active circuit. Use **Open source file** when an external publisher blocks embedding.
@@ -8,5 +10,3 @@
 6. Load a calibrated 48 kHz mono capture for automatic error calculations and download the comparison report. Synthetic tests check the workflow. Paired physical measurements remain pending.
 
 All 96 Python tests and the Chromium Studio checks passed on [GitHub Actions](https://github.com/mdmarinato/circuit2dsp/actions/runs/49461430950).
-
-[Validation and limits](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/validation.md) · [Standalone Monotron Delay player](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.4.0/poc-00.html) · [SHA-256 checksums](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.4.0/SHA256SUMS.txt)

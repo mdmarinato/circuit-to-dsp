@@ -52,6 +52,14 @@ class ConverterHandler(BaseHTTPRequestHandler):
     def route(self):
         return self.path.removeprefix("/circuit2vult") if self.path.startswith("/circuit2vult/") else self.path
 
+    def end_headers(self):
+        # Conversions and error messages may contain private circuit data.
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        if self.command == "POST":
+            self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
     def do_GET(self):
         if self.path == "/circuit2vult":
             self.send_response(308)

@@ -47,9 +47,10 @@ for source in sorted(path for path in files if path.suffix == ".md" and path.is_
         destination = source.parent / path if path else source
         if path.startswith("/"):
             destination = root / path.lstrip("/")
-        if not destination.exists() or (
+        destination = destination.resolve()
+        if not destination.is_relative_to(root) or not destination.exists() or (
             target.fragment and destination.suffix.lower() == ".md"
-            and unquote(target.fragment) not in heading_anchors(destination.resolve())
+            and unquote(target.fragment) not in heading_anchors(destination)
         ):
             errors.append(f"{source.relative_to(root)}: {link}")
 

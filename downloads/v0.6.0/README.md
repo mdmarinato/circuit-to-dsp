@@ -1,4 +1,6 @@
-**[Download Circuit2DSP 0.6.0](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.6.0/circuit2dsp-0.6.0.tar.gz)** · [Install and verify](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/install.md) · [Controls](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/controls.md) · [Build and test](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/build.md)
+# Circuit2DSP 0.6.0 · Archived
+
+[Source at v0.6.0](https://github.com/mdmarinato/circuit2dsp/tree/v0.6.0) · [Recorded checksums](SHA256SUMS.txt) · [Current downloads](https://github.com/mdmarinato/circuit2dsp/releases/latest)
 
 1. Open **Play music** on a filter. Try the bass sequence, a local file, audio interface, computer keyboard or MIDI input. Record a mono 48 kHz WAV. A validated AC review can open directly in this panel.
 2. [Build Linux VST3, CLAP or LADSPA plugins](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/plugins.md) from trusted Vult exports. The build checks process audio through VST3, CLAP and LADSPA. Full host compatibility remains unverified.
@@ -9,5 +11,3 @@
 For hosted AC export, install the ngspice shared library and the review dependencies. The [VPS procedure](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/deployment.md) prepares the Korg reference, checks a 0.5 V divider and restores the previous revision if a local check fails.
 
 [Recognition evidence](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/recognition.md) · [Monotron model](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/references.md#monotron-scope) · [Roadmap](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/roadmap.md)
-
-[Validation and limits](https://github.com/mdmarinato/circuit2dsp/blob/main/docs/validation.md) · [Standalone Monotron Delay player](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.6.0/poc-00.html) · [SHA-256 checksums](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.6.0/SHA256SUMS.txt)

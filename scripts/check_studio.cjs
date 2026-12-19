@@ -75,6 +75,41 @@ async function studioResponse(page, netlist, kernel) {
   }, { netlist, kernel, rate });
 }
 
+// Serve the standalone page on a static path. The test must not contact a CDN.
+async function checkStandaloneImports(browser) {
+  const page = await browser.newPage();
+  const requests = [];
+  try {
+    await page.route("**/*", route => {
+      const request = route.request();
+      const target = new URL(request.url());
+      if (target.origin === new URL(url).origin && request.method() === "GET") {
+        if (target.pathname.endsWith("/circuit-studio.html"))
+          return route.fulfill({path: "web/circuit-studio.html"});
+        return route.continue();
+      }
+      requests.push(target.href);
+      return route.fulfill({
+        contentType: "text/javascript",
+        headers: {"Access-Control-Allow-Origin": "*"},
+        body: "globalThis.unverifiedReader = true",
+      });
+    });
+    await page.goto(url + "/circuit-studio.html");
+    assert.match(await page.locator("#import-privacy").textContent(), /in your browser/);
+    await page.setInputFiles("#file", "examples/loaded_rc.cir");
+    await page.locator('#import-status[data-state="recognized"]').waitFor();
+    assert.deepEqual(requests, []);
+    await page.setInputFiles("#file", "examples/loaded_rc_multipage.pdf");
+    await page.locator('#import-status[data-state="failed"]').waitFor();
+    assert.match(await page.locator("#import-status").textContent(), /verify the PDF reader/);
+    assert.equal(await page.evaluate(() => globalThis.unverifiedReader), undefined);
+    assert.ok(requests.some(link => link.endsWith("/pdf.min.mjs")));
+  } finally {
+    await page.close();
+  }
+}
+
 async function auditMobileAccessibility(browser) {
   const page = await browser.newPage({
     viewport: {width: 320, height: 800}, hasTouch: true, isMobile: true,
@@ -94,6 +129,12 @@ async function auditMobileAccessibility(browser) {
       console.log("axe at 320px:", state);
     }
     await check("initial Studio");
+    const notice = "Studio sends circuit files to this server";
+    for (const control of ["#convert-file", "#import-library", "#pick-another-file"]) {
+      assert.ok((await page.locator(control).getAttribute("title")).includes(notice));
+      assert.equal(await page.locator(control).getAttribute("aria-describedby"), "import-privacy");
+    }
+    assert.ok((await page.locator("#drop-hint").textContent()).includes(notice));
     await page.click("#perform");
     await page.selectOption("#music-mode","keys");
     await check("mobile piano");
@@ -230,6 +271,7 @@ async function auditMobileAccessibility(browser) {
     await page.getByRole("heading",{name:"Circuit record"}).waitFor();
     await check("BMC011 record");
     await page.click("#pre");
+    assert.ok(await page.locator("#import-privacy").isVisible());
     await check("circuit library");
     await page.locator('[data-id="relaxation-oscillator"]').press("Enter");
     await page.locator("#osc-probe").waitFor();
@@ -259,6 +301,7 @@ async function main() {
   });
   try {
     await require("./check_music.cjs")(browser,url);
+    await checkStandaloneImports(browser);
     await auditMobileAccessibility(browser);
     const page = await browser.newPage();
     await page.route("**/*", route => {

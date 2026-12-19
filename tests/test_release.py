@@ -24,6 +24,7 @@ class ReleaseTest(unittest.TestCase):
         download = f"https://github.com/mdmarinato/circuit2dsp/releases/download/v{version}"
         archive = f"{download}/circuit2dsp-{version}.tar.gz"
         self.assertIn(archive, readme)
+        self.assertIn(f"{download}/SHA256SUMS.txt", readme)
         self.assertIn(archive, notes)
         for asset in ("poc-00.html", "SHA256SUMS.txt"):
             self.assertIn(f"{download}/{asset}", notes)
