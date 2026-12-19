@@ -1,33 +1,98 @@
 """Generate an auditable circuit and publish only measured Vult exports."""
 
 import json
+from decimal import Decimal
 from hashlib import sha256
+import re
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from circuit2dsp.circuit_graph import parse_text_netlist, to_netlist
-from circuit2dsp.converter import analyze_graph, read_pdf_circuit
+from circuit2dsp.circuit_graph import SCALE, parse_text_netlist, to_netlist
+from circuit2dsp.converter import PdfImportError, analyze_graph, read_pdf_circuit
 from circuit2vult.validate import UnverifiedBlock, check_netlist, compare_filter
 
 
-def read_graph(path, data):
-    if path.suffix.lower() == ".pdf":
-        graph, statements, _ = read_pdf_circuit(BytesIO(data))
-        check_netlist(statements)
-        return graph
+def read_components(data):
     text = data.decode("utf-8-sig")
     check_netlist(text)
     return parse_text_netlist(text)
 
 
-def convert(path: Path, destination: Path):
+def read_graph(path, data, digest):
+    if path.suffix.lower() == ".pdf":
+        try:
+            graph, statements, _ = read_pdf_circuit(BytesIO(data))
+        except PdfImportError as exc:
+            if len(exc.pages) != 1 or exc.pages[0]["kind"] != "raster":
+                raise
+        else:
+            check_netlist(statements)
+            return graph, "pdf"
+    elif path.suffix.lower() not in {".png", ".gif", ".jpg", ".jpeg"}:
+        return read_components(data), "netlist"
+
+    from scripts.review_raster_rc import propose_scan
+
+    proposal = propose_scan(path, {"automatic": True, "pdf_sha256": digest})
+    draft = proposal.get("draft_review")
+    if not draft:
+        raise ValueError("Review unresolved scan labels and connections in Studio.")
+    lines = []
+    for part in draft["components"]:
+        first, second = part["pins"]
+        lines.append(" ".join((part["id"], first["net"], second["net"], part["value"])))
+    graph = parse_text_netlist("\n".join(lines))
+    for part, body in zip(graph["components"], draft["components"], strict=True):
+        part["origin"] = {"kind": "scan", "page": 1, "pins": body["pins"]}
+    return graph, "scan"
+
+
+def value(part):
+    """Compare engineering units exactly, including equivalent labels such as 1k and 1000."""
+    literal = part["literal"]
+    if part["value"] is None:
+        return literal
+    number, suffix = re.fullmatch(r"([0-9.]+)([a-z]*)", literal).groups()
+    return Decimal(number) * Decimal(str(SCALE[suffix]))
+
+
+def compare_graphs(graph, reference):
+    """Require a bijection of internal nodes and fixed input, output and ground."""
+    expected = {part["id"]: part for part in reference["components"]}
+    if set(expected) != {p["id"] for p in graph["components"]}:
+        raise ValueError("Component identifiers differ from the reference.")
+    mapping = {node: node for node in ("in", "out", "0")}
+    reverse = mapping.copy()
+    for part in graph["components"]:
+        name = part["id"]
+        other = expected[name]
+        if value(part) != value(other):
+            raise ValueError(f"{name.upper()} value or model differs from the reference.")
+        for pin, target in zip(part["pins"], other["pins"], strict=True):
+            a, b = pin["node"], target["node"]
+            if (pin["role"] != target["role"] or mapping.setdefault(a, b) != b
+                    or reverse.setdefault(b, a) != a):
+                raise ValueError(f"{name.upper()} pin {pin['role']} differs from the reference.")
+    return {a: b for a, b in mapping.items() if a in graph["nodes"]}
+
+
+def convert(path: Path, destination: Path, reference=None):
     """Keep the measured source, normalized deck and extraction evidence together."""
     if destination.exists() and (not destination.is_dir() or any(destination.iterdir())):
         raise ValueError("Choose a new or empty output directory.")
     data = path.read_bytes()
     digest = sha256(data).hexdigest()
-    graph = read_graph(path, data)
+    graph, kind = read_graph(path, data, digest)
+    comparison = {"status": "not_run"}
+    if reference:
+        if reference.samefile(path):
+            raise ValueError("Use an independent reference file.")
+        original = reference.read_bytes()
+        mapping = compare_graphs(graph, read_components(original))
+        comparison = {"status": "matched", "sha256": sha256(original).hexdigest(), "nodes": mapping}
+    elif kind == "scan":
+        raise ValueError("Supply an independent --reference netlist or review the scan in Studio.")
     deck = to_netlist(graph)
     source = analyze_graph(graph, digest)["source"]
     result = compare_filter(path.stem, deck, source)
@@ -35,6 +100,8 @@ def convert(path: Path, destination: Path):
         "status": "passed" if result.passou else "failed",
         "input_sha256": digest,
         "graph": graph,
+        "input_kind": kind,
+        "reference": comparison,
         "analysis": result.teste,
         "measurement": result.detalhes,
         "hardware": "not_run",
@@ -52,9 +119,9 @@ def convert(path: Path, destination: Path):
     return report
 
 
-def run(path, destination):
+def run(path, destination, reference):
     try:
-        report = convert(path, destination)
+        report = convert(path, destination, reference)
     except (ValueError, OSError, UnverifiedBlock) as exc:
         print(json.dumps({"status": "unverified", "reason": str(exc)}))
         return 1

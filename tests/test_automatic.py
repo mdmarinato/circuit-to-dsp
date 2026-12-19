@@ -73,3 +73,30 @@ class AutomaticConversionTests(unittest.TestCase):
             report = convert(EXAMPLES / "vector_rc.pdf", self.out)
         self.assertEqual(report["status"], "failed")
         self.assertFalse(self.out.exists())
+
+    def test_scan_requires_complete_independent_pin_and_value_match(self):
+        scans = ROOT / "fixtures/raster"
+        path = scans / "high_pass_scan.pdf"
+        reference = EXAMPLES / "rc_high_pass.cir"
+        self.assertIn("--reference", self.invoke(path, code=1)["reason"])
+        self.invoke(scans / "high_pass_open_scan.pdf", "--reference", reference, code=1)
+        self.assertFalse(self.out.exists())
+        self.invoke(path, "--reference", reference)
+        report = json.loads((self.out / "report.json").read_text())
+        self.assertEqual(report["reference"]["status"], "matched")
+        self.assertEqual(report["reference"]["sha256"], sha256(reference.read_bytes()).hexdigest())
+        self.assertEqual(report["graph"]["components"][0]["origin"]["kind"], "scan")
+
+    def test_reference_rejects_different_values_and_pin_roles(self):
+        reference = self.work / "reference.cir"
+        source = KICAD / "sallen_key.pdf"
+        deck = (EXAMPLES / "sallen_key.cir").read_text()
+        for changed in (deck.replace("10k", "11k"), deck.replace("out out b", "out b out"),
+                        deck.replace("in a", "in b"), deck.replace("R2", "R3")):
+            reference.write_text(changed)
+            with self.assertRaisesRegex(ValueError, "reference"):
+                convert(source, self.out, reference)
+            self.assertFalse(self.out.exists())
+        reference.write_text(deck.replace("10k", "10000").replace(" a ", " mid "))
+        result = convert(source, self.out, reference)
+        self.assertEqual(result["reference"]["nodes"]["a"], "mid")

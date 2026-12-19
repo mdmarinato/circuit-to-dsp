@@ -338,7 +338,8 @@ Examples:
         """
     )
     
-    parser.add_argument("pdf", nargs="?", help="Schematic PDF or component netlist")
+    parser.add_argument("pdf", nargs="?", help="Schematic PDF, passive scan or component netlist")
+    parser.add_argument("--reference", type=Path, help="Check every value and pin against an independent netlist (required for scans)")
     parser.add_argument("--out", "-o", help="New or empty export directory (default: build/<input stem>)")
     parser.add_argument("--stage", "-s", action="append", choices=[s.value for s in Stage],
                         help="Run experimental stages instead of automatic conversion. Repeat for multiple stages.")
@@ -369,12 +370,14 @@ def main():
     
     if not (args.resume or args.stage or args.start or args.end):
         if not args.pdf:
-            parser.error("Supply a schematic PDF or netlist.")
+            parser.error("Supply a schematic PDF, passive scan or netlist.")
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
         from circuit2vult.automatic import run
         path = Path(args.pdf)
-        return run(path, Path(args.out) if args.out else Path("build") / path.stem)
+        return run(path, Path(args.out) if args.out else Path("build") / path.stem, args.reference)
 
+    if args.reference:
+        parser.error("--reference requires automatic conversion.")
     if args.stage and "all" in args.stage:
         if len(args.stage) != 1:
             parser.error("Use --stage all on its own.")

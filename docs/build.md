@@ -36,6 +36,12 @@ python circuit2vult/circuit2vult.py examples/diode_clipper.cir --out build/clipp
 
 The CLI reads supported vector PDFs, one selectable PDF netlist or a plain component list. It writes `circuit.cir`, `Circuit.vult` and `report.json` together only after the compiled model passes the comparison below. The report preserves the input hash, component values, pin connections, source locations and measured errors. A mismatch returns `failed`. Missing evidence returns `unverified`. Both exit nonzero. Agreement with the extracted circuit alone cannot establish that the drawing was read correctly or that hardware behaves identically.
 
+For a separate connectivity check, pass a trusted component netlist with `--reference`. The reader extracts the graph before consulting this file. Each identifier, value, device model and numbered pin must agree. Internal node names may change one-to-one. IN, OUT and ground stay fixed. A scan needs both an unambiguous automatic draft and this independent check. Uncertain labels, broken leads or a disagreement stop the export. Use Studio for manual review.
+
+```sh
+python circuit2vult/circuit2vult.py fixtures/raster/high_pass_scan.pdf --reference examples/rc_high_pass.cir --out build/scan
+```
+
 Use explicit stages for experimental block extraction, including `--end vultgen` for the Monotron reference. The SPICE stage generates a deck. Run `circuit2vult/spice.py` with component JSON, net JSON, a destination deck and `--sim` to request a separate simulation. Missing device libraries or a simulation error can block that step.
 
 ## Experimental CLI validation
