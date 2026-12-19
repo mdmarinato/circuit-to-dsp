@@ -44,6 +44,17 @@ python circuit2vult/circuit2vult.py fixtures/raster/high_pass_scan.pdf --referen
 
 Use explicit stages for experimental block extraction, including `--end vultgen` for the Monotron reference. The SPICE stage generates a deck. Run `circuit2vult/spice.py` with component JSON, net JSON, a destination deck and `--sim` to request a separate simulation. Missing device libraries or a simulation error can block that step.
 
+### Native KiCad input and reference checks
+
+The local CLI accepts a trusted, self-contained single-sheet `.kicad_sch` file with `kicad-cli` on PATH (tested with KiCad 9.0.2). You can also use a KiCad XML netlist exported with `kicad-cli sch export netlist --format kicadxml -o circuit.xml circuit.kicad_sch`. Reading that XML needs no local KiCad installation.
+
+```sh
+python circuit2vult/circuit2vult.py fixtures/kicad/series_rlc.kicad_sch --out build/native-rlc
+python circuit2vult/circuit2vult.py fixtures/kicad/sallen_key.pdf --reference fixtures/kicad/sallen_key.kicad_sch --out build/checked-filter
+```
+
+Label the ports IN, OUT and GND (or 0). Supported symbols are two-pin R, C and L including their `_Small` variants, plus the explicit three-pin `IdealOpAmp` with output, minus and plus on pins 1, 2 and 3. Use numbered references such as R1 and O1. Native imports retain the original net names by pin under `graph.components[].origin.pin_nets`. Internal labels are mapped to unique solver nodes. Verify that the XML contains the intended assembly. The comparison covers the exported connectivity and values, and cannot account for parts excluded from the export, parasitics or physical device limits.
+
 ## Experimental CLI validation
 
 Compare a supported text netlist with its generated Vult model. Use a plain component list or a single `.netlist` block without simulator commands.

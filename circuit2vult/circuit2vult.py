@@ -338,8 +338,8 @@ Examples:
         """
     )
     
-    parser.add_argument("pdf", nargs="?", help="Schematic PDF, passive scan or component netlist")
-    parser.add_argument("--reference", type=Path, help="Check every value and pin against an independent netlist (required for scans)")
+    parser.add_argument("pdf", nargs="?", help="KiCad schematic, XML netlist, PDF, passive scan or text netlist")
+    parser.add_argument("--reference", type=Path, help="Check every value and pin against a KiCad design or text netlist (required for scans)")
     parser.add_argument("--out", "-o", help="New or empty export directory (default: build/<input stem>)")
     parser.add_argument("--stage", "-s", action="append", choices=[s.value for s in Stage],
                         help="Run experimental stages instead of automatic conversion. Repeat for multiple stages.")
@@ -370,7 +370,7 @@ def main():
     
     if not (args.resume or args.stage or args.start or args.end):
         if not args.pdf:
-            parser.error("Supply a schematic PDF, passive scan or netlist.")
+            parser.error("Supply a KiCad design, PDF, passive scan or netlist.")
         sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
         from circuit2vult.automatic import run
         path = Path(args.pdf)

@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 
 from circuit2dsp.circuit_graph import SCALE, parse_text_netlist, to_netlist
 from circuit2dsp.converter import PdfImportError, analyze_graph, read_pdf_circuit
+from circuit2vult.kicad import export_xml, read_kicad
 from circuit2vult.validate import UnverifiedBlock, check_netlist, compare_filter
 from scripts.review_raster_rc import RASTER_IMAGE_FORMATS, propose_scan
 
@@ -18,6 +19,15 @@ def read_components(data):
     text = data.decode("utf-8-sig")
     check_netlist(text)
     return parse_text_netlist(text)
+
+
+def read_design(path, data):
+    suffix = path.suffix.lower()
+    if suffix == ".kicad_sch":
+        return read_kicad(export_xml(data)), "kicad"
+    if suffix == ".xml":
+        return read_kicad(data), "kicad_xml"
+    return read_components(data), "netlist"
 
 
 def read_graph(path, data, digest):
@@ -31,7 +41,7 @@ def read_graph(path, data, digest):
             check_netlist(statements)
             return graph, "pdf"
     elif path.suffix.lower() not in RASTER_IMAGE_FORMATS:
-        return read_components(data), "netlist"
+        return read_design(path, data)
 
     proposal = propose_scan(path, {"automatic": True, "pdf_sha256": digest})
     draft = proposal.get("draft_review")
@@ -88,8 +98,9 @@ def convert(path: Path, destination: Path, reference=None):
         if reference.samefile(path):
             raise ValueError("Use an independent reference file.")
         original = reference.read_bytes()
-        mapping = compare_graphs(graph, read_components(original))
-        comparison = {"status": "matched", "sha256": sha256(original).hexdigest(), "nodes": mapping}
+        expected, source_kind = read_design(reference, original)
+        mapping = compare_graphs(graph, expected)
+        comparison = {"status": "matched", "kind": source_kind, "sha256": sha256(original).hexdigest(), "nodes": mapping}
     elif kind == "scan":
         raise ValueError("Supply an independent --reference netlist or review the scan in Studio.")
     deck = to_netlist(graph)

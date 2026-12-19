@@ -1,0 +1,102 @@
+"""Read single-sheet KiCad connectivity without inferring pins from drawing geometry."""
+
+from pathlib import Path
+import re
+import subprocess
+from tempfile import TemporaryDirectory
+from xml.etree import ElementTree
+
+from circuit2dsp.circuit_graph import parse_netlist
+
+
+def export_xml(data):
+    """Run KiCad on the exact bytes hashed for the conversion report."""
+    if re.search(rb"\(sheet\s", data):
+        raise ValueError("Only single-sheet KiCad schematics are supported.")
+    with TemporaryDirectory() as tmp:
+        source = Path(tmp) / "input.kicad_sch"
+        source.write_bytes(data)
+        try:
+            subprocess.run(
+                ["kicad-cli", "sch", "export", "netlist", "--format", "kicadxml",
+                 "-o", "circuit.xml", source.name],
+                cwd=tmp, capture_output=True, check=True, timeout=30,
+            )
+        except FileNotFoundError as exc:
+            raise ValueError("Install kicad-cli or supply an exported KiCad XML netlist.") from exc
+        except subprocess.SubprocessError as exc:
+            raise ValueError("KiCad could not export this schematic. Check it in the schematic editor.") from exc
+        return (Path(tmp) / "circuit.xml").read_bytes()
+
+
+def read_kicad(data):
+    try:
+        root = ElementTree.fromstring(data)
+    except ElementTree.ParseError as exc:
+        raise ValueError("Invalid KiCad XML netlist.") from exc
+    if root.tag != "export" or len(root.findall("design/sheet")) != 1:
+        raise ValueError("Expected a single-sheet KiCad XML netlist.")
+
+    if len(root.findall("components")) != 1 or len(root.findall("nets")) != 1:
+        raise ValueError("Expected one KiCad component list and one net list.")
+    parts = {}
+    for part in root.findall("components/comp"):
+        ref = part.get("ref", "")
+        symbol = part.find("libsource")
+        kind = symbol.get("part") if symbol is not None else None
+        literal = (part.findtext("value") or "").strip()
+        if ref in parts or not re.fullmatch(r"[RCLO][0-9]+", ref):
+            raise ValueError(f"Unsupported or duplicate KiCad reference: {ref}.")
+        if part.find("property[@name='dnp']") is not None:
+            raise ValueError(f"Resolve the unpopulated component {ref} before conversion.")
+        if ref.startswith("O"):
+            if kind != "IdealOpAmp" or literal != "IdealOpAmp":
+                raise ValueError(f"{ref} requires an explicit IdealOpAmp symbol.")
+            literal = None
+        elif kind not in (ref[0], ref[0] + "_Small") or len(literal.split()) != 1:
+            raise ValueError(f"Unsupported KiCad symbol or missing value for {ref}.")
+        parts[ref] = literal
+
+    # Preserve named ports, giving each other net a unique SPICE-safe identifier.
+    nets, pins, used = {}, {}, set()
+    ports = {"in": "in", "out": "out", "gnd": "0", "0": "0"}
+    for net in root.findall("nets/net"):
+        name = net.get("name", "")
+        node = ports.get(name.removeprefix("/").lower(), f"n{len(nets)}")
+        if not name or name in nets or node in used or name.startswith("unconnected-"):
+            raise ValueError(f"Ambiguous or unconnected KiCad net: {name}.")
+        contacts = net.findall("node")
+        if not contacts or (node not in ports.values() and len(contacts) < 2):
+            raise ValueError(f"Open KiCad net: {name}.")
+        nets[name] = node
+        used.add(node)
+        for contact in contacts:
+            ref, number = contact.get("ref"), contact.get("pin")
+            key = (ref, number)
+            if ref not in parts or key in pins:
+                raise ValueError(f"Unknown or duplicate KiCad pin: {ref}.{number}.")
+            if ref.startswith("O"):
+                role = {"1": ("output", ""), "2": ("input", "-"), "3": ("input", "+")}
+                if role.get(number) != (contact.get("pintype"), contact.get("pinfunction", "")):
+                    raise ValueError(f"Unrecognized ideal amplifier pin: {ref}.{number}.")
+            elif number not in ("1", "2") or contact.get("pintype") != "passive":
+                raise ValueError(f"Expected two passive pins on {ref}.")
+            pins[key] = name
+    if not {"in", "out", "0"} <= used:
+        raise ValueError("Label the KiCad ports IN, OUT and GND.")
+
+    lines, origins = [], []
+    for ref, literal in parts.items():
+        numbers = ("1", "2", "3") if literal is None else ("1", "2")
+        if any((ref, n) not in pins for n in numbers):
+            raise ValueError(f"Missing KiCad pin on {ref}.")
+        labels = {n: pins[ref, n] for n in numbers}
+        fields = [ref, *(nets[label] for label in labels.values())]
+        if literal is not None:
+            fields.append(literal)
+        lines.append(" ".join(fields))
+        origins.append({"kind": "kicad", "page": 1, "reference": ref, "pin_nets": labels})
+    graph = parse_netlist("\n".join(lines))
+    for part, origin in zip(graph["components"], origins, strict=True):
+        part["origin"] = origin
+    return graph
