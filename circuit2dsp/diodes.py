@@ -28,10 +28,12 @@ def diode_port(parts):
             shunts.setdefault(node, []).append(term)
         if len(shunts) != 2 or "out" not in shunts:
             raise ValueError("Use two shunts, one at OUT.")
-        allowed = {*shunts, "0"}
+        input_pair = (set(shunts) - {"out"}) | {"in"}
         for part in parts:
-            if part["kind"] == "c" and any(pin["node"] not in allowed for pin in part["pins"]):
-                raise ValueError("Connect ladder capacitors between the two shunts or from a shunt to ground.")
+            if part["kind"] == "c":
+                pair = {pin["node"] for pin in part["pins"]}
+                if "in" in pair and pair != input_pair:
+                    raise ValueError("Input capacitors must connect IN to the first diode shunt.")
         return shunts
     terms = []
     for i, pair in zip(indices, terminals):
@@ -85,7 +87,7 @@ def junction(model, sign, variable="v"):
     return f"({sign * current:.16e}) * (exp(({sign / (THERMAL_V * emission):.16e}) * {variable}) - 1.0)"
 
 
-def ladder_lines(shunts, nodes, matrix, rhs, states, expression):
+def ladder_lines(shunts, nodes, matrix, rhs, states, input_signs, expression):
     """Eliminate the upstream voltage using OUT KCL for two grounded shunts."""
     if set(nodes) != set(shunts):
         raise ValueError("A diode ladder needs exactly two unknown voltages.")
@@ -93,20 +95,31 @@ def ladder_lines(shunts, nodes, matrix, rhs, states, expression):
     start = 1 - end
     link = -matrix[start, end]
     if link <= 0 or rhs[start, 0] <= 0 or rhs[end, 0] != 0:
-        raise ValueError("Drive the first shunt through a resistor and connect it to OUT.")
-    # Each grounded companion drives a node toward its history voltage.
-    # A floating companion can raise one node above the other by up to its
-    # history magnitude. Bound both nodes even after the input falls silent.
+        raise ValueError("Drive the first shunt through a resistor or capacitor and connect it to OUT.")
+    # A capacitor connected to IN drives its shunt toward x +/- history.
+    # A bridge can add its entire history to the largest terminal drive.
     lines = ["// Two grounded Shockley shunts at 27 C, tested within +/-1 V.",
              "fun filter_sample(x:real, setting:real) : real {"]
     lines.extend(f"  mem {name};" for name in states)
     lines.append("  val bound = abs(x);")
     bridges = []
-    for i, name in enumerate(states, start=1):
+    updates = []
+    for i, (name, sign) in enumerate(zip(states, input_signs), start=1):
         if rhs[start, i] and rhs[end, i]:
             bridges.append(name)
+            node, voltage = start, "(required - v)"
         else:
-            lines.append(f"  if (abs({name}) > bound) {{ bound = abs({name}); }}")
+            if sign:
+                drive = f"x + {name}" if sign > 0 else f"x - {name}"
+                node, voltage = start, "(required - x)"
+            else:
+                drive = name
+                node, voltage = (start, "required") if rhs[start, i] else (end, "v")
+            lines.append(f"  if (abs({drive}) > bound) {{ bound = abs({drive}); }}")
+        # rhs = -G times branch incidence. A reversed capacitor also has
+        # the opposite stored voltage, with identical terminal behavior.
+        factor = -2 if rhs[node, i] < 0 else 2
+        updates.append(f"  {name} = {factor}.0 * {voltage} - {name};")
     for name in bridges:
         lines.append(f"  bound = bound + abs({name});")
 
@@ -134,14 +147,6 @@ def ladder_lines(shunts, nodes, matrix, rhs, states, expression):
     if (residual < injection) {{ lo = v; }} else {{ hi = v; }}
     i = i + 1;
   }}""".splitlines())
-    for i, name in enumerate(states, start=1):
-        # rhs = -G times branch incidence. A reversed capacitor also has
-        # the opposite stored voltage, with identical terminal behavior.
-        if name in bridges:
-            node, voltage = start, "(required - v)"
-        else:
-            node, voltage = (start, "required") if rhs[start, i] else (end, "v")
-        factor = -2 if rhs[node, i] < 0 else 2
-        lines.append(f"  {name} = {factor}.0 * {voltage} - {name};")
+    lines.extend(updates)
     lines.append("  return v;" if states else "  return 0.5 * (lo + hi);")
     return lines

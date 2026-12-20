@@ -105,7 +105,7 @@ def passive_source(graph):
     if isinstance(port, dict):
         if constraints:
             raise ValueError("Diode ladders require passive branches.")
-        lines = ladder_lines(port, nodes, matrix, rhs, states, expression)
+        lines = ladder_lines(port, nodes, matrix, rhs, states, incidence[0, dynamic], expression)
     elif port:
         lines = diode_lines(port, incidence, matrix, volts, nodes.index("out"), states, dynamic, update, expression)
     else:
