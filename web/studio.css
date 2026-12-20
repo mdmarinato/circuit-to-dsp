@@ -563,3 +563,8 @@ header #pre { width:clamp(190px,24vw,360px); flex:1; max-width:390px; margin-rig
 @media(max-width:420px) {
   .export-tools button { padding-inline:7px; font-size:12px }
 }
+
+.project-links { display:flex; align-items:center; flex-wrap:wrap; gap:6px 16px }
+.project-links a { font:500 13px/1.6 system-ui,sans-serif; color:#b1bfb4; text-decoration:underline; text-underline-offset:4px; text-decoration-color:#456050 }
+.project-links a:hover, .project-links a:focus-visible { color:#39e783; text-decoration-color:currentColor }
+.project-links { justify-content:flex-end; padding:8px 0; border-bottom:1px solid var(--line) }
