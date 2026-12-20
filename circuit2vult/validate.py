@@ -368,14 +368,19 @@ def check_netlist(netlist):
         raise ValueError("Supply one component netlist without SPICE control directives.")
 
 
-def compare_filter(name, netlist, source=None, sample_rate=48000):
+def compare_filter(name, netlist, source=None, sample_rate=48000, *, opamp=None):
     """Compare a trusted local filter_sample module against a normalized component deck."""
     if sample_rate != 48000:
         raise UnverifiedBlock("Studio exports use a fixed 48000 Hz sample rate.")
     try:
         check_netlist(netlist)
         model = analyze_netlist(netlist.encode())
-        if source is None:
+        if opamp is not None:
+            from circuit2dsp.passive import passive_source
+            generated = passive_source(model["graph"], opamp=opamp)
+            if source is None:
+                source = generated
+        elif source is None:
             source = model["source"]
         if "fun filter_sample(" not in source:
             raise ValueError("A filter_sample module is required.")
@@ -387,7 +392,7 @@ def compare_filter(name, netlist, source=None, sample_rate=48000):
         samples, kernel_hash = impulse(source)
         hz = np.geomspace(20, 20000, 64)
         analog = sample_rate / np.pi * np.tan(np.pi * hz / sample_rate)
-        response = ac_responses({name: deck}, analog)[name]
+        response = ac_responses({name: deck}, analog, opamp=opamp)[name]
         measured = np.exp(-2j * np.pi * hz[:, None] * np.arange(SAMPLES) / sample_rate) @ samples
         if not np.isfinite(response).all() or min(np.abs(response)) < 1e-12:
             raise ValueError("No reliable AC reference at one or more frequencies.")
@@ -402,7 +407,9 @@ def compare_filter(name, netlist, source=None, sample_rate=48000):
         bloco=name, teste="ac", erro_db=metrics["rms_gain_db"], correlacao=None,
         rmse=metrics["rms_gain_db"], max_diff=metrics["max_gain_db"],
         passou=within_implementation_limits(metrics),
-        detalhes={"model": model["kind"], "sample_rate_hz": sample_rate, "samples": SAMPLES,
+        detalhes={"model": "dominant_pole" if opamp else model["kind"],
+                  **({"opamp": {**asdict(opamp), "pole_hz": opamp.pole_hz}} if opamp else {}),
+                  "sample_rate_hz": sample_rate, "samples": SAMPLES,
                   "stimulus": "Unit impulse vs bilinear-mapped AC 1, IN to OUT, zero state, setting 1",
                   "limits": IMPLEMENTATION_LIMITS, "errors": metrics, "netlist_sha256": digest(deck.encode()),
                   "source_sha256": digest(source.encode()), "kernel_sha256": kernel_hash,

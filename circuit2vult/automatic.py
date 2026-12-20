@@ -86,7 +86,7 @@ def compare_graphs(graph, reference):
     return {a: b for a, b in mapping.items() if a in graph["nodes"]}
 
 
-def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_header=None):
+def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_header=None, opamp=None):
     """Keep the measured source, normalized deck and extraction evidence together."""
     if destination.exists() and (not destination.is_dir() or any(destination.iterdir())):
         raise ValueError("Choose a new or empty output directory.")
@@ -105,7 +105,13 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
         raise ValueError("Supply an independent --reference netlist or review the scan in Studio.")
     deck = to_netlist(graph)
     source = analyze_graph(graph, digest)["source"]
-    result = compare_filter(path.stem, deck, source)
+    if opamp is not None:
+        from circuit2dsp.passive import passive_source
+        from scripts.spice_decks import ac_deck
+        if wdf or wdf_header is not None:
+            raise ValueError("WDF export only supports passive circuits.")
+        source = passive_source(graph, opamp=opamp)
+    result = compare_filter(path.stem, deck, source, opamp=opamp)
     report = {
         "status": "passed" if result.passou else "failed",
         "input_sha256": digest,
@@ -132,6 +138,10 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
         folder = Path(staging)
         (folder / "circuit.cir").write_bytes(deck.encode())
         (folder / "Circuit.vult").write_bytes(source.encode())
+        if opamp is not None:
+            reference_deck = ac_deck(deck, sweep=True, opamp=opamp).encode()
+            (folder / "reference.sp").write_bytes(reference_deck)
+            report["measurement"]["reference_sha256"] = sha256(reference_deck).hexdigest()
         if processor is not None:
             (folder / "CircuitWdf.h").write_bytes(processor.encode())
         (folder / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
@@ -139,10 +149,12 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
     return report
 
 
-def run(path, destination, reference, *, wdf=False, wdf_header=None):
+def run(path, destination, reference, *, wdf=False, wdf_header=None, opamp=None):
     try:
         header = wdf_header.read_bytes() if wdf_header is not None else None
-        report = convert(path, destination, reference, wdf=wdf, wdf_header=header)
+        from circuit2dsp.opamp import DominantPole
+        model = DominantPole(*opamp) if opamp else None
+        report = convert(path, destination, reference, wdf=wdf, wdf_header=header, opamp=model)
     except (ValueError, OSError, UnverifiedBlock) as exc:
         print(json.dumps({"status": "unverified", "reason": str(exc)}))
         return 1

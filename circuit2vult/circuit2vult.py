@@ -339,6 +339,8 @@ Examples:
     )
     
     parser.add_argument("pdf", nargs="?", help="KiCad schematic, XML netlist, PDF, passive scan or text netlist")
+    parser.add_argument("--opamp", type=float, nargs=2, metavar=("GAIN", "GBW_HZ"),
+                        help="Use one dominant pole per op-amp with DC gain (V/V) and gain-bandwidth (Hz)")
     parser.add_argument("--wdf", action="store_true",
                         help="Also verify and export a standalone C++17 wave digital filter")
     parser.add_argument("--wdf-header", type=Path, metavar="PATH",
@@ -379,8 +381,10 @@ def main():
         from circuit2vult.automatic import run
         path = Path(args.pdf)
         return run(path, Path(args.out) if args.out else Path("build") / path.stem,
-                   args.reference, wdf=args.wdf, wdf_header=args.wdf_header)
+                   args.reference, opamp=args.opamp, wdf=args.wdf, wdf_header=args.wdf_header)
 
+    if args.opamp:
+        parser.error("--opamp requires automatic conversion.")
     if args.wdf or args.wdf_header:
         parser.error("WDF export requires automatic conversion.")
     if args.reference:

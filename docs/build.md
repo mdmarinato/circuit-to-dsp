@@ -57,6 +57,18 @@ python circuit2vult/circuit2vult.py fixtures/raster/high_pass_scan.pdf --referen
 
 Use explicit stages for experimental block extraction, including `--end vultgen` for the Monotron reference. The SPICE stage generates a deck. Run `circuit2vult/spice.py` with component JSON, net JSON, a destination deck and `--sim` to request a separate simulation. Missing device libraries or a simulation error can block that step.
 
+### Finite op-amp gain and bandwidth
+
+Use `--opamp GAIN GBW_HZ` on a supported negative-feedback network to replace the ideal amplifiers with a single dominant pole. Both parameters apply to every amplifier in the drawing. Omit the option for the existing ideal behavior.
+
+```sh
+python circuit2vult/circuit2vult.py examples/sallen_key.cir --opamp 100000 1000000 --out build/finite
+```
+
+This example uses 100,000 V/V (100 dB) of open-loop DC gain and a 1 MHz gain-bandwidth product. The open-loop pole is 10 Hz. The solver adds one state per amplifier. The independent ngspice implementation uses a controlled source, an RC pole and an ideal output buffer. See `reference.sp` for the circuit and a nominal sweep. The 64 comparisons in `report.json` use bilinear-mapped frequencies at 48 kHz. They measure implementation agreement. Warping still affects the nominal response near Nyquist.
+
+Keep the report with the export. The component netlist alone does not encode these parameters. This is a linear small-signal approximation with infinite input impedance and zero output impedance. It omits slew, saturation, bias and extra poles. No device parameters are inferred from a part number.
+
 ### Native KiCad input and reference checks
 
 The local CLI accepts a trusted, self-contained single-sheet `.kicad_sch` file with `kicad-cli` on PATH (tested with KiCad 9.0.2). You can also use a KiCad XML netlist exported with `kicad-cli sch export netlist --format kicadxml -o circuit.xml circuit.kicad_sch`. Reading that XML needs no local KiCad installation.

@@ -5,7 +5,7 @@ import numpy as np
 from circuit2dsp.diodes import diode_lines, diode_port, ladder_lines
 
 
-def passive_source(graph):
+def passive_source(graph, *, opamp=None):
     parts = [p for p in graph["components"] if p["kind"] != "o"]
     amplifiers = [p for p in graph["components"] if p["kind"] == "o"]
     nodes = sorted(set(graph["nodes"]) - {"in", "0"})
@@ -57,7 +57,10 @@ def passive_source(graph):
                 pending.extend(edges[name])
     if seen != set(names) or any(len(edges[name]) < 2 for name in nodes):
         raise ValueError("Remove isolated branches and open terminals before export.")
-    if len(dynamic) > 12:
+    poles = list(constraints) if opamp else []
+    if opamp and (not poles or port):
+        raise ValueError("A finite amplifier requires a linear negative-feedback network.")
+    if len(dynamic) + len(poles) > 12:
         raise ValueError("Passive export supports at most 12 reactive branches.")
 
     # Each branch current is g*(v + history). Solve once for the response
@@ -69,6 +72,8 @@ def passive_source(graph):
             weighted = b * conductance
             matrix = weighted @ b.T
             rhs = -weighted @ drive
+            if poles:
+                rhs = np.pad(rhs, ((0, 0), (0, len(poles))))
             # Ideal amplifier output current is unconstrained. Replace its KCL
             # row by the virtual short Vminus = Vplus, including a driven input.
             for out,(minus,plus) in constraints.items():
@@ -80,24 +85,33 @@ def passive_source(graph):
                         rhs[row,0] -= sign
                     elif node != "0":
                         matrix[row,nodes.index(node)] += sign
+                if opamp:
+                    # (1 + s*tau) Vout = A0 (Vplus - Vminus).
+                    # The trapezoidal derivative uses a signed voltage history.
+                    alpha = 96000 / (2 * np.pi * opamp.gbw_hz)
+                    matrix[row, row] += 1 / opamp.gain + alpha
+                    rhs[row, 1 + len(dynamic) + poles.index(out)] = -alpha
             if not np.isfinite(matrix).all() or np.linalg.cond(matrix) > 1e10:
                 raise ValueError("The passive network is ill-conditioned.")
             volts = np.linalg.solve(matrix, rhs)
             drops = (b.T @ volts)[dynamic]
             drops[:, 0] += incidence[0, dynamic]
+            if poles:
+                drops = np.vstack((drops, [volts[nodes.index(out)] for out in poles]))
+                signs.extend([-1] * len(poles))
             # The voltage drops already include the input terminal. Only the
             # previous branch histories are added in h' = +/- (2 * v + h).
             update = 2 * drops
-            update[:, 1:] += np.eye(len(dynamic))
+            update[:, 1:] += np.eye(len(signs))
             update *= np.asarray(signs)[:, None]
             if not np.isfinite(volts).all() or not np.isfinite(update).all():
                 raise ValueError("Nonfinite network coefficients.")
-            if dynamic and max(abs(np.linalg.eigvals(update[:, 1:]))) >= 1 - 1e-10:
+            if signs and max(abs(np.linalg.eigvals(update[:, 1:]))) >= 1 - 1e-10:
                 raise ValueError("The network has an undamped or redundant state.")
         except (FloatingPointError, np.linalg.LinAlgError) as exc:
             raise ValueError("Cannot solve the passive network reliably.") from exc
 
-    states = [f"hist_{i}" for i in range(len(dynamic))]
+    states = [f"hist_{i}" for i in range(len(signs))]
 
     def expression(row):
         # Omit exact zeros only. Small coefficients may carry a genuine feedback path.
@@ -111,6 +125,8 @@ def passive_source(graph):
         lines = diode_lines(port, incidence, matrix, volts, nodes.index("out"), states, dynamic, update, expression)
     else:
         label = "Ideal feedback network" if constraints else "Passive network"
+        if opamp:
+            label = f"Single-pole feedback, A0={opamp.gain:g} V/V, GBW={opamp.gbw_hz:g} Hz"
         lines = [f"// {label}, trapezoidal integration at 48000 Hz.",
                  "fun filter_sample(x:real, setting:real) : real {"]
         lines.extend(f"  mem {state};" for state in states)
@@ -120,6 +136,8 @@ def passive_source(graph):
         # every next value is ready. Floating branches keep the matrix row.
         grounded = {i: incidence[names.index("out"), j] for i, j in enumerate(dynamic)
                     if incidence[names.index("out"), j] and incidence[-1, j]}
+        if "out" in poles:
+            grounded[len(dynamic) + poles.index("out")] = 1
         if grounded:
             lines.append("  val twice_out = 2.0 * y;")
         for i, row in enumerate(update):
