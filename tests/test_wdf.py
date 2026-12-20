@@ -1,16 +1,21 @@
-"""The optional WDF study must never broaden automatic export eligibility."""
+"""Exercise the optional local Circuit2WDF path and its export gate."""
 
+import json
 import os
 from pathlib import Path
+import shutil
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
+from unittest.mock import patch
 
 from circuit2dsp.converter import ROOT, analyze_netlist
-from circuit2dsp.wdf import Unsupported, wdf_namespace, wdf_source
+from circuit2dsp.wdf import Unsupported, reduce_graph, wdf_namespace, wdf_source
 from circuit2vult.automatic import convert, read_components
 from circuit2vult.wdf import compare, render
 from scripts.compare_wdf import measure
-from scripts.report_rc_fidelity import impulse
+from scripts.report_rc_fidelity import digest, impulse
 
 EXAMPLES = ROOT / "examples"
 HEADER = os.getenv("CHOWDSP_WDF_HEADER")
@@ -19,36 +24,82 @@ HEADER = os.getenv("CHOWDSP_WDF_HEADER")
 class WdfTests(TestCase):
     def test_series_parallel_reduction(self):
         graph = read_components((EXAMPLES / "loaded_rc.cir").read_bytes())
-        code = wdf_source(graph)
-        self.assertEqual(code.count("WDFParallelT"), 2)
-        self.assertEqual(code.count("WDFSeriesT"), 2)
-        self.assertEqual(code.count("PolarityInverterT"), 2)
+        tree = reduce_graph(graph)
+        self.assertEqual(len(tree.ports), 5)
+        self.assertEqual(sorted(kind for kind, *_ in tree.joins),
+                         ["parallel", "parallel", "series", "series"])
+        code = wdf_source(tree, wdf_namespace(graph))
         self.assertNotIn("stage", code)
+        self.assertNotIn("#include", code)
 
     def test_no_implicit_replacement(self):
         for name in ("bridge_rc", "variable_rc", "sallen_key", "diode_clipper"):
             with self.subTest(name=name), self.assertRaises(Unsupported):
-                wdf_source(read_components((EXAMPLES / f"{name}.cir").read_bytes()))
+                reduce_graph(read_components((EXAMPLES / f"{name}.cir").read_bytes()))
         with self.assertRaisesRegex(Unsupported, "OUT"):
-            wdf_source(read_components(b"R1 in out 1k\nR2 out a 2k\nC1 a 0 47n"))
+            reduce_graph(read_components(b"R1 in out 1k\nR2 out a 2k\nC1 a 0 47n"))
 
     def test_unpinned_header_blocked_before_build(self):
         with self.assertRaisesRegex(ValueError, "pinned"):
             measure(EXAMPLES / "loaded_rc.cir", b"")
 
-    @skipUnless(HEADER, "set CHOWDSP_WDF_HEADER to the pinned single header")
+    def test_no_partial_output_for_unsupported_or_failed_comparisons(self):
+        with TemporaryDirectory() as temp:
+            out = Path(temp) / "bundle"
+            unsupported = convert(EXAMPLES / "sallen_key.cir", out, wdf=True)
+            self.assertEqual(unsupported["status"], "unsupported")
+            self.assertFalse(out.exists())
+            with patch("circuit2vult.wdf.verify_wdf", return_value=("bad", {"status": "failed"})):
+                failed = convert(EXAMPLES / "loaded_rl.cir", out, wdf=True)
+            self.assertEqual(failed["status"], "failed")
+            self.assertFalse(out.exists())
+
+    @skipUnless(shutil.which("c++"), "requires a C++17 compiler")
+    def test_cli_emits_the_measured_header_from_a_pdf(self):
+        with TemporaryDirectory() as temp:
+            out = Path(temp) / "bundle"
+            result = subprocess.check_output([
+                sys.executable, ROOT / "circuit2vult/circuit2vult.py", EXAMPLES / "vector_rc.pdf",
+                "--reference", EXAMPLES / "rc_low_pass.cir", "--wdf", "--out", out], cwd=temp)
+            report = json.loads((out / "report.json").read_text())
+            self.assertEqual(report["reference"]["status"], "matched")
+            self.assertTrue((out / "Circuit.vult").is_file())
+            wdf = report["wdf"]
+            self.assertEqual(wdf["status"], "passed")
+            self.assertEqual(wdf["processor"], json.loads(result)["wdf"])
+            self.assertEqual(set(wdf["wdf_by_rate_hz"]), {"48000", "96000", "192000"})
+            self.assertEqual(wdf["source_sha256"], digest((out / "CircuitWdf.h").read_bytes()))
+
+    @skipUnless(shutil.which("c++"), "requires a C++17 compiler")
     def test_reversed_pins_and_wrong_resistance(self):
         data = (EXAMPLES / "loaded_rc.cir").read_bytes()
         with TemporaryDirectory() as temp:
             folder = Path(temp)
             deck = folder / "reversed.cir"
             deck.write_bytes(data.replace(b"out 0", b"0 out").replace(b"in stage", b"stage in"))
-            header = Path(HEADER).read_bytes()
-            self.assertEqual(measure(deck, header)["status"], "passed")
-            (folder / "chowdsp_wdf.h").write_bytes(header)
+            self.assertEqual(measure(deck, None)["status"], "passed")
             mutated = read_components(data.replace(b"10k", b"11k"))
-            traces = render(folder, wdf_source(mutated), wdf_namespace(mutated))
+            namespace = wdf_namespace(mutated)
+            traces = render(folder, wdf_source(reduce_graph(mutated), namespace), namespace)
             baseline, _ = impulse(analyze_netlist(data)["source"])
             result = compare(traces, baseline, data.decode())
             self.assertEqual(result["status"], "failed")
             self.assertGreater(result["peak_vs_vult_48k"], 1e-6)
+
+    @skipUnless(shutil.which("c++"), "requires a C++17 compiler")
+    def test_multiport_preserves_bridge_polarity_and_floating_probe(self):
+        bridge = (EXAMPLES / "bridge_rc.cir").read_bytes()
+        for data in (bridge, bridge.replace(b"a out", b"out a"),
+                     b"R1 in out 1k\nR2 out a 2k\nC1 a 0 47n"):
+            with self.subTest(data=data), TemporaryDirectory() as temp:
+                path = Path(temp) / "input.cir"
+                path.write_bytes(data)
+                result = measure(path, None)
+                self.assertEqual(result["topology"], "linear_multiport")
+                self.assertEqual(result["status"], "passed", result)
+
+    @skipUnless(HEADER, "set CHOWDSP_WDF_HEADER to the pinned single header")
+    def test_optional_library_cross_check(self):
+        result = measure(EXAMPLES / "parallel_resonator.cir", Path(HEADER).read_bytes())
+        self.assertEqual(result["status"], "passed")
+        self.assertLess(result["chowdsp_wdf"]["peak_difference"], result["peak_limit"])

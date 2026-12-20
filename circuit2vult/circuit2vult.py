@@ -339,8 +339,10 @@ Examples:
     )
     
     parser.add_argument("pdf", nargs="?", help="KiCad schematic, XML netlist, PDF, passive scan or text netlist")
+    parser.add_argument("--wdf", action="store_true",
+                        help="Also verify and export a standalone C++17 wave digital filter")
     parser.add_argument("--wdf-header", type=Path, metavar="PATH",
-                        help="Also verify and export C++ using the pinned chowdsp_wdf single header")
+                        help="Add a cross-check with the pinned chowdsp_wdf single header (implies --wdf)")
     parser.add_argument("--reference", type=Path, help="Check every value and pin against a KiCad design or text netlist (required for scans)")
     parser.add_argument("--out", "-o", help="New or empty export directory (default: build/<input stem>)")
     parser.add_argument("--stage", "-s", action="append", choices=[s.value for s in Stage],
@@ -377,10 +379,10 @@ def main():
         from circuit2vult.automatic import run
         path = Path(args.pdf)
         return run(path, Path(args.out) if args.out else Path("build") / path.stem,
-                   args.reference, args.wdf_header)
+                   args.reference, wdf=args.wdf, wdf_header=args.wdf_header)
 
-    if args.wdf_header:
-        parser.error("--wdf-header requires automatic conversion.")
+    if args.wdf or args.wdf_header:
+        parser.error("WDF export requires automatic conversion.")
     if args.reference:
         parser.error("--reference requires automatic conversion.")
     if args.stage and "all" in args.stage:

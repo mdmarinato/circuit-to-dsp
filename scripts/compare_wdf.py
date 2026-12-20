@@ -1,4 +1,4 @@
-"""Compare fixed series-parallel circuits with chowdsp_wdf, compiled Vult and ngspice."""
+"""Compare fixed passive circuits with Vult, ngspice and optionally chowdsp_wdf."""
 
 import argparse
 import json
@@ -7,17 +7,15 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from circuit2vult.automatic import convert
 from circuit2vult.validate import UnverifiedBlock
-from scripts.report_rc_fidelity import digest
 
 
 def measure(path, header):
     with TemporaryDirectory() as tmp:
-        report = convert(path, Path(tmp) / "verified", wdf_header=header)
+        report = convert(path, Path(tmp) / "verified", wdf=True, wdf_header=header)
     if "wdf" not in report:
         raise ValueError("The Vult baseline failed verification.")
     return dict(report["wdf"], input_sha256=report["input_sha256"], vult="passed")
@@ -25,10 +23,10 @@ def measure(path, header):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--header", type=Path, required=True)
+    parser.add_argument("--header", type=Path, help="Optional pinned chowdsp_wdf single header")
     parser.add_argument("circuit", nargs="?", type=Path, help="Default to all bundled netlists.")
     args = parser.parse_args()
-    header = args.header.read_bytes()
+    header = args.header.read_bytes() if args.header else None
     paths = [args.circuit] if args.circuit else sorted((ROOT / "examples").glob("*.cir"))
     cases = {}
     for path in paths:
@@ -37,8 +35,7 @@ def main():
         except (ValueError, OSError, RuntimeError, UnverifiedBlock, subprocess.SubprocessError) as exc:
             cases[path.name] = {"status": "failed", "reason": str(exc)}
     statuses = [case["status"] for case in cases.values()]
-    print(json.dumps({"hardware": "not_run",
-                      "header_sha256": digest(header), "cases": cases}, indent=2, allow_nan=False))
+    print(json.dumps({"hardware": "not_run", "cases": cases}, indent=2, allow_nan=False))
     return 0 if "passed" in statuses and "failed" not in statuses else 1
 
 

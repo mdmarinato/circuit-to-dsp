@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from circuit2dsp.wdf import Unsupported, wdf_namespace, wdf_source
+from circuit2dsp.wdf import NeedsMatrix, Unsupported, reduce_graph, rigid_source, wdf_namespace, wdf_source
 from scripts.report_rc_fidelity import (FS, IMPLEMENTATION_LIMITS, SAMPLES,
                                         digest, errors, impulse, within_implementation_limits)
 from scripts.spice_decks import ac_responses
@@ -14,6 +14,43 @@ from scripts.spice_decks import ac_responses
 HEADER_SHA256 = "f4ed8c854314cc6943cc9c92295ab8f5117e6c7e94b3e250f3d2cf3d3967d4e6"
 PEAK_LIMIT = 1e-9
 FACTORS = (1, 2, 4)
+
+
+def chow_source(tree):
+    """Generate a local comparison only. These ports retain references to their children."""
+    classes = {"r": "ResistorT", "l": "InductorT", "c": "CapacitorT"}
+    ports = []
+    for i, (kind, value) in enumerate(tree.ports):
+        rate = "" if kind == "r" else ", SampleRate"
+        ports.append(f"{classes[kind]}<double> p{i}{{{value!r}{rate}}};")
+    for k, (kind, i, j) in enumerate(tree.joins, start=len(tree.ports)):
+        args = f"double, decltype(p{i}), decltype(p{j})"
+        if kind == "series":
+            ports.append(f"WDFSeriesT<{args}> s{k}{{p{i}, p{j}}};")
+            ports.append(f"PolarityInverterT<double, decltype(s{k})> p{k}{{s{k}}};")
+        else:
+            ports.append(f"WDFParallelT<{args}> p{k}{{p{i}, p{j}}};")
+    setup = "\n    ".join(ports)
+    reset = " ".join(f"p{i}.reset();" for i, (kind, _) in enumerate(tree.ports) if kind != "r")
+    root = f"p{tree.root}"
+    return f"""#include <cmath>
+#include "chowdsp_wdf.h"
+namespace reference {{
+using namespace chowdsp::wdft;
+template <int SampleRate>
+struct Circuit {{
+    {setup}
+    IdealVoltageSourceT<double, decltype({root})> source{{{root}}};
+    void reset() {{ {reset} }}
+    double processSample(double x) {{
+        source.setVoltage(x);
+        source.incident({root}.reflected());
+        {root}.incident(source.reflected());
+        return voltage<double>(p{tree.probe});
+    }}
+}};
+}}
+"""
 
 
 def render(folder, source, namespace):
@@ -74,23 +111,43 @@ def compare(traces, vult, deck):
 
 
 def verify_wdf(graph, deck, vult_source, header):
-    if digest(header) != HEADER_SHA256:
+    if header is not None and digest(header) != HEADER_SHA256:
         raise ValueError("Use the pinned chowdsp_wdf single header from the engine study.")
+    namespace = wdf_namespace(graph)
     try:
-        source = wdf_source(graph)
+        tree = reduce_graph(graph)
+    except NeedsMatrix:
+        if header is not None:
+            return None, {"status": "unsupported", "reason": "The chowdsp_wdf check requires a tree."}
+        tree = None
     except Unsupported as exc:
         return None, {"status": "unsupported", "reason": str(exc)}
-    namespace = wdf_namespace(graph)
+
+    if tree is not None:
+        source = wdf_source(tree, namespace)
+    else:
+        try:
+            source = rigid_source(graph, namespace, [FS * k for k in FACTORS])
+        except (Unsupported, np.linalg.LinAlgError) as exc:
+            return None, {"status": "unsupported", "reason": str(exc)}
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)
-        (folder / "chowdsp_wdf.h").write_bytes(header)
         try:
             traces = render(folder, source, namespace)
+            if header is not None:
+                (folder / "chowdsp_wdf.h").write_bytes(header)
+                reference = render(folder, chow_source(tree), "reference")
         except subprocess.SubprocessError as exc:
             raise ValueError(f"Could not run the WDF comparison. {exc}") from exc
     vult, _ = impulse(vult_source)
     result = compare(traces, vult, deck)
-    result.update(header_sha256=HEADER_SHA256, source_sha256=digest(source.encode()),
+    if header is not None:
+        peak = max(float(np.max(np.abs(a - b))) for a, b in zip(traces, reference, strict=True))
+        result["chowdsp_wdf"] = {"header_sha256": HEADER_SHA256, "peak_difference": peak}
+        if peak > PEAK_LIMIT:
+            result["status"] = "failed"
+    result.update(topology="series_parallel" if tree else "linear_multiport",
+                  source_sha256=digest(source.encode()),
                   processor=f"{namespace}::Circuit", mapped_limits=IMPLEMENTATION_LIMITS,
                   peak_limit=PEAK_LIMIT, vult_rate_hz=FS)
     return source, result
