@@ -311,6 +311,7 @@ async function main() {
     executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
   });
   try {
+    await require("./check_player.cjs")(browser, url);
     await require("./check_music.cjs")(browser,url);
     await checkStandaloneImports(browser);
     await auditMobileAccessibility(browser);
