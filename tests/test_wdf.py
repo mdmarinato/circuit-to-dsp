@@ -13,7 +13,7 @@ from unittest.mock import patch
 import numpy as np
 
 from circuit2dsp.converter import ROOT, analyze_netlist
-from circuit2dsp.wdf import LATENCY, OVERSAMPLE, Unsupported, lowpass, reduce_graph, wdf_namespace, wdf_source
+from circuit2dsp.wdf import LATENCY, OVERSAMPLE, Unsupported, lowpass, reduce_graph, studio_wdf, wdf_namespace, wdf_source
 from circuit2vult.automatic import convert, read_components
 from circuit2vult.wdf import compare, render
 from scripts.compare_wdf import measure, write_view
@@ -46,6 +46,23 @@ class WdfTests(TestCase):
         code = wdf_source(tree, wdf_namespace(graph))
         self.assertNotIn("stage", code)
         self.assertNotIn("#include", code)
+
+    def test_studio_wave_source(self):
+        for name in ("rc_low_pass", "rc_high_pass", "loaded_rc", "series_rlc"):
+            data = (EXAMPLES / f"{name}.cir").read_bytes()
+            graph = read_components(data)
+            sources = studio_wdf(graph)
+            self.assertEqual(sources["cpp"], wdf_source(reduce_graph(graph), wdf_namespace(graph)))
+            reference, _ = impulse(analyze_netlist(data)["source"])
+            compiled, _ = impulse(sources["vult"])
+            np.testing.assert_allclose(compiled, reference, atol=1e-9, rtol=0)
+
+    def test_studio_rejects_active_and_non_tree_graphs(self):
+        from circuit2dsp.circuit_graph import parse_netlist
+        for data in ("R1 in out 10k\nD1 out 0 DSI", "VR1 in out 10k\nC1 out 0 100n",
+                     "R1 in out 1k\nR2 out a 1k\nR3 a 0 1k"):
+            with self.assertRaises(Unsupported):
+                studio_wdf(parse_netlist(data))
 
     def test_interpolation_band_edges(self):
         taps = lowpass()

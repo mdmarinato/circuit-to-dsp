@@ -60,6 +60,8 @@ function updateParts() {
       : part.kind==='D' ? 'Anode '+part.nodes[0]+' / Cathode '+part.nodes[1] : part.nodes.join(' ↔ ');
     const row = tableRow([part.id, pins, label(part.original), label(part.current)]);
     row.dataset.c = part.id;
+    row.style.setProperty('--part', 'var(--part-'+part.kind+')');
+    row.cells[0].title = partKey[part.kind][0];
     if (part.original !== part.current) row.className = 'changed';
     return row;
   }));

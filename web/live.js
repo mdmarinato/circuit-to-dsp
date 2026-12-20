@@ -52,7 +52,7 @@ function drawLiveTrace(samples) {
   pen.clearRect(0,0,canvas.width,canvas.height);
   pen.beginPath();
   for (let i=0;i<samples.length;i++) pen.lineTo(i,70-64*samples[i]/Math.max(.001,peak));
-  pen.strokeStyle='#53dfc5';
+  pen.strokeStyle='#39e783';
   pen.lineWidth=2;
   pen.stroke();
 }

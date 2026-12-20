@@ -21,6 +21,20 @@ Use **Audit** to jump to the Inspector for the current circuit. Select **Compone
 
 **Convert circuit** imports a file. For editable circuits the listening probe controls playback and the measurement graph. Vult export and validation target OUT. Reference models expose their recorded evidence and source in the same Inspector. On Monotron Delay and CGS26, Vult export includes the selected probe and control settings.
 
+## Read the circuit
+
+The key below the schematic shows only the parts in the current circuit. Match their letters and colors to the controls and the Inspector. Resistors (R, amber) limit current. Capacitors (C, sky blue) store charge. Inductors (L, violet) store magnetic energy. Diodes (D, coral) favor one current direction. Op-amps (O, pink) amplify voltage differences.
+
+The white ring marks the listening probe. Larger dots indicate greater voltage magnitude. Green and rose show the sign relative to ground (0 V). Open **Equations** for the node voltages.
+
+## Export WDF
+
+Start with **RC low-pass**. Choose **WDF** beside **Export Vult**. Download **Circuit.vult** for 48 kHz or **Circuit.hpp** for C++17. Both use the current values and measure OUT. Moving the listening probe does not change the exported output.
+
+Studio accepts up to 32 fixed resistors, inductors and capacitors in a series or parallel network from IN to ground with a direct OUT-to-ground component. Active devices, potentiometers and bridge networks cannot use this export. The ordinary **Export Vult** path stays available for compatible models.
+
+These source files are generated on demand. Use the [local CLI](engine-study.md#circuit2wdf-in-practice) for a C++ bundle with a numerical verification report.
+
 ## Play music
 
 Choose a filter and open **Play music**. Set **Monitor** low, press **Start**, then move **Wet mix** between dry input and processed output. The waveform and recording follow the mix before monitor gain. The meter and voltage comparisons on the bench keep their own test signal and solver state. **Listen** and **Play music** stop each other.

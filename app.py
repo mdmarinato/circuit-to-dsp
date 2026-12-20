@@ -15,10 +15,11 @@ from pdfplumber.utils.exceptions import PdfminerException
 from PIL import Image, UnidentifiedImageError
 
 from circuit2dsp import bmc011
+from circuit2dsp.wdf import studio_wdf
 from circuit2dsp.bmc011_scan import read_scan as read_bmc011_scan
 from circuit2dsp.circuit_catalog import listed_examples, studio_records
 from circuit2vult.triage import page_summary
-from circuit2dsp.circuit_graph import missing_models, parse_text_netlist, to_netlist
+from circuit2dsp.circuit_graph import missing_models, parse_netlist, parse_text_netlist, to_netlist
 from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_graph, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
 from circuit2dsp.monotron_audit import FIXTURE as MONOTRON_FIXTURE, audit_monotron
 from circuit2dsp.scan_terminals import find_opamp_terminals
@@ -279,7 +280,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         route, _, query = self.route.partition("?")
         if (query and route != "/schematic-review") or route not in (
-            "/convert", "/analyze", "/netlist", "/circuit-graph", "/raster-export", "/raster-proposal",
+            "/convert", "/analyze", "/wdf", "/netlist", "/circuit-graph", "/raster-export", "/raster-proposal",
             "/scan-terminals", "/schematic-review", "/schematic-ac"
         ):
             self.send_error(404)
@@ -291,6 +292,11 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 self.reply(413, "text/plain", "Upload a file of up to 10 MB.".encode())
                 return
             data = self.rfile.read(size)
+            if route == "/wdf":
+                if len(data) > 8192:
+                    raise ValueError("Use a fixed passive netlist up to 8 KB.")
+                self.reply_json(200, studio_wdf(parse_netlist(data.decode("utf-8"))))
+                return
             if route == "/schematic-ac":
                 self.reply_ac(data)
                 return

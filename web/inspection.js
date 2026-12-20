@@ -82,7 +82,7 @@ const schematicInspection = (() => {
         mark('circle',{cx,cy,r:font*.35,fill:net?'#b73707':'#993e73',stroke:'white','stroke-width':1});
         mark('text',{x:cx+side*font*.85,y,'font-size':font,'font-weight':700,
           'text-anchor':side<0?'end':side>0?'start':'middle',
-          'paint-order':'stroke',stroke:'white','stroke-width':3,fill:'#172938'});
+          'paint-order':'stroke',stroke:'white','stroke-width':3,fill:'#17291f'});
         map.lastElementChild.textContent=(role?role+' · ':'')+(net||'?');
       }
     }

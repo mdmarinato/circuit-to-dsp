@@ -582,6 +582,24 @@ async function main() {
     const exportDownload=page.waitForEvent("download");
     await page.click("#export");
     assert.match(fs.readFileSync(await (await exportDownload).path(),"utf8"),/fun filter_sample/);
+    assert.match(await page.innerText("#part-key"), /Resistor.*Ω/);
+    assert.match(await page.innerText("#part-key"), /Capacitor.*F/);
+    await page.focus("#wdf");
+    await page.keyboard.press("Enter");
+    for (const [id, name, signature] of [
+      ["vult", "Circuit.vult", /wave digital filter[\s\S]*fun filter_sample/],
+      ["cpp", "Circuit.hpp", /class Circuit final/],
+    ]) {
+      const download = page.waitForEvent("download");
+      await page.click("#wdf-"+id);
+      const file = await download;
+      assert.equal(file.suggestedFilename(), name);
+      assert.match(fs.readFileSync(await file.path(), "utf8"), signature);
+    }
+    await page.keyboard.press("Escape");
+    assert.equal(await page.evaluate(()=>document.activeElement.id), "wdf");
+    const rejectedWdf = await page.request.post(url + "/wdf", { data:"R1 in out 1k\nD1 out 0 DSI" });
+    assert.equal(rejectedWdf.status(), 422);
     for (const bmcPdf of [process.env.BMC011_PDF, process.env.BMC011_SCAN_PDF].filter(Boolean)) {
       const original = fs.readFileSync(bmcPdf);
       await page.locator("#file").setInputFiles(bmcPdf);

@@ -64,6 +64,7 @@ Start from `main` and follow the [contribution guide](../.github/CONTRIBUTING.md
 | --- | --- |
 | Delivered | [0.4.0](../downloads/v0.4.0/README.md) adds live reference controls, side-by-side originals, public source files, faded JPEG review, a matched NPN drive model and automatic WAV comparison. |
 | Delivered | All library entries share one workspace. The two-stage RC ladder accepts one variable resistor with a controllable Vult export. [Studio controls](controls.md#adjust-a-circuit) |
+| In review | [Studio WDF downloads](controls.md#export-wdf) for series and parallel passive networks. One set of wave equations generates Vult and C++17. |
 | Delivered | Studio uploads, audition and Vult export for the verified RC, series RLC and ideal Sallen-Key circuits. A searchable library, contextual Inspector and [measurement tools](validation.md) share the active circuit. [Verified coverage](validation.md#verified-coverage) · [Audio comparison](validation.md#circuit-record-and-audio-comparison) |
 | Delivered | Reviewed export matches the reference on 12/12 independent RC cases. Six controls cover open wiring and conflicting anchors. [Independent scan results](scans.md#independent-layout-recognition-baseline) |
 | Delivered | OCR can read labels below or to the left of symbols in the independent offset-label regression at 72 and 96 DPI. A source-grid check withholds an uncorroborated value. [Label placement regression](scans.md#labels-below-or-to-the-left-of-a-symbol) |
