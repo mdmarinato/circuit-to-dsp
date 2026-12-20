@@ -1,19 +1,39 @@
 // Matched NPN pair at 27 C, 1 mA tail. Voltages are in volts.
-fun stage(input:real, load:real, gain:real, cap:real, probe:real,
-          temp:real, tail:real, rate:real) : real {
+// Solve 2 Vt z + Itail Re tanh(z) = Vin. The linearized root starts
+// on the low side in magnitude. Re is the resistance at each emitter.
+fun imbalance(x:real, vt:real, drop:real) : real {
+  if (drop <= 0.0) {
+    val ratio = exp(-x / vt);
+    return (1.0 - ratio) / (1.0 + ratio);
+  }
+  val z = x / (2.0 * vt + drop);
+  val i = 0;
+  while (i < 6) {
+    val u = tanh(z);
+    z = z - (2.0 * vt * z + drop * u - x) / (2.0 * vt + drop * (1.0 - u*u));
+    i = i + 1;
+  }
+  return tanh(z);
+}
+fun transistor(input:real, load:real, gain:real, cap:real, probe:real,
+          temp:real, tail:real, re:real, beta:real, rate:real) : real {
   mem voltage:real;
   val x = if input > 1.0 then 1.0 else (if input < -1.0 then -1.0 else input);
   val thermal = 8.617333262145e-5 * (temp + 273.15);
-  val ratio = exp(-x / thermal);
-  val pair = 0.001 * tail * load * (1.0 - ratio) / (1.0 + ratio);
+  val alpha = if beta > 0.0 then beta / (1.0 + beta) else 1.0;
+  val pair = 0.001 * tail * load * alpha * imbalance(x, thermal, 0.001 * tail * re);
   val target = gain * pair;
   val limited = if target > 5.0 then 5.0 else (if target < -5.0 then -5.0 else target);
   val decay = exp(-1.0 / (rate * 1000.0 * cap));
   voltage = limited + decay * (voltage - limited);
-  return if probe < 0.5 then voltage else (if probe < 1.5 then pair else limited);
+  return if probe < 0.5 then voltage else (if probe < 1.5 then pair else (if probe < 2.5 then limited else input));
+}
+fun stage(input:real, load:real, gain:real, cap:real, probe:real,
+          temp:real, tail:real, rate:real) : real {
+  return transistor(input, load, gain, cap, probe, temp, tail, 0.0, 0.0, rate);
 }
 fun drive(input:real, load:real, gain:real, cap:real, probe:real) : real {
-  return stage(input, load, gain, cap, probe, 27.0, 1.0, samplerate());
+  return transistor(input, load, gain, cap, probe, 27.0, 1.0, 0.0, 0.0, samplerate());
 }
 fun process(input:real) : real {
   return drive(input, 4700.0, 2.0, 10.0e-9, 0.0);

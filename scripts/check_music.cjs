@@ -190,10 +190,17 @@ module.exports=async function checkMusic(browser, url) {
       values[3]=70;
       const hot=v();
       values[4]=2;
-      return {raw:measure(clip),filtered:measure(x=>up.sample(x)),nominal,hot,doubled:v()};
+      const doubled=v();
+      values[6]=2; // beta = 100
+      const finite=v();
+      values[5]=100;
+      const degenerated=v();
+      return {raw:measure(clip),filtered:measure(x=>up.sample(x)),nominal,hot,doubled,finite,degenerated};
     });
     assert.ok(result.filtered[1]<result.raw[1]*.4,JSON.stringify(result));
     assert.ok(result.filtered[0]>result.raw[0]*.90);
+    assert.ok(Math.abs(result.finite/result.doubled-100/101)<1e-6);
+    assert.ok(result.degenerated>0 && result.degenerated<result.finite);
     assert.ok(result.hot<result.nominal && Math.abs(result.doubled-2*result.hot)<1e-6);
     assert.deepEqual(errors,[]);
     await require("./check_editor.cjs")(page);
