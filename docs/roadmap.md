@@ -12,19 +12,26 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
-The [automatic CLI](build.md#automatic-conversion) uses the Studio graph reader and verifies the generated model before writing an export. The [native KiCad reader](build.md#native-kicad-input-and-reference-checks) supports single-sheet RLC, ideal amplifier and supported diode designs as inputs or independent references. Open leads, joined inductor terminals and reversed follower inputs remain blocked. The optional [KiCad pin audit](kicad-audit.md) compares XML and paired PDF imports with OrCAD PCB II exports. Single-port and grounded two-shunt RC diode exports require two [transient checks](validation.md#reactive-diode-comparison). Tests cover both orientations of capacitors and inductors connected to IN.
+The [0.9.0 integration PR](https://github.com/mdmarinato/circuit2dsp/pull/84) starts at main `05c34fe` and collects [#78](https://github.com/mdmarinato/circuit2dsp/pull/78) through [#83](https://github.com/mdmarinato/circuit2dsp/pull/83). Development builds contain changes beyond the [stable release](../downloads/README.md). Use the PR for commit history, verification and handoff.
 
-[Release 0.8.0](../downloads/v0.8.0/README.md) combines verified exports with continuous [A/B playback](controls.md#play-music). The next checks cover independent drawings, physical interfaces and end-to-end latency.
+**Goal** — preserve the behavior of a circuit from the drawing to the audio output under stated conditions. An electrical match, a compiled DSP comparison and a physical measurement each need separate evidence. See the [criteria for a 1:1 claim](#criteria-for-a-11-claim).
 
-| Area | Implemented | Next verification |
+| Phase | Implemented evidence | Next acceptance tests |
 | --- | --- | --- |
-| Read and connect | Tiny print fallback, handwritten units, terminal labels and bar orientation | Check fresh layouts, more handwriting, crossed leads and package pinouts. |
-| Correct and export | Visual pin reassignment, undo, explicit review and compiled OUT checks | Expand the independent electrical checks beyond supported networks. |
-| Active models | Ideal feedback matrix, two-shunt ladders with [input and interstage coupling](validation.md#reactive-diode-comparison) and three matched-pair bias points | Extend transistor import and reduce burst error with capacitors at both ladder stages. |
-| Monotron | C8/C9, F1/F2, PT2399 supply, reference and converter capacitor checks | Resolve remaining control and power contacts and characterize the delay converter. |
-| Performance | Separate input monitoring, peak meters, frozen A/B traces, stereo, MIDI, effects and [A/B timing](controls.md#play-music) checked with a 48 kHz RC high-pass and a 96 kHz diode clipper | Measure end-to-end latency and test physical interfaces when comparisons resume. |
-| Plugins | Stereo VST3 and CLAP builds, editor and host controls | Test installation, editor interaction and automation in individual DAWs. |
-| Physical comparisons | Paused | Resume only with calibrated captures. |
+| 1. Transcription | [KiCad pins and orientation](kicad-audit.md), [PDF and raster review](recognition.md), selected multi-page designs, handwritten hints, 96 DPI paired labels and [case-level scan comparisons](architecture.md#compare-two-recognition-runs) | Expand KiCad, SPICE, multi-sheet PDFs and photos. Test unfamiliar drafters, pin numbers, junctions, crossed wires and open leads on held-out data. Calibrate confidence and score correction proposals separately from automatic accepts. |
+| 2. Circuit engine | [Shared graph](../circuit2dsp/circuit_graph.py), [automatic CLI](build.md#automatic-conversion), [WDF tree and multiport](engine-study.md), [offline coupled diode checks at every node](solver-study.md#offline-coupled-solver) | Select and report the solver from topology, preserve loading and probe direction, verify split pairs and rigid sections, extend coupled solves to circuits without a passive DC return. Verify compiled kernels against the offline node checks. |
+| 3. Devices | [Static silicon, germanium, Schottky and LED models](../circuit2dsp/diodes.py), two-shunt coupling, matched NPN base current and emitter resistors, [finite op-amp gain and bandwidth](../circuit2dsp/opamp.py) | Add clipping rails and slew rate, temperature and supply sweeps, transistor bias, PNP, JFET and MOSFET. Require device curves and independent tests for tubes, transformers, OTA, VCA, optocouplers, PT2399 and BBD clocks. Keep unsupported devices visible. |
+| 4. Fidelity | [Vult, WDF, ngspice and oversampling](engine-study.md), [symbolic checks](symbolic.md), [transient gates](validation.md#reactive-diode-comparison) and [PCM analysis](../scripts/check_audio_capture.py) | Compare gain, phase, burst, release, THD, IMD, aliases and noise across levels. Exercise adaptive rate selection and seeded component tolerance runs. Calibrate a physical loopback and measure reference units. |
+| 5. Studio | [Pin editor](recognition.md#edit-a-drawing), live voltage probes, [circuit A/B, input monitoring, recording and MIDI](controls.md#play-music), standalone AUX | Add current probes, engine A/B, null listening, optional latency and gain alignment with raw values preserved, automation recording and deadline diagnostics. Test physical interfaces and device changes. |
+| 6. Export | [Vult, C++17, reports](engine-study.md), [local VST3, CLAP and LADSPA](plugins.md), AudioWorklet playback | Verify portable WebAssembly and worklets, SPICE and KiCad round trips, Faust feasibility, embedded and standalone targets. Test individual DAWs, channels, state and automation. |
+| 7. Monotron | [Component and probe coverage](references.md#monotron-scope), control and supply evidence, feedback and delay approximations | Resolve power and control contacts, reconstruct VCO/LFO around F1/F2, sweep filter and feedback, characterize the PT2399 clock. Verify AUX and headphones with a calibrated physical unit. |
+| 8. Infrastructure | [Parallel audits](testing.md), [pinned deployment with rollback](deployment.md#update-an-existing-vps), [release archive](../downloads/README.md) | Keep heavy builds offline. Measure VPS memory, bound caches by size and invalidate by reference, model and tool versions. Run release checks, preserve checksums and leave a reproducible PR handoff for every advance. |
+
+### How to resume
+
+1. Fetch main, check open PRs and review the current branch before editing. Keep unrelated local changes intact.
+2. Follow [local setup](build.md). On a development machine run `make -j3 verify`. For a focused change run the relevant [audit targets](../Makefile) first. Keep generated reports and private uploads outside Git.
+3. Pick one failure or unsupported family, preserve the original graph and add a deliberately broken control. Record measured results and outstanding limits in the integration PR before moving on. Publish and deploy separately.
 
 ### Previous milestones
 

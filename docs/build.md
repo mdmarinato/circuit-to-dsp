@@ -29,6 +29,8 @@ Open `build/verified-netlists.json` locally or download `verification-reports` f
 
 ### Other checks
 
+Run `python scripts/compare_coupled.py fixtures/solver/floating_bridge.cir --out build/bridge-probes.json` to [check a three-port diode network](solver-study.md#offline-coupled-solver). This offline diagnostic checks each node before attempting any real-time implementation. It writes a new JSON report and leaves Studio and the Vult export gates unchanged.
+
 Run `make fidelity-report` for electrical measurements only. The default output is `build/rc-fidelity.json`. It measures 10 kΩ and 100 nF RC low-pass and high-pass filters at 48 kHz. It includes analytical responses, compiled Vult, and ngspice at nominal and bilinear-mapped frequencies. A 1% resistance mutation verifies that the comparison detects an implementation change. [Studio upload audit](testing.md#studio-upload-audit)
 
 The CI runs the same `make verify` command. It checks the tracked lab in memory and writes the scan report to `build/degraded-scans.json` by default. Set `SCAN_REPORT` to use a different path.
@@ -56,6 +58,18 @@ python circuit2vult/circuit2vult.py fixtures/raster/high_pass_scan.pdf --referen
 ```
 
 Use explicit stages for experimental block extraction, including `--end vultgen` for the Monotron reference. The SPICE stage generates a deck. Run `circuit2vult/spice.py` with component JSON, net JSON, a destination deck and `--sim` to request a separate simulation. Missing device libraries or a simulation error can block that step.
+
+### Finite op-amp gain and bandwidth
+
+Use `--opamp GAIN GBW_HZ` on a supported negative-feedback network to replace the ideal amplifiers with a single dominant pole. Both parameters apply to every amplifier in the drawing. Omit the option for the existing ideal behavior.
+
+```sh
+python circuit2vult/circuit2vult.py examples/sallen_key.cir --opamp 100000 1000000 --out build/finite
+```
+
+This example uses 100,000 V/V (100 dB) of open-loop DC gain and a 1 MHz gain-bandwidth product. The open-loop pole is 10 Hz. The solver adds one state per amplifier. The independent ngspice implementation uses a controlled source, an RC pole and an ideal output buffer. See `reference.sp` for the circuit and a nominal sweep. The 64 comparisons in `report.json` use bilinear-mapped frequencies at 48 kHz. They measure implementation agreement. Warping still affects the nominal response near Nyquist.
+
+Keep the report with the export. The component netlist alone does not encode these parameters. This is a linear small-signal approximation with infinite input impedance and zero output impedance. It omits slew, saturation, bias and extra poles. No device parameters are inferred from a part number.
 
 ### Native KiCad input and reference checks
 

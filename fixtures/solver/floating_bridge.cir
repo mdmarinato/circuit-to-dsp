@@ -1,0 +1,11 @@
+.netlist
+R1 in a 2k2
+R2 a b 4k7
+R3 b out 6k8
+R4 out 0 47k
+D1 a 0 DSI
+D2 0 out DSCHOTTKY
+D3 a out DSCHOTTKY
+C1 a b 100n
+C2 out 0 47n
+.end

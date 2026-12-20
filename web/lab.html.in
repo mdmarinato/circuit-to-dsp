@@ -15,105 +15,139 @@
 :root[data-theme="dark"]{--bg:#0d0d0c;--ink:#ece7da;--muted:#9b9584}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:"Arial Narrow","Helvetica Neue",Arial,sans-serif;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 10px}
-h1{margin:0;font-size:clamp(18px,3vw,26px);font-weight:700;letter-spacing:.04em}
-.hint{margin:0;color:var(--muted);font-size:14px;text-align:center;max-width:60ch}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Helvetica Neue",Arial,sans-serif;
+  width:min(94%,880px);margin:0 auto;padding:24px 0 56px}
+h1{margin:0;font-size:clamp(22px,4vw,30px);letter-spacing:-.025em}
+header,.toolbar,.vol,.devices,.readout,.signal,.mast,.caps{display:flex;align-items:center;gap:12px}
+header,.readout,.mast,.caps{justify-content:space-between}
+header{margin-bottom:16px;flex-wrap:wrap;gap:4px}
+header a{color:var(--muted);font-size:14px;text-decoration:none}
+header a:hover,.lab-files a:hover{text-decoration-color:var(--orange)}
+button,select{font:inherit;color:inherit;cursor:pointer}
+button,select,.help summary{background:#161616;border:1px solid #676767;border-radius:8px;padding:7px 12px}
+button:hover,select:hover,.help summary:hover{border-color:var(--orange)}
+button[aria-pressed=true]{color:#ffd5aa;border-color:#c38445;background:#332519}
+button[aria-pressed=true] .dot{background:#aeca39;box-shadow:0 0 8px #aeca3999}
+button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:38px}
+.dot{display:block;width:8px;height:8px;border-radius:50%;background:#777}
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.hint{margin:16px 0;color:var(--muted);font-size:14px}
 
-.synth{container-type:inline-size;position:relative;width:min(96vw,880px);aspect-ratio:710/430;
-  background:linear-gradient(#232323,#121212);border-radius:2.2cqw;
-  box-shadow:0 2cqw 5cqw rgba(0,0,0,.45), inset 0 0 0 .3cqw #333, inset 0 .4cqw .6cqw #4a4a4a;
+.synth{container-type:inline-size;position:relative;background:linear-gradient(#242424,#121212);
+  padding:16px clamp(12px,3vw,26px);border-radius:24px;
+  box-shadow:0 12px 22px #0003,inset 0 0 0 3px #333,inset 0 4px 6px #555;
   color:#eee;user-select:none;-webkit-user-select:none}
-.abs{position:absolute}
-.edge{top:3.2%;font-size:1.9cqw;color:#8a8a8a;font-style:italic}
-.vol{left:23%;display:flex;align-items:center;gap:1cqw}
-.vol input{width:9cqw;accent-color:var(--orange);height:1.6cqw}
-.face{inset:15% 3% 35% 3%;border-radius:1.4cqw;border:.25cqw solid #2c2c2c;
+.toolbar{font-size:14px;flex-wrap:wrap;gap:10px;position:relative}
+.vol{gap:8px;margin-right:1cqw}
+.vol input{width:clamp(72px,15cqw,130px);accent-color:var(--orange)}
+.grille{flex:1;min-height:36px;border-radius:6px;margin-left:1cqw;
+  background:repeating-linear-gradient(118deg,#080808 0 9px,#363636 9px 11px,#080808 11px 17px)}
+.devices{margin-top:12px;flex-wrap:wrap;font-size:14px}
+.devices label{flex:1;min-width:160px;display:flex;align-items:center;gap:8px}
+select{width:100%;min-width:0}
+[hidden]{display:none!important}
+#notice{font-size:14px;margin:10px 0 0;color:#ffd5aa}
+.help summary{color:#eee;list-style:none;border-radius:50%;width:32px;height:32px;font:bold 17px/30px sans-serif;padding:0;text-align:center;cursor:help}
+.help summary::-webkit-details-marker{display:none}
+.help .tip{position:absolute;right:0;top:calc(100% + 5px);width:min(100%,340px);border:1px solid #866549;
+  z-index:5;padding:14px;background:#24201d;border-radius:10px;color:#eee;box-shadow:0 10px 26px #0008;
+  font:14px/1.5 Arial,sans-serif;letter-spacing:normal;text-transform:none}
+.face{position:relative;padding:3cqw;margin:16px 0;border-radius:14px;border:2px solid #343434;
   background:
-   radial-gradient(circle,rgba(246,194,26,.8) 0 .13cqw,transparent .2cqw) 0 0/5.3cqw 4.7cqw,
-   radial-gradient(circle,rgba(163,177,60,.7) 0 .1cqw,transparent .17cqw) 2.1cqw 1.4cqw/3.9cqw 5.9cqw,
-   radial-gradient(circle,rgba(246,194,26,.5) 0 .08cqw,transparent .15cqw) 3.3cqw 3.1cqw/2.7cqw 3.3cqw,
+   radial-gradient(circle,rgba(246,194,26,.66) 0 1px,transparent 1.3px) 0 0/46px 41px,
+   radial-gradient(circle,rgba(163,177,60,.5) 0 .8px,transparent 1.2px) 18px 12px/35px 53px,
+   radial-gradient(circle,rgba(246,194,26,.45) 0 .7px,transparent 1px) 30px 28px/24px 30px,
    #0c0c0c}
-.grille{left:49%;top:7%;width:42%;height:27%;border-radius:1cqw;overflow:hidden;
-  background:repeating-linear-gradient(118deg,#050505 0 1.15cqw,#2a2a2a 1.15cqw 1.45cqw,#050505 1.45cqw 2cqw)}
-.logo{left:11%;top:16.5%;line-height:1}
-.korg{font:900 italic 3.1cqw/1 "Arial Black",Impact,sans-serif;color:var(--orange);letter-spacing:.02em}
-.dly{margin-left:2.4cqw;font:900 italic 3cqw/1 "Arial Black",Impact,sans-serif;color:var(--yellow);-webkit-text-stroke:.12cqw #7a4b00}
-.mono{display:block;margin-top:.5cqw;font:700 7.6cqw/1 "Arial Narrow",Arial,sans-serif;letter-spacing:.04em;color:var(--olive);text-shadow:0 0 1.2cqw rgba(163,177,60,.35)}
-.sub{display:block;font-size:1.65cqw;letter-spacing:.17em;color:var(--olive);margin-top:.6cqw}
-.radar{left:calc(30% - 11cqw);top:calc(49% - 11cqw);width:22cqw;height:22cqw;opacity:.75;pointer-events:none}
-.sec{top:41%;font-size:1.5cqw;text-align:center;color:#ddd;letter-spacing:.08em;border-top:.35cqw solid var(--orange);padding-top:.2cqw}
-.kw{top:49%;width:9cqw;height:9cqw;transform:translate(-50%,-50%);display:grid;place-items:center}
-.knob{width:7.6cqw;height:7.6cqw;border-radius:50%;cursor:ns-resize;touch-action:none;position:relative;outline:none;
+.mast{position:relative;margin:0 2cqw 2.8cqw;line-height:1;gap:4px}
+.korg,.dly{font:900 italic clamp(16px,2.8cqw,24px)/1 "Arial Black",Impact,sans-serif;color:var(--orange)}
+.dly{margin-left:1cqw;color:var(--yellow)}
+.mono{display:block;margin:.35cqw 0;font:700 clamp(36px,6.7cqw,60px)/1 "Arial Narrow",Arial,sans-serif;
+  letter-spacing:.04em;color:var(--olive);text-shadow:0 0 1.2cqw rgba(163,177,60,.35)}
+.sub,.signal{font-size:clamp(10px,1.55cqw,13px);letter-spacing:.12em;color:#b1c442}
+.signal{font:12px/1.7 monospace;letter-spacing:.03em;color:#ebdbb6}
+.controls{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px 1cqw;
+  grid-template-areas:"mode lfo lfo vcf delay delay" "mode k0 k1 k2 k3 k4"}
+.sec{font-size:clamp(11px,1.5cqw,14px);font-weight:bold;text-align:center;color:#ddd;letter-spacing:.12em;
+  border-top:2px solid var(--orange);padding-top:4px}
+.kw,.sw{display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.knob{width:clamp(46px,8.4cqw,70px);aspect-ratio:1;border-radius:50%;cursor:ns-resize;touch-action:none;position:relative;
   background:radial-gradient(circle at 35% 28%,#4a4a4a,#1b1b1b 55%,#050505);
-  box-shadow:0 .7cqw 1.2cqw rgba(0,0,0,.7), inset 0 0 0 .35cqw #0a0a0a, inset 0 .25cqw .4cqw #5a5a5a;
-  transform:rotate(var(--a,0deg))}
-.knob::after{content:"";position:absolute;left:50%;top:7%;width:.55cqw;height:2.6cqw;margin-left:-.27cqw;border-radius:.3cqw;background:#f2f2f2}
-.knob:focus-visible{box-shadow:0 0 0 .5cqw var(--orange)}
-.knob.rate{background:radial-gradient(circle at 50% 50%,#d9a22a 0 1.5cqw,#6b5416 2.2cqw,#1b1b1b 3cqw);}
-.knob.rate::after{display:none}
-.knob.rate::before{content:"";position:absolute;left:50%;top:6%;width:.55cqw;height:2.2cqw;margin-left:-.27cqw;background:#f2f2f2;border-radius:.3cqw}
-.led{position:absolute;inset:25%;border-radius:50%;background:radial-gradient(#fff6d0,var(--led) 60%,#8a5a00);opacity:.25;transform:rotate(calc(var(--a,0deg)*-1))}
-.led.on{animation:blink var(--p,1s) infinite}
+  box-shadow:0 5px 10px #000b,inset 0 0 0 3px #0a0a0a,inset 0 2px 4px #5a5a5a}
+.knob::after{content:"";position:absolute;inset:8%;transform:rotate(var(--a,0deg));
+  background:linear-gradient(#f2f2f2,#f2f2f2) center top/7% 33% no-repeat}
+.knob.rate{background:radial-gradient(#d9a22a 0 25%,#6b5416 33%,#1b1b1b 51%)}
+.led{position:absolute;inset:25%;border-radius:50%;background:radial-gradient(#fff6d0,var(--led) 60%,#8a5a00);opacity:.25}
+@media (prefers-reduced-motion:no-preference){.led.on{animation:blink var(--p,1s) infinite}}
 @keyframes blink{0%,100%{opacity:.2}50%{opacity:1;box-shadow:0 0 2cqw var(--led)}}
-.lab{top:58%;transform:translateX(-50%);background:var(--orange);color:#111;font-weight:700;font-size:1.8cqw;padding:.45cqw 1.8cqw;border-radius:99cqw;white-space:nowrap}
-.sw{left:8.5%;top:38%;width:14%;height:20%}
-.track{position:absolute;left:35%;top:6%;width:2.8cqw;height:11cqw;border-radius:1.4cqw;background:#050505;box-shadow:inset 0 0 0 .25cqw #555;cursor:pointer;outline:none}
-.track:focus-visible{box-shadow:inset 0 0 0 .25cqw var(--orange)}
-.hd{position:absolute;left:.3cqw;right:.3cqw;height:3.4cqw;border-radius:.7cqw;background:linear-gradient(#bdbdbd,#6e6e6e);transition:top .12s}
-.swl{position:absolute;font-size:1.4cqw;color:#ddd;left:0;top:-1.2cqw;letter-spacing:.05em}
-.ic{position:absolute;left:72%;font-size:2.6cqw;color:var(--olive);line-height:1}
-.ribbon{left:16%;right:16%;top:67%;height:19%;border-radius:.8cqw;background:#070707;border:.45cqw solid #3d3d3d;box-shadow:inset 0 .5cqw 1cqw #000;overflow:hidden;touch-action:none;cursor:crosshair}
-.ribbon i{position:absolute;top:8%;width:3.4%;height:46%;background:#f5f5f5;border-radius:.2cqw}
-.ribbon b{position:absolute;top:0;bottom:0;width:.6cqw;margin-left:-.3cqw;background:var(--orange);box-shadow:0 0 1.6cqw var(--orange);opacity:0}
-.status{left:16%;top:88%;font-size:1.5cqw;color:#8d8d8d;letter-spacing:.08em}
-
-/* Additional styles for CV control panel */
-.lab-files{width:min(96vw,880px);border-top:1px solid var(--muted);padding:1rem 0;font-size:14px}
-.lab-files h2{margin:.2em 0}.lab-files a{color:inherit}.files{display:flex;flex-wrap:wrap;gap:1.3rem}
+.lab{background:var(--orange);color:#111;font-weight:700;font-size:clamp(10px,1.7cqw,14px);padding:3px 1cqw;border-radius:30px;white-space:nowrap}
+.value{font:clamp(11px,1.6cqw,13px)/1.25 monospace;color:#ddd}
+.sw{grid-area:mode;justify-content:center;gap:8px}
+.track{position:relative;width:32px;height:clamp(86px,13cqw,108px);border-radius:16px;background:#050505;
+  box-shadow:inset 0 0 0 2px #666;cursor:pointer}
+.hd{position:absolute;left:4px;right:4px;height:27%;border-radius:10px;background:linear-gradient(#dedede,#777)}
+.swl{font:bold clamp(10px,1.5cqw,12px) Arial,sans-serif;color:#ddd}
+.ic{position:absolute;left:calc(100% + 3px);font-size:18px;color:var(--olive);line-height:1}
+.ribbon{position:relative;margin:0 auto;height:clamp(70px,11cqw,96px);width:80%;border-radius:8px;background:#070707;border:3px solid #484848;box-shadow:inset 0 4px 10px #000;overflow:hidden;touch-action:none;cursor:crosshair}
+.ribbon i{position:absolute;top:8%;width:3.4%;height:46%;background:#f5f5f5;border-radius:2px}
+.ribbon b{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--orange);box-shadow:0 0 12px var(--orange);opacity:0}
+.readout{width:80%;margin:10px auto 0;flex-wrap:wrap;gap:6px;font:13px/1.4 monospace;color:#ccc}
+.readout meter{width:80px;margin-left:6px}
+.lab-files{border-top:1px solid var(--muted);padding:1rem 0;font-size:14px;user-select:text}
+.lab-files h2{margin:.2em 0}.lab-files a{color:inherit}.files{display:flex;flex-wrap:wrap;gap:1rem}
 .lab-files pre{overflow:auto;max-height:18rem;padding:1rem;background:#161815;color:#eee}
 .lab-files details{margin-top:1rem}.lab-files summary{cursor:pointer}
-.swl{left:72%;top:12%;font-size:1.12cqw}
+@container(max-width:560px){
+  .controls{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"mode lfo lfo" "mode k0 k1" "vcf delay delay" "k2 k3 k4"}
+  .vol{width:100%}.vol input{flex:1}.grille,.signal span{display:none}
+  .ribbon,.readout{width:100%}.toolbar{gap:6px}.toolbar .help{margin-left:auto}
+  .face{margin:12px 0}.toolbar button{padding:7px}.mast{margin-bottom:16px}
+}
 </style>
 </head>
 <body>
-<h1>Monotron Delay · Circuit2DSP 0.8.0 by mdmarinato</h1>
-
-<div class="synth" id="synth">
-  <span class="abs edge" style="left:19%">◢ vol</span>
-  <label class="abs vol edge" style="left:25%">
-    <input type="range" id="vol" min="0" max="1" step="0.01" value="0.7" aria-label="Volume">
-  </label>
-  <span class="abs edge" style="left:47%">aux</span>
-  <span class="abs edge" style="left:55.5%">🎧</span>
-  <div class="abs grille"></div>
-  <div class="abs face"></div>
-  <div class="abs logo">
-    <span class="korg">cyBORG</span>
-    <span class="dly">Delay</span>
-    <span class="mono">monotrem</span>
-    <span class="sub">ANALOGUE RIBBON SYNTHESIZER</span>
+<header><h1>Monotron Delay</h1><a href="https://github.com/mdmarinato/circuit2dsp">Circuit2DSP 0.8.0</a></header>
+<main class="synth" id="synth" aria-label="Monotron Delay player">
+  <div class="toolbar">
+    <label class="vol">Volume <input type="range" id="vol" min="0" max="1" step="0.01" value="0.25"></label>
+    <button id="aux" aria-pressed="false"><span class="dot"></span>AUX <span id="aux-state">off</span></button>
+    <button id="monitor" aria-pressed="true"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 16v-4a9 9 0 0 1 18 0v4M3 14h4v7H5a2 2 0 0 1-2-2ZM21 14h-4v7h2a2 2 0 0 0 2-2Z"/></svg>Monitor <span id="monitor-state">on</span></button>
+    <details class="help"><summary aria-label="Input and monitor help">?</summary><div class="tip">AUX asks for your microphone or audio interface. Capture stays in this browser. Wear headphones before enabling Monitor to avoid acoustic feedback. Monitor controls listening only. Turn AUX off to release the microphone.</div></details>
+    <div class="grille"></div>
   </div>
-  <svg class="abs radar" viewBox="0 0 100 100" fill="none" stroke="#a3b13c" stroke-width=".8">
-    <circle cx="50" cy="50" r="48"/><circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="24"/>
-    <g id="rays"></g>
-  </svg>
-  <div class="abs sec" style="left:25%;width:24%">LFO</div>
-  <div class="abs sec" style="left:51%;width:12%">VCF</div>
-  <div class="abs sec" style="left:65%;width:23%">DELAY</div>
-  <div class="abs sw">
-    <span class="swl">STANDBY</span>
-    <div class="track" id="sw" role="slider" tabindex="0" aria-label="LFO mode" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0">
-      <div class="hd" id="hd"></div>
+  <div class="devices" hidden>
+    <label id="input-picker" hidden>Input <select id="input"></select></label>
+    <label id="output-picker" hidden>Output <select id="output"></select></label>
+  </div>
+  <p id="notice" role="status" hidden></p>
+  <div class="face">
+    <div class="mast">
+      <div class="logo">
+        <span class="korg">cyBORG</span><span class="dly">Delay</span>
+        <span class="mono">monotrem</span>
+        <span class="sub">ANALOGUE RIBBON SYNTHESIZER</span>
+      </div>
+      <div class="signal">
+        <span>RIBBON + AUX → FILTER → DELAY → OUT</span>
+        <details class="help"><summary aria-label="Instrument control help">?</summary><div class="tip">Rate sets modulation speed. Intensity controls pitch variation. Cutoff shapes brightness. Time sets the echo interval and Feedback adjusts repeats. Press the mode switch to cycle between triangle, square and standby. Standby stops capture.</div></details>
+      </div>
     </div>
-    <span class="ic" style="top:49%">∧</span>
-    <span class="ic" style="top:76%">⎍</span>
+    <div class="controls">
+      <div class="sec" style="grid-area:lfo">LFO</div>
+      <div class="sec" style="grid-area:vcf">VCF</div>
+      <div class="sec" style="grid-area:delay">DELAY</div>
+      <div class="sw">
+        <span class="swl">MODE</span>
+        <div class="track" id="sw" role="slider" tabindex="0" aria-label="LFO mode" aria-valuemin="0" aria-valuemax="2" aria-valuenow="0">
+          <div class="hd" id="hd"></div>
+          <span class="ic" style="top:38%">∧</span><span class="ic" style="top:70%">⎍</span>
+        </div>
+      </div>
+    </div>
   </div>
-  <div class="abs ribbon" id="rb"><b id="cur"></b></div>
-  <div class="abs status" id="st">Standby</div>
-  
-</div>
-<p class="hint">Press and slide on the ribbon to play. Click the mode switch to cycle through triangle, square and standby. Drag a knob up or down, scroll over it, or use the arrow keys. Double-click to reset.</p>
+  <div class="ribbon" id="rb" role="slider" tabindex="0" aria-label="Ribbon pitch" aria-valuemin="0" aria-valuemax="48" aria-valuenow="9" aria-describedby="instructions"><b id="cur"></b></div>
+  <div class="readout"><span id="st">Standby</span><label id="level" hidden>AUX<meter id="peak" min="0" max="1" value="0"></meter></label><span>48 kHz · Mono</span></div>
+</main>
+<p class="hint" id="instructions">Slide on the ribbon, or focus it and hold Space to play. Arrow keys change pitch. Drag or scroll a knob to adjust it, or double-click to reset. For AUX, put on headphones and start at low volume.</p>
 <section class="lab-files">
   <h2>Signal lab</h2>
   <p>Korg Monotron Delay schematic → Vult behavioral model → Web Audio at 48 kHz.</p>
@@ -147,17 +181,13 @@ const engine = {
 (function(){
 const $=s=>document.querySelector(s), clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 
-// Radar markings
-let r='';for(let a=0;a<360;a+=30){const t=a*Math.PI/180;r+=`<line x1="50" y1="50" x2="${50+48*Math.cos(t)}" y2="${50+48*Math.sin(t)}"/>`}
-$('#rays').innerHTML=r;
-
 // Vult audio state
 let audioContext = null;
 let vultCtx = null;
 
 // UI state
 let state = 0; // 0=standby, 1=tri, 2=square
-let vol = 0.7;
+let vol = Number($('#vol').value);
 const tops = ['4%', '37%', '70%'];
 const names = ['Standby', 'Triangle LFO', 'Square LFO'];
 
@@ -171,26 +201,26 @@ const P = {
 };
 const DEF = {...P};
 
-// Knob configs: [paramKey, x%, label]
+// Display the same physical units sent to Vult.
 const knobCfg = [
-  ['lfoRate', 30, 'RATE'],
-  ['lfoInt', 43, 'INT.'],
-  ['cutoff', 57, 'CUT OFF'],
-  ['delayTime', 69.5, 'TIME'],
-  ['delayFb', 83, 'FEEDBACK']
+  ['lfoRate', 'RATE', v => (.1*300**v).toFixed(2)+' Hz'],
+  ['lfoInt', 'INT.', v => Math.round(100*v)+'%'],
+  ['cutoff', 'CUTOFF', v => Math.round(20*1000**v)+' Hz'],
+  ['delayTime', 'TIME', v => Math.round(30+310*v)+' ms'],
+  ['delayFb', 'FEEDBACK', v => Math.round(97*v)+'%']
 ];
 
-const synth = $('#synth');
+const controls = $('.controls');
 
-knobCfg.forEach(([k, x, l]) => {
+knobCfg.forEach(([k, label, format], i) => {
   const w = document.createElement('div');
-  w.className = 'abs kw';
-  w.style.left = x + '%';
+  w.className = 'kw';
+  w.style.gridArea = 'k'+i;
   const kn = document.createElement('div');
   kn.className = 'knob' + (k === 'lfoRate' ? ' rate' : '');
   kn.tabIndex = 0;
   kn.setAttribute('role', 'slider');
-  kn.setAttribute('aria-label', l);
+  kn.setAttribute('aria-label', k === 'lfoInt' ? 'LFO intensity' : label);
   kn.setAttribute('aria-valuemin', 0);
   kn.setAttribute('aria-valuemax', 1);
   if (k === 'lfoRate') {
@@ -199,21 +229,23 @@ knobCfg.forEach(([k, x, l]) => {
     led.id = 'led';
     kn.appendChild(led);
   }
-  w.appendChild(kn);
-  synth.appendChild(w);
   const lb = document.createElement('div');
-  lb.className = 'abs lab';
-  lb.style.left = x + '%';
-  lb.textContent = l;
-  synth.appendChild(lb);
-  
+  lb.className = 'lab';
+  lb.textContent = label;
+  const display = document.createElement('span');
+  display.className = 'value';
+  w.append(kn, lb, display);
+  controls.appendChild(w);
+
   const set = v => {
     P[k] = clamp(v, 0, 1);
     kn.style.setProperty('--a', (-135 + P[k] * 270) + 'deg');
     kn.setAttribute('aria-valuenow', P[k].toFixed(2));
+    display.textContent = format(P[k]);
+    kn.setAttribute('aria-valuetext', display.textContent);
     applyVultParams();
   };
-  
+
   let y0, v0;
   kn.addEventListener('pointerdown', e => {
     kn.setPointerCapture(e.pointerId);
@@ -244,24 +276,153 @@ function applyVultParams() {
 }
 
 let pitch = 2, gate = 0, audioNode;
+let inputNode, stream, pending = false, request = 0;
+let monitor = true;
+const devices = navigator.mediaDevices;
+
+function notify(text) {
+  $('#notice').textContent = text;
+  $('#notice').hidden = !text;
+}
+function setMonitor(on) {
+  monitor = on;
+  $('#monitor').setAttribute('aria-pressed', String(on));
+  $('#monitor-state').textContent = on ? 'on' : 'off';
+}
+$('#monitor').onclick = () => {
+  setMonitor(!monitor);
+  if (stream) notify(monitor ? 'AUX active. Turn AUX off to release the input.' :
+    'AUX active with monitoring muted. Wear headphones before listening.');
+};
+
 function enableAudio() {
   if (!audioContext) {
     audioContext = new AudioContext({sampleRate:48000});
+    if (audioContext.sampleRate !== 48000) {
+      audioContext.close(); audioContext = null;
+      throw Error('This model requires a 48 kHz audio context.');
+    }
     vultCtx = engine.Player_instrument_init();
-    audioNode = audioContext.createScriptProcessor(1024, 0, 1);
+    audioNode = audioContext.createScriptProcessor(1024, 1, 1);
     audioNode.onaudioprocess = event => {
       const samples = event.outputBuffer.getChannelData(0);
       if (!state) { samples.fill(0); return; }
+      const line = stream && event.inputBuffer?.numberOfChannels ? event.inputBuffer.getChannelData(0) : null;
+      const frequency = 55*2**pitch, rate = .1*300**P.lfoRate, cutoff = 20*1000**P.cutoff;
+      let peak = 0;
       for (let i = 0; i < samples.length; i++) {
-        samples[i] = engine.Player_instrument(vultCtx, 0, 55*Math.pow(2,pitch), gate,
-          .1*Math.pow(300,P.lfoRate), P.lfoInt, state === 2 ? 1 : 0,
-          20*Math.pow(1000,P.cutoff), .03+.31*P.delayTime, P.delayFb*.97, vol, 0);
+        const input = line ? line[i] : 0;
+        peak = Math.max(peak, Math.abs(input));
+        const output = engine.Player_instrument(vultCtx, input, frequency, gate,
+          rate, P.lfoInt, state === 2 ? 1 : 0, cutoff, .03+.31*P.delayTime, P.delayFb*.97, vol, 0);
+        samples[i] = monitor ? clamp(output, -1, 1) : 0;
       }
+      if (stream) $('#peak').value = peak;
     };
     audioNode.connect(audioContext.destination);
+    listDevices();
   }
   return audioContext.resume();
 }
+
+async function listDevices() {
+  if (!devices?.enumerateDevices || !audioContext) return;
+  const ticket = request;
+  let available;
+  try { available = await devices.enumerateDevices(); }
+  catch { return; } // Default routing still works without an enumerated list.
+  if (ticket !== request) return;
+  function fill(kind, selected) {
+    const picker = $('#'+kind);
+    picker.replaceChildren(new Option('System default', ''));
+    for (const d of available) {
+      if (d.kind === 'audio'+kind && d.deviceId && d.deviceId !== 'default') {
+        picker.add(new Option(d.label || kind+' '+picker.length, d.deviceId));
+      }
+    }
+    picker.value = selected || '';
+    if (picker.selectedIndex < 0) picker.selectedIndex = 0;
+    $('#'+kind+'-picker').hidden = picker.length < 2 ||
+      (kind === 'input' ? !stream : !audioContext.setSinkId);
+  }
+  fill('input', stream?.getAudioTracks()[0]?.getSettings().deviceId);
+  fill('output', audioContext.sinkId);
+  $('.devices').hidden = $('#input-picker').hidden && $('#output-picker').hidden;
+}
+devices?.addEventListener('devicechange', listDevices);
+$('#output').onchange = async e => {
+  const select = e.target;
+  select.disabled = true;
+  try {
+    if (stream) {
+      setMonitor(false);
+      notify('Check your output, then turn Monitor on to listen.');
+    }
+    await audioContext.setSinkId(select.value);
+  } catch {
+    notify('Could not change output. Check your browser or system sound settings.');
+    select.value = audioContext.sinkId || '';
+  } finally { select.disabled = false; }
+};
+
+function stopAux(message = '') {
+  ++request;
+  pending = false;
+  inputNode?.disconnect();
+  stream?.getTracks().forEach(t => t.stop());
+  if (stream) vultCtx = engine.Player_instrument_init();
+  inputNode = stream = null;
+  $('#aux').setAttribute('aria-pressed', 'false');
+  $('#aux-state').textContent = 'off';
+  $('#level').hidden = $('#input-picker').hidden = true;
+  $('.devices').hidden = $('#output-picker').hidden;
+  $('#peak').value = 0;
+  notify(message);
+}
+
+async function startAux(deviceId) {
+  if (!devices?.getUserMedia) {
+    notify('AUX needs microphone access. Try HTTPS or localhost.');
+    return;
+  }
+  stopAux('Allow input access in the browser, or press AUX to cancel.');
+  const ticket = request;
+  pending = true;
+  $('#aux-state').textContent = 'cancel';
+  try {
+    await enableAudio();
+    if (ticket !== request) return;
+    const capture = await devices.getUserMedia({audio:{
+      echoCancellation:false, autoGainControl:false, noiseSuppression:false,
+      channelCount:1, ...(deviceId ? {deviceId:{exact:deviceId}} : {})
+    }});
+    if (ticket !== request) {
+      capture.getTracks().forEach(t => t.stop());
+      return;
+    }
+    stream = capture;
+    const track = stream.getAudioTracks()[0];
+    if (!track || track.readyState !== 'live') throw Error('No live input detected.');
+    track.onended = () => { if (ticket === request) stopAux('Input disconnected.'); };
+    inputNode = audioContext.createMediaStreamSource(stream);
+    setMonitor(false);
+    if (!state) setMode(1);
+    inputNode.connect(audioNode);
+    pending = false;
+    $('#aux').setAttribute('aria-pressed', 'true');
+    $('#aux-state').textContent = 'on';
+    $('#level').hidden = false;
+    notify('AUX active. Wear headphones and turn Monitor on to listen.');
+    listDevices();
+  } catch (error) {
+    if (ticket === request) stopAux(error.name === 'NotAllowedError' ?
+      'Input blocked. Allow microphone access in site settings and try AUX again.' :
+      'Input unavailable. Check your microphone or audio interface and try again.');
+  }
+}
+$('#aux').onclick = () => pending || stream ? stopAux() : startAux();
+$('#input').onchange = e => startAux(e.target.value);
+
 async function setMode(mode) {
   state = mode;
   $('#hd').style.top = tops[state];
@@ -270,16 +431,19 @@ async function setMode(mode) {
   $('#st').textContent = names[state];
   $('#led').classList.toggle('on', !!state);
   if (!state) {
-    release(); if (vultCtx) vultCtx = engine.Player_instrument_init();
+    release();
+    stopAux();
+    if (vultCtx) vultCtx = engine.Player_instrument_init();
     return;
   }
   try { await enableAudio(); }
-  catch(error) { setMode(0); $('#st').textContent = 'Audio could not start: '+error.message; }
+  catch(error) { setMode(0); notify('Audio could not start. '+error.message); }
 }
 $('#sw').onclick = () => setMode((state + 1) % 3);
 $('#sw').onkeydown = e => {
-  if (['Enter',' ','ArrowDown','ArrowUp'].includes(e.key)) {
-    e.preventDefault(); setMode((state + (e.key === 'ArrowUp' ? 2 : 1)) % 3);
+  if (['Enter',' ','ArrowDown','ArrowUp','Home','End'].includes(e.key)) {
+    e.preventDefault();
+    setMode(e.key === 'Home' ? 0 : e.key === 'End' ? 2 : (state + (e.key === 'ArrowUp' ? 2 : 1)) % 3);
   }
 };
 $('#vol').oninput = e => {vol=Number(e.target.value);};
@@ -288,18 +452,47 @@ for(let i=0;i<8;i++){
   const key=document.createElement('i'); key.style.left=(3+i*12.2)+'%';
   ribbon.insertBefore(key,cursor);
 }
+function tune(x) {
+  pitch=1.25+4*x;
+  cursor.style.left=x*100+'%';
+  ribbon.setAttribute('aria-valuenow',Math.round(x*48));
+  ribbon.setAttribute('aria-valuetext',Math.round(55*2**pitch)+' Hz');
+}
 function move(e) {
   const rect=ribbon.getBoundingClientRect();
-  const x=clamp((e.clientX-rect.left)/rect.width,0,1);
-  pitch=1.25+4*x; cursor.style.left=x*100+'%'; cursor.style.opacity=1;
+  tune(clamp((e.clientX-rect.left)/rect.width,0,1));
+}
+function play() {
+  if(!state) setMode(1);
+  gate=1;
+  cursor.style.opacity=1;
 }
 function release(){gate=0;cursor.style.opacity=0;}
 ribbon.onpointerdown=e=>{
-  if(!state) setMode(1);
-  ribbon.setPointerCapture(e.pointerId);move(e);gate=1;
+  ribbon.setPointerCapture(e.pointerId); move(e); play();
 };
 ribbon.onpointermove=e=>{if(ribbon.hasPointerCapture(e.pointerId)) move(e);};
 ribbon.onpointerup=ribbon.onpointercancel=ribbon.onlostpointercapture=release;
+ribbon.onkeydown=e=>{
+  if(e.key === ' ') { e.preventDefault(); if(!e.repeat) play(); }
+  const step = {ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1,Home:-48,End:48}[e.key];
+  if(step) { e.preventDefault(); tune(clamp((pitch-1.25)/4+step/48,0,1)); }
+};
+ribbon.onkeyup=e=>{ if(e.key === ' ') release(); };
+ribbon.onblur=release;
+tune(9/48);
+setMode(0);
 window.addEventListener('blur',release);
+window.addEventListener('pagehide',()=>setMode(0));
+
+for (const help of document.querySelectorAll('.help')) {
+  help.onpointerenter = e => { if (e.pointerType === 'mouse') help.open = true; };
+  help.onpointerleave = e => { if (e.pointerType === 'mouse') help.open = false; };
+  help.querySelector('summary').onfocus = e => { if (e.target.matches(':focus-visible')) help.open = true; };
+  help.onfocusout = () => { help.open = false; };
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.querySelectorAll('.help').forEach(help => help.open = false);
+});
 })();
 </script></body></html>

@@ -1,4 +1,5 @@
 // Live reference circuits use the same 48 kHz Vult kernels as the offline exports.
+const driveBeta = [0,50,100,200,400];
 const liveModels = {
   logic: {
     file: 'cgs26',
@@ -71,17 +72,20 @@ const liveModels = {
     file: 'differential_drive',
     probes: ['OUT','Collector difference','Amplifier before RC','IN'],
     controls: [['R1 / R2','Ω',1000,10000,100,4700],['Gain','V/V',1,10,.1,2],['C1','nF',1,100,1,10],
-      ['Temperature','°C',0,70,1,27],['Tail current','mA',.1,2,.1,1]],
-    init: () => liveKernels.Differential_drive_stage_init(),
+      ['Temperature','°C',0,70,1,27],['Tail current','mA',.1,2,.1,1],
+      ['Each emitter','Ω',0,470,10,0],['Current gain β',['Ideal','50','100','200','400'],0,4,1,0]],
+    init: () => liveKernels.Differential_drive_transistor_init(),
     sample(state,input,values,probe,rate=48000) {
-      const output = liveKernels.Differential_drive_stage(state,input,values[0],values[1],values[2]*1e-9,
-        probe,values[3],values[4],rate);
+      const output = liveKernels.Differential_drive_transistor(state,input,values[0],values[1],values[2]*1e-9,
+        probe,values[3],values[4],values[5],driveBeta[values[6]],rate);
       return probe===3 ? input : output;
     },
-    source(values) {
-      return liveSources.differential_drive.replace('4700.0, 2.0, 10.0e-9',
-        values[0]+'.0, '+values[1].toFixed(1)+', '+values[2]+'.0e-9').replace('27.0, 1.0, samplerate()',
-        values[3].toFixed(1)+', '+values[4].toFixed(1)+', samplerate()');
+    source(values,probe=0) {
+      const [load,gain,cap,temp,tail,re,beta]=values;
+      return liveSources.differential_drive
+        .replace('4700.0, 2.0, 10.0e-9, 0.0',load+'.0, '+gain.toFixed(1)+', '+cap+'.0e-9, '+probe+'.0')
+        .replace('27.0, 1.0, 0.0, 0.0, samplerate()',
+          [temp,tail,re,driveBeta[beta]].map(n=>n.toFixed(1)).join(', ')+', samplerate()');
     }
   }
 };

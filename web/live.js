@@ -73,6 +73,10 @@ function configureLive(mode) {
     $('#reference-source').textContent=model.source(session.values,session.probe);
     const edited = model.controls.some((row,i)=>row[5]!==session.values[i]);
     $('#live-status').textContent = edited ? 'Edited settings · validation and reference files use nominal values.' : '';
+    // A fully steered tail can consume the collector supply before the output limiter.
+    if (mode==='drive' && session.values[0]*session.values[4] >= 11000) {
+      $('#live-status').textContent+=' Possible collector saturation on 12 V. Reduce load or tail current. This model assumes forward-active transistors.';
+    }
     if (!liveNode) {
       const next = makeVoice(session);
       session.trace.set(Float32Array.from({length:1024},next));
@@ -157,11 +161,11 @@ function openCatalogModel(item, match) {
 function openDrive(item) {
   clearReferenceResult();
   showReferenceCard(null);
-  $('#reference-status').textContent='Matched NPN pair · 1 mA tail · ±5 V amplifier limit';
+  $('#reference-status').textContent='Matched NPN pair · ±5 V amplifier limit';
   $('#reference-stimulus').textContent='110 Hz sine · 100 mV peak at the default setting';
   $('#reference-netlist').textContent=item.deck;
   $('#reference-download-netlist').onclick=()=>downloadVult(item.deck,'differential_drive.sp');
-  activateReference(item.name,item.designer,item,'Finite gain, output limiting and a one-pole load at 27 °C.');
+  activateReference(item.name,item.designer,item,'Matched forward-active pair. Equal emitter resistors reduce gain. The reference deck uses nominal settings.');
 }
 
 // Compare the selected voltage probe before the playback gain or DC removal.

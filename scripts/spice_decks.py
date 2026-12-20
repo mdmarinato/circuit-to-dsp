@@ -11,7 +11,7 @@ if __name__ == "__main__":
 from circuit2dsp.spice_runtime import load_spice
 
 
-def ac_deck(netlist, title="Linear test circuit", sweep=False):
+def ac_deck(netlist, title="Linear test circuit", sweep=False, *, opamp=None):
     """Wrap a workbench netlist with the unity AC stimulus used in verification."""
     lines = [title, "VIN in 0 AC 1"]
     for statement in netlist.splitlines()[1:-1]:
@@ -21,6 +21,9 @@ def ac_deck(netlist, title="Linear test circuit", sweep=False):
             statement = "R" + statement.strip()
         if name.upper().startswith("O"):
             output, minus, plus = pins
+            if opamp:
+                lines.extend(opamp.reference(name, output, minus, plus))
+                continue
             statement = f"E{name} {output} 0 {plus} {minus} 1e9"
         lines.append(statement)
     if sweep:
@@ -28,7 +31,7 @@ def ac_deck(netlist, title="Linear test circuit", sweep=False):
     return "\n".join([*lines, ".end", ""])
 
 
-def ac_responses(variants, frequencies, *, probes=None):
+def ac_responses(variants, frequencies, *, probes=None, opamp=None):
     """Return OUT by default or all requested node voltages from the same AC solve."""
     nodes = ("out",) if probes is None else tuple(probes)
     if not nodes or any(not n.isascii() or not n.isalnum() for n in nodes):
@@ -46,7 +49,7 @@ def ac_responses(variants, frequencies, *, probes=None):
         circuit = Path(tmp) / "branch.cir"
         result = Path(tmp) / "response.txt"
         for name, netlist in variants.items():
-            circuit.write_text(ac_deck(netlist))
+            circuit.write_text(ac_deck(netlist, opamp=opamp))
             command(f"source {circuit}")
             readings = []
             for frequency in frequencies:
@@ -99,13 +102,26 @@ if __name__ == "__main__":
 
 
 def diode_traces(netlist, stimulus, sample_rate, *, sweep=True):
-    """Measure OUT at the PWL knots, optionally preceded by a DC sweep.
+    """Preserve the original single-output API for compiled Vult checks."""
+    drive, dc, audio = diode_probes(netlist, stimulus, sample_rate, ("out",), sweep=sweep)
+    return drive, None if dc is None else dc["out"], audio["out"]
+
+
+def diode_probes(netlist, stimulus, sample_rate, probes, *, sweep=True):
+    """Measure node voltages at the PWL knots, optionally preceded by a DC sweep.
 
     A reactive deck starts at zero bias, independently of any previous run.
     Its capacitor history must not inherit the end of a DC sweep.
     """
     import numpy as np
     from circuit2dsp.diodes import MODELS
+    from circuit2dsp.circuit_graph import NODE
+
+    probes = tuple(probes)
+    if (not probes or len(set(probes)) != len(probes)
+            or any(not NODE.fullmatch(node) or node in {"0", "in"} for node in probes)):
+        raise ValueError("Use distinct internal probe names.")
+    expressions = " ".join(f"v({node})" for node in probes)
 
     stimulus = np.asarray(stimulus, dtype=float)
     if (stimulus.ndim != 1 or len(stimulus) < 2 or not np.isfinite(stimulus).all()
@@ -138,11 +154,11 @@ def diode_traces(netlist, stimulus, sample_rate, *, sweep=True):
         def measure(analysis, name):
             output = Path(tmp) / name
             command(analysis)
-            command(f"wrdata {output} v(in) v(out)")
+            command(f"wrdata {output} v(in) {expressions}")
             data = np.loadtxt(output)
-            if data.ndim != 2 or data.shape[1] != 4 or not np.isfinite(data).all():
+            if data.ndim != 2 or data.shape[1] != 2 + 2 * len(probes) or not np.isfinite(data).all():
                 raise ValueError("Incomplete ngspice trace.")
-            return data[:, 0], data[:, 1], data[:, 3]
+            return data[:, 0], data[:, 1], {node: data[:, 3 + 2*i] for i, node in enumerate(probes)}
 
         dc_in = dc_out = None
         if sweep:
@@ -154,4 +170,4 @@ def diode_traces(netlist, stimulus, sample_rate, *, sweep=True):
         if (t[0] > 0 or t[-1] < times[-1] - 1e-12 or not np.all(np.diff(t) > 0)
                 or not np.allclose(np.interp(times, t, vin), stimulus, atol=1e-7, rtol=0)):
             raise ValueError("Transient stimulus does not match the Vult samples.")
-    return dc_in, dc_out, np.interp(times, t, vout)
+    return dc_in, dc_out, {node: np.interp(times, t, y) for node, y in vout.items()}

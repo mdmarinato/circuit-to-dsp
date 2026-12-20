@@ -471,3 +471,66 @@ input[type=checkbox] { accent-color:var(--a); }
 #inspection-map [data-symbol],#inspection-map [data-net] {cursor:pointer}
 #inspection-map [data-net]:hover {stroke-width:5}
 #edit-fields button[aria-pressed=true] {border-color:var(--a);color:var(--a)}
+/* Primary signal-path controls */
+header > button { display:flex; align-items:center; justify-content:center; gap:7px; min-height:40px; white-space:nowrap }
+header > button svg { width:17px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+header #pre { width:clamp(190px,24vw,360px); flex:1; max-width:390px; margin-right:auto; min-width:0 }
+#export { margin-left:0 }
+#convert-file { background:var(--a); color:#08241f; border-color:transparent }
+#convert-file:hover { background:#81efd9 }
+#play:not(.on) { color:var(--a); background:#103039; border-color:#286059 }
+#play::before { content:""; border:6px solid transparent; border-right:0; border-left:9px solid currentColor }
+#play.on::before { border:0; width:10px; height:10px; background:currentColor }
+#stage .comp.hl .symbol path { stroke:var(--ink); stroke-width:5 }
+#stage .comp text { font-size:24px; stroke:#0c141e; stroke-width:8px }
+#stage .nt { font-size:23px }
+#stage .nd[aria-pressed=true] { stroke-width:4; opacity:1!important }
+#inspector { scroll-margin-top:12px }
+#inspector > .panel-head { margin-bottom:10px }
+#probe-hint { line-height:1.55 }
+
+/* Contextual guides */
+.guide { flex:none }
+[data-guide] { display:grid; place-items:center; width:30px; height:30px; min-height:0; padding:0; color:var(--dim); border-radius:50%; font-size:15px }
+[data-guide]:hover,[data-guide][aria-expanded=true] { color:var(--a); border-color:var(--a); background:#103039 }
+.guide-card {
+  position:fixed; z-index:12; width:min(330px,calc(100vw - 16px)); max-height:70vh; overflow:auto;
+  color:var(--ink); background:#172635; border:1px solid #476078; border-radius:10px;
+  box-shadow:0 10px 32px #0007; padding:15px; font:13px/1.55 system-ui,sans-serif;
+}
+.guide-card strong { display:block; font-size:15px }
+.guide-card p { margin:7px 0; color:#c8d6e3 }
+.guide-card a { display:inline-block; min-height:24px; font-weight:600; text-underline-offset:3px }
+@media (max-width:1130px) {
+  header { gap:7px }
+  header > button { padding-inline:10px }
+  #pre span { display:none }
+  h1 { margin-right:6px }
+}
+@media (max-width:980px) {
+  header > button svg { display:none }
+  header #pre { width:180px }
+}
+@media (max-width:865px) {
+  header { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-rows:auto auto auto; gap:8px }
+  header h1 { grid-column:1/-1; grid-row:1; margin:0 auto 0 0; }
+  header #pre { grid-column:1/-1; grid-row:2; width:100%; max-width:none }
+  #pre span { display:block }
+  header #export { grid-column:1/-1; grid-row:1; justify-self:end; margin-right:40px }
+  header > .guide { grid-column:4; grid-row:1; justify-self:end }
+  header :is(#convert-file,#jump-audit,#play,#perform) { grid-row:3; order:2; padding-inline:4px }
+  #stage .comp text, #stage .nt { font-size:28px }
+}
+@media (max-width:530px) {
+  .wide-label { display:none }
+  #bench > .panel-head h2, #inspector > .panel-head h2 { flex:1 1 120px }
+  #bench > .panel-head { gap:6px }
+  #bench #circuit-size { font-size:11px }
+}
+@media (max-width:390px) {
+  header { gap:6px; grid-template-columns:1fr .8fr 1fr 1.24fr }
+  header > button { font-size:12px; padding-inline:6px; gap:5px }
+  h1 { font-size:17px }
+  .mark { width:26px; margin-right:6px; font-size:24px; line-height:26px }
+  #bench #circuit-size { order:3; flex-basis:100% }
+}

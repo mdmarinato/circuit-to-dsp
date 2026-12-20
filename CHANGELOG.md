@@ -4,6 +4,9 @@
 
 ## Unreleased
 
+- Check [coupled diode networks](docs/solver-study.md#offline-coupled-solver) offline against ngspice at every internal node and OUT, including DC, bursts and ramps.
+- Jump to Audit, read contextual guides and follow component symbols in Studio. Route local audio through [Monotron AUX](docs/references.md#standalone-monotron-player) with separate monitoring and responsive knob labels.
+- [Preflight a VPS update](docs/deployment.md#update-an-existing-vps) before switching revisions and verify public routes separately.
 - Compare [numbered KiCad pins](docs/kicad-audit.md) and check [Studio catalog coverage](docs/build.md#verify-and-rebuild) by conversion path.
 - Export [C++ wave digital filters](docs/engine-study.md) for supported passive networks. Verify the oversampled path at 48 kHz and compare [symbolic transfer functions](docs/symbolic.md).
 - Reuse the solved output voltage in linear Vult state updates.

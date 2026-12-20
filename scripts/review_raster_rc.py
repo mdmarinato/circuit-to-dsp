@@ -1074,6 +1074,8 @@ def propose_scan(pdf, annotation):
                 len(pin["candidate_paths"]) == 1 for part in parts for pin in part["pins"])):
         from circuit2dsp.small_print import tiny_pairs
         tiny_pairs(image, parts)
+        if native is not None and 90 <= source_dpi <= 105 and draft_components(parts) is None:
+            tiny_pairs(image, parts, native=native)
     # The last OCR pass can complete the labels after the routes were selected.
     attach_review_draft(report)
     return report

@@ -47,9 +47,11 @@ jobs:
       - run: python -m pip install -r requirements-review.txt
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: |
+      - name: Verify circuits, scans and Studio
+        run: |
           export CHROMIUM_PATH="$(node -p 'require("playwright").chromium.executablePath()')"
-          make verify SCAN_REPORT="$RUNNER_TEMP/degraded-scans.json" \
+          make --jobs=3 --output-sync=target --keep-going verify \
+            SCAN_REPORT="$RUNNER_TEMP/degraded-scans.json" \
             NETLIST_REPORT="$RUNNER_TEMP/verified-netlists.json" \
             RC_REPORT="$RUNNER_TEMP/rc-fidelity.json" \
             INDEPENDENT_SCAN_REPORT="$RUNNER_TEMP/independent-scans.json"

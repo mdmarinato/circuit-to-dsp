@@ -4,6 +4,27 @@
 
 The Studio page can run from a static host for the built-in examples and text netlists. Full PDF recognition, local OCR, confirmed scan review and Vult generation use the Python service. To publish the complete workflow, run that service on an application host and serve both the UI and API from the same origin. A Cloudflare Tunnel can route a public hostname to that service. GitHub Pages can host the static examples.
 
+## Update an existing VPS
+
+Run as the service checkout owner on the configured Linux VPS. The checkout must be clean. Use a reviewed full commit ID and the exact branch or tag that points to it. This works from an older checkout. The first pass fetches the ref, verifies the revision, locks the checkout for preflight and checks Node 22+, Vult, Python imports and English Tesseract. It does not switch files or restart the service.
+
+```bash
+(
+  set -euo pipefail
+  rev=REVIEWED_40_CHARACTER_COMMIT
+  ref=refs/heads/main
+  mode=--dry-run
+  root=$(systemctl show circuit2vult.service -p WorkingDirectory --value)
+  test -n "$root" && cd "$root" || exit 1
+  git fetch --no-tags -- origin "$ref"
+  test "$(git rev-parse 'FETCH_HEAD^{commit}')" = "$rev"
+  script=$(git show "$rev:scripts/deploy-vps.sh")
+  bash -c "$script" deploy-vps "$rev" "$ref" "$mode"
+)
+```
+
+Set `mode=--public` to apply the same pinned update and run public checks. A checkout already at that commit is checked without restarting. A failed local check after switching restores the previous revision and restarts it if a restart was attempted. A failed proxy check leaves the healthy origin running. Inspect the loopback service and proxy before retrying. The update reuses installed dependencies. Keep WDF compilation, benchmarks and optional comparison readers on the development machine.
+
 ## Deploy under the freeforge domain
 
 Serve Circuit2DSP at `/circuit2vult/`. The application recognizes this prefix for the Studio, Workbench, examples and all upload endpoints. Use a checkout of the tested revision on the Oracle VM, with Node.js and Tesseract installed.

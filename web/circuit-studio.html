@@ -8,16 +8,35 @@
 <a class="skip" href="#circuit-workspace">Skip to circuit</a>
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
-<button id="convert-file" title="Choose a file or drop one anywhere in Studio" type="button">Convert circuit</button>
+<button id="convert-file" title="Choose a file or drop one anywhere in Studio" type="button" aria-label="Convert circuit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span>Convert<span class="wide-label"> circuit</span></span></button>
 <input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.md,.markdown" hidden>
-<button id="play" aria-pressed="false">▶ Listen</button>
-<button id="perform" aria-expanded="false" aria-controls="music">Play music</button>
-<button id="export">Export Vult</button>
+<button id="jump-audit" aria-controls="inspector"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M3 5l1 1 2-2M3 11l1 1 2-2M3 17l1 1 2-2"/></svg>Audit</button>
+<button id="play" aria-pressed="false">Listen</button>
+<button id="perform" aria-expanded="false" aria-controls="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-9v14m5-16v18m5-15v12m4-8v4"/></svg>Play music</button>
+<button id="export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></svg>Export Vult</button>
+<div class="guide">
+  <button type="button" data-guide aria-label="Conversion and export help" aria-expanded="false" aria-controls="guide-start">?</button>
+  <div id="guide-start" class="guide-card" role="group" aria-label="Convert a circuit" hidden>
+    <strong>Convert a circuit</strong>
+    <p>Pick a library circuit or drop a schematic or netlist. If a drawing needs review, check the highlighted wires before listening. Use Audit to inspect the parts and Validation to check OUT.</p>
+    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/import.md">Import guide ↗</a>
+    <p>Vult is editable DSP source. The local CLI also exports standalone C++ wave digital filters (WDF) for supported fixed RLC networks.</p>
+    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/build.md#automatic-conversion">Vult and WDF exports ↗</a>
+  </div>
+</div>
 </header>
 <section id="music" class="card" aria-labelledby="music-title" hidden>
   <div class="panel-head">
     <h2 id="music-title">Play through the circuit</h2>
     <span id="music-route"></span>
+    <div class="guide">
+  <button type="button" data-guide aria-label="Music routing help" aria-expanded="false" aria-controls="guide-music">?</button>
+  <div id="guide-music" class="guide-card" role="group" aria-label="Hear the signal path" hidden>
+    <strong>Hear the signal path</strong>
+    <p>Start the groove or choose a local file. A follows your selected probe. B uses a second circuit at its output. Choose Through circuit to process the drums too. Hear original bypasses processing. Use headphones with a live input.</p>
+    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/controls.md#play-music">Audio controls ↗</a>
+  </div>
+</div>
     <button type="button" id="music-close" aria-label="Close music and stop audio">Close</button>
   </div>
   <div id="transport" role="group" aria-label="Playback and recording">
@@ -135,6 +154,14 @@
 <section id="drawing-inspection" class="card" hidden aria-labelledby="inspection-title">
   <div class="inspection-bar">
     <h2 id="inspection-title" tabindex="-1">Schematic inspection</h2>
+<div class="guide">
+  <button type="button" data-guide aria-label="Wire inspection help" aria-expanded="false" aria-controls="guide-wires">?</button>
+  <div id="guide-wires" class="guide-card" role="group" aria-label="Trace the connections" hidden>
+    <strong>Trace the connections</strong>
+    <p>Select a part to find it on the page. Check crossings, gaps and polarity against the drawing. A candidate wire group still needs confirmation before it can be used for export.</p>
+    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/recognition.md">Review a drawing ↗</a>
+  </div>
+</div>
     <label id="inspection-pages" hidden>Page <select id="inspection-page"></select></label>
     <button id="save-inspection" type="button" hidden>Download review JSON</button>
     <button id="close-inspection" type="button">Close inspection</button>
@@ -224,7 +251,16 @@
 </section>
 <main id="circuit-workspace" tabindex="-1">
 <section class="card" id="bench" aria-labelledby="circuit-name">
-<div class="panel-head"><h2 id="circuit-name"></h2><span id="circuit-size"></span></div>
+<div class="panel-head"><h2 id="circuit-name"></h2><span id="circuit-size"></span>
+<div class="guide">
+  <button type="button" data-guide aria-label="Circuit and probe help" aria-expanded="false" aria-controls="guide-probe">?</button>
+  <div id="guide-probe" class="guide-card" role="group" aria-label="Explore the circuit" hidden>
+    <strong>Explore the circuit</strong>
+    <p>Choose a node or use Listening probe. The gray waveform is the input. Mint shows the probe. Listen plays a test signal and Play music routes audio through the circuit. Adjust a part to hear its effect.</p>
+    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/controls.md">Circuit controls ↗</a>
+  </div>
+</div>
+</div>
 <div id="reference-result" hidden>
 <canvas id="live-trace" width="1024" height="140" role="img" aria-label="Live probe voltage"></canvas>
 <p id="live-meter"></p>
@@ -285,7 +321,16 @@
 <div id="ctl"></div>
 <details id="graph-evidence" hidden><summary>Component sources</summary><ul id="graph-sources"></ul></details>
 </div></section>
-<aside class="card"><h2>Inspector</h2>
+<aside id="inspector" class="card"><div class="panel-head"><h2>Inspector</h2>
+<div class="guide">
+  <button type="button" data-guide aria-label="Inspector help" aria-expanded="false" aria-controls="guide-inspection">?</button>
+  <div id="guide-inspection" class="guide-card" role="group" aria-label="Check the model" hidden>
+    <strong>Check the model</strong>
+    <p>Compare component values and connections with the drawing. Use Validation to see which checks are available for this circuit. Agreement between simulations alone cannot establish hardware accuracy.</p>
+    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/validation.md">Validation methods ↗</a>
+  </div>
+</div>
+</div>
 <details id="original-view" hidden>
   <summary>Compare with original</summary>
   <div id="original-content"></div>
@@ -399,6 +444,14 @@
 <button role="tab" id="compare-tab" aria-controls="compare" aria-selected="false" tabindex="-1">Compare</button>
 <button role="tab" id="history-tab" aria-controls="history" aria-selected="false" tabindex="-1">Test history <span id="count">0</span></button>
 </div>
+<div class="guide">
+  <button type="button" data-guide aria-label="Measurements and comparisons help" aria-expanded="false" aria-controls="guide-tests">?</button>
+  <div id="guide-tests" class="guide-card" role="group" aria-label="Compare two signals" hidden>
+    <strong>Compare two signals</strong>
+    <p>Capture a run before changing a part, then capture another with the same probe and input. Select both in Test history to compare. Export results before reloading the page.</p>
+    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/validation.md">Measurement guide ↗</a>
+  </div>
+</div>
 <button id="capture" disabled>Capture run</button>
 <button id="report">Export report</button>
 </div>
@@ -428,8 +481,8 @@
 <label>Delay (samples) <input type="number" id="offset" value="0" min="0" step="1"></label>
 <label>Calibration ratio <input id="calibration" type="number" min="0" step="any" value="1"></label>
 <label>Setup <input id="setup" placeholder="Revision, gain, load"></label></div></div>
-<div class="pair"><div><strong id="label-a"></strong><canvas id="trace-a" width="600" height="90"></canvas></div>
-<div><strong id="label-b"></strong><canvas id="trace-b" width="600" height="90"></canvas></div></div>
+<div class="pair"><div><strong id="label-a"></strong><canvas id="trace-a" width="600" height="90" role="img" aria-labelledby="label-a"></canvas></div>
+<div><strong id="label-b"></strong><canvas id="trace-b" width="600" height="90" role="img" aria-labelledby="label-b"></canvas></div></div>
 <div class="actions"><button id="prepare">Prepare audio</button>
 <button data-track="0" disabled>Listen A</button><button data-track="1" disabled>Listen B</button>
 <button data-track="2" disabled>Difference</button><button id="stop" disabled>Stop</button></div>
@@ -466,6 +519,44 @@
 </dialog>
 <script src="library.js?v=0.8.0"></script>
 <script>
+// Contextual guides support pointer preview, touch, keyboard and links.
+document.querySelectorAll('.guide').forEach(guide=>{
+  const trigger=guide.querySelector('button'),card=guide.querySelector('.guide-card');
+  let pinned=false;
+  function position(){
+    const box=trigger.getBoundingClientRect(),gap=8;
+    card.style.left=Math.max(gap,Math.min(innerWidth-card.offsetWidth-gap,box.right-card.offsetWidth))+'px';
+    const above=box.top>=card.offsetHeight+gap && box.bottom+card.offsetHeight+gap>innerHeight;
+    card.style.top=Math.max(gap,above?box.top-card.offsetHeight:box.bottom)+'px';
+  }
+  function open(){
+    if(!card.hidden)return;
+    trigger.setAttribute('aria-expanded','true');
+    card.hidden=false;
+    position();
+    addEventListener('resize',position);
+    addEventListener('scroll',position);
+  }
+  function close(){
+    pinned=false;
+    trigger.setAttribute('aria-expanded','false');
+    card.hidden=true;
+    removeEventListener('resize',position);
+    removeEventListener('scroll',position);
+  }
+  trigger.onfocus=()=>{if(trigger.matches(':focus-visible'))open()};
+  trigger.onclick=()=>{if(pinned)close();else{open();pinned=true}};
+  guide.onpointerenter=event=>{if(event.pointerType==='mouse')open()};
+  guide.onpointerleave=()=>{if(!pinned&&!guide.contains(document.activeElement))close()};
+  guide.onfocusout=event=>{if(!guide.contains(event.relatedTarget))close()};
+  document.addEventListener('pointerdown',event=>{if(!card.hidden&&!guide.contains(event.target))close()});
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&!card.hidden){
+      if(card.contains(document.activeElement))trigger.focus();
+      close();
+    }
+  });
+});
 const mount=location.pathname.startsWith('/circuit2vult/')?'/circuit2vult':'';
 const hostedStudio=['/', '/studio'].includes(location.pathname.slice(mount.length)) && location.protocol !== 'file:';
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -597,15 +688,23 @@ function branchGeometry(c){
   const path=`M${A.x} ${A.y}Q${2*x-mx} ${2*y-my} ${B.x} ${B.y}`;
   return {path,x,y,angle:Math.atan2(dy,dx)*180/Math.PI};
 }
-function draw(){layout();let s='<defs><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M30 480Q500 455 970 480" fill="none" stroke="var(--line)" stroke-width="2"/><text class="nt" x="500" y="506">GROUND</text>';
+const symbols={
+  R:'M-34 0h7l5-12 9 24 9-24 9 24 9-24 8 24 5-12h7',
+  C:'M-34 0h28m0-19v38m12-38v38m0-19h28',
+  L:'M-34 0h4a10 12 0 0 1 20 0a10 12 0 0 1 20 0a10 12 0 0 1 20 0h4',
+  D:'M-34 0h22m24 0h22M-12 -13L11 0L-12 13Z M12 -14V14'
+};
+function draw(){layout();let s='<defs><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M30 470H970" fill="none" stroke="var(--line)" stroke-width="2"/><text class="nt" x="500" y="506">GROUND</text>';
  C.forEach((c,k)=>{const col=c.k=='R'?'--c':c.k=='C'?'--a':'--b';let P;
   if(c.k=='O'){const q=[c.o,c.a,c.b].map(n=>pos[n]),mx=(q[0].x+q[1].x+q[2].x)/3,my=(q[0].y+q[1].y+q[2].y)/3;
    s+=`<g class="comp" data-c="${c.n}"><path class="base" d="M${q[0].x} ${q[0].y}L${mx} ${my}L${q[1].x} ${q[1].y}M${mx} ${my}L${q[2].x} ${q[2].y}"/><path d="M${mx-18} ${my-18}L${mx+22} ${my}L${mx-18} ${my+18}Z" fill="none" stroke="var(--b)" stroke-width="2.5" filter="url(#g)"/><text x="${mx}" y="${my+34}">${c.n}</text></g>`;return}
   const {path,x,y,angle}=branchGeometry(c);
-  const symbol=c.k==='D'?`<g transform="translate(${x} ${y}) rotate(${angle})" stroke="var(--b)" stroke-width="3">
-    <path d="M-12 -13 L11 0 L-12 13 Z M12 -14 V14" fill="var(--bg)"/></g>`:'';
+  const symbol=`<g transform="translate(${x} ${y}) rotate(${angle})" class="symbol" aria-hidden="true">
+    <rect x="-33" y="-16" width="66" height="32" fill="#0c141e"/>
+    <path d="${symbols[c.k]}" stroke="var(${col})" stroke-width="4" fill="none" stroke-linejoin="round"/></g>`;
+  const vertical=Math.abs(Math.sin(angle*Math.PI/180))>.7;
   s+=`<g class="comp" data-c="${c.n}" id="e${k}"><path class="base" d="${path}"/><path class="w" id="w${k}" d="${path}" stroke="var(${col})"/>
-    ${symbol}<text x="${x}" y="${y-(symbol?25:8)}">${c.n} · <tspan id="l${k}">${c.model?.toUpperCase()||fmt(c.v)}</tspan></text></g>`});
+    ${symbol}<text x="${x}" y="${y-(vertical?47:30)}">${c.n} · <tspan id="l${k}">${c.model?.toUpperCase()||fmt(c.v)}</tspan></text></g>`});
  nodes.forEach((n,i)=>{if(!i)return;const p=pos[i];s+=`<g data-c="N:${n}"><circle class="nd" id="n${i}" cx="${p.x}" cy="${p.y}" r="9" fill="var(--a)" data-i="${i}"/><text class="nt" x="${p.x}" y="${p.y-22}">${nm(i)}</text></g>`});
  $('#svg').innerHTML=s;
  for(const point of $('#svg').querySelectorAll('.nd')){
@@ -980,7 +1079,7 @@ function setListenState(active){
   $('#play').classList.toggle('on',active);
   $('#audition-import').setAttribute('aria-pressed',String(active));
   $('#audition-import').textContent=active?'Stop listening':'Listen to circuit';
-  $('#play').textContent=active?'■ Stop':'▶ Listen';
+  $('#play').textContent=active?'Stop':'Listen';
 }
 $('#play').onclick=async()=>{
  window.music?.stop();
@@ -1001,6 +1100,12 @@ $('#play').onclick=async()=>{
    playing=1;
    setListenState(true);
  }catch(error){$('#msg').textContent='Could not start audio. '+error.message;}
+};
+$('#jump-audit').onclick=()=>{
+  const tab=$('#parts-tab').hidden?$('#validation-tab'):$('#parts-tab');
+  tab.click();
+  tab.focus({preventScroll:true});
+  $('#inspector').scrollIntoView({block:'nearest'});
 };
 $('#audition-import').onclick=()=>$('#play').click();
 $('#check-import').onclick=()=>{

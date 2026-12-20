@@ -2,6 +2,23 @@
 
 [Circuit2DSP](../README.md) · [Documentation](README.md)
 
+## Choose an automated check
+
+Follow the [build guide](build.md) first. Run the smallest relevant checks while editing, then run `make verify` for the full suite.
+
+| Command | Coverage |
+| --- | --- |
+| `make scan-check` | Independent RC layouts, degraded scans, reviewed values and broken connections |
+| `make fidelity-report` | Analytical RC responses, compiled Vult, ngspice and a resistance mutation |
+| `make catalog-check` | Catalog conversions, reviewed models, library consistency, examples and standalone player |
+| `make studio-check` | Browser playback, recording, keyboard navigation, accessibility and uploads |
+| `make audio-check` | Catalog and Studio checks together |
+| `make unit-tests` | Full Python test discovery |
+
+Combine targets in one invocation to share setup. For example, `make unit-tests audio-check` prepares the Monotron reference and crop once. To investigate one scan report, use `make recognition-report` or `make degraded-report`.
+
+Local runs are serial by default. CI uses `make --jobs=3 --output-sync=target --keep-going verify` with GNU Make. Logs stay grouped by target. If one check fails, independent checks can still finish and the overall command fails. Look for the four JSON reports in `build/` locally or the `verification-reports` artifact on GitHub. Keep custom report paths distinct.
+
 ## BMC011 paired capture
 
 Pin wiring, simulation, the exact manual, and compatible scans have reproducible checks. The record keeps Hardware pending until a paired capture documents the stimulus, output, and settings. Public demos provide listening context. [BMC011 evidence](bmc011.md#bmc011-wave-animator)
@@ -17,7 +34,7 @@ The Studio and Chromium/ngspice suite reproduce the R71/C21/R73 audit and open-w
 
 ## Device and screen reader checks
 
-Run `python scripts/check_studio.py` after installing the test dependencies. Chromium and axe-core 4.10.3 check eight states at 320 px, including the library, oscillator, switched ladder and scan review. Keyboard tests exercise the load switch, capacitor selector and navigation to unresolved fields. [Studio audit](#studio-upload-audit)
+Run `python scripts/check_studio.py` after installing the test dependencies. Chromium and axe-core 4.10.3 check 16 states at 320 px, including the library, oscillator, switched ladder and scan review. Keyboard tests exercise the load switch, capacitor selector and navigation to unresolved fields. [Studio audit](#studio-upload-audit)
 
 On a physical device, test file selection and coordinate review with the on-screen keyboard, touch, zoom, and orientation changes. Repeat with VoiceOver or TalkBack and record focus, control names, and announcements during import, review, and export. Include the device, version, and reproduction steps.
 

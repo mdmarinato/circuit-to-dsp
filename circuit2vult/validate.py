@@ -283,6 +283,9 @@ class UnverifiedBlock(Exception):
     """The block lacks evidence for a SPICE-to-Vult comparison."""
 
 
+DIODE_DC_LIMIT = 1e-5
+
+
 def compare_diodes(name, deck, source):
     """Compare DC transfer and a 1 kHz waveform, preserving polarity and offset."""
     tone = np.sin(2 * np.pi * 1000 * np.arange(480) / 48000)
@@ -291,7 +294,7 @@ def compare_diodes(name, deck, source):
     delta = actual - np.concatenate((dc_out, audio))
     dc_error = float(max(abs(delta[:len(dc_in)])))
     audio_error = float(max(abs(delta[len(dc_in):])))
-    limit = 1e-5
+    limit = DIODE_DC_LIMIT
     return ValidationResult(
         bloco=name, teste="dc_tran", erro_db=None, correlacao=None,
         rmse=float(np.sqrt(np.mean(delta ** 2))), max_diff=max(dc_error, audio_error),
@@ -310,14 +313,41 @@ def compare_diodes(name, deck, source):
 TRANSIENT_LIMITS = {"peak_error_v": 0.005, "rms_error_v": 0.001, "relative_rms_error": 0.01}
 
 
-def compare_reactive_diodes(name, deck, source):
-    """Measure two independent zero-state runs, including release into silence."""
+def diode_stimuli():
+    """Two independent 48 kHz, zero-state runs including release into silence."""
     rate = 48000
     n = np.arange(480)
-    inputs = {
+    return {
         "sine_burst": np.where(n < 384, np.sin(2 * np.pi * 1000 * n / rate), 0),
         "bipolar_ramp": np.interp(n, [0, 48, 144, 240, 336, 384], [0, 1, 1, -1, -1, 0]),
     }
+
+
+def transient_metrics(reference, actual, stimulus):
+    if reference.shape != actual.shape or not np.isfinite(reference).all():
+        raise ValueError("Missing or nonfinite transient reference.")
+    reference_rms = float(np.sqrt(np.mean(reference ** 2)))
+    if reference_rms < 1e-9:
+        raise ValueError("Insufficient probe signal for a relative transient comparison.")
+    residual = actual - reference
+    rms = float(np.sqrt(np.mean(residual ** 2)))
+    metrics = {"peak_error_v": float(np.max(np.abs(residual))),
+               "rms_error_v": rms, "relative_rms_error": rms / reference_rms}
+    if not all(np.isfinite(v) for v in metrics.values()):
+        raise ValueError("Nonfinite transient comparison.")
+    return {
+        **metrics, "passed": all(metrics[k] <= v for k, v in TRANSIENT_LIMITS.items()),
+        "peak_error_sample": int(np.argmax(np.abs(residual))),
+        "release_peak_error_v": float(np.max(np.abs(residual[384:]))),
+        "reference_rms_v": reference_rms, "output_range_v": [float(reference.min()), float(reference.max())],
+        "stimulus_sha256": digest(stimulus.astype("<f8").tobytes()),
+    }
+
+
+def compare_reactive_diodes(name, deck, source):
+    """Measure two independent zero-state runs, including release into silence."""
+    rate = 48000
+    inputs = diode_stimuli()
     runs = {}
     kernel_hash = None
     for label, stimulus in inputs.items():
@@ -326,24 +356,7 @@ def compare_reactive_diodes(name, deck, source):
         if kernel_hash is not None and compiled != kernel_hash:
             raise ValueError("Transient runs used different compiled kernels.")
         kernel_hash = compiled
-        if reference.shape != actual.shape or not np.isfinite(reference).all():
-            raise ValueError("Missing or nonfinite transient reference.")
-        reference_rms = float(np.sqrt(np.mean(reference ** 2)))
-        if reference_rms < 1e-9:
-            raise ValueError("Insufficient OUT signal for a relative transient comparison.")
-        residual = actual - reference
-        rms = float(np.sqrt(np.mean(residual ** 2)))
-        metrics = {"peak_error_v": float(np.max(np.abs(residual))),
-                   "rms_error_v": rms, "relative_rms_error": rms / reference_rms}
-        if not all(np.isfinite(v) for v in metrics.values()):
-            raise ValueError("Nonfinite transient comparison.")
-        runs[label] = {
-            **metrics, "passed": all(metrics[k] <= v for k, v in TRANSIENT_LIMITS.items()),
-            "peak_error_sample": int(np.argmax(np.abs(residual))),
-            "release_peak_error_v": float(np.max(np.abs(residual[384:]))),
-            "reference_rms_v": reference_rms, "output_range_v": [float(reference.min()), float(reference.max())],
-            "stimulus_sha256": digest(stimulus.astype("<f8").tobytes()),
-        }
+        runs[label] = transient_metrics(reference, actual, stimulus)
     return ValidationResult(
         bloco=name, teste="tran", erro_db=None, correlacao=None,
         rmse=float(np.sqrt(np.mean([r["rms_error_v"] ** 2 for r in runs.values()]))),
@@ -351,7 +364,7 @@ def compare_reactive_diodes(name, deck, source):
         passou=all(r["passed"] for r in runs.values()),
         detalhes={"model": "diode_network", "temperature_c": 27, "sample_rate_hz": rate,
                   "stimulus": "IN to OUT, zero state per run, 1 V peak PWL at 48 kHz, no alignment or gain fit",
-                  "samples_per_run": len(n), "release_start_sample": 384,
+                  "samples_per_run": len(inputs["sine_burst"]), "release_start_sample": 384,
                   "limits": TRANSIENT_LIMITS, "runs": runs, "netlist_sha256": digest(deck.encode()),
                   "source_sha256": digest(source.encode()), "kernel_sha256": kernel_hash})
 
@@ -368,14 +381,19 @@ def check_netlist(netlist):
         raise ValueError("Supply one component netlist without SPICE control directives.")
 
 
-def compare_filter(name, netlist, source=None, sample_rate=48000):
+def compare_filter(name, netlist, source=None, sample_rate=48000, *, opamp=None):
     """Compare a trusted local filter_sample module against a normalized component deck."""
     if sample_rate != 48000:
         raise UnverifiedBlock("Studio exports use a fixed 48000 Hz sample rate.")
     try:
         check_netlist(netlist)
         model = analyze_netlist(netlist.encode())
-        if source is None:
+        if opamp is not None:
+            from circuit2dsp.passive import passive_source
+            generated = passive_source(model["graph"], opamp=opamp)
+            if source is None:
+                source = generated
+        elif source is None:
             source = model["source"]
         if "fun filter_sample(" not in source:
             raise ValueError("A filter_sample module is required.")
@@ -387,7 +405,7 @@ def compare_filter(name, netlist, source=None, sample_rate=48000):
         samples, kernel_hash = impulse(source)
         hz = np.geomspace(20, 20000, 64)
         analog = sample_rate / np.pi * np.tan(np.pi * hz / sample_rate)
-        response = ac_responses({name: deck}, analog)[name]
+        response = ac_responses({name: deck}, analog, opamp=opamp)[name]
         measured = np.exp(-2j * np.pi * hz[:, None] * np.arange(SAMPLES) / sample_rate) @ samples
         if not np.isfinite(response).all() or min(np.abs(response)) < 1e-12:
             raise ValueError("No reliable AC reference at one or more frequencies.")
@@ -402,7 +420,9 @@ def compare_filter(name, netlist, source=None, sample_rate=48000):
         bloco=name, teste="ac", erro_db=metrics["rms_gain_db"], correlacao=None,
         rmse=metrics["rms_gain_db"], max_diff=metrics["max_gain_db"],
         passou=within_implementation_limits(metrics),
-        detalhes={"model": model["kind"], "sample_rate_hz": sample_rate, "samples": SAMPLES,
+        detalhes={"model": "dominant_pole" if opamp else model["kind"],
+                  **({"opamp": {**asdict(opamp), "pole_hz": opamp.pole_hz}} if opamp else {}),
+                  "sample_rate_hz": sample_rate, "samples": SAMPLES,
                   "stimulus": "Unit impulse vs bilinear-mapped AC 1, IN to OUT, zero state, setting 1",
                   "limits": IMPLEMENTATION_LIMITS, "errors": metrics, "netlist_sha256": digest(deck.encode()),
                   "source_sha256": digest(source.encode()), "kernel_sha256": kernel_hash,

@@ -5,22 +5,40 @@ RC_REPORT ?= build/rc-fidelity.json
 NETLIST_REPORT ?= build/verified-netlists.json
 INDEPENDENT_SCAN_REPORT ?= build/independent-scans.json
 
-.PHONY: verify fidelity-report recognition-report netlist-report
-verify: fidelity-report recognition-report netlist-report
-	$(PYTHON) scripts/build_library.py --check
-	$(PYTHON) -m unittest discover -s tests -v
-	mkdir -p "$(dir $(SCAN_REPORT))"
-	$(PYTHON) scripts/check_degraded_scans.py "$(SCAN_REPORT)"
-	$(PYTHON) scripts/check_examples.py
-	$(PYTHON) scripts/build_lab.py --check --compiler node_modules/.bin/vultc
-	$(PYTHON) scripts/check_studio.py
+.PHONY: verify unit-tests scan-check audio-check catalog-check studio-check
+.PHONY: prepare-reference fidelity-report recognition-report degraded-report netlist-report
 
-fidelity-report:
-	$(PYTHON) scripts/report_rc_fidelity.py --out "$(RC_REPORT)"
+# Keep the busiest independent checks first when GNU Make has parallel slots.
+verify: unit-tests scan-check fidelity-report audio-check
+
+# Several checks read the PDF and its generated crop. Prepare both once per run.
+prepare-reference:
+	$(PYTHON) scripts/prepare_reference.py
+
+unit-tests: prepare-reference
+	$(PYTHON) -m unittest discover -s tests -v
+
+scan-check: recognition-report degraded-report
 
 recognition-report:
 	$(PYTHON) scripts/report_independent_scans.py --out "$(INDEPENDENT_SCAN_REPORT)"
 
-netlist-report:
-	$(PYTHON) scripts/prepare_reference.py
+degraded-report:
+	mkdir -p "$(dir $(SCAN_REPORT))"
+	$(PYTHON) scripts/check_degraded_scans.py "$(SCAN_REPORT)"
+
+fidelity-report:
+	$(PYTHON) scripts/report_rc_fidelity.py --out "$(RC_REPORT)"
+
+audio-check: catalog-check studio-check
+
+catalog-check: netlist-report
+	$(PYTHON) scripts/build_library.py --check
+	$(PYTHON) scripts/check_examples.py
+	$(PYTHON) scripts/build_lab.py --check --compiler node_modules/.bin/vultc
+
+netlist-report: prepare-reference
 	NODE="$(NODE)" $(PYTHON) scripts/report_netlists.py --out "$(NETLIST_REPORT)"
+
+studio-check: prepare-reference
+	$(PYTHON) scripts/check_studio.py

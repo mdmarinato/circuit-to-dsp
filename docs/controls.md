@@ -17,6 +17,8 @@ Choose a category in **Circuit library**, then select a circuit. All 15 entries 
 
 Open **Compare with original** alongside the bench. **Open source file** provides direct access if the publisher prevents embedding. On BMC011, Falstad and NPN drive, **Save probe WAV** follows the probe and **Download Vult** saves the current component settings. **Nominal reference** keeps the original measurements separate from edits.
 
+Use **Audit** to jump to the Inspector for the current circuit. Select **Components** to check labels and **Validation** to inspect the available comparisons. The diagram uses electrical symbols for resistors, capacitors, inductors and diodes. Select a node to change the listening probe. Hover, focus or tap a **?** for help and related guides. Press Escape to close it.
+
 **Convert circuit** imports a file. For editable circuits the listening probe controls playback and the measurement graph. Vult export and validation target OUT. Reference models expose their recorded evidence and source in the same Inspector. On Monotron Delay and CGS26, Vult export includes the selected probe and control settings.
 
 ## Play music

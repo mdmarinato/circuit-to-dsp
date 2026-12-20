@@ -6,10 +6,22 @@
 | --- | --- |
 | [`app.py`](../app.py) and [`web/`](../web) | Studio HTTP server and browser code |
 | [`circuit2dsp/`](../circuit2dsp) | Schematic intake, graphs, circuit models and audits |
-| [`circuit2vult/`](../circuit2vult) | Experimental staged schematic conversion CLI |
+| [`circuit2vult/`](../circuit2vult) | Verified automatic conversion CLI and experimental extraction stages |
 | [`database/`](../database) | Schematic source catalog, audits and references |
 | [`examples/`](../examples) and [`fixtures/`](../fixtures) | Sample inputs and regression cases |
+| [`plugins/`](../plugins) | Native plugin sources and host checks |
+| [`downloads/`](../downloads) | Versioned release notes and checksums |
 | [`scripts/`](../scripts) and [`tests/`](../tests) | Build, audit and test tools |
+
+## Compare two recognition runs
+
+Download the `verification-reports` artifact from each GitHub Actions run into separate folders, or save the JSON files from two runs of `make recognition-report`. Keep generated reports in the ignored `build/` directory. This comparison only needs Python.
+
+```sh
+python scripts/compare_scans.py build/before/independent-scans.json build/after/independent-scans.json
+```
+
+Read the primary and additional layouts separately. OCR still uses supplied anchors. A reviewed export also has supplied labels. The command reports each changed case and exits with status 1 for any lost exact export, failed review or unsafe acceptance. A gain on another drawing cannot cancel a regression. Status 2 means the reports could not be compared. Check the input hashes, expected pins and values, anchors and case sets. A changed OCR environment is reported separately.
 
 ## Project map
 
@@ -23,7 +35,11 @@
 | `circuit2dsp/vector_rc.py`, `circuit2dsp/rc_ladder.py`, `circuit2dsp/second_order.py` | Vector RC recognition, wire tracing, and two-stage RC export with an optional variable resistor, RLC and Sallen-Key export |
 | `circuit2dsp/circuitjs.py`, `scripts/passive_scan.py` | Passive text drawings and coordinate-free raster proposals |
 | `circuit2dsp/board_reference.py`, `web/references/` | CGS26 reference matching and shared Vult models |
-| `circuit2dsp/passive.py` | Graph-based Vult generation for fixed passive networks |
+| `circuit2dsp/passive.py` | Graph-based Vult generation for passive and feedback networks |
+| `circuit2vult/automatic.py`, `circuit2vult/validate.py` | CLI export gate, independent netlist comparison and electrical measurements |
+| `circuit2dsp/wdf.py`, `circuit2vult/wdf.py` | Passive circuit reduction, C++ generation and compiled wave digital filter checks |
+| `scripts/check_kicad_pins.py`, `scripts/compare_symbolic.py` | Cross-format pin audit and independent transfer functions |
+| `scripts/report_netlists.py`, `scripts/report_independent_scans.py` | Catalog coverage and raster recognition benchmarks |
 | `circuit2dsp/diodes.py` | Shockley junctions on one RC port or two grounded RC shunts |
 | `circuit2vult/validate.py` | Measured AC or DC and transient checks for generated and paired local filters |
 | `circuit2dsp/vector_kicad.py` | Default-color KiCad RLC and ideal Sallen-Key recognition and pin provenance |

@@ -36,63 +36,27 @@ A separate NumPy solver used trapezoidal capacitor companions and a joint Newton
 
 Every correct run met 5 mV peak, 1 mV RMS and 1% relative RMS error. Grounding C1 in the candidate alone raised burst peak error to **566.8 mV**. Feeding raw resistor labels `2k2` and `4k7` to ngspice instead of normalized `2.2k` and `4.7k` raised it to **25.6 mV** on this installation. A converged current balance can still describe the wrong circuit. These are simulated voltages. Higher-rate point sampling leaves anti-alias filtering, latency and hardware agreement untested.
 
+## Offline coupled solver
+
+The [offline solver](../circuit2dsp/coupled.py) partitions a normalized graph by diode terminals. At each internal rate it eliminates the linear interior once and retains its loading in the reduced matrix. Newton solves all active nodes together. It limits each junction voltage update to 0.1 V, checks the undamped current residual against 1 pA and allows 32 updates. Only a successful step advances the capacitor histories. A failed step stops the comparison and preserves the previous state.
+
+The [three-port fixture](../fixtures/solver/floating_bridge.cir) has two grounded diodes and a third between A and OUT. The solver eliminates B, recovers it for every sample and checks it independently against ngspice. The JSON preserves the graph, directed pins, component identifiers, input digest, normalized deck, voltage probes and worst iteration count. The offline path accepts fixed resistors, capacitors and built-in static junctions with a well-conditioned passive matrix at DC and each sample rate. Limits are 32 parts, 12 unknown voltages and ±1 V at IN.
+
 ### Reproduce locally
 
-Run in the [build environment](build.md) from the repository root. The fixture is included below so this check also works before [PR 68](https://github.com/mdmarinato/circuit2dsp/pull/68) lands. The two columns of `B` are the directed capacitor connections at nodes A and OUT.
+Run from the repository root in the [build environment](build.md). Use a new output path for each run.
 
 ```sh
-python - <<'PY'
-import numpy as np
-from circuit2dsp.circuit_graph import parse_text_netlist, to_netlist
-from circuit2dsp.diodes import THERMAL_V
-from scripts.spice_decks import diode_traces
-
-raw = """.netlist
-R1 in a 2k2
-R2 a out 4k7
-R3 out 0 47k
-D1 a 0 DSI
-D2 0 out DSCHOTTKY
-C1 a out 100n
-C2 out 0 47n
-.end"""
-deck = to_netlist(parse_text_netlist(raw))
-
-def solve(signal, fs, grounded):
-    B = np.array([[1., 0.], [0. if grounded else -1., 1.]])
-    g = 2 * fs * np.array([100e-9, 47e-9])
-    G = np.array([[1/2200 + 1/4700, -1/4700], [-1/4700, 1/4700 + 1/47000]]) + (B*g) @ B.T
-    saturation = np.array([1e-12, -1e-7])
-    slope = np.array([1., -1/1.05]) / THERMAL_V
-    v, history, out, worst = np.zeros(2), np.zeros(2), [], 0
-    for x in signal:
-        rhs = np.array([x/2200, 0]) - B @ history
-        for step in range(12):
-            residual = G @ v + saturation * np.expm1(slope*v) - rhs
-            if np.max(np.abs(residual)) <= 1e-12:
-                break
-            jacobian = G + np.diag(saturation * slope * np.exp(slope*v))
-            v -= np.linalg.solve(jacobian, residual)
-        else:
-            raise RuntimeError("Newton did not converge")
-        history = -history - 2*g*(B.T @ v)
-        worst = max(worst, step)
-        out.append(v[1])
-    return np.array(out), worst
-
-n = np.arange(480)
-burst = np.where(n < 384, np.sin(2*np.pi*1000*n/48000), 0)
-ramp = np.interp(n, [0, 48, 144, 240, 336, 384], [0, 1, 1, -1, -1, 0])
-for x in (burst, ramp):
-    reference = diode_traces(deck, x, 48000, sweep=False)[2]
-    for k, grounded in [(1, False), (2, False), (4, False), (1, True)]:
-        y, steps = solve(np.interp(np.arange(479*k+1)/k, n, x), 48000*k, grounded)
-        diff = y[::k] - reference
-        peak, rms = np.max(abs(diff)), np.sqrt(np.mean(diff**2))
-        relative = rms / np.sqrt(np.mean(reference**2))
-        print(k, grounded, peak*1000, rms*1000, relative, steps)
-        assert (peak <= .005 and rms <= .001 and relative <= .01) == (not grounded)
-    direct = diode_traces(raw, x, 48000, sweep=False)[2]
-    print("Unnormalized deck peak error in mV", 1000*max(abs(solve(x, 48000, False)[0] - direct)))
-PY
+python scripts/compare_coupled.py fixtures/solver/floating_bridge.cir --out build/bridge-probes.json
+python -m unittest discover -s tests -p 'test_coupled.py' -v
 ```
+
+Each node must pass the existing 10 µV DC limit at 201 input levels from −1 to +1 V. For each of the two transient stimuli above, all probes must meet the existing 5 mV peak, 1 mV RMS and 1% relative RMS limits at 48, 96 and 192 kHz. Sampling at the original knots preserves raw timing and gain. A failed limit returns a nonzero exit status with the measured report. Invalid circuits and exhausted iterations stop before a report is written.
+
+| Circuit | Probes | Peak DC error | Peak burst error at 48 / 192 kHz |
+| --- | --- | --- | --- |
+| [Input coupling](../examples/diode_ac_coupled.cir) | A, OUT | <0.001 µV | 0.633 / 0.039 mV |
+| [Two shunts](../examples/diode_bridge_ladder.cir) | A, OUT | 2.43 µV | 3.321 / 0.233 mV |
+| [Floating bridge](../fixtures/solver/floating_bridge.cir) | A, B, OUT | 3.94 µV | 1.377 / 0.078 mV |
+
+Values are maxima over the listed probes. The two-shunt table above measures OUT alone. Grounding the bridge capacitor in the candidate alone fails by over 0.5 V at OUT. Substituting DGE for D3 in the floating bridge produced 13.18 µV peak DC error in this environment, outside the limit. Keep the three-port path offline. Compiled Vult, live deadlines, anti-alias filtering and physical behavior remain unverified for this topology.
