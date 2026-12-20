@@ -125,6 +125,8 @@ These inputs describe the roadmap. Current format and topology coverage is recor
 | Audio | Compare captures with known stimulus and settings. State the error, alignment, and predeclared tolerance for each output. Compare distributions and spectra for noisy or stochastic parts. Demos with unknown settings can support a listening comparison. |
 | Automation | Run representative files from upload through audio and code generation. Report correct results, errors, and abstentions with denominators. |
 
+The [Studio catalog report](build.md#studio-catalog-coverage) checks automatic exports and reviewed models separately. The Monotron branch counts as one automatic export. The full instrument uses a reviewed model.
+
 Publish examples with provenance, netlist, Vult, stimulus, and measured results. Identify handwritten reference models and converter-supported circuits.
 
 ## Source catalog and recognition
