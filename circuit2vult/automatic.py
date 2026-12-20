@@ -86,7 +86,7 @@ def compare_graphs(graph, reference):
     return {a: b for a, b in mapping.items() if a in graph["nodes"]}
 
 
-def convert(path: Path, destination: Path, reference=None):
+def convert(path: Path, destination: Path, reference=None, *, wdf_header=None):
     """Keep the measured source, normalized deck and extraction evidence together."""
     if destination.exists() and (not destination.is_dir() or any(destination.iterdir())):
         raise ValueError("Choose a new or empty output directory.")
@@ -119,24 +119,37 @@ def convert(path: Path, destination: Path, reference=None):
     if not result.passou:
         return report
 
+    if wdf_header is not None:
+        from circuit2vult.wdf import verify_wdf
+        processor, report["wdf"] = verify_wdf(graph, deck, source, wdf_header)
+        if report["wdf"]["status"] != "passed":
+            report["status"] = report["wdf"]["status"]
+            return report
+
     destination.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=destination.parent) as staging:
         folder = Path(staging)
         (folder / "circuit.cir").write_bytes(deck.encode())
         (folder / "Circuit.vult").write_bytes(source.encode())
+        if wdf_header is not None:
+            (folder / "CircuitWdf.h").write_bytes(processor.encode())
         (folder / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
         folder.rename(destination)
     return report
 
 
-def run(path, destination, reference):
+def run(path, destination, reference, wdf_header=None):
     try:
-        report = convert(path, destination, reference)
+        header = wdf_header.read_bytes() if wdf_header is not None else None
+        report = convert(path, destination, reference, wdf_header=header)
     except (ValueError, OSError, UnverifiedBlock) as exc:
         print(json.dumps({"status": "unverified", "reason": str(exc)}))
         return 1
     if report["status"] != "passed":
         print(json.dumps(report, allow_nan=False))
         return 1
-    print(json.dumps({"status": "passed", "analysis": report["analysis"], "output": str(destination)}))
+    summary = {"status": "passed", "analysis": report["analysis"], "output": str(destination)}
+    if "wdf" in report:
+        summary["wdf"] = report["wdf"]["processor"]
+    print(json.dumps(summary))
     return 0

@@ -5,9 +5,11 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, skipUnless
 
-from circuit2vult.automatic import read_components
-from scripts.compare_wdf import ROOT, Unsupported, compare, measure, render, wdf_source
-from circuit2dsp.converter import analyze_netlist
+from circuit2dsp.converter import ROOT, analyze_netlist
+from circuit2dsp.wdf import Unsupported, wdf_namespace, wdf_source
+from circuit2vult.automatic import convert, read_components
+from circuit2vult.wdf import compare, render
+from scripts.compare_wdf import measure
 from scripts.report_rc_fidelity import impulse
 
 EXAMPLES = ROOT / "examples"
@@ -18,9 +20,9 @@ class WdfTests(TestCase):
     def test_series_parallel_reduction(self):
         graph = read_components((EXAMPLES / "loaded_rc.cir").read_bytes())
         code = wdf_source(graph)
-        self.assertEqual(code.count("makeParallel"), 2)
-        self.assertEqual(code.count("makeSeries"), 2)
-        self.assertEqual(code.count("makeInverter"), 2)
+        self.assertEqual(code.count("WDFParallelT"), 2)
+        self.assertEqual(code.count("WDFSeriesT"), 2)
+        self.assertEqual(code.count("PolarityInverterT"), 2)
         self.assertNotIn("stage", code)
 
     def test_no_implicit_replacement(self):
@@ -45,7 +47,7 @@ class WdfTests(TestCase):
             self.assertEqual(measure(deck, header)["status"], "passed")
             (folder / "chowdsp_wdf.h").write_bytes(header)
             mutated = read_components(data.replace(b"10k", b"11k"))
-            traces = render(folder, wdf_source(mutated))
+            traces = render(folder, wdf_source(mutated), wdf_namespace(mutated))
             baseline, _ = impulse(analyze_netlist(data)["source"])
             result = compare(traces, baseline, data.decode())
             self.assertEqual(result["status"], "failed")
