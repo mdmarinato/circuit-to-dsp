@@ -122,8 +122,8 @@ select{width:100%;min-width:0}
   <div class="face">
     <div class="mast">
       <div class="logo">
-        <span class="korg">Circuit2DSP</span><span class="dly">Delay</span>
-        <span class="mono">monotron</span>
+        <span class="korg">cyBORG</span><span class="dly">Delay</span>
+        <span class="mono">monotrem</span>
         <span class="sub">ANALOGUE RIBBON SYNTHESIZER</span>
       </div>
       <div class="signal">
