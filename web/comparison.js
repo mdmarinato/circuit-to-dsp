@@ -142,7 +142,7 @@ function drawSignals() {
     const g = $(index?'#trace-b':'#trace-a').getContext('2d');
     g.clearRect(0,0,600,90);
     g.beginPath();
-    g.strokeStyle = index?'#53dfc5':'#b2a4ff';
+    g.strokeStyle = index?'#39e783':'#c4adff';
     g.lineWidth = 2;
     for(let i=0;i<600;i++) g.lineTo(i,45-signal[4800+i*2]*42/scale);
     g.stroke();

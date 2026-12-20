@@ -344,9 +344,9 @@ window.music = (() => {
     animate(s);
   }
   const traces=[
-    ['music-trace-a','peak-a',1,'#53dfc5'],
-    ['music-trace-b','peak-b',2,'#b9a9ff'],
-    ['music-trace','peak-out',3,'#ffc075']
+    ['music-trace-a','peak-a',1,'#39e783'],
+    ['music-trace-b','peak-b',2,'#c4adff'],
+    ['music-trace','peak-out',3,'#ffc367']
   ].map(([id,meter,index,color])=>({g:field(id).getContext('2d'),meter:field(meter),index,color}));
   const freeze=$('#freeze-traces'), fit=$('#fit-traces'), scale=$('#trace-scale');
   // Keep the displayed samples separate from the worklet and fallback rings.
@@ -393,7 +393,7 @@ window.music = (() => {
         g.stroke();
         return peak;
       }
-      if (index!==3) trace(0,'#8392a6',1.5);
+      if (index!==3) trace(0,'#849b90',1.5);
       const peak=trace(index,color,2);
       const db=Math.round(200*Math.log10(peak))/10;
       const reading=(peak?db.toFixed(1):'−∞')+' dBFS';

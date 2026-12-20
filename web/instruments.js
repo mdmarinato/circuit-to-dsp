@@ -67,6 +67,48 @@ $('#export').onclick = () => {
     });
   }
 };
+const wdfDialog = $('#wdf-dialog');
+let wdfRequest = 0;
+wdfDialog.onclose = () => { wdfRequest++; };
+$('#wdf').onclick = async () => {
+  const ticket = ++wdfRequest, token = revision;
+  const status = $('#wdf-status'), files = $('#wdf-files');
+  files.hidden = true;
+  status.textContent = 'Checking the output path…';
+  wdfDialog.showModal();
+  if (!referenceResult.hidden || !C.every(c=>['R','L','C'].includes(c.k) && !isPot(c))) {
+    status.textContent = 'Choose a fixed RLC circuit such as RC low-pass. Active devices and variable resistors need a different model.';
+    return;
+  }
+  if (!circuitReady || dirty || $('#export').disabled) {
+    status.textContent = 'Apply a valid netlist before exporting.';
+    return;
+  }
+  const netlist = currentNetlist();
+  const current = () => ticket===wdfRequest && wdfDialog.open && token===revision &&
+    circuitReady && !dirty && referenceResult.hidden && !$('#export').disabled && currentNetlist()===netlist;
+  const changed = () => {
+    status.textContent = 'Circuit changed. Reopen WDF to refresh the files.';
+    files.hidden = true;
+  };
+  try {
+    const response = await fetch(mount+'/wdf', {method:'POST',body:netlist,headers:{'Content-Type':'text/plain'}});
+    if (!response.ok) throw Error(response.status===422 ? await response.text() : 'WDF service unavailable.');
+    const result = await response.json();
+    if (ticket!==wdfRequest) return;
+    if (!current()) return changed();
+    status.textContent = 'IN → OUT · Current values · Generated source, unverified';
+    for (const [format,file] of [['vult','Circuit.vult'],['cpp','Circuit.hpp']]) {
+      $('#wdf-'+format).onclick = () => {
+        if (!current()) return changed();
+        downloadVult(result[format],file);
+      };
+    }
+    files.hidden = false;
+  } catch(error) {
+    if (ticket===wdfRequest) status.textContent = error.message;
+  }
+};
 async function openEntry(item) {
   return window.music ? music.changeCircuit(item,loadEntry) : loadEntry(item);
 }
@@ -183,15 +225,15 @@ function plotTransfer(points){
   g.scale(ratio,ratio);
   const x=v=>left+(v+1)*(right-left)/2, y=v=>76-62*v;
   g.font='11px monospace';
-  g.fillStyle='#acbed0';
+  g.fillStyle='#b1bfb4';
   for(const v of [-1,-.5,0,.5,1]){
-    g.strokeStyle=v===0?'#718492':'#273646';
+    g.strokeStyle=v===0?'#758b7b':'#29392f';
     g.beginPath();g.moveTo(x(v),14);g.lineTo(x(v),138);
     g.moveTo(left,y(v));g.lineTo(right,y(v));g.stroke();
     g.textAlign='center';g.fillText(v,x(v),155);
     g.textAlign='right';g.fillText(v,left-6,y(v)+4);
   }
-  g.beginPath();g.strokeStyle='#53dfc5';g.lineWidth=2;
+  g.beginPath();g.strokeStyle='#39e783';g.lineWidth=2;
   for(const [input,output] of points)g.lineTo(x(input),y(output));
   g.stroke();
 }
@@ -260,8 +302,8 @@ function plot(points) {
   canvas.height = height * ratio;
   g.scale(ratio,ratio);
   g.font = '11px monospace';
-  g.fillStyle = '#acbed0';
-  g.strokeStyle = '#273646';
+  g.fillStyle = '#b1bfb4';
+  g.strokeStyle = '#29392f';
   for (let i=0; i<=4; i++) {
     const y = 14+i*31;
     g.textAlign = 'right';
@@ -277,7 +319,7 @@ function plot(points) {
     g.beginPath(); g.moveTo(x,14); g.lineTo(x,138); g.stroke();
   }
   for (const phase of [false,true]) {
-    g.strokeStyle = phase ? '#53dfc5' : '#b2a4ff';
+    g.strokeStyle = phase ? '#39e783' : '#c4adff';
     g.lineWidth = 1.8;
     g.beginPath();
     points.forEach((p,i) => {
@@ -452,7 +494,7 @@ function drawTrace(canvas, report, channel) {
   const {width, height} = canvas;
   g.clearRect(0,0,width,height);
   g.font = '20px system-ui';
-  g.fillStyle = '#adc4d7';
+  g.fillStyle = '#b8cdbd';
   for (const v of [0, 2.5, 5]) g.fillText(v+' V', 2, height-13-v*34);
   for (const [series,color,dash] of [[report.falstad,'#82d7ff',[]],[report.vult,'#ffb86c',[8,6]]]) {
     g.beginPath();
