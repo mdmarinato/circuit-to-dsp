@@ -2,7 +2,11 @@
 
 from collections import defaultdict
 import json
-from unittest import TestCase
+from pathlib import Path
+import shutil
+import subprocess
+from tempfile import TemporaryDirectory
+from unittest import TestCase, skipUnless
 
 import pdfplumber
 
@@ -146,6 +150,36 @@ class KiCadFixtureTests(TestCase):
             [part["pins"] for part in short_wire["graph"]["components"]],
             [part["pins"] for part in reference["graph"]["components"]],
         )
+
+    @skipUnless(shutil.which("kicad-cli"), "requires KiCad CLI")
+    def test_replotted_short_wire_and_detached_ground_label(self):
+        folder = ROOT / "fixtures/kicad"
+        original = (folder / "high_pass_short.kicad_sch").read_bytes()
+        # Move only the label 0.25 mm to the right, leaving the short wire intact.
+        detached = original.replace(b'(label "GND" (at 144.78', b'(label "GND" (at 145.03')
+        self.assertNotEqual(original, detached)
+        expected = analyze(folder / "high_pass.pdf")
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp) / "input.kicad_sch"
+            pdf = source.with_suffix(".pdf")
+
+            def plot(data, *flags):
+                source.write_bytes(data)
+                subprocess.run(
+                    ["kicad-cli", "sch", "export", "pdf", "--exclude-drawing-sheet",
+                     *flags, "-o", pdf.name, source.name],
+                    cwd=tmp, capture_output=True, check=True, timeout=30,
+                )
+                return analyze(pdf)
+
+            for flags in ((), ("--exclude-pdf-property-popups",), ("--black-and-white",)):
+                with self.subTest(flags=flags):
+                    result = plot(original, *flags)
+                    self.assertEqual(result["source"], expected["source"])
+                    self.assertEqual([p["pins"] for p in result["graph"]["components"]],
+                                     [p["pins"] for p in expected["graph"]["components"]])
+            with self.assertRaisesRegex(ValueError, "ambiguous net label"):
+                plot(detached)
 
     def test_rotated_fields_export_matches_native_values_and_pin_topology(self):
         result = analyze(ROOT / "fixtures/kicad/rc_rotated_fields.pdf")

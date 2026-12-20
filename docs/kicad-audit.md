@@ -14,3 +14,5 @@ Each component ID, model and numbered pin must match. Internal nets may change n
 Six intact XML/PDF pairs should match, including the short ground wire in `high_pass_short`. The two diode drawings have XML checks only. Both readers must reject the joined L1 pins. The swapped follower must retain its actual XML pins and fail the negative feedback check. Its PDF must fail at the inverting input check. An unexpected result exits nonzero.
 
 Only the simple OrCAD records and value formats in these fixtures are covered. The [regressions](../tests/test_kicad_pins.py) exercise altered pins and values without KiCad. The live fixture test skips if the executable is missing.
+
+Replotting `high_pass_short` exposed an ambiguity for labels centered on short leads. The vector reader can now resolve a tie only for two endpoints of one wire and an upright KiCad label whose origin matches a unique endpoint within 0.15 PDF points. A separate [regression](../tests/test_kicad_fixture.py) plots three variants and checks that detaching the ground label by 0.25 mm blocks import.
