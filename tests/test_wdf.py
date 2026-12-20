@@ -16,7 +16,7 @@ from circuit2dsp.converter import ROOT, analyze_netlist
 from circuit2dsp.wdf import LATENCY, OVERSAMPLE, Unsupported, lowpass, reduce_graph, wdf_namespace, wdf_source
 from circuit2vult.automatic import convert, read_components
 from circuit2vult.wdf import compare, render
-from scripts.compare_wdf import measure
+from scripts.compare_wdf import measure, write_view
 from scripts.report_rc_fidelity import digest, impulse
 
 EXAMPLES = ROOT / "examples"
@@ -24,6 +24,19 @@ HEADER = os.getenv("CHOWDSP_WDF_HEADER")
 
 
 class WdfTests(TestCase):
+    def test_offline_view_escapes_filenames_and_keeps_existing_files(self):
+        with TemporaryDirectory() as temp:
+            view = Path(temp) / "out.html"
+            cases = {"</script>.cir": {"status": "passed", "sweep": {}},
+                     "unverified.cir": {"status": "failed"}}
+            write_view(view, cases)
+            text = view.read_text()
+            self.assertIn(r"\u003c/script>.cir", text)
+            self.assertNotIn("</script>.cir", text)
+            self.assertNotIn("unverified.cir", text)
+            with self.assertRaises(FileExistsError):
+                write_view(view, cases)
+
     def test_series_parallel_reduction(self):
         graph = read_components((EXAMPLES / "loaded_rc.cir").read_bytes())
         tree = reduce_graph(graph)
@@ -61,6 +74,14 @@ class WdfTests(TestCase):
         self.assertEqual(result["status"], "passed")
         self.assertLess(result["oversampled_48k"]["vs_nominal_spice"]["max_gain_db"], 0.17)
         self.assertGreater(result["wdf_by_rate_hz"][48000]["vs_nominal_spice"]["max_gain_db"], 18)
+        sweep = result["sweep"]
+        self.assertEqual(len(sweep["hz"]), 64)
+        for key, metrics in (("native", result["wdf_by_rate_hz"][48000]),
+                             ("oversampled", result["oversampled_48k"])):
+            error = np.subtract(sweep[key + "_db"], sweep["ngspice_db"])
+            self.assertAlmostEqual(max(abs(error)), metrics["vs_nominal_spice"]["max_gain_db"])
+            self.assertAlmostEqual(max(np.abs(sweep[key + "_phase_error"])),
+                                   metrics["vs_nominal_spice"]["max_phase_deg"])
         shifted = compare(traces, baseline, data.decode(), np.roll(host, 1))
         self.assertEqual(shifted["status"], "failed")
 

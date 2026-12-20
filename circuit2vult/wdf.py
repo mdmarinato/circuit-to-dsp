@@ -112,6 +112,8 @@ def compare(traces, vult, deck, host=None):
         for trace in (response, target, nominal):
             if not np.isfinite(trace).all() or min(np.abs(trace)) < 1e-12:
                 raise ValueError("No reliable response at one or more frequencies.")
+        if rate == FS:
+            native = response
         measured = errors(response, target)
         passed = passed and within_implementation_limits(measured)
         measurements[rate] = {
@@ -126,6 +128,16 @@ def compare(traces, vult, deck, host=None):
             raise ValueError("Invalid oversampled WDF response.")
         measured = errors(response, targets[-1])
         passed = passed and within_implementation_limits(measured)
+        # Preserve the measured OUT responses for offline inspection. Keep phase
+        # errors wrapped relative to ngspice, including near the ±180° boundary.
+        result["sweep"] = {
+            "hz": hz.tolist(),
+            "ngspice_db": (20 * np.log10(np.abs(nominal))).tolist(),
+            "native_db": (20 * np.log10(np.abs(native))).tolist(),
+            "oversampled_db": (20 * np.log10(np.abs(response))).tolist(),
+            "native_phase_error": np.angle(native / nominal, deg=True).tolist(),
+            "oversampled_phase_error": np.angle(response / nominal, deg=True).tolist(),
+        }
         result["oversampled_48k"] = {
             "factor": OVERSAMPLE, "latency_frames": LATENCY, "samples": len(host),
             "vs_mapped_spice": measured, "vs_nominal_spice": errors(response, nominal),

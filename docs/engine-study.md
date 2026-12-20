@@ -16,10 +16,12 @@ Run in the [development environment](build.md) with a C++17 compiler available a
 python circuit2vult/circuit2vult.py examples/vector_rc.pdf \
   --reference examples/rc_low_pass.cir --wdf --out build/checked-rc
 python circuit2vult/circuit2vult.py examples/bridge_rc.cir --wdf --out build/checked-bridge
-python scripts/compare_wdf.py > build/wdf.json
+python scripts/compare_wdf.py --html build/filters.html > build/wdf.json
 ```
 
 The [converter](../circuit2vult/automatic.py) checks the graph, runs the existing Vult comparison, then builds and measures the exact C++ header in a temporary directory. A passing bundle contains `circuit.cir`, `Circuit.vult`, `CircuitWdf.h` and `report.json`. Read `wdf.processor` for its C++ type. A failed, unsupported or unverified request returns nonzero and publishes no partial bundle. Omit `--wdf` for a Vult-only export. The batch report marks unsupported cases separately. A failed measurement or no passing case fails the batch.
+
+Open `build/filters.html` locally to compare the measured native and oversampled gain, gain error and phase error against nominal ngspice. Select a filter and move the slider or use the arrow keys. The page embeds only verified sweeps, makes no network requests and requires a new output path. The same data is in each passing report under `sweep`.
 
 Include the header in the consumer. This example uses the processor type generated from [loaded_rc.cir](../examples/loaded_rc.cir). Use the type printed for your circuit. Two different decks have distinct namespaces so both can be included in one program.
 
