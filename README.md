@@ -36,7 +36,13 @@ Compare two circuits during playback, isolate bass or drums and record a WAV. Th
 
 ## Development
 
-Follow the [build guide](docs/build.md) to install the test dependencies. Run `make verify` for circuit, recognition and browser checks.
+Follow the [build guide](docs/build.md) to install the test dependencies. Run `make verify` for circuit, recognition and browser checks. The following tools track development on `main`. See the [0.8.0 guide](https://github.com/mdmarinato/circuit2dsp/blob/v0.8.0/docs/build.md) for the published version.
+
+| Task | Guide |
+| --- | --- |
+| Inspect a schematic | [KiCad pin checks](docs/kicad-audit.md) · [Scan benchmarks](docs/scans.md) |
+| Compare recognition changes | [Compare two saved reports](docs/architecture.md#compare-two-recognition-runs) |
+| Verify a filter | [Symbolic response](docs/symbolic.md) · [Wave digital filter export](docs/engine-study.md) |
 
 [All guides](docs/README.md) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
