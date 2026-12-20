@@ -86,7 +86,7 @@ def decode(ink, kind, patch=None):
     return sorted(scores.items(), key=lambda item: item[1])[:3]
 
 
-def tiny_pairs(image, components):
+def tiny_pairs(image, components, *, native=None):
     """Read nearby pairs only when both fields are distinctive and uniquely owned."""
     try:
         import cv2
@@ -99,7 +99,12 @@ def tiny_pairs(image, components):
             continue
         left, top = max(0, x - 42), max(0, y - 35)
         area = pixels[top : v + 35, left : u + 65]
-        stats = cv2.connectedComponentsWithStats((area > 65).astype("uint8"))[2][1:]
+        mask = (area > 65).astype("uint8")
+        if native is not None:
+            # Isolate letters touching a long wire in the text mask only.
+            mask -= cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((11, 1), dtype=np.uint8))
+            mask -= cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((1, 20), dtype=np.uint8))
+        stats = cv2.connectedComponentsWithStats(mask)[2][1:]
         if len(stats) > 120:
             continue
         boxes = []
@@ -118,7 +123,7 @@ def tiny_pairs(image, components):
             if 5 <= ref[2] - ref[0] <= 25
             and 4 <= ref[3] - ref[1] <= 8
             and 3 <= value[0] - ref[2] <= 14
-            and value[3] == ref[3]
+            and abs(value[3] - ref[3]) <= int(native is not None)
             and 4 <= value[3] - value[1] <= 8
             and value[2] - value[0] >= 6
             and x - 15 <= left + ref[0] <= u + 15
@@ -126,24 +131,39 @@ def tiny_pairs(image, components):
         ]
         if len(pairs) != 1:
             continue
+        # An isolated leading digit or decimal may have been discarded as a
+        # small connected component. Test the original ink, before wire removal.
+        ref, value = pairs[0]
+        gutter = area[min(ref[1], value[1]):max(ref[3], value[3]), ref[2]:value[0]]
+        if (gutter > 65).any():
+            continue
         results = {}
         for field, (a, b, c, d) in zip(("id", "value"), pairs[0]):
             if min(a, b, area.shape[1] - c, area.shape[0] - d) < 1:
                 break
-            patch = area[b - 1 : d + 1, a - 1 : c + 1].astype(float)
-            options = decode(patch[1:-1, 1:-1], part["kind"] if field == "id" else "", patch)
+            kind = part["kind"] if field == "id" else ""
+            box = [left + a, top + b, left + c, top + d]
+            if native is None:
+                patch = area[b - 1 : d + 1, a - 1 : c + 1].astype(float)
+                options = decode(patch[1:-1, 1:-1], kind, patch)
+            else:
+                from .sampled_print import fit
+                scale = (native.width / image.width, native.height / image.height)
+                options = fit(native, scale, box, kind)
             if len(options) < 2:
                 break
             word, error = options[0]
-            if error > 0.065 or options[1][1] - error < 0.022 or options[1][1] < 1.4 * error:
+            gap = options[1][1] - error
+            if error > 0.065 or gap < (0.014 if native is not None else 0.022) or options[1][1] < 1.4 * error:
                 break
             evidence = part["fields"][field]
             if evidence["candidate"] not in (None, word):
                 break
             results[field] = {
-                "box": [left + a, top + b, left + c, top + d],
+                "box": box,
                 "raw": word,
-                "pass": "small_print",
+                "pass": "sampled_print" if native is not None else "small_print",
+                "margin": round(float(gap), 5),
                 "candidate": word,
                 "error": round(float(error), 5),
             }

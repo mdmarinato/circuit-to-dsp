@@ -69,6 +69,20 @@ The 0.7.0 reader tries small printed pairs after the normal OCR and wire checks.
 
 [Version 0.7.0](https://github.com/mdmarinato/circuit2dsp/actions/runs/49711551699) with tesseract 5.3.4 and the small-print reader produced exact Vult on **5/12** intact cases from OCR, including 4/4 at 144 DPI, 1/4 at 96 DPI and 0/4 at 72 DPI. Of 48 fields, 20 were correct, 0 incorrect and 28 unresolved. Providing reviewed labels yielded 12/12. All six controls stayed blocked, with zero false acceptances. The separate additional layouts retained 4/4 exact results and blocked both negative controls.
 
+### Source-grid label fitting
+
+Run `make recognition-report` and inspect `build/independent-scans.json`. With Tesseract 5.5.0 and RapidOCR off, the same 12 intact scans increased from 5 to **8 exact exports**. All 12 exported after label review. No incorrect draft passed on these scans. All six negative controls stayed blocked. Four additional intact layouts passed and both additional controls stayed blocked.
+
+| Resolution | Exact before | Exact after | Correct fields after |
+| --- | ---: | ---: | ---: |
+| 144 DPI | 4/4 | 4/4 | 16/16 |
+| 96 DPI | 1/4 | 4/4 | 16/16 |
+| 72 DPI | 0/4 | 0/4 | 0/16 |
+
+The [second reader](../circuit2dsp/sampled_print.py) projects small printed glyphs onto the native scan grid instead of comparing sharpened preview pixels. It tries several baselines, sizes and horizontal offsets. It requires an ID and value together, checks the original gap for dropped digits and records the fit error and margin to the next reading. These scores are relative image errors, not probabilities. Wire removal applies to text segmentation only. Conflicting readings, uncertain paths and incomplete labels still need review.
+
+This pass targets horizontal labels near 96 DPI on anchored raster PDFs. The 72 DPI digits and unit suffixes remain ambiguous. These layouts are development fixtures. Exact results on them do not imply arbitrary schematic recognition or physical equivalence.
+
 ### Earlier baseline
 
 Run `make recognition-report` to generate `build/independent-scans.json`. The suite digitizes KiCad and authored RC layouts with alternate values, rotated labels, a detour, a sideways capacitor, an open connection and a crossing conflict. It uses operator-provided anchors at 144, 96 and 72 DPI. In the baseline before the small-print reader, with Tesseract 5.5.0 alone, **2/12 intact cases exported using OCR labels**. Among the 48 label fields of intact cases, 11 were correct, 0 incorrect and 37 unresolved. The two cases use the KiCad fixture at 144 and 96 DPI. With optional RapidOCR, **3/12 exported using OCR labels**. Low-DPI runs include correlated variants of the same layouts. Scans from physical devices remain a separate measurement.
