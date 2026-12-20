@@ -11,6 +11,9 @@ module.exports=async function checkMusic(browser, url) {
     await page.goto(url+"/");
     await require("./check_groove.cjs")(page);
     await page.click("#perform");
+    assert.ok(await page.isDisabled("#freeze-traces"));
+    for(const id of ["trace-a","trace-b","music-trace-a","music-trace-b"])
+      assert.equal(await page.locator("#"+id).count(),1,"Comparison and music need separate canvases");
     async function start(){
       await page.click("#music-start");
       await page.waitForFunction(()=>!document.querySelector("#music-record").disabled);
@@ -31,18 +34,48 @@ module.exports=async function checkMusic(browser, url) {
     await page.selectOption("#choose-b","rlc-band-pass");
     assert.equal(await page.getAttribute("#hear-b","aria-pressed"),"true");
     assert.match(await page.innerText("#music-route"),/B · Series RLC band-pass/);
-    await page.waitForFunction(()=>["trace-a","trace-b","music-trace"].every(id=>
-      document.getElementById(id).getContext("2d").getImageData(0,0,480,76).data.some(x=>x)));
+    await page.waitForFunction(()=>["peak-a","peak-b","peak-out"].every(id=>
+      /\d+\.\d dBFS$/.test(document.getElementById(id).textContent)));
+    assert.ok(await page.evaluate(()=>["music-trace-a","music-trace-b","music-trace"].every(id=>
+      document.getElementById(id).getContext("2d").getImageData(0,0,480,76).data.some(x=>x))));
+    const freeze=page.locator("#freeze-traces");
+    await freeze.press("Enter");
+    assert.equal(await freeze.getAttribute("aria-pressed"),"true");
+    const snapshot=()=>page.evaluate(()=>["music-trace-a","music-trace-b","music-trace"].map((id,i)=>{
+      const canvas=document.getElementById(id);
+      const level=document.getElementById(["peak-a","peak-b","peak-out"][i]).textContent;
+      return [canvas.toDataURL(),level];
+    }));
+    const held=await snapshot();
+    const fit=page.locator("#fit-traces");
+    await fit.press("Enter");
+    const zoomed=await snapshot();
+    assert.deepEqual(zoomed.map(x=>x[1]),held.map(x=>x[1]));
+    const gain=parseInt(await page.innerText("#trace-scale"));
+    assert.ok([1,2,4,8,16,32,64].includes(gain));
+    if(gain>1) assert.notDeepEqual(zoomed,held);
+    await fit.press("Space");
+    assert.deepEqual(await snapshot(),held);
+    assert.equal(await page.innerText("#trace-scale"),"1×");
     await page.click("#hear-a");
     assert.equal(await page.getAttribute("#hear-a","aria-pressed"),"true");
     await page.click("#hear-b");
+    assert.deepEqual(await snapshot(),held);
+    assert.equal(await page.getAttribute("#music-record","aria-pressed"),"true");
+    await freeze.press("Space");
+    await page.waitForFunction(previous=>document.getElementById("music-trace").toDataURL()!==previous,held[2][0]);
+    assert.equal(await freeze.getAttribute("aria-pressed"),"false");
     await page.click("#music-bypass");
     assert.equal(await page.innerText("#music-route"),"Original input");
     await page.click("#hear-a");
     assert.equal(await page.getAttribute("#music-bypass","aria-pressed"),"false");
     assert.equal(await page.getAttribute("#music-record","aria-pressed"),"true");
     await page.waitForTimeout(600);
+    await freeze.click();
     await page.click("#music-stop");
+    assert.ok(await freeze.isDisabled());
+    assert.equal(await freeze.getAttribute("aria-pressed"),"false");
+    assert.equal(await page.innerText("#peak-out"),"−∞ dBFS");
     const downloading=page.waitForEvent("download");
     await page.click("#music-save");
     const wav=fs.readFileSync(await (await downloading).path());
@@ -99,22 +132,27 @@ module.exports=async function checkMusic(browser, url) {
     await start();
     await page.waitForTimeout(150);
     assert.equal(await page.innerText("#music-status"),"Playing.");
+    // A looped 1 kHz sine has a 0.5 left peak and a louder right channel.
+    // The dry output meter must show the left peak before monitor gain.
+    await page.selectOption("#channels","2");
+    const calibration=await page.evaluate(async()=>{
+      const samples=Float32Array.from({length:96},(_,i)=>(i%2?.875:.5)*Math.sin((i>>1)*Math.PI/24));
+      return Array.from(new Uint8Array(await pcmWav(samples,2,48000).arrayBuffer()));
+    });
+    await page.setInputFiles("#music-file",{name:"stereo.wav",mimeType:"audio/wav",buffer:Buffer.from(calibration)});
+    await page.click("#music-bypass");
+    await start();
+    await page.waitForFunction(()=>document.getElementById("peak-out").textContent==="-6.0 dBFS");
+    await page.click("#music-bypass");
     await page.selectOption("#music-mode","keys");
     assert.ok(await page.isDisabled("#music-stop"));
+    await page.selectOption("#channels","1");
     await page.evaluate(()=>{
       window.portMock={id:"p1",name:"Test keys"};
       Object.defineProperty(navigator,"requestMIDIAccess",{value:async options=>{
         if (options.sysex!==false) throw Error("Unexpected MIDI permission");
         return {inputs:new Map([["p1",portMock]])};
       }});
-      navigator.mediaDevices.getUserMedia=async()=>{
-        const ctx=window.testAudio=new AudioContext();
-        const stream=ctx.createMediaStreamDestination(), voice=ctx.createOscillator();
-        voice.connect(stream);
-        voice.start();
-        window.trackMock=stream.stream.getAudioTracks()[0];
-        return stream.stream;
-      };
     });
     await page.click("#music-midi");
     await start();
@@ -132,13 +170,7 @@ module.exports=async function checkMusic(browser, url) {
     assert.equal(await c.getAttribute("aria-pressed"),"true");
     await dispatch([176,123,0]);
     assert.equal(await c.getAttribute("aria-pressed"),"false");
-    await page.selectOption("#music-mode","line");
-    assert.equal(await page.evaluate(()=>portMock.onmidimessage),null);
-    await start();
-    assert.equal(await page.evaluate(()=>trackMock.readyState),"live");
-    await page.click("#music-close");
-    assert.equal(await page.evaluate(()=>trackMock.readyState),"ended");
-    await page.evaluate(()=>testAudio.close());
+    await checkMicrophone(page,start);
     assert.deepEqual(posts,[]);
     const result=await page.evaluate(()=>{
       // At 10 kHz the third harmonic folds to 18 kHz in a 48 kHz session.
@@ -168,3 +200,89 @@ module.exports=async function checkMusic(browser, url) {
     console.log("Music controls, local WAV, simulated MIDI and audio input passed",result);
   } finally {await page.close();}
 };
+
+async function checkMicrophone(page,start) {
+  await page.evaluate(()=>{
+    // Tap the signal sent to the speakers, independently of the recorded mix.
+    const connect=AudioNode.prototype.connect;
+    AudioNode.prototype.connect=function(node,...args) {
+      if (this.context instanceof AudioContext && node===this.context.destination) {
+        window.meter=this.context.createAnalyser();
+        connect.call(this,meter);
+      }
+      return connect.call(this,node,...args);
+    };
+    window.outputPeak=()=>{
+      const samples=new Float32Array(meter.fftSize);
+      meter.getFloatTimeDomainData(samples);
+      return Math.max(...samples.map(Math.abs));
+    };
+    const ctx=window.testAudio=new AudioContext({sampleRate:48000});
+    const source=ctx.createMediaStreamDestination(), tone=ctx.createOscillator();
+    tone.connect(source);
+    tone.start();
+    window.requests=0;
+    navigator.mediaDevices.getUserMedia=async()=>{
+      if (++requests===1) throw new DOMException("Blocked","NotAllowedError");
+      const stream=source.stream.clone();
+      if (requests===2) {
+        window.lateTrack=stream.getAudioTracks()[0];
+        return new Promise(resolve=>{window.grant=()=>resolve(stream);});
+      }
+      window.trackMock=stream.getAudioTracks()[0];
+      return stream;
+    };
+  });
+  const monitor=page.locator("#monitor-input");
+  const enable=page.getByRole("button",{name:"Enable mic"});
+  await page.selectOption("#music-mode","line");
+  assert.equal(await page.evaluate(()=>portMock.onmidimessage),null);
+  assert.equal(await page.evaluate(()=>requests),0);
+  assert.ok(await monitor.isDisabled());
+  await enable.press("Enter");
+  await page.waitForFunction(()=>document.getElementById("music-status").textContent.includes("access denied"));
+  assert.ok(await page.isDisabled("#music-record"));
+  await enable.click();
+  await page.waitForFunction(()=>window.grant!==undefined);
+  assert.ok(await monitor.isDisabled());
+  await page.click("#music-stop");
+  await start();
+  await page.evaluate(()=>grant());
+  await page.waitForFunction(()=>lateTrack.readyState==="ended");
+  assert.equal(await page.evaluate(()=>trackMock.readyState),"live");
+  assert.ok(!await monitor.isChecked());
+  await page.click("#music-bypass");
+  await page.waitForFunction(()=>parseFloat(document.getElementById("peak-out").textContent)>-.1);
+  await page.click("#music-record");
+  await page.waitForTimeout(250);
+  assert.equal(await page.evaluate(()=>outputPeak()),0);
+  await page.click("#music-record");
+  const download=page.waitForEvent("download");
+  await page.click("#music-save");
+  const wave=fs.readFileSync(await (await download).path());
+  let peak=0;
+  for (let i=44;i+1<wave.length;i+=2) peak=Math.max(peak,Math.abs(wave.readInt16LE(i)));
+  assert.ok(peak>30000,"Muted monitoring must preserve the full dry recording");
+  await monitor.press("Space");
+  await page.waitForFunction(()=>outputPeak()>.1);
+  await monitor.press("Space");
+  await page.waitForFunction(()=>outputPeak()<1e-6);
+  await monitor.check();
+  await page.click("#store-preset");
+  await page.click("#music-stop");
+  assert.equal(await page.evaluate(()=>trackMock.readyState),"ended");
+  assert.ok(!await monitor.isChecked());
+  await start();
+  await page.click("#recall-preset");
+  assert.ok(!await monitor.isChecked());
+  assert.ok(await page.isVisible("#mic-live"));
+  await page.evaluate(()=>trackMock.dispatchEvent(new Event("ended")));
+  assert.ok(await monitor.isDisabled());
+  assert.ok(await page.isHidden("#mic-live"));
+  assert.ok(await page.isDisabled("#music-record"));
+  assert.equal(await page.evaluate(()=>trackMock.readyState),"ended");
+  await start();
+  await page.click("#music-close");
+  assert.equal(await page.evaluate(()=>trackMock.readyState),"ended");
+  await page.evaluate(()=>testAudio.close());
+}

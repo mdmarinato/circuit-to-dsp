@@ -87,6 +87,40 @@ module.exports=async function checkGroove(page) {
       reference:rms(replaceA({listenB:true}).pcm,high),
       half:rms(half.pcm,expected)
     };
+    // Change the audible B twice during one fade. The last selection wins.
+    function replaceB() {
+      const engine=new PerformanceEngine({mode:'line',channels:1,controls:{...controls,listenB:true},
+        config:circuit('rc-low-pass'),reference:circuit('rc-low-pass')});
+      const input=Float32Array.from({length:1024},(_,i)=>.2*Math.cos(i*.11));
+      const pcm=new Float32Array(input.length);
+      for (let i=0;i<input.length;i+=128) {
+        if (i===128) engine.setReference(circuit('rc-high-pass'));
+        if (i===256) {
+          engine.setReference(circuit('rlc-band-pass'));
+          engine.setReference(circuit('rc-low-pass'));
+        }
+        engine.render([input.subarray(i,i+128)],[new Float32Array(128)],pcm.subarray(i,i+128));
+      }
+      function response(id,start) {
+        const samples=simulate(library.find(item=>item.id===id).netlist,input.subarray(start));
+        return i=>samples[i-start-7]??0;
+      }
+      const first=response('rc-low-pass',0), second=response('rc-high-pass',128), last=response('rc-low-pass',368);
+      return rms(pcm,Float32Array.from(pcm,(_,i)=>{
+        if (i<128) return first(i);
+        if (i<368) return first(i)+(second(i)-first(i))*(i-127)/240;
+        if (i<608) return second(i)+(last(i)-second(i))*(i-367)/240;
+        return last(i);
+      }));
+    }
+    // The scope covers the most recent 480 frames even for short file loops.
+    const samples=Float32Array.from({length:173},(_,i)=>.4*Math.sin(i*.3));
+    const loop=new PerformanceEngine({mode:'file',samples:[samples],channels:1,
+      config:circuit('rc-high-pass'),controls:{...controls,loop:true}});
+    const take=new Float32Array(1024);
+    loop.render([],[new Float32Array(1024)],take);
+    const scopeError=rms(take.slice(-480),Float32Array.from({length:480},
+      (_,i)=>loop.scope[4*((i+loop.cursor)%480)+3]));
     const isolation=[];
     for (const route of ['send','parallel']) {
       const bass={part:'bass',route}, drums={part:'drums',route};
@@ -98,7 +132,7 @@ module.exports=async function checkGroove(page) {
         drums:rms(render('rc-low-pass',drums)),
         toneLeak:rms(render('rc-low-pass',{...drums,drumLevel:0}))});
     }
-    return {ab,rates,replacement,isolation,low:rms(low),high:rms(high),difference:rms(low,high),
+    return {ab,rates,replacement,referenceSwap:replaceB(),scopeError,isolation,low:rms(low),high:rms(high),difference:rms(low,high),
       dry:rms(original('rc-low-pass'),original('rc-high-pass')),
       kit:rms(render('rc-high-pass',{part:'drums'})),
       mute:rms(render('rc-high-pass',{part:'drums',drums:'off'})),
@@ -112,6 +146,8 @@ module.exports=async function checkGroove(page) {
   const {half,...unaffected}=result.replacement;
   assert.deepEqual(unaffected,{dry:0,parallel:0,reference:0});
   assert.ok(half<1e-7,'Only the wet signal should fade in over 240 frames');
+  assert.ok(result.referenceSwap<1e-7,'B replacement error: '+result.referenceSwap);
+  assert.equal(result.scopeError,0,'Looping must not rewind the trace history');
   assert.ok(result.kit>.001 && result.routing>.005);
   assert.equal(result.mute,0);
   for (const mix of result.isolation) {

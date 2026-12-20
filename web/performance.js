@@ -166,12 +166,24 @@ globalThis.PerformanceEngine = (() => {
       this.wet=controls.wet;
       // One continuous 10 ms window of source, A, B and recorded mix (left channel).
       this.scope=new Float32Array(480*4);
+      this.cursor=0;
       this.blend=controls.listenB && reference?1:0;
       this.configure(config);
       if (reference) this.setReference(reference);
     }
     setReference(config) {
-      this.reference=Array.from({length:this.count},(_,i)=>channel(config,i));
+      const next=Array.from({length:this.count},(_,i)=>channel(config,i));
+      // Keep at most two B paths running. Finish the current 5 ms crossfade
+      // before moving to the latest selection, even across worklet blocks.
+      if (this.previousB) {
+        this.pendingB=next;
+        return;
+      }
+      if (this.reference && this.blend>0) {
+        this.previousB=this.reference;
+        this.fadeB=0;
+      }
+      this.reference=next;
     }
     configure(config) {
       this.fade=this.voices?0:1;
@@ -194,7 +206,7 @@ globalThis.PerformanceEngine = (() => {
         }
         const target=c.listenB && this.reference?1:0;
         this.blend+=Math.max(-1/480,Math.min(1/480,target-this.blend));
-        const offset=(this.position%480)*4;
+        const offset=this.cursor*4;
         this.wet+=(c.wet-this.wet)*.004;
         this.level+=(c.volume-this.level)*.004;
         if (this.fade<1) this.fade=Math.min(1,this.fade+1/240);
@@ -210,7 +222,9 @@ globalThis.PerformanceEngine = (() => {
           // Both circuits advance on the same input even when only one is heard.
           const dry=this.dry[j](u);
           const a=this.voices[j](dry,c,this.wet,parallel,source,this.scope,offset+1,this.fade);
-          const b=this.reference?this.reference[j](dry,c,this.wet,parallel,u,this.scope,offset+2):a;
+          const old=this.previousB?.[j](dry,c,this.wet,parallel,u,this.scope,offset+2);
+          let b=this.reference?this.reference[j](dry,c,this.wet,parallel,u,this.scope,offset+2):a;
+          if (this.previousB) b=old+(b-old)*(this.fadeB+1)/240;
           const mixed=this.blend===1?b:a+(b-a)*this.blend;
           if (!j) {
             this.scope[offset]=dry;
@@ -219,6 +233,14 @@ globalThis.PerformanceEngine = (() => {
           pcm[i*this.count+j]=mixed;
           output[j][i]=mixed*this.level;
         }
+        if (this.previousB && ++this.fadeB===240) {
+          this.previousB=this.pendingB?this.reference:null;
+          if (this.pendingB) this.reference=this.pendingB;
+          this.pendingB=null;
+          this.fadeB=0;
+        }
+        // Looping a file rewinds its read head, never the display history.
+        this.cursor=(this.cursor+1)%480;
         this.position++;
       }
     }
