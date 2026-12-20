@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ ! ${1:-} =~ ^[0-9a-f]{40}$ || $# -gt 2 ]]; then
-    printf 'Usage: %s <40-character commit SHA> [Git ref]\n' "$0" >&2
+mode=${3:-}
+if [[ ! ${1:-} =~ ^[0-9a-f]{40}$ || $# -gt 3 ||
+      ( -n $mode && $mode != --dry-run && $mode != --public ) ]]; then
+    printf 'Usage: %s <40-character commit SHA> [Git ref] [--dry-run|--public]\n' "$0" >&2
     exit 2
 fi
 
 revision=$1
 ref=${2:-refs/heads/main}
+git check-ref-format --allow-onelevel "$ref" || exit 2
 service=circuit2vult.service
 checkout=$(systemctl show "$service" --property=WorkingDirectory --value)
 if [[ -z $checkout || ! -d $checkout ]]; then
@@ -15,43 +18,76 @@ if [[ -z $checkout || ! -d $checkout ]]; then
     exit 1
 fi
 cd "$checkout"
-if [[ -n $(git status --porcelain) ]]; then
+root=$(git rev-parse --show-toplevel)
+if [[ ! $root -ef . ]]; then
+    printf 'The service directory must be the root of its Git checkout.\n' >&2
+    exit 1
+fi
+exec 9<"$(git rev-parse --git-dir)"
+flock -n 9 || { printf 'Another deployment is running.\n' >&2; exit 1; }
+changes=$(git status --porcelain)
+if [[ -n $changes ]]; then
     printf 'The deployment checkout has local changes. Commit or stash them first.\n' >&2
     exit 1
 fi
 
 previous_revision=$(git rev-parse HEAD)
 previous_branch=$(git symbolic-ref --quiet --short HEAD || true)
-git fetch --no-tags origin "$ref"
+git fetch --no-tags -- origin "$ref"
 if [[ $(git rev-parse "FETCH_HEAD^{commit}") != "$revision" ]]; then
     printf 'Commit %s does not match the fetched ref %s.\n' "$revision" "$ref" >&2
     exit 1
 fi
 
+# Check the runtime before touching the active checkout.
+for tool in node tesseract .venv/bin/python node_modules/.bin/vultc; do
+    command -v "$tool" >/dev/null || { printf 'Missing %s.\n' "$tool" >&2; exit 1; }
+done
+tesseract --list-langs | grep -Fx eng >/dev/null || { printf 'Install Tesseract English data.\n' >&2; exit 1; }
+git show "$revision:package-lock.json" | node -e '
+    const lock = JSON.parse(require("fs").readFileSync(0, "utf8"));
+    const expected = lock.packages["node_modules/vult"].version;
+    if (parseInt(process.versions.node) < 22 || require("./node_modules/vult/package.json").version !== expected)
+        throw new Error("Use Node.js 22 or later and Vult " + expected);
+'
+.venv/bin/python -c 'import cv2, numpy, pdfplumber'
+if [[ $mode == --dry-run ]]; then
+    printf 'Preflight passed for %s. Current revision is %s. No restart requested.\n' "$revision" "$previous_revision"
+    exit 0
+fi
+
+restart_attempted=0
 rollback() {
     local exit_code=$?
-    trap - EXIT
-    if (( exit_code != 0 )); then
+    trap - EXIT HUP INT TERM
+    if (( exit_code != 0 )) && [[ $(git rev-parse HEAD) == "$revision" ]]; then
         printf 'Deployment failed. Restoring %s.\n' "$previous_revision" >&2
-        if [[ -n $previous_branch ]]; then
-            git switch "$previous_branch" || exit "$exit_code"
+        if [[ -n $previous_branch && $(git rev-parse "refs/heads/$previous_branch") == "$previous_revision" ]]; then
+            git switch --no-overwrite-ignore "$previous_branch" || exit "$exit_code"
         else
-            git switch --detach "$previous_revision" || exit "$exit_code"
+            git switch --no-overwrite-ignore --detach "$previous_revision" || exit "$exit_code"
         fi
-        sudo systemctl restart "$service" || printf 'Could not restart the restored service.\n' >&2
+        if (( restart_attempted )); then
+            sudo systemctl restart "$service" || printf 'Could not restart the restored service.\n' >&2
+        fi
     fi
     exit "$exit_code"
 }
 
-# Obtain authorization before changing the service checkout.
-sudo -v
-trap rollback EXIT
-git switch --detach "$revision"
-.venv/bin/python -m circuit2dsp.spice_runtime --prepare
-.venv/bin/python scripts/prepare_reference.py
-sudo systemctl restart "$service"
+if [[ $revision != "$previous_revision" ]]; then
+    sudo -v
+    trap rollback EXIT
+    trap 'exit 130' HUP INT TERM
+    git switch --no-overwrite-ignore --detach "$revision"
+    .venv/bin/python -m circuit2dsp.spice_runtime --prepare
+    .venv/bin/python scripts/prepare_reference.py
+    restart_attempted=1
+    sudo systemctl restart "$service"
+else
+    printf 'Already at %s. Checking the service without a restart.\n' "$revision"
+fi
 
-python3 - <<'PY'
+.venv/bin/python - <<'PY'
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -127,5 +163,11 @@ for name in ("high_pass_scan", "high_pass_open_scan"):
 PY
 
 .venv/bin/python scripts/check_deployment.py
-trap - EXIT
+trap - EXIT HUP INT TERM
 printf 'Deployed %s. Previous revision: %s.\n' "$revision" "$previous_revision"
+
+if [[ $mode == --public ]]; then
+    # A proxy or cache error should never roll back a healthy origin.
+    .venv/bin/python scripts/check_deployment.py --public
+    .venv/bin/python scripts/check_public.py
+fi

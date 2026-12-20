@@ -10,6 +10,8 @@ Original Circuit2DSP code uses the [MIT License](../LICENSE). Before packaging, 
 
 | Project | Use here | License |
 | --- | --- | --- |
+| [chowdsp_wdf](https://github.com/Chowdhury-DSP/chowdsp_wdf/blob/3c9265b73f441f79f66cd7f9e3625f56c0e99881/LICENSE) | Optional [local WDF comparison](engine-study.md#optional-third-implementation) only | BSD-3-Clause. Preserve the additional [MIT notice](https://github.com/Chowdhury-DSP/chowdsp_wdf/blob/3c9265b73f441f79f66cd7f9e3625f56c0e99881/single_include/chowdsp_wdf/chowdsp_wdf.h#L1403) by Stefano D’Angelo. |
+| [SchematicNetlist](https://github.com/sphrd/SchematicNetlist/blob/16083934b8eecf345b212d174865a4ceb2b70368/LICENSE) | Optional [PDF reader comparison](reader-study.md) from a separate checkout | MIT |
 | [Pedalboard](https://github.com/spotify/pedalboard) | Optional Linux VST3 test host, installed separately | [GPL-3.0](https://github.com/spotify/pedalboard/blob/master/LICENSE) |
 | [DISTRHO Plugin Framework](https://github.com/DISTRHO/DPF/tree/4238e1c7f0351bbe488d79f0899c540543ac7583) | Optional local VST3, CLAP and LADSPA builds | [ISC](https://github.com/DISTRHO/DPF/blob/4238e1c7f0351bbe488d79f0899c540543ac7583/LICENSE). Preserve all applicable format and framework notices. |
 | Vult, by Leonardo Laguna Ruiz | Locked compiler used for the RC kernels and standalone instrument | MIT. [License distributed with Vult 0.4.15](https://cdn.jsdelivr.net/npm/vult@0.4.15/LICENSE). |
