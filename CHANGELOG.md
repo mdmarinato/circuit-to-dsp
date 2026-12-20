@@ -4,7 +4,7 @@
 
 ## Unreleased
 
-- Verify [capacitive coupling between diode stages](docs/validation.md#reactive-diode-comparison) against ngspice before CLI export.
+- Verify [input and interstage capacitors in two-shunt diode ladders](docs/validation.md#reactive-diode-comparison) against ngspice before CLI export.
 
 See the [roadmap](docs/roadmap.md#status-and-next-work) for pending verification and coverage.
 
