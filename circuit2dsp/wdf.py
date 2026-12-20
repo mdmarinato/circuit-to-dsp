@@ -75,18 +75,23 @@ def wdf_namespace(graph):
     return f"circuit2dsp::wdf_{key}"
 
 
-def wdf_source(tree, namespace):
+def wave_equations(tree, *, vult=False):
     """Emit adapted voltage waves. Only generated indices and numeric values enter C++."""
     members, up, down, stores = [], [], [], []
+    constant = "val" if vult else "static constexpr double"
+    reflected = "val" if vult else "const double"
+    incident = "val" if vult else "[[maybe_unused]] const double"
     for i, (kind, value) in enumerate(tree.ports):
         impedance = {"r": repr(value), "c": f"1.0 / (2.0 * SampleRate * {value!r})",
                      "l": f"2.0 * SampleRate * {value!r}"}[kind]
-        members.append(f"static constexpr double z{i} = {impedance};")
+        if vult:
+            impedance = impedance.replace("SampleRate", "48000.0")
+        members.append(f"{constant} z{i} = {impedance};")
         if kind == "r":
-            up.append(f"constexpr double b{i} = 0.0;")
+            up.append(f"val b{i} = 0.0;" if vult else f"constexpr double b{i} = 0.0;")
         else:
-            members.append(f"double state{i} = 0.0;")
-            up.append(f"const double b{i} = state{i};")
+            members.append(f"mem state{i};" if vult else f"double state{i} = 0.0;")
+            up.append(f"{reflected} b{i} = state{i};")
             sign = "-" if kind == "l" else ""
             stores.append(f"state{i} = {sign}a{i};")
 
@@ -103,15 +108,47 @@ def wdf_source(tree, namespace):
             b = f"(z{j} * b{i} + z{i} * b{j}) / (z{i} + z{j})"
             first = f"a{k} + b{k} - b{i}"
             second = f"a{k} + b{k} - b{j}"
-        members.append(f"static constexpr double z{k} = {z};")
-        up.append(f"const double b{k} = {b};")
-        down.append(f"[[maybe_unused]] const double a{j} = {second};")
-        down.append(f"[[maybe_unused]] const double a{i} = {first};")
+        members.append(f"{constant} z{k} = {z};")
+        up.append(f"{reflected} b{k} = {b};")
+        down.append(f"{incident} a{j} = {second};")
+        down.append(f"{incident} a{i} = {first};")
 
-    setup = "\n    ".join(members)
-    root = f"const double a{tree.root} = 2.0 * x - b{tree.root};"
-    steps = "\n        ".join([*up, root, *reversed(down), *stores])
-    return processor(namespace, setup, steps + f"\n        return 0.5 * (a{tree.probe} + b{tree.probe});")
+    root = f"{reflected} a{tree.root} = 2.0 * x - b{tree.root};"
+    output = f"return 0.5 * (a{tree.probe} + b{tree.probe});"
+    return members, [*up, root, *reversed(down), *stores, output]
+
+
+def wdf_source(tree, namespace):
+    members, steps = wave_equations(tree)
+    return processor(namespace, "\n    ".join(members), "\n        ".join(steps))
+
+
+def wdf_vult(tree):
+    """Generate the same voltage waves at Studio's fixed sample rate."""
+    members, steps = wave_equations(tree, vult=True)
+    return "\n".join([
+        "// Circuit2DSP wave digital filter, 48000 Hz. Fixed component values.",
+        "fun filter_sample(x:real, setting:real) : real {",
+        *(f"  {line}" for line in members + steps),
+        "}",
+        "fun process(x:real) : real { return filter_sample(x, 1.0); }",
+        "fun noteOn(note:int, velocity:int, channel:int) {}",
+        "fun noteOff(note:int, channel:int) {}",
+        "fun controlChange(control:int, value:int, channel:int) {}", "",
+    ])
+
+
+def studio_wdf(graph):
+    """Bound the work for an interactive export. Never substitute a different solver."""
+    parts = graph["components"]
+    if len(parts) > 32:
+        raise Unsupported("Studio WDF supports up to 32 parts.")
+    if any(part["kind"] not in {"r", "l", "c"} for part in parts):
+        raise Unsupported("WDF requires fixed resistors, inductors and capacitors.")
+    if any(not 1e-15 <= part["value"] <= 1e12 for part in parts):
+        raise Unsupported("WDF values must be between 1e-15 and 1e12 in SI units.")
+    tree = reduce_graph(graph)
+    return {"vult": wdf_vult(tree), "cpp": wdf_source(tree, wdf_namespace(graph))}
 
 
 OVERSAMPLE = 8
