@@ -91,3 +91,16 @@ CHOWDSP_WDF_HEADER=build/chowdsp_wdf.h python -m unittest discover -s tests -p t
 ```
 
 For a single tree, `--wdf-header build/chowdsp_wdf.h` on the automatic CLI requests the extra comparison and implies `--wdf`.
+
+### Time the generated code
+
+The [local benchmark](../scripts/benchmark_wdf.cpp) sends a 997 Hz sine to two independent channels at 48 kHz, with half amplitude on the right. It warms up for 32 blocks, then measures 2,000 stereo blocks of 128 frames. The checksum consumes the output. Different delays change the checksum.
+
+```sh
+python circuit2vult/circuit2vult.py examples/series_rlc.cir --wdf --out build/timed
+ns=$(python -c 'import json; print(json.load(open("build/timed/report.json"))["wdf"]["processor"].rsplit("::", 1)[0])')
+c++ -std=c++17 -O3 -Ibuild/timed -DWDF_NAMESPACE="$ns" scripts/benchmark_wdf.cpp -o build/bench
+build/bench
+```
+
+The oversampled path groups both passes by polyphase index, skips known zero taps and reads prior frames before advancing the circuit. Three alternating runs on a shared x86-64 Linux host with GCC 14.2 gave median block times of 206–236 µs for [the original loops](https://github.com/mdmarinato/circuit2dsp/tree/7715c9b) and 89–98 µs for the grouped loops. The largest grouped block took 3.15 ms, longer than the 2.67 ms audio deadline. These are wall-clock observations including scheduler interference. Keep the native path available and retest under realistic load on the intended device.

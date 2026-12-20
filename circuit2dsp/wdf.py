@@ -142,34 +142,38 @@ class Oversampled48 final {{
         {taps}
     }};
     Circuit<48000 * factor> core;
-    double input[{LATENCY+1}]{{}}, filtered[length]{{}};
-    int inHead = 0, outHead = 0;
+    static constexpr int frames = {LATENCY+1};
+    double input[frames]{{}}, filtered[frames][factor]{{}};
+    int head = 0;
 
 public:
     static constexpr int latencyFrames = {LATENCY};
     void reset() noexcept {{ *this = Oversampled48{{}}; }}
 
     double processSample(double x) noexcept {{
-        input[inHead] = x;
-        double y = 0.0;
-        for (int phase = 0; phase < factor; ++phase) {{
-            double up = 0.0;
-            int j = inHead;
-            for (int k = phase; k < length; k += factor) {{
-                up += taps[k] * input[j];
-                if (--j < 0) j = latencyFrames;
+        // The center is the only nonzero tap of phase zero. All other
+        // decimation phases read completed frames, including after wrap.
+        input[head] = x;
+        const int center = (head + frames - latencyFrames / 2) % frames;
+        double up[factor]{{}}, down[factor]{{}};
+        up[0] = taps[length / 2] * input[center];
+        down[0] = taps[length / 2] * filtered[center][0];
+        int frame = head;
+        for (int k = 0; k < latencyFrames; ++k) {{
+            const double sample = input[frame];
+            if (--frame < 0) frame = frames - 1;
+            for (int p = 1; p < factor; ++p) {{
+                const double weight = taps[k * factor + p];
+                up[p] += weight * sample;
+                down[p] += weight * filtered[frame][factor - p];
             }}
-            filtered[outHead] = core.processSample(factor * up);
-            if (phase == 0) {{
-                int pos = outHead;
-                for (int k = 0; k < length; ++k) {{
-                    y += taps[k] * filtered[pos];
-                    if (--pos < 0) pos = length - 1;
-                }}
-            }}
-            if (++outHead == length) outHead = 0;
         }}
-        if (++inHead > latencyFrames) inHead = 0;
+        double y = 0.0;
+        for (int p = 0; p < factor; ++p) {{
+            filtered[head][p] = core.processSample(factor * up[p]);
+            y += down[p];
+        }}
+        if (++head == frames) head = 0;
         return y;
     }}
 }};"""
