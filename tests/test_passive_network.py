@@ -61,6 +61,24 @@ class PassiveNetworks(unittest.TestCase):
                 self.assertTrue(compare_filter(name, net, analyze_netlist(reversed_net.encode())["source"]).passou)
         self.assertTrue(compare_filter("divider", "R1 in out 2k\nR2 out 0 1k").passou)
 
+    def test_reuse_output_drop_without_overwriting_old_state(self):
+        net = (ROOT / "examples/parallel_resonator.cir").read_text()
+        for cap in ("out 0", "0 out"):
+            for coil in ("out 0", "0 out"):
+                with self.subTest(cap=cap, coil=coil):
+                    variant = net.replace("C1 out 0", "C1 " + cap).replace("L1 out 0", "L1 " + coil)
+                    source = analyze_netlist(variant.encode())["source"]
+                    self.assertEqual(source.count("2.0 * y"), 1)
+                    self.assertEqual(source.count(" * "), 4)
+                    self.assertLess(source.index("val next_1"), source.index("hist_0 = next_0"))
+                    self.assertTrue(compare_filter("resonator", net, source).passou)
+        bridge = (ROOT / "examples/bridge_rc.cir").read_bytes()
+        source = analyze_netlist(bridge)["source"]
+        self.assertNotIn("twice_out", next(line for line in source.splitlines() if "val next_0" in line))
+        self.assertIn("twice_out", next(line for line in source.splitlines() if "val next_1" in line))
+        bad = source.replace("2.0 * y", "1.98 * y")
+        self.assertFalse(compare_filter("changed drop", bridge.decode(), bad).passou)
+
     def test_invalid_graph_and_incomplete_evidence(self):
         for text in ("R1 in out 1k\nC1 out 0 10n\nR2 out dangling 22k",
                      "R1 in a 10k\nR2 a 0 1k\nC1 out 0 1n\nR3 out 0 22k",

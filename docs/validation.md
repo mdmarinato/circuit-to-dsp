@@ -119,6 +119,8 @@ The [input coupling test](../tests/test_diodes.py) replaces R1 in the grounded l
 
 After checking the specialized models, the converter can solve connected networks of fixed resistors, inductors and capacitors by stamping each branch into a nodal matrix. It solves for the node voltages as functions of IN and the reactive states, then emits a 48 kHz trapezoidal update. This path supports up to 32 branches, 12 unknown node voltages and 12 reactive states. It rejects open terminals, disconnected networks, ill-conditioned matrices and undamped or redundant states. The limits apply to this exporter, independently of scan recognition.
 
+The linear [Vult generator](../circuit2dsp/passive.py) reuses the solved OUT voltage when a capacitor or inductor connects OUT to ground. Its signed voltage is already available. Floating branches retain their own matrix rows. All next states are computed before writing any history. Only exact zero coefficients are dropped. This reduces the parallel resonator from nine to four multiplications in the emitted source. The [tests](../tests/test_passive_network.py) check all four orientations, the floating RC bridge and an incorrect voltage factor. Source operation counts do not measure runtime.
+
 The [CLI comparison](build.md#experimental-cli-validation) checks a resistive divider, an RC bridge, a loaded RL filter and a parallel RLC resonator. Reversing the branch directions and ordering preserves the measured responses. Changing only the Vult bridge capacitor from 47 nF to 68 nF fails the comparison. Studio uses stored SPICE points for matching library configurations and reports the comparison scope for uploads.
 
 ### Series RLC output models
