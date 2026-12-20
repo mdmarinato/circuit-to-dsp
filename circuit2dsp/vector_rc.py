@@ -407,6 +407,11 @@ def trace_vector_rc(page):
             reject("ground symbol does not terminate on a wire")
         label_net(point, "0")
 
+    kicad_wires = set()
+    if kicad and not bare_monochrome:
+        kicad_wires = {orthogonal_segment((line["x0"], line["top"]), (line["x1"], line["bottom"]))
+                       for line in wire_lines}
+
     for node, pattern in [("in", "IN"), ("out", "OUT"), ("0", "GND|0")]:
         labels = [word for word in words if re.fullmatch(pattern, word["text"], re.I)]
         if not labels and node == "0" and ground_leads:
@@ -414,10 +419,20 @@ def trace_vector_rc(page):
         if len(labels) != 1:
             reject("supply IN and OUT labels and a GND label or connected ground symbol")
         label = labels[0]
-        anchor = (label["x0"], label["bottom"]) if bare_monochrome and label["upright"] else word_center(label)
+        corner = (label["x0"], label["bottom"])
+        anchor = corner if bare_monochrome and label["upright"] else word_center(label)
         points = sorted((dist(anchor, p), p) for p in vertices)
-        if points[0][0] > 30 * scale or (len(points) > 1 and points[1][0] - points[0][0] < 2 * scale):
+        if points[0][0] > 30 * scale:
             reject("ambiguous net label")
+        nearby = tuple(sorted(p for distance, p in points if distance - points[0][0] < 2 * scale))
+        if len(nearby) > 1:
+            # A KiCad label can be centered between both ends of a short lead.
+            # Resolve only a single wire with a distinct endpoint at the text origin.
+            if nearby not in kicad_wires or not label["upright"]:
+                reject("ambiguous net label")
+            points = sorted((dist(corner, p), p) for p in vertices)
+            if points[0][1] not in nearby or points[0][0] > 0.15 or points[1][0] - points[0][0] < 2 * scale:
+                reject("ambiguous net label")
         label_net(points[0][1], node)
 
     if len(nets) != len(wires):
@@ -433,8 +448,7 @@ def trace_vector_rc(page):
     if bare_monochrome:
         wire_ends = {point for point in vertices if len(endpoint_segments(point)) > 1}
     elif kicad:
-        wire_ends = {point for line in wire_lines
-                     for point in orthogonal_segment((line["x0"], line["top"]), (line["x1"], line["bottom"]))}
+        wire_ends = {point for wire in kicad_wires for point in wire}
     for kind,terminals,unit in [('R',rp,r'(?:ohms?|Ω)?'),('C',cp,r'F?')]:
         source_terminals = terminals
         if kicad:
