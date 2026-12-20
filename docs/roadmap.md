@@ -12,7 +12,7 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
-The [automatic CLI](build.md#automatic-conversion) uses the Studio graph reader and verifies the generated model before writing an export. The [native KiCad reader](build.md#native-kicad-input-and-reference-checks) supports single-sheet RLC, ideal amplifier and supported diode designs as inputs or independent references. Open leads, joined inductor terminals and reversed follower inputs remain blocked. Single-port and grounded two-shunt RC diode exports require two [transient checks](validation.md#reactive-diode-comparison). Tests cover both orientations of capacitors and inductors connected to IN.
+The [automatic CLI](build.md#automatic-conversion) uses the Studio graph reader and verifies the generated model before writing an export. The [native KiCad reader](build.md#native-kicad-input-and-reference-checks) supports single-sheet RLC, ideal amplifier and supported diode designs as inputs or independent references. Open leads, joined inductor terminals and reversed follower inputs remain blocked. The optional [KiCad pin audit](kicad-audit.md) compares XML and paired PDF imports with OrCAD PCB II exports. Single-port and grounded two-shunt RC diode exports require two [transient checks](validation.md#reactive-diode-comparison). Tests cover both orientations of capacitors and inductors connected to IN.
 
 [Release 0.8.0](../downloads/v0.8.0/README.md) combines verified exports with continuous [A/B playback](controls.md#play-music). The next checks cover independent drawings, physical interfaces and end-to-end latency.
 
