@@ -19,7 +19,15 @@ Run `CIRCUIT_PREFIX=1 python scripts/check_studio.py` to check the legacy Freefo
 
 The Circuit2DSP check requires Playwright for Node, Chromium and the ngspice shared library. Playwright is pinned in package-lock.json. Chromium defaults to `/usr/bin/chromium` and can be set with `CHROMIUM_PATH`. It compares 48 kHz impulse responses from the browser solver and compiled Vult, and checks gain and phase against ngspice for the loaded RC ladder, the three series RLC outputs, the ideal Sallen-Key model, and the isolated Korg branch. See the [48 kHz verification record](https://github.com/mdmarinato/circuit2dsp/blob/v0.1.0/PROJECT.md#circuit2dsp-verification-at-48-khz).
 
-Run `make netlist-report` to exercise the automatic export on every bundled `.cir` file. The [report](../scripts/report_netlists.py) records input and implementation hashes, separate response errors and the pass count. Open `build/verified-netlists.json` locally or download `verification-reports` from CI. A failed or unverified case fails the check, as does an empty suite. This comparison measures the supplied circuits against ngspice. It does not test schematic extraction or hardware.
+### Studio catalog coverage
+
+Run `make netlist-report` with the verification dependencies installed. The [report](../scripts/report_netlists.py) maps all 15 Studio entries to their checks. It runs the automatic converter on every bundled `.cir` file, two PDFs with independent reference netlists, six additional switch settings and the isolated Monotron branch. Each export must pass its ngspice comparison.
+
+Five reviewed models have separate checks. BMC011 and the differential drive use ngspice, the oscillator uses saved CircuitJS traces, CGS26 uses known input combinations and the Monotron uses PDF parameters, a reviewed template and signal probes. The check also rebuilds the live kernels and compares them to the shipped bundle. These checks do not establish automatic reconstruction of those five circuits or agreement with hardware.
+
+Open `build/verified-netlists.json` locally or download `verification-reports` from CI for source hashes, errors and evidence. An empty suite, a missing verification path or a failed check stops the build.
+
+### Other checks
 
 Run `make fidelity-report` for electrical measurements only. The default output is `build/rc-fidelity.json`. It measures 10 kΩ and 100 nF RC low-pass and high-pass filters at 48 kHz. It includes analytical responses, compiled Vult, and ngspice at nominal and bilinear-mapped frequencies. A 1% resistance mutation verifies that the comparison detects an implementation change. [Studio upload audit](testing.md#studio-upload-audit)
 
@@ -28,6 +36,8 @@ The CI runs the same `make verify` command. It checks the tracked lab in memory 
 To intentionally regenerate the lab, run `python scripts/build_lab.py --compiler node_modules/.bin/vultc`. The lab build regenerates the tracked `web/monotron.html` using the locked Vult compiler. It links to the official reference PDF and embeds the exact compiler input and generated JavaScript. Playback requires only the HTML and a browser.
 
 ## Automatic conversion
+
+For fixed passive networks, [export a verified C++17 WDF header](engine-study.md#circuit2wdf-in-practice) with `--wdf`. It includes native and oversampled 48 kHz processing.
 
 Run these commands inside the activated environment. Use a new or empty output directory per conversion.
 

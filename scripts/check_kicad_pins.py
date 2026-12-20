@@ -1,0 +1,163 @@
+"""Audit the bundled KiCad XML imports and vector PDFs against OrCAD PCB II exports."""
+
+from collections import defaultdict
+from hashlib import sha256
+import math
+from pathlib import Path
+import re
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from circuit2dsp.converter import analyze_graph, pdf_circuit_graph
+from circuit2vult.kicad import export_xml, read_kicad
+
+
+# Graph order is SPICE order. Each pair gives the role and its KiCad pin number.
+PASSIVE = (("1", "1"), ("2", "2"))
+PINS = {
+    "D": (("anode", "2"), ("cathode", "1")),
+    "O": (("out", "1"), ("minus", "2"), ("plus", "3")),
+}
+PORTS = {"IN": "in", "OUT": "out", "GND": "0"}
+
+
+def read_orcad(text):
+    """Read only the simple single-token fields in the trusted fixture exports."""
+    lines = text.strip().splitlines()
+    if not lines or not lines[0].startswith("( { EESchema Netlist ") or lines[-2:] != [")", "*"]:
+        raise ValueError("Incomplete OrCAD PCB II export.")
+    parts = {}
+    ref = None
+    for line in lines[1:-2]:
+        fields = line.split()
+        if ref is None and len(fields) == 5 and fields[0] == "(":
+            ref, value = fields[-2:]
+            if ref in parts or not re.fullmatch(r"[RCLOD]\d+", ref):
+                raise ValueError(f"Unexpected or duplicate reference {ref}.")
+            pins = {}
+            parts[ref] = (value, pins)
+        elif ref and fields == [")"]:
+            if set(pins) != {number for _, number in PINS.get(ref[0], PASSIVE)}:
+                raise ValueError(f"Unexpected pin set on {ref}.")
+            ref = None
+        elif ref and len(fields) == 4 and fields[0] == "(" and fields[-1] == ")":
+            number, net = fields[1:3]
+            if number in pins:
+                raise ValueError(f"Duplicate pin {ref}.{number}.")
+            pins[number] = net
+        else:
+            raise ValueError(f"Unexpected OrCAD record {line!r}.")
+    if ref or not parts:
+        raise ValueError("Incomplete OrCAD component list.")
+    return parts
+
+
+def export_orcad(data):
+    with TemporaryDirectory() as tmp:
+        source = Path(tmp) / "input.kicad_sch"
+        source.write_bytes(data)
+        subprocess.run(
+            ["kicad-cli", "sch", "export", "netlist", "--format", "orcadpcb2",
+             "-o", "circuit.net", source.name],
+            cwd=tmp, capture_output=True, check=True, timeout=30,
+        )
+        return read_orcad((Path(tmp) / "circuit.net").read_text())
+
+
+def matches_value(part, label):
+    if part["kind"] == "o":
+        return label == "IdealOpAmp" and part["literal"] is None and part["value"] is None
+    if part["kind"] == "d":
+        return label.lower() == part["literal"] and part["value"] is None
+    # Keep this fixture-scale conversion independent of the netlist normalizer.
+    literal = re.sub(r"^(\d+)k(\d+)$", r"\1.\2k", label)
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)([kmn]?)", literal)
+    if not match or literal != part["literal"] or part["value"] is None:
+        return False
+    exponent = {"": 0, "k": 3, "m": -3, "n": -9}[match[2]]
+    return math.isclose(part["value"], float(f"{match[1]}e{exponent}"), rel_tol=1e-12, abs_tol=0)
+
+
+def compare(graph, reference, *, native=False):
+    parts = graph["components"]
+    if len(parts) != len(reference) or {p["id"].upper() for p in parts} != set(reference):
+        raise ValueError("Component identifiers differ from OrCAD.")
+    expected, actual = defaultdict(set), defaultdict(set)
+    for part in parts:
+        ref = part["id"].upper()
+        label, pins = reference[ref]
+        if part["kind"] != ref[0].lower() or not matches_value(part, label):
+            raise ValueError(f"{ref} value or model differs from OrCAD ({label}).")
+        if native and part["origin"]["pin_nets"] != pins:
+            raise ValueError(f"{ref} original pin names differ from OrCAD.")
+        for pin, (role, number) in zip(part["pins"], PINS.get(ref[0], PASSIVE), strict=True):
+            terminal = f"{ref}.{number}"
+            if pin["role"] != role:
+                raise ValueError(f"Wrong role for {terminal}, expected {role}.")
+            expected[pins[number]].add(terminal)
+            actual[pin["node"]].add(terminal)
+
+    # Compare whole sets of terminals. Internal labels may change, ports may not.
+    def groups(nets, ports):
+        return {(ports.get(node), tuple(sorted(pins))) for node, pins in nets.items()}
+
+    labels = {net: PORTS.get(net.removeprefix("/")) for net in expected}
+    if not set(PORTS.values()) <= set(labels.values()):
+        raise ValueError("Missing OrCAD port.")
+    wanted = groups(expected, labels)
+    found = groups(actual, {node: node for node in PORTS.values()})
+    if wanted != found:
+        raise ValueError(f"Pin connectivity differs. Missing {wanted - found}, unexpected {found - wanted}.")
+
+
+def require_rejection(reason, reader, *args):
+    try:
+        reader(*args)
+    except ValueError as exc:
+        if reason in str(exc):
+            return
+        raise
+    raise ValueError(f"{reader.__name__} accepted a broken control.")
+
+
+def audit(path):
+    data = path.read_bytes()
+    xml = export_xml(data)
+    reference = export_orcad(data)
+    pdf = path.with_suffix(".pdf")
+    if path.stem == "series_rlc_joined":
+        if reference["L1"][1] != {"1": "/OUT", "2": "/OUT"}:
+            raise ValueError("Expected both inductor pins on OUT.")
+        reason = "L1 has both ends on one node"
+        require_rejection(reason, read_kicad, xml)
+        require_rejection(reason, pdf_circuit_graph, pdf)
+        return "joined L1 rejected by XML and PDF readers"
+
+    graph = read_kicad(xml)
+    compare(graph, reference, native=True)
+    if path.stem == "sallen_key_swapped":
+        pins = reference["O1"][1]
+        if pins["1"] != "/OUT" or pins["3"] != "/OUT" or pins["2"] == "/OUT":
+            raise ValueError("Expected feedback to O1 pin 3 instead of pin 2.")
+        require_rejection("negative feedback", analyze_graph, graph, sha256(data).hexdigest())
+        require_rejection("OUT feedback to the inverting input", pdf_circuit_graph, pdf)
+        return "XML pins matched, reversed feedback rejected by model and PDF reader"
+
+    if path.stem in {"diode_clipper", "diode_ac_coupled"} and not pdf.exists():
+        return "XML matched (no paired PDF)"
+    compare(pdf_circuit_graph(pdf), reference)
+    return "XML and PDF matched"
+
+
+if __name__ == "__main__":
+    paths = sorted((ROOT / "fixtures/kicad").glob("*.kicad_sch"))
+    if not paths:
+        sys.exit("No KiCad fixtures found.")
+    for path in paths:
+        try:
+            print(path.name, audit(path))
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+            sys.exit(f"{path.name} failed: {exc}")

@@ -23,27 +23,13 @@
   <div id="transport" role="group" aria-label="Playback and recording">
     <button id="music-start">Start</button>
     <button id="music-stop" disabled>Stop</button>
-    <button id="music-bypass" aria-pressed="false">Hear original</button>
     <span id="music-status" role="status">Ready</span>
     <button id="music-record" aria-pressed="false" disabled>Record</button>
     <button id="music-save" disabled>Save take WAV</button>
   </div>
-  <div class="music-ab" role="group" aria-label="Compare circuits">
-    <div>
-      <button id="hear-a" aria-pressed="true">A</button>
-      <button id="choose-a" aria-haspopup="dialog" aria-controls="library">Choose circuit A</button>
-      <canvas id="trace-a" width="480" height="76" role="img" aria-label="Input and circuit A response"></canvas>
-    </div>
-    <div>
-      <button id="hear-b" aria-pressed="false">B</button>
-      <select id="choose-b" aria-label="Circuit B"></select>
-      <canvas id="trace-b" width="480" height="76" role="img" aria-label="Input and circuit B response"></canvas>
-    </div>
-  </div>
-  <p class="trace-key"><span>Input</span> · <b>A</b> Studio probe · <b>B</b> Circuit OUT · Left channel before effects · 10 ms window</p>
-  <div class="music-mixer">
-    <div class="mix-strip" role="group" aria-labelledby="source-title">
-      <h3 id="source-title">Input <span class="beat-meter" aria-hidden="true"></span></h3>
+  <div class="music-inputs">
+    <div class="input-strip" role="group" aria-labelledby="source-title">
+      <h3 id="source-title">Input <span class="beat-meter" aria-hidden="true"></span><span id="mic-live" hidden>Mic live</span></h3>
       <label>Source <select id="music-mode">
         <option value="riff">Groove</option>
         <option value="file">Audio file</option>
@@ -51,48 +37,84 @@
         <option value="keys">Keys / MIDI</option>
       </select></label>
       <label id="part-label">Part <select id="part"><option value="band">Full groove</option><option value="bass">Bass only</option><option value="drums">Drums only</option></select></label>
-      <label class="music-control" id="tempo-label">Tempo <output id="tempo-value">108 BPM</output><input type="range" id="tempo" value="108" min="60" max="180" aria-label="Tempo in BPM"></label>
+      <label class="music-control" id="tempo-label">Tempo <output id="tempo-value" for="tempo">108 BPM</output><input type="range" id="tempo" value="108" min="60" max="180" aria-label="Tempo in BPM"></label>
     </div>
-    <div class="mix-strip" id="groove-row" role="group" aria-labelledby="drums-title">
+    <div class="input-strip" id="groove-row" role="group" aria-labelledby="drums-title">
       <h3 id="drums-title">Drums <span id="drums-state"></span></h3>
       <label>Pattern <select id="drums"><option value="break">Breakbeat</option><option value="house">House</option><option value="off">Off</option></select></label>
       <label>Routing <select id="drum-route"><option value="send">Through circuit</option><option value="parallel">Alongside</option></select></label>
-      <label class="music-control">Drum level <output id="kit-value">48%</output><input type="range" id="kit" value="48" min="0" max="100"></label>
+      <label class="music-control">Drum level <output id="kit-value" for="kit">48%</output><input type="range" id="kit" value="48" min="0" max="100"></label>
     </div>
-    <div class="mix-strip" role="group" aria-labelledby="mix-title">
-      <h3 id="mix-title">Output</h3>
-      <canvas width="480" height="76" id="music-trace" aria-label="Processed audio waveform" role="img"></canvas>
-      <label class="music-control">Wet <output id="wet-value">100%</output><input type="range" id="wet" value="100" min="0" max="100"></label>
-      <label class="music-control">Monitor <output id="monitor-value">20%</output><input type="range" id="monitor" value="20" min="0" max="100"></label>
+    <div id="music-file-row" hidden>
+      <label>Local audio <input id="music-file" type="file" accept="audio/*"></label>
+      <label><input type="checkbox" id="music-loop"> Loop</label>
+    </div>
+    <div id="music-line-row" hidden>
+      <label><input id="monitor-input" type="checkbox" aria-describedby="monitor-warning" disabled> Monitor input</label>
+      <span id="monitor-warning">Use headphones and set Monitor low to avoid feedback.</span>
+    </div>
+    <div id="music-key-row" hidden>
+      <div class="midi-input">
+        <button id="music-midi">Connect MIDI</button>
+        <select id="midi-device" aria-label="MIDI input" hidden></select>
+        <span id="midi-status" role="status"></span>
+      </div>
+      <div id="piano" role="group" aria-label="One octave keyboard"></div>
+    </div>
+    <p id="music-tip" aria-live="polite"></p>
+  </div>
+  <div class="scope-head">
+    <h3 id="scopes-title">Waveforms</h3>
+    <span class="input-key">Input</span>
+    <span>10 ms · Left channel · Peak levels</span>
+    <button id="fit-traces" type="button" aria-pressed="false" disabled>Fit traces</button>
+    <output id="trace-scale" aria-live="off" aria-label="Shared waveform scale">1×</output>
+    <button id="freeze-traces" type="button" aria-pressed="false" disabled>Freeze traces</button>
+  </div>
+  <div class="music-scopes" role="group" aria-labelledby="scopes-title">
+    <div>
+      <button id="hear-a" aria-pressed="true">Hear A</button>
+      <button id="choose-a" aria-haspopup="dialog" aria-controls="library">Choose circuit A</button>
+      <div class="trace-key">Studio probe <span id="peak-a">−∞ dBFS</span></div>
+      <canvas id="music-trace-a" width="480" height="76" role="img" aria-label="Input and circuit A response before effects"></canvas>
+    </div>
+    <div>
+      <button id="hear-b" aria-pressed="false">Hear B</button>
+      <select id="choose-b" aria-label="Circuit B"></select>
+      <div class="trace-key">Circuit B output <span id="peak-b">−∞ dBFS</span></div>
+      <canvas id="music-trace-b" width="480" height="76" role="img" aria-label="Input and circuit B response before effects"></canvas>
+    </div>
+    <div>
+      <h3>Output</h3>
+      <button id="music-bypass" aria-pressed="false">Hear original</button>
+      <div class="trace-key">Mix before monitor <span id="peak-out">−∞ dBFS</span></div>
+      <canvas width="480" height="76" id="music-trace" aria-label="Processed mix before monitor gain" role="img"></canvas>
     </div>
   </div>
-  <div class="music-row" id="music-file-row" hidden>
-    <label>Local audio <input id="music-file" type="file" accept="audio/*"></label>
-    <label><input type="checkbox" id="music-loop"> Loop</label>
+  <div class="music-mixer" role="group" aria-label="Mix controls">
+    <label class="music-control">Input drive <output id="drive-value" for="drive">0 dB</output><input type="range" id="drive" min="-18" max="18" value="0"></label>
+    <label class="music-control">Wet mix <output id="wet-value" for="wet">100%</output><input type="range" id="wet" value="100" min="0" max="100"></label>
+    <label class="music-control">Monitor <output id="monitor-value" for="monitor">20%</output><input type="range" id="monitor" value="20" min="0" max="100"></label>
   </div>
-  <div id="music-key-row" hidden>
-    <div class="music-row">
-      <button id="music-midi">Connect MIDI</button>
-      <select id="midi-device" aria-label="MIDI input" hidden></select>
-      <span id="midi-status" role="status"></span>
-    </div>
-    <div id="piano" role="group" aria-label="One octave keyboard"></div>
-  </div>
-  <p id="music-tip" aria-live="polite"></p>
   <details id="music-effects">
-    <summary>Effects, presets and recording format</summary>
-    <div class="music-row">
-      <label>Channels <select id="channels"><option value="1">Mono</option><option value="2">Stereo</option></select></label>
-      <label>WAV rate <select id="wav-rate"><option value="48000">48 kHz</option><option value="44100">44.1 kHz</option><option value="96000">96 kHz</option></select></label>
-      <label class="music-control">Drive <output id="drive-value">0 dB</output><input type="range" id="drive" min="-18" max="18" value="0"></label>
-      <label>After circuit <select id="fx1"></select></label>
-      <label>Then <select id="fx2"></select></label>
-      <label>Preset <select id="bank"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
-      <button id="store-preset">Save mix</button><button id="recall-preset">Recall mix</button>
+    <summary>Effects, recording format and presets</summary>
+    <div class="music-options">
+      <div>
+        <label>After circuit <select id="fx1"></select></label>
+        <label>Then <select id="fx2"></select></label>
+      </div>
+      <div>
+        <label>Channels <select id="channels"><option value="1">Mono</option><option value="2">Stereo</option></select></label>
+        <label>WAV rate <select id="wav-rate"><option value="48000">48 kHz</option><option value="44100">44.1 kHz</option><option value="96000">96 kHz</option></select></label>
+      </div>
+      <div>
+        <label>Preset <select id="bank"><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+        <button id="store-preset">Save mix</button><button id="recall-preset">Recall mix</button>
+      </div>
     </div>
-    <p>Mix presets stay in this browser. MIDI CC 1 controls wet, 7 monitor and 74 drive. Audio and circuit files stay out of presets.</p>
+    <p>Mix presets stay in this browser and exclude audio and circuit files. MIDI CC 1 controls wet mix, 7 monitor and 74 drive.</p>
   </details>
-  <p>48 kHz processing · Local audio only · Record up to 2 minutes before monitor gain. <a href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/plugins.md" target="_blank" rel="noopener">Build a plugin from Vult</a></p>
+  <p class="music-notes">48 kHz processing · Local audio only · Record up to 2 minutes before monitor gain. <a href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/plugins.md" target="_blank" rel="noopener">Build a plugin from Vult</a></p>
 </section>
 <div id="drop-hint" hidden>Drop one schematic or netlist to open it in Studio</div>
 <section id="import-status" aria-label="Import status">

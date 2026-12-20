@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+- Compare [numbered KiCad pins](docs/kicad-audit.md) and check [Studio catalog coverage](docs/build.md#verify-and-rebuild) by conversion path.
+- Export [C++ wave digital filters](docs/engine-study.md) for supported passive networks. Verify the oversampled path at 48 kHz and compare [symbolic transfer functions](docs/symbolic.md).
+- Reuse the solved output voltage in linear Vult state updates.
+- Separate microphone capture and monitoring, freeze aligned traces and inspect peak levels in [Play music](docs/controls.md#play-music).
+- Verify [input and interstage capacitors in two-shunt diode ladders](docs/validation.md#reactive-diode-comparison) against ngspice before CLI export.
+
 See the [roadmap](docs/roadmap.md#status-and-next-work) for pending verification and coverage.
 
 ## 0.8.0 · 2026-12-19

@@ -50,6 +50,98 @@ class AutomaticConversionTests(unittest.TestCase):
         self.assertIn("empty", self.invoke(path, code=1)["reason"])
         self.assertEqual(json.loads((self.out / "report.json").read_text()), report)
 
+    def test_bundled_pdfs_match_their_netlists_in_the_cli(self):
+        for name, netlist in (("vector_rc.pdf", "rc_low_pass.cir"),
+                              ("loaded_rc_multipage.pdf", "loaded_rc.cir")):
+            with self.subTest(name=name):
+                self.out = self.work / name
+                reference = EXAMPLES / netlist
+                self.invoke(EXAMPLES / name, "--reference", reference)
+                report = json.loads((self.out / "report.json").read_text())
+                self.assertEqual(report["reference"]["status"], "matched")
+                self.assertEqual(report["reference"]["sha256"], sha256(reference.read_bytes()).hexdigest())
+                self.assertEqual(report["status"], "passed")
+
+    def test_batch_rejects_pdf_when_its_reference_changes(self):
+        from scripts.report_netlists import measure
+
+        pdf = self.work / "vector_rc.pdf"
+        pdf.write_bytes((EXAMPLES / pdf.name).read_bytes())
+        (self.work / "rc_low_pass.cir").write_text("R1 in out 20k\nC1 out 0 100n")
+        report = measure(self.work)
+        self.assertFalse(report["passed"])
+        case = report["cases"][pdf.name]
+        self.assertEqual(case["reference_file"], "rc_low_pass.cir")
+        self.assertIn("reference", case["reason"])
+        self.assertEqual(case["status"], "unverified")
+
+    def test_library_cases_are_distinct_from_reviewed_models(self):
+        from scripts import report_netlists as batch
+
+        # Cover the inventory without re-running the full numerical suite in make verify.
+        with (
+            patch.object(batch, "automatic_case", side_effect=lambda *_: {"status": "passed"}),
+            patch.object(batch, "bundle", return_value=batch.OUTPUT.read_text()),
+            patch.object(batch, "check_reviewed", return_value={"status": "failed"}),
+        ):
+            report = batch.bundled_report()
+        self.assertFalse(report["passed"])
+        files = {path.name for path in EXAMPLES.glob("*.cir")}
+        variants = {
+            "studio/monotron-delay.cir",
+            "studio/rc-ladder-c2-disconnected.cir",
+            "studio/rc-ladder-c3-disconnected.cir",
+            "studio/rc-ladder-c3-connected.cir",
+            "studio/variable-rc-c2-connected.cir",
+            "studio/variable-rc-c3-disconnected.cir",
+            "studio/variable-rc-c3-connected.cir",
+        }
+        expected = files | {"vector_rc.pdf", "loaded_rc_multipage.pdf"} | variants
+        self.assertEqual(set(report["cases"]), expected)
+        self.assertEqual(report["counts"], {"passed": len(expected)})
+        self.assertEqual(report["compiled_bundle"]["status"], "matched")
+        self.assertEqual(report["cases"]["studio/monotron-delay.cir"]["scope"], "isolated branch")
+        self.assertEqual(set(report["reviewed_models"]), set(batch.REVIEWED))
+        self.assertEqual(len(report["studio"]), 15)
+        for key in ("variable-rc", "rc-ladder"):
+            self.assertEqual(len(report["studio"][key]["automatic_cases"]), 4)
+        self.assertNotIn("automatic_cases", report["studio"]["differential-drive"])
+        self.assertEqual(report["studio"]["monotron-delay"]["automatic_cases"], ["studio/monotron-delay.cir"])
+        self.assertEqual(report["studio"]["monotron-delay"]["reviewed_model"], "monotron-delay")
+
+    def test_batch_requires_a_check_for_every_studio_entry(self):
+        from scripts.report_netlists import measure
+
+        item = {"id": "new-model", "source_asset": "examples/model.sp", "mode": "drive"}
+        with self.assertRaisesRegex(ValueError, "No verification path for new-model"):
+            measure(self.work, [item])
+        (self.work / "unknown.pdf").write_bytes((EXAMPLES / "vector_rc.pdf").read_bytes())
+        (self.work / "model.sp").write_text("R1 in out 10k")
+        report = measure(self.work)
+        self.assertFalse(report["passed"])
+        self.assertEqual(report["counts"], {"unverified": 2})
+
+    def test_batch_blocks_stale_kernels_and_missing_reviewed_models(self):
+        from scripts import report_netlists as batch
+
+        records = batch.studio_records()
+        with (
+            patch.object(batch, "automatic_case", side_effect=lambda *_: {"status": "passed"}),
+            patch.object(batch, "check_reviewed", return_value={"status": "passed"}),
+            patch.object(batch, "bundle", return_value="stale") as bundle,
+            patch.object(batch, "studio_records", return_value=records),
+        ):
+            report = batch.bundled_report()
+            self.assertFalse(report["passed"])
+            self.assertEqual(report["compiled_bundle"]["status"], "unverified")
+            bundle.return_value = batch.OUTPUT.read_text()
+            self.assertTrue(batch.bundled_report()["passed"])
+            records.remove(next(item for item in records if item["id"] == "cgs26"))
+            report = batch.bundled_report()
+            self.assertFalse(report["passed"])
+            self.assertIn("coverage", report["reason"])
+            self.assertEqual(report["compiled_bundle"]["status"], "matched")
+
     def test_multi_page_and_nonlinear_exports(self):
         for name, analysis in (("loaded_rc_multipage.pdf", "ac"), ("diode_clipper.cir", "dc_tran")):
             with self.subTest(name=name):

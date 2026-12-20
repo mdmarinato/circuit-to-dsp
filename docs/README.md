@@ -13,6 +13,11 @@
 
 ## Check the evidence
 
+- [KiCad pin audit](kicad-audit.md) compares numbered pins and values across two export formats.
+- [Symbolic verification](symbolic.md) derives the analog response of nine passive filters and checks compiled Vult.
+- [Wave digital filters](engine-study.md) covers C++ export, oversampling, latency and reference measurements.
+- [Reader comparison](reader-study.md) tracks transcription limits. [Solver experiments](solver-study.md) cover nonlinear convergence.
+
 - [Reference circuits](references.md) covers the Falstad oscillator, Monotron Delay and CGS26 Analog Logic.
 - [Schematic recognition](recognition.md) documents automatic detection, external drawings and review limits.
 - [BMC011 Wave Animator](bmc011.md) records the pin audit, scan tests and audio model.

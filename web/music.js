@@ -2,14 +2,15 @@
 window.music = (() => {
   const panel=$('#music'), mode=$('#music-mode'), message=$('#music-status'), midiStatus=$('#midi-status');
   const startButton=$('#music-start'), stopButton=$('#music-stop'), record=$('#music-record');
+  const monitorInput=$('#monitor-input');
   const save=$('#music-save'), device=$('#midi-device'), rate=48000, limit=120*rate;
   let context, active, version=0, localFile, take, recording=false, length=0;
   let midi, port, bend=0;
   const held=new Map(), buttons=new Map();
   const tips={
     file:'Choose or drop a browser-readable audio file up to 24 MB and 3 minutes. Choose Stereo to keep both channels.',
-    line:'Use headphones to avoid feedback. Start requests microphone permission. Stop releases the input.',
-    keys:'Press Start, then play the keys below or use A W S E D F T G Y H U J K. MIDI uses the last held note.'
+    line:'Enable mic requests access to your input. Record captures the Output mix even with monitoring off. Stop releases the input.',
+    keys:'Press Start, then play the on-screen keys or use A W S E D F T G Y H U J K. MIDI uses the last held note.'
   };
 
   function notesOff() {
@@ -197,9 +198,19 @@ window.music = (() => {
     } catch {message.textContent='Save a valid mix in this slot first.';}
   };
   $('#channels').onchange=stop;
+  function inputStatus() {
+    message.textContent=active.monitoring?'Monitoring on.':'Monitoring off.';
+  }
+  monitorInput.onchange=()=>{
+    if (active?.mode!=='line' || monitorInput.disabled) return;
+    active.monitoring=monitorInput.checked;
+    inputStatus();
+    sendControls();
+  };
   function controls(s) {
     return {listenB,values:liveSession?.values.slice(),probe:liveSession?.probe??probe,
-      wet:bypass?0:+$('#wet').value/100, volume:+$('#monitor').value/100,
+      wet:bypass?0:+$('#wet').value/100,
+      volume:s.mode==='line' && !s.monitoring?0:+$('#monitor').value/100,
       key:(s.note?.pitch??60)+bend, velocity:s.note?.velocity||0,loop:$('#music-loop').checked,
       gain:10**(+$('#drive').value/20),first:$('#fx1').value,second:$('#fx2').value,
       part:$('#part').value,tempo:+$('#tempo').value,drums:$('#drums').value,
@@ -264,7 +275,7 @@ window.music = (() => {
     if (active!==s) return;
     sendControls();
     if (s.changed) {
-      draw(s);
+      if (!s.frozen) draw(s);
       beats.forEach((node,i)=>node.classList.toggle('beat',i===s.beat));
       s.changed=false;
     }
@@ -280,7 +291,7 @@ window.music = (() => {
     const {pcm}=data;
     if (data.scope) {
       s.scope=data.scope;
-      s.cursor=data.position%480;
+      s.cursor=data.cursor;
       s.changed=true;
     }
     s.beat=data.beat;
@@ -325,26 +336,68 @@ window.music = (() => {
           // Chromium can supply a null buffer for a source with zero input channels.
           const input=e.inputBuffer?channels(e.inputBuffer):[];
           engine.render(input,channels(e.outputBuffer),pcm);
-          receive(s,{pcm,scope:engine.scope,position:engine.position,record:rec,done:engine.done,beat:(engine.groove.tick>>2)%4});
+          receive(s,{pcm,scope:engine.scope,cursor:engine.cursor,record:rec,done:engine.done,beat:(engine.groove.tick>>2)%4});
         } catch(error) {receive(s,{error:error.message});}
       };
       panel.dataset.engine='fallback';
     }
     animate(s);
   }
+  const traces=[
+    ['music-trace-a','peak-a',1,'#53dfc5'],
+    ['music-trace-b','peak-b',2,'#b9a9ff'],
+    ['music-trace','peak-out',3,'#ffc075']
+  ].map(([id,meter,index,color])=>({g:field(id).getContext('2d'),meter:field(meter),index,color}));
+  const freeze=$('#freeze-traces'), fit=$('#fit-traces'), scale=$('#trace-scale');
+  // Keep the displayed samples separate from the worklet and fallback rings.
+  const shown={scope:new Float32Array(480*4),cursor:0};
+  fit.onclick=()=>{
+    fit.setAttribute('aria-pressed',String(fit.getAttribute('aria-pressed')!=='true'));
+    paint();
+  };
+  function freezeTraces(value) {
+    if (active) active.frozen=value;
+    freeze.setAttribute('aria-pressed',String(value));
+    freeze.textContent=value?'Resume traces':'Freeze traces';
+  }
+  freeze.onclick=()=>freezeTraces(!active.frozen);
   function draw(s) {
-    for (const [id,index,color] of [['trace-a',1,'#53dfc5'],['trace-b',2,'#b9a9ff'],['music-trace',3,'#53dfc5']]) {
-      const g=field(id).getContext('2d');
-      g.clearRect(0,0,480,76);
-      function trace(channel,stroke,width) {
+    freeze.disabled=fit.disabled=false;
+    shown.scope.set(s.scope);
+    shown.cursor=s.cursor;
+    paint();
+  }
+  function paint() {
+    const s=shown;
+    let gain=1;
+    if (fit.getAttribute('aria-pressed')==='true') {
+      let peak=0;
+      for (let i=0;i<s.scope.length;i++) peak=Math.max(peak,Math.abs(s.scope[i]));
+      while (peak>0 && peak*gain<=0.5 && gain<64) gain*=2;
+    }
+    const label=gain+'×';
+    if (scale.textContent!==label) scale.textContent=label;
+    for (const {g,meter,index,color} of traces) {
+      const {width,height}=g.canvas;
+      g.clearRect(0,0,width,height);
+      function trace(channel,stroke,weight) {
         g.strokeStyle=stroke;
-        g.lineWidth=width;
+        g.lineWidth=weight;
         g.beginPath();
-        for (let i=0;i<480;i++) g.lineTo(i,38-36*s.scope[4*((s.cursor+i)%480)+channel]);
+        let peak=0;
+        for (let i=0;i<480;i++) {
+          const sample=s.scope[4*((s.cursor+i)%480)+channel];
+          g.lineTo(i*width/480,height/2-(height/2-2)*sample*gain);
+          peak=Math.max(peak,Math.abs(sample));
+        }
         g.stroke();
+        return peak;
       }
       if (index!==3) trace(0,'#8392a6',1.5);
-      trace(index,color,2);
+      const peak=trace(index,color,2);
+      const db=Math.round(200*Math.log10(peak))/10;
+      const reading=(peak?db.toFixed(1):'−∞')+' dBFS';
+      if (meter.textContent!==reading) meter.textContent=reading;
     }
   }
   function endTake() {
@@ -359,6 +412,9 @@ window.music = (() => {
     ++version;
     const s=active;
     active=null;
+    $('#mic-live').hidden=true;
+    monitorInput.checked=false;
+    monitorInput.disabled=true;
     panic();
     if (s?.proc) {
       s.post({stop:true});
@@ -367,9 +423,17 @@ window.music = (() => {
       s.proc.disconnect();
     }
     beats.forEach(node=>node.classList.remove('beat'));
-    for (const id of ['trace-a','trace-b','music-trace']) field(id).getContext('2d').clearRect(0,0,480,76);
+    freezeTraces(false);
+    freeze.disabled=fit.disabled=true;
+    fit.setAttribute('aria-pressed','false');
+    scale.textContent='1×';
+    shown.scope.fill(0);
+    for (const {g,meter} of traces) {
+      g.clearRect(0,0,g.canvas.width,g.canvas.height);
+      meter.textContent='−∞ dBFS';
+    }
     s?.input?.disconnect();
-    s?.stream?.getTracks().forEach(track=>track.stop());
+    s?.stream?.getTracks().forEach(track=>{track.onended=null;track.stop();});
     if (recording) endTake();
     if (s) message.textContent='Stopped.';
     stopButton.disabled=record.disabled=true;
@@ -434,13 +498,20 @@ window.music = (() => {
       if (liveSession?.mode==='player') throw Error('This oscillator has no audio input. Choose a filter or Monotron.');
       if (s.mode==='line') {
         if (!navigator.mediaDevices?.getUserMedia) throw Error('Audio input requires HTTPS or localhost.');
+        message.textContent='Waiting for microphone permission…';
         const stream=await navigator.mediaDevices.getUserMedia({audio:{
           echoCancellation:false,autoGainControl:false,noiseSuppression:false,channelCount:s.channels
         }});
         if (version!==token) {stream.getTracks().forEach(t=>t.stop());return;}
         s.stream=stream;
+        $('#mic-live').hidden=false;
+        if (!stream.getAudioTracks().some(t=>t.readyState==='live')) throw Error('No active microphone. Check the input and try again.');
         s.input=context.createMediaStreamSource(stream);
-        for (const track of stream.getTracks()) track.onended=()=>{if (active===s) stop();};
+        for (const track of stream.getTracks()) track.onended=()=>{
+          if (active!==s) return;
+          stop();
+          message.textContent='Microphone disconnected.';
+        };
       }
       if (s.mode==='file') s.samples=await decode(localFile,context);
       if (version!==token) return;
@@ -449,9 +520,19 @@ window.music = (() => {
       s.input?.connect(s.proc);
       s.proc.connect(context.destination);
       record.disabled=false;
-      message.textContent=s.mode==='keys'?'Ready for notes.':s.mode==='line'?'Microphone active.':'Playing.';
+      if (s.mode==='line') {
+        monitorInput.disabled=false;
+        inputStatus();
+      } else message.textContent=s.mode==='keys'?'Ready for notes.':'Playing.';
     } catch(error) {
-      if (version===token) {stop();message.textContent=error.message;}
+      if (version!==token) return;
+      stop();
+      const inputErrors={
+        NotAllowedError:'Microphone access denied. Check site permissions and try again.',
+        NotFoundError:'No microphone found. Connect an input and try again.',
+        NotReadableError:'Microphone unavailable. Check whether another app is using it.'
+      };
+      message.textContent=(s.mode==='line' && inputErrors[error.name]) || error.message;
     }
   };
   stopButton.onclick=stop;
@@ -496,6 +577,9 @@ window.music = (() => {
   }
   mode.onchange=()=>{
     stop();disconnect();
+    startButton.textContent=mode.value==='line'?'Enable mic':'Start';
+    $('#music-line-row').hidden=mode.value!=='line';
+    message.textContent='Ready';
     for (const selector of ['#groove-row','#part-label','#tempo-label','.beat-meter'])
       $(selector).hidden=mode.value!=='riff';
     $('#music-file-row').hidden=mode.value!=='file';

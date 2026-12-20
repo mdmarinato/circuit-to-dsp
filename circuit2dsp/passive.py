@@ -100,12 +100,13 @@ def passive_source(graph):
     states = [f"hist_{i}" for i in range(len(dynamic))]
 
     def expression(row):
-        return " + ".join(f"({weight:.16e}) * {name}" for weight, name in zip(row, ["x", *states]))
+        # Omit exact zeros only. Small coefficients may carry a genuine feedback path.
+        return " + ".join(f"({w:.16e}) * {name}" for w, name in zip(row, ["x", *states]) if w) or "0.0"
 
     if isinstance(port, dict):
         if constraints:
             raise ValueError("Diode ladders require passive branches.")
-        lines = ladder_lines(port, nodes, matrix, rhs, states, expression)
+        lines = ladder_lines(port, nodes, matrix, rhs, states, incidence[0, dynamic], expression)
     elif port:
         lines = diode_lines(port, incidence, matrix, volts, nodes.index("out"), states, dynamic, update, expression)
     else:
@@ -114,7 +115,21 @@ def passive_source(graph):
                  "fun filter_sample(x:real, setting:real) : real {"]
         lines.extend(f"  mem {state};" for state in states)
         lines.append(f"  val y = {expression(volts[nodes.index('out')])};")
-        lines.extend(f"  val next_{i} = {expression(row)};" for i, row in enumerate(update))
+        # A grounded output branch has an already solved drop of +/- y.
+        # Share it across all such branches, retaining the old state until
+        # every next value is ready. Floating branches keep the matrix row.
+        grounded = {i: incidence[names.index("out"), j] for i, j in enumerate(dynamic)
+                    if incidence[names.index("out"), j] and incidence[-1, j]}
+        if grounded:
+            lines.append("  val twice_out = 2.0 * y;")
+        for i, row in enumerate(update):
+            if i in grounded:
+                history = states[i] if signs[i] > 0 else "-" + states[i]
+                op = "+" if signs[i] * grounded[i] > 0 else "-"
+                value = f"{history} {op} twice_out"
+            else:
+                value = expression(row)
+            lines.append(f"  val next_{i} = {value};")
         lines.extend(f"  {state} = next_{i};" for i, state in enumerate(states))
         lines.append("  return y;")
     return "\n".join([*lines, "}",

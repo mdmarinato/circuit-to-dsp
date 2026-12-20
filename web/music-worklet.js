@@ -24,7 +24,7 @@ class CircuitPerformance extends AudioWorkletProcessor {
       const display=this.count++%8===0;
       if (this.record || display)
         this.port.postMessage({pcm:this.record?this.pcm:null,record:this.record,
-          scope:display?this.engine.scope:null,position:this.engine.position,beat:(this.engine.groove.tick>>2)%4});
+          scope:display?this.engine.scope:null,cursor:this.engine.cursor,beat:(this.engine.groove.tick>>2)%4});
       if (this.engine.done) this.port.postMessage({done:true});
       return !this.engine.done;
     } catch(error) {
