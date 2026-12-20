@@ -15,10 +15,8 @@ def diode_port(parts):
         raise ValueError("Use resistances from 1 ohm to 1 megohm in diode networks.")
     terminals = [tuple(pin["node"] for pin in parts[i]["pins"]) for i in indices]
     if any(set(pair) != set(terminals[0]) for pair in terminals):
-        grounded = terminals + [tuple(pin["node"] for pin in part["pins"])
-                                for part in parts if part["kind"] == "c"]
-        if any("0" not in pair or "in" in pair for pair in grounded):
-            raise ValueError("Two diode ports require all junctions and capacitors to be grounded.")
+        if any("0" not in pair or "in" in pair for pair in terminals):
+            raise ValueError("Two diode ports require grounded junctions.")
         shunts = {}
         for i, pair in zip(indices, terminals):
             node = pair[0] if pair[1] == "0" else pair[1]
@@ -30,6 +28,10 @@ def diode_port(parts):
             shunts.setdefault(node, []).append(term)
         if len(shunts) != 2 or "out" not in shunts:
             raise ValueError("Use two shunts, one at OUT.")
+        allowed = {*shunts, "0"}
+        for part in parts:
+            if part["kind"] == "c" and any(pin["node"] not in allowed for pin in part["pins"]):
+                raise ValueError("Connect ladder capacitors between the two shunts or from a shunt to ground.")
         return shunts
     terms = []
     for i, pair in zip(indices, terminals):
@@ -91,16 +93,22 @@ def ladder_lines(shunts, nodes, matrix, rhs, states, expression):
     start = 1 - end
     link = -matrix[start, end]
     if link <= 0 or rhs[start, 0] <= 0 or rhs[end, 0] != 0:
-        raise ValueError("Use a resistive ladder from IN through the first shunt to OUT.")
-    # A grounded capacitor's companion is a resistor driven by its history
-    # voltage. Passive shunts cannot exceed the largest source magnitude.
-    # Include those histories so the bracket stays open during silent tails.
+        raise ValueError("Drive the first shunt through a resistor and connect it to OUT.")
+    # Each grounded companion drives a node toward its history voltage.
+    # A floating companion can raise one node above the other by up to its
+    # history magnitude. Bound both nodes even after the input falls silent.
     lines = ["// Two grounded Shockley shunts at 27 C, tested within +/-1 V.",
              "fun filter_sample(x:real, setting:real) : real {"]
     lines.extend(f"  mem {name};" for name in states)
     lines.append("  val bound = abs(x);")
-    for name in states:
-        lines.append(f"  if (abs({name}) > bound) {{ bound = abs({name}); }}")
+    bridges = []
+    for i, name in enumerate(states, start=1):
+        if rhs[start, i] and rhs[end, i]:
+            bridges.append(name)
+        else:
+            lines.append(f"  if (abs({name}) > bound) {{ bound = abs({name}); }}")
+    for name in bridges:
+        lines.append(f"  bound = bound + abs({name});")
 
     upstream = " + ".join(shunts[nodes[start]])
     downstream = " + ".join(shunts["out"])
@@ -129,7 +137,10 @@ def ladder_lines(shunts, nodes, matrix, rhs, states, expression):
     for i, name in enumerate(states, start=1):
         # rhs = -G times branch incidence. A reversed capacitor also has
         # the opposite stored voltage, with identical terminal behavior.
-        node, voltage = (start, "required") if rhs[start, i] else (end, "v")
+        if name in bridges:
+            node, voltage = start, "(required - v)"
+        else:
+            node, voltage = (start, "required") if rhs[start, i] else (end, "v")
         factor = -2 if rhs[node, i] < 0 else 2
         lines.append(f"  {name} = {factor}.0 * {voltage} - {name};")
     lines.append("  return v;" if states else "  return 0.5 * (lo + hi);")

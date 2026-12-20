@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Verify [capacitive coupling between diode stages](docs/validation.md#reactive-diode-comparison) against ngspice before CLI export.
+
 See the [roadmap](docs/roadmap.md#status-and-next-work) for pending verification and coverage.
 
 ## 0.8.0 · 2026-12-19

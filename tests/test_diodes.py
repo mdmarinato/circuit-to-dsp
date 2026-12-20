@@ -98,9 +98,28 @@ class DiodeTests(TestCase):
             with self.subTest(net=variant):
                 result = compare_filter("ladder", variant)
                 self.assertTrue(result.passou, result.detalhes)
-        for extra in ("C1 a out 1n", "C1 in a 1n", "R4 in out 1k", "D3 a out DSI", "D3 0 a DGE"):
+        for extra in ("C1 in out 1n", "C1 in a 1n", "R4 in out 1k", "D3 a out DSI", "D3 0 a DGE"):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 analyze_netlist((net + "\n" + extra).encode())
+
+    def test_bridge_history_tracks_the_voltage_difference(self):
+        net = (EXAMPLES / "diode_bridge_ladder.cir").read_text()
+        reversed_bridge = net.replace("a out 100n", "out a 100n")
+        for deck in (net, reversed_bridge, net.replace(" a ", " z "),
+                     net.replace("R2 a out 4k7", ""), net.replace("C2 out 0 47n", "")):
+            with self.subTest(net=deck):
+                result = compare_filter("bridge", deck)
+                self.assertEqual(result.teste, "tran")
+                self.assertTrue(result.passou, result.detalhes)
+        grounded = analyze_netlist(net.replace("a out 100n", "a 0 100n").encode())["source"]
+        self.assertFalse(compare_filter("grounded by mistake", net, grounded).passou)
+
+    def test_reject_undamped_ladder_states(self):
+        net = (EXAMPLES / "diode_bridge_ladder.cir").read_text()
+        for deck in (net.replace("R2 a out 4k7", "").replace("R3 out 0 47k", ""),
+                     net.replace(".end", "C3 a 0 47n\n.end")):
+            with self.subTest(net=deck), self.assertRaises(ValueError):
+                analyze_netlist(deck.encode())
 
     def test_grounded_ladder_history_and_polarity(self):
         net = (EXAMPLES / "diode_rc_ladder.cir").read_text()
