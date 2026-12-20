@@ -114,13 +114,74 @@ def wdf_source(tree, namespace):
     return processor(namespace, setup, steps + f"\n        return 0.5 * (a{tree.probe} + b{tree.probe});")
 
 
+OVERSAMPLE = 8
+LATENCY = 64  # Total FIR group delay in 48 kHz host frames.
+
+
+def lowpass():
+    """Unity DC, 24 kHz cutoff midway between 20 kHz audio and its first image."""
+    import numpy as np
+
+    span = LATENCY * OVERSAMPLE
+    t = np.arange(span + 1) - span // 2
+    h = np.sinc(t / OVERSAMPLE) * np.kaiser(span + 1, 11.0)
+    h[(t != 0) & (t % OVERSAMPLE == 0)] = 0
+    return h / h.sum()
+
+
+def oversampled():
+    # Polyphase interpolation visits only nonzero input positions. At the
+    # output, compute just the decimated sample at phase zero of each block.
+    h = lowpass().tolist()
+    taps = ",\n        ".join(", ".join(map(repr, h[n:n+8])) for n in range(0, len(h), 8))
+    return f"""// 48 kHz host input and output. Align dry paths by latencyFrames.
+class Oversampled48 final {{
+    static constexpr int factor = {OVERSAMPLE};
+    static constexpr int length = {len(h)};
+    static constexpr double taps[length] = {{
+        {taps}
+    }};
+    Circuit<48000 * factor> core;
+    double input[{LATENCY+1}]{{}}, filtered[length]{{}};
+    int inHead = 0, outHead = 0;
+
+public:
+    static constexpr int latencyFrames = {LATENCY};
+    void reset() noexcept {{ *this = Oversampled48{{}}; }}
+
+    double processSample(double x) noexcept {{
+        input[inHead] = x;
+        double y = 0.0;
+        for (int phase = 0; phase < factor; ++phase) {{
+            double up = 0.0;
+            int j = inHead;
+            for (int k = phase; k < length; k += factor) {{
+                up += taps[k] * input[j];
+                if (--j < 0) j = latencyFrames;
+            }}
+            filtered[outHead] = core.processSample(factor * up);
+            if (phase == 0) {{
+                int pos = outHead;
+                for (int k = 0; k < length; ++k) {{
+                    y += taps[k] * filtered[pos];
+                    if (--pos < 0) pos = length - 1;
+                }}
+            }}
+            if (++outHead == length) outHead = 0;
+        }}
+        if (++inHead > latencyFrames) inHead = 0;
+        return y;
+    }}
+}};"""
+
+
 def processor(namespace, setup, steps):
     return f"""#pragma once
 // Circuit2DSP wave digital filter. Use one instance per channel.
 namespace {namespace} {{
 template <int SampleRate = 48000>
 class Circuit final {{
-    static_assert(SampleRate == 48000 || SampleRate == 96000 || SampleRate == 192000);
+    static_assert(SampleRate == 48000 || SampleRate == 96000 || SampleRate == 192000 || SampleRate == 384000);
     {setup}
 
 public:
@@ -130,6 +191,8 @@ public:
         {steps}
     }}
 }};
+
+{oversampled()}
 }}
 """
 

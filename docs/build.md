@@ -29,6 +29,8 @@ To intentionally regenerate the lab, run `python scripts/build_lab.py --compiler
 
 ## Automatic conversion
 
+For fixed passive networks, [export a verified C++17 WDF header](engine-study.md#circuit2wdf-in-practice) with `--wdf`. It includes native and oversampled 48 kHz processing.
+
 Run these commands inside the activated environment. Use a new or empty output directory per conversion.
 
 ```sh
