@@ -10,6 +10,7 @@
 - [Build a plugin](plugins.md) takes an exported Vult file into a 48 kHz music session.
 - [Import a schematic](import.md) includes sample drawings, netlists and a scan review walkthrough.
 - [Measure and compare](validation.md) explains the reference data, listening tests and exported reports.
+- [Symbolic verification](symbolic.md) derives the analog response of nine passive filters and checks compiled Vult.
 
 ## Check the evidence
 
