@@ -5,6 +5,6 @@
 
 ## Archive
 
-These records preserve earlier notes and checksums. Use the matching [source tag](https://github.com/mdmarinato/circuit2dsp/tags) for reproducibility. Earlier download assets may be private.
+These records preserve earlier notes and checksums. Use the matching [source tag](https://github.com/mdmarinato/circuit2dsp/tags) for reproducibility. Only the stable release includes public downloads.
 
 [0.8.0-rc.1](v0.8.0-rc.1/README.md) · [0.7.0](v0.7.0/README.md) · [0.6.0](v0.6.0/README.md) · [0.5.0](v0.5.0/README.md) · [0.4.1](v0.4.1/README.md) · [0.4.0](v0.4.0/README.md) · [0.3.2](v0.3.2/README.md)

@@ -1,13 +1,17 @@
 # Circuit2DSP
 
-[![Build and tests](https://github.com/mdmarinato/circuit2dsp/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit2dsp/actions/workflows/check.yml)
+[![Check Circuit2DSP](https://github.com/mdmarinato/circuit2dsp/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit2dsp/actions/workflows/check.yml)
+[![Latest stable release](https://img.shields.io/github/v/release/mdmarinato/circuit2dsp?label=version)](https://github.com/mdmarinato/circuit2dsp/releases/latest)
+[![Project license, MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Public Studio](https://github.com/mdmarinato/circuit2dsp/actions/workflows/studio.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit2dsp/actions/workflows/studio.yml)
 
 Turn a schematic or netlist into audio. Inspect the connections, change component values, listen through the circuit and check the result against a reference.
 
-**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · [Install and verify](docs/install.md)
+[Quick start](#quick-start) · [Guides](docs/README.md) · [Developer setup](docs/build.md) · [Contribute](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md)
 
-**[Download Circuit2DSP 0.8.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.8.0)** · [ZIP](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/circuit2dsp-0.8.0.zip) · [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/circuit2dsp-0.8.0.tar.gz) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/SHA256SUMS.txt)
+**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download Circuit2DSP 0.8.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.8.0)** · [Install and verify](docs/install.md)
+
+[Release files](downloads/README.md) · [ZIP](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/circuit2dsp-0.8.0.zip) · [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/circuit2dsp-0.8.0.tar.gz) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/SHA256SUMS.txt)
 
 Compare two circuits during playback, isolate bass or drums and record a WAV. The [local CLI](docs/build.md#automatic-conversion) checks supported Vult exports against ngspice and can compare a scan with a KiCad reference.
 
@@ -22,15 +26,13 @@ Compare two circuits during playback, isolate bass or drums and record a WAV. Th
 
 ## From drawing to sound
 
-**Vult** is a language for audio DSP. Studio exports readable source you can edit and compile for a browser, device or [plugin](docs/plugins.md). **Wave digital filters (WDF)** simulate how voltages and currents interact at connected ports. The development CLI can export both Vult and a self-contained C++17 WDF processor for supported fixed passive networks. For example, a resistor and capacitor form a low-pass filter. Both exports use the same pin connections and component values.
-
-After [local setup](docs/build.md), try a PDF with an independent reference on the development branch.
+The [development CLI](docs/build.md#automatic-conversion) can generate editable Vult and a C++17 wave digital filter for supported fixed passive networks. Both use the same connections and values. After [local setup](docs/build.md), compare a PDF with an independent reference on `main`.
 
 ```sh
 python circuit2vult/circuit2vult.py examples/vector_rc.pdf --reference examples/rc_low_pass.cir --wdf --out build/checked-rc
 ```
 
-The bundle contains the netlist, both processors and a measurement report. [Compare the engines](docs/engine-study.md) or [inspect the source review](docs/engine-study.md#selection-across-21-repositories). Our goal is **measurable fidelity to the original circuit**. A matching drawing, agreement with ngspice and a calibrated hardware measurement answer different questions. [See the limits](docs/validation.md).
+Inspect the netlist, generated code and measurement report in `build/checked-rc`. Agreement with ngspice does not establish hardware equivalence. [Compare the engines](docs/engine-study.md) · [Validation limits](docs/validation.md)
 
 ## Guides
 
@@ -56,9 +58,9 @@ Follow the [build guide](docs/build.md) to install the test dependencies. Run `m
 | Compare recognition changes | [Compare two saved reports](docs/architecture.md#compare-two-recognition-runs) |
 | Verify a filter | [Symbolic response](docs/symbolic.md) · [Wave digital filter export](docs/engine-study.md) |
 
-[All guides](docs/README.md) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
+[Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
-[Unreleased changes](CHANGELOG.md#unreleased) · [Stable and historical releases](downloads/README.md) · [VPS update](docs/deployment.md#update-an-existing-vps) · [Source history](https://github.com/mdmarinato/circuit2dsp/tags)
+[Unreleased changes](CHANGELOG.md#unreleased) · [VPS update](docs/deployment.md#update-an-existing-vps) · [Source history](https://github.com/mdmarinato/circuit2dsp/tags)
 
 ## Support and security
 
@@ -66,4 +68,4 @@ Follow the [build guide](docs/build.md) to install the test dependencies. Run `m
 
 ## Attribution and use
 
-Circuit2DSP is an independent project by mdmarinato. [MIT license](LICENSE) · [Vult by Leonardo Laguna Ruiz](https://www.vult-dsp.com/) · [Third-party notices](docs/licenses.md)
+Circuit2DSP by [mdmarinato](https://github.com/mdmarinato) · [MIT license](LICENSE) · [Vult by Leonardo Laguna Ruiz](https://www.vult-dsp.com/) · [Third-party notices](docs/licenses.md)
