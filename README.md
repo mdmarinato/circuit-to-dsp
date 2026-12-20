@@ -3,7 +3,7 @@
 [![Build and tests](https://github.com/mdmarinato/circuit2dsp/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit2dsp/actions/workflows/check.yml)
 [![Public Studio](https://github.com/mdmarinato/circuit2dsp/actions/workflows/studio.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit2dsp/actions/workflows/studio.yml)
 
-Convert supported schematics and netlists into Vult DSP code. Listen to the circuit, change component values and compare the result with a reference model.
+Turn a schematic or netlist into audio. Inspect the connections, change component values, listen through the circuit and check the result against a reference.
 
 **[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · [Install and verify](docs/install.md)
 
@@ -20,11 +20,23 @@ Compare two circuits during playback, isolate bass or drums and record a WAV. Th
 3. Open **[Play music](docs/controls.md#play-music)** and start **Groove**. Choose **Drums only** and switch between **A** (RC low-pass) and **B** (RC high-pass). Choose **Hear original** to bypass the circuit, then record a WAV.
 4. Choose **Inspector → Validation → Run validation**, then **Export Vult**.
 
+## From drawing to sound
+
+**Vult** is a language for audio DSP. Studio exports readable source you can edit and compile for a browser, device or [plugin](docs/plugins.md). **Wave digital filters (WDF)** simulate how voltages and currents interact at connected ports. The development CLI can export both Vult and a self-contained C++17 WDF processor for supported fixed passive networks. For example, a resistor and capacitor form a low-pass filter. Both exports use the same pin connections and component values.
+
+After [local setup](docs/build.md), try a PDF with an independent reference on the development branch.
+
+```sh
+python circuit2vult/circuit2vult.py examples/vector_rc.pdf --reference examples/rc_low_pass.cir --wdf --out build/checked-rc
+```
+
+The bundle contains the netlist, both processors and a measurement report. [Compare the engines](docs/engine-study.md) or [inspect the source review](docs/engine-study.md#selection-across-21-repositories). Our goal is **measurable fidelity to the original circuit**. A matching drawing, agreement with ngspice and a calibrated hardware measurement answer different questions. [See the limits](docs/validation.md).
+
 ## Guides
 
 | Task | Guide |
 | --- | --- |
-| Try a circuit | [Studio controls](docs/controls.md) · [Play music](docs/controls.md#play-music) |
+| Try a circuit | [Studio controls](docs/controls.md) · [Play music](docs/controls.md#play-music) · [Monotron AUX](docs/references.md#standalone-monotron-player) |
 | Convert a file | [Sample files and formats](docs/import.md) · [Inspect a schematic](docs/recognition.md#inspect-a-schematic) |
 | Verify the result | [Audit a circuit](docs/validation.md#audit-a-circuit) · [Model coverage](docs/validation.md#verified-coverage) |
 | Build a plugin | [VST3, CLAP and LADSPA](docs/plugins.md) |
@@ -46,7 +58,7 @@ Follow the [build guide](docs/build.md) to install the test dependencies. Run `m
 
 [All guides](docs/README.md) · [Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
 
-[Release notes](downloads/v0.8.0/README.md) · [Source history](https://github.com/mdmarinato/circuit2dsp/tags)
+[Unreleased changes](CHANGELOG.md#unreleased) · [Stable and historical releases](downloads/README.md) · [VPS update](docs/deployment.md#update-an-existing-vps) · [Source history](https://github.com/mdmarinato/circuit2dsp/tags)
 
 ## Support and security
 

@@ -24,6 +24,15 @@ Select **Effects → Monotron Delay** or drop the [Korg schematic dated 2012-02-
 
 Set the ribbon gate to **On** and vary pitch, LFO rate, depth and waveform. To hear an external stimulus alone, turn the gate off and raise **Line input**. The feedback control returns the delayed signal to the mix before the filter. The delay spans 30–340 ms. Choose a probe and export the active settings.
 
+### Standalone Monotron player
+
+Open [the player](https://circuit2dsp.mdmarinato.dpdns.org/references/poc-00) or run the [local build](install.md#run-locally) and visit `/references/poc-00`. The following AUX controls are on the development branch. Use the **?** controls for input and knob guidance.
+
+1. Set a low volume and use headphones. Slide on the ribbon, or focus it and hold Space. Arrow keys change pitch. Cycle **Mode** through standby, triangle and square. Drag a knob, use the arrow keys or double-click to reset it.
+2. On HTTPS or localhost, press **AUX** and allow microphone access. Choose a microphone or interface if the browser lists more than one. To capture PC playback, select a loopback input provided by your operating system or interface. The browser does not automatically capture desktop sound.
+3. Check the input meter. Listening starts muted when capture begins. Turn **Monitor** on to hear the input through the filter and delay. Leave the ribbon untouched for external audio alone. Use the output selector when available or choose headphones in system settings.
+4. **Monitor** mutes listening while keeping capture active. **AUX off** releases the input. **Standby** releases it and resets the delay. The signal stays in this browser.
+
 ## Monotron scope
 
 | Path | Evidence |
