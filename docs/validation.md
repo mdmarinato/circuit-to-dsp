@@ -137,6 +137,10 @@ The [Studio comparison tools](#compare) use active circuit settings or selected 
 
 ## NPN differential drive
 
+In **NPN differential drive**, select **Collector difference** and raise **Each emitter** from 0 to 100 Ω. Equal resistors reduce the small-signal slope. **Current gain β** sets both transistors to the same forward gain. Ideal ignores base current. The exported Vult uses the selected settings and probe. The downloadable SPICE file retains the original operating point.
+
+The model solves `Vin = 2 Vt z + Itail Re tanh(z)` for the matched pair, then multiplies the current difference by `β / (1 + β)` for finite gain. The extra transient cases exercise β of 50, 100, 200 and 400 with 0, 100, 470 and 220 Ω respectively. The largest OUT peak error in those four 960-sample simulations was 7.4 µV at 48 kHz. The collector difference is measured halfway through each input hold, before limiting. OUT is measured at the end of each hold. Studio warns when the product of tail current and load reaches 11 V on the 12 V supply. The approximation assumes forward-active transistors. Large loads and tail currents can exhaust collector headroom. The model does not predict saturation, mismatch, Early effect or junction capacitance.
+
 Run `python scripts/check_drive.py` with the development dependencies. The test covers 0.5 mA at 10 °C, 1 mA at 27 °C and 1.5 mA at 45 °C. The [SPICE deck](../examples/differential_drive.sp) models a matched pair with a common tail current, finite gain, ±5 V clipping and an RC load. The [Vult model](../web/references/differential_drive.vult) uses the differential transfer and a single pole. This example does not establish arbitrary transistor import, amplifier slew rate or physical device accuracy.
 
 Compare OUT over 960 samples at 48 kHz with a held 110 Hz sine. Local peak errors were 3.52 µV at 10 mV peak with gain 2 and 73.5 µV at 250 mV peak with gain 3. The [Ubuntu 24.04 check](https://github.com/mdmarinato/circuit2dsp/actions/runs/49461430950) measured 3.59 µV and 78.23 µV respectively. The regression requires less than 5 mV peak error and both clipping limits in the second run.

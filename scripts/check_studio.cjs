@@ -666,6 +666,18 @@ async function main() {
         await page.selectOption("#osc-output",{index:1});
         assert.notEqual(await page.locator("#reference-source").textContent(), nominal);
         assert.ok(await page.evaluate(()=>liveSession.trace.every(Number.isFinite) && maxAbs(liveSession.trace)>0));
+        if (id === "differential-drive") {
+          await page.getByLabel("Each emitter", {exact:true}).press("End");
+          await page.getByLabel("Current gain β", {exact:true}).selectOption({label:"100"});
+          const edited = await page.locator("#reference-source").textContent();
+          assert.ok(edited.includes("470.0, 100.0, samplerate()"));
+          assert.ok(edited.includes("1000.0, 2.0, 10.0e-9, 1.0"));
+          await settings.first().press("End");
+          await page.getByLabel("Tail current", {exact:true}).press("End");
+          assert.match(await page.innerText("#live-status"), /collector saturation/);
+          await page.selectOption("#osc-output", {index:3});
+          assert.ok((await page.locator("#reference-source").textContent()).includes("10.0e-9, 3.0"));
+        }
         if (id === "bmc011") {
           assert.match(await page.locator("#reference-source").textContent(), /potA = resistance - 0\.0/);
           const result = await page.evaluate(async () => {
