@@ -29,6 +29,8 @@ Open `build/verified-netlists.json` locally or download `verification-reports` f
 
 ### Other checks
 
+Run `python scripts/compare_coupled.py fixtures/solver/floating_bridge.cir --out build/bridge-probes.json` to [check a three-port diode network](solver-study.md#offline-coupled-solver). This offline diagnostic checks each node before attempting any real-time implementation. It writes a new JSON report and leaves Studio and the Vult export gates unchanged.
+
 Run `make fidelity-report` for electrical measurements only. The default output is `build/rc-fidelity.json`. It measures 10 kΩ and 100 nF RC low-pass and high-pass filters at 48 kHz. It includes analytical responses, compiled Vult, and ngspice at nominal and bilinear-mapped frequencies. A 1% resistance mutation verifies that the comparison detects an implementation change. [Studio upload audit](testing.md#studio-upload-audit)
 
 The CI runs the same `make verify` command. It checks the tracked lab in memory and writes the scan report to `build/degraded-scans.json` by default. Set `SCAN_REPORT` to use a different path.
