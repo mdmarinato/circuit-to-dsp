@@ -47,6 +47,16 @@ module.exports=async function checkMusic(browser, url) {
       return [canvas.toDataURL(),level];
     }));
     const held=await snapshot();
+    const fit=page.locator("#fit-traces");
+    await fit.press("Enter");
+    const zoomed=await snapshot();
+    assert.deepEqual(zoomed.map(x=>x[1]),held.map(x=>x[1]));
+    const gain=parseInt(await page.innerText("#trace-scale"));
+    assert.ok([1,2,4,8,16,32,64].includes(gain));
+    if(gain>1) assert.notDeepEqual(zoomed,held);
+    await fit.press("Space");
+    assert.deepEqual(await snapshot(),held);
+    assert.equal(await page.innerText("#trace-scale"),"1×");
     await page.click("#hear-a");
     assert.equal(await page.getAttribute("#hear-a","aria-pressed"),"true");
     await page.click("#hear-b");

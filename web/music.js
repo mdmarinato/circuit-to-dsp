@@ -348,7 +348,13 @@ window.music = (() => {
     ['music-trace-b','peak-b',2,'#b9a9ff'],
     ['music-trace','peak-out',3,'#ffc075']
   ].map(([id,meter,index,color])=>({g:field(id).getContext('2d'),meter:field(meter),index,color}));
-  const freeze=$('#freeze-traces');
+  const freeze=$('#freeze-traces'), fit=$('#fit-traces'), scale=$('#trace-scale');
+  // Keep the displayed samples separate from the worklet and fallback rings.
+  const shown={scope:new Float32Array(480*4),cursor:0};
+  fit.onclick=()=>{
+    fit.setAttribute('aria-pressed',String(fit.getAttribute('aria-pressed')!=='true'));
+    paint();
+  };
   function freezeTraces(value) {
     if (active) active.frozen=value;
     freeze.setAttribute('aria-pressed',String(value));
@@ -356,7 +362,21 @@ window.music = (() => {
   }
   freeze.onclick=()=>freezeTraces(!active.frozen);
   function draw(s) {
-    freeze.disabled=false;
+    freeze.disabled=fit.disabled=false;
+    shown.scope.set(s.scope);
+    shown.cursor=s.cursor;
+    paint();
+  }
+  function paint() {
+    const s=shown;
+    let gain=1;
+    if (fit.getAttribute('aria-pressed')==='true') {
+      let peak=0;
+      for (let i=0;i<s.scope.length;i++) peak=Math.max(peak,Math.abs(s.scope[i]));
+      while (peak>0 && peak*gain<=0.5 && gain<64) gain*=2;
+    }
+    const label=gain+'×';
+    if (scale.textContent!==label) scale.textContent=label;
     for (const {g,meter,index,color} of traces) {
       const {width,height}=g.canvas;
       g.clearRect(0,0,width,height);
@@ -367,7 +387,7 @@ window.music = (() => {
         let peak=0;
         for (let i=0;i<480;i++) {
           const sample=s.scope[4*((s.cursor+i)%480)+channel];
-          g.lineTo(i*width/480,height/2-(height/2-2)*sample);
+          g.lineTo(i*width/480,height/2-(height/2-2)*sample*gain);
           peak=Math.max(peak,Math.abs(sample));
         }
         g.stroke();
@@ -404,7 +424,10 @@ window.music = (() => {
     }
     beats.forEach(node=>node.classList.remove('beat'));
     freezeTraces(false);
-    freeze.disabled=true;
+    freeze.disabled=fit.disabled=true;
+    fit.setAttribute('aria-pressed','false');
+    scale.textContent='1×';
+    shown.scope.fill(0);
     for (const {g,meter} of traces) {
       g.clearRect(0,0,g.canvas.width,g.canvas.height);
       meter.textContent='−∞ dBFS';

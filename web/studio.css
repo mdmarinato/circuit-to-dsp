@@ -394,7 +394,8 @@ input[type=checkbox] { accent-color:var(--a); }
 #piano button:focus-visible {outline:3px solid var(--focus);outline-offset:-4px}
 .scope-head {display:flex;gap:8px 16px;align-items:center;margin:12px 0 8px;font-size:12px;color:var(--dim)}
 .scope-head h3 {color:var(--ink)}
-#freeze-traces {margin-left:auto}
+#fit-traces {margin-left:auto}
+#trace-scale {width:3ch;text-align:center;font-variant-numeric:tabular-nums;color:var(--ink)}
 .input-key::before,.trace-key::before {content:"";display:inline-block;width:16px;border-top:2px solid var(--accent,#8392a6);
   margin:0 6px 3px 0}
 .music-scopes,.music-mixer,.music-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -446,7 +447,8 @@ input[type=checkbox] { accent-color:var(--a); }
   .input-strip {grid-template-columns:minmax(0,1fr) minmax(129px,1.1fr);gap:6px 8px}
   #music select {padding-inline:4px}
   .scope-head {flex-wrap:wrap}
-  .scope-head span:last-of-type {order:3;width:100%}
+  .scope-head span:last-of-type {width:100%}
+  #fit-traces {margin-left:0}
 }
 @media(max-width:600px){
   .music-scopes,.music-options {grid-template-columns:minmax(0,1fr);gap:8px}
@@ -455,7 +457,7 @@ input[type=checkbox] { accent-color:var(--a); }
   #music .music-scopes button {padding-inline:9px}
   .music-mixer label {padding:0}
   #music .music-options select,#music .input-strip select {font-size:12px}
-  #freeze-traces {padding-inline:6px}
+  #fit-traces,#freeze-traces {padding-inline:6px}
   .scope-head {gap:6px 9px}
   #piano {padding-top:51px}
   #piano button {height:62px}
