@@ -11,7 +11,7 @@ if __name__ == "__main__":
 from circuit2dsp.spice_runtime import load_spice
 
 
-def ac_deck(netlist, title="Linear test circuit", sweep=False):
+def ac_deck(netlist, title="Linear test circuit", sweep=False, *, opamp=None):
     """Wrap a workbench netlist with the unity AC stimulus used in verification."""
     lines = [title, "VIN in 0 AC 1"]
     for statement in netlist.splitlines()[1:-1]:
@@ -21,6 +21,9 @@ def ac_deck(netlist, title="Linear test circuit", sweep=False):
             statement = "R" + statement.strip()
         if name.upper().startswith("O"):
             output, minus, plus = pins
+            if opamp:
+                lines.extend(opamp.reference(name, output, minus, plus))
+                continue
             statement = f"E{name} {output} 0 {plus} {minus} 1e9"
         lines.append(statement)
     if sweep:
@@ -28,7 +31,7 @@ def ac_deck(netlist, title="Linear test circuit", sweep=False):
     return "\n".join([*lines, ".end", ""])
 
 
-def ac_responses(variants, frequencies, *, probes=None):
+def ac_responses(variants, frequencies, *, probes=None, opamp=None):
     """Return OUT by default or all requested node voltages from the same AC solve."""
     nodes = ("out",) if probes is None else tuple(probes)
     if not nodes or any(not n.isascii() or not n.isalnum() for n in nodes):
@@ -46,7 +49,7 @@ def ac_responses(variants, frequencies, *, probes=None):
         circuit = Path(tmp) / "branch.cir"
         result = Path(tmp) / "response.txt"
         for name, netlist in variants.items():
-            circuit.write_text(ac_deck(netlist))
+            circuit.write_text(ac_deck(netlist, opamp=opamp))
             command(f"source {circuit}")
             readings = []
             for frequency in frequencies:
