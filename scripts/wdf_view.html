@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Circuit2DSP · Filter comparison</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:3vw;color:#e4edf3;background:#0d141d;font:15px/1.5 system-ui}
+header,nav,footer,.readout{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header,footer{color:#9eb3c4;font-size:13px}strong{color:#57e3c7;letter-spacing:1px}h1{font-size:clamp(24px,4vw,36px);margin:24px 0 6px;letter-spacing:-1px}
+p{margin:0 0 22px;color:#adbed1}select,button{background:#1c2938;border:1px solid #35485c;color:inherit;padding:9px 12px;border-radius:6px;font:inherit;max-width:100%;cursor:pointer}
+button[aria-pressed=true]{background:#57e3c7;color:#09231f;border-color:#57e3c7}
+section{margin:16px 0 24px;background:#111e2b;border:1px solid #28394c;border-radius:10px;padding:16px}
+canvas{width:100%;height:clamp(240px,36vw,360px);display:block;cursor:crosshair;touch-action:pan-y}
+input{width:100%;accent-color:#57e3c7;margin:0;height:36px}
+.readout{border-top:1px solid #34445a;padding-top:14px;font-size:13px}
+output{display:block;font:600 clamp(16px,2vw,23px)/1.5 monospace}footer{border-top:1px solid #34445a;padding:14px 0}
+@media(max-width:620px){.readout{display:grid;grid-template-columns:1fr 1fr}nav{display:grid}button{padding:9px 7px;font-size:14px}section{padding:9px}}
+</style>
+<header><strong>CIRCUIT2DSP</strong> <span>OUT &nbsp; / &nbsp; 48 kHz host &nbsp; / &nbsp; Simulation</span></header>
+<h1>How close is the filter?</h1>
+<p>Compare the compiled WDF with ngspice at the same frequency. Select a circuit and move the cursor to inspect each measurement.</p>
+<nav>
+<select id="circuit" aria-label="Circuit"></select>
+<div role="group" aria-label="Measurement">
+<button aria-pressed="true">Gain error</button>
+<button aria-pressed="false">Phase error</button>
+<button aria-pressed="false">Gain</button>
+</div>
+</nav>
+<section>
+<canvas aria-label="Frequency response from 20 Hz to 20 kHz. Use the frequency slider for exact readings."></canvas>
+<input type="range" id="cursor" aria-label="Frequency" min="0" value="0" max="0">
+<div class="readout">
+<div>Frequency<output id="hz"></output></div>
+<div style="color:#c0ccde">ngspice<output id="ref"></output></div>
+<div style="color:#ffb469">Native 48 kHz<output id="native"></output></div>
+<div style="color:#57e3c7">8× oversampling<output id="os"></output></div>
+</div>
+</section>
+<p id="summary"></p>
+<footer><span id="count"></span><span>8× path compensated for 64 frames of fixed delay</span></footer>
+<p>Each point comes from a compiled impulse response or an AC simulation. Gain errors in deep stopbands can appear large even at low signal levels. Hardware and listening tests are separate.</p>
+<script>
+const cases=__SWEEPS__;
+const el=id=>document.getElementById(id);
+const circuit=el('circuit'),slider=el('cursor'),canvas=document.querySelector('canvas');
+const buttons=[...document.querySelectorAll('button')];
+let mode=0;
+const margin=55;
+for(const name of Object.keys(cases)) circuit.add(new Option(name,name));
+if(cases['series_rlc.cir']) circuit.value='series_rlc.cir';
+slider.max=String(cases[circuit.value].hz.length-1);
+slider.value=slider.max;
+function draw(){
+  const d=cases[circuit.value], n=d.hz.length, i=Number(slider.value);
+  const unit=mode===1?'°':' dB';
+  const zero=d.hz.map(()=>0),delta=a=>a.map((v,j)=>v-d.ngspice_db[j]);
+  const rows=mode===0?[zero,delta(d.native_db),delta(d.oversampled_db)]:
+    mode===1?[zero,d.native_phase_error,d.oversampled_phase_error]:
+    [d.ngspice_db,d.native_db,d.oversampled_db];
+  const hz=d.hz[i].toLocaleString('en-US',{maximumFractionDigits:1})+' Hz';
+  el('hz').textContent=hz;
+  slider.setAttribute('aria-valuetext',hz);
+  ['ref','native','os'].forEach((key,k)=>el(key).textContent=rows[k][i].toFixed(4)+unit);
+  const peak=a=>Math.max(...a.map(Math.abs)).toPrecision(4);
+  const a=mode===2?delta(rows[1]):rows[1],b=mode===2?delta(rows[2]):rows[2];
+  el('summary').textContent='Maximum absolute '+(mode===1?'phase':'gain')+' error across this sweep was '+peak(a)+unit+' at the native rate and '+peak(b)+unit+' with 8× oversampling.';
+  el('count').textContent=Object.keys(cases).length+' verified filters · '+n+' points per sweep';
+  const w=canvas.clientWidth,h=canvas.clientHeight,ratio=window.devicePixelRatio||1;
+  canvas.width=w*ratio;canvas.height=h*ratio;
+  const g=canvas.getContext('2d');
+  g.scale(ratio,ratio);g.font='12px monospace';
+  const floor=Math.min(...rows.flat()),ceil=Math.max(...rows.flat()),span=Math.max(ceil-floor,0.001);
+  const x=t=>margin+(w-margin-16)*t,y=v=>18+(h-56)*(ceil-v)/span;
+  function line(x0,y0,x1,y1,color){
+    g.beginPath();g.moveTo(x0,y0);g.lineTo(x1,y1);g.strokeStyle=color;g.stroke();
+  }
+  g.fillStyle='#adbed1';
+  for(let k=0;k<=4;k++){
+    const v=ceil-k*span/4;
+    line(x(0),y(v),x(1),y(v),'#304254');
+    g.fillText(v.toFixed(span<0.1?4:2),0,y(v)+4);
+  }
+  g.textAlign='center';
+  ['20','200','2k','20k'].forEach((label,k)=>{
+    line(x(k/3),18,x(k/3),h-38,'#304254');g.fillText(label,x(k/3),h-12);
+  });
+  const colors=['#c0ccde','#ffb469','#57e3c7'];
+  const focus=x(i/(n-1));
+  line(focus,8,focus,h-30,'#b4c4d8');
+  rows.forEach((row,j)=>{
+    g.strokeStyle=g.fillStyle=colors[j];g.lineWidth=j?2:3;
+    g.setLineDash(j===1?[6,4]:[]);g.beginPath();
+    row.forEach((v,k)=>g.lineTo(x(k/(n-1)),y(v)));
+    g.stroke();g.beginPath();g.arc(focus,y(row[i]),4,0,Math.PI*2);g.fill();
+  });
+}
+buttons.forEach((button,j)=>button.onclick=()=>{
+  mode=j;buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));draw();
+});
+function point(e){
+  const t=(e.clientX-canvas.getBoundingClientRect().left-margin)/(canvas.clientWidth-margin-16);
+  slider.value=String(Math.round(t*Number(slider.max)));draw();
+}
+canvas.onpointermove=canvas.onpointerdown=point;
+circuit.onchange=slider.oninput=window.onresize=draw;
+draw();
+</script>
+</html>

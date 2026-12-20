@@ -6,14 +6,15 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from circuit2dsp.wdf import NeedsMatrix, Unsupported, reduce_graph, rigid_source, wdf_namespace, wdf_source
+from circuit2dsp.wdf import (LATENCY, OVERSAMPLE, NeedsMatrix, Unsupported, reduce_graph,
+                             rigid_source, wdf_namespace, wdf_source)
 from scripts.report_rc_fidelity import (FS, IMPLEMENTATION_LIMITS, SAMPLES,
                                         digest, errors, impulse, within_implementation_limits)
 from scripts.spice_decks import ac_responses
 
 HEADER_SHA256 = "f4ed8c854314cc6943cc9c92295ab8f5117e6c7e94b3e250f3d2cf3d3967d4e6"
 PEAK_LIMIT = 1e-9
-FACTORS = (1, 2, 4)
+FACTORS = (1, 2, 4, OVERSAMPLE)
 
 
 def chow_source(tree):
@@ -53,15 +54,18 @@ struct Circuit {{
 """
 
 
-def render(folder, source, namespace):
+def render(folder, source, namespace, *, host=False):
     (folder / "CircuitWdf.h").write_text(source)
-    runs = "\n    ".join(f"run<{FS * k}>({SAMPLES * k});" for k in FACTORS)
+    runs = "\n    ".join(f"run<{namespace}::Circuit<{FS * k}>>({SAMPLES * k});"
+                        for k in FACTORS)
+    if host:
+        runs += f"\n    run<{namespace}::Oversampled48>({SAMPLES + LATENCY});"
     harness = f"""#include <cstdio>
 #include <cstdlib>
 #include "CircuitWdf.h"
-template <int Rate>
+template <typename Filter>
 void run(int count) {{
-    {namespace}::Circuit<Rate> left, right;
+    Filter left, right;
     left.processSample(-0.5);
     left.reset();
     for (int i = 0; i < count; ++i) {{
@@ -79,13 +83,22 @@ int main() {{
                    cwd=folder, check=True, timeout=60)
     data = subprocess.check_output(["./probe"], cwd=folder, timeout=10)
     samples = np.asarray(data.splitlines(), dtype=float)
-    if samples.size != SAMPLES * sum(FACTORS) or not np.isfinite(samples).all():
+    lengths = [SAMPLES * k for k in FACTORS]
+    if host:
+        lengths.append(SAMPLES + LATENCY)
+    if samples.size != sum(lengths) or not np.isfinite(samples).all():
         raise ValueError("Invalid WDF response.")
-    indices = SAMPLES * np.cumsum(FACTORS)[:-1]
+    indices = np.cumsum(lengths)[:-1]
     return np.split(samples, indices)
 
 
-def compare(traces, vult, deck):
+def spectrum(samples, hz, rate, delay=0):
+    # One frequency at a time bounds memory for the long 384 kHz impulse.
+    time = (np.arange(len(samples)) - delay) / rate
+    return np.array([np.sum(samples * np.exp(-2j * np.pi * f * time)) for f in hz])
+
+
+def compare(traces, vult, deck, host=None):
     hz = np.geomspace(20, 20000, 64)
     rates = [FS * k for k in FACTORS]
     mapped = [rate / np.pi * np.tan(np.pi * hz / rate) for rate in rates]
@@ -95,10 +108,12 @@ def compare(traces, vult, deck):
     passed = peak <= PEAK_LIMIT
     measurements = {}
     for samples, rate, target in zip(traces, rates, targets, strict=True):
-        response = np.exp(-2j * np.pi * hz[:, None] * np.arange(len(samples)) / rate) @ samples
+        response = spectrum(samples, hz, rate)
         for trace in (response, target, nominal):
             if not np.isfinite(trace).all() or min(np.abs(trace)) < 1e-12:
                 raise ValueError("No reliable response at one or more frequencies.")
+        if rate == FS:
+            native = response
         measured = errors(response, target)
         passed = passed and within_implementation_limits(measured)
         measurements[rate] = {
@@ -106,8 +121,30 @@ def compare(traces, vult, deck):
             "vs_nominal_spice": errors(response, nominal),
             "max_abs_nominal_difference": float(max(np.abs(response - nominal))),
         }
-    return {"status": "passed" if passed else "failed", "peak_vs_vult_48k": peak,
-            "wdf_by_rate_hz": measurements}
+    result = {"peak_vs_vult_48k": peak, "wdf_by_rate_hz": measurements}
+    if host is not None:
+        response = spectrum(host, hz, FS, LATENCY)
+        if not np.isfinite(response).all() or min(np.abs(response)) < 1e-12:
+            raise ValueError("Invalid oversampled WDF response.")
+        measured = errors(response, targets[-1])
+        passed = passed and within_implementation_limits(measured)
+        # Preserve the measured OUT responses for offline inspection. Keep phase
+        # errors wrapped relative to ngspice, including near the ±180° boundary.
+        result["sweep"] = {
+            "hz": hz.tolist(),
+            "ngspice_db": (20 * np.log10(np.abs(nominal))).tolist(),
+            "native_db": (20 * np.log10(np.abs(native))).tolist(),
+            "oversampled_db": (20 * np.log10(np.abs(response))).tolist(),
+            "native_phase_error": np.angle(native / nominal, deg=True).tolist(),
+            "oversampled_phase_error": np.angle(response / nominal, deg=True).tolist(),
+        }
+        result["oversampled_48k"] = {
+            "factor": OVERSAMPLE, "latency_frames": LATENCY, "samples": len(host),
+            "vs_mapped_spice": measured, "vs_nominal_spice": errors(response, nominal),
+            "max_abs_nominal_difference": float(max(np.abs(response - nominal))),
+        }
+    result["status"] = "passed" if passed else "failed"
+    return result
 
 
 def verify_wdf(graph, deck, vult_source, header):
@@ -133,14 +170,15 @@ def verify_wdf(graph, deck, vult_source, header):
     with TemporaryDirectory() as tmp:
         folder = Path(tmp)
         try:
-            traces = render(folder, source, namespace)
+            *traces, host = render(folder, source, namespace, host=True)
             if header is not None:
                 (folder / "chowdsp_wdf.h").write_bytes(header)
                 reference = render(folder, chow_source(tree), "reference")
         except subprocess.SubprocessError as exc:
             raise ValueError(f"Could not run the WDF comparison. {exc}") from exc
     vult, _ = impulse(vult_source)
-    result = compare(traces, vult, deck)
+    result = compare(traces, vult, deck, host)
+    result["oversampled_48k"]["processor"] = f"{namespace}::Oversampled48"
     if header is not None:
         peak = max(float(np.max(np.abs(a - b))) for a, b in zip(traces, reference, strict=True))
         result["chowdsp_wdf"] = {"header_sha256": HEADER_SHA256, "peak_difference": peak}
