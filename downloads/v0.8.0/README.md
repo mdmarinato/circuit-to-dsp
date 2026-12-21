@@ -26,3 +26,9 @@ Follow the [build guide](https://github.com/mdmarinato/circuit2dsp/blob/v0.8.0/d
 All 16 bundled netlists passed their ngspice comparisons (11 AC, three transient and two DC plus transient). The high-pass scan matched its KiCad reference. The open-lead control produced no Vult export. These results cover the supplied examples. Physical circuit equivalence, device latency and DAW compatibility still need separate tests.
 
 [Source](https://github.com/mdmarinato/circuit2dsp/tree/v0.8.0) · [Build](https://github.com/mdmarinato/circuit2dsp/blob/v0.8.0/docs/build.md) · [License](https://github.com/mdmarinato/circuit2dsp/blob/v0.8.0/LICENSE)
+
+## Credits and privacy
+
+Circuit2DSP by [mdmarinato](https://github.com/mdmarinato). [Vult](https://www.vult-dsp.com/) by Leonardo Laguna Ruiz. Thanks to the ngspice and KiCad contributors. [Component licenses and credits](https://github.com/mdmarinato/circuit2dsp/blob/v0.8.0/docs/licenses.md)
+
+For private schematics, [run locally](https://github.com/mdmarinato/circuit2dsp/blob/v0.8.0/docs/install.md#run-locally). Online conversion sends your design to the server. [Security reports](https://github.com/mdmarinato/circuit2dsp/blob/main/.github/SECURITY.md)

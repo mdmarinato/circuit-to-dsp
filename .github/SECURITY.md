@@ -12,6 +12,8 @@ Use the [local service](../docs/install.md#run-locally) for private designs. Hos
 
 The standalone HTML page processes text netlists in the browser. PDF import downloads a versioned copy of PDF.js and its worker from cdnjs. The browser checks both files against pinned SHA-384 digests before running them.
 
+Use a bundled circuit when capturing screenshots for a report. Check the Inspector, paths, browser tabs and validation output for identifying data.
+
 Treat exports as private. Reports may include circuit values, file names, netlists, code and notes. Share a small synthetic example instead of an original design. Verify [release checksums](../docs/install.md#verify-the-download) before use.
 
 Run the service as an unprivileged user on loopback. For shared access, apply TLS, authentication where needed and request limits at the [reverse proxy](../docs/deployment.md). Only build plugins from trusted sources.

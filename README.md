@@ -13,7 +13,9 @@ Turn a schematic or netlist into audio. Inspect the connections, change componen
 
 [Release files](downloads/README.md) · [ZIP](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/circuit2dsp-0.8.0.zip) · [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/circuit2dsp-0.8.0.tar.gz) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/SHA256SUMS.txt)
 
-Compare circuits, isolate bass or drums and record a WAV. [Export wave digital filters](docs/controls.md#export-wdf) in Vult or C++17. The [local CLI](docs/build.md#automatic-conversion) checks supported Vult exports against ngspice and can compare a scan with a KiCad reference.
+Compare circuits, isolate bass or drums and record a WAV. The [local CLI](docs/build.md#automatic-conversion) checks supported Vult exports against ngspice and can compare a scan with a KiCad reference.
+
+**WDF export on `main`** · Run the [local service](docs/install.md#run-locally) from a current checkout. Choose **WDF** next to **Export Vult** to [generate a wave digital filter](docs/controls.md#export-wdf) in Vult or C++17. The 0.8.0 archives predate this feature.
 
 **Working with a private design?** [Run Studio locally](docs/install.md#run-locally). Online conversion sends the schematic or netlist to the server.
 
@@ -23,6 +25,8 @@ Compare circuits, isolate bass or drums and record a WAV. [Export wave digital f
 2. Move the R1 slider to hear the cutoff change. Press **Reset** to restore the original value.
 3. Open **[Play music](docs/controls.md#play-music)** and start **Groove**. Choose **Drums only** and switch between **A** (RC low-pass) and **B** (RC high-pass). Choose **Hear original** to bypass the circuit, then record a WAV.
 4. Choose **Inspector → Validation → Run validation**, then **Export Vult**.
+
+[![Local Studio on main showing an RC low-pass filter, its signal trace, Inspector and Vult and WDF controls](docs/screens/circuit2dsp.png)](docs/controls.md)
 
 ## From drawing to sound
 
