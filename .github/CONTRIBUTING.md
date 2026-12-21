@@ -6,7 +6,19 @@ For documentation changes, stage new files and run `python3 .github/check-refere
 
 Report a [bug or feature request](https://github.com/mdmarinato/circuit2dsp/issues/new) with the Studio version, input type and expected result. Follow the [security policy](SECURITY.md) for sensitive issues.
 
-Start a focused branch from the latest `main`. Write user-facing text, documentation, code comments, new filenames, commit messages, pull requests and release notes in English. Preserve source identifiers and third-party attribution.
+Write user-facing text, documentation, code comments, new filenames, commit messages, pull requests and release notes in English. Preserve source identifiers and third-party attribution.
+
+## Start a development branch
+
+Use a clean checkout. Keep any work in progress on its own branch. Replace `feature/my-change` with a short name for the change.
+
+```sh
+git status --short
+git fetch origin main
+git switch --no-track -c feature/my-change origin/main
+```
+
+Follow the developer setup linked above. Use the repository's `.editorconfig` and keep formatting changes limited to the files you edit. Before opening a pull request, run the relevant tests and check the staged changes with `git diff --cached --check`.
 
 ## Set up and verify
 
