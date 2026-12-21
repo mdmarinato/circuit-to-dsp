@@ -29,6 +29,8 @@ The white ring marks the listening probe. Larger dots indicate greater voltage m
 
 ## Export WDF
 
+Use the [Python service from main](install.md#run-locally). If only the playback controls appear, check that you opened the service root and that the installation includes WDF support.
+
 Start with **RC low-pass**. Choose **WDF** beside **Export Vult**. Download **Circuit.vult** for 48 kHz or **Circuit.hpp** for C++17. Both use the current values and measure OUT. Moving the listening probe does not change the exported output.
 
 Studio accepts up to 32 fixed resistors, inductors and capacitors in a series or parallel network from IN to ground with a direct OUT-to-ground component. Active devices, potentiometers and bridge networks cannot use this export. The ordinary **Export Vult** path stays available for compatible models.

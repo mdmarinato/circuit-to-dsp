@@ -33,7 +33,7 @@ Follow the [build guide](../docs/build.md) and run the checks that exercise your
 
 ## Publish a release
 
-Use a verified commit on `main`. Record the changes and test limits in the [changelog](../CHANGELOG.md). Update both npm manifests, the version and release link in Studio, the root download links and the installation guide. Write the download links, changes, test results and remaining limits in `downloads/vX.Y.Z/README.md`. Check redistribution rights for fixtures and preserve third-party credits.
+Use a verified commit on `main`. Record the changes and test limits in the [changelog](../CHANGELOG.md). Update both npm manifests, the version and release link in Studio, the root download links and the installation guide. Write the download links, changes, test results and remaining limits in `downloads/vX.Y.Z/README.md`. Check redistribution rights for fixtures and preserve third-party credits. Link the tagged source, component licenses and security guide in the notes. Refresh the README capture from the local service using a bundled circuit. Label any features that are ahead of the download.
 
 Run `bash scripts/package_release.sh vVERSION release` from a clean checkout to test packaging in a new directory. Push the matching tag to run the [release workflow](../.github/workflows/release.yml). It runs the checks, builds ZIP and tar.gz archives and packages the standalone player. Download all four assets, verify the three hashes and save the published `SHA256SUMS.txt` alongside the versioned notes. [Hosting](../docs/deployment.md) is a separate step.
 

@@ -18,6 +18,8 @@ If your browser restricts local files, run `py -m http.server 8000 --bind 127.0.
 
 ## Run locally
 
+For [WDF export](controls.md#export-wdf), use a checkout of `main` and launch `app.py`. Opening `web/circuit-studio.html` directly or serving it as a static file hides the service export controls. The 0.8.0 release supports the earlier Vult export.
+
 Use Python 3.12 and Node.js 22 or newer. These commands target a Linux shell. If you already cloned the repository, start in its root and skip the first two lines.
 
 ```sh
