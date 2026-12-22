@@ -1,4 +1,4 @@
-# Circuit2DSP
+# circuit-to-dsp
 
 **[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download ZIP 0.9.0](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.zip)** · [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.tar.gz) · [Release notes](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.9.0) · [Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/SHA256SUMS.txt)
 
