@@ -13,7 +13,7 @@ Choose **Convert circuit** or drop one file onto Studio. Opening a file stops pl
 | Reviewed RC scans in PDF, PNG, JPG/JPEG or still GIF | [Low-pass](../fixtures/raster/low_pass_scan.pdf) · [High-pass](../fixtures/raster/high_pass_scan.pdf) |
 | Audited BMC011 PDF and compatible color scans | [Wave Animator manual](https://www.bartonmusicalcircuits.com/saw/documentation.pdf) · [Module guide and validation](bmc011.md#bmc011-wave-animator) |
 
-Files can be up to 10 MB. PDFs are limited to 20 pages and standalone images to 20 megapixels. Markdown can contain one fenced `spice` or `netlist` block, or one `.netlist … .end` block. Studio can match the [published CGS26 board photo](references.md#cgs26-analog-logic). Other boards need a matching schematic or verified netlist. Low-resolution schematics may need a clearer source or manual review. [Tested scan conditions](scans.md#degraded-scan-benchmark) · [Optional local OCR fallback](scans.md#low-resolution-ocr-fallback)
+Files can be up to 10 MB. PDFs are limited to 20 pages and standalone images to 20 megapixels. Markdown can contain one fenced `spice` or `netlist` block, or one `.netlist … .end` block. Close a netlist fence with the same fence character and at least its opening length. Studio can match the [published CGS26 board photo](references.md#cgs26-analog-logic). Other boards need a matching schematic or verified netlist. Low-resolution schematics may need a clearer source or manual review. [Tested scan conditions](scans.md#degraded-scan-benchmark) · [Optional local OCR fallback](scans.md#low-resolution-ocr-fallback)
 
 ## Automatic detection in the current source tree
 

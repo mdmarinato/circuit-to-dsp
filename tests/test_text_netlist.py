@@ -1,0 +1,110 @@
+"""Text and Markdown netlists keep provenance and bounded parsing work."""
+
+from http.client import HTTPConnection
+from http.server import HTTPServer
+import json
+from pathlib import Path
+import subprocess
+import sys
+import threading
+import unittest
+
+from app import ConverterHandler
+from circuit2dsp.circuit_graph import parse_netlist, parse_text_netlist, to_netlist
+from circuit2dsp.converter import analyze_netlist
+
+ROOT = Path(__file__).resolve().parents[1]
+DECK = "R1 in out 1k\nC1 out 0 10n"
+
+
+class TextNetlistTests(unittest.TestCase):
+    def test_valid_markdown_fences_keep_line_numbers(self):
+        for label in ("spice", "NETLIST", "cir", "net"):
+            for fence in ("```", "~~~~"):
+                with self.subTest(label=label, fence=fence):
+                    text = f"# Circuit\n\n   {fence} {label} {{#filter}}\n{DECK}\n {fence + fence[0]} \n"
+                    graph = parse_text_netlist(text.replace("\n", "\r\n"), markdown=True)
+                    self.assertEqual(to_netlist(graph), to_netlist(parse_netlist(DECK)))
+                    self.assertEqual([part["origin"]["line"] for part in graph["components"]], [4, 5])
+
+    def test_non_circuit_fence_then_netlist_and_nested_directives(self):
+        text = "# Example\n```python\nprint('not a circuit')\n```\n" \
+               "````spice\n.netlist\n" + DECK + "\n.end\n````\n"
+        graph = parse_text_netlist(text, markdown=True)
+        self.assertEqual([part["origin"]["line"] for part in graph["components"]], [7, 8])
+        self.assertEqual(analyze_netlist(text.encode(), markdown=True)["source"],
+                         analyze_netlist(DECK.encode())["source"])
+
+    def test_raw_directives_case_whitespace_and_offset(self):
+        text = "heading\n\t.NETLIST  \n* comment\n" + DECK + "\n .END\nfooter"
+        graph = parse_text_netlist(text, markdown=True)
+        self.assertEqual([part["origin"]["line"] for part in graph["components"]], [4, 5])
+        graph = parse_netlist(text, page=2, first_line=10)
+        self.assertEqual([part["origin"] for part in graph["components"]],
+                         [{"kind": "pdf_text", "line": 13, "page": 2},
+                          {"kind": "pdf_text", "line": 14, "page": 2}])
+
+    def test_multiple_and_malformed_blocks_are_refused(self):
+        valid = "```spice\n" + DECK + "\n```"
+        raw = ".netlist\n" + DECK + "\n.end"
+        for text in (valid + "\n" + valid, raw + "\n" + raw,
+                     valid + "\n" + raw, raw + "\n" + valid,
+                     "````spice\n" + DECK + "\n```",
+                     "```spice\n" + DECK + "\n~~~",
+                     "```spice\n" + DECK, ".netlist\n" + DECK):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                parse_text_netlist(text, markdown=True)
+
+    def test_model_card_unsupported_even_outside_selected_block(self):
+        text = ".MODEL Dcustom D\n.netlist\nD1 in out DSI\n.end"
+        with self.assertRaisesRegex(ValueError, "Custom diode"):
+            parse_netlist(text)
+
+    def test_unterminated_input_finishes_without_repeated_suffix_search(self):
+        # A separate local subprocess bounds the regression time on the old
+        # implementation; these are synthetic malformed documents only.
+        script = (
+            "from circuit2dsp.circuit_graph import parse_text_netlist\n"
+            "import sys\n"
+            "try:\n"
+            " parse_text_netlist(sys.stdin.read(), markdown=True)\n"
+            "except ValueError:\n"
+            " sys.exit(0)\n"
+            "sys.exit(1)\n"
+        )
+        for line in ("```spice\n", ".netlist\n"):
+            with self.subTest(line=line):
+                result = subprocess.run([sys.executable, "-c", script], cwd=ROOT,
+                                        text=True, input=line * 12000,
+                                        capture_output=True, timeout=5, check=False)
+                self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_local_http_markdown_rejects_then_accepts_next_request(self):
+        server = HTTPServer(("127.0.0.1", 0), ConverterHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            for data, status in ((b"```spice\n" * 3000, 422),
+                                 (("```netlist\n" + DECK + "\n```").encode(), 200)):
+                with self.subTest(status=status):
+                    connection = HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+                    try:
+                        connection.request("POST", "/circuit-graph", data,
+                                           {"Content-Type": "text/markdown"})
+                        response = connection.getresponse()
+                        body = response.read()
+                        self.assertEqual(response.status, status)
+                        if status == 200:
+                            value = json.loads(body)
+                            self.assertEqual(value["netlist"], to_netlist(parse_netlist(DECK)))
+                            self.assertEqual([part["origin"]["line"] for part in value["graph"]["components"]], [2, 3])
+                    finally:
+                        connection.close()
+        finally:
+            server.shutdown()
+            thread.join()
+            server.server_close()
+
+
+if __name__ == "__main__":
+    unittest.main()
