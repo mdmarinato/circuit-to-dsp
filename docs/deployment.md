@@ -190,6 +190,8 @@ If loopback passes but an external request fails, check the reported URL and HTT
 
 The live Circuit2DSP Studio runs on the Oracle VPS behind a Cloudflare Tunnel. The Freeforge Worker routes Studio and API requests to the tunnel. The current public address and the legacy Freeforge path both responded after deployment. [Live Studio](https://circuit2dsp.mdmarinato.dpdns.org/) · [Freeforge Worker](https://github.com/mdmarinato/freeforge) · [Legacy address](https://freeforge.mdmarinato.workers.dev/circuit2vult/)
 
+On December 22, 2026, both public routes served Studio [0.9.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.9.0), and their `/studio/circuits` endpoints returned valid JSON. This public check does not cover local service logs, audio latency, or physical circuit measurements.
+
 On December 15, 2026, the VPS moved from `2bd37e1` to [0.5.0](https://github.com/mdmarinato/circuit2dsp/tree/v0.5.0) at `8ba495b`. Loopback passed. Both public hosts returned Studio 0.5.0, the Monotron pin audit and crop, and a 0.5 V AC divider export with the identified checker. The adjustable RC ladder passed at 50% and 75% on both hosts.
 
 On December 15, 2026, [Freeforge #23](https://github.com/mdmarinato/freeforge/pull/23) restored potentiometer settings on both public hosts. The 50% and 75% checks passed on Studio 0.4.0. The VPS required no changes.
