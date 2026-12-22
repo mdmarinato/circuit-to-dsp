@@ -1,11 +1,11 @@
 # circuit-to-dsp
 
-**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download ZIP 0.9.0](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.zip)** · [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.tar.gz) · [Release notes](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.9.0) · [Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/SHA256SUMS.txt)
+**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download ZIP 0.9.0](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.zip)** · [tar.gz](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.tar.gz) · [Release notes](https://github.com/mdmarinato/circuit-to-dsp/releases/tag/v0.9.0) · [Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.9.0/SHA256SUMS.txt)
 
-[![Check Circuit2DSP](https://github.com/mdmarinato/circuit2dsp/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit2dsp/actions/workflows/check.yml)
-[![Latest stable release](https://img.shields.io/github/v/release/mdmarinato/circuit2dsp?label=version)](https://github.com/mdmarinato/circuit2dsp/releases/latest)
+[![Check Circuit2DSP](https://github.com/mdmarinato/circuit-to-dsp/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit-to-dsp/actions/workflows/check.yml)
+[![Latest stable release](https://img.shields.io/github/v/release/mdmarinato/circuit-to-dsp?label=version)](https://github.com/mdmarinato/circuit-to-dsp/releases/latest)
 [![Project license, MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Public Studio](https://github.com/mdmarinato/circuit2dsp/actions/workflows/studio.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit2dsp/actions/workflows/studio.yml)
+[![Public Studio](https://github.com/mdmarinato/circuit-to-dsp/actions/workflows/studio.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit-to-dsp/actions/workflows/studio.yml)
 
 Turn schematics and netlists into audio DSP. Listen through a circuit, inspect its pins and export supported designs to Vult or C++17.
 
@@ -38,7 +38,7 @@ Open **Circuit library → Filters → RC low-pass**, press **Listen** and move 
 
 ## Support and security
 
-[Report a bug](https://github.com/mdmarinato/circuit2dsp/issues/new?template=bug_report.md) · [Contribute](.github/CONTRIBUTING.md) · [Security and privacy](.github/SECURITY.md)
+[Report a bug](https://github.com/mdmarinato/circuit-to-dsp/issues/new?template=bug_report.md) · [Contribute](.github/CONTRIBUTING.md) · [Security and privacy](.github/SECURITY.md)
 
 ## Attribution and use
 
