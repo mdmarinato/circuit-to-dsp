@@ -16,13 +16,13 @@ In the download folder, run the command for your system. Replace the example fil
 | Linux | `sha256sum circuit2dsp-0.9.0.tar.gz` |
 | macOS | `shasum -a 256 circuit2dsp-0.9.0.tar.gz` |
 
-Compare all 64 hexadecimal digits with the entry for that filename in [SHA256SUMS.txt](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/SHA256SUMS.txt). Uppercase and lowercase letters are equivalent. If the entry is missing or the values differ, stop before opening or extracting the file.
+Compare all 64 hexadecimal digits with the entry for that filename in [SHA256SUMS.txt](../downloads/v0.9.0/SHA256SUMS.txt). Uppercase and lowercase letters are equivalent. If the entry is missing or the values differ, stop before opening or extracting the file.
 
 ## Try the audio controls
 
 Extract the entire archive. Open `web/circuit-studio.html` in a desktop browser, select **Play music → Groove** and press **Start**. Try [comparing two filters](controls.md#play-music). Keep the adjacent scripts and styles in place. For server-side conversion and Vult export, start the service below.
 
-If your browser restricts local files, run `py -m http.server 8000 --bind 127.0.0.1 --directory web` in PowerShell from the extracted folder. On Linux or macOS use `python3` instead of `py`. Open **http://127.0.0.1:8000/circuit-studio.html** to use the audio controls. Press Ctrl+C to stop the server.
+If your browser restricts local files, run `py -m http.server 8000 --bind 127.0.0.1 --directory web` in PowerShell from the extracted folder. On Linux or macOS use `python3` instead of `py`. Open **http://127.0.0.1:8000/circuit-studio.html** to use the audio controls. Serve the web directory at the root of the static site. Arbitrary nested paths can leave the music worklet unavailable. Press Ctrl+C to stop the server.
 
 ## Run locally
 
