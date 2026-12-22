@@ -1,6 +1,6 @@
 # Circuit2DSP
 
-**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download ZIP 0.9.0](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.zip)** · [Release notes](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.9.0) · [Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/SHA256SUMS.txt)
+**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download ZIP 0.9.0](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.zip)** · [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.tar.gz) · [Release notes](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.9.0) · [Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/SHA256SUMS.txt)
 
 [![Check Circuit2DSP](https://github.com/mdmarinato/circuit2dsp/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit2dsp/actions/workflows/check.yml)
 [![Latest stable release](https://img.shields.io/github/v/release/mdmarinato/circuit2dsp?label=version)](https://github.com/mdmarinato/circuit2dsp/releases/latest)
