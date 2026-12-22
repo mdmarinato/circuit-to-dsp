@@ -438,11 +438,17 @@ def validate_block(block_name: str, vult_dir: Path, spice_dir: Path,
         raise UnverifiedBlock("Use a local block name.")
     inputs = []
     for directory, suffix in ((vult_dir, ".vult"), (spice_dir, ".cir")):
-        path = next((directory / (name + suffix) for name in (block_name.lower(), block_name)
-                     if (directory / (name + suffix)).is_file()), None)
-        if path is None:
+        candidates = [directory / (name + suffix)
+                      for name in dict.fromkeys((block_name, block_name.lower()))]
+        existing = [path for path in candidates if path.is_file()]
+        if not existing:
             raise UnverifiedBlock(f"Missing {suffix} file for {block_name}")
+        path = existing[0]
         try:
+            # Case-insensitive filesystems can resolve both names to one file.
+            if len(existing) == 2 and not path.samefile(existing[1]):
+                raise UnverifiedBlock(f"Ambiguous {suffix} files for {block_name}: "
+                                      f"{path.name} and {existing[1].name}. Keep only the intended file.")
             inputs.append(path.read_text())
         except (UnicodeError, OSError) as exc:
             raise UnverifiedBlock(f"Cannot read {path.name}: {exc}") from exc

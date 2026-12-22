@@ -39,9 +39,9 @@ To intentionally regenerate the lab, run `python scripts/build_lab.py --compiler
 
 ## Automatic conversion
 
-For fixed passive networks, [export a verified C++17 WDF header](engine-study.md#circuit2wdf-in-practice) with `--wdf`. It includes native and oversampled 48 kHz processing.
+For fixed passive networks, [export a verified C++17 WDF header](engine-study.md#circuit2wdf-in-practice) with `--wdf`. It includes native and oversampled 48 kHz processing. Verification needs a C++17 compiler available as `c++` on PATH. If you only need Vult, omit `--wdf` and `--wdf-header`; the CLI still verifies the Vult export.
 
-Run these commands inside the activated environment. Use a new or empty output directory per conversion.
+Run these commands inside the activated environment. Use a new or empty output directory per conversion. The output path itself cannot be a symbolic link. On POSIX, the CLI preserves the permissions of an existing empty directory or asks you to choose a new destination if it cannot preserve ownership.
 
 ```sh
 python circuit2vult/circuit2vult.py examples/vector_rc.pdf --out build/rc
@@ -105,7 +105,7 @@ For linear circuits the runner compiles `filter_sample` at 48 kHz, measures an 8
 
 For [diode networks](validation.md#diode-networks) the runner uses DC and transient checks for resistive networks. With capacitors it instead requires both zero-state [transient checks](validation.md#reactive-diode-comparison). Run `python circuit2vult/validate.py --netlist examples/diode_clipper.cir` to inspect the peak errors in volts. The reference uses the same explicitly selected ideal junction parameters.
 
-For trusted local builds, `python circuit2vult/validate.py blocks.json vultgen --spice-dir spice` compares each eligible block's existing `.vult` and `.cir` files and writes `vultgen/validation_report.json`. The Vult module must expose the Studio filter interface. The circuit file must follow the same input conventions as the single-netlist command. Cached SPICE traces are ignored. Missing evidence, unsupported blocks and unsettled impulses remain `unverified`. A measured mismatch is `failed`. Both exit nonzero. Physical hardware needs a separate comparison.
+For trusted local builds, `python circuit2vult/validate.py blocks.json vultgen --spice-dir spice` compares each eligible block's existing `.vult` and `.cir` files and writes `vultgen/validation_report.json`. The Vult module must expose the Studio filter interface. The circuit file must follow the same input conventions as the single-netlist command. Cached SPICE traces are ignored. Use one Vult file and one circuit file per block. If the exact block spelling and its lowercase spelling resolve to different files with the same extension, the block is unverified until you remove the unintended file. Missing evidence, unsupported blocks and unsettled impulses remain `unverified`. A measured mismatch is `failed`. Both exit nonzero. Physical hardware needs a separate comparison.
 
 [Repository layout](architecture.md) · [Contributing](../.github/CONTRIBUTING.md)
 

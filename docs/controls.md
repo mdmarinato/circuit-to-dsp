@@ -80,7 +80,7 @@ Both RC ladders have two ideal switches under **Signal path**. **Output capacito
 
 Changing a contact rebuilds the active netlist, clears earlier measurements and preserves component adjustments. Inspect **Netlist** to see the connected parts. **Export Vult** uses that wiring. Choose another position and export again for a different topology. The model omits contact bounce and switching transients.
 
-Each ladder has four nominal ngspice comparisons. The nine linear reference circuits and six extra switch configurations give 15 reference responses. Edited component values require a new comparison. A captured run includes the contact positions and active netlist.
+Each ladder has four nominal ngspice comparisons. The nine linear reference circuits and six extra switch configurations give 15 reference responses. Edited component values require a new comparison. A captured run includes the contact positions and active netlist. When you compare two captured runs, the comparison JSON includes both saved run IDs, circuits, netlists and probes in A/B order. The top-level circuit and netlist describe A, not the circuit currently in the editor.
 
 ## Check an exported setting
 

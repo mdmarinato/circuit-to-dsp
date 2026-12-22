@@ -168,6 +168,7 @@
     <button id="cancel-upload" type="button" hidden>Cancel upload</button>
     <button id="inspect-upload" type="button" aria-controls="drawing-inspection" aria-expanded="false" hidden>Inspect schematic</button>
     <button id="open-manual-review" type="button" aria-controls="pdf-intake" hidden>Open Manual review</button>
+    <button id="retry-upload" type="button" hidden>Retry file</button>
     <button id="pick-another-file" type="button" hidden>Choose another file</button>
   </div>
 </section>
@@ -516,6 +517,7 @@
 <div class="actions"><button id="compare-runs" disabled>Compare selected</button>
 <button id="save-log" disabled>Export JSON</button><button id="csv" disabled>Export CSV</button></div>
 <p>Select two runs with the same probe, input and sample rate. Export before reloading.</p>
+<p id="history-comparison-status" role="status"></p>
 <div class="scroll"><table aria-label="Recorded browser simulations">
 <thead><tr><th>Run</th><th>Time (UTC)</th><th>Circuit</th><th>Changes</th><th>Stimulus</th><th>Probe</th><th>RMS</th><th>Peak</th><th>Rate</th><th>Validation</th></tr></thead>
 <tbody id="runs"></tbody></table></div>
@@ -524,6 +526,7 @@
 <dialog id="library" aria-labelledby="library-title">
 <div class="panel-head"><h2 id="library-title">Circuit library</h2><button id="dismiss" aria-label="Close library">×</button></div>
 <input type="search" id="search" placeholder="Search circuits, categories or designers" aria-label="Search circuits" autofocus>
+<p id="library-search-status" class="sr" role="status"></p>
 <div class="actions" id="categories"></div><div id="entries"></div>
 <details id="public-files">
 <summary>Public source examples</summary>
@@ -924,12 +927,19 @@ function configureContacts(item){
   return state;
 }
 function changeContacts(state){
+  const interrupted = pendingUploadFile;
   cancelPendingUpload();
   ++uploadVersion;
   for(const part of C)state.values.set(part.n,part.v);
   const active=state.positions.find(p=>p.netlist.includes(state.capacitor+' ') &&
     p.netlist.includes('RLOAD ')===state.loaded);
   load(active.netlist,null,null,state.item.name,state);
+  if(interrupted){
+    interruptedFile=interrupted;
+    setImportState('canceled','Upload interrupted by the contact change. Retry to open the same file.');
+    $('#retry-upload').hidden=false;
+    $('#pick-another-file').hidden=false;
+  }
 }
 function load(t,graph,preview,title="Edited netlist",contacts=null){
   window.music?.stopForChange();
@@ -951,10 +961,11 @@ function load(t,graph,preview,title="Edited netlist",contacts=null){
   catch(error){
     [C,nodes,NI,N,M,Ainv,probe,x]=previous;
     circuitReady=false;
+    const wasListening = stopProbeListening();
     $('#vult').textContent='Correct the netlist first.';
     invalidateAnalysis();
     $('#capture-status').textContent='Correct the netlist before recording. The diagram shows the last loaded circuit.';
-    $('#msg').textContent=error.message;
+    $('#msg').textContent=error.message + (wasListening ? ' Listening stopped. Correct the netlist, then press Listen.' : '');
     return false;
   }
   circuitReady=true;
@@ -1124,25 +1135,36 @@ function setListenState(active){
   $('#audition-import').textContent=active?'Stop listening':'Listen to circuit';
   $('#play').textContent=active?'Stop':'Listen';
 }
+let probeRequest = 0;
+function stopProbeListening(){
+  probeRequest++;
+  if(!playing)return false;
+  proc.disconnect();
+  playing=0;
+  setListenState(false);
+  return true;
+}
 $('#play').onclick=async()=>{
  window.music?.stop();
  if(!referenceResult.hidden){
    return toggleLive();
  }
  stopComparison();
- if(playing){proc.disconnect();playing=0;setListenState(false);return;}
- const version=uploadVersion;
+ if(stopProbeListening())return;
+ const version=uploadVersion, request=probeRequest;
  try{
    ctx=ctx||new AudioContext();
    await ctx.resume();
-   if(version!==uploadVersion || playing || !circuitReady)return;
+   if(request!==probeRequest || version!==uploadVersion || playing || !circuitReady)return;
    if(ctx.sampleRate!==fs){fs=ctx.sampleRate;build();gen();}
    proc=ctx.createScriptProcessor(1024,0,1);
    proc.onaudioprocess=e=>run(1024,e.outputBuffer.getChannelData(0));
    proc.connect(ctx.destination);
    playing=1;
    setListenState(true);
- }catch(error){$('#msg').textContent='Could not start audio. '+error.message;}
+ }catch(error){
+   if(request===probeRequest && version===uploadVersion)$('#msg').textContent='Could not start audio. '+error.message;
+ }
 };
 $('#jump-audit').onclick=()=>{
   const tab=$('#parts-tab').hidden?$('#validation-tab'):$('#parts-tab');
@@ -1905,7 +1927,7 @@ async function localNetlist(file,type){
   if(explicit.test(text))return text;
   throw Error('Markdown needs one spice or netlist code block, or a .netlist … .end block.');
 }
-let uploadVersion=0, pendingUpload, activeFile;
+let uploadVersion=0, pendingUpload, pendingUploadFile, activeFile, interruptedFile;
 const importTitles={
   analyzing:'Analyzing file',
   recognized:'Circuit recognized',
@@ -1919,12 +1941,12 @@ function clearImportState(){
   schematicInspection.reset();
   $('#save-graph').hidden=true;
   $('#save-graph').onclick=null;
-  activeFile=undefined;
+  activeFile=interruptedFile=undefined;
   $('#import-status').removeAttribute('data-state');
   $('#audition-import').hidden=$('#check-import').hidden=true;
   $('#import-title').hidden=true;
   $('#import-file').hidden=true;
-  $('#pick-another-file').hidden=true;
+  $('#retry-upload').hidden=$('#pick-another-file').hidden=true;
 }
 function setImportState(state,message){
   const title=$('#import-title');
@@ -1951,9 +1973,10 @@ function setImportState(state,message){
   }
 }
 $('#pick-another-file').onclick=()=>$('#file').click();
+$('#retry-upload').onclick=()=>openFile(interruptedFile);
 function cancelPendingUpload(){
   pendingUpload?.abort();
-  pendingUpload=undefined;
+  pendingUpload=pendingUploadFile=undefined;
   $('#cancel-upload').hidden=true;
   $('#import-progress').hidden=true;
 }
@@ -1985,6 +2008,7 @@ async function openFile(file){
   }
   const request=new AbortController();
   pendingUpload=request;
+  pendingUploadFile=file;
   $('#cancel-upload').hidden=false;
   $('#import-progress').hidden=false;
   setImportState('analyzing','Analyzing '+file.name+'…');

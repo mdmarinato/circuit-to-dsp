@@ -7,7 +7,7 @@ import unittest
 
 from circuit2dsp.converter import ROOT
 from circuit2vult.automatic import convert
-from circuit2vult.kicad import read_kicad
+from circuit2vult.kicad import export_xml, read_kicad
 
 KICAD = ROOT / "fixtures/kicad"
 RC = b"""<export>
@@ -111,6 +111,42 @@ class KiCadImportTests(unittest.TestCase):
         ):
             with self.subTest(xml=invalid), self.assertRaisesRegex(ValueError, "D1"):
                 read_kicad(invalid)
+
+    def test_decorated_pin_names_require_matching_library_metadata(self):
+        lib = (b'<libparts><libpart lib="Fixture" part="D_Schottky"><pins>'
+               b'<pin num="1" name="K" type="passive"/><pin num="2" name="A" type="passive"/>'
+               b'</pins></libpart></libparts>')
+        xml = BRIDGE.replace(b'libsource part="D_Schottky"', b'libsource lib="Fixture" part="D_Schottky"')
+        xml = xml.replace(b'<nets>', lib + b'<nets>').replace(b'pinfunction="K"', b'pinfunction="K_1"')
+        xml = xml.replace(b'pinfunction="A"', b'pinfunction="A_2"')
+        self.assertEqual(read_kicad(xml), read_kicad(BRIDGE))
+        for broken in (
+            xml.replace(lib, b''),
+            xml.replace(lib, lib + lib),
+            xml.replace(b'libpart lib="Fixture"', b'libpart lib="Other"'),
+            xml.replace(b'pinfunction="K_1"', b'pinfunction="A_1"'),
+            xml.replace(b'pinfunction="K_1"', b'pinfunction="K_2"'),
+            xml.replace(b'name="K" type="passive"', b'name="A" type="passive"'),
+        ):
+            with self.subTest(xml=broken), self.assertRaisesRegex(ValueError, "D1 requires KiCad pin"):
+                read_kicad(broken)
+
+    @unittest.skipUnless(shutil.which("kicad-cli"), "requires KiCad CLI")
+    def test_opamp_net_contact_roles_are_not_inferred_from_the_pin_number(self):
+        xml = export_xml((KICAD / "sallen_key.kicad_sch").read_bytes())
+        xml = xml.replace(b'pinfunction="-"', b'pinfunction="-_2"')
+        xml = xml.replace(b'pinfunction="+"', b'pinfunction="+_3"')
+        self.assertIn(b'pinfunction="-_2"', xml)
+        self.assertIn(b'pinfunction="+_3"', xml)
+        read_kicad(xml)
+        for broken in (
+            xml.replace(b'pinfunction="-_2"', b'pinfunction="+_2"'),
+            xml.replace(b'pinfunction="-_2"', b'pinfunction="-_3"'),
+            xml.replace(b'name="-" type="input"', b'name="+" type="input"'),
+        ):
+            self.assertNotEqual(broken, xml)
+            with self.subTest(xml=broken), self.assertRaisesRegex(ValueError, r"ideal amplifier pin: O1\.2"):
+                read_kicad(broken)
 
     @unittest.skipUnless(shutil.which("kicad-cli"), "requires KiCad CLI")
     def test_native_antiparallel_clipper(self):

@@ -178,8 +178,11 @@ class KiCadFixtureTests(TestCase):
                     self.assertEqual(result["source"], expected["source"])
                     self.assertEqual([p["pins"] for p in result["graph"]["components"]],
                                      [p["pins"] for p in expected["graph"]["components"]])
-            with self.assertRaisesRegex(ValueError, "ambiguous net label"):
-                plot(detached)
+                    errors = "ambiguous net label"
+                    if "--black-and-white" in flags:
+                        errors += "|unresolved monochrome KiCad wire or symbol"
+                    with self.assertRaisesRegex(ValueError, errors):
+                        plot(detached, *flags)
 
     def test_rotated_fields_export_matches_native_values_and_pin_topology(self):
         result = analyze(ROOT / "fixtures/kicad/rc_rotated_fields.pdf")

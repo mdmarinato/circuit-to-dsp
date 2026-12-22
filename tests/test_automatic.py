@@ -1,6 +1,8 @@
 """Exercise the default CLI from input bytes to measured export files."""
 
 import json
+import os
+import stat
 import subprocess
 import sys
 import unittest
@@ -180,6 +182,94 @@ class AutomaticConversionTests(unittest.TestCase):
         self.assertIn("reason", report["cases"]["unknown.cir"])
         self.assertIn("runs", report["cases"]["fast.cir"]["measurement"])
 
+    def test_batch_rejects_distinct_files_with_exact_and_lowercase_names(self):
+        self.invoke(EXAMPLES / "rc_low_pass.cir")
+        manifest = self.work / "blocks.json"
+        manifest.write_text(json.dumps({"blocos": [{"nome": "Voice", "tipo": "FILTRO"}]}))
+        vult, spice = self.work / "vult", self.work / "spice"
+        vult.mkdir()
+        spice.mkdir()
+        lower_vult = vult / "voice.vult"
+        lower_spice = spice / "voice.cir"
+        exact_vult = vult / "Voice.vult"
+        exact_spice = spice / "Voice.cir"
+        lower_vult.write_bytes((self.out / "Circuit.vult").read_bytes())
+        lower_spice.write_bytes((self.out / "circuit.cir").read_bytes())
+        if exact_vult.exists():
+            self.skipTest("requires a case-sensitive filesystem for distinct filenames")
+
+        def batch(code, status):
+            result = subprocess.run(
+                [sys.executable, ROOT / "circuit2vult/validate.py", manifest, vult, "--spice-dir", spice],
+                cwd=self.work, capture_output=True, text=True, timeout=60,
+            )
+            self.assertEqual(result.returncode, code, result.stderr + result.stdout)
+            report = json.loads((vult / "validation_report.json").read_text())
+            self.assertEqual(report["status"], status)
+            return report
+
+        self.assertEqual(batch(0, "passed")["resumo"]["passaram"], 1)
+        for path in (exact_vult, exact_spice):
+            with self.subTest(path=path):
+                path.write_text("invalid; must not be silently ignored")
+                report = batch(1, "unverified")
+                self.assertEqual(report["resultados"], [])
+                self.assertEqual(report["unverified"][0]["block"], "Voice")
+                self.assertIn(f"{path.name} and {path.name.lower()}", report["unverified"][0]["reason"])
+                path.unlink()
+        lower_vult.rename(exact_vult)
+        lower_spice.rename(exact_spice)
+        self.assertEqual(batch(0, "passed")["resumo"]["passaram"], 1)
+
+    @unittest.skipUnless(os.name == "posix", "requires POSIX directory permissions")
+    def test_cli_preserves_empty_output_permissions_on_failure_success_and_retry(self):
+        source = EXAMPLES / "rc_low_pass.cir"
+        self.out.mkdir()
+        self.out.chmod(0o750)
+        original = self.out.stat()
+        malformed = self.work / "invalid.cir"
+        malformed.write_text("invalid netlist")
+        self.assertEqual(self.invoke(malformed, code=1)["status"], "unverified")
+        self.assertEqual(list(self.out.iterdir()), [])
+        self.assertEqual(self.out.stat().st_ino, original.st_ino)
+        self.assertEqual(stat.S_IMODE(self.out.stat().st_mode), 0o750)
+        self.assertEqual(self.invoke(source)["status"], "passed")
+        exported = {path.name: path.read_bytes() for path in self.out.iterdir()}
+        self.assertEqual(set(exported), {"Circuit.vult", "circuit.cir", "report.json"})
+        self.assertEqual(stat.S_IMODE(self.out.stat().st_mode), 0o750)
+        self.assertEqual((self.out.stat().st_uid, self.out.stat().st_gid), (original.st_uid, original.st_gid))
+        self.assertEqual(self.invoke(source, code=1)["status"], "unverified")
+        self.assertEqual({path.name: path.read_bytes() for path in self.out.iterdir()}, exported)
+        self.assertEqual(stat.S_IMODE(self.out.stat().st_mode), 0o750)
+
+    @unittest.skipUnless(os.name == "posix", "requires symbolic link creation")
+    def test_cli_rejects_output_symlinks_without_writing_the_target(self):
+        target = self.work / "elsewhere"
+        self.out.symlink_to(target, target_is_directory=True)
+        for exists in (False, True):
+            with self.subTest(exists=exists):
+                if exists:
+                    target.mkdir()
+                result = self.invoke(EXAMPLES / "rc_low_pass.cir", code=1)
+                self.assertIn("not a symbolic link", result["reason"])
+                self.assertEqual(self.out.readlink(), target)
+                if exists:
+                    self.assertEqual(list(target.iterdir()), [])
+                else:
+                    self.assertFalse(target.exists())
+
+    def test_export_refuses_destination_created_during_measurement(self):
+        from circuit2vult.automatic import compare_filter
+
+        def compare_then_reserve(*args, **kwargs):
+            self.out.mkdir()
+            return compare_filter(*args, **kwargs)
+
+        with patch("circuit2vult.automatic.compare_filter", side_effect=compare_then_reserve):
+            with self.assertRaisesRegex(ValueError, "output directory changed"):
+                convert(EXAMPLES / "rc_low_pass.cir", self.out)
+        self.assertEqual(list(self.out.iterdir()), [])
+
     def test_ambiguous_inputs_and_controls_do_not_export(self):
         path = self.work / "directive.cir"
         path.write_text("R1 in out 10k\nC1 out 0 100n\n.tran 1u 10m\n")
@@ -194,6 +284,17 @@ class AutomaticConversionTests(unittest.TestCase):
         with patch("circuit2vult.automatic.analyze_graph", return_value=wrong):
             report = convert(EXAMPLES / "vector_rc.pdf", self.out)
         self.assertEqual(report["status"], "failed")
+        self.assertFalse(self.out.exists())
+
+    def test_missing_opencv_explains_how_to_enable_scan_recognition(self):
+        source = ROOT / "fixtures/raster/high_pass_scan.pdf"
+        name = "circuit2vult.automatic.propose_scan"
+        with patch(name, side_effect=ModuleNotFoundError(name="cv2")):
+            with self.assertRaisesRegex(ValueError, "requirements-review.txt"):
+                convert(source, self.out, EXAMPLES / "rc_high_pass.cir")
+        with patch(name, side_effect=ModuleNotFoundError(name="unrelated")):
+            with self.assertRaises(ModuleNotFoundError):
+                convert(source, self.out, EXAMPLES / "rc_high_pass.cir")
         self.assertFalse(self.out.exists())
 
     def test_scan_requires_complete_independent_pin_and_value_match(self):

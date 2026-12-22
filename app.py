@@ -124,13 +124,17 @@ class ConverterHandler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def reply(self, status, mime, body, filename=None):
-        self.send_response(status)
-        self.send_header("Content-Type", mime)
-        self.send_header("Content-Length", str(len(body)))
-        if filename:
-            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
-        self.end_headers()
-        self.wfile.write(body)
+        try:
+            self.send_response(status)
+            self.send_header("Content-Type", mime)
+            self.send_header("Content-Length", str(len(body)))
+            if filename:
+                self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+            self.end_headers()
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            # The browser can cancel an inspection or leave before we reply.
+            self.close_connection = True
 
     def reply_json(self, status, payload):
         self.reply(status, "application/json", json.dumps(payload).encode())

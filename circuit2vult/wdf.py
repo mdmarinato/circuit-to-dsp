@@ -79,8 +79,12 @@ int main() {{
 }}
 """
     (folder / "probe.cpp").write_text(harness)
-    subprocess.run(["c++", "-std=c++17", "-O2", "probe.cpp", "-o", "probe"],
-                   cwd=folder, check=True, timeout=60)
+    try:
+        subprocess.run(["c++", "-std=c++17", "-O2", "probe.cpp", "-o", "probe"],
+                       cwd=folder, check=True, timeout=60)
+    except FileNotFoundError as exc:
+        raise ValueError("WDF verification requires a C++17 compiler named c++ on PATH. "
+                         "Install one and retry, or rerun without WDF for Vult only.") from exc
     data = subprocess.check_output(["./probe"], cwd=folder, timeout=10)
     samples = np.asarray(data.splitlines(), dtype=float)
     lengths = [SAMPLES * k for k in FACTORS]

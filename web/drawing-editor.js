@@ -9,6 +9,8 @@ const drawingEditor=(()=>{
   function invalidate() {
     pending?.abort();
     pending=verified=pick=null;
+    for (const button of panel.querySelectorAll('[aria-pressed="true"]'))
+      button.setAttribute('aria-pressed','false');
     confirm.disabled=confirm.checked=false;
     check.disabled=$('#edit-vult').disabled=true;
     status.textContent='';
@@ -21,7 +23,7 @@ const drawingEditor=(()=>{
     undo.length=0;
   }
   function change(fn,redraw=true) {
-    undo.push(JSON.stringify(state));
+    undo.push(JSON.stringify({state,current}));
     if (undo.length>32) undo.shift();
     invalidate();
     fn();
@@ -133,7 +135,11 @@ const drawingEditor=(()=>{
     state.parts.push({type:'R',id:'',value:'',pins:['',''],points:[]});
   });
   $('#edit-remove').onclick=()=>change(()=>state.parts.splice(current,1));
-  $('#edit-undo').onclick=()=>{invalidate();state=JSON.parse(undo.pop());render();};
+  $('#edit-undo').onclick=()=>{
+    invalidate();
+    ({state,current}=JSON.parse(undo.pop()));
+    render();
+  };
   $('#edit-reset').onclick=()=>change(()=>state=JSON.parse(initial));
   map.addEventListener('click',event=>{
     const {net,symbol}=event.target.dataset;

@@ -7,14 +7,19 @@ const modes = {
   hardware:['Recorded output','Compiled Vult','Compare a physical recording with the digital output. Alignment and calibration require review.'],
   runs:['Earlier run','Later run','Replay both saved netlists with the saved probe and stimulus at 48 kHz.']
 };
-let comparisonToken = 0, comparisonAudio, pair, playback, selectedRuns;
+let comparisonToken = 0, playbackRequest = 0, comparisonAudio, pair, playback, selectedRuns;
 const modePicker = $('#mode');
 const trackButtons = [...document.querySelectorAll('[data-track]')];
 function stopComparison() {
+  playbackRequest++;
   playback?.sources.forEach(node=>node.stop());
   playback = null;
   $('#stop').disabled = true;
   trackButtons.forEach(button=>button.setAttribute('aria-pressed','false'));
+}
+function comparisonReady() {
+  // Saved runs already contain both netlists and do not use the live editor.
+  return modePicker.value==='runs' ? selectedRuns?.length===2 : circuitReady && !dirty && !!NI.out;
 }
 function clearPair() {
   comparisonToken++;
@@ -22,13 +27,12 @@ function clearPair() {
   pair = comparisonEvidence = null;
   $('#save-comparison').hidden=true;
   $('#comparison-result').textContent = '';
-  $('#prepare').disabled = !circuitReady || !!dirty;
+  $('#prepare').disabled = !comparisonReady();
   trackButtons.forEach(button=>button.disabled=true);
   for (const side of ['a','b']) $('#trace-'+side).getContext('2d').clearRect(0,0,600,90);
   renderGates();
 }
 function resetComparison() {
-  clearPair();
   $('#recording').value = '';
   $('#setup').value = '';
   $('#offset').value = 0;
@@ -36,6 +40,7 @@ function resetComparison() {
   selectedRuns = null;
   modePicker.querySelector('[value=runs]').disabled = true;
   modePicker.value = 'io';
+  clearPair();
 }
 function configureComparison() {
   const canCompile = hostedStudio && !!NI.out && C.filter(isPot).length<=1;
@@ -104,21 +109,48 @@ async function hardware(file, offset, ratio=$('#calibration').valueAsNumber) {
   if (!file || file.size>24*1024*1024) throw Error('Select a mono WAV up to 24 MB.');
   const bytes = await file.arrayBuffer();
   const view = new DataView(bytes);
-  if (bytes.byteLength<44 || view.getUint32(0)!==0x52494646 || view.getUint32(8)!==0x57415645 ||
-      view.getUint32(12)!==0x666d7420 || view.getUint16(22,true)!==1 || view.getUint32(24,true)!==studioRate)
-    throw Error('Use a standard mono 48 kHz WAV with the format chunk first.');
+  // RIFF audio may include metadata or padding chunks before the format.
+  const invalid = () => Error('Invalid WAV chunk layout.');
+  if (bytes.byteLength<44 || view.getUint32(0)!==0x52494646 || view.getUint32(8)!==0x57415645)
+    throw invalid();
+  const end = 8 + view.getUint32(4,true);
+  if (end!==bytes.byteLength) throw invalid();
+  let blockAlign = 0, hasData = false;
+  for (let start=12; start<end;) {
+    if (end-start<8) throw invalid();
+    const tag = view.getUint32(start), size = view.getUint32(start+4,true);
+    const body = start+8, next = body+size+(size%2);
+    if (next>end) throw invalid();
+    if (tag===0x666d7420) { // fmt
+      if (blockAlign || size<16) throw invalid();
+      if (view.getUint16(body+2,true)!==1 || view.getUint32(body+4,true)!==studioRate)
+        throw Error('Use a mono 48 kHz WAV.');
+      blockAlign = view.getUint16(body+12,true);
+      if (!blockAlign) throw invalid();
+      const format = view.getUint16(body,true), bits = view.getUint16(body+14,true);
+      if ((format===1 || format===3 || format===0xfffe) &&
+          (blockAlign!==Math.ceil(bits/8) || view.getUint32(body+8,true)!==studioRate*blockAlign))
+        throw invalid();
+    } else if (tag===0x64617461) { // data
+      if (hasData || !blockAlign || !size || size%blockAlign) throw invalid();
+      hasData = true;
+    }
+    start = next;
+  }
+  if (!hasData) throw invalid();
   const context = new OfflineAudioContext(1,1,studioRate);
   const decoded = await context.decodeAudioData(bytes);
+  if (decoded.numberOfChannels!==1) throw Error('Use a mono 48 kHz WAV.');
   if (!Number.isInteger(offset) || offset<0 || offset+2*studioRate>decoded.length)
     throw Error('Keep at least two seconds after the delay.');
   if (!Number.isFinite(ratio) || ratio<=0) throw Error('Enter a positive calibration ratio.');
   return decoded.getChannelData(0).slice(offset,offset+2*studioRate).map(v=>v*ratio);
 }
-async function prepareSignals(mode,token) {
+async function prepareSignals(mode,token,runPair) {
   if (mode==='runs') {
-    const {wave,frequency_hz} = selectedRuns[0].stimulus;
+    const {wave,frequency_hz} = runPair[0].stimulus;
     const signal = stimulus(wave,frequency_hz);
-    return selectedRuns.map(run=>simulate(run.netlist,signal,run.probe));
+    return runPair.map(run=>simulate(run.netlist,signal,run.probe));
   }
   const net = currentNetlist(), input = stimulus();
   if (mode==='io') return [input,simulate(net,input)];
@@ -156,12 +188,14 @@ function drawSignals() {
 }
 $('#match').onchange=()=>{stopComparison();if(pair)drawSignals();};
 $('#prepare').onclick=async()=>{
+  if (!comparisonReady()) return;
   clearPair();
   const token=comparisonToken, mode=modePicker.value;
+  const runPair=mode==='runs' ? selectedRuns : null;
   $('#prepare').disabled=true;
   $('#comparison-result').textContent='Rendering two seconds at 48 kHz…';
   try {
-    const signals=await prepareSignals(mode,revision);
+    const signals=await prepareSignals(mode,revision,runPair);
     if(token!==comparisonToken)return;
     if (!signals.every(s=>s.every(Number.isFinite))) throw Error('Audio contains invalid samples.');
     const [a,b]=signals;
@@ -170,12 +204,17 @@ $('#prepare').onclick=async()=>{
     comparisonEvidence={mode,sample_rate_hz:studioRate,samples:a.length,rms_a:rms(a),rms_b:rms(b),
       difference_rms:rms(residual),peak_error:maxAbs(residual),
       dc_error:residual.reduce((sum,v)=>sum+v,0)/residual.length,
-      circuit:$('#current').textContent,netlist:currentNetlist(),
-      stimulus:mode==='runs'?selectedRuns[0].stimulus:mode==='spice'?matched.ac.map(row=>row[0]):
+      circuit:runPair ? runPair[0].circuit : $('#current').textContent,
+      netlist:runPair ? runPair[0].netlist : currentNetlist(),
+      stimulus:runPair?runPair[0].stimulus:mode==='spice'?matched.ac.map(row=>row[0]):
         {wave:$('#wave').value,...stimulusMetadata($('#wave').value),frequency_hz:pitchHz(),peak_scale:.25,noise_seed:41}};
     if(mode==='hardware')Object.assign(comparisonEvidence,{file:$('#recording').files[0].name,
       output_to_input_scale:$('#calibration').valueAsNumber,delay_samples:$('#offset').valueAsNumber,setup:$('#setup').value,status:'review'});
-    if(mode==='runs')comparisonEvidence.run_ids=selectedRuns.map(run=>run.id);
+    if(runPair) {
+      comparisonEvidence.run_ids=runPair.map(run=>run.id);
+      comparisonEvidence.run_snapshots=runPair.map(({id,circuit,netlist,probe,sample_rate_hz})=>
+        ({id,circuit,netlist,probe,sample_rate_hz}));
+    }
     drawSignals();
     $('#save-comparison').hidden=false;
     renderGates();
@@ -183,7 +222,7 @@ $('#prepare').onclick=async()=>{
   } catch(error) {
     if(token===comparisonToken)$('#comparison-result').textContent=error.message;
   } finally {
-    if(token===comparisonToken)$('#prepare').disabled=false;
+    if(token===comparisonToken)$('#prepare').disabled=!comparisonReady();
   }
 };
 $('#save-comparison').onclick=()=>{
@@ -196,11 +235,11 @@ $('#stop').onclick=stopComparison;
 for (const button of trackButtons) button.onclick=async()=>{
   if (!pair) return;
   window.music?.stop();
-  if (playing) $('#play').click();
-  const token=comparisonToken;
+  stopProbeListening();
+  const token=comparisonToken, request=++playbackRequest;
   comparisonAudio ??= new AudioContext();
   await comparisonAudio.resume();
-  if(token!==comparisonToken)return;
+  if(token!==comparisonToken || request!==playbackRequest)return;
   if(!playback) {
     const channels=drawSignals();
     const level=.35/Math.max(.35,...channels.map(maxAbs));
@@ -225,15 +264,22 @@ for (const button of trackButtons) button.onclick=async()=>{
   $('#stop').disabled=false;
 };
 $('#compare-runs').onclick=()=>{
-  selectedRuns=[...document.querySelectorAll('#runs input:checked')].map(input=>runs[Number(input.value)-1]).reverse();
-  if(selectedRuns.length!==2)return;
-  const [a,b]=selectedRuns;
-  if(a.probe!==b.probe || a.sample_rate_hz!==b.sample_rate_hz || JSON.stringify(a.stimulus)!==JSON.stringify(b.stimulus)) {
-    $('#capture-status').textContent='Select runs with matching probes, sample rates and input settings.';
-    resetComparison();
-    configureComparison();
+  const nextRuns=[...document.querySelectorAll('#runs input:checked')].map(input=>runs[Number(input.value)-1]).reverse();
+  if(nextRuns.length!==2)return;
+  const [a,b]=nextRuns;
+  const differences=[
+    a.probe!==b.probe && 'probe',
+    a.sample_rate_hz!==b.sample_rate_hz && 'sample rate',
+    JSON.stringify(a.stimulus)!==JSON.stringify(b.stimulus) && 'input settings'
+  ].filter(Boolean);
+  const status=$('#history-comparison-status');
+  if(differences.length) {
+    status.textContent='Runs #'+a.id+' and #'+b.id+' differ in: '+differences.join(', ')+
+      '. Select runs with matching settings.'+(pair?' The previous A/B is still available.':'');
     return;
   }
+  status.textContent='';
+  selectedRuns=nextRuns;
   modePicker.querySelector('[value=runs]').disabled=false;
   modePicker.value='runs';
   $('#compare-tab').click();

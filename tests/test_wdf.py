@@ -124,6 +124,38 @@ class WdfTests(TestCase):
             self.assertEqual(failed["status"], "failed")
             self.assertFalse(out.exists())
 
+    @skipUnless(shutil.which("node"), "requires Node.js")
+    def test_cli_explains_missing_tools_and_can_retry_without_wdf(self):
+        with TemporaryDirectory() as temp:
+            folder = Path(temp)
+            out = folder / "bundle"
+            tool_path = folder / "bin"
+            tool_path.mkdir()
+            command = [sys.executable, ROOT / "circuit2vult/circuit2vult.py",
+                       EXAMPLES / "rc_low_pass.cir", "--out", out]
+            env = {**os.environ, "PATH": str(tool_path)}
+
+            def invoke(*flags):
+                result = subprocess.run([*command, *flags], cwd=folder, env=env, capture_output=True, text=True)
+                return result.returncode, json.loads(result.stdout)
+
+            code, result = invoke()
+            self.assertEqual((code, result["status"]), (1, "unverified"))
+            self.assertIn("Install it and put node on PATH", result["reason"])
+            self.assertFalse(out.exists())
+
+            (tool_path / "node").symlink_to(shutil.which("node"))
+            code, result = invoke("--wdf")
+            self.assertEqual((code, result["status"]), (1, "unverified"))
+            self.assertIn("C++17 compiler named c++ on PATH", result["reason"])
+            self.assertIn("rerun without WDF", result["reason"])
+            self.assertFalse(out.exists())
+
+            code, result = invoke()
+            self.assertEqual((code, result["status"]), (0, "passed"))
+            self.assertTrue((out / "Circuit.vult").is_file())
+            self.assertFalse((out / "CircuitWdf.h").exists())
+
     @skipUnless(shutil.which("c++"), "requires a C++17 compiler")
     def test_cli_emits_the_measured_header_from_a_pdf(self):
         with TemporaryDirectory() as temp:

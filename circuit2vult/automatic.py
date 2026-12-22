@@ -4,6 +4,8 @@ import json
 from fractions import Fraction
 from hashlib import sha256
 import re
+import shutil
+import stat
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -43,7 +45,13 @@ def read_graph(path, data, digest):
     elif path.suffix.lower() not in RASTER_IMAGE_FORMATS:
         return read_design(path, data)
 
-    proposal = propose_scan(path, {"automatic": True, "pdf_sha256": digest})
+    try:
+        proposal = propose_scan(path, {"automatic": True, "pdf_sha256": digest})
+    except ModuleNotFoundError as exc:
+        if exc.name != "cv2":
+            raise
+        raise ValueError("Scan recognition requires OpenCV. Run python -m pip install -r "
+                         "requirements-review.txt in the Circuit2DSP checkout, then retry.") from exc
     draft = proposal.get("draft_review")
     if not draft:
         raise ValueError("Review unresolved scan labels and connections in Studio.")
@@ -86,10 +94,22 @@ def compare_graphs(graph, reference):
     return {a: b for a, b in mapping.items() if a in graph["nodes"]}
 
 
+def empty_destination(path):
+    """Check the path itself so a symlink cannot stand in for an empty directory."""
+    try:
+        entry = path.lstat()
+    except FileNotFoundError:
+        return None
+    if stat.S_ISLNK(entry.st_mode):
+        raise ValueError("Choose a new or empty output directory, not a symbolic link.")
+    if not stat.S_ISDIR(entry.st_mode) or any(path.iterdir()):
+        raise ValueError("Choose a new or empty output directory.")
+    return (entry.st_dev, entry.st_ino, entry.st_uid, entry.st_gid, entry.st_mode)
+
+
 def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_header=None, opamp=None):
     """Keep the measured source, normalized deck and extraction evidence together."""
-    if destination.exists() and (not destination.is_dir() or any(destination.iterdir())):
-        raise ValueError("Choose a new or empty output directory.")
+    original_destination = empty_destination(destination)
     data = path.read_bytes()
     digest = sha256(data).hexdigest()
     graph, kind = read_graph(path, data, digest)
@@ -135,7 +155,8 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
 
     destination.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=destination.parent) as staging:
-        folder = Path(staging)
+        folder = Path(staging) / "bundle"
+        folder.mkdir(mode=0o700)
         (folder / "circuit.cir").write_bytes(deck.encode())
         (folder / "Circuit.vult").write_bytes(source.encode())
         if opamp is not None:
@@ -145,6 +166,15 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
         if processor is not None:
             (folder / "CircuitWdf.h").write_bytes(processor.encode())
         (folder / "report.json").write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
+        if empty_destination(destination) != original_destination:
+            raise ValueError("The output directory changed during verification. Choose a new destination and retry.")
+        if original_destination is not None:
+            entry = folder.stat()
+            if (entry.st_uid, entry.st_gid) != original_destination[2:4]:
+                raise ValueError("Cannot preserve output directory ownership. Choose a new destination and retry.")
+            # Keep caller-specified permissions and copy supported metadata. The
+            # parent staging directory stays private until the final rename.
+            shutil.copystat(destination, folder)
         folder.rename(destination)
     return report
 

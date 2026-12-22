@@ -44,7 +44,14 @@ def read_kicad(data):
 
     if len(root.findall("components")) != 1 or len(root.findall("nets")) != 1:
         raise ValueError("Expected one KiCad component list and one net list.")
-    parts = {}
+    lib_pins = {}
+    for symbol in root.findall("libparts/libpart"):
+        lib, kind = symbol.get("lib"), symbol.get("part")
+        for pin in symbol.findall("pins/pin"):
+            key = (lib, kind, pin.get("num"))
+            # Ambiguous library declarations cannot corroborate an alias.
+            lib_pins[key] = None if key in lib_pins else (pin.get("type"), pin.get("name", ""))
+    parts, symbols = {}, {}
     for part in root.findall("components/comp"):
         ref = part.get("ref", "")
         symbol = part.find("libsource")
@@ -65,6 +72,21 @@ def read_kicad(data):
         elif kind not in (ref[0], ref[0] + "_Small") or len(literal.split()) != 1:
             raise ValueError(f"Unsupported KiCad symbol or missing value for {ref}.")
         parts[ref] = literal
+        if symbol is not None:
+            symbols[ref] = (symbol.get("lib"), kind)
+
+    def matches_role(contact, expected):
+        pin_type, name = expected
+        function = contact.get("pinfunction", "")
+        if contact.get("pintype") != pin_type:
+            return False
+        if function == name:
+            return True
+        # KiCad 10.0.8 decorates named net contacts (e.g. K_1, -_2) but
+        # retains the canonical names in libparts. Require both to agree.
+        number = contact.get("pin")
+        key = (*symbols[contact.get("ref")], number)
+        return bool(name) and function == f"{name}_{number}" and lib_pins.get(key) == expected
 
     # Preserve named ports, giving each other net a unique SPICE-safe identifier.
     nets, pins, used = {}, {}, set()
@@ -86,11 +108,11 @@ def read_kicad(data):
                 raise ValueError(f"Unknown or duplicate KiCad pin: {ref}.{number}.")
             if ref.startswith("O"):
                 role = {"1": ("output", ""), "2": ("input", "-"), "3": ("input", "+")}
-                if role.get(number) != (contact.get("pintype"), contact.get("pinfunction", "")):
+                if number not in role or not matches_role(contact, role[number]):
                     raise ValueError(f"Unrecognized ideal amplifier pin: {ref}.{number}.")
             elif number not in ("1", "2") or contact.get("pintype") != "passive":
                 raise ValueError(f"Expected two passive pins on {ref}.")
-            elif ref.startswith("D") and contact.get("pinfunction") != {"1": "K", "2": "A"}[number]:
+            elif ref.startswith("D") and not matches_role(contact, ("passive", {"1": "K", "2": "A"}[number])):
                 raise ValueError(f"{ref} requires KiCad pin 1 (K) and pin 2 (A).")
             pins[key] = name
     if not {"in", "out", "0"} <= used:

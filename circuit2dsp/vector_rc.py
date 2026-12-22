@@ -412,6 +412,8 @@ def trace_vector_rc(page):
         kicad_wires = {orthogonal_segment((line["x0"], line["top"]), (line["x1"], line["bottom"]))
                        for line in wire_lines}
 
+    corner_offsets = []
+    kicad_ends = {point for wire in kicad_wires for point in wire}
     for node, pattern in [("in", "IN"), ("out", "OUT"), ("0", "GND|0")]:
         labels = [word for word in words if re.fullmatch(pattern, word["text"], re.I)]
         if not labels and node == "0" and ground_leads:
@@ -431,8 +433,18 @@ def trace_vector_rc(page):
             if nearby not in kicad_wires or not label["upright"]:
                 reject("ambiguous net label")
             points = sorted((dist(corner, p), p) for p in vertices)
+            # Newer KiCad PDF fonts offset the glyph box from the wire anchor.
+            # Correct only a shared offset measured from already resolved IN/OUT.
+            if node == "0" and points[0][0] > 0.15 and len(corner_offsets) == 2:
+                first, second = corner_offsets
+                if dist(first, second) <= 0.02 and all(dist(shift, (0, 0)) <= 0.5
+                                                       for shift in corner_offsets):
+                    calibrated = tuple(c + (a + b) / 2 for c, a, b in zip(corner, first, second))
+                    points = sorted((dist(calibrated, p), p) for p in vertices)
             if points[0][1] not in nearby or points[0][0] > 0.15 or points[1][0] - points[0][0] < 2 * scale:
                 reject("ambiguous net label")
+        elif node in ("in", "out") and label["upright"] and points[0][1] in kicad_ends:
+            corner_offsets.append(tuple(p - c for p, c in zip(points[0][1], corner)))
         label_net(points[0][1], node)
 
     if len(nets) != len(wires):
