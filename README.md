@@ -1,6 +1,6 @@
 # circuit-to-dsp
 
-**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download 0.9.0](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.zip)** · [Release notes](https://github.com/mdmarinato/circuit-to-dsp/releases/tag/v0.9.0) · [Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.9.0/SHA256SUMS.txt)
+**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download 0.9.0](https://github.com/mdmarinato/circuit-to-dsp/releases/tag/v0.9.0)** · [ZIP](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.zip) · [Source archive](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.tar.gz) · [Release notes](https://github.com/mdmarinato/circuit-to-dsp/releases/tag/v0.9.0) · [Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.9.0/SHA256SUMS.txt)
 
 [![Checks](https://github.com/mdmarinato/circuit-to-dsp/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit-to-dsp/actions/workflows/check.yml)
 [![Latest release](https://img.shields.io/github/v/release/mdmarinato/circuit-to-dsp?label=version)](https://github.com/mdmarinato/circuit-to-dsp/releases/latest)
@@ -43,3 +43,7 @@ Open **Circuit library → Filters → RC low-pass**, press **Listen**, and move
 ## Credits and license
 
 By [mdmarinato](https://github.com/mdmarinato). Licensed under [MIT](LICENSE). DSP export uses [Vult](https://www.vult-dsp.com/). See [third-party notices](docs/licenses.md).
+
+
+<a name="bmc011-wave-animator"></a>
+<a name="pin-level-audit"></a>
