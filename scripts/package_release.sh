@@ -13,7 +13,8 @@ fi
 name="circuit2dsp-$version"
 mkdir "$dest"
 git archive --format=tar.gz --prefix="$name/" HEAD > "$dest/$name.tar.gz"
-git archive --format=zip --prefix="$name/" HEAD > "$dest/$name.zip"
+# ZIP stores local wall time. Match the UTC release runner on every host.
+TZ=UTC git archive --format=zip --prefix="$name/" HEAD > "$dest/$name.zip"
 git show HEAD:web/monotron.html > "$dest/poc-00.html"
 cd "$dest"
 sha256sum "$name.tar.gz" "$name.zip" poc-00.html > SHA256SUMS.txt

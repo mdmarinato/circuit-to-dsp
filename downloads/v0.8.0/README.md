@@ -1,8 +1,6 @@
-# Circuit2DSP 0.8.0
+# Circuit2DSP 0.8.0 · Archived
 
-Compare two circuits during playback and export supported schematics to Vult with a recorded ngspice comparison.
-
-[ZIP](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/circuit2dsp-0.8.0.zip) · [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/circuit2dsp-0.8.0.tar.gz) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/SHA256SUMS.txt) · [Standalone Monotron player](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/poc-00.html)
+[Source at v0.8.0](https://github.com/mdmarinato/circuit2dsp/tree/v0.8.0) · [Recorded checksums](SHA256SUMS.txt) · [Current downloads](https://github.com/mdmarinato/circuit2dsp/releases/latest)
 
 ## What changed
 
