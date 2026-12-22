@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
   - name: Report a vulnerability privately
-    url: https://github.com/mdmarinato/circuit2dsp/security/advisories/new
+    url: https://github.com/mdmarinato/circuit-to-dsp/security/advisories/new
     about: Share sensitive details with the maintainers through GitHub.
   - name: Documentation
-    url: https://github.com/mdmarinato/circuit2dsp/blob/main/docs/README.md
+    url: https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/README.md
     about: Find installation, usage and development guides.

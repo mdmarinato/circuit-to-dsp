@@ -13,7 +13,7 @@
   "license": "MIT",
   "description": "Inspect schematics, compare circuit responses and export Vult DSP.",
   "homepage": "https://circuit2dsp.mdmarinato.dpdns.org/",
-  "repository": "github:mdmarinato/circuit2dsp",
+  "repository": "github:mdmarinato/circuit-to-dsp",
   "engines": {
     "node": ">=22"
   },
