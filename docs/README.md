@@ -2,7 +2,7 @@
 
 ## Use Studio
 
-[Try the audio controls](install.md#try-the-audio-controls) · [What changed in 0.8.0](../downloads/v0.8.0/README.md)
+[Try the audio controls](install.md#try-the-audio-controls) · [What changed in 0.9.0](../downloads/v0.9.0/README.md)
 
 - [Install and verify](install.md) covers the packaged source, checksums and local setup.
 - [Controls](controls.md) explains the circuit library, listening probe, switches and potentiometer.
@@ -29,10 +29,10 @@
 
 - [Build and test](build.md) covers the toolchain, verification reports and experimental CLI.
 - [Repository layout](architecture.md) maps the source files to each stage of the converter.
-- [Deployment](deployment.md) covers hosting, reverse proxy routing and rollback. See [Deploy 0.8.0](deployment.md#deploy-080) for the verified tag and restart procedure.
+- [Deployment](deployment.md) covers hosting, reverse proxy routing and rollback. Follow the [VPS update procedure](deployment.md#update-an-existing-vps) for an approved revision.
 - [Roadmap](roadmap.md) lists delivered features, known limits and planned work.
 - [Contributing](../.github/CONTRIBUTING.md) explains how to report issues and prepare changes.
 - [Security and privacy](../.github/SECURITY.md) covers uploads and responsible reporting.
 - [Licenses and credits](licenses.md) identifies third-party dependencies and their terms.
 
-[Changelog](../CHANGELOG.md) · [Release 0.8.0](../downloads/v0.8.0/README.md) · [Circuit2DSP home](../README.md)
+[Changelog](../CHANGELOG.md) · [Release 0.9.0](../downloads/v0.9.0/README.md) · [Circuit2DSP home](../README.md)

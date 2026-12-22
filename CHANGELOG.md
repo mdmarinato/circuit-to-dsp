@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+## 0.9.0 · 2026-12-22
+
 - Check [coupled diode networks](docs/solver-study.md#offline-coupled-solver) offline against ngspice at every internal node and OUT, including DC, bursts and ramps.
 - Jump to Audit, read contextual guides and follow component symbols in Studio. Route local audio through [Monotron AUX](docs/references.md#standalone-monotron-player) with separate monitoring and responsive knob labels.
 - [Preflight a VPS update](docs/deployment.md#update-an-existing-vps) before switching revisions and verify public routes separately.
