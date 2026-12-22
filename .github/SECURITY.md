@@ -2,9 +2,9 @@
 
 ## Report a security concern
 
-**[Report a vulnerability privately](https://github.com/mdmarinato/circuit2dsp/security/advisories/new)** through GitHub. Include the version, input format and affected Studio, CLI or plugin operation. Describe the impact and the shortest safe reproduction. Remove secrets, personal paths and identifying data.
+**[Report a vulnerability privately](https://github.com/mdmarinato/circuit-to-dsp/security/advisories/new)** through GitHub. Include the version, input format and affected Studio, CLI or plugin operation. Describe the impact and the shortest safe reproduction. Remove secrets, personal paths and identifying data.
 
-If you cannot access the form, [request a private channel](https://github.com/mdmarinato/circuit2dsp/issues/new?title=Private%20contact%20request) with the title alone. Public issues must contain no vulnerability details, logs or attachments.
+If you cannot access the form, [request a private channel](https://github.com/mdmarinato/circuit-to-dsp/issues/new?title=Private%20contact%20request) with the title alone. Public issues must contain no vulnerability details, logs or attachments.
 
 ## Protect your project
 
@@ -18,4 +18,4 @@ Treat exports as private. Reports may include circuit values, file names, netlis
 
 Run the service as an unprivileged user on loopback. For shared access, apply TLS, authentication where needed and request limits at the [reverse proxy](../docs/deployment.md). Only build plugins from trusted sources.
 
-[Latest release](https://github.com/mdmarinato/circuit2dsp/releases/latest) · [Report an ordinary bug](https://github.com/mdmarinato/circuit2dsp/issues/new?template=bug_report.md) · [Contributing](CONTRIBUTING.md)
+[Latest release](https://github.com/mdmarinato/circuit-to-dsp/releases/latest) · [Report an ordinary bug](https://github.com/mdmarinato/circuit-to-dsp/issues/new?template=bug_report.md) · [Contributing](CONTRIBUTING.md)

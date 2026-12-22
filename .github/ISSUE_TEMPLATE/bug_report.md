@@ -3,7 +3,7 @@ name: Bug report
 about: Report a problem with Circuit2DSP
 ---
 
-Keep private schematics, recordings and unredacted reports out of public issues. For sensitive problems, use the [security policy](https://github.com/mdmarinato/circuit2dsp/security/policy).
+Keep private schematics, recordings and unredacted reports out of public issues. For sensitive problems, use the [security policy](https://github.com/mdmarinato/circuit-to-dsp/security/policy).
 
 ## Setup
 

@@ -4,7 +4,7 @@
 
 For documentation changes, stage new files and run `python3 .github/check-references.py` and `git diff --cached --check` from the repository root.
 
-Report a [bug or feature request](https://github.com/mdmarinato/circuit2dsp/issues/new) with the Studio version, input type and expected result. Follow the [security policy](SECURITY.md) for sensitive issues.
+Report a [bug or feature request](https://github.com/mdmarinato/circuit-to-dsp/issues/new) with the Studio version, input type and expected result. Follow the [security policy](SECURITY.md) for sensitive issues.
 
 Write user-facing text, documentation, code comments, new filenames, commit messages, pull requests and release notes in English. Preserve source identifiers and third-party attribution.
 
