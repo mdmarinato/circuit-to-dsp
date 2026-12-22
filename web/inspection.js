@@ -4,6 +4,7 @@ const schematicInspection = (() => {
   const page = $('#inspection-page'), save = $('#save-inspection');
   const map = $('#inspection-map'), filter = $('#inspection-filter');
   let file, pending, report, selected;
+  let requestedPage=1;
 
   function close() {
     acReview.invalidate();
@@ -19,6 +20,7 @@ const schematicInspection = (() => {
     acReview.clear();
     trigger.hidden = true;
     file = report = selected = null;
+    requestedPage=1;
     map.replaceChildren();
     $('#inspection-items').replaceChildren();
     $('#inspection-body').hidden = save.hidden = $('#inspection-pages').hidden = true;
@@ -118,6 +120,7 @@ const schematicInspection = (() => {
     if (!items.childElementCount) items.textContent='No matching components.';
   }
   async function inspect(number) {
+    requestedPage=number;
     drawingEditor.clear();
     acReview.clear();
     pending?.abort();
@@ -174,7 +177,7 @@ const schematicInspection = (() => {
     panel.hidden=false;
     trigger.setAttribute('aria-expanded','true');
     $('#inspection-title').focus();
-    if (!report && !pending) inspect(1);
+    if (!report && !pending) inspect(requestedPage);
   };
   $('#close-inspection').onclick=()=>{close();trigger.focus();};
   page.onchange=()=>inspect(page.value);

@@ -5,7 +5,8 @@ window.music = (() => {
   const monitorInput=$('#monitor-input');
   const save=$('#music-save'), device=$('#midi-device'), rate=48000, limit=120*rate;
   let context, active, version=0, localFile, take, recording=false, length=0;
-  let midi, port, bend=0;
+  const midiButton=$('#music-midi');
+  let midi, port, midiRequest, bend=0;
   const held=new Map(), buttons=new Map();
   const tips={
     file:'Choose or drop a browser-readable audio file up to 24 MB and 3 minutes. Choose Stereo to keep both channels.',
@@ -64,25 +65,38 @@ window.music = (() => {
   }
   device.onchange=selectDevice;
   function disconnect() {
+    midiRequest=null;
+    midiButton.disabled=false;
     if (midi) midi.onstatechange=null;
     if (port) port.onmidimessage=null;
     midi=port=null;
     device.hidden=true;
     midiStatus.textContent='';
-    $('#music-midi').textContent='Connect MIDI';
+    midiButton.textContent='Connect MIDI';
     panic();
   }
-  $('#music-midi').onclick=async()=>{
+  midiButton.onclick=async()=>{
     if (midi) return disconnect();
+    if (midiRequest || panel.hidden || mode.value!=='keys') return;
+    const request=midiRequest={};
+    midiButton.disabled=true;
+    midiStatus.textContent='Waiting for MIDI permission…';
     try {
       if (!navigator.requestMIDIAccess) throw Error('Web MIDI requires a compatible browser with HTTPS or localhost.');
       const access=await navigator.requestMIDIAccess({sysex:false});
-      if (panel.hidden || mode.value!=='keys') return;
+      if (midiRequest!==request || panel.hidden || mode.value!=='keys') return;
       midi=access;
       midi.onstatechange=devices;
       devices();
-      $('#music-midi').textContent='Disconnect MIDI';
-    } catch (error) { midiStatus.textContent=error.message; }
+      midiButton.textContent='Disconnect MIDI';
+    } catch (error) {
+      if (midiRequest===request) midiStatus.textContent=error.message;
+    } finally {
+      if (midiRequest===request) {
+        midiRequest=null;
+        midiButton.disabled=false;
+      }
+    }
   };
   const keys='awsedftgyhujk';
   let whites=0;
@@ -108,11 +122,17 @@ window.music = (() => {
     buttons.set(pitch,button);
     $('#piano').append(button);
   });
-  for (const event of ['keydown','keyup']) window.addEventListener(event,e=>{
+  const computerKey=e=>'k'+(e.code && e.code!=='Unidentified' ? e.code : e.key.toLowerCase());
+  window.addEventListener('keydown',e=>{
     if (active?.mode!=='keys' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-    if (event==='keydown' && e.target.matches('input,textarea,select,[contenteditable]')) return;
+    if (e.target.matches('input,textarea,select,[contenteditable]')) return;
     const i=keys.indexOf(e.key.toLowerCase());
-    if (i>=0) note('k'+i,60+i,event==='keydown'?1:0);
+    if (i>=0) note(computerKey(e),60+i,1);
+  });
+  window.addEventListener('keyup',e=>{
+    // A modifier or focus can change after Note On; release by physical key.
+    const key=computerKey(e);
+    if (held.has(key)) note(key,0,0);
   });
   window.addEventListener('blur',panic);
 
@@ -483,7 +503,7 @@ window.music = (() => {
     return Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));
   }
   startButton.onclick=async()=>{
-    if (playing) $('#play').click();
+    stopProbeListening();
     stopLive();stopComparison();referenceAudio.pause();stop();
     const s=active={mode:mode.value,channels:+$('#channels').value,cursor:0};
     const token=version;

@@ -115,7 +115,10 @@ $('#capture').onclick = () => {
   check.type = 'checkbox';
   check.value = run.id;
   check.setAttribute('aria-label', 'Select run '+run.id);
-  check.onchange = () => { $('#compare-runs').disabled = document.querySelectorAll('#runs input:checked').length!==2; };
+  check.onchange = () => {
+    $('#compare-runs').disabled = document.querySelectorAll('#runs input:checked').length!==2;
+    $('#history-comparison-status').textContent = '';
+  };
   row.cells[0].prepend(check);
   $('#runs').prepend(row);
   $('#count').textContent = runs.length;

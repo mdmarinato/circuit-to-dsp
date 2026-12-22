@@ -1,5 +1,7 @@
 let liveSession, liveContext, liveNode;
+let liveRequest = 0;
 function stopLive() {
+  liveRequest++;
   if (liveNode) {
     liveNode.disconnect();
     liveNode.onaudioprocess = null;
@@ -21,12 +23,13 @@ async function toggleLive() {
   if (liveNode) return stopLive();
   const session = liveSession;
   if (!session) return;
+  const request = ++liveRequest;
   referenceAudio.pause();
   stopComparison();
   try {
     liveContext ??= new AudioContext({sampleRate:48000});
     await liveContext.resume();
-    if (session!==liveSession || liveNode) return;
+    if (request!==liveRequest || session!==liveSession || liveNode) return;
     const next = makeVoice(session);
     liveNode = liveContext.createScriptProcessor(1024,0,1);
     liveNode.onaudioprocess = event => {
@@ -41,6 +44,7 @@ async function toggleLive() {
     liveNode.connect(liveContext.destination);
     setListenState(true);
   } catch(error) {
+    if (request!==liveRequest || session!==liveSession) return;
     stopLive();
     $('#msg').textContent='Could not start live playback. '+error.message;
   }

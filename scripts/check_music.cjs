@@ -149,18 +149,65 @@ module.exports=async function checkMusic(browser, url) {
     await page.selectOption("#channels","1");
     await page.evaluate(()=>{
       window.portMock={id:"p1",name:"Test keys"};
+      window.midiRequests=[];
       Object.defineProperty(navigator,"requestMIDIAccess",{value:async options=>{
         if (options.sysex!==false) throw Error("Unexpected MIDI permission");
-        return {inputs:new Map([["p1",portMock]])};
+        return new Promise((resolve,reject)=>midiRequests.push({resolve,reject}));
       }});
     });
     await page.click("#music-midi");
+    assert.ok(await page.isDisabled("#music-midi"));
+    await page.evaluate(()=>document.querySelector("#music-midi").click());
+    assert.equal(await page.evaluate(()=>midiRequests.length),1);
+    await page.click("#music-close");
+    await page.click("#perform");
+    await page.evaluate(()=>{
+      window.retiredMidi={inputs:new Map([["p1",portMock]])};
+      midiRequests[0].resolve(retiredMidi);
+    });
+    assert.equal(await page.textContent("#music-midi"),"Connect MIDI");
+    assert.equal(await page.evaluate(()=>typeof retiredMidi.onstatechange),"undefined");
+    await page.click("#music-midi");
+    await page.selectOption("#music-mode","riff");
+    await page.selectOption("#music-mode","keys");
+    await page.click("#music-midi");
+    await page.evaluate(()=>midiRequests[1].reject(Error("stale permission error")));
+    assert.ok(await page.isDisabled("#music-midi"));
+    assert.match(await page.textContent("#midi-status"),/Waiting/);
+    await page.evaluate(()=>midiRequests[2].resolve({inputs:new Map([["p1",portMock]])}));
+    await page.getByRole("button",{name:"Disconnect MIDI"}).waitFor();
     await start();
     const c=page.locator("#piano button").first();
     await page.keyboard.down("a");
     assert.equal(await c.getAttribute("aria-pressed"),"true");
     await page.keyboard.up("a");
     assert.equal(await c.getAttribute("aria-pressed"),"false");
+    await page.keyboard.down("a");
+    await page.keyboard.down("Control");
+    await page.keyboard.up("a");
+    await page.keyboard.up("Control");
+    assert.equal(await c.getAttribute("aria-pressed"),"false","release with Ctrl held");
+    await page.keyboard.down("a");
+    await page.evaluate(()=>{
+      const input=document.createElement("input");
+      input.id="held-note-input";
+      document.getElementById("music").append(input);
+      input.focus();
+    });
+    await page.keyboard.up("a");
+    assert.equal(await c.getAttribute("aria-pressed"),"false","release over a text field");
+    await page.keyboard.down("a");
+    assert.equal(await c.getAttribute("aria-pressed"),"false","text input is not a Note On");
+    await page.keyboard.up("a");
+    await page.evaluate(()=>document.getElementById("held-note-input").remove());
+    for (const code of ["","Unidentified"]) {
+      const keyEvent=type=>page.evaluate(([type,code])=>
+        document.body.dispatchEvent(new KeyboardEvent(type,{key:"a",code,bubbles:true})),[type,code]);
+      await keyEvent("keydown");
+      assert.equal(await c.getAttribute("aria-pressed"),"true");
+      await keyEvent("keyup");
+      assert.equal(await c.getAttribute("aria-pressed"),"false");
+    }
     const dispatch=data=>page.evaluate(data=>portMock.onmidimessage({data}),data);
     await dispatch([176,1,0]);
     assert.equal(await page.inputValue("#wet"),"0");

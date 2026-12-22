@@ -121,6 +121,47 @@ async function checkStandaloneImports(browser) {
   }
 }
 
+async function checkRunSelectionRecovery(browser) {
+  const page = await browser.newPage();
+  try {
+    await page.goto(url + "/");
+    await page.click("#pre");
+    await page.locator('[data-id="rc-low-pass"]').press("Enter");
+    for (let i=0;i<3;i++) await page.click("#capture");
+    await page.selectOption("#probe-node", {label:"IN"});
+    await page.click("#capture");
+    const select = (id, checked=true) => page.getByLabel("Select run "+id).setChecked(checked);
+    async function saveComparison() {
+      const pending = page.waitForEvent("download");
+      await page.click("#save-comparison");
+      return JSON.parse(fs.readFileSync(await (await pending).path(),"utf8"));
+    }
+    await page.click("#history-tab");
+    await select(1);
+    await select(2);
+    await page.click("#compare-runs");
+    await page.locator("#match").check();
+    const original = await saveComparison();
+    assert.deepEqual(original.run_ids,[1,2]);
+    await page.click("#history-tab");
+    await select(2,false);
+    await select(4);
+    await page.click("#compare-runs");
+    assert.equal(await page.getAttribute("#history-tab","aria-selected"),"true");
+    assert.match(await page.innerText("#history-comparison-status"), /#1 and #4 differ in: probe.*previous A\/B/);
+    await page.click("#compare-tab");
+    assert.equal(await page.locator("#match").isChecked(),true);
+    assert.deepEqual(await saveComparison(),original);
+    await page.click("#history-tab");
+    await select(4,false);
+    await select(3);
+    await page.click("#compare-runs");
+    assert.deepEqual((await saveComparison()).run_ids,[1,3]);
+  } finally {
+    await page.close();
+  }
+}
+
 async function auditMobileAccessibility(browser) {
   const page = await browser.newPage({
     viewport: {width: 320, height: 800}, hasTouch: true, isMobile: true,
@@ -294,7 +335,27 @@ async function auditMobileAccessibility(browser) {
     await page.locator("#load-contact").press("Space");
     await page.locator("#capacitor-contact").press("End");
     await check("switched RC ladder");
-    await page.setInputFiles("#file", "examples/bridge_rc.cir");
+    const graphRoute = "**/circuit-graph";
+    let resumeImport;
+    const proceedImport = new Promise(resolve => { resumeImport = resolve; });
+    const delayImport = async route => {
+      await proceedImport;
+      await route.continue().catch(() => {});
+    };
+    await page.route(graphRoute, delayImport);
+    try {
+      await Promise.all([page.waitForRequest(graphRoute),
+        page.setInputFiles("#file", "examples/bridge_rc.cir")]);
+      await page.locator("#cancel-upload").waitFor();
+      await page.selectOption("#capacitor-contact", "C2");
+      assert.match(await page.innerText("#contact-state"), /^C2 connected/);
+      assert.equal(await page.getAttribute("#import-status", "data-state"), "canceled");
+      assert.match(await page.innerText("#import-file"), /^bridge_rc.cir /);
+    } finally {
+      resumeImport();
+      await page.unroute(graphRoute, delayImport);
+    }
+    await page.getByRole("button", {name:"Retry file"}).click();
     await page.locator("#msg").getByText(/Vult export available/).waitFor();
     await check("uploaded passive network");
     await page.click("#pre");
@@ -315,6 +376,7 @@ async function main() {
     await require("./check_music.cjs")(browser,url);
     await checkStandaloneImports(browser);
     await auditMobileAccessibility(browser);
+    await checkRunSelectionRecovery(browser);
     const page = await browser.newPage();
     await page.route("**/*", route => {
       const requestUrl = new URL(route.request().url());
@@ -476,6 +538,23 @@ async function main() {
     assert.ok(await page.evaluate(()=>comparisonEvidence.peak_error >= comparisonEvidence.difference_rms));
     assert.ok(await page.locator("#save-comparison").isVisible());
     assert.equal(await page.evaluate(()=>comparisonEvidence.status),"review");
+    const plainRecordingRms = await page.evaluate(()=>comparisonEvidence.rms_a);
+    const junk = Buffer.alloc(12); // 3-byte metadata plus the RIFF word pad.
+    junk.write("JUNK");
+    junk.writeUInt32LE(3,4);
+    junk.write("odd",8);
+    const withMetadata = Buffer.concat([wav.subarray(0,12),junk,wav.subarray(12)]);
+    withMetadata.writeUInt32LE(withMetadata.length-8,4);
+    await page.setInputFiles("#recording",{name:"with-junk.wav",mimeType:"audio/wav",buffer:withMetadata});
+    await page.waitForFunction(()=>comparisonEvidence?.file==="with-junk.wav");
+    assert.deepEqual(await page.evaluate(()=>[comparisonEvidence.samples, comparisonEvidence.rms_a,
+      comparisonEvidence.status]),[96000, plainRecordingRms, "review"]);
+    await page.setInputFiles("#recording",{name:"truncated.wav",mimeType:"audio/wav",
+      buffer:withMetadata.subarray(0,-1)});
+    await page.waitForFunction(()=>document.querySelector("#comparison-result").textContent==="Invalid WAV chunk layout.");
+    assert.equal(await page.evaluate(()=>comparisonEvidence),null);
+    await page.setInputFiles("#recording",{name:"loopback.wav",mimeType:"audio/wav",buffer:wav});
+    await page.waitForFunction(()=>comparisonEvidence?.file==="loopback.wav");
     await page.click("#capture");
     await page.locator('#ctl input[data-n="R1"]').press("End");
     await page.waitForFunction(()=>!dirty && !document.querySelector("#capture").disabled);
@@ -490,10 +569,20 @@ async function main() {
     await page.getByLabel("Select run 3").check();
     await page.click("#compare-runs");
     await page.waitForFunction(()=>comparisonEvidence?.mode==="runs");
+    const comparisonWait=page.waitForEvent("download");
+    await page.click("#save-comparison");
+    const comparison=JSON.parse(fs.readFileSync(await (await comparisonWait).path()));
     const reportWait=page.waitForEvent("download");
     await page.click("#report");
     const report=JSON.parse(fs.readFileSync(await (await reportWait).path()));
-    assert.deepEqual(report.current.comparison.run_ids,[2,3]);
+    assert.deepEqual(report.current.comparison,comparison);
+    assert.deepEqual(comparison.run_ids,[2,3]);
+    const expectedRuns=report.runs.slice(1,3).map(({id,circuit,netlist,probe,sample_rate_hz})=>
+      ({id,circuit,netlist,probe,sample_rate_hz}));
+    assert.notEqual(expectedRuns[0].netlist,expectedRuns[1].netlist);
+    assert.deepEqual(comparison.run_snapshots,expectedRuns);
+    assert.equal(comparison.circuit,expectedRuns[0].circuit);
+    assert.equal(comparison.netlist,expectedRuns[0].netlist);
     assert.equal(report.runs[1].validation.fidelity,"Passed");
     assert.equal(report.runs[2].validation,null);
     assert.ok(report.runs[1].analysis.minus_3db_hz[0]>150);
@@ -576,12 +665,57 @@ async function main() {
     await page.fill("#net","invalid netlist");
     assert.ok(await page.locator("#capture").isDisabled());
     assert.ok(await page.locator("#report").isDisabled());
+    await page.click("#compare-tab");
+    assert.ok(await page.locator("#prepare").isDisabled());
+    await page.click("#history-tab");
+    await page.getByLabel("Select run 2").check();
+    await page.getByLabel("Select run 3").check();
+    await page.click("#compare-runs");
+    await page.waitForFunction(()=>comparisonEvidence?.mode==="runs");
+    const savedWhileInvalid=page.waitForEvent("download");
+    await page.click("#save-comparison");
+    const savedComparison=JSON.parse(fs.readFileSync(await (await savedWhileInvalid).path()));
+    assert.deepEqual(savedComparison.run_snapshots,expectedRuns);
+    assert.ok(await page.locator("#capture").isDisabled());
+    assert.ok(await page.locator("#report").isDisabled());
+    await page.selectOption("#mode","io");
+    assert.ok(await page.locator("#prepare").isDisabled());
     await page.click("#pre");
-    await page.fill("#search","RC low-pass");
-    await page.locator("#entries button").first().click();
+    await page.fill("#search", "no-such-circuit");
+    assert.equal(await page.innerText("#library-search-status"), "No circuit results.");
+    await page.keyboard.press("Enter");
+    assert.ok(await page.locator("#library").evaluate(el => el.open));
+    await page.fill("#search", "RC");
+    assert.ok(await page.locator("#entries button").count() > 1);
+    await page.keyboard.press("Enter");
+    assert.ok(await page.locator("#library").evaluate(el => el.open));
+    await page.keyboard.press("Escape");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "pre");
+    await page.keyboard.press("Enter");
+    await page.fill("#search", "RC low-pass");
+    assert.equal(await page.innerText("#library-search-status"), "One circuit result. Press Enter to open it.");
+    await page.keyboard.press("Enter");
+    assert.ok(!await page.locator("#library").evaluate(el => el.open));
+    assert.equal(await page.evaluate(() => document.activeElement.id), "pre");
+    assert.equal(await page.innerText("#current"), "RC low-pass");
+    const convertRoute = "**/convert";
+    let resumeConvert;
+    const proceedConvert = new Promise(resolve => { resumeConvert = resolve; });
+    const delayConvert = async route => {
+      await proceedConvert;
+      await route.continue();
+    };
+    await page.route(convertRoute, delayConvert);
     const exportDownload=page.waitForEvent("download");
-    await page.click("#export");
+    try {
+      await Promise.all([page.waitForRequest(convertRoute), page.click("#export")]);
+      await page.selectOption("#probe-node", {label:"IN"});
+    } finally {
+      resumeConvert();
+      await page.unroute(convertRoute, delayConvert);
+    }
     assert.match(fs.readFileSync(await (await exportDownload).path(),"utf8"),/fun filter_sample/);
+    await page.selectOption("#probe-node", {label:"OUT"});
     assert.match(await page.innerText("#part-key"), /Resistor.*Ω/);
     assert.match(await page.innerText("#part-key"), /Capacitor.*F/);
     await page.focus("#wdf");
@@ -1004,8 +1138,27 @@ async function main() {
     await page.waitForFunction(() => document.querySelector("#pdf-review img").naturalWidth > 0);
     assert.match(await page.locator("#pdf-review figcaption").textContent(), /^Page 1/);
     await page.click("#inspect-upload");
-    await page.selectOption("#inspection-page","2");
     await page.locator("#inspection-body").waitFor();
+    const secondPage = "**/schematic-review?page=2";
+    let continueInspection;
+    const proceedInspection = new Promise(resolve => { continueInspection = resolve; });
+    const delayInspection = async route => {
+      await proceedInspection;
+      await route.continue().catch(() => {});
+    };
+    await page.route(secondPage, delayInspection);
+    try {
+      await Promise.all([page.waitForRequest(secondPage), page.selectOption("#inspection-page","2")]);
+      assert.ok(await page.locator("#inspection-body").isHidden());
+      await page.locator("#close-inspection").press("Enter");
+      assert.equal(await page.evaluate(()=>document.activeElement.id), "inspect-upload");
+    } finally {
+      continueInspection();
+      await page.unroute(secondPage, delayInspection);
+    }
+    await page.locator("#inspect-upload").press("Enter");
+    await page.locator("#inspection-body").waitFor();
+    assert.equal(await page.inputValue("#inspection-page"),"2");
     const reviewFile = page.waitForEvent("download");
     await page.click("#save-inspection");
     const reviewData = JSON.parse(fs.readFileSync(await (await reviewFile).path(),"utf8"));

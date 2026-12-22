@@ -30,7 +30,11 @@ degraded-report:
 fidelity-report:
 	$(PYTHON) scripts/report_rc_fidelity.py --out "$(RC_REPORT)"
 
-audio-check: catalog-check studio-check
+audio-check: comparison-playback-check catalog-check studio-check
+
+.PHONY: comparison-playback-check
+comparison-playback-check:
+	$(NODE) --test tests/test_comparison_playback.cjs
 
 catalog-check: netlist-report
 	$(PYTHON) scripts/build_library.py --check

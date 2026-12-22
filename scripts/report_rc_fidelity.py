@@ -34,10 +34,15 @@ def digest(data):
 
 
 def render_filter(source, stimulus):
+    if shutil.which("node") is None:
+        raise ValueError("Node.js is required to verify Vult. Install it and put node on PATH, then retry.")
+    compiler = ROOT / "node_modules/.bin/vultc"
+    if not compiler.is_file():
+        raise ValueError("Vult compiler not installed. Run npm ci in the Circuit2DSP checkout, then retry.")
     with tempfile.TemporaryDirectory() as tmp:
         vult = Path(tmp) / "Circuit.vult"
         vult.write_text(source)
-        js = subprocess.check_output([ROOT / "node_modules/.bin/vultc", "-jscode", vult], timeout=30)
+        js = subprocess.check_output([compiler, "-jscode", vult], timeout=30)
     samples = subprocess.check_output(["node", "-e", """
 const {kernel, input} = JSON.parse(require('node:fs').readFileSync(0, 'utf8'));
 const engine = {abs:Math.abs, exp:Math.exp};

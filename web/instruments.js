@@ -34,6 +34,12 @@ function renderLibrary() {
     }
   }
   if (!entries.children.length) entries.textContent = 'No results. Try a different category or search.';
+  const buttons = entries.querySelectorAll('button');
+  const announcement = !buttons.length ? 'No circuit results.' :
+    buttons.length === 1 && !buttons[0].disabled && query ? 'One circuit result. Press Enter to open it.' :
+    buttons.length === 1 ? 'One circuit result.' : buttons.length+' circuit results.';
+  const status = $('#library-search-status');
+  if (status.textContent !== announcement) status.textContent = announcement;
   for (const button of $('#categories').children)
     button.setAttribute('aria-pressed', String(button.textContent === category));
 }
@@ -51,19 +57,38 @@ $('#pre').onclick = () => {
   $('#entries').scrollTop=0;
 };
 $('#search').oninput = renderLibrary;
+$('#search').onkeydown = event => {
+  if (event.isComposing) return;
+  if (event.key === 'Escape') {
+    // A native search field may clear itself instead of cancelling the dialog.
+    event.preventDefault();
+    $('#library').close();
+    return;
+  }
+  if (event.key !== 'Enter' || event.repeat || !event.target.value.trim()) return;
+  const results = $('#entries').querySelectorAll('button');
+  if (results.length !== 1 || results[0].disabled) return;
+  event.preventDefault();
+  results[0].click();
+};
 $('#dismiss').onclick = () => $('#library').close();
 $('#import-library').onclick = () => { $('#library').close(); $('#file').click(); };
 $('#inspect-checks').onclick = () => $('#validation-tab').click();
+let exportRequest = 0;
 $('#export').onclick = () => {
   if (!referenceResult.hidden) return $('#reference-download-vult').click();
   if (downloadableVult || compiled) downloadVult(downloadableVult || compiled.source, 'circuit.vult');
   else {
     $('#t3').focus();
-    const token = revision;
+    const request = ++exportRequest;
     $('#export').disabled = true;
-    $('#t3').onclick().then(() => {
-      if (token === revision && downloadableVult) downloadVult(downloadableVult, 'circuit.vult');
-      if (token === revision) $('#export').disabled = !circuitReady;
+    const pending = $('#t3').onclick();
+    // Changing the listening probe invalidates measurements, not the output source.
+    const token = vultRevision;
+    pending.then(() => {
+      if (request !== exportRequest || !referenceResult.hidden) return;
+      if (token === vultRevision && downloadableVult) downloadVult(downloadableVult, 'circuit.vult');
+      $('#export').disabled = !circuitReady || !!dirty;
     });
   }
 };
@@ -339,7 +364,7 @@ function invalidateAnalysis() {
   graph.getContext('2d').clearRect(0,0,graph.width,graph.height);
   $('#export').disabled = !circuitReady || !!dirty;
   $('#readings').replaceChildren();
-  $('#verify').disabled = $('#prepare').disabled = $('#report').disabled = !circuitReady || !!dirty;
+  $('#verify').disabled = $('#report').disabled = !circuitReady || !!dirty;
   $('#verify-status').textContent = '';
   $('#comparison-table').hidden = true;
   $('#gates').replaceChildren();
