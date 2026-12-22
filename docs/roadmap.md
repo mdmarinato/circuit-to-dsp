@@ -12,7 +12,7 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
-The [0.9.0 integration PR](https://github.com/mdmarinato/circuit2dsp/pull/84) starts at main `05c34fe` and collects [#78](https://github.com/mdmarinato/circuit2dsp/pull/78) through [#83](https://github.com/mdmarinato/circuit2dsp/pull/83). Development builds contain changes beyond the [stable release](../downloads/README.md). Use the PR for commit history, verification and handoff.
+The [0.9.0 integration PR](https://github.com/mdmarinato/circuit2dsp/pull/84) starts at main `05c34fe` and collects [#78](https://github.com/mdmarinato/circuit2dsp/pull/78) through [#83](https://github.com/mdmarinato/circuit2dsp/pull/83). See the [release archive](../downloads/README.md) for packaged builds. Use the PR for commit history, verification and handoff.
 
 **Goal** — preserve the behavior of a circuit from the drawing to the audio output under stated conditions. An electrical match, a compiled DSP comparison and a physical measurement each need separate evidence. See the [criteria for a 1:1 claim](#criteria-for-a-11-claim).
 

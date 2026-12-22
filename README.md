@@ -9,13 +9,13 @@ Turn a schematic or netlist into audio. Inspect the connections, change componen
 
 [Quick start](#quick-start) · [Guides](docs/README.md) · [Developer setup](docs/build.md) · [Contribute](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md)
 
-**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download Circuit2DSP 0.8.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.8.0)** · [Install and verify](docs/install.md)
+**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download Circuit2DSP 0.9.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.9.0)** · [Install and verify](docs/install.md)
 
-[Release files](downloads/README.md) · [ZIP](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/circuit2dsp-0.8.0.zip) · [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/circuit2dsp-0.8.0.tar.gz) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/SHA256SUMS.txt)
+[Release files](downloads/README.md) · [ZIP](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.zip) · [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.tar.gz) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/SHA256SUMS.txt)
 
 Compare circuits, isolate bass or drums and record a WAV. The [local CLI](docs/build.md#automatic-conversion) checks supported Vult exports against ngspice and can compare a scan with a KiCad reference.
 
-**WDF export on `main`** · Run the [local service](docs/install.md#run-locally) from a current checkout. Choose **WDF** next to **Export Vult** to [generate a wave digital filter](docs/controls.md#export-wdf) in Vult or C++17. The 0.8.0 archives predate this feature.
+**WDF export** · Run the [local service](docs/install.md#run-locally) from the extracted archive. Choose **WDF** next to **Export Vult** to [generate a wave digital filter](docs/controls.md#export-wdf) in Vult or C++17.
 
 **Working with a private design?** [Run Studio locally](docs/install.md#run-locally). Online conversion sends the schematic or netlist to the server.
 
@@ -30,7 +30,7 @@ Compare circuits, isolate bass or drums and record a WAV. The [local CLI](docs/b
 
 ## From drawing to sound
 
-The [development CLI](docs/build.md#automatic-conversion) can generate editable Vult and a C++17 wave digital filter for supported fixed passive networks. Both use the same connections and values. After [local setup](docs/build.md), compare a PDF with an independent reference on `main`.
+The [local CLI](docs/build.md#automatic-conversion) can generate editable Vult and a C++17 wave digital filter for supported fixed passive networks. Both use the same connections and values. After [local setup](docs/build.md), compare a PDF with an independent reference on `main`.
 
 ```sh
 python circuit2vult/circuit2vult.py examples/vector_rc.pdf --reference examples/rc_low_pass.cir --wdf --out build/checked-rc
@@ -54,7 +54,7 @@ Inspect the netlist, generated code and measurement report in `build/checked-rc`
 
 ## Development
 
-Follow the [build guide](docs/build.md) to install the test dependencies. Run `make verify` for circuit, recognition and browser checks. The following tools track development on `main`. See the [0.8.0 guide](https://github.com/mdmarinato/circuit2dsp/blob/v0.8.0/docs/build.md) for the published version.
+Follow the [build guide](docs/build.md) to install the test dependencies. Run `make verify` for circuit, recognition and browser checks. The following tools track development on `main`. See the [0.9.0 guide](https://github.com/mdmarinato/circuit2dsp/blob/v0.9.0/docs/build.md) for the published version.
 
 | Task | Guide |
 | --- | --- |

@@ -2,21 +2,21 @@
 
 [Circuit2DSP](../README.md) · [Documentation](README.md)
 
-Use [Studio online](https://circuit2dsp.mdmarinato.dpdns.org/) or download [Circuit2DSP 0.8.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.8.0). For private files, run the Python service locally.
+Use [Studio online](https://circuit2dsp.mdmarinato.dpdns.org/) or download [Circuit2DSP 0.9.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.9.0). For private files, run the Python service locally.
 
 ## Verify the download
 
-Download the [ZIP](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/circuit2dsp-0.8.0.zip) or [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/circuit2dsp-0.8.0.tar.gz) and the [checksum file](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/SHA256SUMS.txt). The two archives contain the same Studio, source, guides and tests. The separate [poc-00.html](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.8.0/poc-00.html) opens only the Monotron Delay behavioral player.
+Download the [ZIP](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.zip) or [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.tar.gz) and the [checksum file](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/SHA256SUMS.txt). The two archives contain the same Studio, source, guides and tests. The separate [poc-00.html](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/poc-00.html) opens only the Monotron Delay behavioral player.
 
 In the download folder, run the command for your system. Replace the example filename with the file you downloaded, including `poc-00.html` if you chose the standalone player.
 
 | System | SHA-256 command |
 | --- | --- |
-| Windows PowerShell | `Get-FileHash -Algorithm SHA256 .\circuit2dsp-0.8.0.zip` |
-| Linux | `sha256sum circuit2dsp-0.8.0.tar.gz` |
-| macOS | `shasum -a 256 circuit2dsp-0.8.0.tar.gz` |
+| Windows PowerShell | `Get-FileHash -Algorithm SHA256 .\circuit2dsp-0.9.0.zip` |
+| Linux | `sha256sum circuit2dsp-0.9.0.tar.gz` |
+| macOS | `shasum -a 256 circuit2dsp-0.9.0.tar.gz` |
 
-Compare all 64 hexadecimal digits with the entry for that filename in [SHA256SUMS.txt](../downloads/v0.8.0/SHA256SUMS.txt). Uppercase and lowercase letters are equivalent. If the entry is missing or the values differ, stop before opening or extracting the file.
+Compare all 64 hexadecimal digits with the entry for that filename in [SHA256SUMS.txt](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/SHA256SUMS.txt). Uppercase and lowercase letters are equivalent. If the entry is missing or the values differ, stop before opening or extracting the file.
 
 ## Try the audio controls
 
@@ -26,13 +26,13 @@ If your browser restricts local files, run `py -m http.server 8000 --bind 127.0.
 
 ## Run locally
 
-For [WDF export](controls.md#export-wdf), use a checkout of `main` and launch `app.py`. Opening `web/circuit-studio.html` directly or serving it as a static file hides the service export controls. The 0.8.0 release supports the earlier Vult export.
+For [WDF export](controls.md#export-wdf), launch `app.py`. Opening `web/circuit-studio.html` directly or serving it as a static file hides the service export controls.
 
 Use Python 3.12 and Node.js 22 or newer. These commands target a Linux shell. For the tar.gz download, run the following commands in the download folder.
 
 ```sh
-tar -xzf circuit2dsp-0.8.0.tar.gz
-cd circuit2dsp-0.8.0
+tar -xzf circuit2dsp-0.9.0.tar.gz
+cd circuit2dsp-0.9.0
 ```
 
 For the ZIP, open a terminal in the extracted folder containing `app.py`. For a Git checkout, use the repository root. Then start the local service.
