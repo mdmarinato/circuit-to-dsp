@@ -2,11 +2,11 @@
 
 [Circuit2DSP](../README.md) · [Documentation](README.md)
 
-Use [Studio online](https://circuit2dsp.mdmarinato.dpdns.org/) or download [Circuit2DSP 0.9.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.9.0). For private files, run the Python service locally.
+Use [Studio online](https://circuit2dsp.mdmarinato.dpdns.org/) or download [Circuit2DSP 0.9.0](https://github.com/mdmarinato/circuit-to-dsp/releases/tag/v0.9.0). For private files, run the Python service locally.
 
 ## Verify the download
 
-Download the [ZIP](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.zip) or [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.tar.gz) and the [checksum file](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/SHA256SUMS.txt). The two archives contain the same Studio, source, guides and tests. The separate [poc-00.html](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/poc-00.html) opens only the Monotron Delay behavioral player.
+Download the [ZIP](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.zip) or [tar.gz](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.tar.gz) and the [checksum file](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.9.0/SHA256SUMS.txt). The two archives contain the same Studio, source, guides and tests. The separate [poc-00.html](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.9.0/poc-00.html) opens only the Monotron Delay behavioral player.
 
 In the download folder, run the command for your system. Replace the example filename with the file you downloaded, including `poc-00.html` if you chose the standalone player.
 
