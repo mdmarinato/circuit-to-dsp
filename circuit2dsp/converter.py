@@ -1,5 +1,6 @@
 """Read supported circuit PDFs and emit Vult for verified topologies."""
 from bisect import bisect_right
+from itertools import islice
 import json
 from io import BytesIO
 import hashlib
@@ -12,7 +13,7 @@ import tempfile
 
 import pdfplumber
 
-from circuit2dsp.circuit_graph import NETLIST_BLOCK, component_statement, missing_models, parse_netlist, parse_text_netlist, to_netlist
+from circuit2dsp.circuit_graph import netlist_blocks, component_statement, missing_models, parse_netlist, parse_text_netlist, to_netlist
 from circuit2vult.triage import summarize_page
 from circuit2dsp.passive import passive_source
 from circuit2dsp.monotron_symbols import MONOTRON
@@ -57,16 +58,16 @@ def read_pdf_circuit(pdf, error=PDF_INPUT_ERROR):
         raise ValueError("The PDF is invalid, encrypted, or unreadable.") from exc
 
     joined = "\n".join(pages)
-    blocks = list(NETLIST_BLOCK.finditer(joined))
+    blocks = list(islice(netlist_blocks(joined), 2))
     if len(blocks) != 1:
         if not blocks and any(page["image_objects"] for page in intake):
             error = ("Image-based schematic content needs review. Upload a supported vector PDF "
                      "or provide a verified text netlist.")
         raise PdfImportError(error, intake)
     block = blocks[0]
-    first_line = joined.count("\n", 0, block.start(1)) + 1
+    first_line = block.first_line
     try:
-        graph = parse_netlist(block[1], first_line=first_line)
+        graph = parse_netlist(block.body(joined), first_line=first_line)
     except ValueError as exc:
         raise PdfImportError(str(exc), intake) from exc
     page_starts = []
@@ -80,7 +81,7 @@ def read_pdf_circuit(pdf, error=PDF_INPUT_ERROR):
         component["origin"] = {
             "kind": "pdf_text", "page": index + 1, "line": global_line - page_starts[index] + 1,
         }
-    return graph, block[1], intake
+    return graph, block.body(joined), intake
 
 
 def pdf_circuit_graph(pdf, error=PDF_INPUT_ERROR):

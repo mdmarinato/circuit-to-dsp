@@ -1,5 +1,7 @@
 """Netlist connectivity and device identities, independent of model availability."""
 
+from dataclasses import dataclass
+from itertools import islice
 import math
 import re
 
@@ -16,15 +18,93 @@ DEVICE_PINS = {
 }
 DESIGNATOR = re.compile(r"(vr|[rclodqjm])[a-z0-9_]+")
 NODE = re.compile(r"[a-z0-9_]+")
-NETLIST_BLOCK = re.compile(
-    r"^[^\S\n]*\.netlist[^\S\n]*\n([\s\S]*?)^[^\S\n]*\.end[^\S\n]*$", re.I | re.M
-)
 
 
-MARKDOWN_FENCE = re.compile(
-    r"^ {0,3}(`{3,}|~{3,})[ \t]*([\w-]*)[^\n]*\n([\s\S]*?)^ {0,3}\1[`~]*[ \t]*$",
-    re.M,
-)
+@dataclass(frozen=True)
+class TextBlock:
+    start: int
+    end: int
+    body_start: int
+    body_end: int
+    first_line: int
+
+    def body(self, text):
+        return text[self.body_start:self.body_end]
+
+
+def _lines(text):
+    """Yield newline-delimited lines and their original offsets in one pass."""
+    start = 0
+    line = 1
+    while start <= len(text):
+        end = text.find("\n", start)
+        if end == -1:
+            end = len(text)
+        yield start, end, line, text[start:end]
+        if end == len(text):
+            return
+        start = end + 1
+        line += 1
+
+
+def netlist_blocks(text):
+    """Recognize complete .netlist/.end blocks without multiline backtracking."""
+    opening = None
+    for start, end, line, value in _lines(text):
+        directive = value.strip().lower()
+        if opening is None:
+            if directive == ".netlist" and end < len(text):
+                opening = start, end + 1, line + 1
+        elif directive == ".end":
+            block_start, body_start, first_line = opening
+            yield TextBlock(block_start, end, body_start, start, first_line)
+            opening = None
+
+
+def _fence(value):
+    """Return a same-character fence run, indented by at most three spaces."""
+    indent = len(value) - len(value.lstrip(" "))
+    if indent > 3 or indent == len(value):
+        return None
+    char = value[indent]
+    if char not in "`~":
+        return None
+    end = indent
+    while end < len(value) and value[end] == char:
+        end += 1
+    if end - indent < 3:
+        return None
+    return char, end - indent, value[end:]
+
+
+def _language(tail):
+    # Preserve the initial word/hyphen language identifier, ignoring attributes.
+    tail = tail.lstrip(" \t")
+    index = 0
+    while index < len(tail) and (tail[index].isalnum() or tail[index] in "_-"):
+        index += 1
+    return tail[:index].lower()
+
+
+def _markdown_blocks(text):
+    opening = None
+    languages = {"spice", "netlist", "cir", "net"}
+    for start, end, line, value in _lines(text):
+        fence = _fence(value)
+        if fence is None:
+            continue
+        char, length, tail = fence
+        if opening is None:
+            if end < len(text):
+                opening = char, length, _language(tail), start, end + 1, line + 1
+        else:
+            open_char, open_length, language, block_start, body_start, first_line = opening
+            if char == open_char and length >= open_length and not tail.strip(" \t"):
+                if language in languages:
+                    yield TextBlock(block_start, end, body_start, start, first_line)
+                opening = None
+    if opening is not None and opening[2] in languages:
+        raise ValueError("Close the Markdown netlist code block.")
 
 
 def parse_text_netlist(text, *, markdown=False):
@@ -33,15 +113,14 @@ def parse_text_netlist(text, *, markdown=False):
         from circuit2dsp.circuitjs import passive_lines
         text = passive_lines(text)
     if markdown:
-        blocks = [block for block in MARKDOWN_FENCE.finditer(text)
-                  if block[2].lower() in {"spice", "netlist", "cir", "net"}]
-        if len(blocks) > 1 or (blocks and NETLIST_BLOCK.search(
-            text[:blocks[0].start()] + text[blocks[0].end():]
-        )):
+        blocks = list(islice(_markdown_blocks(text), 2))
+        if len(blocks) > 1 or (blocks and next(netlist_blocks(
+            text[:blocks[0].start] + text[blocks[0].end:]
+        ), None) is not None):
             raise ValueError("Use one netlist block in the Markdown file.")
         if blocks:
-            return parse_netlist(blocks[0][3], first_line=1 + text.count("\n", 0, blocks[0].start(3)))
-        if not NETLIST_BLOCK.search(text):
+            return parse_netlist(blocks[0].body(text), first_line=blocks[0].first_line)
+        if next(netlist_blocks(text), None) is None:
             raise ValueError("Markdown needs one spice or netlist code block, or a .netlist … .end block.")
     return parse_netlist(text)
 
@@ -66,13 +145,14 @@ def normalize_literal(literal, kind):
 
 def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
     """Normalize connectivity, keeping PDF coordinates or text line provenance."""
-    model_card = re.search(r"^\s*\.model\b", text, re.M | re.I)
-    blocks = list(NETLIST_BLOCK.finditer(text))
+    model_card = any(re.match(r"\.model\b", value.lstrip(), re.I)
+                     for _, _, _, value in _lines(text))
+    blocks = list(islice(netlist_blocks(text), 2))
     if len(blocks) > 1:
         raise ValueError("Use one netlist block.")
     if blocks:
-        first_line += text.count("\n", 0, blocks[0].start(1))
-        text = blocks[0][1]
+        first_line += blocks[0].first_line - 1
+        text = blocks[0].body(text)
     components = []
     known = set()
     for line_number, line in enumerate(text.splitlines(), first_line):
