@@ -1,70 +1,40 @@
 # Circuit2DSP
 
+**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download ZIP 0.9.0](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.zip)** · [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.tar.gz) · [Release notes](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.9.0) · [Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/SHA256SUMS.txt)
+
 [![Check Circuit2DSP](https://github.com/mdmarinato/circuit2dsp/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit2dsp/actions/workflows/check.yml)
 [![Latest stable release](https://img.shields.io/github/v/release/mdmarinato/circuit2dsp?label=version)](https://github.com/mdmarinato/circuit2dsp/releases/latest)
 [![Project license, MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![Public Studio](https://github.com/mdmarinato/circuit2dsp/actions/workflows/studio.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit2dsp/actions/workflows/studio.yml)
 
-Turn a schematic or netlist into audio. Inspect the connections, change component values, listen through the circuit and check the result against a reference.
+Turn schematics and netlists into audio DSP. Listen through a circuit, inspect its pins and export supported designs to Vult or C++17.
 
-[Quick start](#quick-start) · [Guides](docs/README.md) · [Developer setup](docs/build.md) · [Contribute](.github/CONTRIBUTING.md) · [Security](.github/SECURITY.md)
-
-**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download Circuit2DSP 0.9.0](https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.9.0)** · [Install and verify](docs/install.md)
-
-[Release files](downloads/README.md) · [ZIP](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.zip) · [tar.gz](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/circuit2dsp-0.9.0.tar.gz) · [SHA-256](https://github.com/mdmarinato/circuit2dsp/releases/download/v0.9.0/SHA256SUMS.txt)
-
-Compare circuits, isolate bass or drums and record a WAV. The [local CLI](docs/build.md#automatic-conversion) checks supported Vult exports against ngspice and can compare a scan with a KiCad reference.
-
-**WDF export** · Run the [local service](docs/install.md#run-locally) from the extracted archive. Choose **WDF** next to **Export Vult** to [generate a wave digital filter](docs/controls.md#export-wdf) in Vult or C++17.
-
-**Working with a private design?** [Run Studio locally](docs/install.md#run-locally). Online conversion sends the schematic or netlist to the server.
+[![Studio showing an RC low-pass, Inspector and export controls](docs/screens/circuit2dsp.png)](docs/controls.md)
 
 ## Quick start
 
-1. Open **Circuit library**, choose **Filters → RC low-pass** and press **Listen**.
-2. Move the R1 slider to hear the cutoff change. Press **Reset** to restore the original value.
-3. Open **[Play music](docs/controls.md#play-music)** and start **Groove**. Choose **Drums only** and switch between **A** (RC low-pass) and **B** (RC high-pass). Choose **Hear original** to bypass the circuit, then record a WAV.
-4. Choose **Inspector → Validation → Run validation**, then **Export Vult**.
-
-[![Local Studio on main showing an RC low-pass filter, its signal trace, Inspector and Vult and WDF controls](docs/screens/circuit2dsp.png)](docs/controls.md)
+Open **Circuit library → Filters → RC low-pass**, press **Listen** and move the R1 slider. For private designs, [run Studio locally](docs/install.md#run-locally); online conversion sends your design to the server.
 
 ## From drawing to sound
 
-The [local CLI](docs/build.md#automatic-conversion) can generate editable Vult and a C++17 wave digital filter for supported fixed passive networks. Both use the same connections and values. After [local setup](docs/build.md), compare a PDF with an independent reference on `main`.
-
-```sh
-python circuit2vult/circuit2vult.py examples/vector_rc.pdf --reference examples/rc_low_pass.cir --wdf --out build/checked-rc
-```
-
-Inspect the netlist, generated code and measurement report in `build/checked-rc`. Agreement with ngspice does not establish hardware equivalence. [Compare the engines](docs/engine-study.md) · [Validation limits](docs/validation.md)
+[Import and supported formats](docs/import.md) · [Schematic recognition](docs/recognition.md#inspect-a-schematic) · [Local CLI](docs/build.md#automatic-conversion) · [WDF export](docs/controls.md#export-wdf)
 
 ## Guides
 
-| Task | Guide |
+| I want to… | Go to |
 | --- | --- |
-| Try a circuit | [Studio controls](docs/controls.md) · [Play music](docs/controls.md#play-music) · [Monotron AUX](docs/references.md#standalone-monotron-player) |
-| Convert a file | [Sample files and formats](docs/import.md) · [Inspect a schematic](docs/recognition.md#inspect-a-schematic) |
-| Verify the result | [Audit a circuit](docs/validation.md#audit-a-circuit) · [Model coverage](docs/validation.md#verified-coverage) |
-| Build a plugin | [VST3, CLAP and LADSPA](docs/plugins.md) |
+| Hear a circuit | [Studio controls](docs/controls.md) · [Play music](docs/controls.md#play-music) · [Monotron AUX](docs/references.md#standalone-monotron-player) |
+| Check a design | [Validation and limits](docs/validation.md) · [KiCad pin checks](docs/kicad-audit.md) · [Scan benchmarks](docs/scans.md) |
+| Generate audio DSP | [Wave digital filters](docs/engine-study.md) · [Plugins](docs/plugins.md) · [Reference circuits](docs/references.md) |
 
 <a name="bmc011-wave-animator"></a>
 <a name="pin-level-audit"></a>
 
-[Reference circuits](docs/references.md) · [BMC011 Wave Animator](docs/bmc011.md) · [Pin-level audit](docs/bmc011.md#pin-level-audit)
+[BMC011 Wave Animator](docs/bmc011.md) · [Pin-level audit](docs/bmc011.md#pin-level-audit) · [All guides](docs/README.md)
 
 ## Development
 
-Follow the [build guide](docs/build.md) to install the test dependencies. Run `make verify` for circuit, recognition and browser checks. The following tools track development on `main`. See the [0.9.0 guide](https://github.com/mdmarinato/circuit2dsp/blob/v0.9.0/docs/build.md) for the published version.
-
-| Task | Guide |
-| --- | --- |
-| Inspect a schematic | [KiCad pin checks](docs/kicad-audit.md) · [Scan benchmarks](docs/scans.md) |
-| Compare recognition changes | [Compare two saved reports](docs/architecture.md#compare-two-recognition-runs) |
-| Verify a filter | [Symbolic response](docs/symbolic.md) · [Wave digital filter export](docs/engine-study.md) |
-
-[Architecture](docs/architecture.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md)
-
-[Unreleased changes](CHANGELOG.md#unreleased) · [VPS update](docs/deployment.md#update-an-existing-vps) · [Source history](https://github.com/mdmarinato/circuit2dsp/tags)
+[Build and test](docs/build.md) · [Architecture](docs/architecture.md) · [Symbolic response](docs/symbolic.md) · [Changelog](CHANGELOG.md) · [Roadmap](docs/roadmap.md) · [Deploy and update the VPS](docs/deployment.md#update-an-existing-vps) · [Release files](downloads/README.md)
 
 ## Support and security
 
@@ -72,4 +42,4 @@ Follow the [build guide](docs/build.md) to install the test dependencies. Run `m
 
 ## Attribution and use
 
-Circuit2DSP by [mdmarinato](https://github.com/mdmarinato) · [MIT license](LICENSE) · [Vult by Leonardo Laguna Ruiz](https://www.vult-dsp.com/) · [Third-party notices](docs/licenses.md)
+By [mdmarinato](https://github.com/mdmarinato) · [MIT license](LICENSE) · [Vult by Leonardo Laguna Ruiz](https://www.vult-dsp.com/) · [Third-party notices](docs/licenses.md)
