@@ -12,10 +12,10 @@ In Studio, choose **Convert circuit** and upload the
 Listen to the supplied dry and processed examples. In both, a louder
 conditioning segment is followed by a quieter tone so the gain recovery
 is audible. Download the paired WAVs, generated C99, and conversion
-record. Or choose **Try your own WAV** (mono or stereo PCM16, 48 kHz, up to 30
-seconds). The file is processed in the browser without uploading audio.
+record. Or choose **Try your own WAV** (mono or stereo PCM16, 44.1, 48, or 96 kHz,
+up to 30 seconds). The file is processed in the browser without uploading audio.
 Stereo WAV audition processes each channel independently (no linked gain).
-C99 and existing plugin targets are unchanged.
+The WAV keeps its native rate; the existing plugin target still processes at 48 kHz.
 Playback starts only when requested. The Dry download preserves the
 original WAV bytes, while Processed contains the leveler output. Each
 file starts with fresh reservoir state. An unsupported WAV leaves the

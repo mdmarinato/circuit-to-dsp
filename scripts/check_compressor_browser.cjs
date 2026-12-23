@@ -121,8 +121,8 @@ int main(void) {
     assert.equal(userRecord.c_sha256,record.c_sha256);
     const maxPcmError=compareC(code,dry.subarray(44),userWet.subarray(44));
     const incompatible=Buffer.from(userWav);
-    incompatible.writeUInt32LE(44100,24);
-    incompatible.writeUInt32LE(88200,28);
+    incompatible.writeUInt32LE(88200,24);
+    incompatible.writeUInt32LE(176400,28);
     await choose(incompatible);
     await page.locator("#generated-input-status").getByText(/previous audio pair/).waitFor();
     assert.equal(inputRequests,0);

@@ -148,6 +148,7 @@ int main(int argc, char **argv) {
     assert.equal(digest.scope,"static_antiparallel_shockley_local_wav");
     assert.equal(digest.processing,"first_order_adaa");
     assert.equal(digest.duration_s,30);
+    assert.equal(digest.sample_rate_hz,48000);
     for(const [field,bytes] of [["source_sha256",source],["dry_wav_sha256",limit.bytes],
       ["wav_sha256",wet],["c_sha256",c]])assert.equal(digest[field],sha(bytes));
     const maxLsb=compare(limit,wet);
@@ -207,6 +208,7 @@ int main(int argc, char **argv) {
     assert.equal(stereoRecord.channels,2);
     assert.equal(stereoRecord.audio_processing,"dual_mono");
     assert.equal(stereoRecord.duration_s,right.length/96000);
+    assert.equal(stereoRecord.sample_rate_hz,48000);
     assert.equal(stereoRecord.dry_wav_sha256,sha(stereo));
     assert.equal(stereoRecord.wav_sha256,sha(stereoOut));
     const reference=execFileSync(oracle,{input:right});

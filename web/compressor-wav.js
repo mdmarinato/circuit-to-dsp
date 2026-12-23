@@ -1,9 +1,12 @@
 /* Local WAV processing for the explicitly supported generated dynamics profiles. */
 (function (root) {
   'use strict';
-  const rate = 48000;
-  const maxFrames = 30 * rate;
-  const maxBytes = 4 * maxFrames + 65536;
+  const secondsLimit = 30;
+  const baseRate = 48000;
+  const highRate = 96000;
+  const dynamicsRates = [44100, baseRate, highRate];
+  const usesNativeRates = model => ['generated_compressor','generated_leveler'].includes(model.kind);
+  const maxBytesFor = model => 4 * secondsLimit * (usesNativeRates(model) ? highRate : baseRate) + 65536;
 
   function driveProcessor(model) {
     const {resistance_ohms:r, isat_amperes:is, emission_coefficient:n, temperature_c, processing} = model;
@@ -36,7 +39,7 @@
     };
   }
 
-  function makeProcessor(model) {
+  function makeProcessor(model, rate) {
     if (model.kind === 'generated_drive') {
       const next = driveProcessor(model);
       return pcm => 32768 * next(pcm / 32768);
@@ -79,13 +82,15 @@
   }
 
   function startRender(input, model) {
-    if (input.byteLength < 44 || input.byteLength > maxBytes)
+    if (input.byteLength < 44 || input.byteLength > maxBytesFor(model))
       throw Error('Choose a PCM16 WAV up to 30 seconds.');
     const view = new DataView(input);
     const id = (offset, name) => Array.from(name).every((ch, i) => view.getUint8(offset + i) === ch.charCodeAt(0));
-    const fail = () => { throw Error('Choose an intact mono or stereo PCM16 WAV at 48 kHz.'); };
+    const supported = usesNativeRates(model) ? dynamicsRates : [baseRate];
+    const label = usesNativeRates(model) ? '44.1, 48, or 96 kHz' : '48 kHz';
+    const fail = () => { throw Error('Choose an intact mono or stereo PCM16 WAV at ' + label + '.'); };
     if (!id(0, 'RIFF') || !id(8, 'WAVE') || view.getUint32(4, true) !== input.byteLength - 8) fail();
-    let channels = 0, frameBytes = 0, data = 0, size = 0, chunks = 0;
+    let rate = 0, channels = 0, frameBytes = 0, data = 0, size = 0, chunks = 0;
     for (let start = 12; start < input.byteLength;) {
       if (++chunks > 256 || input.byteLength - start < 8) fail();
       const length = view.getUint32(start + 4, true);
@@ -95,20 +100,21 @@
         if (channels || !(length === 16 || length === 18)) fail();
         channels = view.getUint16(value + 2, true);
         frameBytes = channels * 2;
+        rate = view.getUint32(value + 4, true);
         if ((length === 18 && view.getUint16(value + 16, true) !== 0) ||
             view.getUint16(value, true) !== 1 || (channels !== 1 && channels !== 2) ||
-            view.getUint32(value + 4, true) !== rate || view.getUint32(value + 8, true) !== rate * frameBytes ||
+            !supported.includes(rate) || view.getUint32(value + 8, true) !== rate * frameBytes ||
             view.getUint16(value + 12, true) !== frameBytes || view.getUint16(value + 14, true) !== 16) fail();
       } else if (id(start, 'data')) {
         if (!channels || data || !length || length % frameBytes) fail();
-        if (length / frameBytes > maxFrames) throw Error('Choose a WAV up to 30 seconds.');
+        if (length / frameBytes > secondsLimit * rate) throw Error('Choose a WAV up to 30 seconds.');
         data = value;
         size = length;
       }
       start = next;
     }
     if (!data) fail();
-    const next = Array.from({length: channels}, () => makeProcessor(model));
+    const next = Array.from({length: channels}, () => makeProcessor(model, rate));
     const out = new Uint8Array(44 + size);
     out.set(new TextEncoder().encode('RIFF'), 0);
     out.set(new TextEncoder().encode('WAVEfmt '), 8);
@@ -125,7 +131,7 @@
     dest.setUint32(40, size, true);
     let offset = 0;
     return {
-      duration: size / (frameBytes * rate), channels, wet: out,
+      duration: size / (frameBytes * rate), channels, rate, wet: out,
       step(maxBlockFrames) {
         const end = Math.min(size, offset + frameBytes * maxBlockFrames);
         for (; offset < end; offset += frameBytes) {
@@ -141,12 +147,12 @@
   }
 
   function render(input, model) {
-    const {step, wet, duration, channels} = startRender(input,model);
-    step(maxFrames);
-    return {wet,duration,channels};
+    const {step, wet, duration, channels, rate} = startRender(input,model);
+    step(secondsLimit * rate);
+    return {wet,duration,channels,rate};
   }
 
-  const api = {maxBytes, render, startRender, driveProcessor};
+  const api = {maxBytesFor, render, startRender, driveProcessor};
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.generatedDynamicsWav = api;
 })(globalThis);

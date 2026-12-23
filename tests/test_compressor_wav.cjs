@@ -1,12 +1,12 @@
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
-const {render,startRender,maxBytes}=require("../web/compressor-wav.js");
+const {render,startRender,maxBytesFor}=require("../web/compressor-wav.js");
 const model={kind:"generated_compressor",attack_ms:10,release_ms:80,threshold_volts:.25,reduction_exponent:.75};
-function wav(frames=6,channels=1){
+function wav(frames=6,channels=1,rate=48000){
   const b=new ArrayBuffer(44+frames*2*channels), v=new DataView(b);
   new Uint8Array(b).set(new TextEncoder().encode("RIFF0000WAVEfmt "));
   new Uint8Array(b).set(new TextEncoder().encode("data"),36);
-  for (const [at,x] of [[4,b.byteLength-8],[16,16],[24,48000],[28,96000*channels],[40,frames*2*channels]]) v.setUint32(at,x,true);
+  for (const [at,x] of [[4,b.byteLength-8],[16,16],[24,rate],[28,rate*2*channels],[40,frames*2*channels]]) v.setUint32(at,x,true);
   for (const [at,x] of [[20,1],[22,channels],[32,2*channels],[34,16]]) v.setUint16(at,x,true);
   return b;
 }
@@ -21,7 +21,7 @@ test("unit gain preserves signed PCM below the knee, including the first transie
 test("duration and byte limits are enforced separately",()=>{
   assert.equal(render(wav(30*48000),model).duration,30);
   assert.throws(()=>render(wav(30*48000+1),model),/30 seconds/);
-  assert.throws(()=>render(new ArrayBuffer(maxBytes+1),model),/30 seconds/);
+  assert.throws(()=>render(new ArrayBuffer(maxBytesFor(model)+1),model),/30 seconds/);
 });
 
 test("ambiguous, truncated and incompatible layouts are rejected",()=>{
@@ -103,4 +103,28 @@ test("stereo rendering preserves each independent mono history and frame boundar
   const partial=wav(4,2), pview=new DataView(partial);
   pview.setUint32(40,14,true);
   assert.throws(()=>render(partial,leveler),/intact mono or stereo PCM16/);
+});
+
+test("native rate is preserved with a per-rate duration cap and rate/profile allowlist",()=>{
+  const drive={
+    kind:"generated_drive",resistance_ohms:4700,isat_amperes:1e-9,
+    emission_coefficient:1.8,temperature_c:27,processing:"first_order_adaa"
+  };
+  for(const rate of [44100,48000,96000]){
+    for(const effect of [model,leveler]){
+      const result=render(wav(30*rate,2,rate),effect);
+      const header=new DataView(result.wet.buffer);
+      assert.equal(result.rate,rate);
+      assert.equal(result.duration,30);
+      assert.equal(header.getUint32(24,true),rate);
+      assert.equal(header.getUint32(28,true),rate*4);
+      assert.throws(()=>render(wav(30*rate+1,2,rate),effect),/30 seconds/);
+    }
+  }
+  for(const rate of [32000,88200,192000])
+    assert.throws(()=>render(wav(1,1,rate),model),/44\.1, 48, or 96 kHz/);
+  for(const rate of [44100,96000])
+    assert.throws(()=>render(wav(1,1,rate),drive),/at 48 kHz/);
+  assert.ok(maxBytesFor(drive)<maxBytesFor(model));
+  assert.throws(()=>render(new ArrayBuffer(maxBytesFor(drive)+1),drive),/30 seconds/);
 });

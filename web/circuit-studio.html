@@ -2181,6 +2181,10 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
     URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}))
   ];
   $('#generated-dynamics-input').hidden=!paired;
+  if(paired)
+    $('#generated-input-hint').textContent='Mono or stereo PCM16, '+
+      (isDrive?'48 kHz':'44.1, 48, or 96 kHz')+
+      ', up to 30 s. Stereo uses independent channels (not linked). Your audio stays in this browser.';
   $('#generated-demo').disabled=!userWav;
   $('#generated-dry-label').textContent=userWav?'Dry · your WAV':'Dry test signal';
   $('#generated-wet-label').textContent=userWav?'Processed · your WAV':'Processed test signal';
@@ -2281,7 +2285,7 @@ wavInput.addEventListener('change',async()=>{
   }
   wavStatus.textContent='Processing locally…';
   try{
-    if(file.size>generatedDynamicsWav.maxBytes)throw Error('Choose a PCM16 WAV up to 30 seconds.');
+    if(file.size>generatedDynamicsWav.maxBytesFor(previous.model))throw Error('Choose a PCM16 WAV up to 30 seconds.');
     let dry=await file.arrayBuffer();
     if(version!==wavInputVersion)return;
     const result=isDrive?await localDrive.run(dry,previous.model,percent=>{
@@ -2289,13 +2293,13 @@ wavInput.addEventListener('change',async()=>{
     }):generatedDynamicsWav.render(dry,previous.model);
     if(version!==wavInputVersion)return;
     if(isDrive)dry=result.dry;
-    const {wet,duration,channels}=result;
+    const {wet,duration,channels,rate}=result;
     const [dryHash,wetHash]=await Promise.all([digest(dry),digest(wet)]);
     if(version!==wavInputVersion)return;
     const scope=isDrive?'static_antiparallel_shockley_local_wav':previous.model.kind==='generated_leveler'?
       'two_reservoir_leveler_local_wav':'generic_compressor_local_wav';
     showGeneratedSynth({...previous.model,scope,
-      duration_s:duration,channels,audio_processing:channels===2?'dual_mono':'mono',dry_wav_sha256:dryHash,wav_sha256:wetHash},
+      duration_s:duration,sample_rate_hz:rate,channels,audio_processing:channels===2?'dual_mono':'mono',dry_wav_sha256:dryHash,wav_sha256:wetHash},
       {...previous.artifacts,bytes:wet,dryBytes:dry},true);
     wavStatus.textContent='Ready · '+file.name+' · processed in this browser.';
   }catch(error){
