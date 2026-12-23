@@ -199,7 +199,7 @@
     <button type="button" id="generated-demo">Use test signal</button>
     <button type="button" id="generated-cancel-wav" hidden>Cancel WAV processing</button>
     <progress id="generated-wav-progress" max="100" value="0" aria-label="WAV processing progress" hidden></progress>
-    <p id="generated-input-hint">Mono PCM16, 48 kHz, up to 30 s. Your audio stays in this browser.</p>
+    <p id="generated-input-hint">Mono or stereo PCM16, 48 kHz, up to 30 s. Stereo uses independent channels (not linked). Your audio stays in this browser.</p>
     <p id="generated-input-status" role="status"></p>
   </div>
   <div id="generated-dry" hidden>
@@ -2247,7 +2247,7 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
     model.frequency_hz.toFixed(2)+' Hz';
   $('#generated-synth-summary').textContent=params+' · '+(model.sample_rate_hz/1000)+' kHz · '+model.duration_s+' s';
   $('#generated-audio-scope').textContent=isCompressor?
-    ('Generic mono compressor on '+(userWav?'your WAV':'a built-in test signal')+', not an optical hardware model or plugin. The previous circuit remains available.'):
+    ('Generic compressor on '+(userWav?'your WAV':'a built-in test signal')+', not an optical hardware model or plugin. The previous circuit remains available.'):
     isDrive?('Antiparallel diode drive on '+(userWav?'your WAV':'a built-in test signal')+'. Includes alias reduction, not a measured pedal or DAW plugin.'):
     isLeveler?('Original two-reservoir leveler on '+(userWav?'your WAV':'a built-in test signal')+'. This preview is not a measured optical device.'):
     isTimerPair?((model.native_topology?'Mapped '+model.native_topology.pin_contacts+' KiCad pin contacts. ':'')+
@@ -2257,6 +2257,8 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
       (model.reference==='catalog_nominal_settings'?'Catalog model at the saved settings.':
        'Modified timing; the catalog trace does not validate this variant.')) :
     'The preview WAV and fixed-pitch C99 are unchanged. Playable C99 transposes the same modeled cycle as the Studio keyboard. It does not retune the electrical circuit. Build the separate CLAP instrument locally below.';
+  if(userWav && model.channels===2)
+    $('#generated-audio-scope').textContent+=' Stereo WAV: independent left/right processing (dual mono, no linked gain). C99 stays mono; this does not add stereo plugin support.';
   $('#generated-synth').hidden=false;
 }
 wavInput.addEventListener('change',async()=>{
@@ -2280,13 +2282,13 @@ wavInput.addEventListener('change',async()=>{
     }):generatedDynamicsWav.render(dry,previous.model);
     if(version!==wavInputVersion)return;
     if(isDrive)dry=result.dry;
-    const {wet,duration}=result;
+    const {wet,duration,channels}=result;
     const [dryHash,wetHash]=await Promise.all([digest(dry),digest(wet)]);
     if(version!==wavInputVersion)return;
     const scope=isDrive?'static_antiparallel_shockley_local_wav':previous.model.kind==='generated_leveler'?
       'two_reservoir_leveler_local_wav':'generic_compressor_local_wav';
     showGeneratedSynth({...previous.model,scope,
-      duration_s:duration,dry_wav_sha256:dryHash,wav_sha256:wetHash},
+      duration_s:duration,channels,audio_processing:channels===2?'dual_mono':'mono',dry_wav_sha256:dryHash,wav_sha256:wetHash},
       {...previous.artifacts,bytes:wet,dryBytes:dry},true);
     wavStatus.textContent='Ready · '+file.name+' · processed in this browser.';
   }catch(error){

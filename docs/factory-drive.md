@@ -4,9 +4,11 @@ In Studio, choose **Convert circuit** and select the original
 [antiparallel fixture](../fixtures/factory/antiparallel-drive.cir). Listen
 to the same test signal dry or through the modeled drive. Save the paired
 WAVs, native C99 and conversion record. The built-in test uses PCM16 /
-32767. For your own audio, choose **Try your own WAV** (mono PCM16,
+32767. For your own audio, choose **Try your own WAV** (mono or stereo PCM16,
 48 kHz, up to 30 s). Its PCM16 values map to volts using 32768 as full
-scale, and Dry preserves the original file bytes. The browser processes
+scale, and Dry preserves the original file bytes.
+Stereo WAV audition processes each channel independently (no linked gain).
+The C99 export is unchanged. The browser processes
 the recording with the same first-order antialiasing as `drive_next`.
 It loads the processing code when the supported circuit opens; once
 loaded, the worker can process WAVs offline. No audio is uploaded.

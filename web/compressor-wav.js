@@ -3,7 +3,7 @@
   'use strict';
   const rate = 48000;
   const maxFrames = 30 * rate;
-  const maxBytes = 2 * maxFrames + 65536;
+  const maxBytes = 4 * maxFrames + 65536;
 
   function driveProcessor(model) {
     const {resistance_ohms:r, isat_amperes:is, emission_coefficient:n, temperature_c, processing} = model;
@@ -83,30 +83,32 @@
       throw Error('Choose a PCM16 WAV up to 30 seconds.');
     const view = new DataView(input);
     const id = (offset, name) => Array.from(name).every((ch, i) => view.getUint8(offset + i) === ch.charCodeAt(0));
-    const fail = () => { throw Error('Choose an intact mono PCM16 WAV at 48 kHz.'); };
+    const fail = () => { throw Error('Choose an intact mono or stereo PCM16 WAV at 48 kHz.'); };
     if (!id(0, 'RIFF') || !id(8, 'WAVE') || view.getUint32(4, true) !== input.byteLength - 8) fail();
-    let format = false, data = 0, size = 0, chunks = 0;
+    let channels = 0, frameBytes = 0, data = 0, size = 0, chunks = 0;
     for (let start = 12; start < input.byteLength;) {
       if (++chunks > 256 || input.byteLength - start < 8) fail();
       const length = view.getUint32(start + 4, true);
       const value = start + 8, next = value + length + (length % 2);
       if (next > input.byteLength) fail();
       if (id(start, 'fmt ')) {
-        if (format || !(length === 16 || (length === 18 && view.getUint16(value + 16, true) === 0)) ||
-            view.getUint16(value, true) !== 1 || view.getUint16(value + 2, true) !== 1 ||
-            view.getUint32(value + 4, true) !== rate || view.getUint32(value + 8, true) !== rate * 2 ||
-            view.getUint16(value + 12, true) !== 2 || view.getUint16(value + 14, true) !== 16) fail();
-        format = true;
+        if (channels || !(length === 16 || length === 18)) fail();
+        channels = view.getUint16(value + 2, true);
+        frameBytes = channels * 2;
+        if ((length === 18 && view.getUint16(value + 16, true) !== 0) ||
+            view.getUint16(value, true) !== 1 || (channels !== 1 && channels !== 2) ||
+            view.getUint32(value + 4, true) !== rate || view.getUint32(value + 8, true) !== rate * frameBytes ||
+            view.getUint16(value + 12, true) !== frameBytes || view.getUint16(value + 14, true) !== 16) fail();
       } else if (id(start, 'data')) {
-        if (!format || data || !length || length % 2) fail();
-        if (length / 2 > maxFrames) throw Error('Choose a WAV up to 30 seconds.');
+        if (!channels || data || !length || length % frameBytes) fail();
+        if (length / frameBytes > maxFrames) throw Error('Choose a WAV up to 30 seconds.');
         data = value;
         size = length;
       }
       start = next;
     }
     if (!data) fail();
-    const next = makeProcessor(model);
+    const next = Array.from({length: channels}, () => makeProcessor(model));
     const out = new Uint8Array(44 + size);
     out.set(new TextEncoder().encode('RIFF'), 0);
     out.set(new TextEncoder().encode('WAVEfmt '), 8);
@@ -115,20 +117,23 @@
     dest.setUint32(4, 36 + size, true);
     dest.setUint32(16, 16, true);
     dest.setUint16(20, 1, true);
-    dest.setUint16(22, 1, true);
+    dest.setUint16(22, channels, true);
     dest.setUint32(24, rate, true);
-    dest.setUint32(28, rate * 2, true);
-    dest.setUint16(32, 2, true);
+    dest.setUint32(28, rate * frameBytes, true);
+    dest.setUint16(32, frameBytes, true);
     dest.setUint16(34, 16, true);
     dest.setUint32(40, size, true);
     let offset = 0;
     return {
-      duration: size / (2 * rate), wet: out,
+      duration: size / (frameBytes * rate), channels, wet: out,
       step(maxBlockFrames) {
-        const end = Math.min(size, offset + 2 * maxBlockFrames);
-        for (; offset < end; offset += 2) {
-          const y = Math.round(next(view.getInt16(data + offset, true)));
-          dest.setInt16(44 + offset, Math.max(-32768, Math.min(32767, y)), true);
+        const end = Math.min(size, offset + frameBytes * maxBlockFrames);
+        for (; offset < end; offset += frameBytes) {
+          for (let ch = 0; ch < channels; ch++) {
+            const sample = offset + 2 * ch;
+            const y = Math.round(next[ch](view.getInt16(data + sample, true)));
+            dest.setInt16(44 + sample, Math.max(-32768, Math.min(32767, y)), true);
+          }
         }
         return offset / size;
       },
@@ -136,9 +141,9 @@
   }
 
   function render(input, model) {
-    const {step, wet, duration} = startRender(input,model);
+    const {step, wet, duration, channels} = startRender(input,model);
     step(maxFrames);
-    return {wet,duration};
+    return {wet,duration,channels};
   }
 
   const api = {maxBytes, render, startRender, driveProcessor};

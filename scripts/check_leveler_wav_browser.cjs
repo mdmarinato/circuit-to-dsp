@@ -120,10 +120,45 @@ int main(void) {
     await wet.evaluate(el=>el.play());
     await page.waitForFunction(()=>document.getElementById("generated-synth-audio").currentTime>.04);
     assert.ok(await dry.evaluate(el=>el.paused));
+    // Run two different histories through the Studio's stereo audition.
+    // Compare each channel to a fresh invocation of the downloaded mono C99.
+    const stereo=Buffer.alloc(44+loud.pcm.length*2);
+    loud.bytes.copy(stereo,0,0,36);
+    stereo.write("data",36);
+    stereo.writeUInt32LE(stereo.length-8,4);
+    stereo.writeUInt16LE(2,22);
+    stereo.writeUInt32LE(192000,28);
+    stereo.writeUInt16LE(4,32);
+    stereo.writeUInt32LE(stereo.length-44,40);
+    const right=long.pcm.subarray(0,loud.pcm.length);
+    const a=execFileSync(program,{input:loud.pcm}), b=execFileSync(program,{input:right});
+    for(let i=0;i<loud.pcm.length;i+=2){
+      stereo.writeInt16LE(loud.pcm.readInt16LE(i),44+2*i);
+      stereo.writeInt16LE(right.readInt16LE(i),46+2*i);
+    }
+    await choose("stereo.wav",stereo);
+    await status(/Ready · stereo/);
+    const stereoOut=await downloadWet();
+    assert.equal(stereoOut.length,stereo.length);
+    assert.deepEqual(stereoOut.subarray(0,44),stereo.subarray(0,44));
+    assert.deepEqual((await getBlob("#generated-dry-wav")).bytes,stereo);
+    const stereoRecord=await record();
+    assert.equal(stereoRecord.channels,2);
+    assert.equal(stereoRecord.audio_processing,"dual_mono");
+    assert.equal(stereoRecord.duration_s,loud.pcm.length/96000);
+    assert.equal(stereoRecord.dry_wav_sha256,sha(stereo));
+    assert.equal(stereoRecord.wav_sha256,sha(stereoOut));
+    assert.match(await page.locator("#generated-audio-scope").textContent(),/independent left\/right processing/);
+    assert.ok(await paused());
+    let stereoError=0;
+    for(let i=0;i<a.length;i+=2)
+      stereoError=Math.max(stereoError,Math.abs(stereoOut.readInt16LE(44+2*i)-a.readInt16LE(i)),
+        Math.abs(stereoOut.readInt16LE(46+2*i)-b.readInt16LE(i)));
+    assert.ok(stereoError<=1,`Stereo/C mismatch: ${stereoError} LSB`);
     const bad=Buffer.from(loud.bytes);bad.writeUInt16LE(2,22);
     await choose("invalid.wav",bad);
     await status(/previous audio pair/);
-    assert.deepEqual(await downloadWet(),A.out);
+    assert.deepEqual(await downloadWet(),stereoOut);
     await restore();
     await status(/Test signal restored/);
     assert.deepEqual(await downloadWet(),demo);
@@ -179,7 +214,8 @@ int main(void) {
     assert.ok(await paused());
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({url,browser:browser.version(),lsb:Math.max(A.error,B.error),
-      compared_frames:(loud.pcm.length+long.pcm.length)/2,recovery_db:[db(0),db(.1),db(.2)],
+      compared_frames:(loud.pcm.length+long.pcm.length)/2,
+      stereo_frames:loud.pcm.length/2,stereo_lsb:stereoError,recovery_db:[db(0),db(.1),db(.2)],
       musician_wav_http_requests:offlineRequests},null,2));
   }finally{
     await browser.close();

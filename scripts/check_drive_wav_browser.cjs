@@ -182,11 +182,45 @@ int main(int argc, char **argv) {
     const second=await blob("#generated-synth-wav");
     const secondLsb=compare(short,second);
     assert.equal(await page.evaluate(()=>window.driveTrace.canceled),2);
+    // A different right-channel history must survive a real worker transfer.
+    const stereo=Buffer.alloc(44+short.pcm.length*2), right=Buffer.from(short.pcm);
+    short.bytes.copy(stereo,0,0,36);
+    stereo.write("data",36);
+    stereo.writeUInt32LE(stereo.length-8,4);
+    stereo.writeUInt16LE(2,22);
+    stereo.writeUInt32LE(192000,28);
+    stereo.writeUInt16LE(4,32);
+    stereo.writeUInt32LE(stereo.length-44,40);
+    for(let i=0;i<right.length;i+=2){
+      const r=Math.round((i%31-15)*1700);
+      right.writeInt16LE(r,i);
+      stereo.writeInt16LE(short.pcm.readInt16LE(i),44+2*i);
+      stereo.writeInt16LE(r,46+2*i);
+    }
+    await choose("stereo.wav",{bytes:stereo});
+    await status(/Ready · stereo/);
+    const stereoOut=await blob("#generated-synth-wav");
+    assert.equal(stereoOut.length,stereo.length);
+    assert.deepEqual(stereoOut.subarray(0,44),stereo.subarray(0,44));
+    assert.deepEqual(await blob("#generated-dry-wav"),stereo);
+    const stereoRecord=await record();
+    assert.equal(stereoRecord.channels,2);
+    assert.equal(stereoRecord.audio_processing,"dual_mono");
+    assert.equal(stereoRecord.duration_s,right.length/96000);
+    assert.equal(stereoRecord.dry_wav_sha256,sha(stereo));
+    assert.equal(stereoRecord.wav_sha256,sha(stereoOut));
+    const reference=execFileSync(oracle,{input:right});
+    let stereoMaxLsb=0;
+    for(let i=0;i<reference.length;i+=2){
+      assert.equal(stereoOut.readInt16LE(44+2*i),second.readInt16LE(44+i));
+      stereoMaxLsb=Math.max(stereoMaxLsb,Math.abs(stereoOut.readInt16LE(46+2*i)-reference.readInt16LE(i)));
+    }
+    assert.ok(stereoMaxLsb<=1,`Stereo/C mismatch: ${stereoMaxLsb} LSB`);
     const invalid={bytes:Buffer.from(short.bytes)};
     invalid.bytes.writeUInt32LE(44100,24);
     await choose("invalid.wav",invalid);
     await status(/previous audio pair/);
-    assert.deepEqual(await blob("#generated-synth-wav"),second);
+    assert.deepEqual(await blob("#generated-synth-wav"),stereoOut);
     await choose("restore.wav",limit);
     await page.waitForFunction(()=>document.querySelector("#generated-wav-progress").value>0);
     await page.getByRole("button",{name:"Use test signal"}).click();
@@ -223,7 +257,7 @@ int main(int argc, char **argv) {
     assert.ok(await page.locator("#generated-dry").isHidden());
     assert.equal(await page.evaluate(()=>window.driveTrace.canceled),4);
     console.log(JSON.stringify({mount:endpoint.pathname,browser:browser.version(),larger_model:isSubmount,
-      frames:limit.pcm.length/2,lsb:Math.max(maxLsb,secondLsb),raw_mutant_first_crossing:raw.readInt16LE(2),
+      frames:limit.pcm.length/2,stereo_frames:right.length/2,stereo_lsb:stereoMaxLsb,lsb:Math.max(maxLsb,secondLsb,stereoMaxLsb),raw_mutant_first_crossing:raw.readInt16LE(2),
       ...timing,offline_warmed:true,wav_requests_before_fault:0,verified_cancel_events:4},null,2));
   }finally{
     await browser.close();

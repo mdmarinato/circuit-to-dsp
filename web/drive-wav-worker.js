@@ -33,8 +33,8 @@ self.onmessage = ({data}) => {
           return;
         }
         active = undefined;
-        const {wet,duration} = render;
-        self.postMessage({type:'complete',id,dry,wet,duration},[dry,wet.buffer]);
+        const {wet,duration,channels} = render;
+        self.postMessage({type:'complete',id,dry,wet,duration,channels},[dry,wet.buffer]);
       } catch (error) {
         active = undefined;
         self.postMessage({type:'failed',id,message:error.message});

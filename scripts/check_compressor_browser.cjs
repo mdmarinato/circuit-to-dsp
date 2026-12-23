@@ -131,6 +131,49 @@ int main(void) {
     await page.locator("#generated-input-status").getByText(/Test signal restored/).waitFor();
     assert.deepEqual(fs.readFileSync(await get("#generated-synth-wav")),wet);
 
+    // Opposite timelines reveal accidental shared detector state or swaps.
+    // Read the exact Blob behind each link without exceeding download quotas.
+    const stereoPcm=Buffer.alloc((dry.length-44)*2);
+    const right=Buffer.alloc((dry.length-44));
+    for(let offset=0;offset<right.length;offset+=2){
+      const sample=offset<48000?0:Math.round(29000*Math.sin(offset*.031));
+      right.writeInt16LE(sample,offset);
+      stereoPcm.writeInt16LE(dry.readInt16LE(44+offset),2*offset);
+      stereoPcm.writeInt16LE(sample,2*offset+2);
+    }
+    const stereo=Buffer.concat([dry.subarray(0,44),stereoPcm]);
+    stereo.writeUInt32LE(stereo.length-8,4);
+    stereo.writeUInt16LE(2,22);stereo.writeUInt32LE(192000,28);
+    stereo.writeUInt16LE(4,32);stereo.writeUInt32LE(stereoPcm.length,40);
+    const blob=async selector=>Buffer.from(await page.locator(selector).evaluate(async el=>
+      Array.from(new Uint8Array(await (await fetch(el.href)).arrayBuffer()))));
+    await input.setInputFiles({name:"stereo take.wav",mimeType:"audio/wav",buffer:stereo});
+    await page.locator("#generated-input-status").getByText(/Ready · stereo take/).waitFor();
+    assert.match(await page.locator("#generated-audio-scope").textContent(),/dual mono/);
+    const stereoDry=await blob("#generated-dry-wav"), stereoWet=await blob("#generated-synth-wav");
+    const stereoRecord=JSON.parse(await blob("#generated-synth-record"));
+    assert.equal(inputRequests,0);
+    assert.deepEqual(stereoDry,stereo);
+    assert.equal(stereoWet.length,stereo.length);
+    assert.equal(stereoWet.readUInt16LE(22),2);
+    assert.equal(stereoWet.readUInt32LE(28),192000);
+    assert.equal(stereoWet.readUInt16LE(32),4);
+    assert.equal(stereoRecord.channels,2);
+    assert.equal(stereoRecord.duration_s,2);
+    assert.equal(stereoRecord.audio_processing,"dual_mono");
+    assert.equal(stereoRecord.dry_wav_sha256,sha(stereoDry));
+    assert.equal(stereoRecord.wav_sha256,sha(stereoWet));
+    assert.equal(stereoRecord.source_sha256,record.source_sha256);
+    assert.equal(stereoRecord.c_sha256,record.c_sha256);
+    const leftWet=Buffer.alloc(right.length),rightWet=Buffer.alloc(right.length);
+    for(let offset=0;offset<right.length;offset+=2){
+      leftWet.writeInt16LE(stereoWet.readInt16LE(44+2*offset),offset);
+      rightWet.writeInt16LE(stereoWet.readInt16LE(46+2*offset),offset);
+    }
+    const stereoErrors=[compareC(code,dry.subarray(44),leftWet),compareC(code,right,rightWet)];
+    await page.getByRole("button",{name:"Use test signal"}).click();
+    await page.locator("#generated-input-status").getByText(/Test signal restored/).waitFor();
+
     // A late local read must not recreate the panel after a new circuit.
     await page.evaluate(()=>{
       const native=File.prototype.arrayBuffer;
@@ -166,6 +209,7 @@ int main(void) {
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({browser:browser.version(),dry_rms:rms(dry),wet_rms:rms(wet),
       local_wav_c_max_error_lsb:maxPcmError, local_wav_frames:(userWet.length-44)/2,
+      stereo_c_max_error_lsb:stereoErrors,stereo_frames:(stereoWet.length-44)/4,
       duration_s:record.duration_s, dry_sha256:sha(dry), wet_sha256:sha(wet)},null,2));
   }finally{
     await browser.close();
