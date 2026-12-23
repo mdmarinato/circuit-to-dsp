@@ -2237,19 +2237,20 @@ async function generatedSynthBytes(model,file){
       (translated && translatedHash!==model.translated_netlist_sha256) ||
       (circuitjsVult && circuitjsHash!==model.vult_sha256))
     throw Error('Generated audio files did not match their conversion record.');
-  const isNativeLeveler=model.kind==='generated_leveler' && model.source_format==='kicad_xml';
-  const pluginInput=isNativeLeveler?translated:
-    ['generated_schmitt','generated_leveler','generated_circuitjs_schmitt'].includes(model.kind)?input:null;
+  const isNativeDynamics=['generated_leveler','generated_compressor'].includes(model.kind) &&
+    model.source_format==='kicad_xml';
+  const pluginInput=isNativeDynamics?translated:
+    ['generated_schmitt','generated_leveler','generated_compressor','generated_circuitjs_schmitt'].includes(model.kind)?input:null;
   return {bytes,source,dryBytes,voice,translated,pluginInput,circuitjsVult,
     partials:keyboard?schmittKeys.readPartials(keyboard):null};
 }
 function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translated,pluginInput,circuitjsVult},userWav=false){
   const isNativeLeveler=model.kind==='generated_leveler' && model.source_format==='kicad_xml';
-  const pluginHash=isNativeLeveler?model.translated_netlist_sha256:model.source_sha256;
+  const isNativeCompressor=model.kind==='generated_compressor' && model.source_format==='kicad_xml';
+  const pluginHash=(isNativeLeveler||isNativeCompressor)?model.translated_netlist_sha256:model.source_sha256;
   const keepPluginOpen=pluginBuild.open && pluginSourceSha.textContent===pluginHash;
   releaseGeneratedMedia();
   const isCompressor=model.kind==='generated_compressor';
-  const isNativeCompressor=isCompressor && model.source_format==='kicad_xml';
   const isDrive=model.kind==='generated_drive';
   const isLeveler=model.kind==='generated_leveler';
   const isTimerPair=model.kind==='generated_timer_pair';
@@ -2316,19 +2317,21 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
   if(pluginInput){
     const url=URL.createObjectURL(new Blob([pluginInput],{type:'text/plain'}));
     synthUrls.push(url);
-    const filename=isLeveler?(isNativeLeveler?'recognized-leveler.cir':'two-reservoir-leveler.cir'):isCircuitJS?
+    const filename=isLeveler?(isNativeLeveler?'recognized-leveler.cir':'two-reservoir-leveler.cir'):
+      isCompressor?(isNativeCompressor?'recognized-compressor.cir':'feedforward-compressor.cir'):isCircuitJS?
       (model.source_format==='circuitjs_ctz'?'circuitjs-oscillator.ctz':'circuitjs-oscillator.circuitjs'):'schmitt.cir';
-    const mode=isLeveler?'--leveler':'--schmitt';
+    const mode=isLeveler?'--leveler':isCompressor?'--compressor':'--schmitt';
     pluginCircuit.href=url;
     pluginCircuit.download=filename;
     pluginCircuit.textContent=isNativeLeveler?'Download recognized leveler circuit (.cir)':
+      isNativeCompressor?'Download recognized compressor circuit (.cir)':
       isCircuitJS?'Download original CircuitJS source':'Download original circuit (.cir)';
     pluginSourceSha.textContent=pluginHash;
-    $('#generated-plugin-c-sha').textContent=isLeveler?model.c_sha256:model.voice_c_sha256;
+    $('#generated-plugin-c-sha').textContent=(isLeveler||isCompressor)?model.c_sha256:model.voice_c_sha256;
     $('#generated-plugin-command').textContent='python3 scripts/build_plugin.py '+mode+
       ' --dpf /path/to/DPF --output build/plugins '+filename;
-    $('#generated-plugin-scope').textContent=isLeveler?
-      'Mono VST3 or CLAP leveler. Processing at 48 kHz; other rates pass through. Tested in Linux plugin test hosts.':
+    $('#generated-plugin-scope').textContent=(isLeveler||isCompressor)?
+      'Mono VST3 or CLAP '+(isCompressor?'compressor':'leveler')+'. Processing at 48 kHz; other rates pass through. Tested in Linux plugin test hosts.':
       (isCircuitJS?'Buffered Audio 2. ':'')+
       'Mono CLAP instrument, MIDI notes 48–96 at 44.1–96 kHz. No audio input. Tested in a Linux plugin test host.';
     pluginBuild.hidden=false;
@@ -2351,7 +2354,7 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
   $('#generated-audio-scope').textContent=isCompressor?
     ('Generic compressor on '+(userWav?'your WAV':'a built-in test signal')+'. '+
       (isNativeCompressor?'Matched 15 contacts, including input, output and return, in the exported KiCad XML only. The original schematic was not checked. ':'')+
-      'This preview is not an optical hardware model or plugin. The previous circuit remains available.'):
+      'This preview is not an optical hardware model. The separate plugin builds locally. The previous circuit remains available.'):
     isDrive?('Antiparallel diode drive on '+(userWav?'your WAV':'a built-in test signal')+'. Includes alias reduction, not a measured pedal or DAW plugin.'):
     isLeveler?('Original two-reservoir leveler on '+(userWav?'your WAV':'a built-in test signal')+'. '+
       (isNativeLeveler?'Matched 17 contacts, including input, output and return, in the exported KiCad XML only. The original schematic was not checked. ':'')+
