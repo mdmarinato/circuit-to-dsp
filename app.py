@@ -19,6 +19,7 @@ from circuit2dsp.wdf import studio_wdf
 from circuit2dsp.bmc011_scan import read_scan as read_bmc011_scan
 from circuit2dsp.circuit_catalog import listed_examples, studio_records
 from circuit2vult.triage import page_summary
+from circuit2vult.kicad import inspect_kicad_xml, read_kicad
 from circuit2dsp.circuit_graph import missing_models, parse_netlist, parse_text_netlist, to_netlist
 from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_graph, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
 from circuit2dsp.monotron_audit import FIXTURE as MONOTRON_FIXTURE, audit_monotron
@@ -156,8 +157,10 @@ class ConverterHandler(BaseHTTPRequestHandler):
         else:
             self.reply_json(200, result)
 
-    def reply_graph(self, graph, pdf=None, pages=None):
+    def reply_graph(self, graph, pdf=None, pages=None, *, native_topology=None):
         payload = {"graph": graph, "netlist": to_netlist(graph), "pages": pages or []}
+        if native_topology is not None:
+            payload["native_topology"] = native_topology
         reason = missing_models(graph)
         if not reason and any(part["kind"] == "d" for part in graph["components"]):
             try:
@@ -321,6 +324,22 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 self.reply_scan_terminals(data)
                 return
             mime = self.headers.get_content_type()
+            if route == "/circuit-graph" and mime == "application/vnd.kicad.netlist+xml":
+                topology = inspect_kicad_xml(data)
+                digest = hashlib.sha256(data).hexdigest()
+                topology["source_sha256"] = digest
+                try:
+                    graph = read_kicad(data)
+                    analyze_graph(graph, digest)
+                except ValueError as exc:
+                    self.reply_json(200, {
+                        "native_topology": topology,
+                        "message": "KiCad topology read. The previous circuit remains active. "
+                                   + str(exc),
+                    })
+                else:
+                    self.reply_graph(graph, native_topology=topology)
+                return
             pdf_input = data.startswith(b"%PDF")
             image_suffix = None if pdf_input else {"image/png": ".png", "image/jpeg": ".jpg", "image/gif": ".gif"}.get(mime)
             if self.route == "/circuit-graph" and image_suffix in (".png", ".jpg"):

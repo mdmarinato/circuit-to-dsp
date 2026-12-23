@@ -10,6 +10,7 @@ Choose **Convert circuit** or drop one file onto Studio. Opening a file stops pl
 | --- | --- |
 | Vector schematics | [RC](../examples/vector_rc.pdf) · [Series RLC](../fixtures/kicad/series_rlc.pdf) · [Sallen-Key](../fixtures/kicad/sallen_key.pdf) |
 | Netlist text (`.txt`, `.netlist`, `.cir`, `.net`, `.sp`, `.spice`), Markdown and PDFs with selectable netlist text | [Text netlist](../examples/loaded_rc.cir) · [PDF netlist](../examples/loaded_rc_multipage.pdf) |
+| Single-sheet KiCad XML netlists (`.xml`), in server-backed Studio | Export XML from KiCad; Studio lists declared components, nets and pin contacts. Unsupported DSP models leave the existing circuit active. |
 | Reviewed RC scans in PDF, PNG, JPG/JPEG or still GIF | [Low-pass](../fixtures/raster/low_pass_scan.pdf) · [High-pass](../fixtures/raster/high_pass_scan.pdf) |
 | Audited BMC011 PDF and compatible color scans | [Wave Animator manual](https://www.bartonmusicalcircuits.com/saw/documentation.pdf) · [Module guide and validation](bmc011.md#bmc011-wave-animator) |
 

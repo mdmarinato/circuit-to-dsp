@@ -34,6 +34,43 @@ def export_xml(data):
         return (Path(tmp) / "circuit.xml").read_bytes()
 
 
+def inspect_kicad_xml(data):
+    """Count declared native contacts without inferring supported DSP models."""
+    text = data.decode("utf-8-sig")
+    if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", text, re.IGNORECASE):
+        raise ValueError("KiCad XML must not contain DTD or entity declarations.")
+    try:
+        root = ElementTree.fromstring(text)
+    except ElementTree.ParseError as exc:
+        raise ValueError("Invalid KiCad XML netlist.") from exc
+    if (root.tag != "export" or len(root.findall("design")) != 1
+            or len(root.findall("design/sheet")) != 1
+            or len(root.findall("components")) != 1 or len(root.findall("nets")) != 1):
+        raise ValueError("Expected a single-sheet KiCad XML netlist.")
+
+    refs, names, pins = set(), set(), set()
+    for part in root.findall("components/comp"):
+        ref = part.get("ref", "")
+        if not ref or ref != ref.strip() or ref in refs:
+            raise ValueError("Missing or duplicate KiCad component reference.")
+        refs.add(ref)
+    for net in root.findall("nets/net"):
+        name = net.get("name", "")
+        contacts = net.findall("node")
+        if not name or name != name.strip() or name in names or not contacts:
+            raise ValueError("Missing, duplicate or empty KiCad net.")
+        names.add(name)
+        for contact in contacts:
+            ref, number = contact.get("ref"), contact.get("pin", "")
+            key = (ref, number)
+            if ref not in refs or not number or number != number.strip() or key in pins:
+                raise ValueError("Unknown, missing or duplicate KiCad pin contact.")
+            pins.add(key)
+    if not refs or not pins:
+        raise ValueError("The KiCad XML does not declare any component contacts.")
+    return {"components": len(refs), "nets": len(names), "pin_contacts": len(pins)}
+
+
 def read_kicad(data):
     try:
         root = ElementTree.fromstring(data)

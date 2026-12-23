@@ -14,7 +14,7 @@
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
 <button id="convert-file" title="Choose a file or drop one anywhere in Studio" type="button" aria-label="Convert circuit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span>Convert<span class="wide-label"> circuit</span></span></button>
-<input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.md,.markdown" hidden>
+<input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.md,.markdown,.xml" hidden>
 <button id="jump-audit" aria-controls="inspector"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M3 5l1 1 2-2M3 11l1 1 2-2M3 17l1 1 2-2"/></svg>Audit</button>
 <button id="play" aria-pressed="false">Listen</button>
 <button id="perform" aria-expanded="false" aria-controls="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-9v14m5-16v18m5-15v12m4-8v4"/></svg>Play music</button>
@@ -159,6 +159,7 @@
 <section id="import-status" aria-label="Import status">
   <h2 id="import-title" tabindex="-1" hidden></h2>
   <p id="import-file" hidden></p>
+  <p id="import-native-topology" hidden></p>
   <progress id="import-progress" aria-label="Analyzing circuit" hidden></progress>
   <p id="msg" role="status"></p>
   <div class="import-actions">
@@ -1279,17 +1280,19 @@ if(hostedStudio){
   $('#audit').onclick=showAudit;
   $('#audit-open').onchange=showAudit;
 }
+const kicadXmlType='application/vnd.kicad.netlist+xml';
 function uploadType(file){
   const extension=file.name.toLowerCase().split('.').pop();
+  if(extension==='xml')return kicadXmlType;
   if(extension==='pdf')return 'application/pdf';
   if(extension==='png')return 'image/png';
   if(extension==='jpg'||extension==='jpeg')return 'image/jpeg';
   if(extension==='gif')return 'image/gif';
   if(extension==='md'||extension==='markdown')return 'text/markdown';
   if(['netlist','txt','cir','net','sp','spice'].includes(extension))return 'text/plain';
-  if(['application/pdf','image/png','image/jpeg','image/gif','text/plain','text/markdown'].includes(file.type))
+  if([kicadXmlType,'application/pdf','image/png','image/jpeg','image/gif','text/plain','text/markdown'].includes(file.type))
     return file.type;
-  throw Error('Choose a PDF, PNG, JPEG, still GIF or netlist text file.');
+  throw Error('Choose a PDF, PNG, JPEG, still GIF, KiCad XML or netlist text file.');
 }
 async function hostedGraph(file,type,signal){
   const response=await fetch(mount+'/circuit-graph',{method:'POST',body:file,signal,
@@ -1914,6 +1917,7 @@ function showOriginalSource(item,upload){
   };
 }
 async function localNetlist(file,type){
+  if(type===kicadXmlType)throw Error('KiCad XML requires the server-backed Studio or local Python app.');
   if(type==='application/pdf')return pdfNetlist(file);
   if(type.startsWith('image/'))throw Error('Image review requires the hosted Studio or the local Python app.');
   const text=(await file.text()).replace(/\r\n?/g,'\n');
@@ -1946,6 +1950,9 @@ function clearImportState(){
   $('#audition-import').hidden=$('#check-import').hidden=true;
   $('#import-title').hidden=true;
   $('#import-file').hidden=true;
+  $('#import-native-topology').hidden=true;
+  $('#import-native-topology').textContent='';
+  $('#import-title').removeAttribute('aria-describedby');
   $('#retry-upload').hidden=$('#pick-another-file').hidden=true;
 }
 function setImportState(state,message){
@@ -2002,8 +2009,8 @@ async function openFile(file){
     return;
   }
   if(file.type && !file.type.startsWith('text/') &&
-     !/\.(pdf|txt|cir|net|sp|spice|netlist|md|markdown|png|gif|jpe?g)$/i.test(file.name)){
-    setImportState('failed','Choose a PDF, PNG, JPEG, still GIF, Markdown or text netlist.');
+     !/\.(pdf|txt|cir|net|sp|spice|netlist|md|markdown|png|gif|jpe?g|xml)$/i.test(file.name)){
+    setImportState('failed','Choose a PDF, PNG, JPEG, still GIF, Markdown, KiCad XML or text netlist.');
     return;
   }
   const request=new AbortController();
@@ -2016,6 +2023,17 @@ async function openFile(file){
     const type=uploadType(file);
     const model=hostedStudio?await hostedGraph(file,type,request.signal):{netlist:await localNetlist(file,type)};
     if(version!==uploadVersion || request.signal.aborted)return;
+    if(model?.native_topology){
+      const {components,nets,pin_contacts}=model.native_topology;
+      const summary=$('#import-native-topology');
+      summary.textContent='KiCad XML · '+components+' components · '+nets+' nets · '+pin_contacts+' pin contacts';
+      summary.hidden=false;
+      $('#import-title').setAttribute('aria-describedby',summary.id);
+      if(!model.netlist){
+        setImportState('unsupported',model.message);
+        return;
+      }
+    }
     $('#audit-panel').hidden=true;
     if(model===null){
       showPdfIntake();
