@@ -176,7 +176,7 @@
 <section id="generated-synth" class="card" aria-labelledby="generated-synth-title" hidden>
   <h2 id="generated-synth-title">Generated Schmitt oscillator</h2>
   <p id="generated-synth-summary"></p>
-  <div id="generated-compressor-source" hidden>
+  <div id="generated-dynamics-input" hidden>
     <label for="generated-input-wav">Try your own WAV</label>
     <input id="generated-input-wav" type="file" accept=".wav,audio/wav" aria-describedby="generated-input-hint">
     <button type="button" id="generated-demo">Use test signal</button>
@@ -579,7 +579,7 @@
 <small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.9.1" target="_blank" rel="noopener">Circuit2DSP 0.9.1</a> by mdmarinato</small></div>
 </dialog>
 <script src="library.js?v=0.9.1"></script>
-<script src="compressor-wav.js"></script>
+<script src="compressor-wav.js?v=local-dynamics-2"></script>
 <script src="schmitt-keys.js"></script>
 <script>
 // Contextual guides support pointer preview, touch, keyboard and links.
@@ -1987,7 +1987,7 @@ async function localNetlist(file,type){
 }
 const generatedSynthAudio=$('#generated-synth-audio');
 const generatedDryAudio=$('#generated-dry-audio');
-let synthUrls=[], currentCompressor, compressorInputVersion=0;
+let synthUrls=[], currentWavCircuit, wavInputVersion=0;
 const wavInput=$('#generated-input-wav');
 const wavStatus=$('#generated-input-status');
 const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),
@@ -2026,8 +2026,8 @@ function releaseGeneratedMedia(){
   synthUrls=[];
 }
 function clearGeneratedSynth(){
-  ++compressorInputVersion;
-  currentCompressor=undefined;
+  ++wavInputVersion;
+  currentWavCircuit=undefined;
   wavInput.value='';
   wavStatus.textContent='';
   $('#generated-synth').hidden=true;
@@ -2076,7 +2076,7 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
     URL.createObjectURL(new Blob([source],{type:'text/plain'})),
     URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}))
   ];
-  $('#generated-compressor-source').hidden=!isCompressor;
+  $('#generated-dynamics-input').hidden=!(isCompressor||isLeveler);
   $('#generated-demo').disabled=!userWav;
   $('#generated-dry-label').textContent=userWav?'Dry · your WAV':'Dry test signal';
   $('#generated-wet-label').textContent=userWav?'Processed · your WAV':'Processed test signal';
@@ -2108,10 +2108,10 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
   }
   $('#generated-synth-record').href=synthUrls[2];
   const stem=isCompressor?'compressor':isDrive?'diode-drive':isLeveler?'two-reservoir-leveler':isTimerPair?'two-timer':'schmitt';
-  $('#generated-dry-wav').download=stem+'-dry.wav';
-  $('#generated-synth-wav').download=stem+(paired?'-wet.wav':'-preview.wav');
+  $('#generated-dry-wav').download=stem+(userWav?'-user-dry.wav':'-dry.wav');
+  $('#generated-synth-wav').download=stem+(userWav?'-user-wet.wav':paired?'-wet.wav':'-preview.wav');
   $('#generated-synth-c').download=stem+'-audio.c';
-  $('#generated-synth-record').download=stem+'-conversion.json';
+  $('#generated-synth-record').download=stem+(userWav?'-user-conversion.json':'-conversion.json');
   $('#generated-synth-title').textContent=model.title;
   const params=isCompressor?
     model.attack_ms.toFixed(1)+' ms attack · '+model.release_ms.toFixed(1)+' ms release · '+model.ratio.toFixed(2)+':1':
@@ -2123,39 +2123,41 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
   $('#generated-audio-scope').textContent=isCompressor?
     ('Generic mono compressor on '+(userWav?'your WAV':'a built-in test signal')+', not an optical hardware model or plugin. The previous circuit remains available.'):
     isDrive?'Built-in dry and processed test signal. Static diode model with alias reduction, no pedal or hardware emulation.':
-    isLeveler?'Built-in dry and processed test signal. An original dual-exposure model, not a capture of an optical device or a DAW plugin.':
+    isLeveler?('Original two-reservoir leveler on '+(userWav?'your WAV':'a built-in test signal')+'. Not a measured optical device or a DAW plugin.'):
     isTimerPair?((model.native_topology?'Mapped '+model.native_topology.pin_contacts+' KiCad pin contacts. ':'')+
       'Fixed-pitch preview from an idealized timer pair. No physical 556 model, keyboard or plugin.'):
     'The preview WAV and fixed-pitch C99 are unchanged. Playable C99 transposes the same modeled cycle as the Studio keyboard. It does not retune the electrical circuit or provide a MIDI/DAW plugin.';
   $('#generated-synth').hidden=false;
 }
 wavInput.addEventListener('change',async()=>{
-  const file=wavInput.files?.[0], previous=currentCompressor;
+  const file=wavInput.files?.[0], previous=currentWavCircuit;
   wavInput.value='';
   if(!file || !previous)return;
-  const version=++compressorInputVersion;
+  const version=++wavInputVersion;
   $('#generated-demo').disabled=false;
   wavStatus.textContent='Processing locally…';
   try{
-    if(file.size>compressorWav.maxBytes)throw Error('Choose a PCM16 WAV up to 30 seconds.');
+    if(file.size>generatedDynamicsWav.maxBytes)throw Error('Choose a PCM16 WAV up to 30 seconds.');
     const dry=await file.arrayBuffer();
-    if(version!==compressorInputVersion)return;
-    const {wet,duration}=compressorWav.render(dry,previous.model);
+    if(version!==wavInputVersion)return;
+    const {wet,duration}=generatedDynamicsWav.render(dry,previous.model);
     const [dryHash,wetHash]=await Promise.all([digest(dry),digest(wet)]);
-    if(version!==compressorInputVersion)return;
-    showGeneratedSynth({...previous.model,scope:'generic_compressor_local_wav',
+    if(version!==wavInputVersion)return;
+    const scope=previous.model.kind==='generated_leveler'?
+      'two_reservoir_leveler_local_wav':'generic_compressor_local_wav';
+    showGeneratedSynth({...previous.model,scope,
       duration_s:duration,dry_wav_sha256:dryHash,wav_sha256:wetHash},
       {bytes:wet,source:previous.artifacts.source,dryBytes:dry},true);
     wavStatus.textContent='Ready · '+file.name+' · processed in this browser.';
   }catch(error){
-    if(version===compressorInputVersion)
+    if(version===wavInputVersion)
       wavStatus.textContent=error.message+' The previous audio pair is still available.';
   }
 });
 $('#generated-demo').addEventListener('click',()=>{
-  if(!currentCompressor)return;
-  ++compressorInputVersion;
-  showGeneratedSynth(currentCompressor.model,currentCompressor.artifacts);
+  if(!currentWavCircuit)return;
+  ++wavInputVersion;
+  showGeneratedSynth(currentWavCircuit.model,currentWavCircuit.artifacts);
   wavStatus.textContent='Test signal restored.';
 });
 let uploadVersion=0, pendingUpload, pendingUploadFile, activeFile, interruptedFile;
@@ -2258,7 +2260,8 @@ async function openFile(file){
     if(['generated_schmitt','generated_compressor','generated_drive','generated_leveler','generated_timer_pair'].includes(model?.kind)){
       const artifacts=await generatedSynthBytes(model,file);
       if(version!==uploadVersion || request.signal.aborted)return;
-      if(model.kind==='generated_compressor')currentCompressor={model,artifacts};
+      if(['generated_compressor','generated_leveler'].includes(model.kind))
+        currentWavCircuit=Object.freeze({model:Object.freeze(model),artifacts:Object.freeze(artifacts)});
       showGeneratedSynth(model,artifacts);
       if(model.kind==='generated_compressor')
         setImportState('compressor','Feed-forward topology recognized. Compare the dry and processed test signals below.');
@@ -2267,7 +2270,7 @@ async function openFile(file){
           'KiCad connections and literal diode model recognized. Compare the signals below or download the recognized netlist.':
           'Opposed diode pair recognized. Compare the dry and processed test signals below.');
       else if(model.kind==='generated_leveler')
-        setImportState('leveler','Two exposure paths recognized. Compare the dry and processed test signals below.');
+        setImportState('leveler','Two exposure paths recognized. Hear the test signal or choose your own WAV below.');
       else if(model.kind==='generated_timer_pair')
         setImportState('synth',model.source_format==='kicad_xml'?
           'KiCad two-timer topology recognized. Listen below or download the recognized netlist.':

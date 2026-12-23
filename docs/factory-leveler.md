@@ -12,7 +12,14 @@ In Studio, choose **Convert circuit** and upload the
 Listen to the supplied dry and processed examples. In both, a louder
 conditioning segment is followed by a quieter tone so the gain recovery
 is audible. Download the paired WAVs, generated C99, and conversion
-record. This profile currently auditions only the built-in signal.
+record. Or choose **Try your own WAV** (mono PCM16, 48 kHz, up to 30
+seconds). The file is processed in the browser without uploading audio.
+Playback starts only when requested. The Dry download preserves the
+original WAV bytes, while Processed contains the leveler output. Each
+file starts with fresh reservoir state. An unsupported WAV leaves the
+previous pair available; **Use test signal** restores the original demos.
+The conversion record identifies which WAV pair it describes and keeps
+the circuit and generated C99 digests unchanged.
 Different resistances and capacitances change the recovery; the native
 compiler accepts only bounded literal components and this exact two-branch
 topology. Uploaded SPICE is never executed.
@@ -21,6 +28,7 @@ topology. Uploaded SPICE is never executed.
 python -m circuit2vult.memory_factory fixtures/factory/two-reservoir-leveler.cir leveler.c
 cc -std=c99 -Wall -Wextra -Werror -c leveler.c
 python scripts/check_factory_leveler.py
+python scripts/check_leveler_wav_browser.py
 ```
 
 The C host initializes one `Leveler` state per mono stream and calls

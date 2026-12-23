@@ -1,7 +1,7 @@
 const {test}=require("node:test");
 const assert=require("node:assert/strict");
 const {render,maxBytes}=require("../web/compressor-wav.js");
-const model={attack_ms:10,release_ms:80,threshold_volts:.25,reduction_exponent:.75};
+const model={kind:"generated_compressor",attack_ms:10,release_ms:80,threshold_volts:.25,reduction_exponent:.75};
 function wav(frames=6){
   const b=new ArrayBuffer(44+frames*2), v=new DataView(b);
   new Uint8Array(b).set(new TextEncoder().encode("RIFF0000WAVEfmt "));
@@ -39,4 +39,32 @@ test("ambiguous, truncated and incompatible layouts are rejected",()=>{
   view.setUint32(60,4,true);
   assert.throws(()=>render(duplicate.buffer,model),/intact mono PCM16/);
   assert.throws(()=>render(wav(),{...model,threshold_volts:NaN}),/parameters/);
+});
+
+const leveler={
+  kind:"generated_leveler",fast_ms:35,slow_ms:650,fast_weight:1.8,slow_weight:.85
+};
+test("leveler uses pre-update gain, preserves extremes from reset, and starts each file clean",()=>{
+  const b=wav(5), v=new DataView(b);
+  const input=[-32768,32767,-30000,0,24000];
+  for(const [i,x] of input.entries())v.setInt16(44+2*i,x,true);
+  const expected=input.map((pcm,i)=>{
+    const history=ms=>input.slice(0,i).reduce((state,x,j)=>state+
+      Math.abs(x/32768)*(1-Math.exp(-1/(48*ms)))*Math.exp(-(i-1-j)/(48*ms)),0);
+    return Math.round(pcm*Math.exp(-1.8*history(35)-.85*history(650)));
+  });
+  const once=render(b,leveler).wet, out=new DataView(once.buffer);
+  assert.deepEqual(input.map((_,i)=>out.getInt16(44+2*i,true)),expected);
+  assert.deepEqual(render(b,leveler).wet,once);
+  v.setInt16(44,32767,true);
+  assert.equal(new DataView(render(b,leveler).wet.buffer).getInt16(44,true),32767);
+});
+
+test("leveler accepts bounded models only and rejects ambiguous processor kinds",()=>{
+  for(const change of [{slow_ms:NaN},{fast_ms:1},{slow_ms:100},{slow_ms:5001},
+    {fast_weight:0},{slow_weight:6},{slow_weight:"1"}])
+    assert.throws(()=>render(wav(),{...leveler,...change}),/leveler parameters/);
+  assert.doesNotThrow(()=>render(wav(),{...leveler,fast_ms:2,slow_ms:6}));
+  assert.doesNotThrow(()=>render(wav(),{...leveler,fast_ms:250,slow_ms:5000}));
+  assert.throws(()=>render(wav(),{...model,kind:"generated_drive"}),/does not support/);
 });

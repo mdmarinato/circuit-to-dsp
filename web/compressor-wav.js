@@ -1,9 +1,47 @@
-/* Local WAV processing for the generated feed-forward profile. */
+/* Local WAV processing for the explicitly supported generated dynamics profiles. */
 (function (root) {
   'use strict';
   const rate = 48000;
   const maxFrames = 30 * rate;
   const maxBytes = 2 * maxFrames + 65536;
+
+  function makeProcessor(model) {
+    const coefficient = ms => -Math.expm1(-1 / (rate * (ms / 1000)));
+    if (model.kind === 'generated_leveler') {
+      const {fast_ms, slow_ms, fast_weight, slow_weight} = model;
+      // Mirror the recognizer's numeric limits. Allow only multiplication
+      // roundoff at the 3x boundary when converting seconds to milliseconds.
+      if (![fast_ms, slow_ms, fast_weight, slow_weight].every(Number.isFinite) ||
+          fast_ms < 2 || fast_ms > 250 || slow_ms < 3 * fast_ms * (1 - 2 * Number.EPSILON) ||
+          slow_ms > 5000 || fast_weight < .05 || fast_weight > 5 ||
+          slow_weight < .05 || slow_weight > 5)
+        throw Error('The generated leveler parameters are unavailable.');
+      const a = coefficient(fast_ms), b = coefficient(slow_ms);
+      let fast = 0, slow = 0;
+      return pcm => {
+        const mag = Math.abs(pcm / 32768);
+        const y = pcm * Math.exp(-fast_weight * fast - slow_weight * slow);
+        fast += a * (mag - fast);
+        slow += b * (mag - slow);
+        return y;
+      };
+    }
+    if (model.kind !== 'generated_compressor')
+      throw Error('This circuit does not support local WAV processing.');
+    const {attack_ms, release_ms, threshold_volts, reduction_exponent} = model;
+    if (![attack_ms, release_ms, threshold_volts, reduction_exponent].every(Number.isFinite) ||
+        attack_ms <= 0 || release_ms <= 0 || threshold_volts <= 0 ||
+        reduction_exponent <= 0 || reduction_exponent >= 1)
+      throw Error('The generated compressor parameters are unavailable.');
+    const attack = coefficient(attack_ms), release = coefficient(release_ms);
+    let env = 0;
+    return pcm => {
+      const gain = env <= threshold_volts ? 1 : (env / threshold_volts) ** -reduction_exponent;
+      const mag = Math.abs(pcm / 32768);
+      env += (mag > env ? attack : release) * (mag - env);
+      return pcm * gain;
+    };
+  }
 
   function render(input, model) {
     if (input.byteLength < 44 || input.byteLength > maxBytes)
@@ -33,11 +71,7 @@
       start = next;
     }
     if (!data) fail();
-    const {attack_ms, release_ms, threshold_volts, reduction_exponent} = model;
-    if (![attack_ms, release_ms, threshold_volts, reduction_exponent].every(Number.isFinite) ||
-        attack_ms <= 0 || release_ms <= 0 || threshold_volts <= 0 ||
-        reduction_exponent <= 0 || reduction_exponent >= 1)
-      throw Error('The generated compressor parameters are unavailable.');
+    const next = makeProcessor(model);
     const out = new Uint8Array(44 + size);
     out.set(new TextEncoder().encode('RIFF'), 0);
     out.set(new TextEncoder().encode('WAVEfmt '), 8);
@@ -52,20 +86,12 @@
     dest.setUint16(32, 2, true);
     dest.setUint16(34, 16, true);
     dest.setUint32(40, size, true);
-    const attack = -Math.expm1(-1 / (rate * (attack_ms / 1000)));
-    const release = -Math.expm1(-1 / (rate * (release_ms / 1000)));
-    let env = 0;
-    for (let i = 0; i < size; i += 2) {
-      const pcm = view.getInt16(data + i, true);
-      const gain = env <= threshold_volts ? 1 : (env / threshold_volts) ** -reduction_exponent;
-      const mag = Math.abs(pcm / 32768);
-      dest.setInt16(44 + i, Math.round(pcm * gain), true);
-      env += (mag > env ? attack : release) * (mag - env);
-    }
+    for (let i = 0; i < size; i += 2)
+      dest.setInt16(44 + i, Math.round(next(view.getInt16(data + i, true))), true);
     return {wet: out, duration: size / (2 * rate)};
   }
 
   const api = {maxBytes, render};
   if (typeof module === 'object' && module.exports) module.exports = api;
-  else root.compressorWav = api;
+  else root.generatedDynamicsWav = api;
 })(globalThis);

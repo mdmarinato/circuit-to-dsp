@@ -63,7 +63,7 @@ int main(void) {
     await upload(native?"original-drive.xml":"original-drive.cir",source);
     await page.getByRole("heading",{name:leveler?"Generated two-reservoir leveler":"Generated diode drive"}).waitFor();
     const dryAudio=page.locator("#generated-dry-audio"), wetAudio=page.locator("#generated-synth-audio");
-    assert.ok(await page.locator("#generated-compressor-source").isHidden());
+    assert.equal(await page.locator("#generated-dynamics-input").isVisible(),leveler);
     assert.ok(await page.locator("#generated-keys").isHidden());
     assert.ok(await dryAudio.evaluate(el=>el.paused));
     await dryAudio.evaluate(el=>el.play());
