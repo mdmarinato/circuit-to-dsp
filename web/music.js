@@ -326,7 +326,7 @@ window.music = (() => {
     const config=prepareCircuit(s);
     const options={config,reference:referenceCircuit(),mode:s.mode,channels:s.channels,controls:controls(s),samples:s.samples};
     if (context.audioWorklet && location.protocol!=='file:') {
-      moduleReady??=context.audioWorklet.addModule(mount+'/music-worklet.js?v=0.9.0').catch(error=>{
+      moduleReady??=context.audioWorklet.addModule(mount+'/music-worklet.js?v=0.9.1').catch(error=>{
         moduleReady=null;
         throw error;
       });

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Monotron Delay behavioral player · Circuit2DSP 0.9.0</title>
+<title>Monotron Delay behavioral player · Circuit2DSP 0.9.1</title>
 <style>
 :root{
   --bg:#d9d3c4; --ink:#1d1b16; --muted:#5b564a;
@@ -105,7 +105,7 @@ select{width:100%;min-width:0}
 </style>
 </head>
 <body>
-<header><h1>Monotron Delay</h1><a href="https://github.com/mdmarinato/circuit2dsp">Circuit2DSP 0.9.0</a></header>
+<header><h1>Monotron Delay</h1><a href="https://github.com/mdmarinato/circuit2dsp">Circuit2DSP 0.9.1</a></header>
 <main class="synth" id="synth" aria-label="Monotron Delay player">
   <div class="toolbar">
     <label class="vol">Volume <input type="range" id="vol" min="0" max="1" step="0.01" value="0.25"></label>
