@@ -74,6 +74,7 @@ def compressor_artifacts(data):
         "release_ms":model.release_seconds*1000,
         "threshold_volts":model.threshold_volts,
         "ratio":model.ratio,
+        "reduction_exponent":model.reduction_exponent,
         "source_sha256":digest(data),
         "c_sha256":digest(source.encode("ascii")),
         "wav_sha256":digest(processed),

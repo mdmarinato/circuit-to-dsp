@@ -176,8 +176,15 @@
 <section id="generated-synth" class="card" aria-labelledby="generated-synth-title" hidden>
   <h2 id="generated-synth-title">Generated Schmitt oscillator</h2>
   <p id="generated-synth-summary"></p>
+  <div id="generated-compressor-source" hidden>
+    <label for="generated-input-wav">Try your own WAV</label>
+    <input id="generated-input-wav" type="file" accept=".wav,audio/wav" aria-describedby="generated-input-hint">
+    <button type="button" id="generated-demo">Use test signal</button>
+    <p id="generated-input-hint">Mono PCM16, 48 kHz, up to 30 s. Your audio stays in this browser.</p>
+    <p id="generated-input-status" role="status"></p>
+  </div>
   <div id="generated-dry" hidden>
-    <p>Dry test signal</p>
+    <p id="generated-dry-label">Dry test signal</p>
     <audio id="generated-dry-audio" controls preload="metadata" aria-label="Dry compressor test signal"></audio>
     <a id="generated-dry-wav" download="compressor-dry.wav">Download dry WAV</a>
   </div>
@@ -562,6 +569,7 @@
 <small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.9.1" target="_blank" rel="noopener">Circuit2DSP 0.9.1</a> by mdmarinato</small></div>
 </dialog>
 <script src="library.js?v=0.9.1"></script>
+<script src="compressor-wav.js"></script>
 <script>
 // Contextual guides support pointer preview, touch, keyboard and links.
 document.querySelectorAll('.guide').forEach(guide=>{
@@ -1951,7 +1959,11 @@ async function localNetlist(file,type){
 }
 const generatedSynthAudio=$('#generated-synth-audio');
 const generatedDryAudio=$('#generated-dry-audio');
-let synthUrls=[];
+let synthUrls=[], currentCompressor, compressorInputVersion=0;
+const wavInput=$('#generated-input-wav');
+const wavStatus=$('#generated-input-status');
+const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),
+  byte=>byte.toString(16).padStart(2,'0')).join('');
 function pauseGeneratedSynth(){generatedSynthAudio.pause();generatedDryAudio.pause();}
 for(const audio of [generatedSynthAudio,generatedDryAudio]){
   audio.addEventListener('play',()=>{
@@ -1963,9 +1975,8 @@ for(const audio of [generatedSynthAudio,generatedDryAudio]){
     window.music?.stop();
   });
 }
-function clearGeneratedSynth(){
+function releaseGeneratedMedia(){
   pauseGeneratedSynth();
-  $('#generated-synth').hidden=true;
   if(!synthUrls.length)return;
   for(const audio of [generatedSynthAudio,generatedDryAudio]){
     audio.removeAttribute('src');
@@ -1976,14 +1987,20 @@ function clearGeneratedSynth(){
   for(const url of synthUrls)URL.revokeObjectURL(url);
   synthUrls=[];
 }
+function clearGeneratedSynth(){
+  ++compressorInputVersion;
+  currentCompressor=undefined;
+  wavInput.value='';
+  wavStatus.textContent='';
+  $('#generated-synth').hidden=true;
+  releaseGeneratedMedia();
+}
 async function generatedSynthBytes(model,file){
   const decode=encoded=>Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));
   const bytes=decode(model.wav);
   const dryBytes=model.kind==='generated_compressor'?decode(model.dry_wav):null;
   const source=new TextEncoder().encode(model.c_source);
   if(!globalThis.crypto?.subtle)throw Error('Use HTTPS or local Studio to verify generated files.');
-  const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),
-    byte=>byte.toString(16).padStart(2,'0')).join('');
   const [inputHash,cHash,wavHash,dryHash]=await Promise.all([
     file.arrayBuffer().then(digest),digest(source),digest(bytes),dryBytes?digest(dryBytes):null
   ]);
@@ -1992,7 +2009,8 @@ async function generatedSynthBytes(model,file){
     throw Error('Generated audio files did not match their conversion record.');
   return {bytes,source,dryBytes};
 }
-function showGeneratedSynth(model,{bytes,source,dryBytes}){
+function showGeneratedSynth(model,{bytes,source,dryBytes},userWav=false){
+  releaseGeneratedMedia();
   const isCompressor=model.kind==='generated_compressor';
   const record={...model};
   delete record.wav;
@@ -2003,6 +2021,11 @@ function showGeneratedSynth(model,{bytes,source,dryBytes}){
     URL.createObjectURL(new Blob([source],{type:'text/plain'})),
     URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}))
   ];
+  $('#generated-compressor-source').hidden=!isCompressor;
+  $('#generated-demo').disabled=!userWav;
+  $('#generated-dry-label').textContent=userWav?'Dry · your WAV':'Dry test signal';
+  $('#generated-wet-label').textContent=userWav?'Processed · your WAV':'Processed test signal';
+  generatedDryAudio.setAttribute('aria-label',userWav?'Dry user audio':'Dry compressor test signal');
   $('#generated-dry').hidden=$('#generated-wet-label').hidden=!isCompressor;
   if(isCompressor){
     const dry=URL.createObjectURL(new Blob([dryBytes],{type:'audio/wav'}));
@@ -2010,7 +2033,7 @@ function showGeneratedSynth(model,{bytes,source,dryBytes}){
     generatedDryAudio.src=$('#generated-dry-wav').href=dry;
   }
   generatedSynthAudio.src=$('#generated-synth-wav').href=synthUrls[0];
-  generatedSynthAudio.setAttribute('aria-label',isCompressor?'Processed compressor test signal':'Generated oscillator preview');
+  generatedSynthAudio.setAttribute('aria-label',isCompressor?(userWav?'Processed user audio':'Processed compressor test signal'):'Generated oscillator preview');
   $('#generated-synth-c').href=synthUrls[1];
   $('#generated-synth-record').href=synthUrls[2];
   const stem=isCompressor?'compressor':'schmitt';
@@ -2023,10 +2046,39 @@ function showGeneratedSynth(model,{bytes,source,dryBytes}){
     model.frequency_hz.toFixed(2)+' Hz';
   $('#generated-synth-summary').textContent=params+' · '+(model.sample_rate_hz/1000)+' kHz · '+model.duration_s+' s';
   $('#generated-audio-scope').textContent=isCompressor?
-    'Generic mono compressor on a built-in test signal, not an optical hardware model or plugin. The previous circuit remains available.':
+    ('Generic mono compressor on '+(userWav?'your WAV':'a built-in test signal')+', not an optical hardware model or plugin. The previous circuit remains available.'):
     'Fixed-pitch digital preview. No MIDI or plugin was generated. The previous circuit remains available.';
   $('#generated-synth').hidden=false;
 }
+wavInput.addEventListener('change',async()=>{
+  const file=wavInput.files?.[0], previous=currentCompressor;
+  wavInput.value='';
+  if(!file || !previous)return;
+  const version=++compressorInputVersion;
+  $('#generated-demo').disabled=false;
+  wavStatus.textContent='Processing locally…';
+  try{
+    if(file.size>compressorWav.maxBytes)throw Error('Choose a PCM16 WAV up to 30 seconds.');
+    const dry=await file.arrayBuffer();
+    if(version!==compressorInputVersion)return;
+    const {wet,duration}=compressorWav.render(dry,previous.model);
+    const [dryHash,wetHash]=await Promise.all([digest(dry),digest(wet)]);
+    if(version!==compressorInputVersion)return;
+    showGeneratedSynth({...previous.model,scope:'generic_compressor_local_wav',
+      duration_s:duration,dry_wav_sha256:dryHash,wav_sha256:wetHash},
+      {bytes:wet,source:previous.artifacts.source,dryBytes:dry},true);
+    wavStatus.textContent='Ready · '+file.name+' · processed in this browser.';
+  }catch(error){
+    if(version===compressorInputVersion)
+      wavStatus.textContent=error.message+' The previous audio pair is still available.';
+  }
+});
+$('#generated-demo').addEventListener('click',()=>{
+  if(!currentCompressor)return;
+  ++compressorInputVersion;
+  showGeneratedSynth(currentCompressor.model,currentCompressor.artifacts);
+  wavStatus.textContent='Test signal restored.';
+});
 let uploadVersion=0, pendingUpload, pendingUploadFile, activeFile, interruptedFile;
 const importTitles={
   analyzing:'Analyzing file',
@@ -2125,6 +2177,7 @@ async function openFile(file){
     if(model?.kind==='generated_schmitt' || model?.kind==='generated_compressor'){
       const artifacts=await generatedSynthBytes(model,file);
       if(version!==uploadVersion || request.signal.aborted)return;
+      if(model.kind==='generated_compressor')currentCompressor={model,artifacts};
       showGeneratedSynth(model,artifacts);
       if(model.kind==='generated_compressor')
         setImportState('compressor','Feed-forward topology recognized. Compare the dry and processed test signals below.');

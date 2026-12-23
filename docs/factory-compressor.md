@@ -36,12 +36,17 @@ an uploaded netlist.
 In server-backed Studio, choose **Convert circuit** and upload the reference
 `.cir`. The panel shows the generated parameters and offers two versions of
 the same built-in burst sequence: dry and processed without makeup gain.
-They use the same amplitude scale. These are separate playback controls; the
-demo does not allow uploading a custom audio input or claim synchronized
-switching. Download both WAVs, the corresponding C and the conversion record.
-The application does not run uploaded SPICE directives or execute generated
-C. Do not interpret an unsupported optical device as this generic gain law.
+They use the same amplitude scale. **Try your own WAV** accepts mono PCM16
+at 48 kHz up to 30 seconds and keeps the recording in the browser. There is
+no resampling, normalization, implicit upload, or C execution. The dry
+download is the original file, including metadata; the processed download is
+a new PCM WAV. The render maps signed samples to DSP inputs as PCM / 32768,
+starts with a fresh envelope and quantizes back at the same scale.
+**Use test signal** restores the demo. A rejected file leaves the preceding
+audio pair available. Separate players prevent overlap but are not
+sample-synchronized. The conversion record binds the two WAVs, original
+circuit, and generated C. The application neither executes uploaded SPICE
+directives nor renders arbitrary compressor schematics.
 
-The next step is a user-supplied audio preview and then a plugin host test.
 An optical model is a separate release gate and requires measured dynamic
 behavior; an LA-2A-like curve is not inferred by recognizing these six blocks.

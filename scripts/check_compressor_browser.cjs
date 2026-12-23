@@ -1,6 +1,8 @@
 /* Local Chromium coverage of the compressor's dry/wet Studio workflow. */
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
+const os=require("node:os");
+const path=require("node:path");
 const {createHash}=require("node:crypto");
 const {execFileSync}=require("node:child_process");
 const {chromium}=require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
@@ -19,6 +21,39 @@ function rms(wav) {
   let total=0;
   for(let i=44;i<wav.length;i+=2)total+=(wav.readInt16LE(i)/32768)**2;
   return Math.sqrt(total/96000);
+}
+
+function compareC(code, dryPcm, wetPcm) {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),"c2d-compressor-"));
+  try {
+    const harness=path.join(dir,"harness.c"), program=path.join(dir,"check");
+    fs.writeFileSync(path.join(dir,"compressor.c"),fs.readFileSync(code));
+    fs.writeFileSync(harness,`#include <stdio.h>
+#include "compressor.c"
+int main(void) {
+  CompressorState s;
+  if (!compressor_init(&s,48000)) return 1;
+  int lo, hi;
+  while ((lo=getchar())!=EOF && (hi=getchar())!=EOF) {
+    const int encoded=lo+(hi<<8);
+    const int x=encoded>=32768?encoded-65536:encoded;
+    const unsigned y=(unsigned)(int)floor(32768*compressor_next(&s,x/32768.0)+0.5);
+    if (putchar(y&255)==EOF || putchar((y>>8)&255)==EOF) return 1;
+  }
+  return 0;
+}`);
+    execFileSync(process.env.CC || "cc",["-std=c99","-Wall","-Wextra","-Werror",
+      harness,"-lm","-o",program]);
+    const expected=execFileSync(program,{input:dryPcm});
+    assert.equal(expected.length,wetPcm.length);
+    let worst=0;
+    for(let i=0;i<expected.length;i+=2)
+      worst=Math.max(worst,Math.abs(expected.readInt16LE(i)-wetPcm.readInt16LE(i)));
+    assert.ok(worst<=1,`browser/C error: ${worst} LSB`);
+    return worst;
+  } finally {
+    fs.rmSync(dir,{recursive:true,force:true});
+  }
 }
 
 (async()=>{
@@ -63,9 +98,54 @@ function rms(wav) {
     assert.ok(rms(dry)>.4 && rms(wet)>.18 && rms(wet)<.55*rms(dry));
     execFileSync(process.env.CC || "cc",["-std=c99","-Wall","-Wextra","-Werror",
       "-fsyntax-only","-x","c",code]);
+    // A genuine WAV with an odd-length, padded metadata chunk. Dry must
+    // preserve even these bytes and the local operation must not contact the server.
+    const metadata=Buffer.from([74,85,78,75,1,0,0,0,42,0]);
+    const userWav=Buffer.concat([dry.subarray(0,36),metadata,dry.subarray(36)]);
+    userWav.writeUInt32LE(userWav.length-8,4);
+    let inputRequests=0;
+    page.on("request",request=>{if(/^https?:/.test(request.url()))inputRequests++;});
+    const input=page.locator("#generated-input-wav");
+    const choose=buffer=>input.setInputFiles({name:"my take.wav",mimeType:"audio/wav",buffer});
+    await choose(userWav);
+    await page.locator("#generated-input-status").getByText(/Ready · my take/).waitFor();
+    assert.equal(inputRequests,0);
+    const userDry=fs.readFileSync(await get("#generated-dry-wav"));
+    const userWet=fs.readFileSync(await get("#generated-synth-wav"));
+    const userRecord=JSON.parse(fs.readFileSync(await get("#generated-synth-record")));
+    assert.deepEqual(userDry,userWav);
+    assert.ok(rms(userWet) < .55*rms(dry));
+    assert.equal(userRecord.scope,"generic_compressor_local_wav");
+    assert.equal(userRecord.dry_wav_sha256,sha(userWav));
+    assert.equal(userRecord.wav_sha256,sha(userWet));
+    assert.equal(userRecord.source_sha256,record.source_sha256);
+    assert.equal(userRecord.c_sha256,record.c_sha256);
+    const maxPcmError=compareC(code,dry.subarray(44),userWet.subarray(44));
+    const incompatible=Buffer.from(userWav);
+    incompatible.writeUInt32LE(44100,24);
+    incompatible.writeUInt32LE(88200,28);
+    await choose(incompatible);
+    await page.locator("#generated-input-status").getByText(/previous audio pair/).waitFor();
+    assert.equal(inputRequests,0);
+    assert.deepEqual(fs.readFileSync(await get("#generated-synth-wav")),userWet);
+    await page.getByRole("button",{name:"Use test signal"}).click();
+    await page.locator("#generated-input-status").getByText(/Test signal restored/).waitFor();
+    assert.deepEqual(fs.readFileSync(await get("#generated-synth-wav")),wet);
+
+    // A late local read must not recreate the panel after a new circuit.
+    await page.evaluate(()=>{
+      const native=File.prototype.arrayBuffer;
+      File.prototype.arrayBuffer=function(){
+        if(this.name!=="my take.wav")return native.call(this);
+        return new Promise(resolve=>{window.releaseWavRead=()=>resolve(native.call(this));});
+      };
+    });
+    await choose(userWav);
+    await page.waitForFunction(()=>typeof window.releaseWavRead==="function");
     await upload("reversed-current.cir",Buffer.from(source.toString().replace("Bcharge 0 env","Bcharge env 0")));
     await page.locator("#msg").getByText(/unsupported compressor/i).waitFor();
     assert.ok(await page.locator("#generated-synth").isHidden());
+    await page.evaluate(()=>window.releaseWavRead());
     assert.ok(await dryAudio.evaluate(el=>el.paused&&!el.hasAttribute("src")));
     assert.ok(await wetAudio.evaluate(el=>el.paused&&!el.hasAttribute("src")));
 
@@ -80,6 +160,7 @@ function rms(wav) {
     assert.ok(await page.locator("#generated-synth").isHidden());
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({browser:browser.version(),dry_rms:rms(dry),wet_rms:rms(wet),
+      local_wav_c_max_error_lsb:maxPcmError, local_wav_frames:(userWet.length-44)/2,
       duration_s:record.duration_s, dry_sha256:sha(dry), wet_sha256:sha(wet)},null,2));
   }finally{
     await browser.close();
