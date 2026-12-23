@@ -11,6 +11,7 @@ import sys
 ROOT=Path(__file__).resolve().parents[1]
 CHECKS=(
     ("topology", ("scripts/check_kicad_pins.py",)),
+    ("attenuator_topology", ("-m","unittest","discover","-s","tests","-p","test_kicad_attenuator.py")),
     ("compressor", ("scripts/check_factory_compressor.py",)),
     ("drive", ("scripts/check_factory_drive.py",)),
     ("leveler", ("scripts/check_factory_leveler.py",)),
@@ -24,6 +25,7 @@ CHECKS=(
 BROWSER_CHECKS=(
     ("instruments_and_fx", ("scripts/check_synth_browser.py",)),
     ("plugin_handoff", ("scripts/check_plugin_handoff.py",)),
+    ("attenuator_topology", ("scripts/check_attenuator_browser.py",)),
     ("native_timer_pair", ("scripts/check_kicad_timer_browser.py",)),
     ("leveler_local_wav", ("scripts/check_leveler_wav_browser.py",)),
     ("drive_local_wav", ("scripts/check_drive_wav_browser.py",)),

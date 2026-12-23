@@ -23,6 +23,7 @@ from circuit2vult.triage import page_summary
 from circuit2vult.compressor_upload import compressor_artifacts, is_compressor_candidate
 from circuit2vult.drive_upload import drive_artifacts, is_drive_candidate
 from circuit2vult.kicad import KiCadPortsRequired, inspect_kicad_xml, read_kicad
+from circuit2vult.kicad_attenuator import inspect_attenuator
 from circuit2vult.kicad_drive import drive_kicad_artifacts
 from circuit2vult.kicad_timer_pair import timer_pair_kicad_artifacts
 from circuit2vult.memory_upload import leveler_artifacts, is_leveler_candidate
@@ -367,6 +368,24 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 digest = hashlib.sha256(data).hexdigest()
                 topology["source_sha256"] = digest
                 port_bindings = kicad_port_request(self.headers, digest)
+                try:
+                    attenuator = inspect_attenuator(data)
+                except ValueError as exc:
+                    self.reply_json(200, {
+                        "native_topology": topology,
+                        "message": f"KiCad topology read. The previous circuit remains active. "
+                                   f"Unsupported two-jack attenuator: {exc}",
+                    })
+                    return
+                if attenuator is not None:
+                    self.reply_json(200, {
+                        "native_topology": topology,
+                        "native_attenuator": attenuator,
+                        "message": "Two-jack attenuator topology verified. "
+                                   "An input direction and output load are required for a model. "
+                                   "No audio model was generated; the previous circuit remains active.",
+                    })
+                    return
                 try:
                     pair = None if port_bindings is not None else timer_pair_kicad_artifacts(data, topology=topology)
                 except ValueError as exc:

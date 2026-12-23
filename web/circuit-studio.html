@@ -2287,6 +2287,7 @@ function clearImportState(preserveGenerated=false){
   schematicInspection.reset();
   $('#save-graph').hidden=true;
   $('#save-graph').onclick=null;
+  $('#save-graph').textContent='Download recognized graph';
   activeFile=interruptedFile=undefined;
   $('#import-status').removeAttribute('data-state');
   $('#audition-import').hidden=$('#check-import').hidden=true;
@@ -2493,6 +2494,21 @@ async function openFile(file){
           'Two-timer topology recognized. Listen below or download the generated files.');
       else
         setImportState('synth','Schmitt topology recognized. Listen below or download the generated files.');
+      return;
+    }
+    if(model?.native_attenuator && model.native_topology){
+      const evidence=model.native_attenuator;
+      const hash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      if(hash!==evidence.source_sha256 || hash!==model.native_topology.source_sha256)
+        throw Error('The attenuator evidence did not match the uploaded file.');
+      showNativeTopology(model.native_topology);
+      setImportState('review',model.message);
+      const save=$('#save-graph');
+      save.hidden=false;
+      save.textContent='Download attenuator pin evidence';
+      save.onclick=()=>downloadBlob(new Blob([JSON.stringify(evidence,null,2)],
+        {type:'application/json'}),'attenuator-pin-evidence.json');
       return;
     }
     if(model?.native_topology){

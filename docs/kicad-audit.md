@@ -103,3 +103,18 @@ Run `python scripts/check_kicad_units.py` for official KiCad XML/SPICE
 exports and measurements of the Vult downloads against ngspice. The
 check includes a milliohm result against the megohm circuit as a
 deliberately failing reference pair.
+
+### Two-jack attenuator inspection pilot
+
+This pilot reports an explicitly supported switched TS jack pair and three
+fixed resistor branches from single-sheet KiCad XML. Studio keeps the
+previous circuit active and offers a JSON download of all twelve original
+contacts, including the two verified unused switch contacts. It does not
+guess the cable direction, insert a load, or generate DSP. Arbitrary
+connectors and powered circuits remain unsupported.
+
+The initial externally authored test is Len Popp's
+[Attenuator](https://github.com/Len42/Synth/tree/df2c9bce0b41f2facde5b948054e239a5dcf9d07/misc/Attenuator)
+(CC BY 4.0). The repository tests use a separately authored asymmetric
+topology, not a copy of the source schematic. This report does not
+establish a match to physical audio.
