@@ -2,7 +2,10 @@
 
 In Studio, choose **Convert circuit** and select the original
 [antiparallel fixture](../fixtures/factory/antiparallel-drive.cir). Listen
-to the same test signal dry or through the modeled drive. Save the paired
+to the same test signal dry or through the modeled drive.
+Use **Dry** or **Processed** in the comparison controls to switch at the
+same playback position, without changing levels. If playback is paused,
+switching keeps it paused. Save the paired
 WAVs, native C99 and conversion record. The built-in test uses PCM16 /
 32767. For your own audio, choose **Try your own WAV** (mono or stereo PCM16,
 48 kHz, up to 30 s). Its PCM16 values map to volts using 32768 as full

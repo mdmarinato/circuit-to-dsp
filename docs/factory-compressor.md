@@ -36,7 +36,10 @@ an uploaded netlist.
 In server-backed Studio, choose **Convert circuit** and upload the reference
 `.cir`. The panel shows the generated parameters and offers two versions of
 the same built-in burst sequence: dry and processed without makeup gain.
-They use the same amplitude scale. **Try your own WAV** accepts mono or stereo PCM16
+They use the same amplitude scale.
+Use **Dry** or **Processed** in the comparison controls to switch at the
+same playback position, without changing levels. If playback is paused,
+switching keeps it paused. **Try your own WAV** accepts mono or stereo PCM16
 at 44.1, 48, or 96 kHz up to 30 seconds and keeps the recording in the browser. There is
 no resampling, normalization, implicit upload, or C execution.
 Stereo WAV audition processes each channel independently (no linked gain).

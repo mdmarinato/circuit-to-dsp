@@ -202,6 +202,13 @@
     <p id="generated-input-hint">Mono or stereo PCM16, 48 kHz, up to 30 s. Stereo uses independent channels (not linked). Your audio stays in this browser.</p>
     <p id="generated-input-status" role="status"></p>
   </div>
+  <div id="generated-ab" role="group" aria-label="Compare generated audio" hidden>
+    <p>Compare at the same position. Original levels are preserved.</p>
+    <button id="generated-ab-dry" type="button" aria-pressed="true">Dry</button>
+    <button id="generated-ab-wet" type="button" aria-pressed="false">Processed</button>
+    <button id="generated-ab-play" type="button">Play comparison</button>
+    <p id="generated-ab-status" role="status"></p>
+  </div>
   <div id="generated-dry" hidden>
     <p id="generated-dry-label">Dry test signal</p>
     <audio id="generated-dry-audio" controls preload="metadata" aria-label="Dry compressor test signal"></audio>
@@ -2071,7 +2078,72 @@ function cancelLocalWav(){
 }
 const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),
   byte=>byte.toString(16).padStart(2,'0')).join('');
-function pauseGeneratedAudio(){generatedSynthAudio.pause();generatedDryAudio.pause();}
+const generatedAB=$('#generated-ab');
+const generatedABPlay=$('#generated-ab-play');
+const generatedABStatus=$('#generated-ab-status');
+const generatedABDry=$('#generated-ab-dry');
+const generatedABWet=$('#generated-ab-wet');
+let generatedABSide=generatedDryAudio, generatedABPending;
+function updateGeneratedAB(){
+  generatedABDry.setAttribute('aria-pressed',String(generatedABSide===generatedDryAudio));
+  generatedABWet.setAttribute('aria-pressed',String(generatedABSide===generatedSynthAudio));
+  generatedABPlay.textContent=generatedABPending || !generatedABSide.paused ?
+    'Pause comparison' : 'Play comparison';
+}
+function pauseGeneratedAudio(){
+  generatedABPending=undefined;
+  generatedSynthAudio.pause();
+  generatedDryAudio.pause();
+  updateGeneratedAB();
+}
+function stopOtherStudioPlayers(){
+  generatedKeys.stop();
+  stopProbeListening();
+  stopLive();
+  stopComparison();
+  referenceAudio.pause();
+  window.music?.stop();
+}
+async function playGeneratedAB(){
+  const audio=generatedABSide, request={audio};
+  generatedABStatus.textContent='';
+  generatedABPending=request;
+  updateGeneratedAB();
+  try {
+    stopOtherStudioPlayers();
+    await audio.play();
+  }catch(_){
+    if(generatedABPending===request){
+      audio.pause();
+      generatedABStatus.textContent='Could not start playback. Press Play comparison to retry.';
+    }
+  }finally{
+    if(generatedABPending===request){
+      generatedABPending=undefined;
+      updateGeneratedAB();
+    }
+  }
+}
+function selectGeneratedAB(audio){
+  if(generatedAB.hidden || generatedABSide===audio)return;
+  const old=generatedABSide, playing=generatedABPending || (!old.paused && !old.ended);
+  const time=old.currentTime;
+  pauseGeneratedAudio();
+  generatedABSide=audio;
+  generatedABStatus.textContent='';
+  // With metadata still loading, currentTime sets the initial playback
+  // position. Never use percentages, switch sources, or touch WAV bytes.
+  audio.currentTime=Number.isFinite(audio.duration)?Math.min(time,audio.duration):time;
+  updateGeneratedAB();
+  if(playing)void playGeneratedAB();
+}
+generatedABDry.addEventListener('click',()=>selectGeneratedAB(generatedDryAudio));
+generatedABWet.addEventListener('click',()=>selectGeneratedAB(generatedSynthAudio));
+generatedABPlay.addEventListener('click',()=>{
+  if(generatedAB.hidden)return;
+  if(generatedABPending || !generatedABSide.paused)pauseGeneratedAudio();
+  else void playGeneratedAB();
+});
 const generatedKeys=schmittKeys.mount($('#generated-keys'),()=>{
   pauseGeneratedAudio();
   stopProbeListening();
@@ -2083,19 +2155,36 @@ const generatedKeys=schmittKeys.mount($('#generated-keys'),()=>{
 function pauseGeneratedSynth(){pauseGeneratedAudio();generatedKeys.stop();}
 for(const audio of [generatedSynthAudio,generatedDryAudio]){
   audio.addEventListener('play',()=>{
-    generatedKeys.stop();
+    // Media events are queued. Ignore a play already canceled by a rapid
+    // switch, and let native controls select the element they started.
+    if(audio.paused)return;
+    const requested=generatedABPending?.audio===audio;
+    if(!generatedAB.hidden){
+      if(!requested)generatedABPending=undefined;
+      generatedABSide=audio;
+      generatedABStatus.textContent='';
+      updateGeneratedAB();
+    }
     (audio===generatedDryAudio?generatedSynthAudio:generatedDryAudio).pause();
-    stopProbeListening();
-    stopLive();
-    stopComparison();
-    referenceAudio.pause();
-    window.music?.stop();
+    // Custom comparison play already stopped other players synchronously.
+    // Its queued play event must not cancel a reference started afterward.
+    if(!requested)stopOtherStudioPlayers();
   });
+  for(const event of ['pause','ended'])
+    audio.addEventListener(event,()=>{
+      if(generatedABSide!==audio)return;
+      // 'paused' is also true while a mocked/deferred play settles; a
+      // queued pause from an earlier switch must not cancel a new request.
+      updateGeneratedAB();
+    });
 }
 const pluginBuild=$('#generated-plugin-build');
 const pluginCircuit=$('#generated-plugin-circuit');
 const pluginSourceSha=$('#generated-plugin-source-sha');
 function releaseGeneratedMedia(){
+  generatedAB.hidden=true;
+  generatedABSide=generatedDryAudio;
+  generatedABStatus.textContent='';
   pauseGeneratedSynth();
   pluginBuild.hidden=true;
   pluginBuild.open=false;
@@ -2196,6 +2285,8 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
     generatedDryAudio.src=$('#generated-dry-wav').href=dry;
   }
   generatedSynthAudio.src=$('#generated-synth-wav').href=synthUrls[0];
+  generatedAB.hidden=!paired;
+  updateGeneratedAB();
   generatedSynthAudio.setAttribute('aria-label',paired?(userWav?'Processed user audio':'Processed test signal'):'Generated oscillator preview');
   $('#generated-synth-c').href=synthUrls[1];
   $('#generated-synth-c').textContent=paired || isCircuitJS?'Download C99':'Download fixed-pitch C99';
