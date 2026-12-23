@@ -110,14 +110,30 @@ const sha=data=>createHash('sha256').update(data).digest('hex');
    await apply.click();
    await state('recognized');
 
-   async function savedAs(button){
-     const event=page.waitForEvent('download');
-     await button.click();
-     const file=await event;
-     return fs.readFileSync(await file.path());
+   async function savedAs(button, transport){
+     if(transport){
+       const event=page.waitForEvent('download');
+       await button.click();
+       return fs.readFileSync(await (await event).path());
+     }
+     // Keep one real transport per artifact and mount. Chromium can suppress
+     // a later automatic download from the same page; verify the exact Blob
+     // emitted by subsequent button clicks without re-testing that quota.
+     const bytes=await button.evaluate(async el=>{
+       const click=HTMLAnchorElement.prototype.click;
+       let href;
+       HTMLAnchorElement.prototype.click=function(){
+         if(this.href.startsWith('blob:'))href=this.href;
+         else click.call(this);
+       };
+       try{el.click();}finally{HTMLAnchorElement.prototype.click=click;}
+       if(!href)throw Error('The export button did not produce a Blob.');
+       return Array.from(new Uint8Array(await (await fetch(href)).arrayBuffer()));
+     });
+     return Buffer.from(bytes);
    }
-   async function checkedModel(input,output,ohms){
-     const manifest=JSON.parse(await savedAs(page.getByRole('button',{name:'Download applied model record'})));
+   async function checkedModel(input,output,ohms,transport=false){
+     const manifest=JSON.parse(await savedAs(page.getByRole('button',{name:'Download applied model record'}),transport));
      const model=manifest.model;
      assert.deepEqual(manifest.topology,record);
      assert.equal(model.source_sha256,hash);
@@ -126,7 +142,7 @@ const sha=data=>createHash('sha256').update(data).digest('hex');
      assert.equal(model.load_ohms,ohms);
      assert.equal(await page.locator('#ctl [aria-label=RLOAD]').isDisabled(),true);
      assert.equal(await page.locator('#ctl input:enabled').count(),0);
-     const source=await savedAs(page.locator('#download-vult'));
+     const source=await savedAs(page.locator('#download-vult'),transport);
      const netlist=await page.locator('#net').inputValue();
      assert.equal(sha(source),model.vult_sha256);
      assert.equal(sha(netlist),model.netlist_sha256);
@@ -138,7 +154,7 @@ const sha=data=>createHash('sha256').update(data).digest('hex');
      }
      return model;
    }
-   const second=await checkedModel(right,left,1000000);
+   const second=await checkedModel(right,left,1000000,true);
    await page.evaluate(async()=>{
      window.finishOldAttenuator();
      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
