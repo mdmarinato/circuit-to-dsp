@@ -51,3 +51,33 @@ its exact Fourier data against the browser payload and measures steady
 tones at three pitches and three sample rates. It also checks the release,
 pitch changes, and block partitioning. These tests are not a hardware or
 DAW certification.
+
+## Local CLAP instrument preview
+
+With a DPF checkout at the revision pinned by `scripts/build_plugin.py`:
+
+```sh
+python scripts/build_plugin.py --schmitt --dpf /path/to/DPF \
+  --output build/schmitt-clap fixtures/factory/schmitt-oscillator.cir
+python scripts/check_schmitt_plugin.py --dpf /path/to/DPF --out build/schmitt-evidence
+```
+
+The builder accepts a recognized Schmitt circuit, not arbitrary C or SPICE
+models. It uses the same Fourier payload and generated C99 voice as Studio.
+The manifest records both hashes and the source circuit hash. This builds a
+headless mono CLAP **instrument**; route MIDI to it, not audio. Play MIDI notes
+48–96 at 44.1–96 kHz. Outside that rate range the instrument writes silence.
+
+A positive Note On opens the gate regardless of velocity. The latest
+accepted note owns it by channel and pitch; other releases do not alter it.
+During a pitch crossfade only the latest blocked request is kept, and
+its matching Note Off cancels it. No older held key is restored. Note On
+with zero velocity is Note Off. Channel CC120 cuts the channel's current
+voice, CC123 releases it, and either cancels that channel's queued note.
+Note tables are prepared at activation and cached per instance and sample
+rate, not compiled or allocated in the audio callback.
+
+The qualification uses a Linux CLAP test host, not a commercial DAW. It
+does not certify active CLAP reset, VST3 instrument support, hardware parity,
+or Windows/macOS compatibility. The pitch is a transposition of the
+modeled steady cycle, not a physical retuning of the circuit.

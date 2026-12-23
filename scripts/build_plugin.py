@@ -1,4 +1,4 @@
-"""Build VST3, CLAP and LADSPA effects from a trusted local Studio model."""
+"""Build VST3, CLAP and LADSPA effects or a CLAP instrument from a trusted local Studio model."""
 
 import argparse
 from hashlib import sha256
@@ -69,6 +69,61 @@ inline float Circuit_process(Circuit_process_type& state, float sample) {{
     return code
 
 
+def prepare_schmitt(source, work):
+    from circuit2vult.synth_upload import synth_artifacts
+
+    if source.suffix.lower() != ".cir":
+        raise ValueError("Supply a recognized Schmitt oscillator .cir, not C or Vult.")
+    with source.open("rb") as file:
+        raw = file.read(MAX_BYTES + 1)
+    if len(raw) > MAX_BYTES:
+        raise ValueError("Schmitt circuit exceeds the local source size limit.")
+    artifacts = synth_artifacts(raw)
+    code = artifacts["voice_c_source"].encode("ascii")
+    key = sha256(b"circuit2dsp-schmitt-clap-v1\x00" + sha256(raw).digest() + code).hexdigest()
+    name = "C2Schmitt" + key[:12]
+    (work / "schmitt-generated.c").write_bytes(code)
+    (work / f"{name}.build.json").write_text(json.dumps({
+        "schema_version": 1,
+        "profile": "generated_schmitt",
+        "plugin_name": name,
+        "plugin_identity_sha256": key,
+        "source_sha256": artifacts["source_sha256"],
+        "generated_c99_sha256": artifacts["voice_c_sha256"],
+        "fourier_f32le_sha256": artifacts["keyboard_sha256"],
+        "dpf_revision": DPF_REV,
+        "format": "clap",
+        "audio_inputs": 0,
+        "audio_outputs": 1,
+        "midi_range": [48, 96],
+        "rate_range_hz": [44100, 96000],
+        "other_rates": "silence",
+    }, indent=2) + "\n")
+    (work / "DistrhoPluginInfo.h").write_text(f"""#pragma once
+#define DISTRHO_PLUGIN_BRAND "Circuit2DSP"
+#define DISTRHO_PLUGIN_NAME "{name}"
+#define DISTRHO_PLUGIN_URI "https://github.com/mdmarinato/circuit2dsp#{name}"
+#define DISTRHO_PLUGIN_CLAP_ID "org.mdmarinato.circuit2dsp.{name}"
+#define DISTRHO_PLUGIN_HAS_UI 0
+#define DISTRHO_PLUGIN_IS_SYNTH 1
+#define DISTRHO_PLUGIN_WANT_MIDI_INPUT 1
+#define DISTRHO_PLUGIN_NUM_INPUTS 0
+#define DISTRHO_PLUGIN_NUM_OUTPUTS 1
+#define CIRCUIT_ID {int(key[:8], 16) % 0x70000000 + 0x10000000}
+""")
+    for file in ("SchmittInstrument.cpp", "schmitt_midi.c"):
+        shutil.copyfile(ROOT / "plugins" / file, work / file)
+    (work / "Makefile").write_text(f"""NAME = {name}
+FILES_DSP = SchmittInstrument.cpp schmitt_midi.c
+DPF_BUILD_DIR = obj
+DPF_TARGET_DIR = bin
+include dpf/Makefile.plugins.mk
+BUILD_CXX_FLAGS += -fno-fast-math
+BUILD_C_FLAGS += -std=c99 -fno-fast-math
+""")
+    return name
+
+
 def generate(source, work, stereo=False, editor=False, *, leveler=False):
     """Use fixed compilation paths and derive the plugin identity from its source."""
     if leveler:
@@ -129,7 +184,9 @@ endif
     return name
 
 
-def build(source, dpf, output, stereo=False, editor=False, *, leveler=False):
+def build(source, dpf, output, stereo=False, editor=False, *, leveler=False, schmitt=False):
+    if schmitt and (stereo or editor or leveler):
+        raise ValueError("The Schmitt preview is a headless mono CLAP instrument.")
     if leveler and (stereo or editor):
         raise ValueError("The generated leveler preview supports a headless mono build only.")
     if not (dpf / "Makefile.plugins.mk").is_file():
@@ -148,16 +205,17 @@ def build(source, dpf, output, stereo=False, editor=False, *, leveler=False):
             raise ValueError("Linux editors require pkg-config, OpenGL and X11 development files.")
     with TemporaryDirectory() as folder:
         work = Path(folder)
-        name = generate(source, work, stereo, editor, leveler=leveler)
+        name = (prepare_schmitt(source, work) if schmitt else
+                generate(source, work, stereo, editor, leveler=leveler))
         if os.name == "nt":
             shutil.copytree(dpf, work / "dpf", ignore=shutil.ignore_patterns(".git", "build", "bin"))
         else:
             (work / "dpf").symlink_to(dpf.resolve(), target_is_directory=True)
-        formats = ["vst3", "clap"]
-        if sys.platform.startswith("linux"):
+        formats = ["clap"] if schmitt else ["vst3", "clap"]
+        if not schmitt and sys.platform.startswith("linux"):
             formats.append("ladspa")
         subprocess.run([os.environ.get("MAKE", "make"), "-j2", *formats], check=True, cwd=work)
-        for suffix in (".vst3", ".clap"):
+        for suffix in ((".clap",) if schmitt else (".vst3", ".clap")):
             if not (work / "bin" / (name + suffix)).exists():
                 raise ValueError("Build did not produce " + suffix)
         output.mkdir(parents=True, exist_ok=True)
@@ -170,7 +228,10 @@ def build(source, dpf, output, stereo=False, editor=False, *, leveler=False):
         if leveler:
             shutil.copyfile(work / "leveler-generated.c", output / f"{name}.c")
             shutil.copyfile(work / f"{name}.build.json", output / f"{name}.build.json")
-        print(f"Built {name} in {output}. Use a 48 kHz session.")
+        if schmitt:
+            shutil.copyfile(work / "schmitt-generated.c", output / f"{name}.c")
+            shutil.copyfile(work / f"{name}.build.json", output / f"{name}.build.json")
+        print(f"Built {name} in {output}." + ("" if schmitt else " Use a 48 kHz session."))
         return name
 
 
@@ -183,8 +244,11 @@ if __name__ == "__main__":
     parser.add_argument("--editor", action="store_true", help="Embed the NanoVG gain and mix editor.")
     parser.add_argument("--leveler", action="store_true",
                         help="Build the recognized two-reservoir leveler .cir as a headless mono effect.")
+    parser.add_argument("--schmitt", action="store_true",
+                        help="Build the recognized Schmitt .cir as a headless mono CLAP instrument.")
     args = parser.parse_args()
     try:
-        build(args.source, args.dpf, args.output, args.stereo, args.editor, leveler=args.leveler)
+        build(args.source, args.dpf, args.output, args.stereo, args.editor, leveler=args.leveler,
+              schmitt=args.schmitt)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Plugin build failed: {error}\n")
