@@ -5,6 +5,7 @@
 ## What's changed
 
 - BMC011 Vult downloads now export the selected listening probe. LFO A/B/C and IN have their own compiler-compatible filenames; OUT keeps its original filename and nominal source.
+- Saved Test history A/B comparisons stay ready while you change the live probe, waveform or pitch. Comparisons using the live stimulus still reset when it changes.
 - Includes Studio and CLI reliability updates already integrated since 0.9.0.
 
 ## Verify and try
