@@ -14,8 +14,7 @@ const os = require("node:os");
 const [url, source] = process.argv.slice(2);
 assert.ok(url && source, "Pass the local Studio URL and original Schmitt .cir path");
 assert.ok(["127.0.0.1", "localhost", "[::1]"].includes(new URL(url).hostname), "Loopback Studio only");
-const runtime = process.env.PLAYWRIGHT_PACKAGE || "playwright";
-const { chromium } = require(require.resolve(runtime, { paths: [process.cwd(), __dirname] }));
+const { launchFactoryBrowser } = require("./factory_browser.cjs");
 const hash = bytes => createHash("sha256").update(bytes).digest("hex");
 
 function checkWav(bytes) {
@@ -59,8 +58,7 @@ function checkWav(bytes) {
   assert.match(text, switchLine, "exact original Schmitt feedback line");
   const changed = Buffer.from(text.replace(switchLine, "S1 square 0 square 0 SCH OFF"), "utf8");
   assert.notDeepEqual(changed, original);
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
-    args:["--autoplay-policy=no-user-gesture-required"] });
+  const browser = await launchFactoryBrowser();
   try {
     const page = await browser.newPage({ acceptDownloads: true });
     page.setDefaultTimeout(12000);

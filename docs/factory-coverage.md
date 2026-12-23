@@ -80,3 +80,23 @@ JPEG; grayscale, erased sign, and interrupted return controls produce no
 feedback claim. Run `python scripts/check_active_feedback.py` to see the
 inspection outcome in local Chromium. Prefer a vector PDF or a native
 KiCad netlist when available for conversion.
+
+### Local release qualification
+
+Run `make factory-check FACTORY_OUT=build/new-qualification` with KiCad,
+ngspice, a C compiler, the locked Node packages, and the optional OCR
+dependencies installed. The target records the checked commit and dirty
+state, separates failures from missing OCR dependencies and writes each
+log, the coverage matrix, and their SHA-256 digests into a fresh folder.
+It runs Chromium by default. If needed, set `CHROMIUM_PATH` to a local
+executable. For Firefox use the browser installed by the locked Playwright
+package (`npx playwright install firefox`), then set
+`FACTORY_BROWSER=firefox` or `both`. See
+[Playwright browser installation](https://playwright.dev/docs/browsers).
+The smoke harness permits programmatic audition in its temporary browser
+profile; it never modifies a user's installed browser settings.
+
+The gate does not fetch third-party reference files, install dependencies,
+publish, or certify arbitrary schematics, hardware, a DAW, or production.
+The broader `make verify` remains separate. `FACTORY_BROWSER=none`
+records software-only qualification rather than a browser pass.

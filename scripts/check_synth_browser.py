@@ -1,4 +1,4 @@
-"""Exercise generated oscillator and compressor panels locally in Chromium."""
+"""Exercise generated synth and effect panels locally with Playwright."""
 
 from http.server import HTTPServer
 from pathlib import Path

@@ -1,0 +1,98 @@
+"""Run the self-contained factory qualification and keep its separate evidence."""
+import argparse
+from collections import Counter
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+ROOT=Path(__file__).resolve().parents[1]
+CHECKS=(
+    ("topology", ("scripts/check_kicad_pins.py",)),
+    ("compressor", ("scripts/check_factory_compressor.py",)),
+    ("drive", ("scripts/check_factory_drive.py",)),
+    ("leveler", ("scripts/check_factory_leveler.py",)),
+    ("uploads", ("-m","unittest","discover","-s","tests","-p","test_*_upload.py")),
+    ("raster", ("-m","unittest","discover","-s","tests","-p","test_passive_scan.py")),
+    ("feedback", ("-m","unittest","discover","-s","tests","-p","test_active_feedback.py")),
+)
+BROWSER_CHECKS=(
+    ("instruments_and_fx", ("scripts/check_synth_browser.py",)),
+    ("rc_review", ("scripts/check_scan_autofill.py",)),
+    ("rlc_review", ("scripts/check_rlc_scan_review.py",)),
+    ("active_review", ("scripts/check_active_feedback.py",)),
+)
+
+
+def main():
+    cli=argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--out",type=Path,required=True,help="new evidence directory")
+    cli.add_argument("--browser",choices=("chromium","firefox","both","none"),default="chromium")
+    args=cli.parse_args()
+    out=args.out.resolve()
+    if args.out.is_symlink() or out.exists():
+        cli.error("Choose a new output directory.")
+    if not out.parent.is_dir():
+        cli.error("Create the parent directory before running this check.")
+    out.mkdir()
+    checks=[]
+    git=subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,check=False,
+                       capture_output=True,text=True).stdout.strip()
+    dirty=subprocess.run(["git","status","--porcelain"],cwd=ROOT,check=False,
+                         capture_output=True,text=True).stdout
+    def run(name,command,env=None):
+        log=out/(name+".log")
+        with log.open("xb") as stream:
+            try:
+                proc=subprocess.run([sys.executable,*command],cwd=ROOT,env=env,
+                                    stdout=stream,stderr=subprocess.STDOUT,timeout=240)
+                rc=proc.returncode
+            except (OSError,subprocess.TimeoutExpired) as exc:
+                stream.write(("\nCheck interrupted: "+str(exc)+"\n").encode())
+                rc=-1
+        status="passed" if rc==0 else "failed"
+        checks.append({"name":name,"status":status,"exit":rc,"log":log.name})
+        print(f"{name}: {status}",flush=True)
+
+    for name,command in CHECKS:
+        run(name,command)
+    run("matrix",("scripts/check_factory_matrix.py","--probe-raster","--verify-vult",
+                  "--report",str(out/"coverage.json")))
+    if (out/"coverage.json").exists():
+        data=json.loads((out/"coverage.json").read_text())
+        count=Counter(r["local_ocr_probe"]["stage"] for r in data["rows"] if "local_ocr_probe" in r)
+        status=("failed" if count.get("draft_mismatch",0) else
+                "not_run" if count.get("not_run",0) else "passed")
+        checks.append({"name":"raster_probe_correctness","status":status,
+                       "observations":dict(count)})
+    engines=("chromium","firefox") if args.browser=="both" else (() if args.browser=="none" else (args.browser,))
+    for engine in engines:
+        env={**os.environ,"C2DSP_BROWSER":engine}
+        for name,command in BROWSER_CHECKS:
+            run(engine+"_"+name,command,env)
+    files={file.name:sha256(file.read_bytes()).hexdigest() for file in sorted(out.iterdir())}
+    ok=all(row["status"]=="passed" for row in checks)
+    result={
+        "schema_version":1,
+        "scope":"factory profiles and authored/corroborated inputs only; not a stable release certification",
+        "git_head":git or None,
+        "worktree_dirty":bool(dirty),
+        "browser_requested":args.browser,
+        "browser_engines_run":list(engines),
+        "status":("passed" if ok else "failed") if engines else ("software_only" if ok else "failed"),
+        "excluded":["general camera/photo conversion","hardware or plugin validation",
+                    "full catalog and third-party Monotron fixtures","VPS/publication"],
+        "checks":checks,
+        "sha256":files,
+    }
+    with (out/"qualification.json").open("x") as file:
+        json.dump(result,file,indent=2)
+        file.write("\n")
+    print(f"Qualification: {result['status']}",flush=True)
+    return 0 if ok else 1
+
+
+if __name__=="__main__":
+    sys.exit(main())

@@ -1,11 +1,11 @@
 /* Read-only raster active-circuit feedback evidence in the real Studio. */
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
-const {chromium}=require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
+const {launchFactoryBrowser}=require("./factory_browser.cjs");
 const [url,normal,swapped]=process.argv.slice(2);
 assert.ok(["127.0.0.1","localhost","[::1]"].includes(new URL(url).hostname));
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || "/usr/bin/chromium"});
+  const browser=await launchFactoryBrowser();
   try{
     const page=await browser.newPage();
     page.setDefaultTimeout(30000);

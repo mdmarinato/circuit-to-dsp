@@ -5,7 +5,7 @@ const os=require("node:os");
 const path=require("node:path");
 const {execFileSync}=require("node:child_process");
 const {createHash}=require("node:crypto");
-const {chromium}=require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
+const {launchFactoryBrowser}=require("./factory_browser.cjs");
 const [url,fixture]=process.argv.slice(2);
 assert.ok(["127.0.0.1","localhost","[::1]"].includes(new URL(url).hostname));
 const source=fs.readFileSync(fixture);
@@ -47,8 +47,7 @@ int main(void) {
 }
 
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || "/usr/bin/chromium",
-    args:["--autoplay-policy=no-user-gesture-required"]});
+  const browser=await launchFactoryBrowser();
   try{
     const page=await browser.newPage({acceptDownloads:true});
     const errors=[];

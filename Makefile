@@ -46,3 +46,11 @@ netlist-report: prepare-reference
 
 studio-check: prepare-reference
 	$(PYTHON) scripts/check_studio.py
+
+.PHONY: factory-check
+FACTORY_OUT ?= build/factory-qualification
+FACTORY_BROWSER ?= chromium
+
+factory-check:
+	mkdir -p "$(dir $(FACTORY_OUT))"
+	$(PYTHON) scripts/check_factory_release.py --out "$(FACTORY_OUT)" --browser "$(FACTORY_BROWSER)"

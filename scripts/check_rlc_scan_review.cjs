@@ -1,11 +1,11 @@
 /* A partially read RLC must be reviewable, never silently completed. */
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
-const {chromium}=require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
+const {launchFactoryBrowser}=require("./factory_browser.cjs");
 const [url,file,baseline,broken]=process.argv.slice(2);
 assert.ok(["127.0.0.1","localhost","[::1]"].includes(new URL(url).hostname));
 (async()=>{
-  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || "/usr/bin/chromium"});
+  const browser=await launchFactoryBrowser();
   try {
     const page=await browser.newPage({acceptDownloads:true});
     page.setDefaultTimeout(40000);
