@@ -80,5 +80,35 @@ hashes the supplied XML and recognized bounded netlist and records their
 port bindings. The server invokes neither KiCad nor a simulator. The
 record applies only to the exported XML, not to original schematic
 directives that are absent from that export. This is still a behavioral
-mono model, not a general compressor schematic importer, optical
-hardware emulation or a native plugin.
+mono model, not a general compressor schematic importer or optical
+hardware emulation.
+
+## Local CLAP and VST3
+
+With the [pinned DPF checkout](plugins.md), build the recognized Studio
+netlist or the original feed-forward fixture. This creates a separate
+mono CLAP and VST3 effect; it does not run a simulator or compile custom C.
+
+```sh
+python3 scripts/build_plugin.py --compressor --dpf build/dpf   --output build/compressor recognized-compressor.cir
+```
+
+The wrapper processes 48 kHz audio and passes other rates through
+unchanged. Each activation resets the detector. The source fixes
+attack, release, threshold and ratio. Automatable **Wet** ranges from
+0 to 1 and **Input gain** and **Output gain** from 0 to 2. All default
+to 1, with no automatic makeup or normalization. The wrapper bounds
+the final 48 kHz samples to ±1. The build record binds the netlist
+and generated C99 digests.
+
+A local Linux check builds both formats from the supplied netlist,
+compares 96,000 frames against separately compiled Studio C99, and
+checks attack/recovery, restart, block partitions, gain controls and
+bypass at 44.1 and 96 kHz. Run it with the [test-host dependencies](plugins.md):
+
+```sh
+python3 scripts/check_compressor_plugin.py --source recognized-compressor.cir   --dpf build/dpf --out build/compressor-check
+```
+
+This is a local CLAP loader and Pedalboard VST3 result, not physical
+hardware, commercial-model parity or validation in a DAW.

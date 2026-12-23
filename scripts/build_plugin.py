@@ -14,6 +14,8 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 DPF_REV = "4238e1c7f0351bbe488d79f0899c540543ac7583"
 sys.path.insert(0, str(ROOT))
+from circuit2vult.compressor_factory import (COMPRESSOR_STATE_DECLARATION,
+                                            compile_compressor, emit_compressor_c)
 from circuit2vult.memory_factory import (LEVELER_STATE_DECLARATION, MAX_BYTES,
                                        compile_leveler, emit_leveler_c)
 
@@ -67,6 +69,31 @@ inline float Circuit_process(Circuit_process_type& state, float sample) {{
 }}
 """)
     return code
+
+
+def prepare_compressor(source, work):
+    if source.suffix.lower() != ".cir":
+        raise ValueError("Supply a recognized feed-forward compressor .cir file, not C or Vult source.")
+    with source.open("rb") as file:
+        raw = file.read(MAX_BYTES + 1)
+    model = compile_compressor(raw)
+    code = emit_compressor_c(model).encode("ascii")
+    (work / "compressor-generated.c").write_bytes(code)
+    (work / "circuit.h").write_text(f"""#pragma once
+extern "C" {{
+{COMPRESSOR_STATE_DECLARATION}
+int compressor_init(CompressorState* state, double rate);
+double compressor_next(CompressorState* state, double sample);
+}}
+using Circuit_process_type = CompressorState;
+inline void Circuit_process_init(Circuit_process_type& state) {{
+    compressor_init(&state, 48000.0);
+}}
+inline float Circuit_process(Circuit_process_type& state, float sample) {{
+    return static_cast<float>(compressor_next(&state, sample));
+}}
+""")
+    return raw, code, model
 
 
 def read_schmitt_artifacts(source):
@@ -134,9 +161,17 @@ BUILD_C_FLAGS += -std=c99 -fno-fast-math
     return name
 
 
-def generate(source, work, stereo=False, editor=False, *, leveler=False):
+def generate(source, work, stereo=False, editor=False, *, leveler=False, compressor=False):
     """Use fixed compilation paths and derive the plugin identity from its source."""
-    if leveler:
+    if leveler and compressor:
+        raise ValueError("Choose one dynamics profile.")
+    if compressor:
+        if stereo or editor:
+            raise ValueError("The generated compressor preview supports a headless mono build only.")
+        raw, code, model = prepare_compressor(source, work)
+        key = sha256(b"circuit2dsp-feed-forward-compressor-mono-48k-v1\x00" + sha256(raw).digest() + code).hexdigest()
+        stateful, files = True, "Processor.cpp compressor-generated.c"
+    elif leveler:
         if stereo or editor:
             raise ValueError("The generated leveler preview supports a headless mono build only.")
         raw = read_leveler_circuit(source)
@@ -149,10 +184,10 @@ def generate(source, work, stereo=False, editor=False, *, leveler=False):
         stateful, files = prepare_vult(raw, work), "Processor.cpp circuit.cpp"
     label = re.sub("[^a-zA-Z0-9]", "", source.stem)[:25] or "Effect"
     name = "C2" + label + key[:8]
-    if leveler:
+    if leveler or compressor:
         (work / f"{name}.build.json").write_text(json.dumps({
             "schema_version": 1,
-            "profile": "two_reservoir_leveler",
+            "profile": "feed_forward_compressor" if compressor else "two_reservoir_leveler",
             "plugin_name": name,
             "plugin_identity_sha256": key,
             "source_sha256": sha256(raw).hexdigest(),
@@ -161,6 +196,20 @@ def generate(source, work, stereo=False, editor=False, *, leveler=False):
             "channels": 1,
             "processing_rate_hz": 48000,
             "other_rates": "bypass",
+            **({
+                "formats": ["clap", "vst3"],
+                "detector": {
+                    "attack_ms": model.attack_seconds * 1000,
+                    "release_ms": model.release_seconds * 1000,
+                    "threshold_volts": model.threshold_volts,
+                    "ratio": model.ratio,
+                },
+                "parameters": {
+                    "wet": {"min": 0, "max": 1, "default": 1},
+                    "input_gain": {"min": 0, "max": 2, "default": 1},
+                    "output_gain": {"min": 0, "max": 2, "default": 1},
+                },
+            } if compressor else {}),
         }, indent=2) + "\n")
     (work / "DistrhoPluginInfo.h").write_text(f"""#pragma once
 #define DISTRHO_PLUGIN_BRAND "Circuit2DSP"
@@ -186,7 +235,7 @@ DPF_BUILD_DIR = obj
 DPF_TARGET_DIR = bin
 include dpf/Makefile.plugins.mk
 BUILD_CXX_FLAGS += -fno-fast-math
-{"BUILD_C_FLAGS += -std=c99 -fno-fast-math" if leveler else ""}
+{"BUILD_C_FLAGS += -std=c99 -fno-fast-math" if leveler or compressor else ""}
 ifeq ($(OS),Windows_NT)
 LINK_FLAGS += -static -static-libgcc -static-libstdc++
 endif
@@ -194,11 +243,15 @@ endif
     return name
 
 
-def build(source, dpf, output, stereo=False, editor=False, *, leveler=False, schmitt=False):
+def build(source, dpf, output, stereo=False, editor=False, *, leveler=False, schmitt=False, compressor=False):
     if schmitt and (stereo or editor or leveler):
         raise ValueError("The Schmitt preview is a headless mono CLAP instrument.")
+    if sum((leveler, schmitt, compressor)) > 1:
+        raise ValueError("Choose one generated plugin profile.")
     if leveler and (stereo or editor):
         raise ValueError("The generated leveler preview supports a headless mono build only.")
+    if compressor and (stereo or editor):
+        raise ValueError("The generated compressor preview supports a headless mono build only.")
     if not (dpf / "Makefile.plugins.mk").is_file():
         raise ValueError(f"Supply --dpf with a DPF checkout at {DPF_REV}.")
     revision = subprocess.check_output(["git", "-C", dpf, "rev-parse", "HEAD"], text=True).strip()
@@ -216,13 +269,13 @@ def build(source, dpf, output, stereo=False, editor=False, *, leveler=False, sch
     with TemporaryDirectory() as folder:
         work = Path(folder)
         name = (prepare_schmitt(source, work) if schmitt else
-                generate(source, work, stereo, editor, leveler=leveler))
+                generate(source, work, stereo, editor, leveler=leveler, compressor=compressor))
         if os.name == "nt":
             shutil.copytree(dpf, work / "dpf", ignore=shutil.ignore_patterns(".git", "build", "bin"))
         else:
             (work / "dpf").symlink_to(dpf.resolve(), target_is_directory=True)
         formats = ["clap"] if schmitt else ["vst3", "clap"]
-        if not schmitt and sys.platform.startswith("linux"):
+        if not schmitt and not compressor and sys.platform.startswith("linux"):
             formats.append("ladspa")
         subprocess.run([os.environ.get("MAKE", "make"), "-j2", *formats], check=True, cwd=work)
         for suffix in ((".clap",) if schmitt else (".vst3", ".clap")):
@@ -235,8 +288,9 @@ def build(source, dpf, output, stereo=False, editor=False, *, leveler=False, sch
             else:
                 shutil.copy2(artifact, output)
         shutil.copyfile(dpf / "LICENSE", output / "DPF-LICENSE.txt")
-        if leveler:
-            shutil.copyfile(work / "leveler-generated.c", output / f"{name}.c")
+        if leveler or compressor:
+            generated = "compressor-generated.c" if compressor else "leveler-generated.c"
+            shutil.copyfile(work / generated, output / f"{name}.c")
             shutil.copyfile(work / f"{name}.build.json", output / f"{name}.build.json")
         if schmitt:
             shutil.copyfile(work / "schmitt-generated.c", output / f"{name}.c")
@@ -252,13 +306,16 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=ROOT / "build/plugins")
     parser.add_argument("--stereo", action="store_true", help="Use independent left and right circuits.")
     parser.add_argument("--editor", action="store_true", help="Embed the NanoVG gain and mix editor.")
-    parser.add_argument("--leveler", action="store_true",
+    profiles = parser.add_mutually_exclusive_group()
+    profiles.add_argument("--leveler", action="store_true",
                         help="Build the recognized two-reservoir leveler .cir as a headless mono effect.")
-    parser.add_argument("--schmitt", action="store_true",
+    profiles.add_argument("--schmitt", action="store_true",
                         help="Build a recognized Schmitt .cir or CircuitJS oscillator as a mono CLAP instrument.")
+    profiles.add_argument("--compressor", action="store_true",
+                          help="Build a recognized feed-forward compressor .cir as a headless mono effect.")
     args = parser.parse_args()
     try:
         build(args.source, args.dpf, args.output, args.stereo, args.editor, leveler=args.leveler,
-              schmitt=args.schmitt)
+              schmitt=args.schmitt, compressor=args.compressor)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Plugin build failed: {error}\n")

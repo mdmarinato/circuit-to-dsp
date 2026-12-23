@@ -18,7 +18,7 @@ const designs={
   leveler:{source:fixture("two-reservoir-leveler"),kind:"generated_leveler",target:"two-reservoir-leveler.cir",
     flag:"--leveler",cLink:"#generated-synth-c",cHash:"c_sha256",scope:[/CLAP/i,/VST3/i,/48\s*kHz/i]},
 };
-const unsupported=fixture("feedforward-compressor");
+const unsupported=fixture("antiparallel-drive");
 const differentSchmitt=fixture("schmitt-off-center");
 function sampleWav(){
   const bytes=Buffer.alloc(44+9600);
@@ -159,10 +159,10 @@ async function checkMount(browser,mount,dir){
     await checkDesign("leveler",false);
     assert.deepEqual(await blob("#generated-synth-wav"),wet);
     const staleBlob=await link.getAttribute("href");
-    await upload("generic-compressor.cir",unsupported);
-    await state("compressor");
+    await upload("unsupported-diode-drive.cir",unsupported);
+    await state("drive");
     await release("delayed-old.cir");
-    assert.equal((await record()).kind,"generated_compressor");
+    assert.equal((await record()).kind,"generated_drive");
     assert.ok(await card.isHidden());
     assert.equal(await link.getAttribute("href"),null);
     assert.equal(await page.evaluate(url=>fetch(url).then(()=>true,()=>false),staleBlob),false,

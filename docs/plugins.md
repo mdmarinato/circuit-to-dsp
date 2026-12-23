@@ -52,6 +52,14 @@ test-host result, not a session test in a DAW, optical hardware parity,
 or a signed release. The existing DPF lifetime warnings may appear
 when the VST3 test host unloads the plugin.
 
+## Feed-forward compressor
+
+The [bounded feed-forward compressor](factory-compressor.md#local-clap-and-vst3)
+also builds locally from its recognized `.cir` using `--compressor`.
+It is a separate mono CLAP and VST3 effect with the same 48 kHz processing
+and pass-through elsewhere. Its detector is fixed by the source. The
+three gain/mix controls start at unity, with no automatic makeup.
+
 ## Stereo and editor
 
 For independent stereo processing and a native gain and mix editor, initialize the pinned graphics submodule and build a separate bundle.

@@ -16,6 +16,7 @@ RECTIFIER = rf"v=abs\(v\(({NODE})\)\)"
 CURRENT = rf"i=max\(v\(({NODE})\)-v\(({NODE})\),0\)/({VALUE})"
 GAIN = rf"v=exp\(-({VALUE})\*ln\(max\(1,v\(({NODE})\)/({VALUE})\)\)\)"
 OUTPUT = rf"v=v\(({NODE})\)\*v\(({NODE})\)"
+COMPRESSOR_STATE_DECLARATION = "typedef struct { double env, a, r; } CompressorState;"
 
 
 @dataclass(frozen=True)
@@ -96,7 +97,7 @@ def emit_compressor_c(model: Compressor):
  */
 #include <math.h>
 
-typedef struct {{ double env, a, r; }} CompressorState;
+{COMPRESSOR_STATE_DECLARATION}
 
 int compressor_init(CompressorState *s, double sample_rate) {{
     if (!isfinite(sample_rate) || sample_rate < 44100.0 || sample_rate > 96000.0) return 0;
