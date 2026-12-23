@@ -1453,15 +1453,19 @@ function showProposalError(error){
   clearProposal();
   $('#proposal-message').textContent=error.message;
 }
-function showReadingCrop(box,size,deskew){
+function showReadingCrop(box,size,deskew,rotation=0){
   const [left,top,right,bottom]=box;
-  const canvas=$('#proposal-crop'), scale=Math.min(5,280/(right-left));
-  canvas.width=Math.ceil((right-left)*scale);
-  canvas.height=Math.ceil((bottom-top)*scale);
+  const canvas=$('#proposal-crop'), width=right-left, height=bottom-top;
+  const scale=Math.min(5,280/Math.max(width,height)), quarter=rotation===90||rotation===270;
+  canvas.width=Math.ceil((quarter?height:width)*scale);
+  canvas.height=Math.ceil((quarter?width:height)*scale);
+  canvas.setAttribute('aria-label',quarter?'Magnified OCR crop, rotated to read':'Magnified OCR crop');
   const context=canvas.getContext('2d');
   context.imageSmoothingEnabled=false;
+  context.translate(canvas.width/2,canvas.height/2);
+  if(quarter)context.rotate(-rotation*Math.PI/180);
   context.scale(scale,scale);
-  context.translate(-left,-top);
+  context.translate(-width/2-left,-height/2-top);
   if(deskew){
     const [x,y]=deskew.center;
     context.translate(x,y);
@@ -1470,6 +1474,12 @@ function showReadingCrop(box,size,deskew){
   }
   context.drawImage(reviewImage,0,0,...size);
   canvas.hidden=false;
+}
+
+function validReadingCrop(reading,size){
+  const box=reading.box;
+  return Array.isArray(box) && box.length===4 && box.every(Number.isInteger) &&
+    box[0]>=0 && box[1]>=0 && box[2]<=size[0] && box[3]<=size[1] && box[0]<box[2] && box[1]<box[3];
 }
 
 function showFieldReadings(part,name,size,deskew){
@@ -1481,18 +1491,17 @@ function showFieldReadings(part,name,size,deskew){
     const crops=new Map();
     for(const reading of readings){
       const box=reading.box;
-      if(!Array.isArray(box)||box.length!==4||!box.every(Number.isInteger)
-          ||box[0]<0||box[1]<0||box[2]>size[0]||box[3]>size[1]
-          ||box[0]>=box[2]||box[1]>=box[3])continue;
-      const key=box.join(',');
-      if(!crops.has(key))crops.set(key,{box,text:new Set()});
+      if(!validReadingCrop(reading,size))continue;
+      const rotation=[90,270].includes(reading.rotation)?reading.rotation:0;
+      const key=box.join(',')+':'+rotation;
+      if(!crops.has(key))crops.set(key,{box,rotation,text:new Set()});
       if(reading.raw)crops.get(key).text.add(reading.raw);
     }
-    for(const {box,text} of crops.values()){
+    for(const {box,rotation,text} of crops.values()){
       const button=document.createElement('button');
       button.type='button';
-      button.textContent='Inspect crop · '+([...text].join(' / ')||'No text read');
-      button.onclick=()=>showReadingCrop(box,size,deskew);
+      button.textContent='Inspect crop'+(rotation?' rotated':'')+' · '+([...text].join(' / ')||'No text read');
+      button.onclick=()=>showReadingCrop(box,size,deskew,rotation);
       details.append(button);
     }
     if(details.children.length>1){
@@ -1572,12 +1581,19 @@ function renderProposal(report){
             proposalConfirm.checked=false;
             updateProposalExport(true);
           });
-          if(field==='value' && !part.value){
-            const tokens=new Set((components[index].fields?.value?.readings||[]).map(item=>item.candidate).filter(Boolean));
+          const readings=(components[index].fields?.[field]?.readings||[]).filter(item=>validReadingCrop(item,size));
+          if(!part[field]){
+            const reading=readings.findLast(item=>item.raw && item.rotation && item.candidate) ||
+              readings.findLast(item=>item.raw && item.rotation) ||
+              readings.findLast(item=>item.candidate || item.raw) || readings.at(-1);
+            input.placeholder=field==='value'?'Read value from drawing':'Read reference from drawing';
+            if(reading)input.addEventListener('focus',()=>showReadingCrop(reading.box,size,deskew,reading.rotation));
+            const tokens=new Set(readings.map(item=>item.candidate).filter(Boolean));
             if(tokens.size>1){
               const hint=document.createElement('small');
-              hint.id='value-hint-'+index;
-              hint.textContent='Conflicting readings: '+[...tokens].slice(0,5).join(' / ')+'. Check the decimal point and unit in the scan.';
+              hint.id='ocr-hint-'+field+'-'+index;
+              hint.textContent='Conflicting readings: '+[...tokens].slice(0,5).join(' / ')+
+                (field==='value'?'. Check the decimal point and unit in the scan.':'. Read the reference from the drawing.');
               input.setAttribute('aria-describedby',hint.id);
               $('#proposal-fields').append(hint);
             }
@@ -1661,11 +1677,12 @@ function nextProposalField(){
 }
 function updateProposalExport(announce=false){
   const next=nextProposalField();
+  const missing=$('#proposal-fields').querySelectorAll('input:invalid').length;
   $('#proposal-next-field').hidden=!next;
   proposalExport.disabled=!proposalConfirm.checked || !!next;
   if(announce){
     $('#proposal-message').textContent=next
-      ? 'Review the highlighted routes. Enter a valid '+next.labels[0].textContent.trim()+'.'
+      ? 'Review the highlighted routes. Enter a valid '+next.labels[0].textContent.trim()+'. Fields left: '+missing+'.'
       : proposalConfirm.checked
       ? 'Ready to load the reviewed circuit and export Vult.'
       : 'Review the highlighted routes before exporting.';

@@ -239,6 +239,30 @@ def corroborate_tight_values(image, report):
             value["candidate"]=token
 
 
+def withhold_conflicting_partial_refs(image, report):
+    """Do not prefill a low-evidence rotated reference in a partial draft."""
+    for part in report["components"]:
+        reference, value = (part["fields"][field] for field in ("id", "value"))
+        candidate = reference["candidate"]
+        if not candidate or value["candidate"] is not None:
+            continue
+        matching = [r for r in reference["readings"] if r.get("candidate")==candidate]
+        if len(matching)!=1 or matching[0].get("rotation") not in (90,270):
+            continue
+        (x,y,w,h), rotation = matching[0]["box"], matching[0]["rotation"]
+        alternatives=set()
+        for box in ((x,y,w,h),(x+1,y,w,h)):
+            for scale in (3,5):
+                reading=read_field(image,box,*field_options(part["kind"],"id"),
+                                   rotation=rotation,scale=scale)
+                reference["readings"].append({"box":list(box),"rotation":rotation,
+                                               "scale":scale,"pass":"partial_ref_check",**reading})
+                if reading["candidate"]:
+                    alternatives.add(reading["candidate"])
+        if alternatives-{candidate}:
+            reference["candidate"]=None
+
+
 def propose(image, digest):
     image, alignment = prepare(image)
     report = geometry(image)
@@ -255,6 +279,7 @@ def propose(image, digest):
     crosscheck_unconfirmed_values(image, {"components": report["components"]})
     recover_clipped_suffix(image, report["components"])
     corroborate_tight_values(image, report)
+    withhold_conflicting_partial_refs(image, report)
     attach_review_draft(report)
     if "draft_review" in report:
         report["draft_review"]["automatic"] = True

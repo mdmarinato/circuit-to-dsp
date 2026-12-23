@@ -13,7 +13,7 @@ import pdfplumber
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from circuit2dsp.converter import analyze_netlist
-from scripts.passive_scan import corroborate_tight_values, geometry, prepare
+from scripts.passive_scan import corroborate_tight_values, geometry, prepare, withhold_conflicting_partial_refs
 from scripts.check_factory_matrix import draw_forms
 from scripts.report_independent_scans import held_out_layouts, prepare_scan
 from scripts.review_raster_rc import propose_scan, review, review_image
@@ -111,6 +111,18 @@ class PassiveScanTests(unittest.TestCase):
         with patch("scripts.passive_scan.read_field",side_effect=conflicting):
             corroborate_tight_values(image,report)
         self.assertIsNone(evidence["candidate"])
+
+    def test_recheck_of_partial_rotated_reference_withholds_competing_id(self):
+        image=Image.new("L",(160,100),255)
+        ref={"candidate":"R41","readings":[
+            {"box":[40,20,60,38],"rotation":270,"raw":"R41","candidate":"R41"}
+        ]}
+        report={"components":[{"kind":"R","fields":{"id":ref,"value":{"candidate":None}}}]}
+        corroborated=[{"raw":text,"candidate":text} for text in ("R41","R1","R41","R1")]
+        with patch("scripts.passive_scan.read_field",side_effect=corroborated):
+            withhold_conflicting_partial_refs(image,report)
+        self.assertIsNone(ref["candidate"])
+        self.assertEqual({r["candidate"] for r in ref["readings"]},{"R1","R41"})
 
     def test_ladder_without_coordinates(self):
         with TemporaryDirectory() as folder:

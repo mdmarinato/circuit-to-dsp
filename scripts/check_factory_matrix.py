@@ -23,7 +23,8 @@ sys.path.insert(0,str(ROOT))
 from app import ConverterHandler
 from scripts.check_kicad_pins import compare,export_orcad
 from circuit2vult.kicad import export_xml
-from circuit2vult.automatic import read_graph
+from circuit2dsp.circuit_graph import parse_text_netlist
+from scripts.review_raster_rc import propose_scan
 
 F=ROOT/"fixtures/factory"
 K=ROOT/"fixtures/kicad"
@@ -116,6 +117,33 @@ def row(family,case,form,data,status,stage,**evidence):
                 highest_evidenced_stage=stage,**evidence)
 
 
+def compare_unique_partial_routes(parts, reference):
+    """Compare pin partitions for distinct symbol types, without filling OCR."""
+    by_kind={ref[0]:ref for ref in reference}
+    if (len(parts)!=len(reference) or len(by_kind)!=len(reference) or
+            {part["kind"] for part in parts}!=by_kind.keys()):
+        return None
+    forward={"IN":"in","OUT":"out","GND":"0"}
+    reverse={node:port for port,node in forward.items()}
+    routes=0
+    for part in parts:
+        pinmap=reference[by_kind[part["kind"]]][1]
+        if len(pinmap)!=2 or len(part["pins"])!=2:
+            return None
+        for i,pin in enumerate(part["pins"],1):
+            paths=pin["candidate_paths"]
+            if pin.get("gap_samples") or len(paths)!=1:
+                return None
+            port=pinmap[str(i)].removeprefix("/")
+            if port=="0":
+                port="GND"
+            node=paths[0]["net"]
+            if forward.setdefault(port,node)!=node or reverse.setdefault(node,port)!=port:
+                return None
+            routes+=1
+    return routes
+
+
 def probe_raster(data,form,reference,tmp,case):
     try:
         import cv2
@@ -127,12 +155,23 @@ def probe_raster(data,form,reference,tmp,case):
     image=tmp/(case+suffix)
     image.write_bytes(data)
     try:
-        graph,kind=read_graph(image,data,digest(data))
+        report=propose_scan(image,{"automatic":True,"pdf_sha256":digest(data)})
     except ValueError as error:
         return {"stage":"draft_unavailable","reason":str(error)}
-    assert kind=="scan"
+    draft=report.get("draft_review")
+    if not draft:
+        components=report.get("components",[])
+        routes=compare_unique_partial_routes(components,reference)
+        if routes is not None:
+            empty=[part["kind"]+" "+field for part in components for field in ("id","value")
+                   if part["fields"][field]["candidate"] is None]
+            return {"stage":"pin_match_fields_require_review","pin_contacts":routes,
+                    "unread_fields":empty,"exported":False}
+        return {"stage":"draft_unavailable","reason":"No checked draft or complete matched routes."}
+    lines=[" ".join((part["id"],part["pins"][0]["net"],part["pins"][1]["net"],part["value"]))
+           for part in draft["components"]]
     try:
-        compare(graph,reference)
+        compare(parse_text_netlist("\n".join(lines)),reference)
     except ValueError as error:
         return {"stage":"draft_mismatch","reason":str(error)}
     return {"stage":"pin_and_value_match_only","exported":False,"opencv_version":cv2.__version__}

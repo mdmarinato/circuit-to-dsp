@@ -52,3 +52,13 @@ readings for review. The browser check
 `python scripts/check_scan_autofill.py` verifies the suggested fields
 and confirms that Vult remains unavailable until approval. These
 generated rasters do not demonstrate arbitrary scans or camera photos.
+
+An incomplete OCR result can still be useful without guessing a value.
+The optional probe reports **pin match, fields require review** if a
+partial circuit with distinct component types matches the native
+pin partition. The original RLC diagram falls into this category in
+the tested raster PDF and JPEG surrogate. Studio keeps ambiguous
+fields blank and orientates their magnified label crops for review.
+The browser check `python scripts/check_rlc_scan_review.py` fills known
+reference values as a test operator, confirms the export and rejects
+the shorted-inductor control. It does not count as automatic conversion.
