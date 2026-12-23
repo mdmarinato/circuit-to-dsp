@@ -1,5 +1,5 @@
 import argparse
-from urllib.parse import parse_qs, unquote
+from urllib.parse import parse_qs, unquote, unquote_to_bytes
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import base64
@@ -7,6 +7,7 @@ import hashlib
 from io import BytesIO
 import json
 from mimetypes import guess_type
+import re
 import subprocess
 import sys
 import tempfile
@@ -21,7 +22,7 @@ from circuit2dsp.circuit_catalog import listed_examples, studio_records
 from circuit2vult.triage import page_summary
 from circuit2vult.compressor_upload import compressor_artifacts, is_compressor_candidate
 from circuit2vult.drive_upload import drive_artifacts, is_drive_candidate
-from circuit2vult.kicad import inspect_kicad_xml, read_kicad
+from circuit2vult.kicad import KiCadPortsRequired, inspect_kicad_xml, read_kicad
 from circuit2vult.kicad_drive import drive_kicad_artifacts
 from circuit2vult.kicad_timer_pair import timer_pair_kicad_artifacts
 from circuit2vult.memory_upload import leveler_artifacts, is_leveler_candidate
@@ -35,6 +36,32 @@ from circuit2dsp.scan_terminals import find_opamp_terminals
 from circuit2dsp.board_reference import identify
 from circuit2dsp.inspection import inspect_drawing
 from scripts.review_raster_rc import open_scan_image, propose_scan, review_image, review as review_raster
+
+
+def kicad_port_request(headers, digest):
+    values = headers.get_all("X-KiCad-Ports", [])
+    if not values:
+        return None
+    if (len(values) != 1 or len(values[0]) > 4096 or not values[0].isascii()
+            or re.search(r"%(?![0-9A-Fa-f]{2})", values[0])):
+        raise ValueError("Invalid KiCad port selection header.")
+
+    def unique_object(pairs):
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise ValueError("Duplicate KiCad port selection fields.")
+        return fields
+
+    try:
+        fields = json.loads(unquote_to_bytes(values[0]).decode("utf-8"), object_pairs_hook=unique_object)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError("Invalid KiCad port selection header.") from exc
+    if (not isinstance(fields, dict) or set(fields) != {"source_sha256", "in", "out", "return"}
+            or not all(isinstance(value, str) and len(value) <= 128 for value in fields.values())):
+        raise ValueError("Supply the source digest and three exact KiCad net names.")
+    if fields.pop("source_sha256") != digest:
+        raise ValueError("The KiCad file changed; reopen it before choosing ports.")
+    return fields
 
 
 class ConverterHandler(BaseHTTPRequestHandler):
@@ -336,20 +363,27 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 topology = inspect_kicad_xml(data)
                 digest = hashlib.sha256(data).hexdigest()
                 topology["source_sha256"] = digest
+                port_bindings = kicad_port_request(self.headers, digest)
                 try:
-                    pair = timer_pair_kicad_artifacts(data, topology=topology)
+                    pair = None if port_bindings is not None else timer_pair_kicad_artifacts(data, topology=topology)
                 except ValueError as exc:
                     raise ValueError(f"Unsupported KiCad two-timer oscillator: {exc}") from exc
                 if pair is not None:
                     self.reply_json(200, pair)
                     return
                 try:
-                    generated = drive_kicad_artifacts(data, topology=topology)
+                    generated = None if port_bindings is not None else drive_kicad_artifacts(data, topology=topology)
                     if generated is not None:
                         self.reply_json(200, generated)
                         return
-                    graph = read_kicad(data)
+                    graph = read_kicad(data, port_bindings=port_bindings)
                     analyze_graph(graph, digest)
+                except KiCadPortsRequired as exc:
+                    self.reply_json(200, {
+                        "native_topology": topology,
+                        "port_binding_required": {"nets": exc.choices, "suggested": exc.suggested},
+                    })
+                    return
                 except ValueError as exc:
                     self.reply_json(200, {
                         "native_topology": topology,

@@ -26,6 +26,7 @@ BROWSER_CHECKS=(
     ("drive_local_wav", ("scripts/check_drive_wav_browser.py",)),
     ("native_rheostat", ("scripts/check_rheostat_browser.py",)),
     ("native_kicad_units", ("scripts/check_kicad_units.py",)),
+    ("native_kicad_ports", ("scripts/check_kicad_ports_browser.py",)),
     ("rc_review", ("scripts/check_scan_autofill.py",)),
     ("rlc_review", ("scripts/check_rlc_scan_review.py",)),
     ("active_review", ("scripts/check_active_feedback.py",)),

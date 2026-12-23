@@ -162,6 +162,14 @@
   <p id="import-native-topology" hidden></p>
   <progress id="import-progress" aria-label="Analyzing circuit" hidden></progress>
   <p id="msg" role="status"></p>
+  <fieldset id="kicad-ports" hidden>
+    <legend>Signal ports from the KiCad file</legend>
+    <label>Input <select id="kicad-in"></select></label>
+    <label>Output <select id="kicad-out"></select></label>
+    <label>Return (ground) <select id="kicad-return"></select></label>
+    <button id="apply-kicad-ports" type="button" disabled>Apply ports</button>
+    <button id="cancel-kicad-ports" type="button">Cancel port selection</button>
+  </fieldset>
   <div class="import-actions">
     <button id="audition-import" type="button" aria-pressed="false" hidden>Listen to circuit</button>
     <button id="save-graph" type="button" hidden>Download recognized graph</button>
@@ -993,6 +1001,7 @@ function changeContacts(state){
   }
 }
 function load(t,graph,preview,title="Edited netlist",contacts=null){
+  interruptPortBinding();
   window.music?.stopForChange();
   routing=contacts;
   $('#switches').hidden=!contacts;
@@ -1345,9 +1354,11 @@ function uploadType(file){
     return file.type;
   throw Error('Choose a PDF, PNG, JPEG, still GIF, KiCad XML or netlist text file.');
 }
-async function hostedGraph(file,type,signal){
+async function hostedGraph(file,type,signal,ports){
+  const headers={'Content-Type':type,'X-Circuit-Preview':'1','X-PDF-Intake':'1'};
+  if(ports)headers['X-KiCad-Ports']=encodeURIComponent(JSON.stringify(ports));
   const response=await fetch(mount+'/circuit-graph',{method:'POST',body:file,signal,
-    headers:{'Content-Type':type,'X-Circuit-Preview':'1','X-PDF-Intake':'1'}});
+    headers});
   if(response.ok)return response.json();
   if(response.status===409)return null;
   if(response.headers.get('Content-Type')?.startsWith('application/json'))return response.json();
@@ -1885,6 +1896,7 @@ function showReferenceResult(model, uploaded=false){
   activateReference(model.title,model.designer,library.find(item=>item.id==='bmc011'),status);
 }
 function activateReference(title,designer,item,scope){
+  interruptPortBinding();
   invalidateVult();
   const oscillator=item.mode==='player';
   $('#live-circuit').hidden=true;
@@ -2203,7 +2215,10 @@ $('#generated-demo').addEventListener('click',()=>{
   showGeneratedSynth(currentWavCircuit.model,currentWavCircuit.artifacts);
   wavStatus.textContent='Test signal restored.';
 });
-let uploadVersion=0, pendingUpload, pendingUploadFile, activeFile, interruptedFile;
+let uploadVersion=0, pendingUpload, pendingUploadFile, activeFile, interruptedFile, portBinding;
+const portRoles=['in','out','return'];
+const portPanel=$('#kicad-ports');
+const applyPorts=$('#apply-kicad-ports');
 const importTitles={
   analyzing:'Analyzing file',
   recognized:'Circuit recognized',
@@ -2213,12 +2228,14 @@ const importTitles={
   drive:'Diode drive generated',
   leveler:'Two-reservoir leveler generated',
   review:'Needs your review',
+  port_binding:'Choose the circuit ports',
   unsupported:'Circuit could not be converted',
   failed:'Could not open this file',
   canceled:'Upload canceled'
 };
-function clearImportState(){
-  clearGeneratedSynth();
+function clearImportState(preserveGenerated=false){
+  clearPortBinding();
+  if(!preserveGenerated)clearGeneratedSynth();
   schematicInspection.reset();
   $('#save-graph').hidden=true;
   $('#save-graph').onclick=null;
@@ -2264,7 +2281,102 @@ function cancelPendingUpload(){
   $('#cancel-upload').hidden=true;
   $('#import-progress').hidden=true;
 }
+
+function clearPortBinding(){
+  portBinding=undefined;
+  portPanel.hidden=true;
+  portPanel.disabled=false;
+  for(const role of portRoles)$('#kicad-'+role).replaceChildren();
+  applyPorts.disabled=true;
+}
+function interruptPortBinding(){
+  if(!portBinding)return;
+  clearPortBinding();
+  ++uploadVersion;
+  cancelPendingUpload();
+  if(activeFile)setImportState('canceled','Port selection interrupted by a circuit change.');
+}
+function showNativeTopology(topology,bindings){
+  const {components,nets,pin_contacts}=topology;
+  const summary=$('#import-native-topology');
+  const roles=bindings?' · Input '+bindings.in+' · Output '+bindings.out+' · Return '+bindings.return:'';
+  summary.textContent='KiCad XML · '+components+' components · '+nets+' nets · '+pin_contacts+' pin contacts'+roles;
+  summary.hidden=false;
+  $('#import-title').setAttribute('aria-describedby',summary.id);
+}
+function selectedPorts(){
+  return Object.fromEntries(portRoles.map(role=>[role,$('#kicad-'+role).value]));
+}
+function updatePortButton(){
+  const values=Object.values(selectedPorts());
+  applyPorts.disabled=!portBinding || values.some(value=>!value) || new Set(values).size!==3;
+}
+for(const role of portRoles)$('#kicad-'+role).addEventListener('change',updatePortButton);
+function offerPortBinding(file,model,sourceHash,version){
+  const {nets,suggested}=model.port_binding_required;
+  if(!Array.isArray(nets) || nets.length<3 || nets.length>64 || new Set(nets).size!==nets.length ||
+     nets.some(name=>typeof name!=='string'||!name.length||name.length>128))
+    throw Error('Studio could not read the KiCad port choices.');
+  portBinding={file,sourceHash,version};
+  for(const role of portRoles){
+    const select=$('#kicad-'+role);
+    select.replaceChildren(new Option('Choose a net',''),...nets.map(net=>new Option(net,net)));
+    if(nets.includes(suggested?.[role]))select.value=suggested[role];
+  }
+  portPanel.hidden=false;
+  updatePortButton();
+  showNativeTopology(model.native_topology);
+  setImportState('port_binding','Choose three distinct nets. Your previous circuit stays loaded until Studio can convert this file.');
+}
+$('#cancel-kicad-ports').onclick=()=>{
+  interruptPortBinding();
+  setImportState('canceled','Port selection canceled. The previous circuit is still loaded.');
+  $('#convert-file').focus();
+};
+applyPorts.onclick=async()=>{
+  const choice=portBinding;
+  if(!choice || choice.version!==uploadVersion || applyPorts.disabled || portPanel.disabled)return;
+  const bindings=selectedPorts();
+  const request=new AbortController();
+  pendingUpload=request;
+  pendingUploadFile=choice.file;
+  portPanel.disabled=true;
+  $('#cancel-upload').hidden=false;
+  $('#import-progress').hidden=false;
+  setImportState('analyzing','Checking the selected KiCad ports…');
+  try{
+    const model=await hostedGraph(choice.file,kicadXmlType,request.signal,{source_sha256:choice.sourceHash,...bindings});
+    if(portBinding!==choice || choice.version!==uploadVersion || request.signal.aborted)return;
+    if(!model?.netlist || !model.graph){
+      setImportState('port_binding',model?.message||'Studio could not convert this choice. Check the selected nets.');
+      return;
+    }
+    const evidence=model.graph.native_ports;
+    if(evidence?.source_sha256!==choice.sourceHash || portRoles.some(role=>evidence.bindings?.[role]!==bindings[role]))
+      throw Error('The KiCad result did not match the confirmed file and ports.');
+    clearPortBinding();
+    clearReferenceResult();
+    $('#audit-panel').hidden=true;
+    showNativeTopology(model.native_topology,bindings);
+    if(loadImportedGraph(choice.file,model)){
+      clearGeneratedSynth();
+      $('#save-graph').hidden=false;
+      $('#save-graph').onclick=()=>downloadBlob(new Blob([JSON.stringify(model.graph,null,2)],
+        {type:'application/json'}),'recognized-graph.json');
+    }
+  }catch(error){
+    if(portBinding===choice && choice.version===uploadVersion && !request.signal.aborted)
+      setImportState('port_binding',error.message);
+  }finally{
+    if(pendingUpload===request){
+      cancelPendingUpload();
+      portPanel.disabled=false;
+      updatePortButton();
+    }
+  }
+};
 $('#cancel-upload').onclick=()=>{
+  clearPortBinding();
   cancelPendingUpload();
   setImportState('canceled','Upload canceled.');
   $('#convert-file').focus();
@@ -2272,13 +2384,15 @@ $('#cancel-upload').onclick=()=>{
 async function openFile(file){
   if(file && window.music?.accept(file))return;
   if(!file)return;
+  const stagedKiCad=hostedStudio && (/\.xml$/i.test(file.name)||file.type===kicadXmlType);
+  if(stagedKiCad)pauseGeneratedSynth();
   stopLive();
   if(playing)$('#play').click();
   referenceAudio.pause();
   stopComparison();
   cancelPendingUpload();
   const version=++uploadVersion;
-  clearImportState();
+  clearImportState(stagedKiCad);
   activeFile={name:file.name,size:file.size};
   showPdfIntake();
   if(file.size>10*1024*1024){
@@ -2300,6 +2414,14 @@ async function openFile(file){
     const type=uploadType(file);
     const model=hostedStudio?await hostedGraph(file,type,request.signal):{netlist:await localNetlist(file,type)};
     if(version!==uploadVersion || request.signal.aborted)return;
+    if(model?.port_binding_required && model.native_topology){
+      const sourceHash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      if(sourceHash!==model.native_topology.source_sha256)throw Error('The KiCad port choices did not match the uploaded file.');
+      offerPortBinding(file,model,sourceHash,version);
+      return;
+    }
+    if(stagedKiCad)clearGeneratedSynth();
     if(['generated_schmitt','generated_compressor','generated_drive','generated_leveler','generated_timer_pair'].includes(model?.kind)){
       const artifacts=await generatedSynthBytes(model,file);
       if(version!==uploadVersion || request.signal.aborted)return;
@@ -2328,11 +2450,7 @@ async function openFile(file){
       return;
     }
     if(model?.native_topology){
-      const {components,nets,pin_contacts}=model.native_topology;
-      const summary=$('#import-native-topology');
-      summary.textContent='KiCad XML · '+components+' components · '+nets+' nets · '+pin_contacts+' pin contacts';
-      summary.hidden=false;
-      $('#import-title').setAttribute('aria-describedby',summary.id);
+      showNativeTopology(model.native_topology);
       if(!model.netlist){
         setImportState('unsupported',model.message);
         return;
@@ -2370,15 +2488,10 @@ async function openFile(file){
       setImportState(model.review?.image_size?'review':'unsupported',model.review?.image_size ? model.message+' Open Manual review to continue.' : model.message);
       return;
     }
-    selectTab('t1');
-    if(load(model.netlist,model.graph,model.preview,file.name)){
-      showOriginalSource(null,file);
-      setImportState('recognized',C.length+' components · Probe '+nm(probe)+'. '+
-        (hostedStudio?'Generating Vult…':'Browser simulation ready.'));
-      if(hostedStudio)$('#t3').click();
-    }else setImportState('unsupported',$('#msg').textContent);
+    loadImportedGraph(file,model);
   }catch(error){
     if(version===uploadVersion && !request.signal.aborted){
+      if(stagedKiCad)clearGeneratedSynth();
       setImportState('failed',error instanceof TypeError
         ? 'Could not reach the circuit service. Try again or choose a built-in example.'
         : error.message);
@@ -2390,6 +2503,18 @@ async function openFile(file){
         schematicInspection.offer(file);
     }
   }
+}
+function loadImportedGraph(file,model){
+  selectTab('t1');
+  if(load(model.netlist,model.graph,model.preview,file.name)){
+    showOriginalSource(null,file);
+    setImportState('recognized',C.length+' components · Probe '+nm(probe)+'. '+
+      (hostedStudio?'Generating Vult…':'Browser simulation ready.'));
+    if(hostedStudio)$('#t3').click();
+    return true;
+  }
+  setImportState('unsupported',$('#msg').textContent);
+  return false;
 }
 $('#instrument-mode').onclick=()=>openEntry(library.find(i=>i.mode==='instrument'));
 function openMonotronBranch(){

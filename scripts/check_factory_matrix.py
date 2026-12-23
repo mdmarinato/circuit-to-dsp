@@ -4,6 +4,7 @@ import base64
 from collections import Counter
 import hashlib
 from http.client import HTTPConnection
+from urllib.parse import quote
 from http.server import HTTPServer
 from io import BytesIO
 import json
@@ -51,10 +52,10 @@ DRAWINGS=(
 )
 
 
-def post(server,data,mime,route="/circuit-graph"):
+def post(server,data,mime,route="/circuit-graph",headers=None):
     conn=HTTPConnection(*server.server_address,timeout=90)
     try:
-        conn.request("POST",route,data,{"Content-Type":mime,"X-PDF-Intake":"1"})
+        conn.request("POST",route,data,{"Content-Type":mime,"X-PDF-Intake":"1",**(headers or {})})
         response=conn.getresponse()
         body=response.read()
         content=response.headers.get_content_type()
@@ -271,6 +272,24 @@ def run(server,tmp,probe=False,verify_vult=False):
         rows.append(row("rheostat",case,"kicad_xml",xml,status,"vult_source",
                         pin_contacts=sum(len(pins) for _,pins in reference.values()),
                         oracle="KiCad OrCAD export",vult_sha256=digest(code)))
+    native=export_xml((K/"rc.kicad_sch").read_bytes())
+    renamed=native.replace(b'name="/IN"',b'name="/AUDIO_IN"').replace(
+        b'name="/OUT"',b'name="/AUDIO_OUT"').replace(b'name="/GND"',b'name="/AGND"')
+    bindings={"in":"/AUDIO_IN","out":"/AUDIO_OUT","return":"/AGND"}
+    mime="application/vnd.kicad.netlist+xml"
+    status,_,offer=post(server,renamed,mime)
+    assert status==200 and no_dsp(offer) and set(offer["port_binding_required"]["nets"])==set(bindings.values())
+    rows.append(row("native_ports","before_confirmation","kicad_xml",renamed,status,"port_selection_only"))
+    proof={"source_sha256":digest(renamed),"bindings":bindings}
+    header=quote(json.dumps({"source_sha256":proof["source_sha256"],**bindings}),safe="")
+    status,_,bound=post(server,renamed,mime,headers={"X-KiCad-Ports":header})
+    baseline,_,canonical=post(server,native,mime)
+    assert baseline==status==200 and bound["netlist"]==canonical["netlist"]
+    assert bound["graph"]["native_ports"]==proof
+    code_status,code,_=post(server,bound["netlist"].encode(),"text/plain","/convert")
+    assert code_status==200 and b"filter_sample" in code
+    rows.append(row("native_ports","explicit_confirmation","kicad_xml",renamed,status,"vult_source",
+                    ports=bindings,vult_sha256=digest(code)))
     # Equal sample counts and exact underlying circuits for all three drawing forms.
     for family,stem in DRAWINGS:
         native=(K/(stem+".kicad_sch")).read_bytes()

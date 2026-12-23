@@ -17,6 +17,22 @@ Only the simple OrCAD records and value formats in these fixtures are covered. T
 
 Replotting `high_pass_short` exposed an ambiguity for labels centered on short leads. The vector reader can now resolve a tie only for two endpoints of one wire and an upright KiCad label whose origin matches a unique endpoint within 0.15 PDF points. A separate [regression](../tests/test_kicad_fixture.py) plots three variants and checks that detaching the ground label by 0.25 mm blocks import.
 
+## Signal ports with different labels
+
+KiCad XML designs with unambiguous **IN**, **OUT**, and **GND** still open
+directly. For other names, Studio can ask for the exact input, output
+and return nets after checking the symbols and contacts. Choose three
+distinct nets, then select **Apply ports**. Picking values alone does
+not send another request or replace the active circuit.
+
+The picker does not infer a connector's purpose or join ground domains.
+Recognizable power-rail labels are excluded; any unassigned open
+contact, unsupported device or invalid circuit remains blocked. The
+choice binds to the original XML bytes, and the recognized-graph
+download records the original net names and source digest. The
+ordinary Vult export uses the normalized circuit with those roles.
+No KiCad executable runs when XML is uploaded.
+
 ## One strapped potentiometer in an RC ladder
 
 Export a single-sheet KiCad XML netlist with **IN**, **OUT**, and **GND**

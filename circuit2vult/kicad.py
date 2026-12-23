@@ -1,12 +1,14 @@
 """Read single-sheet KiCad connectivity without inferring pins from drawing geometry."""
 
 from pathlib import Path
+from hashlib import sha256
+import math
 import re
 import subprocess
 from tempfile import TemporaryDirectory
 from xml.etree import ElementTree
 
-from circuit2dsp.circuit_graph import parse_netlist
+from circuit2dsp.circuit_graph import SCALE, parse_netlist
 from circuit2dsp.diodes import MODELS
 
 
@@ -14,6 +16,9 @@ from circuit2dsp.diodes import MODELS
 POT_SYMBOL = ("Device", "R_Potentiometer")
 POT_PINS = ("1", "2", "3")
 POT_SIM_FIELDS = {"Sim.Device": "R", "Sim.Type": "POT", "Sim.Pins": "1=r0 2=wiper 3=r1"}
+CANONICAL_PORTS = {"in":"in", "out":"out", "gnd":"return", "0":"return"}
+ROLE_NODES = {"in":"in", "out":"out", "return":"0"}
+MAX_PORT_CHOICES = 64
 # KiCad labels are EDA engineering notation, not raw SPICE tokens. In
 # particular, upper-case M is mega here, while bare M in SPICE is milli.
 PASSIVE_UNITS = {"R": r"(?:[Ωω]|(?i:ohms?))", "C": "F", "L": "H"}
@@ -50,9 +55,54 @@ def kicad_passive_literal(value, kind):
 
 def component_value(literal, ref, kind):
     try:
-        return kicad_passive_literal(literal, kind)
+        value = kicad_passive_literal(literal, kind)
+        parsed = re.fullmatch(rf"({EDA_DECIMAL})(meg|[gkmunp]?)",value)
+        magnitude = float(parsed[1]) * SCALE[parsed[2]]
+        if not math.isfinite(magnitude) or magnitude <= 0:
+            raise ValueError("Component values must be finite and positive.")
+        return value
     except ValueError as exc:
         raise ValueError(f"{ref}: {exc}") from exc
+
+
+class KiCadPortsRequired(ValueError):
+    def __init__(self, choices, suggested):
+        super().__init__("Label the KiCad ports IN, OUT and GND, or choose their nets in Studio.")
+        self.choices = choices
+        self.suggested = suggested
+
+
+def available_port(name):
+    base = name.rsplit("/", 1)[-1]
+    return (bool(base) and len(name.encode("utf-8")) <= 128 and name.isprintable()
+            and not re.fullmatch(
+                r"(?i:[+−-].+|V[+−-]|V(?:CC|DD|EE|SS|BAT|BUS|REF)(?:[0-9_].*)?|"
+                r"(?:AV|DV)(?:CC|DD|EE|SS)(?:[0-9_].*)?|\d+(?:\.\d+)?V(?:[0-9_].*)?)",base))
+
+
+def choose_port_nets(counts, bindings):
+    grouped = {role: [] for role in ROLE_NODES}
+    for name in counts:
+        role = CANONICAL_PORTS.get(name.removeprefix("/").lower())
+        if role is not None:
+            grouped[role].append(name)
+    suggested = {role: names[0] for role, names in grouped.items() if len(names) == 1}
+    if bindings is None and len(suggested) == 3:
+        return suggested
+    options = [name for name in counts if available_port(name)]
+    if bindings is None:
+        if len(options) > MAX_PORT_CHOICES or len(options) < 3:
+            raise ValueError("Label the KiCad ports IN, OUT and GND.")
+        singletons = {name for name,n in counts.items() if n == 1}
+        if len(singletons) > 3 or not singletons.issubset(options):
+            raise ValueError("Open KiCad nets remain outside a supported three-port circuit.")
+        raise KiCadPortsRequired(options,suggested)
+    if (set(bindings) != set(ROLE_NODES) or not all(isinstance(n,str) for n in bindings.values())
+            or len(set(bindings.values())) != 3):
+        raise ValueError("Choose three distinct KiCad nets for input, output and return.")
+    if any(name not in options for name in bindings.values()):
+        raise ValueError("Choose existing signal nets, not power rails, for the KiCad ports.")
+    return bindings
 
 DIODE_MODELS = {"D": MODELS.keys(), "D_Schottky": {"dschottky"}, "LED": {"dred"}}
 
@@ -137,7 +187,7 @@ def check_rheostat_symbol(part, ref, symbol, lib_pins, declarations):
             raise ValueError(f"{ref} has an unsupported simulation override: {name}.")
 
 
-def read_kicad(data, *, custom_diodes=None):
+def read_kicad(data, *, custom_diodes=None, port_bindings=None):
     root = parse_kicad_xml(data)
     if root.tag != "export" or len(root.findall("design/sheet")) != 1:
         raise ValueError("Expected a single-sheet KiCad XML netlist.")
@@ -204,19 +254,16 @@ def read_kicad(data, *, custom_diodes=None):
         key = (*symbols[contact.get("ref")], number)
         return bool(name) and function == f"{name}_{number}" and lib_pins.get(key) == expected
 
-    # Preserve named ports, giving each other net a unique SPICE-safe identifier.
-    nets, pins, used = {}, {}, set()
-    ports = {"in": "in", "out": "out", "gnd": "0", "0": "0"}
+    # Validate numbered contacts before offering any choice of model ports.
+    counts, pins = {}, {}
     for net in root.findall("nets/net"):
         name = net.get("name", "")
-        node = ports.get(name.removeprefix("/").lower(), f"n{len(nets)}")
-        if not name or name in nets or node in used or name.startswith("unconnected-"):
+        if not name or name != name.strip() or name in counts or name.removeprefix("/").startswith("unconnected-"):
             raise ValueError(f"Ambiguous or unconnected KiCad net: {name}.")
         contacts = net.findall("node")
-        if not contacts or (node not in ports.values() and len(contacts) < 2):
+        if not contacts:
             raise ValueError(f"Open KiCad net: {name}.")
-        nets[name] = node
-        used.add(node)
+        counts[name] = len(contacts)
         for contact in contacts:
             ref, number = contact.get("ref"), contact.get("pin")
             key = (ref, number)
@@ -234,14 +281,27 @@ def read_kicad(data, *, custom_diodes=None):
             elif ref.startswith("D") and not matches_role(contact, ("passive", {"1": "K", "2": "A"}[number])):
                 raise ValueError(f"{ref} requires KiCad pin 1 (K) and pin 2 (A).")
             pins[key] = name
-    if not {"in", "out", "0"} <= used:
-        raise ValueError("Label the KiCad ports IN, OUT and GND.")
-
-    lines, origins = [], []
     for ref, literal in parts.items():
         numbers = POT_PINS if ref == rheostat or literal is None else ("1", "2")
         if any((ref, n) not in pins for n in numbers):
             raise ValueError(f"Missing KiCad pin on {ref}.")
+    if rheostat:
+        end1, wiper, end3 = (pins[rheostat,n] for n in POT_PINS)
+        if end1 == end3 or wiper not in (end1,end3):
+            raise ValueError(f"{rheostat} needs distinct end nets with pin 2 strapped to exactly one end.")
+    for ref, literal in parts.items():
+        if literal is not None and pins[ref,"1"] == pins[ref,"3" if ref == rheostat else "2"]:
+            raise ValueError(f"{ref} has both ends on one node.")
+    chosen = choose_port_nets(counts,port_bindings)
+    ports = {name: ROLE_NODES[role] for role,name in chosen.items()}
+    for name,size in counts.items():
+        if name not in ports and size < 2:
+            raise ValueError(f"Open KiCad net: {name}.")
+    nets = {name: ports.get(name,f"n{i}") for i,name in enumerate(counts)}
+
+    lines, origins = [], []
+    for ref, literal in parts.items():
+        numbers = POT_PINS if ref == rheostat or literal is None else ("1", "2")
         labels = {n: pins[ref, n] for n in numbers}
         origin = {"kind": "kicad", "page": 1, "reference": ref, "pin_nets": labels}
         if ref in native_values:
@@ -250,8 +310,6 @@ def read_kicad(data, *, custom_diodes=None):
         order = ("2", "1") if ref.startswith("D") else numbers
         modeled_ref = ref
         if ref == rheostat:
-            if labels["1"] == labels["3"] or labels["2"] not in (labels["1"], labels["3"]):
-                raise ValueError(f"{ref} needs distinct end nets with pin 2 strapped to exactly one end.")
             order = ("1", "3")
             modeled_ref = "VR" + ref[2:]
             origin["rheostat"] = {"wiper_pin": "2",
@@ -272,4 +330,6 @@ def read_kicad(data, *, custom_diodes=None):
         ladder_source(graph)
     for part, origin in zip(graph["components"], origins, strict=True):
         part["origin"] = origin
+    if port_bindings is not None:
+        graph["native_ports"] = {"bindings": chosen, "source_sha256": sha256(data).hexdigest()}
     return graph
