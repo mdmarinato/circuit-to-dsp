@@ -46,7 +46,12 @@ def read_graph(path, data, digest):
         return read_design(path, data)
 
     try:
-        proposal = propose_scan(path, {"automatic": True, "pdf_sha256": digest})
+        # Preserve the bytes used for the recorded digest even if a watched
+        # file is replaced while the external image reader is opening it.
+        with TemporaryDirectory() as work:
+            snapshot = Path(work) / ("input" + path.suffix)
+            snapshot.write_bytes(data)
+            proposal = propose_scan(snapshot, {"automatic": True, "pdf_sha256": digest})
     except ModuleNotFoundError as exc:
         if exc.name != "cv2":
             raise
