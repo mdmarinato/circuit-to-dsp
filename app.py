@@ -23,6 +23,7 @@ from circuit2vult.compressor_upload import compressor_artifacts, is_compressor_c
 from circuit2vult.drive_upload import drive_artifacts, is_drive_candidate
 from circuit2vult.kicad import inspect_kicad_xml, read_kicad
 from circuit2vult.kicad_drive import drive_kicad_artifacts
+from circuit2vult.memory_upload import leveler_artifacts, is_leveler_candidate
 from circuit2vult.synth_upload import is_schmitt_candidate, synth_artifacts
 from circuit2dsp.circuit_graph import missing_models, parse_netlist, parse_text_netlist, to_netlist
 from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_graph, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
@@ -357,6 +358,13 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     return
             markdown = mime in ("text/markdown", "text/x-markdown")
             text_input = not pdf_input and (mime == "text/plain" or markdown)
+            if route == "/circuit-graph" and text_input and not markdown and is_leveler_candidate(data):
+                try:
+                    result = leveler_artifacts(data)
+                except ValueError as exc:
+                    raise ValueError(f"Unsupported two-reservoir leveler: {exc}") from exc
+                self.reply_json(200, result)
+                return
             if route == "/circuit-graph" and text_input and not markdown and is_compressor_candidate(data):
                 try:
                     result = compressor_artifacts(data)

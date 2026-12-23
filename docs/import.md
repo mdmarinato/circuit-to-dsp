@@ -77,3 +77,7 @@ The [native diode drive profile](factory-drive.md) accepts a custom
 static diode model in one exact antiparallel topology and adds a paired
 audition and C99 export. Other diode topologies use the existing Vult path
 where supported.
+
+The [two-reservoir leveler](factory-leveler.md) is a distinct native dynamics
+profile with history-dependent recovery. It creates paired audition WAVs
+and C99 from its explicit SPICE topology.

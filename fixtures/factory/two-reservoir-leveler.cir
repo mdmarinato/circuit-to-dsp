@@ -1,0 +1,9 @@
+Original two-reservoir leveler, not a commercial optical-unit model
+Bmag rect 0 v=abs(v(in))
+Rfast rect fast 35k
+Cfast fast 0 1u
+Rslow rect slow 650k
+Cslow slow 0 1u
+Bgain gain 0 v=exp(-1.8*v(fast)-0.85*v(slow))
+Bout out 0 v=v(in)*v(gain)
+.end

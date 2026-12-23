@@ -22,6 +22,7 @@ if __name__ == "__main__":
                     ("check_compressor_browser.cjs", "feedforward-compressor.cir"),
                     ("check_drive_browser.cjs", "antiparallel-drive.cir"),
                     ("check_drive_browser.cjs", "../kicad/diode_drive.xml"),
+                    ("check_drive_browser.cjs", "two-reservoir-leveler.cir"),
                 ):
                     subprocess.run([
                         "node", ROOT / "scripts" / smoke,

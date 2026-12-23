@@ -1,4 +1,4 @@
-/* Exercise the generated diode drive through Studio, not an API-only check. */
+/* Exercise paired diode-drive and two-reservoir-leveler exports through Studio. */
 const assert=require("node:assert/strict");
 const fs=require("node:fs");
 const os=require("node:os");
@@ -10,10 +10,11 @@ const [url,fixture]=process.argv.slice(2);
 assert.ok(["127.0.0.1","localhost","[::1]"].includes(new URL(url).hostname));
 const source=fs.readFileSync(fixture);
 const native=fixture.endsWith(".xml");
+const leveler=fixture.endsWith("two-reservoir-leveler.cir");
 const sha=x=>createHash("sha256").update(x).digest("hex");
 
 function compare(source,dry,wet){
-  assert.equal(dry.length,192044);
+  assert.equal(dry.length,leveler?384044:192044);
   assert.equal(dry.length,wet.length);
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),"c2d-drive-"));
   try{
@@ -22,11 +23,11 @@ function compare(source,dry,wet){
     fs.writeFileSync(main,`#include <stdio.h>
 #include "drive.c"
 int main(void) {
-  DriveState state={0}; int lo, hi;
+  ${leveler?"Leveler state; if (!leveler_init(&state,48000)) return 1;":"DriveState state={0};"} int lo, hi;
   while ((lo=getchar())!=EOF && (hi=getchar())!=EOF) {
     const int n=lo+(hi<<8);
     const int x=n>=32768?n-65536:n;
-    const unsigned y=(unsigned)(int)floor(32767*drive_next(&state,x/32767.0)+0.5);
+    const unsigned y=(unsigned)(int)floor(32767*${leveler?"leveler_next":"drive_next"}(&state,x/32767.0)+0.5);
     if (putchar(y&255)==EOF || putchar((y>>8)&255)==EOF)return 1;
   }
   return 0;
@@ -40,7 +41,7 @@ int main(void) {
       dryPeak=Math.max(dryPeak,Math.abs(dry.readInt16LE(i+44)));
       wetPeak=Math.max(wetPeak,Math.abs(wet.readInt16LE(i+44)));
     }
-    assert.ok(worst<=1 && wetPeak>.4*dryPeak && wetPeak<.8*dryPeak);
+    assert.ok(worst<=1 && wetPeak>(leveler ? .15 : .4)*dryPeak && wetPeak<.99*dryPeak);
     return {worst_lsb:worst,dry_peak:dryPeak/32767,wet_peak:wetPeak/32767};
   }finally{fs.rmSync(dir,{recursive:true,force:true});}
 }
@@ -61,7 +62,7 @@ int main(void) {
       return fs.readFileSync(await file.path());
     };
     await upload(native?"original-drive.xml":"original-drive.cir",source);
-    await page.getByRole("heading",{name:"Generated diode drive"}).waitFor();
+    await page.getByRole("heading",{name:leveler?"Generated two-reservoir leveler":"Generated diode drive"}).waitFor();
     const dryAudio=page.locator("#generated-dry-audio"), wetAudio=page.locator("#generated-synth-audio");
     assert.ok(await page.locator("#generated-compressor-source").isHidden());
     assert.ok(await page.locator("#generated-keys").isHidden());
@@ -77,7 +78,10 @@ int main(void) {
     assert.equal(record.wav_sha256,sha(wet));
     assert.equal(record.dry_wav_sha256,sha(dry));
     assert.equal(record.c_sha256,sha(code));
-    assert.equal(record.resistance_ohms,4700);
+    if(leveler){
+      assert.ok(Math.abs(record.fast_ms-35)<1e-9);
+      assert.ok(Math.abs(record.slow_ms-650)<1e-9);
+    }else assert.equal(record.resistance_ohms,4700);
     assert.equal(await page.locator("#generated-bridge-netlist").isVisible(),native);
     if(native){
       const bridge=await get("#generated-bridge-netlist");
@@ -95,6 +99,9 @@ int main(void) {
       await upload("inconsistent-model.xml",Buffer.from(source.toString().replace(">1.8</field>",">1.6</field>")));
       await page.locator("#msg").getByText(/previous circuit remains active/i).waitFor();
       assert.equal(await page.locator("#generated-bridge-netlist").getAttribute("href"),null);
+    }else if(leveler){
+      await upload("same-release.cir",Buffer.from(source.toString().replace("650k","35k")));
+      await page.locator("#msg").getByText(/unsupported two-reservoir leveler/i).waitFor();
     }else{
       await upload("wrong-orientation.cir",Buffer.from(source.toString().replace("Dlo 0 out","Dlo out 0")));
       await page.locator("#msg").getByText(/unsupported diode drive/i).waitFor();

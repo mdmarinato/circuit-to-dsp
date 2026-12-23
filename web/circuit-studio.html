@@ -2042,7 +2042,8 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
   releaseGeneratedMedia();
   const isCompressor=model.kind==='generated_compressor';
   const isDrive=model.kind==='generated_drive';
-  const paired=isCompressor||isDrive;
+  const isLeveler=model.kind==='generated_leveler';
+  const paired=isCompressor||isDrive||isLeveler;
   const record={...model};
   delete record.wav;
   delete record.dry_wav;
@@ -2084,7 +2085,7 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
     $('#generated-voice-c').href=url;
   }
   $('#generated-synth-record').href=synthUrls[2];
-  const stem=isCompressor?'compressor':isDrive?'diode-drive':'schmitt';
+  const stem=isCompressor?'compressor':isDrive?'diode-drive':isLeveler?'two-reservoir-leveler':'schmitt';
   $('#generated-dry-wav').download=stem+'-dry.wav';
   $('#generated-synth-wav').download=stem+(paired?'-wet.wav':'-preview.wav');
   $('#generated-synth-c').download=stem+'-audio.c';
@@ -2093,11 +2094,13 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
   const params=isCompressor?
     model.attack_ms.toFixed(1)+' ms attack · '+model.release_ms.toFixed(1)+' ms release · '+model.ratio.toFixed(2)+':1':
     isDrive?(model.resistance_ohms/1000).toPrecision(3)+' kΩ · opposed diode pair':
+    isLeveler?model.fast_ms.toFixed(1)+' / '+model.slow_ms.toFixed(1)+' ms · fast / slow exposure':
     model.frequency_hz.toFixed(2)+' Hz';
   $('#generated-synth-summary').textContent=params+' · '+(model.sample_rate_hz/1000)+' kHz · '+model.duration_s+' s';
   $('#generated-audio-scope').textContent=isCompressor?
     ('Generic mono compressor on '+(userWav?'your WAV':'a built-in test signal')+', not an optical hardware model or plugin. The previous circuit remains available.'):
     isDrive?'Built-in dry and processed test signal. Static diode model with alias reduction, no pedal or hardware emulation.':
+    isLeveler?'Built-in dry and processed test signal. An original dual-exposure model, not a capture of an optical device or a DAW plugin.':
     'The preview WAV and fixed-pitch C99 are unchanged. Playable C99 transposes the same modeled cycle as the Studio keyboard. It does not retune the electrical circuit or provide a MIDI/DAW plugin.';
   $('#generated-synth').hidden=false;
 }
@@ -2138,6 +2141,7 @@ const importTitles={
   synth:'Oscillator generated',
   compressor:'Compressor generated',
   drive:'Diode drive generated',
+  leveler:'Two-reservoir leveler generated',
   review:'Needs your review',
   unsupported:'Circuit could not be converted',
   failed:'Could not open this file',
@@ -2226,7 +2230,7 @@ async function openFile(file){
     const type=uploadType(file);
     const model=hostedStudio?await hostedGraph(file,type,request.signal):{netlist:await localNetlist(file,type)};
     if(version!==uploadVersion || request.signal.aborted)return;
-    if(['generated_schmitt','generated_compressor','generated_drive'].includes(model?.kind)){
+    if(['generated_schmitt','generated_compressor','generated_drive','generated_leveler'].includes(model?.kind)){
       const artifacts=await generatedSynthBytes(model,file);
       if(version!==uploadVersion || request.signal.aborted)return;
       if(model.kind==='generated_compressor')currentCompressor={model,artifacts};
@@ -2237,6 +2241,8 @@ async function openFile(file){
         setImportState('drive',model.source_format==='kicad_xml'?
           'KiCad connections and literal diode model recognized. Compare the signals below or download the recognized netlist.':
           'Opposed diode pair recognized. Compare the dry and processed test signals below.');
+      else if(model.kind==='generated_leveler')
+        setImportState('leveler','Two exposure paths recognized. Compare the dry and processed test signals below.');
       else
         setImportState('synth','Schmitt topology recognized. Listen below or download the generated files.');
       return;
