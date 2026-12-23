@@ -1,7 +1,8 @@
-"""Build mono or stereo VST3, CLAP and LADSPA effects from a trusted local Studio export."""
+"""Build VST3, CLAP and LADSPA effects from a trusted local Studio model."""
 
 import argparse
 from hashlib import sha256
+import json
 from pathlib import Path
 import os
 import re
@@ -12,14 +13,12 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 DPF_REV = "4238e1c7f0351bbe488d79f0899c540543ac7583"
+sys.path.insert(0, str(ROOT))
+from circuit2vult.memory_factory import (LEVELER_STATE_DECLARATION, MAX_BYTES,
+                                       compile_leveler, emit_leveler_c)
 
 
-def generate(source, work, stereo=False, editor=False):
-    """Use fixed compilation paths and derive the plugin identity from its source."""
-    raw = source.read_bytes()
-    key = sha256(raw + (b"\x00stereo" if stereo else b"")).hexdigest()
-    label = re.sub("[^a-zA-Z0-9]", "", source.stem)[:25] or "Effect"
-    name = "C2" + label + key[:8]
+def prepare_vult(raw, work):
     (work / "Circuit.vult").write_bytes(raw)
     compiler = ROOT / "node_modules/vult/vultc.js"
     subprocess.run(
@@ -36,6 +35,68 @@ def generate(source, work, stereo=False, editor=False):
     stateful = "Circuit_process_type" in header
     if not re.search(r"float Circuit_process\((?:Circuit__ctx_type_\d+ &_ctx, )?float \w+\)", header):
         raise ValueError("Export a mono Circuit2DSP Vult process with one real input.")
+    return stateful
+
+
+def read_leveler_circuit(source):
+    if source.suffix.lower() != ".cir":
+        raise ValueError("Supply a two-reservoir leveler .cir file, not C or Vult source.")
+    with source.open("rb") as file:
+        return file.read(MAX_BYTES + 1)
+
+
+def prepare_leveler(raw, work):
+    # The only native C here comes from the bounded, literal recognizer
+    # used by Studio. No user-provided C or external SPICE model is built.
+    model = compile_leveler(raw)
+    code = emit_leveler_c(model).encode("ascii")
+    (work / "leveler-generated.c").write_bytes(code)
+    # Use the same struct declaration as the emitted C99 translation unit.
+    (work / "circuit.h").write_text(f"""#pragma once
+extern "C" {{
+{LEVELER_STATE_DECLARATION}
+int leveler_init(Leveler* state, double rate);
+double leveler_next(Leveler* state, double sample);
+}}
+using Circuit_process_type = Leveler;
+inline void Circuit_process_init(Circuit_process_type& state) {{
+    leveler_init(&state, 48000.0);
+}}
+inline float Circuit_process(Circuit_process_type& state, float sample) {{
+    return static_cast<float>(leveler_next(&state, sample));
+}}
+""")
+    return code
+
+
+def generate(source, work, stereo=False, editor=False, *, leveler=False):
+    """Use fixed compilation paths and derive the plugin identity from its source."""
+    if leveler:
+        if stereo or editor:
+            raise ValueError("The generated leveler preview supports a headless mono build only.")
+        raw = read_leveler_circuit(source)
+        code = prepare_leveler(raw, work)
+        key = sha256(b"circuit2dsp-leveler-mono-48k-v1\x00" + sha256(raw).digest() + code).hexdigest()
+        stateful, files = True, "Processor.cpp leveler-generated.c"
+    else:
+        raw = source.read_bytes()
+        key = sha256(raw + (b"\x00stereo" if stereo else b"")).hexdigest()
+        stateful, files = prepare_vult(raw, work), "Processor.cpp circuit.cpp"
+    label = re.sub("[^a-zA-Z0-9]", "", source.stem)[:25] or "Effect"
+    name = "C2" + label + key[:8]
+    if leveler:
+        (work / f"{name}.build.json").write_text(json.dumps({
+            "schema_version": 1,
+            "profile": "two_reservoir_leveler",
+            "plugin_name": name,
+            "plugin_identity_sha256": key,
+            "source_sha256": sha256(raw).hexdigest(),
+            "generated_c99_sha256": sha256(code).hexdigest(),
+            "dpf_revision": DPF_REV,
+            "channels": 1,
+            "processing_rate_hz": 48000,
+            "other_rates": "bypass",
+        }, indent=2) + "\n")
     (work / "DistrhoPluginInfo.h").write_text(f"""#pragma once
 #define DISTRHO_PLUGIN_BRAND "Circuit2DSP"
 #define DISTRHO_PLUGIN_NAME "{name}"
@@ -54,12 +115,13 @@ def generate(source, work, stereo=False, editor=False):
     for file in ("Processor.cpp", "vultin.h", "Editor.cpp"):
         shutil.copyfile(ROOT / "plugins" / file, work / file)
     (work / "Makefile").write_text(f"""NAME = {name}
-FILES_DSP = Processor.cpp circuit.cpp
+FILES_DSP = {files}
 FILES_UI = {"Editor.cpp" if editor else ""}
 DPF_BUILD_DIR = obj
 DPF_TARGET_DIR = bin
 include dpf/Makefile.plugins.mk
 BUILD_CXX_FLAGS += -fno-fast-math
+{"BUILD_C_FLAGS += -std=c99 -fno-fast-math" if leveler else ""}
 ifeq ($(OS),Windows_NT)
 LINK_FLAGS += -static -static-libgcc -static-libstdc++
 endif
@@ -67,7 +129,9 @@ endif
     return name
 
 
-def build(source, dpf, output, stereo=False, editor=False):
+def build(source, dpf, output, stereo=False, editor=False, *, leveler=False):
+    if leveler and (stereo or editor):
+        raise ValueError("The generated leveler preview supports a headless mono build only.")
     if not (dpf / "Makefile.plugins.mk").is_file():
         raise ValueError(f"Supply --dpf with a DPF checkout at {DPF_REV}.")
     revision = subprocess.check_output(["git", "-C", dpf, "rev-parse", "HEAD"], text=True).strip()
@@ -82,10 +146,9 @@ def build(source, dpf, output, stereo=False, editor=False):
             [pkg_config, "--exists", "gl", "x11"]
         ).returncode:
             raise ValueError("Linux editors require pkg-config, OpenGL and X11 development files.")
-    output.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory() as folder:
         work = Path(folder)
-        name = generate(source, work, stereo, editor)
+        name = generate(source, work, stereo, editor, leveler=leveler)
         if os.name == "nt":
             shutil.copytree(dpf, work / "dpf", ignore=shutil.ignore_patterns(".git", "build", "bin"))
         else:
@@ -97,12 +160,16 @@ def build(source, dpf, output, stereo=False, editor=False):
         for suffix in (".vst3", ".clap"):
             if not (work / "bin" / (name + suffix)).exists():
                 raise ValueError("Build did not produce " + suffix)
+        output.mkdir(parents=True, exist_ok=True)
         for artifact in (work / "bin").iterdir():
             if artifact.is_dir():
                 shutil.copytree(artifact, output / artifact.name, dirs_exist_ok=True)
             else:
                 shutil.copy2(artifact, output)
         shutil.copyfile(dpf / "LICENSE", output / "DPF-LICENSE.txt")
+        if leveler:
+            shutil.copyfile(work / "leveler-generated.c", output / f"{name}.c")
+            shutil.copyfile(work / f"{name}.build.json", output / f"{name}.build.json")
         print(f"Built {name} in {output}. Use a 48 kHz session.")
         return name
 
@@ -114,8 +181,10 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, default=ROOT / "build/plugins")
     parser.add_argument("--stereo", action="store_true", help="Use independent left and right circuits.")
     parser.add_argument("--editor", action="store_true", help="Embed the NanoVG gain and mix editor.")
+    parser.add_argument("--leveler", action="store_true",
+                        help="Build the recognized two-reservoir leveler .cir as a headless mono effect.")
     args = parser.parse_args()
     try:
-        build(args.source, args.dpf, args.output, args.stereo, args.editor)
+        build(args.source, args.dpf, args.output, args.stereo, args.editor, leveler=args.leveler)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Plugin build failed: {error}\n")

@@ -19,6 +19,39 @@ python3 scripts/build_plugin.py web/references/differential_drive.vult --dpf bui
 3. Add the appropriate location to your host's plugin search path or copy the entire `.vst3` directory to `~/.vst3/`, the `.clap` file to `~/.clap/` or the `-ladspa.so` file to `~/.ladspa/`. The default output is `build/plugins/`. Rescan and search for the printed name starting with **C2**.
 4. Start a 48 kHz mono track at low volume. Automate **Wet** from 0 to 1. Other sample rates pass through unchanged. The generated processor mixes the original sample with the Vult output, smooths the mix over about 5 ms, silences nonfinite results and limits the result to ±1. A full-scale input sample corresponds to one input unit in the exported code. Voltage probes can clip. Reduce input gain before testing.
 
+## Native two-reservoir leveler preview
+
+Use the original [leveler circuit](factory-leveler.md), not a downloaded
+C file. With the same pinned DPF checkout, run:
+
+```bash
+python3 scripts/build_plugin.py fixtures/factory/two-reservoir-leveler.cir \
+  --leveler --dpf build/dpf --output build/leveler
+```
+
+This local mode parses only the supported two-reservoir topology and
+recreates the exact C99 available from Studio. It does not accept
+arbitrary C, execute SPICE, or send code to a server. The output includes
+the generated C99 and a build manifest with its SHA-256 and the circuit's
+SHA-256. The mono, headless plugin exposes **Wet**, **Input gain** and
+**Output gain**. Recovery constants are fixed by the source circuit.
+Processing is at 48 kHz; other rates are bypassed, not resampled.
+
+The Linux host check compares CLAP and VST3 output sample-for-sample
+against separately compiled C99 from Studio, checks fresh and reactivated
+CLAP instances and checks the bypass behavior at 44.1 and 96 kHz.
+It also checks the VST3 mix and gain controls after the smoothing settles.
+Use the same Pedalboard dependency described below:
+
+```bash
+python3 scripts/check_leveler_plugin.py --dpf build/dpf --out build/leveler-check
+```
+
+Choose a new output directory for this qualification. It is a Linux
+test-host result, not a session test in a DAW, optical hardware parity,
+or a signed release. The existing DPF lifetime warnings may appear
+when the VST3 test host unloads the plugin.
+
 ## Stereo and editor
 
 For independent stereo processing and a native gain and mix editor, initialize the pinned graphics submodule and build a separate bundle.

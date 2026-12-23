@@ -10,6 +10,7 @@ from .schmitt_factory import MAX_BYTES, positive
 
 
 GAIN = rf"v=exp\(-({VALUE})\*v\(({NODE})\)-({VALUE})\*v\(({NODE})\)\)"
+LEVELER_STATE_DECLARATION = "typedef struct {double fast, slow, a, b;} Leveler;"
 
 
 @dataclass(frozen=True)
@@ -74,7 +75,7 @@ def emit_leveler_c(m: Leveler):
  * Output gain uses pre-update states; the input is then held for one sample.
  */
 #include <math.h>
-typedef struct {{double fast, slow, a, b;}} Leveler;
+{LEVELER_STATE_DECLARATION}
 
 int leveler_init(Leveler *s,double rate) {{
     if (!s || !isfinite(rate) || rate<44100 || rate>96000) return 0;

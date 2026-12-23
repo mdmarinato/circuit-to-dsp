@@ -14,6 +14,7 @@ CHECKS=(
     ("compressor", ("scripts/check_factory_compressor.py",)),
     ("drive", ("scripts/check_factory_drive.py",)),
     ("leveler", ("scripts/check_factory_leveler.py",)),
+    ("leveler_plugin_source", ("-m","unittest","discover","-s","tests","-p","test_leveler_plugin.py")),
     ("timer_pair", ("scripts/check_factory_timer_pair.py",)),
     ("uploads", ("-m","unittest","discover","-s","tests","-p","test_*_upload.py")),
     ("raster", ("-m","unittest","discover","-s","tests","-p","test_passive_scan.py")),
