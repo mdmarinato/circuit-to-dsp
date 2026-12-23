@@ -774,12 +774,12 @@ function moveProbe(node){
   syncProbeNodes(node);
   $('#probe-node').value=node;
   $('#pn').textContent=nm(node);
-  gen();
+  gen({preserveSavedRuns:true});
 }
 $('#probe-node').addEventListener('change',e=>moveProbe(Number(e.target.value)));
-function gen(){
+function gen(options){
  resetMeasurement();
- invalidateAnalysis();
+ invalidateAnalysis(options);
  updateParts();
  $('#circuit-summary').textContent=C.map(c=>c.k==='O'
    ? `${c.n}: output ${nm(c.o)}, negative input ${nm(c.a)}, positive input ${nm(c.b)}`

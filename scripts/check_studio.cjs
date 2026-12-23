@@ -619,7 +619,25 @@ async function main() {
     await page.waitForFunction(()=>comparisonEvidence?.mode==="runs");
     const comparisonWait=page.waitForEvent("download");
     await page.click("#save-comparison");
-    const comparison=JSON.parse(fs.readFileSync(await (await comparisonWait).path()));
+    const comparisonBytes=fs.readFileSync(await (await comparisonWait).path());
+    const comparison=JSON.parse(comparisonBytes);
+    const originalWave=await page.inputValue("#wave");
+    const pitch=page.locator("#freq");
+    for (const change of [
+      () => page.selectOption("#probe-node",{label:"IN"}),
+      () => page.selectOption("#wave",originalWave==="square"?"sine":"square"),
+      () => pitch.press("ArrowRight"),
+    ]) {
+      await change();
+      assert.equal(await page.inputValue("#mode"),"runs");
+      const pending=page.waitForEvent("download");
+      await page.click("#save-comparison");
+      assert.deepEqual(fs.readFileSync(await (await pending).path()),comparisonBytes);
+    }
+    await pitch.press("ArrowLeft");
+    await page.selectOption("#probe-node",{label:"OUT"});
+    await page.selectOption("#wave",originalWave);
+    await page.waitForFunction(()=>measurement !== null);
     const reportWait=page.waitForEvent("download");
     await page.click("#report");
     const report=JSON.parse(fs.readFileSync(await (await reportWait).path()));
@@ -634,6 +652,12 @@ async function main() {
     assert.equal(report.runs[1].validation.fidelity,"Passed");
     assert.equal(report.runs[2].validation,null);
     assert.ok(report.runs[1].analysis.minus_3db_hz[0]>150);
+    await page.selectOption("#mode","io");
+    await page.click("#prepare");
+    await page.locator("#save-comparison").waitFor();
+    await pitch.press("ArrowRight");
+    assert.ok(await page.locator("#save-comparison").isHidden());
+    await pitch.press("ArrowLeft");
     await page.click("#history-tab");
     const pendingCSV=page.waitForEvent("download");
     await page.click("#csv");
