@@ -139,6 +139,18 @@ def export_xml(data):
         return (Path(tmp) / "circuit.xml").read_bytes()
 
 
+LEGACY_SCHEMATIC_MESSAGE = (
+    "This is a legacy KiCad schematic (.sch), not a netlist. Open it with a compatible "
+    "KiCad version and matching symbol libraries, verify the connections, then export non-empty KiCad XML. "
+    "If the source cannot be opened reliably, request a current XML netlist from its author."
+)
+
+
+def is_legacy_kicad_schematic(data):
+    head = data[:96].removeprefix(b"\xef\xbb\xbf").split(b"\n", 1)[0].removesuffix(b"\r")
+    return re.fullmatch(rb"EESchema Schematic File Version [0-9]{1,3}", head) is not None
+
+
 def parse_kicad_xml(data):
     text = data.decode("utf-8-sig")
     if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", text, re.IGNORECASE):
@@ -158,6 +170,12 @@ def inspect_kicad_xml(data):
             or len(root.findall("components")) != 1 or len(root.findall("nets")) != 1):
         raise ValueError("Expected a single-sheet KiCad XML netlist.")
 
+    if not root.findall("components/comp") and not root.findall("nets/net"):
+        raise ValueError(
+            "The KiCad XML export is empty: no components or nets. Open the original schematic "
+            "in a compatible KiCad version with matching libraries, verify the connections, then export XML again. "
+            "If the source cannot be opened reliably, request a current XML netlist from its author."
+        )
     refs, names, pins = set(), set(), set()
     for part in root.findall("components/comp"):
         ref = part.get("ref", "")

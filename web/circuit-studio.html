@@ -1385,6 +1385,8 @@ if(hostedStudio){
 }
 const kicadXmlType='application/vnd.kicad.netlist+xml';
 const isDipTraceSchematic=file=>/\.dch$/i.test(file.name);
+const isLegacySchematicName=file=>/\.sch$/i.test(file.name);
+const legacyKiCadMessage='This is a legacy KiCad schematic (.sch), not a netlist. Open it with a compatible KiCad version and matching symbol libraries, verify the connections, then export non-empty KiCad XML. If the source cannot be opened reliably, request a current XML netlist from its author.';
 function uploadType(file){
   const extension=file.name.toLowerCase().split('.').pop();
   if(isDipTraceSchematic(file))throw Error('DipTrace .dch schematics are not supported directly. Export or print the schematic to PDF, or use a compatible SPICE netlist (.cir).');
@@ -2705,7 +2707,7 @@ $('#cancel-upload').onclick=()=>{
   $('#convert-file').focus();
 };
 async function openFile(file){
-  if(file && !isDipTraceSchematic(file) && window.music?.accept(file))return;
+  if(file && !isDipTraceSchematic(file) && !isLegacySchematicName(file) && window.music?.accept(file))return;
   if(!file)return;
   cancelPendingUpload();
   const version=++uploadVersion;
@@ -2719,9 +2721,16 @@ async function openFile(file){
   }
   let type;
   try{
+    if(isLegacySchematicName(file)){
+      const head=await file.slice(0,96).text();
+      if(version!==uploadVersion)return;
+      if(/^EESchema Schematic File Version [0-9]{1,3}\r?(?:\n|$)/.test(head))
+        throw Error(legacyKiCadMessage);
+    }
     type=uploadType(file);
   }catch(error){
-    setImportState('unsupported',error.message+' The previous circuit remains active.');
+    if(version===uploadVersion)
+      setImportState('unsupported',error.message+' The previous circuit remains active.');
     return;
   }
   stopLive();

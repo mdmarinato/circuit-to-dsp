@@ -20,6 +20,16 @@ the schematic to PDF for inspection, or supply a compatible SPICE netlist.
 Choosing or dropping a .dch file does not upload it or replace the active
 circuit.
 
+Legacy KiCad `.sch` files are schematic sources, not netlists. Open the source
+with a compatible KiCad version and its matching symbol libraries (including
+the original `-cache.lib` when provided; see the [KiCad schematic editor
+manual](https://docs.kicad.org/10.0/en/eeschema/eeschema.html)). Verify its
+components and connections before exporting a non-empty KiCad XML netlist. A
+successful export command is not enough: an XML with no components or nets
+cannot establish circuit connectivity. If the schematic cannot be opened
+reliably, ask the author for a current XML export from the matching revision.
+Studio does not substitute symbols or upgrade the schematic automatically.
+
 Files can be up to 10 MB. PDFs are limited to 20 pages and standalone images to 20 megapixels. Markdown can contain one fenced `spice` or `netlist` block, or one `.netlist … .end` block. Close a netlist fence with the same fence character and at least its opening length. Studio can match the [published CGS26 board photo](references.md#cgs26-analog-logic). Other boards need a matching schematic or verified netlist. Low-resolution schematics may need a clearer source or manual review. [Tested scan conditions](scans.md#degraded-scan-benchmark) · [Optional local OCR fallback](scans.md#low-resolution-ocr-fallback)
 
 ## Automatic detection in the current source tree

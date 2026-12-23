@@ -48,6 +48,41 @@ class IntakeFormatsTests(TestCase):
                         self.assertEqual(set(body), {"message"})
                         self.assertIn("export or print it to PDF", body["message"])
 
+    def test_diagnose_exact_legacy_kicad_bytes_before_generic_mime(self):
+        header = b"EESchema Schematic File Version 4"
+        legacy = b"\xef\xbb\xbf" + header + b"\r\nEELAYER 30 0\r\n"
+        for mount in ("", "/circuit2vult"):
+            for route in ("/circuit-graph", "/convert", "/analyze", "/netlist"):
+                for content_type in ("application/octet-stream", "text/plain", "application/pdf"):
+                    with self.subTest(mount=mount, route=route, mime=content_type):
+                        status, body = self.post(mount + route, legacy, content_type)
+                        self.assertEqual(status, 415)
+                        self.assertEqual(set(body), {"message"})
+                        self.assertIn("legacy KiCad schematic", body["message"])
+                        self.assertIn("request a current XML netlist", body["message"])
+        near_miss = header + b" draft\n"
+        status, body = self.post("/circuit-graph", near_miss, "application/octet-stream")
+        self.assertEqual(status, 415)
+        self.assertNotIn("legacy KiCad", body["message"])
+        control = b".netlist\nR1 in out 10k\nC1 out 0 100n\n.end\n"
+        status, body = self.post("/circuit-graph", control, "text/plain")
+        self.assertEqual(status, 200)
+        self.assertIn("netlist", body)
+
+    def test_valid_empty_export_has_recovery_not_model_or_pdf_error(self):
+        empty = (b'<export><design><sheet number="1"/></design><components/>'
+                 b'<libparts/><nets/></export>')
+        for mount in ("", "/circuit2vult"):
+            status, body = self.post(mount + "/circuit-graph", empty, "application/vnd.kicad.netlist+xml")
+            self.assertEqual(status, 422)
+            self.assertIn("export is empty: no components or nets", body)
+            self.assertIn("request a current XML netlist", body)
+            malformed = empty.replace(b"<nets/>", b"")
+            status, body = self.post(mount + "/circuit-graph", malformed, "application/vnd.kicad.netlist+xml")
+            self.assertEqual(status, 422)
+            self.assertIn("Expected a single-sheet KiCad XML netlist.", body)
+            self.assertNotIn("export is empty", body)
+
     def test_kicad_xml_stays_recognized_but_requires_its_native_route(self):
         content_type = "application/vnd.kicad.netlist+xml"
         for mount in ("", "/circuit2vult"):

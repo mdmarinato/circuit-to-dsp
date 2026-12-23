@@ -22,7 +22,8 @@ from circuit2dsp.circuit_catalog import listed_examples, studio_records
 from circuit2vult.triage import page_summary
 from circuit2vult.compressor_upload import compressor_artifacts, is_compressor_candidate
 from circuit2vult.drive_upload import drive_artifacts, is_drive_candidate
-from circuit2vult.kicad import (KiCadConversionBlocked, KiCadPortsRequired, inspect_kicad_xml,
+from circuit2vult.kicad import (LEGACY_SCHEMATIC_MESSAGE, KiCadConversionBlocked, KiCadPortsRequired,
+                              inspect_kicad_xml, is_legacy_kicad_schematic,
                               physical_timer_pair_diagnostic, read_kicad)
 from circuit2vult.kicad_attenuator import inspect_attenuator, project_attenuator
 from circuit2vult.kicad_drive import drive_kicad_artifacts
@@ -369,6 +370,9 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 self.reply(413, "text/plain", "Upload a file of up to 10 MB.".encode())
                 return
             data = self.rfile.read(size)
+            if route in ("/circuit-graph", "/convert", "/analyze", "/netlist") and is_legacy_kicad_schematic(data):
+                self.reply_json(415, {"message": LEGACY_SCHEMATIC_MESSAGE})
+                return
             if route == "/wdf":
                 if len(data) > 8192:
                     raise ValueError("Use a fixed passive netlist up to 8 KB.")
