@@ -4,7 +4,8 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {createHash} = require("node:crypto");
 const {launchFactoryBrowser} = require("./factory_browser.cjs");
-const [url,out] = process.argv.slice(2);
+const [url,out,expectation] = process.argv.slice(2);
+assert.ok(["optional","required"].includes(expectation));
 const address = new URL(url);
 assert.equal(address.protocol,"http:");
 assert.equal(address.hostname,"127.0.0.1");
@@ -31,7 +32,20 @@ const sha=data=>createHash("sha256").update(data).digest("hex");
     await page.goto(url,{waitUntil:"networkidle"});
     await page.locator("#file").setInputFiles({name:"feedforward-compressor.cir",mimeType:"text/plain",buffer:source});
     await page.getByRole("heading",{name:"Generated feed-forward compressor"}).waitFor();
-    assert.ok(await page.locator("#generated-plugin-build").isHidden(),"Compressor must not advertise an unqualified plugin");
+    const card=page.locator("#generated-plugin-build");
+    const plugin=await card.isVisible();
+    if(expectation==="required") assert.ok(plugin,"Missing compressor plugin handoff");
+    let pluginSourceSha=null;
+    if(plugin){
+      await card.locator("summary").click();
+      const link=page.locator("#generated-plugin-circuit");
+      assert.match(await page.locator("#generated-plugin-command").textContent(),/--compressor\b/);
+      const pending=page.waitForEvent("download");
+      await link.click();
+      await (await pending).saveAs(path.join(out,"compressor-plugin.cir"));
+      pluginSourceSha=sha(fs.readFileSync(path.join(out,"compressor-plugin.cir")));
+      assert.equal((await page.locator("#generated-plugin-source-sha").textContent()).trim(),pluginSourceSha);
+    }
     const count=requests.length;
     await page.context().setOffline(true);
     await page.locator("#generated-input-wav").setInputFiles({name:"trial-take.wav",mimeType:"audio/wav",buffer:wav});
@@ -51,6 +65,6 @@ const sha=data=>createHash("sha256").update(data).digest("hex");
     assert.equal(record.source_sha256,sha(source)); assert.equal(record.dry_wav_sha256,sha(wav));
     assert.equal(record.wav_sha256,sha(downloads["processed.wav"])); assert.equal(record.c_sha256,sha(downloads["compressor.c"]));
     fs.writeFileSync(path.join(out,"compressor-evidence.json"),JSON.stringify({browser:browser.version(),frames,rate,
-      source_sha256:sha(source),local_requests:requests.length-count},null,2)+"\n",{flag:"wx"});
+      source_sha256:sha(source),local_requests:requests.length-count,plugin_source_sha256:pluginSourceSha},null,2)+"\n",{flag:"wx"});
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});

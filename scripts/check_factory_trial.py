@@ -24,13 +24,14 @@ def digest(path):
     return sha256(path.read_bytes()).hexdigest()
 
 
-def compressor_trial(out):
+def compressor_trial(out, dpf, require_plugin):
     out.mkdir()
     with HTTPServer(("127.0.0.1",0),ConverterHandler) as server:
         thread=Thread(target=server.serve_forever,daemon=True)
         thread.start()
         try:
-            run(["node","scripts/check_factory_trial.cjs",f"http://127.0.0.1:{server.server_port}/",out])
+            run(["node","scripts/check_factory_trial.cjs",f"http://127.0.0.1:{server.server_port}/",out,
+                 "required" if require_plugin else "optional"])
         finally:
             server.shutdown()
     harness=out/"check.c"
@@ -60,13 +61,27 @@ int main(void) {
     error=int(np.max(np.abs(actual-expected)))
     assert error<=1,error
     exe.unlink()
-    return {**json.loads((out/"compressor-evidence.json").read_bytes()),"max_pcm_lsb":error,"plugin":"not available"}
+    evidence=json.loads((out/"compressor-evidence.json").read_bytes())
+    source=out/"compressor-plugin.cir"
+    checks="not available"
+    if evidence["plugin_source_sha256"] is not None:
+        assert digest(source)==evidence["plugin_source_sha256"]
+        run([sys.executable,"scripts/check_compressor_plugin.py","--dpf",dpf,"--source",source,"--out",out/"native"])
+        manifests=[json.loads(p.read_bytes()) for p in (out/"native").rglob("*.build.json")]
+        assert any(m.get("source_sha256")==digest(source) and
+                   m.get("generated_c99_sha256")==digest(out/"compressor.c") for m in manifests)
+        checks="Linux CLAP/VST3 verified"
+    elif require_plugin:
+        raise RuntimeError("The candidate did not expose the required compressor plugin.")
+    return {**evidence,"max_pcm_lsb":error,"plugin":checks}
 
 
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--dpf",type=Path,required=True)
     cli.add_argument("--out",type=Path,required=True,help="new evidence directory")
+    cli.add_argument("--require-compressor-plugin",action="store_true",
+                     help="Fail if the tested candidate has no native compressor handoff.")
     a=cli.parse_args()
     dpf,out=a.dpf.resolve(),a.out.resolve()
     if not sys.platform.startswith("linux"):
@@ -85,7 +100,7 @@ def main():
     effect=handoff/"root"/"two-reservoir-leveler.cir"
     assert effect.read_bytes()==(ROOT/"fixtures/factory/two-reservoir-leveler.cir").read_bytes()
     run([sys.executable,"scripts/check_schmitt_plugin.py","--dpf",dpf,"--fixture",schmitt,"--out",out/"synth"])
-    compressor=compressor_trial(out/"compressor")
+    compressor=compressor_trial(out/"compressor",dpf,a.require_compressor_plugin)
     run([sys.executable,"scripts/check_leveler_plugin.py","--dpf",dpf,"--out",out/"effect"])
     assert git("rev-parse","HEAD")==head and not git("status","--porcelain")
     files={str(p.relative_to(out)):digest(p) for p in sorted(out.rglob("*"))

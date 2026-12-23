@@ -3,20 +3,20 @@
 Use a clean checkout of the candidate you want to test. These are three original circuits, not demonstrations of automatic conversion for arbitrary schematics.
 
 1. **Synth:** Upload [the Schmitt oscillator](../fixtures/factory/schmitt-oscillator.cir). Play the Studio keyboard, hold and release a note, and download playable C99. Open **Build a plugin locally** and download the circuit; build with `--schmitt`. In a CLAP host, send MIDI to the instrument on a track with no audio input. Start at low monitor volume.
-2. **Compressor:** Upload [the feed-forward compressor](../fixtures/factory/feedforward-compressor.cir). Choose **Try your own WAV**, using a short PCM16 take at 44.1, 48 or 96 kHz. Compare Dry and Processed; download the two WAVs, C99 and conversion record. Stereo is dual mono, not linked. This model does not have a native plugin build mode: use the generated C99 for a host-independent comparison, not the similarly named leveler plugin.
+2. **Compressor:** Upload [the feed-forward compressor](../fixtures/factory/feedforward-compressor.cir). Choose **Try your own WAV**, using a short PCM16 take at 44.1, 48 or 96 kHz. Compare Dry and Processed; download the two WAVs, C99 and conversion record. Stereo is dual mono, not linked. If the candidate offers a native handoff, download its compressor circuit and use the displayed `--compressor` command on a mono track at its stated rate. Otherwise this is Studio and C99 only: the similarly named leveler plugin does not implement the compressor.
 3. **Effect:** Upload [the two-reservoir leveler](../fixtures/factory/two-reservoir-leveler.cir). Listen to the recovery after the loud passage. Download the circuit from **Build a plugin locally** and build with `--leveler`. Try Wet on a 48 kHz mono CLAP or VST3 track. At 44.1/96 kHz this plugin bypasses; that does not limit offline WAV processing in Studio.
 
 Compare hashes from Studio with the local build manifest before loading anything. The [plugin guide](plugins.md) explains the pinned DPF checkout. The test hosts below are Linux checks, not hardware measurements or DAW certification.
 
 ## Reproduce the Linux handoff
 
-Install the [documented browser and plugin test prerequisites](testing.md), including the pinned DPF, Chromium for Playwright, NumPy and Pedalboard. Keep generated evidence outside the source tree or in its ignored `build/`.
+Install the [browser prerequisites](build.md) and [plugin test prerequisites](plugins.md), including the pinned DPF, Chromium for Playwright, NumPy and Pedalboard. Keep generated evidence outside the source tree or in its ignored `build/`.
 
 ```sh
 python3 scripts/check_factory_trial.py --dpf build/dpf --out build/factory-trial
 ```
 
-This opens both Studio routes, tests exact downloads, sends separate MIDI note events to the built CLAP instrument, compares the compressor's local WAV against downloaded C99, and exercises the leveler's CLAP and VST3 output against the same model in Linux hosts. Read `trial.json` for the tested source revision, scope and evidence hashes. The compressor result is **Studio and C99 only**.
+This opens both Studio routes, tests exact downloads, sends separate MIDI note events to the built CLAP instrument, compares the compressor's local WAV against downloaded C99, and exercises the leveler's CLAP and VST3 output against the same model in Linux hosts. Read `trial.json` for the tested source revision, scope and evidence hashes. If the compressor handoff exists, the trial builds and checks that download too. Run with `--require-compressor-plugin` for a candidate that must provide all three native handoffs.
 
 ## Candidate packaging gate
 
