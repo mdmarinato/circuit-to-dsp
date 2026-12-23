@@ -14,6 +14,45 @@ from circuit2dsp.diodes import MODELS
 POT_SYMBOL = ("Device", "R_Potentiometer")
 POT_PINS = ("1", "2", "3")
 POT_SIM_FIELDS = {"Sim.Device": "R", "Sim.Type": "POT", "Sim.Pins": "1=r0 2=wiper 3=r1"}
+# KiCad labels are EDA engineering notation, not raw SPICE tokens. In
+# particular, upper-case M is mega here, while bare M in SPICE is milli.
+PASSIVE_UNITS = {"R": r"(?:[Ωω]|(?i:ohms?))", "C": "F", "L": "H"}
+EDA_SPACE = r"[ \t\u00a0\u202f]*"
+EDA_SCALE = r"(?i:meg)|[kKgGmMuUµμnNpP]"
+EDA_DECIMAL = r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)"
+
+
+def kicad_passive_literal(value, kind):
+    """Translate an unambiguous KiCad passive label at the dialect boundary."""
+    unit = PASSIVE_UNITS[kind]
+    standard = re.fullmatch(
+        rf"({EDA_DECIMAL})(?:{EDA_SPACE}({EDA_SCALE}))?(?:{EDA_SPACE}{unit})?", value)
+    embedded_scale = EDA_SCALE + ("|[Rr]" if kind == "R" else "")
+    embedded = re.fullmatch(
+        rf"([0-9]+)({embedded_scale})([0-9]+)(?:{EDA_SPACE}{unit})?", value)
+    if standard:
+        number, scale = standard.groups()
+        # KiCad can pass bare 1F into a SPICE deck, where F is femto.
+        # Require an unambiguous unitless farad value or explicit prefix.
+        if kind == "C" and scale is None and value.endswith("F"):
+            raise ValueError("Use a unitless number for farads or a prefixed value such as 100nF.")
+    elif embedded:
+        left, scale, right = embedded.groups()
+        number = f"{left}.{right}"
+    else:
+        raise ValueError("Use one finite and positive literal passive value with the matching KiCad unit.")
+    if scale == "M":
+        return number + "meg"
+    if scale in (None,"r","R"):
+        return number
+    return number + scale.lower().replace("µ","u").replace("μ","u")
+
+
+def component_value(literal, ref, kind):
+    try:
+        return kicad_passive_literal(literal, kind)
+    except ValueError as exc:
+        raise ValueError(f"{ref}: {exc}") from exc
 
 DIODE_MODELS = {"D": MODELS.keys(), "D_Schottky": {"dschottky"}, "LED": {"dred"}}
 
@@ -112,7 +151,7 @@ def read_kicad(data, *, custom_diodes=None):
             key = (lib, kind, pin.get("num"))
             # Ambiguous library declarations cannot corroborate an alias.
             lib_pins[key] = None if key in lib_pins else (pin.get("type"), pin.get("name", ""))
-    parts, symbols = {}, {}
+    parts, symbols, native_values = {}, {}, {}
     rheostat = None
     for part in root.findall("components/comp"):
         ref = part.get("ref", "")
@@ -129,10 +168,8 @@ def read_kicad(data, *, custom_diodes=None):
                 raise ValueError("The KiCad RC profile supports one strapped potentiometer.")
             check_rheostat_symbol(part, ref, library_symbol, lib_pins,
                                   root.findall("libparts/libpart[@lib='Device'][@part='R_Potentiometer']"))
-            if len(literal.split()) != 1:
-                raise ValueError(f"{ref} requires one literal total resistance.")
-            # KiCad's EDA value notation uses capital M for megaohms.
-            literal = re.sub(r"^(\d+(?:\.\d*)?|\.\d+)M$", r"\1meg", literal)
+            native_values[ref] = literal
+            literal = component_value(literal, ref, "R")
             rheostat = ref
         elif ref.startswith("O"):
             if kind != "IdealOpAmp" or literal != "IdealOpAmp":
@@ -145,8 +182,11 @@ def read_kicad(data, *, custom_diodes=None):
                     raise ValueError(f"{ref} requires the explicit generic diode symbol and declared model.")
             elif literal.lower() not in allowed:
                 raise ValueError(f"{ref} requires an explicit diode model compatible with its KiCad symbol.")
-        elif kind not in (ref[0], ref[0] + "_Small") or len(literal.split()) != 1:
-            raise ValueError(f"Unsupported KiCad symbol or missing value for {ref}.")
+        else:
+            if kind not in (ref[0], ref[0] + "_Small"):
+                raise ValueError(f"Unsupported KiCad symbol or missing value for {ref}.")
+            native_values[ref] = literal
+            literal = component_value(literal, ref, ref[0])
         parts[ref] = literal
         if symbol is not None:
             symbols[ref] = library_symbol
@@ -204,6 +244,8 @@ def read_kicad(data, *, custom_diodes=None):
             raise ValueError(f"Missing KiCad pin on {ref}.")
         labels = {n: pins[ref, n] for n in numbers}
         origin = {"kind": "kicad", "page": 1, "reference": ref, "pin_nets": labels}
+        if ref in native_values:
+            origin["value_label"] = native_values[ref]
         # Keep original pin numbers in the evidence. SPICE puts the anode first.
         order = ("2", "1") if ref.startswith("D") else numbers
         modeled_ref = ref

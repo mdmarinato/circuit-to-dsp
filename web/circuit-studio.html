@@ -937,7 +937,8 @@ function showGraphSources(graph, preview){
     if(native){
       const provenance=Object.entries(origin.pin_nets||{}).map(([number,net])=>'pin '+number+' → '+net);
       const strap=origin.rheostat;
-      item.textContent=[origin.reference,source,...provenance,...(strap?[
+      item.textContent=[origin.reference,source,...provenance,
+        ...(origin.value_label?['KiCad value '+origin.value_label]:[]),...(strap?[
         'Wiper '+strap.wiper_pin+' strapped to '+strap.strap_pin,
         'DSP control '+name+' · effective resistance, 1–100%'
       ]:[])].join(' · ');

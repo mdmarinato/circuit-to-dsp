@@ -47,3 +47,22 @@ OrCAD. `python scripts/check_rheostat_browser.py` imports through Studio,
 downloads the 1%, 50%, and 100% Vult variants, compiles their actual
 `process()` entries and compares them against separate ngspice AC decks.
 These checks do not measure a physical potentiometer.
+
+## Passive value notation
+
+The XML importer distinguishes KiCad engineering labels from raw SPICE.
+In KiCad, `1M` and `1MΩ` are one megohm, `1m` is one milliohm, and
+`2M2` is 2.2 megohms. In a plain SPICE netlist, leave the existing SPICE
+meaning intact: use `1Meg` for one megohm, because bare `M` means milli.
+**Component sources** preserves the original KiCad label.
+
+Native resistor, capacitor and inductor labels may use a compatible
+suffix, for example `10 kΩ`, `2µF` or `1mH`. A wrong-dimension unit is
+rejected rather than silently stripped. The ambiguous bare `1F` label
+is also rejected: some KiCad SPICE exports pass it through as femto.
+To express one farad, use `1` as the capacitor value.
+
+Run `python scripts/check_kicad_units.py` for official KiCad XML/SPICE
+exports and measurements of the Vult downloads against ngspice. The
+check includes a milliohm result against the megohm circuit as a
+deliberately failing reference pair.
