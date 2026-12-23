@@ -18,7 +18,10 @@ from test_kicad_attenuator import data
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--source", type=Path, help="Use a separately obtained native XML.")
+    cli.add_argument("--model-output", type=Path, help="Retain actual browser downloads in a fresh directory.")
     args = cli.parse_args()
+    if args.model_output:
+        args.model_output.mkdir()
     raw = args.source.read_bytes() if args.source else data()
     with HTTPServer(("127.0.0.1", 0), ConverterHandler) as server, TemporaryDirectory() as work:
         fixture = Path(work) / "attenuator.xml"
@@ -27,7 +30,8 @@ def main():
         worker.start()
         try:
             subprocess.run(["node", "-e", BROWSER, f"http://127.0.0.1:{server.server_port}",
-                            fixture, sha256(raw).hexdigest()], cwd=ROOT, timeout=80, check=True)
+                            fixture, sha256(raw).hexdigest(), str(args.model_output.resolve()) if args.model_output else ""],
+                           cwd=ROOT, timeout=120, check=True)
         finally:
             server.shutdown()
 
@@ -36,7 +40,10 @@ BROWSER = r"""
 const {launchFactoryBrowser}=require('./scripts/factory_browser.cjs');
 const fs=require('node:fs');
 const assert=require('node:assert/strict');
-const [base,fixture,hash]=process.argv.slice(1);
+const {createHash}=require('node:crypto');
+const pathModule=require('node:path');
+const [base,fixture,hash,outDir]=process.argv.slice(1);
+const sha=data=>createHash('sha256').update(data).digest('hex');
 
 (async()=>{
  const browser=await launchFactoryBrowser();
@@ -67,10 +74,103 @@ const [base,fixture,hash]=process.argv.slice(1);
    assert.equal(record.contacts.length,12);
    assert.equal(record.contacts.filter(c=>c.type==='passive+no_connect').length,2);
    assert.equal(await audio.getAttribute('src'),before);
+   const apply=page.locator('#apply-attenuator');
+   const jack=page.locator('#attenuator-input');
+   const load=page.locator('#attenuator-load');
+   assert.ok(await apply.isDisabled());
+   const [left,right]=record.tip_options.map(option=>option.jack);
+   await jack.selectOption(left);
+   assert.ok(await apply.isDisabled());
+   await load.fill('999');
+   assert.ok(await apply.isDisabled());
+   await load.fill('100000');
+   assert.ok(await apply.isEnabled());
+
+   // Cancel while delivery of a real, fully read response is held back.
+   await page.evaluate(()=>{
+     const native=window.fetch;
+     window.fetch=async function(url,options){
+       const response=await native(url,options);
+       if(!options?.headers?.['X-KiCad-Attenuator'] || !window.holdAttenuator)return response;
+       window.holdAttenuator=false;
+       const captured=await response.json();
+       return {ok:response.ok,json:()=>new Promise(resolve=>{
+         window.finishOldAttenuator=()=>resolve(captured);
+       })};
+     };
+     window.holdAttenuator=true;
+   });
+   await apply.click();
+   await page.waitForFunction(()=>typeof window.finishOldAttenuator==='function');
+   await page.locator('#cancel-upload').click();
+   await state('canceled');
+   assert.equal(await audio.getAttribute('src'),before);
+   await jack.selectOption(right);
+   await load.fill('1000000');
+   await apply.click();
+   await state('recognized');
+
+   async function savedAs(button){
+     const event=page.waitForEvent('download');
+     await button.click();
+     const file=await event;
+     return fs.readFileSync(await file.path());
+   }
+   async function checkedModel(input,output,ohms){
+     const manifest=JSON.parse(await savedAs(page.getByRole('button',{name:'Download applied model record'})));
+     const model=manifest.model;
+     assert.deepEqual(manifest.topology,record);
+     assert.equal(model.source_sha256,hash);
+     assert.equal(model.input_jack,input);
+     assert.equal(model.output_jack,output);
+     assert.equal(model.load_ohms,ohms);
+     const source=await savedAs(page.locator('#download-vult'));
+     const netlist=await page.locator('#net').inputValue();
+     assert.equal(sha(source),model.vult_sha256);
+     assert.equal(sha(netlist),model.netlist_sha256);
+     if(outDir){
+       const stem=(path==='/'?'root':'prefix')+'-'+input+'-'+ohms;
+       fs.writeFileSync(pathModule.join(outDir,stem+'.vult'),source);
+       fs.writeFileSync(pathModule.join(outDir,stem+'.json'),JSON.stringify(manifest,null,2)+'\n');
+       fs.writeFileSync(pathModule.join(outDir,stem+'.net'),netlist);
+     }
+     return model;
+   }
+   const second=await checkedModel(right,left,1000000);
+   await page.evaluate(async()=>{
+     window.finishOldAttenuator();
+     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   });
+   assert.equal((await checkedModel(right,left,1000000)).vult_sha256,second.vult_sha256);
+   assert.equal(await audio.getAttribute('src'),null);
+
+   let last;
+   for(const [input,output,ohms] of [[left,right,100000],[left,right,1000000],[right,left,100000]]){
+     await jack.selectOption(input);
+     await load.fill(String(ohms));
+     await apply.click();
+     await state('recognized');
+     last=await checkedModel(input,output,ohms);
+     if(ohms===100000)assert.notEqual(last.vult_sha256,second.vult_sha256);
+   }
+   let browserGain;
+   if((process.env.C2DSP_BROWSER||'chromium')==='chromium'){
+     await page.locator('#audition-import').click();
+     await page.waitForFunction(()=>document.querySelector('#audition-import').getAttribute('aria-pressed')==='true');
+     const position=await page.evaluate(()=>rw);
+     await page.waitForFunction(start=>rw-start>300,position);
+     browserGain=await page.evaluate(()=>{
+       let xy=0,xx=0;
+       for(let i=0;i<300;i++){xy+=rin[i]*ring[i];xx+=rin[i]*rin[i];}
+       return xy/xx;
+     });
+     assert.ok(Math.abs(browserGain-last.gain)<1e-6,'Wrong gain in active browser audition.');
+     await page.locator('#audition-import').click();
+   }
    assert.deepEqual(conversions,[]);
    assert.deepEqual(errors,[]);
    console.log(JSON.stringify({mount:path,browser:browser.version(),source_sha256:hash,
-     native_contacts:12,no_connects:2,conversion_requests:0,previous_preview:true}));
+     native_contacts:12,no_connects:2,conversion_requests:0,previous_preview:true,browserGain}));
    await page.close();
   }
  }finally{await browser.close();}

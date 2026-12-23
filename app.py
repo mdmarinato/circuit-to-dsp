@@ -23,7 +23,7 @@ from circuit2vult.triage import page_summary
 from circuit2vult.compressor_upload import compressor_artifacts, is_compressor_candidate
 from circuit2vult.drive_upload import drive_artifacts, is_drive_candidate
 from circuit2vult.kicad import KiCadPortsRequired, inspect_kicad_xml, read_kicad
-from circuit2vult.kicad_attenuator import inspect_attenuator
+from circuit2vult.kicad_attenuator import inspect_attenuator, project_attenuator
 from circuit2vult.kicad_drive import drive_kicad_artifacts
 from circuit2vult.kicad_timer_pair import timer_pair_kicad_artifacts
 from circuit2vult.memory_upload import leveler_artifacts, is_leveler_candidate
@@ -63,6 +63,35 @@ def kicad_port_request(headers, digest):
         raise ValueError("Supply the source digest and three exact KiCad net names.")
     if fields.pop("source_sha256") != digest:
         raise ValueError("The KiCad file changed; reopen it before choosing ports.")
+    return fields
+
+
+def kicad_attenuator_request(headers, digest):
+    values = headers.get_all("X-KiCad-Attenuator", [])
+    if not values:
+        return None
+    if (len(values) != 1 or len(values[0]) > 1024 or not values[0].isascii()
+            or re.search(r"%(?![0-9A-Fa-f]{2})", values[0])):
+        raise ValueError("Invalid attenuator model selection.")
+
+    def unique_object(pairs):
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise ValueError("Duplicate attenuator selection fields.")
+        return fields
+
+    try:
+        fields = json.loads(unquote_to_bytes(values[0]).decode("utf-8"), object_pairs_hook=unique_object)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError("Invalid attenuator model selection.") from exc
+    if (not isinstance(fields, dict) or set(fields) != {"source_sha256", "input_jack", "load_ohms"}
+            or not isinstance(fields["input_jack"], str)
+            or not re.fullmatch(r"J[1-9][0-9]{0,3}", fields["input_jack"])
+            or type(fields["load_ohms"]) is not int
+            or not 1000 <= fields["load_ohms"] <= 100_000_000):
+        raise ValueError("Supply the source digest, exact input jack and a whole-number output load.")
+    if fields["source_sha256"] != digest:
+        raise ValueError("The KiCad file changed; reopen it before applying the attenuator model.")
     return fields
 
 
@@ -363,19 +392,40 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 self.reply_scan_terminals(data)
                 return
             mime = self.headers.get_content_type()
-            if route == "/circuit-graph" and mime == "application/vnd.kicad.netlist+xml":
+            is_native = route == "/circuit-graph" and mime == "application/vnd.kicad.netlist+xml"
+            if self.headers.get_all("X-KiCad-Attenuator") and not is_native:
+                raise ValueError("Attenuator model selection requires the original native KiCad XML.")
+            if is_native:
                 topology = inspect_kicad_xml(data)
                 digest = hashlib.sha256(data).hexdigest()
                 topology["source_sha256"] = digest
                 port_bindings = kicad_port_request(self.headers, digest)
+                model_request = kicad_attenuator_request(self.headers, digest)
+                if model_request is not None and port_bindings is not None:
+                    raise ValueError("Do not combine generic ports and attenuator model selection.")
                 try:
                     attenuator = inspect_attenuator(data)
                 except ValueError as exc:
+                    if model_request is not None:
+                        raise ValueError(f"Unsupported two-jack attenuator: {exc}") from exc
                     self.reply_json(200, {
                         "native_topology": topology,
                         "message": f"KiCad topology read. The previous circuit remains active. "
                                    f"Unsupported two-jack attenuator: {exc}",
                     })
+                    return
+                if model_request is not None:
+                    if attenuator is None:
+                        raise ValueError("The uploaded circuit is not a verified two-jack attenuator.")
+                    graph, model = project_attenuator(attenuator, model_request["input_jack"],
+                                                      model_request["load_ohms"])
+                    netlist = to_netlist(graph)
+                    source = analyze_graph(graph, digest)["source"]
+                    model["netlist_sha256"] = hashlib.sha256(netlist.encode()).hexdigest()
+                    model["vult_sha256"] = hashlib.sha256(source.encode()).hexdigest()
+                    self.reply_json(200, {"graph": graph, "netlist": netlist, "vult": source, "pages": [],
+                                          "native_topology": topology, "native_attenuator": attenuator,
+                                          "attenuator_model": model})
                     return
                 if attenuator is not None:
                     self.reply_json(200, {

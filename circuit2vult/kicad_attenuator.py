@@ -145,3 +145,45 @@ def inspect_attenuator(data):
                      for (ref, pin), (name, kind) in sorted(contacts.items())],
         "model_requirements": ["input jack choice", "explicit output load"],
     }
+
+
+def project_attenuator(evidence, input_jack, load_ohms):
+    """Build the explicit ideal-source / resistive-load model of verified pins."""
+    options = {option["jack"]: option for option in evidence["tip_options"]}
+    if not isinstance(input_jack, str) or input_jack not in options:
+        raise ValueError("Choose an exact input jack from the verified schematic.")
+    if type(load_ohms) is not int or not 1000 <= load_ohms <= 100_000_000:
+        raise ValueError("Enter a whole-number output load from 1000 to 100000000 ohms.")
+    inlet = options[input_jack]
+    [outlet] = [option for jack, option in options.items() if jack != input_jack]
+    branches = (inlet["series_resistor"], outlet["series_resistor"], evidence["shunt_resistor"])
+    values = evidence["resistors"]
+    # Preserve the XML pin order in the normalized graph even when the
+    # resistor solver itself is insensitive to orientation.
+    names = {inlet["net"]: "in", outlet["net"]: "out",
+             evidence["center_net"]: "pad", evidence["return_net"]: "0"}
+    original = {ref: {} for ref in branches}
+    for contact in evidence["contacts"]:
+        if contact["ref"] in original:
+            original[contact["ref"]][contact["pin"]] = contact["net"]
+    lines = []
+    for ref in branches:
+        p1, p2 = (names[original[ref][pin]] for pin in ("1", "2"))
+        lines.append(f"{ref} {p1} {p2} {values[ref]['ohms']:.15g}")
+    lines.append(f"Rload out 0 {load_ohms}")
+    graph = parse_netlist("\n".join(lines))
+    for part, ref in zip(graph["components"][:-1], branches, strict=True):
+        part["origin"] = {"kind": "kicad", "reference": ref, "pin_nets": original[ref],
+                          "value_label": values[ref]["literal"]}
+    graph["components"][-1]["origin"] = {"kind": "application_assumption",
+                                          "role": "output_load", "load_ohms": load_ohms}
+    rs_in, rs_out, rp = (values[ref]["ohms"] for ref in branches)
+    center = rp * (rs_out + load_ohms) / (rp + rs_out + load_ohms)
+    gain = center / (rs_in + center) * load_ohms / (rs_out + load_ohms)
+    model = {"source_sha256": evidence["source_sha256"], "input_jack": input_jack,
+             "output_jack": outlet["jack"], "input_net": inlet["net"],
+             "output_net": outlet["net"], "return_net": evidence["return_net"],
+             "load_ohms": load_ohms, "assumptions": ["ideal voltage source", "resistive output load",
+                                                    "both TS plugs inserted"],
+             "gain": gain, "gain_db": 20 * math.log10(gain)}
+    return graph, model

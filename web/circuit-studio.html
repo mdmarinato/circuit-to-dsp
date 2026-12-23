@@ -170,6 +170,15 @@
     <button id="apply-kicad-ports" type="button" disabled>Apply ports</button>
     <button id="cancel-kicad-ports" type="button">Cancel port selection</button>
   </fieldset>
+  <fieldset id="attenuator-model" hidden>
+    <legend>Set the attenuator measurement conditions</legend>
+    <p>Choose the input jack, then enter the receiving device’s input impedance as the output load.</p>
+    <label>Input jack <select id="attenuator-input"></select></label>
+    <p id="attenuator-output"></p>
+    <label>Output load (Ω) <input id="attenuator-load" type="number" min="1000"
+      max="100000000" step="1" inputmode="numeric" placeholder="e.g. 100000"></label>
+    <button id="apply-attenuator" type="button" disabled>Apply and generate DSP</button>
+  </fieldset>
   <div class="import-actions">
     <button id="audition-import" type="button" aria-pressed="false" hidden>Listen to circuit</button>
     <button id="save-graph" type="button" hidden>Download recognized graph</button>
@@ -1015,7 +1024,11 @@ function changeContacts(state){
     $('#pick-another-file').hidden=false;
   }
 }
-function load(t,graph,preview,title="Edited netlist",contacts=null){
+function load(t,graph,preview,title="Edited netlist",contacts=null,retainAttenuator=false){
+  if(!retainAttenuator && attenuatorChoice){
+    clearAttenuatorChoice();
+    cancelPendingUpload();
+  }
   interruptPortBinding();
   window.music?.stopForChange();
   routing=contacts;
@@ -1369,9 +1382,10 @@ function uploadType(file){
     return file.type;
   throw Error('Choose a PDF, PNG, JPEG, still GIF, KiCad XML or netlist text file.');
 }
-async function hostedGraph(file,type,signal,ports){
+async function hostedGraph(file,type,signal,ports,attenuator){
   const headers={'Content-Type':type,'X-Circuit-Preview':'1','X-PDF-Intake':'1'};
   if(ports)headers['X-KiCad-Ports']=encodeURIComponent(JSON.stringify(ports));
+  if(attenuator)headers['X-KiCad-Attenuator']=encodeURIComponent(JSON.stringify(attenuator));
   const response=await fetch(mount+'/circuit-graph',{method:'POST',body:file,signal,
     headers});
   if(response.ok)return response.json();
@@ -2283,6 +2297,7 @@ const importTitles={
 };
 function clearImportState(preserveGenerated=false){
   clearPortBinding();
+  clearAttenuatorChoice();
   if(!preserveGenerated)clearGeneratedSynth();
   schematicInspection.reset();
   $('#save-graph').hidden=true;
@@ -2423,10 +2438,105 @@ applyPorts.onclick=async()=>{
     }
   }
 };
+let attenuatorChoice;
+const attenuatorPanel=$('#attenuator-model');
+const attenuatorInput=$('#attenuator-input');
+const attenuatorLoad=$('#attenuator-load');
+const applyAttenuator=$('#apply-attenuator');
+function clearAttenuatorChoice(){
+  attenuatorChoice=undefined;
+  attenuatorPanel.hidden=true;
+  attenuatorPanel.disabled=false;
+  attenuatorInput.replaceChildren();
+  attenuatorLoad.value='';
+  $('#attenuator-output').textContent='';
+  applyAttenuator.disabled=true;
+}
+function attenuatorSelection(choice){
+  const input=choice?.options.find(option=>option.jack===attenuatorInput.value);
+  const output=input && choice.options.find(option=>option.jack!==input.jack);
+  const load=attenuatorLoad.valueAsNumber;
+  return {input,output,load,valid:!!output && Number.isInteger(load) && load>=1000 && load<=100000000};
+}
+function updateAttenuatorChoice(){
+  const {output,valid}=attenuatorSelection(attenuatorChoice);
+  $('#attenuator-output').textContent=output?'Output jack: '+output.jack:'Choose an input to see the output jack.';
+  applyAttenuator.disabled=!valid || attenuatorPanel.disabled;
+}
+attenuatorInput.onchange=attenuatorLoad.oninput=updateAttenuatorChoice;
+function offerAttenuatorChoice(file,evidence,hash,version){
+  const options=evidence.tip_options;
+  if(!Array.isArray(options) || options.length!==2 || options[0].jack===options[1].jack ||
+     !options.every(option=>/^J[1-9][0-9]{0,3}$/.test(option?.jack) && typeof option.net==='string'))
+    throw Error('The attenuator did not supply two distinct jack choices.');
+  attenuatorChoice={file,evidence,hash,version,options};
+  attenuatorInput.replaceChildren(new Option('Choose input…',''),
+    ...options.map(option=>new Option(option.jack+' · '+option.net,option.jack)));
+  attenuatorLoad.value='';
+  attenuatorPanel.hidden=false;
+  updateAttenuatorChoice();
+}
+applyAttenuator.onclick=async()=>{
+  const choice=attenuatorChoice;
+  const {input,output,load:ohms,valid}=attenuatorSelection(choice);
+  if(!choice || !valid || applyAttenuator.disabled || choice.version!==uploadVersion)return;
+  cancelPendingUpload();
+  const request=new AbortController();
+  pendingUpload=request;
+  pendingUploadFile=choice.file;
+  const current=()=>attenuatorChoice===choice && choice.version===uploadVersion && !request.signal.aborted;
+  attenuatorPanel.disabled=true;
+  updateAttenuatorChoice();
+  $('#cancel-upload').hidden=false;
+  $('#import-progress').hidden=false;
+  setImportState('analyzing','Generating the attenuator model…');
+  try{
+    const result=await hostedGraph(choice.file,kicadXmlType,request.signal,null,
+      {source_sha256:choice.hash,input_jack:input.jack,load_ohms:ohms});
+    if(!current())return;
+    const model=result?.attenuator_model;
+    if(!model || !result.graph || typeof result.netlist!=='string' || typeof result.vult!=='string' ||
+       model.source_sha256!==choice.hash || result.native_topology?.source_sha256!==choice.hash ||
+       model.input_jack!==input.jack || model.output_jack!==output.jack ||
+       model.input_net!==input.net || model.output_net!==output.net ||
+       model.return_net!==choice.evidence.return_net || model.load_ohms!==ohms ||
+       !Number.isFinite(model.gain_db) ||
+       JSON.stringify(result.native_attenuator)!==JSON.stringify(choice.evidence))
+      throw Error('The generated model did not match the selected circuit, direction and load.');
+    const encode=new TextEncoder();
+    const [netHash,vultHash]=await Promise.all([digest(encode.encode(result.netlist)),digest(encode.encode(result.vult))]);
+    if(!current())return;
+    if(netHash!==model.netlist_sha256 || vultHash!==model.vult_sha256)
+      throw Error('The attenuator files did not match the model record.');
+    clearReferenceResult();
+    if(!loadImportedGraph(choice.file,result,true))return;
+    showNativeTopology(result.native_topology,{in:model.input_net,out:model.output_net,return:model.return_net});
+    setImportState('recognized',model.input_jack+' → '+model.output_jack+' · '+ohms+' Ω output load · '+
+      model.gain_db.toFixed(2)+' dB. Ready to listen. Vult export available.');
+    const record={model,topology:choice.evidence};
+    const save=$('#save-graph');
+    save.hidden=false;
+    save.textContent='Download applied model record';
+    save.onclick=()=>downloadBlob(new Blob([JSON.stringify(record,null,2)],
+      {type:'application/json'}),'attenuator-model.json');
+  }catch(error){
+    if(current())setImportState('review',error.message+' The previous circuit remains active.');
+  }finally{
+    if(pendingUpload===request){
+      cancelPendingUpload();
+      attenuatorPanel.disabled=false;
+      updateAttenuatorChoice();
+    }
+  }
+};
 $('#cancel-upload').onclick=()=>{
   clearPortBinding();
   cancelPendingUpload();
-  setImportState('canceled','Upload canceled.');
+  if(attenuatorChoice){
+    attenuatorPanel.disabled=false;
+    updateAttenuatorChoice();
+  }
+  setImportState('canceled','Upload canceled. The previous circuit remains active.');
   $('#convert-file').focus();
 };
 async function openFile(file){
@@ -2504,6 +2614,7 @@ async function openFile(file){
         throw Error('The attenuator evidence did not match the uploaded file.');
       showNativeTopology(model.native_topology);
       setImportState('review',model.message);
+      offerAttenuatorChoice(file,evidence,hash,version);
       const save=$('#save-graph');
       save.hidden=false;
       save.textContent='Download attenuator pin evidence';
@@ -2572,14 +2683,18 @@ async function openFile(file){
     }
   }
 }
-function loadImportedGraph(file,model){
+function loadImportedGraph(file,model,appliedAttenuator=false){
   selectTab('t1');
-  if(load(model.netlist,model.graph,model.preview,file.name)){
+  if(load(model.netlist,model.graph,model.preview,file.name,null,appliedAttenuator)){
     clearGeneratedSynth();
     showOriginalSource(null,file);
     setImportState('recognized',C.length+' components · Probe '+nm(probe)+'. '+
       (hostedStudio?'Generating Vult…':'Browser simulation ready.'));
-    if(hostedStudio)$('#t3').click();
+    if(appliedAttenuator){
+      selectTab('t3');
+      $('#vult').textContent=model.vult;
+      setVultDownload(model.vult);
+    }else if(hostedStudio)$('#t3').click();
     return true;
   }
   setImportState('unsupported',$('#msg').textContent);

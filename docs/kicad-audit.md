@@ -104,13 +104,20 @@ exports and measurements of the Vult downloads against ngspice. The
 check includes a milliohm result against the megohm circuit as a
 deliberately failing reference pair.
 
-### Two-jack attenuator inspection pilot
+### Two-jack attenuator pilot
 
 This pilot reports an explicitly supported switched TS jack pair and three
 fixed resistor branches from single-sheet KiCad XML. Studio keeps the
-previous circuit active and offers a JSON download of all twelve original
-contacts, including the two verified unused switch contacts. It does not
-guess the cable direction, insert a load, or generate DSP. Arbitrary
+previous circuit active during inspection and offers a JSON download of
+all twelve original contacts, including the two unused switch contacts.
+
+To simulate a load, explicitly choose the input jack and enter your receiving
+device's input impedance in whole ohms (1 kΩ to 100 MΩ). The opposite
+jack becomes the output. Apply these conditions to hear the modeled circuit
+or download its Vult source. The model record links the selected direction,
+load, source XML, netlist and Vult checksums. The virtual load is marked as
+an application assumption, not a component found on the board. A canceled
+or rejected selection leaves the current audio and export unchanged. Arbitrary
 connectors and powered circuits remain unsupported.
 
 The initial externally authored test is Len Popp's
@@ -118,3 +125,10 @@ The initial externally authored test is Len Popp's
 (CC BY 4.0). The repository tests use a separately authored asymmetric
 topology, not a copy of the source schematic. This report does not
 establish a match to physical audio.
+
+
+The local browser check covers both directions at 100 kΩ and 1 MΩ, confirms
+the live digital signal gain in Chromium and rejects obsolete responses.
+Run `python scripts/check_attenuator_browser.py --model-output build/attenuator-check`
+followed by `python scripts/check_attenuator_reference.py build/attenuator-check --case authored`
+to compare the actual downloaded Vult with an independent ngspice deck.
