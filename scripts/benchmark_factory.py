@@ -122,22 +122,39 @@ def drive_check(data, directory):
 def cpu(source, directory, profile, blocks, compiler):
     (directory/"generated.c").write_text(source, encoding="ascii")
     binary = directory/"benchmark"
-    subprocess.run([compiler, "-std=c99", "-O2", "-Wall", "-Wextra", "-Werror",
-                    "-I", str(directory), f"-DPROFILE={profile}", str(HOST),
-                    "-lm", "-o", str(binary)], check=True)
-    measured = [int(x) for x in subprocess.check_output([binary, str(blocks)]).splitlines()]
-    assert len(measured) == blocks
-    measured.sort()
+    kernel = directory/"kernel.o"
+    flags = ["-std=c99", "-O2", "-Wall", "-Wextra", "-Werror", "-fno-lto"]
+    subprocess.run([compiler, *flags, "-I", str(directory), f"-DPROFILE={profile}",
+                    "-DBENCH_KERNEL", "-c", str(HOST), "-o", str(kernel)], check=True)
+    subprocess.run([compiler, *flags, str(HOST), str(kernel), "-lm", "-o", str(binary)], check=True)
+    measured, empty = [], []
+    for line in subprocess.check_output([binary, str(blocks)]).splitlines():
+        kind, wall, thread = line.split()
+        {"block": measured, "empty": empty}[kind.decode("ascii")].append((int(wall), int(thread)))
+    assert len(measured) == blocks and len(empty) == 1024
     deadline = 1e9*FRAMES/RATE
-    p99 = measured[math.ceil(.99*blocks)-1]
-    return {"p50_ns": measured[math.ceil(.50*blocks)-1], "p99_ns": p99,
-            "worst_ns": measured[-1], "p99_percent_of_period": p99/deadline*100,
-            "blocks_at_or_over_period": sum(x >= deadline for x in measured)}
 
+    def quantiles(values):
+        values = sorted(values)
+        n = len(values)
+        return {"p50_ns": values[math.ceil(.50*n)-1], "p99_ns": values[math.ceil(.99*n)-1],
+                "worst_ns": values[-1]}
+
+    def budget(values):
+        results = quantiles(values)
+        return {**results, "p99_percent_of_period": results["p99_ns"]/deadline*100,
+                "blocks_at_or_over_period": sum(x >= deadline for x in values)}
+
+    wall, thread = zip(*measured)
+    return {"wall": budget(wall), "thread_cpu": budget(thread),
+            "wall_over_period_thread_under": sum(w >= deadline > t for w, t in measured),
+            "empty_bracket_ns": {"wall": quantiles([w for w, _ in empty]),
+                                 "thread_cpu": quantiles([t for _, t in empty])}}
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--blocks", type=int, default=24000)
+    parser.add_argument("--profile", choices=("all", "synth", "compressor", "drive"), default="all")
     args = parser.parse_args()
     if not 1000 <= args.blocks <= 1000000:
         parser.error("choose 1000–1000000 measured callback-sized blocks")
@@ -148,7 +165,8 @@ def main():
         "tracked_tree_dirty": bool(subprocess.check_output(["git", "status", "--porcelain", "-uno"], cwd=ROOT)),
         "platform": platform.platform(), "architecture": platform.machine(),
         "compiler": subprocess.check_output([compiler, "--version"], text=True).splitlines()[0],
-        "clock": "CLOCK_MONOTONIC elapsed immediately around a native 64-frame loop",
+        "clock": "CLOCK_MONOTONIC outer wall bracket, CLOCK_THREAD_CPUTIME_ID inner bracket",
+        "cpu_affinity": sorted(os.sched_getaffinity(0)) if hasattr(os,"sched_getaffinity") else None,
         "compiler_optimization": "-O2", "sample_rate_hz": RATE, "frames_per_block": FRAMES,
         "block_period_ms": 1000*FRAMES/RATE, "warmup_blocks": 1024, "measured_blocks_each": args.blocks,
         "profiles": {},
@@ -157,6 +175,8 @@ def main():
     names = ("schmitt-oscillator.cir", "feedforward-compressor.cir", "antiparallel-drive.cir")
     with TemporaryDirectory(prefix="c2d-bench-") as tmp:
         for profile, name in enumerate(names, 1):
+            if args.profile not in ("all", ("synth", "compressor", "drive")[profile-1]):
+                continue
             directory = Path(tmp)/str(profile)
             directory.mkdir()
             data = (FIXTURES/name).read_bytes()

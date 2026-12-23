@@ -22,14 +22,23 @@ Do not compare the physical oscillator's nominal 1.227 kHz to a MIDI A4.
 | Antiparallel drive | ngspice 27 °C DC transfer at 801 levels; one coherent tone compares aliased/nonharmonic energy to the untreated instantaneous transform | No lookahead. ADAA uses a two-sample interval; the local small-step midpoint is effectively half a sample, not an integer transport delay. The harmonic amplitude ratio is only the 2nd and 3rd bins at this test frequency, not a broadband THD claim. |
 
 The timing run processes 64 mono frames per block at 48 kHz (1.333 ms per
-block). The bench warms 1,024 blocks and measures immediate monotonic elapsed
-time around the native sample loop. Quantiles and misses include scheduler
-noise and timer cost. They say nothing about browser scheduling, DAW/plugin
-buffering, host latency compensation, multichannel CPU, other machines, or
-interface round-trip. Do not infer “safe at 64 frames” from a good p99. Use the
-worst block and deadline-crossing count to decide whether an actual audio-host
-test is warranted. A single over-budget result is worth investigating, but is
-not proof the DSP itself consumed the entire delay.
+block). After 1,024 warmup blocks it pairs an outer monotonic wall bracket
+and an inner thread CPU clock bracket around each block. A count of
+wall-only crossings separates elapsed deadline misses from instances of CPU
+time alone crossing the budget. Wall time includes scheduling/preemption,
+clock-call overhead and other interruptions. The clocks are not free: the
+report includes 1,024 empty brackets as context, not a subtracted correction.
+The elapsed-minus-CPU distinction is not a measurement of scheduler
+latency alone. The driver and generated kernel use separate compilation
+units without LTO, and every output sample is consumed outside the bracket.
+
+To inspect the drive alone, run with `--profile drive`. Compare idle and
+contended runs on the same logical CPU if practical and note the conditions.
+These results do not measure browser scheduling, DAW/plugin buffering, host
+latency compensation, multichannel CPU, other machines, or interface
+round-trip. A good p99 does not prove an audio host is safe at 64 frames.
+Wall-clock misses still matter to a host even if the algorithm itself did
+not consume the budget.
 
 ## Physical validation, when a matching unit is available
 
