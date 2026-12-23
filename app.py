@@ -401,7 +401,9 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 self.reply_json(200, circuitjs_oscillator_artifacts(
                     data, compressed=mime == "application/vnd.circuitjs.ctz"))
                 return
-            is_native = route == "/circuit-graph" and mime == "application/vnd.kicad.netlist+xml"
+            is_native = mime == "application/vnd.kicad.netlist+xml"
+            if is_native and route != "/circuit-graph":
+                raise ValueError("Open the KiCad XML netlist in Studio (/circuit-graph) before exporting DSP.")
             if self.headers.get_all("X-KiCad-Attenuator") and not is_native:
                 raise ValueError("Attenuator model selection requires the original native KiCad XML.")
             if is_native:

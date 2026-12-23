@@ -8,6 +8,7 @@ from unittest import TestCase
 from unittest.mock import patch
 
 from app import ConverterHandler
+from test_kicad_import import RC
 
 VECTOR_PDF = Path(__file__).resolve().parents[1] / "examples/vector_rc.pdf"
 
@@ -28,7 +29,10 @@ class IntakeFormatsTests(TestCase):
         try:
             connection.request("POST", route, payload, {"Content-Type": content_type, "X-PDF-Intake": "1"})
             response = connection.getresponse()
-            return response.status, json.loads(response.read())
+            raw = response.read()
+            body = (json.loads(raw) if response.getheader("Content-Type").startswith("application/json")
+                    else raw.decode("utf-8"))
+            return response.status, body
         finally:
             connection.close()
 
@@ -43,6 +47,19 @@ class IntakeFormatsTests(TestCase):
                         self.assertEqual(status, 415)
                         self.assertEqual(set(body), {"message"})
                         self.assertIn("export or print it to PDF", body["message"])
+
+    def test_kicad_xml_stays_recognized_but_requires_its_native_route(self):
+        content_type = "application/vnd.kicad.netlist+xml"
+        for mount in ("", "/circuit2vult"):
+            status, body = self.post(mount + "/circuit-graph", RC, content_type)
+            self.assertEqual(status, 200)
+            self.assertIn("native_topology", body)
+            for route in ("/convert", "/analyze", "/netlist"):
+                with self.subTest(mount=mount, route=route), \
+                        patch("app.tempfile.TemporaryDirectory", side_effect=AssertionError("no PDF fallback")):
+                    status, body = self.post(mount + route, RC, content_type)
+                    self.assertEqual(status, 422)
+                    self.assertIn("KiCad XML netlist in Studio (/circuit-graph)", body)
 
     def test_real_pdf_survives_generic_mime_and_normal_pdf_type(self):
         for content_type in ("application/octet-stream", "application/pdf"):
