@@ -1,6 +1,6 @@
-import './live-kernels.js?v=0.10.0-rc.1';
-import './dsp-core.js?v=0.10.0-rc.1';
-import './performance.js?v=0.10.0-rc.1';
+import './live-kernels.js?v=0.10.0-rc.2';
+import './dsp-core.js?v=0.10.0-rc.2';
+import './performance.js?v=0.10.0-rc.2';
 
 class CircuitPerformance extends AudioWorkletProcessor {
   constructor({processorOptions}) {

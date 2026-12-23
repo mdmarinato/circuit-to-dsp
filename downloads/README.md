@@ -1,7 +1,7 @@
 # Circuit2DSP releases
 
 - **[0.9.1 stable](https://github.com/mdmarinato/circuit-to-dsp/releases/tag/v0.9.1)** · [Notes](v0.9.1/README.md) · [Checksums](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.9.1/SHA256SUMS.txt) · [Installation](../docs/install.md)
-- **[0.10.0-rc.1 preview](v0.10.0-rc.1/README.md)** · [Release](https://github.com/mdmarinato/circuit-to-dsp/releases/tag/v0.10.0-rc.1)
+- **[0.10.0-rc.2 preview](v0.10.0-rc.2/README.md)** · [Release](https://github.com/mdmarinato/circuit-to-dsp/releases/tag/v0.10.0-rc.2)
 - **[Development](../CHANGELOG.md#unreleased)** · [Build from source](../docs/build.md) · [Verification limits](../docs/validation.md)
 
 ## Archive

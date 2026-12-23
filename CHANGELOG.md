@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+## 0.10.0-rc.2 · 2026-12-23
+
+- Install KiCad 10 for native schematic verification on GitHub Actions.
+- Add a topology-only KiCad pilot for a supported two-jack passive attenuator.
+
+See the [preview notes](downloads/v0.10.0-rc.2/README.md).
+
 ## 0.10.0-rc.1 · 2026-12-23
 
 - Audition and export supported oscillator, compressor, diode-drive and leveler profiles from the circuit factory.
