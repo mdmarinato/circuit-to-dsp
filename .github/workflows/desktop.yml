@@ -18,9 +18,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-2022, macos-15-intel, ubuntu-24.04]
+        os: [windows-2022, macos-26-intel, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
+    # Execution time only; runner allocation is managed by GitHub.
+    timeout-minutes: ${{ matrix.os == 'macos-26-intel' && 20 || 360 }}
     steps:
+      - name: Verify native Intel macOS runner
+        if: matrix.os == 'macos-26-intel'
+        shell: bash
+        env:
+          HOST_ARCH: ${{ runner.arch }}
+        run: |
+          sw_vers
+          machine="$(uname -m)"
+          if [[ "$HOST_ARCH" != X64 || "$machine" != x86_64 ]]; then
+            echo "::error::Expected an Intel macOS runner, got runner.arch=$HOST_ARCH and uname -m=$machine"
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
