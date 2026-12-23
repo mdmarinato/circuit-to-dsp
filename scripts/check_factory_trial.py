@@ -76,6 +76,25 @@ int main(void) {
     return {**evidence,"max_pcm_lsb":error,"plugin":checks}
 
 
+def render_leveler_demo(out):
+    # Audition both effects on the same authored take, not on a Nyquist probe.
+    with wave.open(str(out/"compressor"/"dry.wav"),"rb") as source:
+        samples=np.frombuffer(source.readframes(source.getnframes()),dtype="<i2").astype("<f4")/32768
+    effect=out/"effect"
+    (bundle,)=sorted((effect/"nominal"/"plugins").glob("*.clap"))
+    rendered=effect/"leveler-clap-demo.f32"
+    run([effect/"render-clap",bundle,"48000",rendered],input=samples.tobytes())
+    wet=np.fromfile(rendered,dtype="<f4")
+    assert wet.shape==samples.shape and np.isfinite(wet).all() and float(np.max(np.abs(wet-samples)))>.05
+    pcm=np.rint(np.clip(wet,-1.,32767/32768)*32768).astype("<i2")
+    demo=effect/"leveler-clap-demo.wav"
+    with wave.open(str(demo),"wb") as sink:
+        sink.setparams((1,2,48000,0,"NONE","not compressed"))
+        sink.writeframes(pcm.tobytes())
+    rendered.unlink()
+    return {"demo_sha256":digest(demo),"frames":len(wet),"dry_take":"compressor/dry.wav"}
+
+
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--dpf",type=Path,required=True)
@@ -102,13 +121,14 @@ def main():
     run([sys.executable,"scripts/check_schmitt_plugin.py","--dpf",dpf,"--fixture",schmitt,"--out",out/"synth"])
     compressor=compressor_trial(out/"compressor",dpf,a.require_compressor_plugin)
     run([sys.executable,"scripts/check_leveler_plugin.py","--dpf",dpf,"--out",out/"effect"])
+    effect_demo=render_leveler_demo(out)
     assert git("rev-parse","HEAD")==head and not git("status","--porcelain")
     files={str(p.relative_to(out)):digest(p) for p in sorted(out.rglob("*"))
            if p.is_file() and p.suffix in {".json",".cir",".c",".wav"} and not p.is_symlink()}
     record={"git_head":head,"git_tree":git("rev-parse","HEAD^{tree}"),
             "scope":"Clean source tree; real Studio downloads; Linux native test hosts; not physical or DAW qualification.",
             "synth":"Studio handoff, MIDI CLAP and compiled playable C99",
-            "compressor":compressor,"effect":"Studio handoff, mono 48 kHz CLAP/VST3 and C99; 44.1/96 kHz bypass",
+            "compressor":compressor,"effect":{"scope":"Studio handoff, mono 48 kHz CLAP/VST3 and C99; 44.1/96 kHz bypass",**effect_demo},
             "sha256":files}
     (out/"trial.json").write_text(json.dumps(record,indent=2)+"\n",encoding="utf-8")
     print("Three-circuit trial passed; see",out/"trial.json")

@@ -16,7 +16,7 @@ Install the [browser prerequisites](build.md) and [plugin test prerequisites](pl
 python3 scripts/check_factory_trial.py --dpf build/dpf --out build/factory-trial
 ```
 
-This opens both Studio routes, tests exact downloads, sends separate MIDI note events to the built CLAP instrument, compares the compressor's local WAV against downloaded C99, and exercises the leveler's CLAP and VST3 output against the same model in Linux hosts. Read `trial.json` for the tested source revision, scope and evidence hashes. If the compressor handoff exists, the trial builds and checks that download too. Run with `--require-compressor-plugin` for a candidate that must provide all three native handoffs.
+This opens both Studio routes, tests exact downloads, sends separate MIDI note events to the built CLAP instrument, compares the compressor's local WAV against downloaded C99, and exercises the leveler's CLAP and VST3 output against the same model in Linux hosts. The evidence directory also contains the dry take, its processed WAV, a MIDI-driven CLAP synth WAV and a leveler CLAP WAV made from the same take. Read `trial.json` for the tested source revision, scope and evidence hashes. If the compressor handoff exists, the trial builds and checks that download too. Run with `--require-compressor-plugin` for a candidate that must provide all three native handoffs.
 
 ## Candidate packaging gate
 
