@@ -4,6 +4,12 @@
 
 ## Unreleased
 
+## 0.9.1 · 2026-12-23
+
+- Export the selected BMC011 listening probe as Vult. LFO A/B/C and IN have distinct compiler-compatible filenames; the default OUT export is unchanged.
+
+- Keep prepared Test history A/B comparisons and downloaded evidence intact while changing the live probe, waveform or pitch.
+
 ## 0.9.0 · 2026-12-22
 
 - Check [coupled diode networks](docs/solver-study.md#offline-coupled-solver) offline against ngspice at every internal node and OUT, including DC, bursts and ramps.

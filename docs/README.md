@@ -2,7 +2,7 @@
 
 ## Use Studio
 
-[Try the audio controls](install.md#try-the-audio-controls) · [What changed in 0.9.0](../downloads/v0.9.0/README.md)
+[Try the audio controls](install.md#try-the-audio-controls) · [What changed in 0.9.1](../downloads/v0.9.1/README.md)
 
 - [Install and verify](install.md) covers the packaged source, checksums and local setup.
 - [Controls](controls.md) explains the circuit library, listening probe, switches and potentiometer.
@@ -35,4 +35,4 @@
 - [Security and privacy](../.github/SECURITY.md) covers uploads and responsible reporting.
 - [Licenses and credits](licenses.md) identifies third-party dependencies and their terms.
 
-[Changelog](../CHANGELOG.md) · [Release 0.9.0](../downloads/v0.9.0/README.md) · [Circuit2DSP home](../README.md)
+[Changelog](../CHANGELOG.md) · [Release 0.9.1](../downloads/v0.9.1/README.md) · [Circuit2DSP home](../README.md)

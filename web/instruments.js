@@ -355,11 +355,13 @@ function plot(points) {
   }
 }
 new ResizeObserver(()=>{ if(analysis?.ramp_transfer)plotTransfer(analysis.ramp_transfer);else if(analysis?.dc_transfer)plotTransfer(analysis.dc_transfer);else if(analysis)plot(analysis.response); }).observe($('#response'));
-function invalidateAnalysis() {
+function invalidateAnalysis({preserveSavedRuns=false}={}) {
+  // Saved runs replay their own netlists, probe and stimulus.
+  const keepPair = preserveSavedRuns && modePicker.value==='runs';
   revision++;
-  analysis = validation = compiled = matched = comparisonEvidence = null;
+  analysis = validation = compiled = matched = null;
   clearTimeout(measurementTimer);
-  resetComparison();
+  if (!keepPair) resetComparison();
   const graph = $('#response');
   graph.getContext('2d').clearRect(0,0,graph.width,graph.height);
   $('#export').disabled = !circuitReady || !!dirty;
@@ -396,7 +398,7 @@ function invalidateAnalysis() {
   if (C.some(isPot))
     $('#scope-note').textContent += ' VR sets the resistance from 1% to 100%. Export keeps this setting.';
   renderGates();
-  configureComparison();
+  if (!keepPair) configureComparison();
   measurementTimer = setTimeout(measureResponse,140);
 }
 function gateRows() {

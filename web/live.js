@@ -132,7 +132,8 @@ function configureLive(mode) {
     probe.selectedIndex=0;
     probe.onchange();
   };
-  $('#reference-download-vult').onclick=()=>downloadVult(model.source(session.values,session.probe),model.file+'.vult');
+  $('#reference-download-vult').onclick=()=>downloadVult(model.source(session.values,session.probe),
+    (model.sourceFile?.(session.probe)||model.file)+'.vult');
   $('#live-wav').onclick=()=>{
     const next=makeVoice(session);
     const audio=Float32Array.from({length:4*48000},()=>monitorVoltage(session,next()));

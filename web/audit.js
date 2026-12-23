@@ -67,7 +67,7 @@ function updateParts() {
   }));
 }
 
-function changedStimulus(){resetMeasurement();invalidateAnalysis();}
+function changedStimulus(){resetMeasurement();invalidateAnalysis({preserveSavedRuns:true});}
 $('#wave').addEventListener('change', changedStimulus);
 $('#freq').addEventListener('input', changedStimulus);
 $('#close-audit').onclick = () => {
