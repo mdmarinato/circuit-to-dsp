@@ -233,7 +233,7 @@
     <p>The browser does not compile or install the plugin.</p>
   </details>
   <div id="generated-keys" hidden>
-    <h3>Play the generated oscillator</h3>
+    <h3 id="generated-keys-title">Play the generated oscillator</h3>
     <p id="generated-keys-hint">Focus the keys, then hold A W S E D F T G Y H U J K, or click a key. One note at a time.</p>
     <label>Octave <select><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
     <button type="button" data-keys-stop>Stop keyboard</button>
@@ -2130,7 +2130,8 @@ async function generatedSynthBytes(model,file){
   const paired=['generated_compressor','generated_drive','generated_leveler'].includes(model.kind);
   const dryBytes=paired?decode(model.dry_wav):null;
   const source=new TextEncoder().encode(model.c_source);
-  const keyboard=model.kind==='generated_schmitt'?decode(model.keyboard_fourier_f32le):null;
+  const keyboard=['generated_schmitt','generated_circuitjs_schmitt'].includes(model.kind)?
+    decode(model.keyboard_fourier_f32le):null;
   const voice=keyboard?new TextEncoder().encode(model.voice_c_source):null;
   const circuitjsVult=model.kind==='generated_circuitjs_schmitt'?new TextEncoder().encode(model.vult_source):null;
   const translated=model.source_format==='kicad_xml'?new TextEncoder().encode(model.translated_netlist):null;
@@ -2147,7 +2148,7 @@ async function generatedSynthBytes(model,file){
       (translated && translatedHash!==model.translated_netlist_sha256) ||
       (circuitjsVult && circuitjsHash!==model.vult_sha256))
     throw Error('Generated audio files did not match their conversion record.');
-  const pluginInput=['generated_schmitt','generated_leveler'].includes(model.kind)?input:null;
+  const pluginInput=['generated_schmitt','generated_leveler','generated_circuitjs_schmitt'].includes(model.kind)?input:null;
   return {bytes,source,dryBytes,voice,translated,pluginInput,circuitjsVult,
     partials:keyboard?schmittKeys.readPartials(keyboard):null};
 }
@@ -2166,6 +2167,7 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
   delete record.keyboard_fourier_f32le;
   delete record.voice_c_source;
   delete record.translated_netlist;
+  $('#generated-keys-title').textContent=isCircuitJS?'Play buffered Audio 2':'Play the generated oscillator';
   generatedKeys.set(partials);
   delete record.c_source;
   delete record.vult_source;
@@ -2213,16 +2215,19 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
   if(pluginInput){
     const url=URL.createObjectURL(new Blob([pluginInput],{type:'text/plain'}));
     synthUrls.push(url);
-    const filename=isLeveler?'two-reservoir-leveler.cir':'schmitt.cir';
+    const filename=isLeveler?'two-reservoir-leveler.cir':isCircuitJS?
+      (model.source_format==='circuitjs_ctz'?'circuitjs-oscillator.ctz':'circuitjs-oscillator.circuitjs'):'schmitt.cir';
     const mode=isLeveler?'--leveler':'--schmitt';
     pluginCircuit.href=url;
     pluginCircuit.download=filename;
+    pluginCircuit.textContent=isCircuitJS?'Download original CircuitJS source':'Download original circuit (.cir)';
     pluginSourceSha.textContent=model.source_sha256;
     $('#generated-plugin-c-sha').textContent=isLeveler?model.c_sha256:model.voice_c_sha256;
     $('#generated-plugin-command').textContent='python3 scripts/build_plugin.py '+mode+
       ' --dpf /path/to/DPF --output build/plugins '+filename;
     $('#generated-plugin-scope').textContent=isLeveler?
       'Mono VST3 or CLAP leveler. Processing at 48 kHz; other rates pass through. Tested in Linux plugin test hosts.':
+      (isCircuitJS?'Buffered Audio 2. ':'')+
       'Mono CLAP instrument, MIDI notes 48–96 at 44.1–96 kHz. No audio input. Tested in a Linux plugin test host.';
     pluginBuild.hidden=false;
     pluginBuild.open=keepPluginOpen;
@@ -2247,7 +2252,8 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
     isLeveler?('Original two-reservoir leveler on '+(userWav?'your WAV':'a built-in test signal')+'. This preview is not a measured optical device.'):
     isTimerPair?((model.native_topology?'Mapped '+model.native_topology.pin_contacts+' KiCad pin contacts. ':'')+
       'Fixed-pitch preview from an idealized timer pair. No physical 556 model, keyboard or plugin.'):
-    isCircuitJS?('Ideal steady state, not the original startup. Left: Audio Out. Right: buffered Audio 2. '+
+    isCircuitJS?('Ideal steady state, not the original startup. WAV left: Audio Out. Right: buffered Audio 2. '+
+      'The keyboard transposes Audio 2, not the electrical circuit. '+
       (model.reference==='catalog_nominal_settings'?'Catalog model at the saved settings.':
        'Modified timing; the catalog trace does not validate this variant.')) :
     'The preview WAV and fixed-pitch C99 are unchanged. Playable C99 transposes the same modeled cycle as the Studio keyboard. It does not retune the electrical circuit. Build the separate CLAP instrument locally below.';
@@ -2623,7 +2629,7 @@ async function openFile(file){
       else if(model.kind==='generated_leveler')
         setImportState('leveler','Two exposure paths recognized. Hear the test signal or choose your own WAV below.');
       else if(model.kind==='generated_circuitjs_schmitt')
-        setImportState('synth','CircuitJS oscillator recognized. Play the stereo preview or download Vult and C99 below.');
+        setImportState('synth','CircuitJS oscillator recognized. Play Audio 2 on the keyboard, hear the stereo preview or download DSP.');
       else if(model.kind==='generated_timer_pair')
         setImportState('synth',model.source_format==='kicad_xml'?
           'KiCad two-timer topology recognized. Listen below or download the recognized netlist.':

@@ -53,6 +53,23 @@ function measureFrequency(bytes) {
   for(const mount of ['/','/circuit2vult/']){
    const page=await browser.newPage({acceptDownloads:true});
    const errors=[];
+   await page.addInitScript(()=>{
+    const create=AudioContext.prototype.createGain;
+    AudioContext.prototype.createGain=function(){
+     const gain=create.call(this),meter=this.createAnalyser();
+     meter.fftSize=1024;
+     gain.connect(meter);
+     window.circuitjsMeter=meter;
+     return gain;
+    };
+    window.circuitjsKeyEnergy=()=>{
+     const meter=window.circuitjsMeter;
+     if(!meter)return 0;
+     const frames=new Float32Array(meter.fftSize);
+     meter.getFloatTimeDomainData(frames);
+     return frames.reduce((s,x)=>s+x*x,0)/frames.length;
+    };
+   });
    page.on('pageerror',e=>errors.push(e.message));
    await page.goto(process.argv[1]+mount);
    const input=page.locator('#file');
@@ -72,6 +89,13 @@ function measureFrequency(bytes) {
    const record=JSON.parse(await download('#generated-synth-record'));
    assert.equal(record.source_sha256,sha(raw));
    assert.equal(record.reference,'catalog_nominal_settings');
+   assert.equal(record.keyboard_scope,'mono_buffered_audio_2_transposed_steady_state');
+   await page.getByRole('heading',{name:'Play buffered Audio 2'}).waitFor();
+   assert.equal(sha(await download('#generated-voice-c')),record.voice_c_sha256);
+   await page.locator('#generated-plugin-build summary').click();
+   assert.match(await page.locator('#generated-plugin-scope').textContent(),/Audio 2.*CLAP/);
+   assert.match(await page.locator('#generated-plugin-command').textContent(),/--schmitt .*circuitjs-oscillator\.ctz$/);
+   assert.deepEqual(await download('#generated-plugin-circuit'),raw);
    assert.equal(record.channel_names.length,2);
    const audioFile=await download('#generated-synth-wav');
    assert.equal(sha(audioFile),record.wav_sha256);
@@ -86,7 +110,16 @@ function measureFrequency(bytes) {
    if((process.env.C2DSP_BROWSER||'chromium')==='chromium'){
     await audio.evaluate(el=>el.play());
     await page.waitForFunction(()=>document.querySelector('#generated-synth-audio').currentTime>.03);
-    await audio.evaluate(el=>el.pause());
+    const keys=page.getByRole('group',{name:'Schmitt keyboard'});
+    await keys.focus();
+    await page.keyboard.down('a');
+    const note=keys.getByRole('button',{name:'C4 (A)',exact:true});
+    await note.and(page.locator('[aria-pressed="true"]')).waitFor();
+    await page.waitForFunction(()=>window.circuitjsKeyEnergy()>.001);
+    assert.ok(await audio.evaluate(el=>el.paused));
+    await page.keyboard.up('a');
+    await page.waitForFunction(()=>window.circuitjsKeyEnergy()<1e-8 &&
+      !document.querySelector('#generated-keys button[aria-pressed=true]'));
    }
    const previousAudio=await audio.getAttribute('src');
    const previousLink=await page.locator('#generated-circuitjs-vult').getAttribute('href');

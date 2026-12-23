@@ -2,7 +2,7 @@
 
 from hashlib import sha256
 from io import BytesIO
-from math import exp, isfinite, log
+from math import exp, isfinite, log, pi
 from pathlib import Path
 import base64
 import re
@@ -31,6 +31,8 @@ def decode_circuitjs(raw, *, compressed):
         if not 0 < len(raw) <= MAX_TEXT:
             raise ValueError("Use a small CircuitJS text drawing.")
         return raw.decode("utf-8-sig")
+    if len(raw) > MAX_TEXT:
+        raise ValueError("Use a small CircuitJS .ctz export.")
     data = raw.strip()
     if not 0 < len(data) <= MAX_CTZ or not re.fullmatch(rb"[A-Za-z0-9+\-$]+", data):
         raise ValueError("Expected a small CircuitJS .ctz export, not a URL.")
@@ -246,11 +248,31 @@ def _preview(evidence):
     return stream.getvalue()
 
 
+def buffered_partials(evidence):
+    """Analytic Fourier bytes of Audio 2 for a transposed, band-limited voice."""
+    from .schmitt_audio import MAX_HARMONICS, segment_integral
+
+    half = evidence["half_period_s"]
+    # In the high half-cycle, the centered buffer output is 2.5 - A exp(-t/tau).
+    # The second half is its negative, so even harmonics cancel exactly.
+    amplitude = -2.5 * (1 - evidence["bias_coupling"]) * (1 + evidence["beta"]) * (
+        1 - evidence["bias_divider"])
+    coefficients = [
+        segment_integral(half, evidence["tau_s"], 2.5, amplitude, pi * k / half) / half
+        if k % 2 else 0j for k in range(1, MAX_HARMONICS + 1)
+    ]
+    scale = .6 / sum(2 * abs(c) for c in coefficients)
+    return b"".join(struct.pack("<ff", 2 * scale * c.real, -2 * scale * c.imag) for c in coefficients)
+
+
 def oscillator_artifacts(raw, *, compressed):
     text = decode_circuitjs(raw, compressed=compressed)
     evidence = inspect_oscillator(text)
     source = emit_c(evidence)
     audio = _preview(evidence)
+    from .schmitt_voice import render_voice
+    instrument = buffered_partials(evidence)
+    voice = render_voice(instrument)
     vult = (ROOT / "web/references/falstad_oscillator.vult").read_text(encoding="ascii")
     nominal = (evidence["timing_ohms"] == 100500
                and abs(evidence["capacitance_f"] - 39e-9) < 1e-23)
@@ -271,6 +293,10 @@ def oscillator_artifacts(raw, *, compressed):
         "source_sha256": h(raw), "decoded_sha256": h(text.encode()),
         "c_source": source, "c_sha256": h(source.encode("ascii")),
         "vult_source": vult, "vult_sha256": h(vult.encode("ascii")),
+        "keyboard_scope": "mono_buffered_audio_2_transposed_steady_state",
+        "keyboard_fourier_f32le": base64.b64encode(instrument).decode("ascii"),
+        "keyboard_sha256": h(instrument),
+        "voice_c_source": voice, "voice_c_sha256": h(voice.encode("ascii")),
         "wav": base64.b64encode(audio).decode("ascii"), "wav_sha256": h(audio),
         **evidence,
     }

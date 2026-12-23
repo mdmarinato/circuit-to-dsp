@@ -1,7 +1,7 @@
 """Check recognition, unsupported topology, and generated stereo exports."""
 
 import base64
-from ctypes import CDLL, Structure, byref, c_double
+from ctypes import CDLL, POINTER, Structure, byref, c_double, c_float, c_uint
 from hashlib import sha256
 from http.client import HTTPConnection
 from http.server import HTTPServer
@@ -94,6 +94,56 @@ class CircuitJSOscillatorTest(unittest.TestCase):
         np.testing.assert_array_equal(preview[500:-500],np.rint((expected[500:-500] - 2.5)*32767*.16))
         edges = np.flatnonzero(np.diff(expected[:,0]>2.5).astype(bool))[1::2]
         self.assertAlmostEqual(48000 / np.mean(np.diff(edges)), r["frequency_hz"], delta=.02)
+
+    def test_playable_audio_2_matches_independent_periodic_projection(self):
+        r = oscillator_artifacts(ORIGINAL.read_bytes(), compressed=True)
+        packed = base64.b64decode(r["keyboard_fourier_f32le"])
+        self.assertEqual(sha256(packed).hexdigest(), r["keyboard_sha256"])
+        shape = np.frombuffer(packed,dtype="<f4").reshape(-1,2)
+        # Use numerical midpoint quadrature of the electrical C99 output,
+        # not the analytic buffered_partials routine.
+        n = 65536
+        phase = (np.arange(n)+.5)*2/n
+        high = phase < 1
+        bias = 2.5 + np.where(high,2.5,-2.5)*r["bias_coupling"]
+        fin = 5*high-bias
+        cap = fin*(1-(1+r["beta"])*np.exp(-(phase-(~high))*r["half_period_s"]/r["tau_s"]))
+        y = bias+r["bias_divider"]*(fin-cap)+cap-2.5
+        k = np.arange(1,len(shape)+1)
+        coefficients = np.fft.rfft(y)[1:len(shape)+1]/n*np.exp(-1j*np.pi*k/n)
+        expected = 2*coefficients*(.6/sum(2*abs(coefficients)))
+        np.testing.assert_allclose(shape[:,0]-1j*shape[:,1],expected,atol=3e-7,rtol=0)
+        self.assertFalse(shape[::2].max() == 0)
+        self.assertFalse(shape[1::2].any())
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            c = root / "voice.c"
+            lib = root / "voice.so"
+            c.write_text(r["voice_c_source"] + """
+static SchmittNote note;
+static SchmittKeys state;
+int a4(void) {
+    return schmitt_keys_prepare(&note, 69, 48000.0) &&
+           schmitt_keys_init(&state, 48000.0) && schmitt_keys_on(&state, &note);
+}
+void stream(float *out, unsigned n) {
+    for (unsigned i=0;i<n;i++) out[i]=(float)schmitt_keys_next(&state);
+}
+void release_note(void) { schmitt_keys_off(&state); }
+""")
+            subprocess.run(["cc","-O2","-std=c99","-shared","-fPIC",c,"-lm","-o",lib],check=True)
+            dll = CDLL(str(lib))
+            dll.stream.argtypes = (POINTER(c_float),c_uint)
+            self.assertEqual(dll.a4(),1)
+            samples = (c_float*12000)()
+            dll.stream(samples,len(samples))
+            y = np.ctypeslib.as_array(samples)[2400:]
+            crossings = np.flatnonzero((y[:-1]<=0)&(y[1:]>0))
+            frequency = 48000/np.mean(np.diff(crossings))
+            self.assertAlmostEqual(frequency,440.,delta=.3)
+            dll.release_note()
+            dll.stream(samples,len(samples))
+            self.assertFalse(np.ctypeslib.as_array(samples)[900:].any())
 
     def test_http_serves_only_verified_artifacts(self):
         raw = ORIGINAL.read_bytes()

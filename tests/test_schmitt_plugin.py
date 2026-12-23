@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from circuit2vult.synth_upload import synth_artifacts
+from circuit2vult.circuitjs_oscillator import oscillator_artifacts
 from scripts.build_plugin import build, prepare_schmitt
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,6 +30,24 @@ class SchmittPluginGeneration(unittest.TestCase):
             self.assertEqual(manifest["audio_inputs"], 0)
             self.assertIn("NUM_INPUTS 0", (work / "DistrhoPluginInfo.h").read_text())
             self.assertIn("WANT_MIDI_INPUT 1", (work / "DistrhoPluginInfo.h").read_text())
+
+    def test_circuitjs_plugin_uses_the_buffered_studio_voice(self):
+        fixture = ROOT / "fixtures/falstad/relaxation-oscillator.ctz"
+        r = oscillator_artifacts(fixture.read_bytes(),compressed=True)
+        with TemporaryDirectory() as dest:
+            work = Path(dest)
+            name = prepare_schmitt(fixture,work)
+            manifest = json.loads((work / (name + ".build.json")).read_bytes())
+            self.assertEqual(manifest["profile"],"generated_circuitjs_schmitt")
+            self.assertEqual(manifest["voice_channel"],"Audio 2")
+            self.assertEqual(manifest["source_sha256"],r["source_sha256"])
+            self.assertEqual(manifest["decoded_sha256"],r["decoded_sha256"])
+            self.assertEqual(manifest["fourier_f32le_sha256"],r["keyboard_sha256"])
+            self.assertEqual((work / "schmitt-generated.c").read_text(),r["voice_c_source"])
+            bad=work / "invalid.ctz"
+            bad.write_text("invalid")
+            with self.assertRaises(ValueError):
+                prepare_schmitt(bad,work)
 
     def test_reject_raw_source_and_unrecognized_circuit(self):
         with TemporaryDirectory() as dest:

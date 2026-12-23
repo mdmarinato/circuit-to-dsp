@@ -16,8 +16,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from circuit2vult.synth_upload import synth_artifacts
-from scripts.build_plugin import build
+from scripts.build_plugin import build, read_schmitt_artifacts
 
 
 def reference(work, source):
@@ -90,11 +89,11 @@ def cases(rate):
 
 
 def run(fixture, dpf, out):
-    art = synth_artifacts(fixture.read_bytes())
+    art = read_schmitt_artifacts(fixture)
     name = build(fixture, dpf, out / "native", schmitt=True)
     native = out / "native"
     rendered = out / "render.f32"
-    report = {"profile": "generated_schmitt", "host": "Linux headless CLAP MIDI",
+    report = {"profile": art["kind"], "host": "Linux headless CLAP MIDI",
               "build": json.loads((native / f"{name}.build.json").read_text()),
               "comparisons": [], "formats": ["CLAP"], "physical_match": "not tested"}
     assert (native / f"{name}.c").read_bytes() == art["voice_c_source"].encode("ascii")

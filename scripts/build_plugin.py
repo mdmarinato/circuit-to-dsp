@@ -69,23 +69,33 @@ inline float Circuit_process(Circuit_process_type& state, float sample) {{
     return code
 
 
-def prepare_schmitt(source, work):
-    from circuit2vult.synth_upload import synth_artifacts
-
-    if source.suffix.lower() != ".cir":
-        raise ValueError("Supply a recognized Schmitt oscillator .cir, not C or Vult.")
+def read_schmitt_artifacts(source):
+    suffix = source.suffix.lower()
+    if suffix not in {".cir", ".ctz", ".circuitjs"}:
+        raise ValueError("Supply a recognized Schmitt .cir or CircuitJS export, not C or Vult.")
     with source.open("rb") as file:
         raw = file.read(MAX_BYTES + 1)
     if len(raw) > MAX_BYTES:
         raise ValueError("Schmitt circuit exceeds the local source size limit.")
-    artifacts = synth_artifacts(raw)
+    if suffix == ".cir":
+        from circuit2vult.synth_upload import synth_artifacts
+        return synth_artifacts(raw)
+    from circuit2vult.circuitjs_oscillator import oscillator_artifacts
+    return oscillator_artifacts(raw, compressed=suffix == ".ctz")
+
+
+def prepare_schmitt(source, work):
+    artifacts = read_schmitt_artifacts(source)
     code = artifacts["voice_c_source"].encode("ascii")
-    key = sha256(b"circuit2dsp-schmitt-clap-v1\x00" + sha256(raw).digest() + code).hexdigest()
-    name = "C2Schmitt" + key[:12]
+    circuitjs = artifacts["kind"] == "generated_circuitjs_schmitt"
+    prefix = b"circuit2dsp-circuitjs-audio2-clap-v1\x00" if circuitjs else b"circuit2dsp-schmitt-clap-v1\x00"
+    key = sha256(prefix + bytes.fromhex(artifacts["source_sha256"]) + code).hexdigest()
+    name = ("C2CircuitJS" if circuitjs else "C2Schmitt") + key[:12]
     (work / "schmitt-generated.c").write_bytes(code)
     (work / f"{name}.build.json").write_text(json.dumps({
         "schema_version": 1,
-        "profile": "generated_schmitt",
+        "profile": artifacts["kind"],
+        **({"voice_channel": "Audio 2", "decoded_sha256": artifacts["decoded_sha256"]} if circuitjs else {}),
         "plugin_name": name,
         "plugin_identity_sha256": key,
         "source_sha256": artifacts["source_sha256"],
@@ -245,7 +255,7 @@ if __name__ == "__main__":
     parser.add_argument("--leveler", action="store_true",
                         help="Build the recognized two-reservoir leveler .cir as a headless mono effect.")
     parser.add_argument("--schmitt", action="store_true",
-                        help="Build the recognized Schmitt .cir as a headless mono CLAP instrument.")
+                        help="Build a recognized Schmitt .cir or CircuitJS oscillator as a mono CLAP instrument.")
     args = parser.parse_args()
     try:
         build(args.source, args.dpf, args.output, args.stereo, args.editor, leveler=args.leveler,

@@ -99,3 +99,15 @@ initial state, model a dated op-amp or certify a physical circuit. The
 saved CircuitJS trace qualifies only the original timing values, not
 edited variants. The JSON record identifies source bytes, decoded drawing,
 pin evidence and all downloadable artifacts by hash.
+
+The keyboard and playable C99 use the buffered Audio 2 cycle alone. They
+transpose an analytic, band-limited spectrum rather than retuning the
+analog circuit. The stereo fixed-pitch WAV and electrical C99/Vult exports
+remain separate and retain both original outputs.
+
+
+The CircuitJS import also offers **Build a plugin locally**. The original
+.ctz or .circuitjs file can be passed to the same build_plugin.py
+Schmitt mode. It builds a mono MIDI CLAP instrument from the buffered
+Audio 2 voice only and records both the original and decoded source hashes.
+It does not install binaries or change the stereo reference outputs.
