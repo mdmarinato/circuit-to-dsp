@@ -70,7 +70,7 @@ def main():
                        "observations":dict(count)})
     engines=("chromium","firefox") if args.browser=="both" else (() if args.browser=="none" else (args.browser,))
     for engine in engines:
-        env={**os.environ,"C2DSP_BROWSER":engine}
+        env={**os.environ,"C2DSP_BROWSER":engine,"C2DSP_SCHMITT_MODE":"live+offline"}
         for name,command in BROWSER_CHECKS:
             run(engine+"_"+name,command,env)
     files={file.name:sha256(file.read_bytes()).hexdigest() for file in sorted(out.iterdir())}

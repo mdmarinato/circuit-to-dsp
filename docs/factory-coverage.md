@@ -96,6 +96,14 @@ package (`npx playwright install firefox`), then set
 The smoke harness permits programmatic audition in its temporary browser
 profile; it never modifies a user's installed browser settings.
 
+If the machine has no usable audio destination, run
+`C2DSP_BROWSER=firefox C2DSP_SCHMITT_MODE=offline python scripts/check_synth_browser.py`.
+This diagnostic tests the Schmitt upload, downloads, compiled C output and
+browser-rendered spectra on both Studio routes. It does not play audio,
+test the live keyboard or exercise the compressor, drive and leveler.
+Its reports explicitly mark live output untested. The release gate always
+requires live and offline checks for each selected browser.
+
 The gate does not fetch third-party reference files, install dependencies,
 publish, or certify arbitrary schematics, hardware, a DAW, or production.
 The broader `make verify` remains separate. `FACTORY_BROWSER=none`
