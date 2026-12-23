@@ -56,11 +56,17 @@ supported literal component variants by inspection of a SPICE netlist. Choose
 **Convert circuit**, select the `.cir` file, and listen to the two-second preview
 or download the corresponding C99 source and conversion record. The preview
 and C share a 48 kHz anti-aliased, fixed-pitch audio tap. WAV has an additional
-short fade at its boundaries. The record binds the original bytes and two
-artifacts to their SHA-256 digests. This does not execute uploaded decks or
-compile user code. The electrical model and output tap are separate; a
-successful preview does not certify arbitrary analog circuits, hardware
-measurements, MIDI support or a DAW plugin.
+short fade at its boundaries. To play the recognized sound, focus the
+on-screen keyboard and hold the labeled keys or click them. The keyboard
+transposes the loaded steady-state cycle in the browser, using up to 256
+partials and tapering high harmonics for each pitch and sample rate. It is
+monophonic, with last-note priority and short attack/release ramps. This
+transposition does not change the electrical circuit or the fixed-pitch export.
+The conversion record identifies the source, WAV, C and browser Fourier data.
+See the [Web Audio definition of PeriodicWave](https://www.w3.org/TR/webaudio/#PeriodicWave)
+for the cosine/sine convention. This does not execute uploaded decks or compile
+user code. A successful preview does not certify arbitrary analog circuits,
+hardware measurements, external MIDI or a DAW plugin.
 
 A [supported feed-forward compressor](factory-compressor.md) also produces
 paired dry/wet WAVs from a built-in test sequence and exports the matching

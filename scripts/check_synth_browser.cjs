@@ -65,6 +65,36 @@ function checkWav(bytes) {
     page.setDefaultTimeout(12000);
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
+    await page.addInitScript(()=>{
+      const create=AudioContext.prototype.createGain;
+      const resume=AudioContext.prototype.resume;
+      AudioContext.prototype.resume=function(){
+        if(!window.delayNextKeysResume)return resume.call(this);
+        window.delayNextKeysResume=false;
+        return new Promise(resolve=>{
+          window.finishKeysResume=()=>resolve(resume.call(this));
+        });
+      };
+      AudioContext.prototype.createGain=function(){
+        const gain=create.call(this);
+        const meter=this.createAnalyser();
+        meter.fftSize=1024;
+        gain.connect(meter);
+        window.keysMeter=meter;
+        return gain;
+      };
+      window.keyEnergy=()=>{
+        const meter=window.keysMeter;
+        if(!meter)return 0;
+        const frames=new Float32Array(meter.fftSize);
+        meter.getFloatTimeDomainData(frames);
+        return frames.reduce((sum,x)=>sum+x*x,0)/frames.length;
+      };
+    });
+    let payload;
+    page.on("response",async response=>{
+      if(response.ok() && response.url().endsWith("/circuit-graph"))payload=await response.json();
+    });
     await page.goto(url);
     const controls = {
       input: page.locator("#file"), panel: page.locator("#generated-synth"),
@@ -84,6 +114,82 @@ function checkWav(bytes) {
     await controls.audio.evaluate(audio=>audio.play());
     await page.waitForFunction(()=>document.querySelector('#generated-synth-audio').currentTime>.05);
 
+    const keys=page.getByRole("group",{name:"Schmitt keyboard"});
+    const c4=keys.getByRole("button",{name:"C4 (A)",exact:true});
+    const d4=keys.getByRole("button",{name:"D4 (S)",exact:true});
+    const pressed=name=>page.waitForFunction(name=>document.querySelector(
+      '#generated-keys button[aria-label="'+name+'"]')?.getAttribute("aria-pressed")==="true",name);
+    const silent=()=>page.waitForFunction(()=>window.keyEnergy()<1e-8 &&
+      !document.querySelector("#generated-keys button[aria-pressed=true]"));
+    await keys.focus();
+    await page.keyboard.down("a");
+    await pressed("C4 (A)");
+    await page.waitForFunction(()=>window.keyEnergy()>.001);
+    assert.ok(await controls.audio.evaluate(audio=>audio.paused));
+    await page.keyboard.down("s");
+    await pressed("D4 (S)");
+    assert.equal(await c4.getAttribute("aria-pressed"),"false");
+    await page.keyboard.up("s");
+    await pressed("C4 (A)");
+    await page.keyboard.down("Control");
+    await page.keyboard.up("a");
+    await page.keyboard.up("Control");
+    await silent();
+    await d4.click();
+    await pressed("D4 (S)");
+    await silent();
+
+    await keys.focus();
+    await page.evaluate(()=>{window.delayNextKeysResume=true;});
+    await page.keyboard.down("a");
+    await page.waitForFunction(()=>typeof window.finishKeysResume==="function");
+    await page.keyboard.up("a");
+    await page.evaluate(()=>window.finishKeysResume());
+    await silent();
+    await page.keyboard.down("a");
+    await pressed("C4 (A)");
+    await page.keyboard.press("Escape");
+    await page.keyboard.up("a");
+    await silent();
+
+    // Offline rendering measures real PeriodicWave output, not HTML state.
+    const spectrum=await page.evaluate(async encoded=>{
+      const bytes=Uint8Array.from(atob(encoded),x=>x.charCodeAt(0));
+      const partials=schmittKeys.readPartials(bytes);
+      const values=[];
+      for(const sr of [44100,48000,96000]) for(const [midi,f] of [[57,220],[69,440],[93,1760]]) {
+        const ctx=new OfflineAudioContext(1,sr,sr);
+        const arr=schmittKeys.waveArrays(partials,midi,sr);
+        const osc=ctx.createOscillator();
+        osc.setPeriodicWave(ctx.createPeriodicWave(arr.real,arr.imag,{disableNormalization:true}));
+        osc.frequency.value=f; osc.connect(ctx.destination); osc.start();
+        const wave=(await ctx.startRendering()).getChannelData(0);
+        let peak=0, energy=0, mean=0;
+        for(const x of wave){peak=Math.max(peak,Math.abs(x));energy+=x*x/sr;mean+=x/sr;}
+        let attributed=0, measuredFundamental, maxLowerError=0;
+        for(let k=1;k<arr.real.length;k++){
+          let a=0,b=0;
+          for(let i=0;i<wave.length;i++){
+            const p=2*Math.PI*k*f*i/sr;
+            a+=wave[i]*Math.cos(p); b+=wave[i]*Math.sin(p);
+          }
+          const gain=2*Math.hypot(a,b)/sr;
+          attributed+=gain*gain/2;
+          if(k===1)measuredFundamental=gain;
+          if(k<=3)maxLowerError=Math.max(maxLowerError,Math.abs(gain-Math.hypot(arr.real[k],arr.imag[k])));
+        }
+        values.push({sr,f,peak,mean,measuredFundamental,maxLowerError,
+          nonHarmonicRatio:Math.max(0,(energy-attributed)/energy)});
+      }
+      return values;
+    },payload.keyboard_fourier_f32le);
+    for(const point of spectrum){
+      assert.ok(point.peak<.601 && point.measuredFundamental>.1);
+      assert.ok(Math.abs(point.mean)<1e-4);
+      assert.ok(point.maxLowerError<.004);
+      assert.ok(point.nonHarmonicRatio<.0001);
+    }
+
     const download = async (control, suffix) => {
       const pending = page.waitForEvent("download");
       await control.click();
@@ -100,6 +206,8 @@ function checkWav(bytes) {
     assert.equal(record.source_sha256,hash(original));
     assert.equal(record.c_sha256,hash(c.bytes));
     assert.equal(record.wav_sha256,hash(wav.bytes));
+    assert.equal(record.keyboard_sha256,hash(Buffer.from(payload.keyboard_fourier_f32le,"base64")));
+    assert.ok(!("keyboard_fourier_f32le" in record));
     const code = c.bytes.toString("ascii");
     assert.match(code, /\bschmitt_audio_init\s*\(/);
     assert.match(code, /\bschmitt_audio_next\s*\(/);
@@ -107,11 +215,16 @@ function checkWav(bytes) {
       ["-std=c99", "-Wall", "-Wextra", "-Werror", "-fsyntax-only", "-x", "c", c.downloadPath],
       { stdio: "pipe" });
 
+    await keys.focus();
+    await page.keyboard.down("a");
+    await pressed("C4 (A)");
     await controls.input.setInputFiles({ name: "changed-switch-control.cir", mimeType: "text/plain", buffer: changed });
     await page.waitForFunction(() =>
       /does not match|unsupported|(?:switch|schmitt|feedback).*(?:requires|expected|reject|invalid|unverified)/i
       .test(document.querySelector("#msg").textContent));
     await controls.panel.waitFor({ state: "hidden" });
+    await page.keyboard.up("a");
+    await silent();
     assert.ok(await controls.audio.isHidden() && await controls.wav.isHidden() && await controls.c.isHidden());
     assert.ok(await controls.audio.evaluate(el => !el || el.paused),
       "the rejected upload must not leave the old generated audio playing");
@@ -127,7 +240,7 @@ function checkWav(bytes) {
     await page.route(pattern,async route=>{
       const response=await route.fetch();
       const model=await response.json();
-      model.wav_sha256="0".repeat(64);
+      model.keyboard_sha256="0".repeat(64);
       await route.fulfill({response,json:model});
     });
     await controls.input.setInputFiles({ name: "tampered-paired-result.cir", mimeType: "text/plain", buffer: original });
@@ -135,7 +248,7 @@ function checkWav(bytes) {
     assert.ok(await controls.panel.isHidden());
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({
-      browser: browser.version(), source_sha256: hash(original), wave,
+      browser: browser.version(), source_sha256: hash(original), wave, spectrum,
       wav_sha256: hash(wav.bytes), c_sha256: hash(c.bytes), rejection,
     }, null, 2));
   } finally {

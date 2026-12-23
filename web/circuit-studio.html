@@ -196,6 +196,14 @@
     <a id="generated-synth-record" download="schmitt-conversion.json">Download conversion record</a>
   </div>
   <p id="generated-audio-scope"></p>
+  <div id="generated-keys" hidden>
+    <h3>Play the generated oscillator</h3>
+    <p id="generated-keys-hint">Focus the keys, then hold A W S E D F T G Y H U J K, or click a key. One note at a time.</p>
+    <label>Octave <select><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+    <button type="button" data-keys-stop>Stop keyboard</button>
+    <div tabindex="0" data-keys role="group" aria-label="Schmitt keyboard" aria-describedby="generated-keys-hint"></div>
+    <p data-keys-status role="status"></p>
+  </div>
 </section>
 <section id="drawing-inspection" class="card" hidden aria-labelledby="inspection-title">
   <div class="inspection-bar">
@@ -570,6 +578,7 @@
 </dialog>
 <script src="library.js?v=0.9.1"></script>
 <script src="compressor-wav.js"></script>
+<script src="schmitt-keys.js"></script>
 <script>
 // Contextual guides support pointer preview, touch, keyboard and links.
 document.querySelectorAll('.guide').forEach(guide=>{
@@ -1964,9 +1973,19 @@ const wavInput=$('#generated-input-wav');
 const wavStatus=$('#generated-input-status');
 const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),
   byte=>byte.toString(16).padStart(2,'0')).join('');
-function pauseGeneratedSynth(){generatedSynthAudio.pause();generatedDryAudio.pause();}
+function pauseGeneratedAudio(){generatedSynthAudio.pause();generatedDryAudio.pause();}
+const generatedKeys=schmittKeys.mount($('#generated-keys'),()=>{
+  pauseGeneratedAudio();
+  stopProbeListening();
+  stopLive();
+  stopComparison();
+  referenceAudio.pause();
+  window.music?.stop();
+});
+function pauseGeneratedSynth(){pauseGeneratedAudio();generatedKeys.stop();}
 for(const audio of [generatedSynthAudio,generatedDryAudio]){
   audio.addEventListener('play',()=>{
+    generatedKeys.stop();
     (audio===generatedDryAudio?generatedSynthAudio:generatedDryAudio).pause();
     stopProbeListening();
     stopLive();
@@ -1993,6 +2012,7 @@ function clearGeneratedSynth(){
   wavInput.value='';
   wavStatus.textContent='';
   $('#generated-synth').hidden=true;
+  generatedKeys.set(null);
   releaseGeneratedMedia();
 }
 async function generatedSynthBytes(model,file){
@@ -2000,21 +2020,26 @@ async function generatedSynthBytes(model,file){
   const bytes=decode(model.wav);
   const dryBytes=model.kind==='generated_compressor'?decode(model.dry_wav):null;
   const source=new TextEncoder().encode(model.c_source);
+  const keyboard=model.kind==='generated_schmitt'?decode(model.keyboard_fourier_f32le):null;
   if(!globalThis.crypto?.subtle)throw Error('Use HTTPS or local Studio to verify generated files.');
-  const [inputHash,cHash,wavHash,dryHash]=await Promise.all([
-    file.arrayBuffer().then(digest),digest(source),digest(bytes),dryBytes?digest(dryBytes):null
+  const [inputHash,cHash,wavHash,dryHash,keyboardHash]=await Promise.all([
+    file.arrayBuffer().then(digest),digest(source),digest(bytes),
+    dryBytes?digest(dryBytes):null,keyboard?digest(keyboard):null
   ]);
   if(inputHash!==model.source_sha256 || cHash!==model.c_sha256 || wavHash!==model.wav_sha256 ||
-      (dryBytes && dryHash!==model.dry_wav_sha256))
+      (dryBytes && dryHash!==model.dry_wav_sha256) ||
+      (keyboard && keyboardHash!==model.keyboard_sha256))
     throw Error('Generated audio files did not match their conversion record.');
-  return {bytes,source,dryBytes};
+  return {bytes,source,dryBytes,partials:keyboard?schmittKeys.readPartials(keyboard):null};
 }
-function showGeneratedSynth(model,{bytes,source,dryBytes},userWav=false){
+function showGeneratedSynth(model,{bytes,source,dryBytes,partials},userWav=false){
   releaseGeneratedMedia();
   const isCompressor=model.kind==='generated_compressor';
   const record={...model};
   delete record.wav;
   delete record.dry_wav;
+  delete record.keyboard_fourier_f32le;
+  generatedKeys.set(partials);
   delete record.c_source;
   synthUrls=[
     URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})),
@@ -2047,7 +2072,7 @@ function showGeneratedSynth(model,{bytes,source,dryBytes},userWav=false){
   $('#generated-synth-summary').textContent=params+' · '+(model.sample_rate_hz/1000)+' kHz · '+model.duration_s+' s';
   $('#generated-audio-scope').textContent=isCompressor?
     ('Generic mono compressor on '+(userWav?'your WAV':'a built-in test signal')+', not an optical hardware model or plugin. The previous circuit remains available.'):
-    'Fixed-pitch digital preview. No MIDI or plugin was generated. The previous circuit remains available.';
+    'The WAV and C99 are fixed-pitch. The Studio keyboard transposes the modeled cycle, not the electrical circuit. No hardware MIDI or plugin was generated.';
   $('#generated-synth').hidden=false;
 }
 wavInput.addEventListener('change',async()=>{

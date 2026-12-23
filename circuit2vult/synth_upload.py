@@ -4,11 +4,12 @@ import base64
 import hashlib
 from io import BytesIO
 import re
+import struct
 import wave
 
 import numpy as np
 
-from .schmitt_audio import design_audio, render_c
+from .schmitt_audio import MAX_HARMONICS, coefficient, design_audio, render_c
 from .schmitt_factory import compile_profile
 
 _SWITCH_MODEL = re.compile(rb"^[ \t]*\.model[ \t]+[^\r\n \t]+[ \t]+sw\b",
@@ -49,6 +50,12 @@ def synth_artifacts(data):
     tap = design_audio(model, PREVIEW_RATE)
     source = render_c(tap)
     audio = preview_wav(tap)
+    # The instrument shifts this loaded periodic output, not the original RC
+    # circuit. Use a single gain bound across every pitch and sample rate.
+    partials = [coefficient(model, k) for k in range(1, MAX_HARMONICS + 1)]
+    scale = .6 / sum(2 * abs(c) for c in partials)
+    instrument = b"".join(struct.pack("<ff", 2 * scale * c.real, -2 * scale * c.imag)
+                          for c in partials)
     return {
         "kind": "generated_schmitt",
         "title": "Generated Schmitt oscillator",
@@ -59,6 +66,9 @@ def synth_artifacts(data):
         "source_sha256": hashlib.sha256(data).hexdigest(),
         "c_sha256": hashlib.sha256(source.encode("ascii")).hexdigest(),
         "wav_sha256": hashlib.sha256(audio).hexdigest(),
+        "keyboard_scope": "transposed_steady_cycle_browser_only",
+        "keyboard_sha256": hashlib.sha256(instrument).hexdigest(),
+        "keyboard_fourier_f32le": base64.b64encode(instrument).decode("ascii"),
         "c_source": source,
         "wav": base64.b64encode(audio).decode("ascii"),
     }

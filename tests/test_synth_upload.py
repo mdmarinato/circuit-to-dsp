@@ -74,6 +74,22 @@ class HttpSynthUpload(unittest.TestCase):
         self.assertNotEqual(changed["wav_sha256"], original["wav_sha256"])
         self.assertNotEqual(changed["c_sha256"], original["c_sha256"])
 
+    def test_keyboard_harmonics_reflect_topology_and_are_not_fixed_pitch_c(self):
+        base = synth_artifacts(ORIGINAL)
+        asymmetric = synth_artifacts(ORIGINAL.replace(b"VT=0.5", b"VT=0.45"))
+        for model in (base, asymmetric):
+            raw = base64.b64decode(model["keyboard_fourier_f32le"], validate=True)
+            self.assertEqual(len(raw), 8 * 256)
+            self.assertEqual(model["keyboard_sha256"], hashlib.sha256(raw).hexdigest())
+            amps = np.linalg.norm(np.frombuffer(raw, dtype="<f4").reshape(-1, 2), axis=1)
+            self.assertGreater(float(amps[0]), .1)
+            self.assertLess(float(amps.sum()), .601)
+            self.assertEqual(model["scope"], "fixed_pitch_audio_tap")
+            self.assertEqual(model["keyboard_scope"], "transposed_steady_cycle_browser_only")
+        self.assertNotEqual(base["keyboard_sha256"], asymmetric["keyboard_sha256"])
+        harmonics = np.frombuffer(base64.b64decode(asymmetric["keyboard_fourier_f32le"]), dtype="<f4")
+        self.assertGreater(float(np.linalg.norm(harmonics[2:4])), .01)
+
     def test_unsupported_input_never_returns_artifacts(self):
         for bad in [
             ORIGINAL.replace(b"ramp 0 SCH", b"square 0 SCH"),
