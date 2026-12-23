@@ -298,21 +298,20 @@ function checkWav(bytes) {
     await page.waitForFunction(() =>
       /does not match|unsupported|(?:switch|schmitt|feedback).*(?:requires|expected|reject|invalid|unverified)/i
       .test(document.querySelector("#msg").textContent));
-    await controls.panel.waitFor({ state: "hidden" });
+    await controls.panel.waitFor();
     if(!offlineOnly){
+      await pressed("C4 (A)");
       await page.keyboard.up("a");
       await silent();
     }
-    assert.equal(await page.locator("#generated-voice-c").getAttribute("href"),null);
-    assert.ok(await controls.audio.isHidden() && await controls.wav.isHidden() && await controls.c.isHidden());
-    assert.ok(await controls.audio.evaluate(el => !el || el.paused),
-      "the rejected upload must not leave the old generated audio playing");
+    assert.deepEqual((await download(controls.wav, ".wav")).bytes, wav.bytes);
+    assert.equal(await page.locator("#generated-voice-c").getAttribute("href") !== null,true);
     const rejection = await controls.status.textContent();
     assert.doesNotMatch(rejection, /(?:generating|analyzing|uploading)\b/i);
 
     // A fresh correct upload must work after rejecting the modified circuit.
     await controls.input.setInputFiles({ name: "original-again.cir", mimeType: "text/plain", buffer: original });
-    await controls.panel.waitFor();
+    await page.locator('#import-status[data-state="synth"]').waitFor();
     const again = await download(controls.wav, ".wav");
     assert.deepEqual(again.bytes, wav.bytes);
     const pattern = "**/circuit-graph";
@@ -324,7 +323,8 @@ function checkWav(bytes) {
     });
     await controls.input.setInputFiles({ name: "tampered-paired-result.cir", mimeType: "text/plain", buffer: original });
     await controls.status.getByText(/did not match their conversion record/i).waitFor();
-    assert.ok(await controls.panel.isHidden());
+    await controls.panel.waitFor();
+    assert.deepEqual((await download(controls.wav, ".wav")).bytes, wav.bytes);
     assert.deepEqual(errors, []);
     if(offlineOnly)assert.deepEqual(await page.evaluate(()=>window.offlineLiveAttempts),[]);
     console.log(JSON.stringify({

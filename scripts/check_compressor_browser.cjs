@@ -143,10 +143,15 @@ int main(void) {
     await page.waitForFunction(()=>typeof window.releaseWavRead==="function");
     await upload("reversed-current.cir",Buffer.from(source.toString().replace("Bcharge 0 env","Bcharge env 0")));
     await page.locator("#msg").getByText(/unsupported compressor/i).waitFor();
-    assert.ok(await page.locator("#generated-synth").isHidden());
+    await page.locator("#generated-synth").waitFor();
+    assert.deepEqual(fs.readFileSync(await get("#generated-synth-wav")),wet);
+    const next=fs.readFileSync(path.join(path.dirname(fixture),"schmitt-oscillator.cir"));
+    await upload("replacement-schmitt.cir",next);
+    await page.locator('#import-status[data-state="synth"]').waitFor();
     await page.evaluate(()=>window.releaseWavRead());
     assert.ok(await dryAudio.evaluate(el=>el.paused&&!el.hasAttribute("src")));
-    assert.ok(await wetAudio.evaluate(el=>el.paused&&!el.hasAttribute("src")));
+    assert.match(await page.locator("#generated-synth-title").textContent(),/Schmitt/);
+    const replacementHref=await wetAudio.getAttribute("src");
 
     await page.route("**/circuit-graph",async route=>{
       const response=await route.fetch();
@@ -156,7 +161,8 @@ int main(void) {
     });
     await upload("original-again.cir",source);
     await page.locator("#msg").getByText(/did not match their conversion record/i).waitFor();
-    assert.ok(await page.locator("#generated-synth").isHidden());
+    await page.locator("#generated-synth").waitFor();
+    assert.equal(await wetAudio.getAttribute("src"),replacementHref);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({browser:browser.version(),dry_rms:rms(dry),wet_rms:rms(wet),
       local_wav_c_max_error_lsb:maxPcmError, local_wav_frames:(userWet.length-44)/2,

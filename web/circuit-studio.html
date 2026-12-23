@@ -208,6 +208,20 @@
     <a id="generated-synth-record" download="schmitt-conversion.json">Download conversion record</a>
   </div>
   <p id="generated-audio-scope"></p>
+  <details id="generated-plugin-build" hidden>
+    <summary>Build a plugin locally</summary>
+    <p id="generated-plugin-scope"></p>
+    <p><a id="generated-plugin-circuit">Download original circuit (.cir)</a></p>
+    <p>Place the downloaded circuit in the Circuit2DSP checkout. Use the pinned DPF revision below
+      and point <code>/path/to/DPF</code> at its local checkout.</p>
+    <pre><code id="generated-plugin-command"></code></pre>
+    <dl>
+      <dt>DPF revision</dt><dd><code id="generated-plugin-dpf">4238e1c7f0351bbe488d79f0899c540543ac7583</code></dd>
+      <dt>Circuit SHA-256</dt><dd><code id="generated-plugin-source-sha"></code></dd>
+      <dt>Generated C99 SHA-256</dt><dd><code id="generated-plugin-c-sha"></code></dd>
+    </dl>
+    <p>The browser does not compile or install the plugin.</p>
+  </details>
   <div id="generated-keys" hidden>
     <h3>Play the generated oscillator</h3>
     <p id="generated-keys-hint">Focus the keys, then hold A W S E D F T G Y H U J K, or click a key. One note at a time.</p>
@@ -1733,6 +1747,7 @@ proposalExport.onclick=async()=>{
     const {netlist,source}=await response.json();
     if(version!==proposalVersion)return;
     if(!load(netlist,null,null,proposalSource.file.name+" · reviewed"))return;
+    clearGeneratedSynth();
     showOriginalSource(null,proposalSource.file);
     selectTab('t3');
     $('#vult').textContent=source;
@@ -2052,8 +2067,19 @@ for(const audio of [generatedSynthAudio,generatedDryAudio]){
     window.music?.stop();
   });
 }
+const pluginBuild=$('#generated-plugin-build');
+const pluginCircuit=$('#generated-plugin-circuit');
+const pluginSourceSha=$('#generated-plugin-source-sha');
 function releaseGeneratedMedia(){
   pauseGeneratedSynth();
+  pluginBuild.hidden=true;
+  pluginBuild.open=false;
+  pluginCircuit.removeAttribute('href');
+  pluginCircuit.removeAttribute('download');
+  pluginSourceSha.textContent='';
+  $('#generated-plugin-c-sha').textContent='';
+  $('#generated-plugin-command').textContent='';
+  $('#generated-plugin-scope').textContent='';
   if(!synthUrls.length)return;
   for(const audio of [generatedSynthAudio,generatedDryAudio]){
     audio.removeAttribute('src');
@@ -2083,8 +2109,9 @@ async function generatedSynthBytes(model,file){
   const voice=keyboard?new TextEncoder().encode(model.voice_c_source):null;
   const translated=model.source_format==='kicad_xml'?new TextEncoder().encode(model.translated_netlist):null;
   if(!globalThis.crypto?.subtle)throw Error('Use HTTPS or local Studio to verify generated files.');
+  const input=await file.arrayBuffer();
   const [inputHash,cHash,wavHash,dryHash,keyboardHash,voiceHash,translatedHash]=await Promise.all([
-    file.arrayBuffer().then(digest),digest(source),digest(bytes),
+    digest(input),digest(source),digest(bytes),
     dryBytes?digest(dryBytes):null,keyboard?digest(keyboard):null,voice?digest(voice):null,translated?digest(translated):null
   ]);
   if(inputHash!==model.source_sha256 || cHash!==model.c_sha256 || wavHash!==model.wav_sha256 ||
@@ -2093,9 +2120,12 @@ async function generatedSynthBytes(model,file){
       (voice && voiceHash!==model.voice_c_sha256) ||
       (translated && translatedHash!==model.translated_netlist_sha256))
     throw Error('Generated audio files did not match their conversion record.');
-  return {bytes,source,dryBytes,voice,translated,partials:keyboard?schmittKeys.readPartials(keyboard):null};
+  const pluginInput=['generated_schmitt','generated_leveler'].includes(model.kind)?input:null;
+  return {bytes,source,dryBytes,voice,translated,pluginInput,
+    partials:keyboard?schmittKeys.readPartials(keyboard):null};
 }
-function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translated},userWav=false){
+function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translated,pluginInput},userWav=false){
+  const keepPluginOpen=pluginBuild.open && pluginSourceSha.textContent===model.source_sha256;
   releaseGeneratedMedia();
   const isCompressor=model.kind==='generated_compressor';
   const isDrive=model.kind==='generated_drive';
@@ -2145,6 +2175,23 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
     synthUrls.push(url);
     $('#generated-voice-c').href=url;
   }
+  if(pluginInput){
+    const url=URL.createObjectURL(new Blob([pluginInput],{type:'text/plain'}));
+    synthUrls.push(url);
+    const filename=isLeveler?'two-reservoir-leveler.cir':'schmitt.cir';
+    const mode=isLeveler?'--leveler':'--schmitt';
+    pluginCircuit.href=url;
+    pluginCircuit.download=filename;
+    pluginSourceSha.textContent=model.source_sha256;
+    $('#generated-plugin-c-sha').textContent=isLeveler?model.c_sha256:model.voice_c_sha256;
+    $('#generated-plugin-command').textContent='python3 scripts/build_plugin.py '+mode+
+      ' --dpf /path/to/DPF --output build/plugins '+filename;
+    $('#generated-plugin-scope').textContent=isLeveler?
+      'Mono VST3 or CLAP leveler. Processing at 48 kHz; other rates pass through. Tested in Linux plugin test hosts.':
+      'Mono CLAP instrument, MIDI notes 48–96 at 44.1–96 kHz. No audio input. Tested in a Linux plugin test host.';
+    pluginBuild.hidden=false;
+    pluginBuild.open=keepPluginOpen;
+  }
   $('#generated-synth-record').href=synthUrls[2];
   const stem=isCompressor?'compressor':isDrive?'diode-drive':isLeveler?'two-reservoir-leveler':isTimerPair?'two-timer':'schmitt';
   $('#generated-dry-wav').download=stem+(userWav?'-user-dry.wav':'-dry.wav');
@@ -2162,10 +2209,10 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
   $('#generated-audio-scope').textContent=isCompressor?
     ('Generic mono compressor on '+(userWav?'your WAV':'a built-in test signal')+', not an optical hardware model or plugin. The previous circuit remains available.'):
     isDrive?('Antiparallel diode drive on '+(userWav?'your WAV':'a built-in test signal')+'. Includes alias reduction, not a measured pedal or DAW plugin.'):
-    isLeveler?('Original two-reservoir leveler on '+(userWav?'your WAV':'a built-in test signal')+'. Not a measured optical device or a DAW plugin.'):
+    isLeveler?('Original two-reservoir leveler on '+(userWav?'your WAV':'a built-in test signal')+'. This preview is not a measured optical device.'):
     isTimerPair?((model.native_topology?'Mapped '+model.native_topology.pin_contacts+' KiCad pin contacts. ':'')+
       'Fixed-pitch preview from an idealized timer pair. No physical 556 model, keyboard or plugin.'):
-    'The preview WAV and fixed-pitch C99 are unchanged. Playable C99 transposes the same modeled cycle as the Studio keyboard. It does not retune the electrical circuit or provide a MIDI/DAW plugin.';
+    'The preview WAV and fixed-pitch C99 are unchanged. Playable C99 transposes the same modeled cycle as the Studio keyboard. It does not retune the electrical circuit. Build the separate CLAP instrument locally below.';
   $('#generated-synth').hidden=false;
 }
 wavInput.addEventListener('change',async()=>{
@@ -2360,7 +2407,6 @@ applyPorts.onclick=async()=>{
     $('#audit-panel').hidden=true;
     showNativeTopology(model.native_topology,bindings);
     if(loadImportedGraph(choice.file,model)){
-      clearGeneratedSynth();
       $('#save-graph').hidden=false;
       $('#save-graph').onclick=()=>downloadBlob(new Blob([JSON.stringify(model.graph,null,2)],
         {type:'application/json'}),'recognized-graph.json');
@@ -2385,15 +2431,14 @@ $('#cancel-upload').onclick=()=>{
 async function openFile(file){
   if(file && window.music?.accept(file))return;
   if(!file)return;
-  const stagedKiCad=hostedStudio && (/\.xml$/i.test(file.name)||file.type===kicadXmlType);
-  if(stagedKiCad)pauseGeneratedSynth();
   stopLive();
   if(playing)$('#play').click();
   referenceAudio.pause();
   stopComparison();
   cancelPendingUpload();
   const version=++uploadVersion;
-  clearImportState(stagedKiCad);
+  // The generated preview remains playable until a new source is committed.
+  clearImportState(true);
   activeFile={name:file.name,size:file.size};
   showPdfIntake();
   if(file.size>10*1024*1024){
@@ -2422,10 +2467,10 @@ async function openFile(file){
       offerPortBinding(file,model,sourceHash,version);
       return;
     }
-    if(stagedKiCad)clearGeneratedSynth();
     if(['generated_schmitt','generated_compressor','generated_drive','generated_leveler','generated_timer_pair'].includes(model?.kind)){
       const artifacts=await generatedSynthBytes(model,file);
       if(version!==uploadVersion || request.signal.aborted)return;
+      clearGeneratedSynth();
       if(['generated_compressor','generated_leveler','generated_drive'].includes(model.kind))
         currentWavCircuit=Object.freeze({model:Object.freeze(model),artifacts:Object.freeze(artifacts)});
       if(model.kind==='generated_drive'){
@@ -2461,6 +2506,7 @@ async function openFile(file){
     if(model===null){
       showPdfIntake();
       openCatalogModel(library.find(i=>i.id==='monotron-delay'),'Matched the Korg schematic · behavioral model.');
+      clearGeneratedSynth();
       showOriginalSource(null,file);
       setImportState('module','Monotron Delay loaded. Inspect the source branch for pin evidence.');
       return;
@@ -2470,12 +2516,14 @@ async function openFile(file){
     if(model.kind==='catalog_reference' && model.id==='cgs26'){
       const detail=model.match==='exact'?'Matched a published CGS26 image.':'Possible CGS26 photo match. Check the source before use.';
       openCatalogModel(library.find(i=>i.id===model.id),detail+' Hidden tracks are unverified.');
+      clearGeneratedSynth();
       showOriginalSource(null,file);
       setImportState('module',detail+' Loaded the ideal analog logic reference.');
       return;
     }
     if(model.kind==='verified_reference'){
       showReferenceResult(model,true);
+      clearGeneratedSynth();
       showOriginalSource(null,file);
       setImportState('module','Opened '+model.title+'.');
       return;
@@ -2496,7 +2544,6 @@ async function openFile(file){
     }
   }catch(error){
     if(version===uploadVersion && !request.signal.aborted){
-      if(stagedKiCad)clearGeneratedSynth();
       setImportState('failed',error instanceof TypeError
         ? 'Could not reach the circuit service. Try again or choose a built-in example.'
         : error.message);
@@ -2512,6 +2559,7 @@ async function openFile(file){
 function loadImportedGraph(file,model){
   selectTab('t1');
   if(load(model.netlist,model.graph,model.preview,file.name)){
+    clearGeneratedSynth();
     showOriginalSource(null,file);
     setImportState('recognized',C.length+' components · Probe '+nm(probe)+'. '+
       (hostedStudio?'Generating Vult…':'Browser simulation ready.'));

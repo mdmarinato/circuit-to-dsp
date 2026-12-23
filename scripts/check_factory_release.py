@@ -23,6 +23,7 @@ CHECKS=(
 )
 BROWSER_CHECKS=(
     ("instruments_and_fx", ("scripts/check_synth_browser.py",)),
+    ("plugin_handoff", ("scripts/check_plugin_handoff.py",)),
     ("native_timer_pair", ("scripts/check_kicad_timer_browser.py",)),
     ("leveler_local_wav", ("scripts/check_leveler_wav_browser.py",)),
     ("drive_local_wav", ("scripts/check_drive_wav_browser.py",)),

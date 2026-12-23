@@ -76,3 +76,18 @@ Keep the DPF notice copied to the output directory. Check [licenses](licenses.md
 With Qtractor 1.5.4 on Debian 13, the scanner listed the differential drive CLAP and the shared object inside its VST3 bundle. With pkg-config and graphics headers installed, both reported an editor, stereo I/O and three controls. An earlier build without pkg-config silently omitted the editor and logged a DPF controller assertion while scanning VST3. Editor interaction, automation playback and reopening a full Qtractor session still need a DAW test.
 
 [The stereo test](../scripts/check_stereo_plugin.py) runs the VST3 through Pedalboard. It restores a saved state in a second instance and checks all three controls and rendered audio. On Linux, DPF logged processor and controller lifetime warnings on teardown.
+
+## Start from a generated circuit in Studio
+
+For a recognized Schmitt oscillator or two-reservoir leveler, open
+**Build a plugin locally** under the generated preview. Download the
+original circuit, put it in the checkout, and run the displayed command
+with your pinned DPF checkout. The browser downloads the exact bytes it
+verified against the conversion record; no compiler runs on the server.
+
+Compare the circuit and C99 SHA-256 values in Studio with the generated
+`.build.json` before installing anything. The [Schmitt instrument](factory-schmitt-voice.md)
+is mono CLAP with a MIDI input and no audio input; the
+[leveler](factory-leveler.md) is a mono audio effect for VST3 or CLAP.
+These previews were tested in Linux test hosts, not certified across DAWs.
+Other generated profiles do not offer this handoff.

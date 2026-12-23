@@ -77,14 +77,16 @@ const sha=x=>createHash("sha256").update(x).digest("hex");
    return {rec,wav,c,translated};
   }
   async function noGeneration(file,expectedStatus){
+   const controls=[bridge,p.locator("#generated-synth-c"),p.locator("#generated-synth-wav"),p.locator("#generated-synth-record")];
+   const oldLinks=await Promise.all(controls.map(c=>c.getAttribute("href")));
+   const oldAudio=await audio.getAttribute("src");
    const response=await upload(file);
    assert.equal(response,expectedStatus);
    await p.waitForFunction(()=>["failed","unsupported"].includes(document.querySelector("#import-status").dataset.state));
-   assert.ok(await panel.isHidden());
+   await panel.waitFor();
    assert.equal(await p.locator("#net").inputValue(),initial);
-   assert.equal(await audio.getAttribute("src"),null);
-   for(const control of [bridge,p.locator("#generated-synth-c"),p.locator("#generated-synth-wav"),p.locator("#generated-synth-record")])
-    assert.equal(await control.getAttribute("href"),null);
+   assert.equal(await audio.getAttribute("src"),oldAudio);
+   assert.deepEqual(await Promise.all(controls.map(c=>c.getAttribute("href"))),oldLinks);
    const message=await status.textContent();
    assert.ok(message.trim());
    return {status:response,message};
@@ -101,7 +103,7 @@ const sha=x=>createHash("sha256").update(x).digest("hex");
   // The first result proved the real link download; compare the fresh
   // object URL directly, without triggering browser multi-download quotas.
   assert.equal(await upload(native),200);
-  await panel.waitFor();
+  await p.locator('#import-status[data-state="synth"]').waitFor();
   await bridge.waitFor();
   const fresh=await bridge.evaluate(async a=>Array.from(new Uint8Array(await (await fetch(a.href)).arrayBuffer())));
   assert.deepEqual(Buffer.from(fresh),n.translated.bytes);

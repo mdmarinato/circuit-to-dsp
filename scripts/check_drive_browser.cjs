@@ -104,10 +104,12 @@ int main(void) {
       assert.deepEqual(await get("#generated-dry-wav"),dry);
     }
     const c=compare(code,dry,wet);
+    const href=await wetAudio.getAttribute("src");
+    const bridgeHref=await page.locator("#generated-bridge-netlist").getAttribute("href");
     if(native){
       await upload("inconsistent-model.xml",Buffer.from(source.toString().replace(">1.8</field>",">1.6</field>")));
       await page.locator("#msg").getByText(/previous circuit remains active/i).waitFor();
-      assert.equal(await page.locator("#generated-bridge-netlist").getAttribute("href"),null);
+      assert.equal(await page.locator("#generated-bridge-netlist").getAttribute("href"),bridgeHref);
     }else if(leveler){
       await upload("same-release.cir",Buffer.from(source.toString().replace("650k","35k")));
       await page.locator("#msg").getByText(/unsupported two-reservoir leveler/i).waitFor();
@@ -115,8 +117,8 @@ int main(void) {
       await upload("wrong-orientation.cir",Buffer.from(source.toString().replace("Dlo 0 out","Dlo out 0")));
       await page.locator("#msg").getByText(/unsupported diode drive/i).waitFor();
     }
-    assert.ok(await page.locator("#generated-synth").isHidden());
-    assert.ok(await wetAudio.evaluate(el=>el.paused&&!el.hasAttribute("src")));
+    await page.locator("#generated-synth").waitFor();
+    assert.equal(await wetAudio.getAttribute("src"),href);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({profile:record.scope,format:native?"KiCad XML":"SPICE",...c}));
   }finally{await browser.close();}

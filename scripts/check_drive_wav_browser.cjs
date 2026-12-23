@@ -208,11 +208,19 @@ int main(int argc, char **argv) {
     assert.deepEqual(await blob("#generated-synth-wav"),second);
     assert.equal(await page.evaluate(()=>window.driveTrace.ready),2);
 
-    await choose("old-circuit.wav",limit);
-    await page.waitForFunction(()=>document.querySelector("#generated-wav-progress").value>0);
     await upload("invalid-circuit.cir",Buffer.from(source.toString().replace("Dlo 0 out","Dlo out 0")));
     await page.locator("#msg").getByText(/unsupported diode/i).waitFor();
-    assert.ok(await page.locator("#generated-synth").isHidden());
+    await page.locator("#generated-synth").waitFor();
+    assert.deepEqual(await blob("#generated-synth-wav"),second);
+    assert.equal(await page.evaluate(()=>window.driveTrace.canceled),3);
+
+    await choose("old-circuit.wav",limit);
+    await page.waitForFunction(()=>document.querySelector("#generated-wav-progress").value>0);
+    const replacement=fs.readFileSync(path.join(path.dirname(fixture),"schmitt-oscillator.cir"));
+    await upload("verified-replacement.cir",replacement);
+    await page.locator('#import-status[data-state="synth"]').waitFor();
+    assert.equal((await record()).source_sha256,sha(replacement));
+    assert.ok(await page.locator("#generated-dry").isHidden());
     assert.equal(await page.evaluate(()=>window.driveTrace.canceled),4);
     console.log(JSON.stringify({mount:endpoint.pathname,browser:browser.version(),larger_model:isSubmount,
       frames:limit.pcm.length/2,lsb:Math.max(maxLsb,secondLsb),raw_mutant_first_crossing:raw.readInt16LE(2),

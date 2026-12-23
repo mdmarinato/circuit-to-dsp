@@ -103,22 +103,22 @@ function inspectWav(data,record) {
     await audio.evaluate(x=>x.play());
     await p.waitForFunction(()=>document.querySelector("#generated-synth-audio").currentTime>.03);
 
+    const activeHref=await audio.getAttribute("src");
     const refused=p.waitForResponse(res=>res.url().endsWith("/circuit-graph")&&res.request().method()==="POST");
     await upload("swapped-trigger.cir",negative);
     assert.equal((await refused).status(),422);
     await p.waitForFunction(()=>["failed","unsupported"].includes(document.querySelector("#import-status").dataset.state));
     const rejection=await status.textContent();
     assert.ok(rejection.trim());
-    await panel.waitFor({state:"hidden"});
-    assert.ok(await audio.evaluate(x=>x.paused&&!x.hasAttribute("src")));
-    for(const selector of ["#generated-synth-wav","#generated-synth-c","#generated-synth-record"])
-      assert.equal(await p.locator(selector).getAttribute("href"),null);
+    await panel.waitFor();
+    assert.equal(await audio.getAttribute("src"),activeHref);
     assert.equal(await nativeNet.inputValue(),initial);
     await upload("repeat-two-timer.cir",source);
-    await panel.waitFor();
+    await p.locator('#import-status[data-state="synth"]').waitFor();
     assert.deepEqual((await download("#generated-synth-wav",".wav")).bytes,wav.bytes);
 
-    // A response with valid shape but invalid WAV hash may not expose old or new media.
+    // A response with the wrong WAV hash must not replace verified media.
+    const freshHref=await audio.getAttribute("src");
     const pattern="**/circuit-graph";
     await p.route(pattern,async route=>{
       const response=await route.fetch();
@@ -128,7 +128,8 @@ function inspectWav(data,record) {
     });
     await upload("tampered-timer-record.cir",source);
     await status.getByText(/did not match their conversion record/i).waitFor();
-    await panel.waitFor({state:"hidden"});
+    await panel.waitFor();
+    assert.equal(await audio.getAttribute("src"),freshHref);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({browser:browser.version(),kind:record.kind,wave,
       wav:wav.name,wav_sha256:sha(wav.bytes),c:code.name,c_sha256:sha(code.bytes),rejection},null,2));
