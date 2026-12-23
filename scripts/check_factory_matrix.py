@@ -8,6 +8,7 @@ from http.server import HTTPServer
 from io import BytesIO
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -22,6 +23,7 @@ sys.path.insert(0,str(ROOT))
 from app import ConverterHandler
 from scripts.check_kicad_pins import compare,export_orcad
 from circuit2vult.kicad import export_xml
+from circuit2vult.automatic import read_graph
 
 F=ROOT/"fixtures/factory"
 K=ROOT/"fixtures/kicad"
@@ -99,7 +101,7 @@ def draw_forms(path):
                               ("jpeg_surrogate","JPEG","image/jpeg")):
         sink=BytesIO()
         if format=="PDF":
-            image.save(sink,format,resolution=144)
+            image.save(sink,format,resolution=144,creationDate=None,modDate=None)
         else:
             image.save(sink,format,quality=82)
         yield label,mime,sink.getvalue()
@@ -114,7 +116,29 @@ def row(family,case,form,data,status,stage,**evidence):
                 highest_evidenced_stage=stage,**evidence)
 
 
-def run(server,tmp):
+def probe_raster(data,form,reference,tmp,case):
+    try:
+        import cv2
+    except ImportError:
+        return {"stage":"not_run","reason":"OpenCV unavailable; install requirements-review.txt."}
+    if not shutil.which("tesseract"):
+        return {"stage":"not_run","reason":"Tesseract executable unavailable."}
+    suffix=".pdf" if form=="raster_pdf" else ".jpeg"
+    image=tmp/(case+suffix)
+    image.write_bytes(data)
+    try:
+        graph,kind=read_graph(image,data,digest(data))
+    except ValueError as error:
+        return {"stage":"draft_unavailable","reason":str(error)}
+    assert kind=="scan"
+    try:
+        compare(graph,reference)
+    except ValueError as error:
+        return {"stage":"draft_mismatch","reason":str(error)}
+    return {"stage":"pin_and_value_match_only","exported":False,"opencv_version":cv2.__version__}
+
+
+def run(server,tmp,probe=False,verify_vult=False):
     rows=[]
     for family,file,kind,before,after,valid,invalid,parameter,ratio in DIRECT:
         original=(F/file).read_bytes()
@@ -166,16 +190,23 @@ def run(server,tmp):
                 compare(record["graph"],reference)
                 export,code,_=post(server,data,mime,"/convert")
                 assert export==200 and b"filter_sample" in code,(stem,export,code[:240])
+                verification={}
+                if verify_vult:
+                    vst,problem,built=post(server,data,mime,"/analyze")
+                    assert vst==200 and "this.Circuit_filter_sample = function(" in built.get("kernel",""),problem[:400]
+                    assert digest(built["source"].encode())==digest(code)
+                    verification={"vult_compiled":True,"kernel_sha256":digest(built["kernel"].encode())}
                 rows.append(row(family,stem,form,data,status,"vult_source",
                                 pin_contacts=sum(len(p) for _,p in reference.values()),
-                                oracle="KiCad OrCAD export",vult_sha256=digest(code)))
+                                oracle="KiCad OrCAD export",vult_sha256=digest(code),**verification))
             else:
                 assert status==422 and no_dsp(record) and "review" in record,(stem,body[:240])
                 assert record["review"]["pdf_sha256"]==digest(data)
                 deny,_,_=post(server,data,mime,"/convert")
                 assert deny==422
+                sidecar={"local_ocr_probe":probe_raster(data,form,reference,tmp,stem)} if probe else {}
                 rows.append(row(family,stem,form,data,status,"review_only",
-                                export_without_confirmation="denied"))
+                                export_without_confirmation="denied",**sidecar))
     for form,mime,data in draw_forms(K/"high_pass_open.pdf"):
         status,body,record=post(server,data,mime)
         assert status==422 and no_dsp(record),(form,body[:220])
@@ -189,6 +220,9 @@ def run(server,tmp):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--report",type=Path,required=True)
+    parser.add_argument("--probe-raster",action="store_true",
+                        help="also score local OCR drafts against native pins, without export")
+    parser.add_argument("--verify-vult",action="store_true",help="also compile vector outputs with the locked Vult toolchain")
     args=parser.parse_args()
     if args.report.exists():
         parser.error("Choose a new report path.")
@@ -197,7 +231,7 @@ if __name__=="__main__":
         thread=Thread(target=server.serve_forever,daemon=True)
         thread.start()
         try:
-            rows=run(server,Path(d))
+            rows=run(server,Path(d),args.probe_raster,args.verify_vult)
         finally:
             server.shutdown()
             thread.join()

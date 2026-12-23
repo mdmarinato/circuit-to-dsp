@@ -32,3 +32,14 @@ provided netlist reference does not qualify blind Studio import. Use the
 profile-specific oracle scripts for sample-level agreement. This matrix
 does not measure hardware, plugin interoperability, or field-photo
 conversion rates.
+
+Add `--probe-raster` to score the local OCR draft for each positive raster
+case against the native pin data. This is a separate report field, not an
+automatic Studio export. Install the optional OpenCV and Tesseract
+dependencies first. The report distinguishes a missing dependency
+(`not_run`), no draft, a mismatched draft, and an exact pin/value match.
+
+Add `--verify-vult` after installing the locked Node dependencies to
+compile the four vector outputs, confirm the exported source matches the
+one compiled, and record the generated JavaScript kernel's hash. This
+still does not count as browser audition.
