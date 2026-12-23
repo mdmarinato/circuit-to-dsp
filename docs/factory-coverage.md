@@ -62,3 +62,21 @@ fields blank and orientates their magnified label crops for review.
 The browser check `python scripts/check_rlc_scan_review.py` fills known
 reference values as a test operator, confirms the export and rejects
 the shorted-inductor control. It does not count as automatic conversion.
+
+### Active raster feedback evidence
+
+**Inspect schematic** can highlight the visible output-return path of a
+single right-facing amplifier in a supported color drawing. It checks the
+printed **+ / −** marks and traces continuous wire ink with the existing
+junction/crossing rules. If the signs, color channels or return are not
+clear, it does not report a polarity. This feature does **not** read
+component values, verify the rest of the circuit, infer a physical op-amp
+model, or enable export from the raster.
+
+The authored Sallen-Key normal and swapped-input fixtures are independent
+controls. The first returns to **−**; the second returns to **+** even
+though its wire routing is unchanged. Both are tested as raster PDF and
+JPEG; grayscale, erased sign, and interrupted return controls produce no
+feedback claim. Run `python scripts/check_active_feedback.py` to see the
+inspection outcome in local Chromium. Prefer a vector PDF or a native
+KiCad netlist when available for conversion.

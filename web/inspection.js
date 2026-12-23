@@ -43,6 +43,12 @@ const schematicInspection = (() => {
       markInk(shape,{fill:'none','vector-effect':'non-scaling-stroke',...attrs},map);
     }
     if ($('#inspection-wires').checked) {
+      const feedback=report.feedback_evidence;
+      if(feedback?.status==='return_path_only'){
+        mark('polyline',{points:feedback.path.map(point=>point.join(',')).join(' '),
+          stroke:feedback.return_input==='inverting'?'#087d5b':'#b32b19','stroke-width':3,
+          'stroke-dasharray':'5 2','data-feedback-witness':'true'});
+      }
       for (const {line:[x1,y1,x2,y2],net} of report.wires) {
         const on = active.has(net);
         mark('line',{x1,y1,x2,y2,stroke:on?'#b73707':'#1265b0','stroke-width':on?3:1,
@@ -157,6 +163,12 @@ const schematicInspection = (() => {
       message.textContent=data.mode+' · '+data.components.length+' component candidates · '+
         new Set(data.wires.map(w=>w.net)).size+' wire groups · '+data.possible_gaps.length+
         ' possible breaks. Review only. The simulation is unchanged.';
+      if(data.feedback_evidence?.status==='return_path_only'){
+        const negative=data.feedback_evidence.return_input==='inverting';
+        message.textContent+=' Visible output return to '+(negative?'− (inverting)':
+          '+ (non-inverting)')+' input. '+(negative?'Remaining wiring and values unverified.':
+          'Do not use this as a negative-feedback circuit.');
+      }
       $('#inspection-ports').textContent='Port and supply labels · '+
         ([...new Set(data.ports.map(p=>p.label))].join(', ')||'none detected');
       save.hidden=$('#inspection-body').hidden=false;
