@@ -108,3 +108,22 @@ The gate does not fetch third-party reference files, install dependencies,
 publish, or certify arbitrary schematics, hardware, a DAW, or production.
 The broader `make verify` remains separate. `FACTORY_BROWSER=none`
 records software-only qualification rather than a browser pass.
+
+### Isolated Schmitt renderer experiment
+
+The shipped Studio still uses its existing `PeriodicWave` keyboard. The
+experimental `schmitt-worklet.mjs` uses the generated instrument's f32
+Fourier bytes and the C99 voice's phase, taper and envelope rules. The
+loopback harness alone serves these modules. This is not a replacement
+live backend, and it does not change preview WAVs or exported C99.
+
+Run `python scripts/check_schmitt_worklet.py --out build/new-worklet-check`
+with the local browser and toolchain dependencies from the previous
+section. Run it again with `C2DSP_BROWSER=firefox` and another output
+directory. Optional `--source fixtures/factory/schmitt-off-center.cir`
+checks an asymmetric circuit with different Fourier data. The harness
+loads the browser processor on both paths, compiles the actual C from
+the same upload and compares full f32 output, including attacks,
+retrigger, crossfade, repeated release and reset. An independent FFT
+compares pitch and inharmonic residual, and must reject an above-Nyquist
+source folded into a nonharmonic bin. No live audio device is used.
