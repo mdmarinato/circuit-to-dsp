@@ -21,8 +21,8 @@ python3 scripts/build_plugin.py web/references/differential_drive.vult --dpf bui
 
 ## Native two-reservoir leveler preview
 
-Use the original [leveler circuit](factory-leveler.md), not a downloaded
-C file. With the same pinned DPF checkout, run:
+Use the original [leveler circuit](factory-leveler.md), or the recognized
+`.cir` from a supported KiCad XML import in Studio. Do not use a C file. With the same pinned DPF checkout, run:
 
 ```bash
 python3 scripts/build_plugin.py fixtures/factory/two-reservoir-leveler.cir \
@@ -81,9 +81,11 @@ With Qtractor 1.5.4 on Debian 13, the scanner listed the differential drive CLAP
 
 For a recognized Schmitt oscillator or two-reservoir leveler, open
 **Build a plugin locally** under the generated preview. Download the
-original circuit, put it in the checkout, and run the displayed command
-with your pinned DPF checkout. The browser downloads the exact bytes it
-verified against the conversion record; no compiler runs on the server.
+offered circuit, put it in the checkout, and run the displayed command
+with your pinned DPF checkout. This is the original upload for text
+circuits, and the recognized bounded netlist for a KiCad leveler. The
+browser verifies those bytes against the conversion record; no native
+compiler runs on the server.
 
 Compare the circuit and C99 SHA-256 values in Studio with the generated
 `.build.json` before installing anything. The [Schmitt instrument](factory-schmitt-voice.md)

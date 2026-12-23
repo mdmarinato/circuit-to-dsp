@@ -75,9 +75,20 @@ bounded leveler compiler. It writes the original export bytes, generated
 C99, and a JSON record of digests and port bindings. An extra simulation
 directive, a changed pin, or an unsupported expression produces no C.
 The [example SPICE export](../fixtures/kicad/two_reservoir_leveler-export.cir)
-was generated using KiCad 10.0.8. For audition, upload the resulting
-`leveler.cir` to Studio, not the `.kicad_sch`. Studio recognizes only the
-supported leveler behavior and keeps the raw netlist digest in its audio
-record. The native pin audit remains a separate local conversion record.
-Neither path runs the uploaded SPICE or validates an optical device or
-general compressor schematic.
+was generated using KiCad 10.0.8. Neither this check nor the Studio
+preview runs uploaded SPICE or validates an optical device or general
+compressor schematic.
+
+For direct audition in server-backed Studio, export **KiCad XML** with
+`kicad-cli sch export netlist --format kicadxml --output leveler.xml SCHEMATIC`
+and choose the XML using **Convert circuit**. The supported fixture family
+projects its declared contacts and behavioral fields to a bounded model,
+then offers the same WAV and C99 as the matching explicit circuit. The
+optional local plugin instructions use the downloaded **recognized**
+circuit, not the XML. The conversion record binds separate hashes for
+the supplied XML and recognized circuit, as well as the native contacts.
+
+Studio does not invoke KiCad or a simulator on upload. The inspection
+covers only what the XML declares; schematic directives omitted from
+XML are not visible to Studio. Use the local two-export check above to
+qualify both exports.

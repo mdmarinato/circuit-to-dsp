@@ -1,4 +1,4 @@
-"""Local KiCad qualification for the original two-reservoir behavioral leveler."""
+"""KiCad projection and local qualification of the behavioral leveler fixture."""
 
 import argparse
 from hashlib import sha256
@@ -21,13 +21,11 @@ PORTS = {"in": "input", "out": "output", "0": "return"}
 REF = re.compile(r"(?:[BRC]|TP)[1-9][0-9]*", re.ASCII)
 
 
-def qualify(xml, spice):
-    """Cross-check KiCad contact/model data against the exact exported SPICE text."""
-    counts = inspect_kicad_xml(xml)
+def project_xml(root, counts):
+    """Read bounded model rows and evidence from declared fixture contacts."""
     if counts != {"components": 10, "nets": 7, "pin_contacts": 17}:
         raise ValueError("Expected seven leveler devices and three explicit port contacts.")
-    root = parse_kicad_xml(xml)
-    contacts = {}
+    contacts, functions = {}, {}
     for net in root.findall("nets/net"):
         name = net.get("name")
         if not re.fullmatch(NODE, name, re.ASCII):
@@ -35,27 +33,55 @@ def qualify(xml, spice):
         for contact in net.findall("node"):
             if contact.get("pintype") != "passive":
                 raise ValueError("Unexpected contact type in the behavioral fixture.")
-            contacts[contact.get("ref"), contact.get("pin")] = name
+            identity = contact.get("ref"), contact.get("pin")
+            contacts[identity] = name
+            functions[identity] = contact.get("pinfunction", "")
 
+    symbols = {}
+    for symbol in root.findall("libparts/libpart"):
+        key = symbol.get("lib"), symbol.get("part")
+        if key[0] != "Fixture" or key[1] not in {"B", "R", "C", "Port"}:
+            continue
+        if key in symbols or len(symbol.findall("pins")) != 1:
+            raise ValueError("Duplicate or ambiguous fixture library pins.")
+        entries = symbol.findall("pins/pin")
+        pins = {p.get("num"): (p.get("name", ""), p.get("type")) for p in entries}
+        wanted = ({"1": ("", "passive")} if key[1] == "Port" else
+                  {"1": ("P", "passive"), "2": ("N", "passive")})
+        if len(entries) != len(wanted) or pins != wanted:
+            raise ValueError("Unexpected declared fixture library pin roles.")
+        for spec in symbol.findall("fields/field") + symbol.findall("property"):
+            if spec.get("name", "").strip().lower().startswith(("sim.", "spice_", "spice.")):
+                raise ValueError("Library simulation model overrides are unsupported.")
+        symbols[key] = pins
     native_ports, rows = {}, {}
     for part in root.findall("components/comp"):
         ref = part.get("ref")
         if not REF.fullmatch(ref):
             raise ValueError("Use unique numbered B, R, C and TP designators.")
+        if len(part.findall("value")) != 1:
+            raise ValueError(f"Missing or ambiguous value on {ref}.")
         value = part.findtext("value", "")
         prop_names = {p.get("name", "") for p in part.findall("property") + part.findall("fields/field")}
-        model_names = {p for p in prop_names if p.lower().startswith(("sim.", "spice_"))}
-        if "dnp" in prop_names:
+        model_names = {p for p in prop_names if p.strip().lower().startswith(("sim.", "spice_", "spice."))}
+        is_port = ref.startswith("TP")
+        excluded = {"dnp"} if is_port else {"dnp", "exclude_from_sim"}
+        if any(p.strip().lower() in excluded for p in prop_names):
             raise ValueError(f"Do not omit or substitute {ref}.")
         libparts = part.findall("libsource")
-        is_port = ref.startswith("TP")
         symbol = "Port" if is_port else ref[0]
-        if len(libparts) != 1 or (libparts[0].get("lib"), libparts[0].get("part")) != ("Fixture", symbol):
+        key = "Fixture", symbol
+        if len(libparts) != 1 or (libparts[0].get("lib"), libparts[0].get("part")) != key or key not in symbols:
             raise ValueError(f"{ref} is not a declared fixture primitive.")
         expected = ["1"] if is_port else ["1", "2"]
         pin_nets = {pin: node for (r, pin), node in contacts.items() if r == ref}
         if not units_match(part, expected) or set(pin_nets) != set(expected):
             raise ValueError(f"Missing or extra pin contacts on {ref}.")
+        for pin in expected:
+            label = symbols[key][pin][0]
+            allowed = {label, f"{label}_{pin}"} if label else {""}
+            if functions[ref, pin] not in allowed:
+                raise ValueError(f"Unexpected reported function of {ref}.{pin}.")
         if is_port:
             if value not in PORTS or value in native_ports or pin_nets["1"] != value or model_names:
                 raise ValueError("Declare separate input, output and return contacts on in/out/0.")
@@ -83,6 +109,46 @@ def qualify(xml, spice):
 
     if set(native_ports) != set(PORTS):
         raise ValueError("Declare separate input, output and return contacts.")
+    rectifier_ports = [m[1] for _, _, v in rows.values() if (m := re.fullmatch(RECTIFIER, v, re.ASCII))]
+    signed_ports = [(p, m[1]) for p, _, v in rows.values() if (m := re.fullmatch(OUTPUT, v, re.ASCII))]
+    if rectifier_ports != ["in"] or signed_ports != [("out", "in")]:
+        raise ValueError("The behavioral input and signed output must bind to in and out.")
+    pin_nets = {ref: {} for ref, _ in contacts}
+    for (ref, pin), net in contacts.items():
+        pin_nets[ref][pin] = net
+    return rows, {"ports": native_ports, **counts}, pin_nets
+
+
+def kicad_leveler_artifacts(data, *, topology=None, manual_ports=False):
+    """Recognize only the configured leveler family; never run a CAD or SPICE tool."""
+    root = parse_kicad_xml(data)
+    candidates = root.findall("components/comp/libsource[@lib='Fixture'][@part='B']")
+    if not candidates:
+        return None
+    if len(data) > SCHEMATIC_LIMIT:
+        raise ValueError("Use a leveler XML export of up to 256 KiB.")
+    if manual_ports:
+        raise ValueError("This leveler binds its declared in/out/0 contacts; do not select alternate ports.")
+    counts = inspect_kicad_xml(data) if topology is None else {
+        key: topology[key] for key in ("components", "nets", "pin_contacts")
+    }
+    rows, evidence, pin_nets = project_xml(root, counts)
+    canonical = ("Circuit2DSP model projected from KiCad leveler XML\n" +
+                 "\n".join(" ".join((ref, *fields)) for ref, fields in sorted(rows.items())) +
+                 "\n.end\n").encode("ascii")
+    from .memory_upload import leveler_artifacts
+    result = leveler_artifacts(canonical)
+    source_digest, model_digest = sha256(data).hexdigest(), result["source_sha256"]
+    return {**result, "source_format": "kicad_xml", "source_sha256": source_digest,
+            "source_evidence_scope": "exported_xml_only",
+            "translated_netlist": canonical.decode("ascii"), "translated_netlist_sha256": model_digest,
+            "native_topology": {**counts, "source_sha256": source_digest},
+            "native_ports": evidence["ports"], "native_pin_nets": pin_nets}
+
+
+def qualify(xml, spice):
+    """Cross-check KiCad contact/model data against the exact exported SPICE text."""
+    rows, evidence, _ = project_xml(parse_kicad_xml(xml), inspect_kicad_xml(xml))
     if not is_kicad_style_spice(spice) or len(spice) > MAX_BYTES:
         raise ValueError("Expected the exact KiCad SPICE netlist, up to 8 KiB.")
     lines = [line.strip() for line in spice.decode("ascii").splitlines() if line.strip()]
@@ -96,12 +162,7 @@ def qualify(xml, spice):
         actual[fields[0]] = tuple(fields[1:])
     if actual != rows:
         raise ValueError("KiCad SPICE and native component contacts or model fields disagree.")
-    rectifier_ports = [m[1] for _, _, v in actual.values() if (m := re.fullmatch(RECTIFIER, v, re.ASCII))]
-    signed_ports = [(p, m[1]) for p, _, v in actual.values() if (m := re.fullmatch(OUTPUT, v, re.ASCII))]
-    if rectifier_ports != ["in"] or signed_ports != [("out", "in")]:
-        raise ValueError("The behavioral input and signed output must bind to in and out.")
-    model = compile_leveler(spice)
-    return model, {"ports": native_ports, **counts}
+    return compile_leveler(spice), evidence
 
 
 def export_pair(data, scratch):

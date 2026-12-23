@@ -33,6 +33,7 @@ BROWSER_CHECKS=(
     ("attenuator_topology", ("scripts/check_attenuator_browser.py",)),
     ("native_timer_pair", ("scripts/check_kicad_timer_browser.py",)),
     ("leveler_local_wav", ("scripts/check_leveler_wav_browser.py",)),
+    ("native_leveler", ("scripts/check_kicad_leveler_browser.py",)),
     ("drive_local_wav", ("scripts/check_drive_wav_browser.py",)),
     ("native_rheostat", ("scripts/check_rheostat_browser.py",)),
     ("native_kicad_units", ("scripts/check_kicad_units.py",)),

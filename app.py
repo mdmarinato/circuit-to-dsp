@@ -25,6 +25,7 @@ from circuit2vult.drive_upload import drive_artifacts, is_drive_candidate
 from circuit2vult.kicad import KiCadPortsRequired, inspect_kicad_xml, read_kicad
 from circuit2vult.kicad_attenuator import inspect_attenuator, project_attenuator
 from circuit2vult.kicad_drive import drive_kicad_artifacts
+from circuit2vult.kicad_leveler import kicad_leveler_artifacts
 from circuit2vult.kicad_timer_pair import timer_pair_kicad_artifacts
 from circuit2vult.memory_upload import leveler_artifacts, is_leveler_candidate
 from circuit2vult.circuitjs_oscillator import oscillator_artifacts as circuitjs_oscillator_artifacts
@@ -442,6 +443,13 @@ class ConverterHandler(BaseHTTPRequestHandler):
                                    "An input direction and output load are required for a model. "
                                    "No audio model was generated; the previous circuit remains active.",
                     })
+                    return
+                try:
+                    leveler = kicad_leveler_artifacts(data, topology=topology, manual_ports=port_bindings is not None)
+                except ValueError as exc:
+                    raise ValueError(f"Unsupported KiCad leveler: {exc}") from exc
+                if leveler is not None:
+                    self.reply_json(200, leveler)
                     return
                 try:
                     pair = None if port_bindings is not None else timer_pair_kicad_artifacts(data, topology=topology)

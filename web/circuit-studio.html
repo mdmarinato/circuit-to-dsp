@@ -2148,12 +2148,16 @@ async function generatedSynthBytes(model,file){
       (translated && translatedHash!==model.translated_netlist_sha256) ||
       (circuitjsVult && circuitjsHash!==model.vult_sha256))
     throw Error('Generated audio files did not match their conversion record.');
-  const pluginInput=['generated_schmitt','generated_leveler','generated_circuitjs_schmitt'].includes(model.kind)?input:null;
+  const isNativeLeveler=model.kind==='generated_leveler' && model.source_format==='kicad_xml';
+  const pluginInput=isNativeLeveler?translated:
+    ['generated_schmitt','generated_leveler','generated_circuitjs_schmitt'].includes(model.kind)?input:null;
   return {bytes,source,dryBytes,voice,translated,pluginInput,circuitjsVult,
     partials:keyboard?schmittKeys.readPartials(keyboard):null};
 }
 function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translated,pluginInput,circuitjsVult},userWav=false){
-  const keepPluginOpen=pluginBuild.open && pluginSourceSha.textContent===model.source_sha256;
+  const isNativeLeveler=model.kind==='generated_leveler' && model.source_format==='kicad_xml';
+  const pluginHash=isNativeLeveler?model.translated_netlist_sha256:model.source_sha256;
+  const keepPluginOpen=pluginBuild.open && pluginSourceSha.textContent===pluginHash;
   releaseGeneratedMedia();
   const isCompressor=model.kind==='generated_compressor';
   const isDrive=model.kind==='generated_drive';
@@ -2197,7 +2201,7 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
     const url=URL.createObjectURL(new Blob([translated],{type:'text/plain'}));
     synthUrls.push(url);
     $('#generated-bridge-netlist').href=url;
-    $('#generated-bridge-netlist').download=isTimerPair?'recognized-two-timer.cir':'recognized-drive.cir';
+    $('#generated-bridge-netlist').download=isTimerPair?'recognized-two-timer.cir':isNativeLeveler?'recognized-leveler.cir':'recognized-drive.cir';
     $('#generated-bridge-netlist').textContent=isTimerPair?
       'Download recognized timer netlist':'Download recognized SPICE netlist';
   }
@@ -2215,13 +2219,14 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
   if(pluginInput){
     const url=URL.createObjectURL(new Blob([pluginInput],{type:'text/plain'}));
     synthUrls.push(url);
-    const filename=isLeveler?'two-reservoir-leveler.cir':isCircuitJS?
+    const filename=isLeveler?(isNativeLeveler?'recognized-leveler.cir':'two-reservoir-leveler.cir'):isCircuitJS?
       (model.source_format==='circuitjs_ctz'?'circuitjs-oscillator.ctz':'circuitjs-oscillator.circuitjs'):'schmitt.cir';
     const mode=isLeveler?'--leveler':'--schmitt';
     pluginCircuit.href=url;
     pluginCircuit.download=filename;
-    pluginCircuit.textContent=isCircuitJS?'Download original CircuitJS source':'Download original circuit (.cir)';
-    pluginSourceSha.textContent=model.source_sha256;
+    pluginCircuit.textContent=isNativeLeveler?'Download recognized leveler circuit (.cir)':
+      isCircuitJS?'Download original CircuitJS source':'Download original circuit (.cir)';
+    pluginSourceSha.textContent=pluginHash;
     $('#generated-plugin-c-sha').textContent=isLeveler?model.c_sha256:model.voice_c_sha256;
     $('#generated-plugin-command').textContent='python3 scripts/build_plugin.py '+mode+
       ' --dpf /path/to/DPF --output build/plugins '+filename;
@@ -2249,7 +2254,9 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
   $('#generated-audio-scope').textContent=isCompressor?
     ('Generic compressor on '+(userWav?'your WAV':'a built-in test signal')+', not an optical hardware model or plugin. The previous circuit remains available.'):
     isDrive?('Antiparallel diode drive on '+(userWav?'your WAV':'a built-in test signal')+'. Includes alias reduction, not a measured pedal or DAW plugin.'):
-    isLeveler?('Original two-reservoir leveler on '+(userWav?'your WAV':'a built-in test signal')+'. This preview is not a measured optical device.'):
+    isLeveler?('Original two-reservoir leveler on '+(userWav?'your WAV':'a built-in test signal')+'. '+
+      (isNativeLeveler?'Matched 17 contacts, including input, output and return, in the exported KiCad XML only. The original schematic was not checked. ':'')+
+      'This preview is not a measured optical device.'):
     isTimerPair?((model.native_topology?'Mapped '+model.native_topology.pin_contacts+' KiCad pin contacts. ':'')+
       'Fixed-pitch preview from an idealized timer pair. No physical 556 model, keyboard or plugin.'):
     isCircuitJS?('Ideal steady state, not the original startup. WAV left: Audio Out. Right: buffered Audio 2. '+
@@ -2629,7 +2636,9 @@ async function openFile(file){
           'KiCad connections and literal diode model recognized. Compare the signals below or download the recognized netlist.':
           'Opposed diode pair recognized. Compare the dry and processed test signals below.');
       else if(model.kind==='generated_leveler')
-        setImportState('leveler','Two exposure paths recognized. Hear the test signal or choose your own WAV below.');
+        setImportState('leveler',model.source_format==='kicad_xml'?
+          'KiCad leveler contacts and behavioral fields recognized. Hear the test signal or choose your own WAV below.':
+          'Two exposure paths recognized. Hear the test signal or choose your own WAV below.');
       else if(model.kind==='generated_circuitjs_schmitt')
         setImportState('synth','CircuitJS oscillator recognized. Play Audio 2 on the keyboard, hear the stereo preview or download DSP.');
       else if(model.kind==='generated_timer_pair')
