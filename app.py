@@ -492,7 +492,9 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 else:
                     self.reply_graph(graph, native_topology=topology)
                 return
-            pdf_input = data.startswith(b"%PDF")
+            # A raw CAD file is not a PDF just because its MIME is unknown.
+            # PDF readers may accept a file header after a short preamble.
+            pdf_input = b"%PDF-" in data[:1024]
             image_suffix = None if pdf_input else {"image/png": ".png", "image/jpeg": ".jpg", "image/gif": ".gif"}.get(mime)
             if self.route == "/circuit-graph" and image_suffix in (".png", ".jpg"):
                 netlist = read_bmc011_scan(data)
@@ -501,6 +503,14 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     return
             markdown = mime in ("text/markdown", "text/x-markdown")
             text_input = not pdf_input and (mime == "text/plain" or markdown)
+            if route in ("/circuit-graph", "/convert", "/analyze", "/netlist") and not (
+                pdf_input or image_suffix or text_input
+            ):
+                self.reply_json(415, {"message": (
+                    "Unsupported circuit file format. For a native CAD schematic, export or print it to PDF "
+                    "or supply a supported SPICE netlist. KiCad users can also export a KiCad XML netlist."
+                )})
+                return
             # A qualified behavioral leveler can have the same KiCad title as
             # the passive grammar. Only the typed leveler compiler may accept it.
             if route == "/circuit-graph" and text_input and not markdown and is_leveler_candidate(data):

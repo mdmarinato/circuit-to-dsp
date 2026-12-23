@@ -181,6 +181,35 @@ function deferred(){
     assert.equal(await editor.inputValue(),active,"blocked XML must not replace the active circuit");
   }
   assert.deepEqual(await download("#download-vult"),prior,"the prior Vult export survives both blocked uploads");
+  // A native CAD file is recognized by its extension, not guessed from its
+  // browser MIME. Neither picker nor drop sends these bytes to the server.
+  const beforeCadRequests=wire.length;
+  const beforeCadVult=await page.locator("#vult").textContent();
+  const binary=Buffer.from([0,1,255,2,3]);
+  const drop=async (name,type,bytes)=>page.evaluate(({name,type,bytes})=>{
+    const transfer=new DataTransfer();
+    transfer.items.add(new File([new Uint8Array(bytes)],name,{type}));
+    document.body.dispatchEvent(new DragEvent("drop",{dataTransfer:transfer,bubbles:true,cancelable:true}));
+  },{name,type,bytes:Array.from(bytes)});
+  await upload("test-cad.dch",binary);
+  await page.locator("#import-status[data-state=unsupported]").getByText(/DipTrace \.dch.*print the schematic to PDF/).waitFor();
+  await drop("test-cad-upper.DCH","application/pdf",binary);
+  await page.locator("#import-file").getByText(/test-cad-upper.DCH/).waitFor();
+  assert.match(await state.textContent(),/DipTrace \.dch.*compatible SPICE/);
+  await drop("test-cad-audio.dch","audio/wav",binary);
+  await page.locator("#import-file").getByText(/test-cad-audio.dch/).waitFor();
+  assert.match(await state.textContent(),/DipTrace \.dch.*compatible SPICE/);
+  await drop("unknown.binary","application/octet-stream",binary);
+  await page.locator("#import-file").getByText(/unknown.binary/).waitFor();
+  assert.match(await state.textContent(),/Choose a PDF.*previous circuit remains active/);
+  assert.equal(wire.length,beforeCadRequests);
+  assert.equal(await editor.inputValue(),active);
+  assert.equal(await page.locator("#vult").textContent(),beforeCadVult);
+  assert.equal(await page.locator("#download-vult").isEnabled(),true);
+  await drop("actual-vector.pdf","application/pdf",fs.readFileSync(path.join(__dirname,"../examples/vector_rc.pdf")));
+  await page.locator("#import-status[data-state=recognized]").waitFor();
+  assert.equal(wire.length,beforeCadRequests+1);
+  assert.notEqual(await editor.inputValue(),active);
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({browser:browser.version(),requests:wire.length,
     confirmation_count:wire.filter(r=>r.header).length,binding,canonical_and_stale:"passed"},null,2));

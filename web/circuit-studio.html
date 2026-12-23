@@ -1384,8 +1384,10 @@ if(hostedStudio){
   $('#audit-open').onchange=showAudit;
 }
 const kicadXmlType='application/vnd.kicad.netlist+xml';
+const isDipTraceSchematic=file=>/\.dch$/i.test(file.name);
 function uploadType(file){
   const extension=file.name.toLowerCase().split('.').pop();
+  if(isDipTraceSchematic(file))throw Error('DipTrace .dch schematics are not supported directly. Export or print the schematic to PDF, or use a compatible SPICE netlist (.cir).');
   if(extension==='xml')return kicadXmlType;
   if(extension==='ctz')return 'application/vnd.circuitjs.ctz';
   if(extension==='circuitjs')return 'application/vnd.circuitjs.text';
@@ -2686,12 +2688,8 @@ $('#cancel-upload').onclick=()=>{
   $('#convert-file').focus();
 };
 async function openFile(file){
-  if(file && window.music?.accept(file))return;
+  if(file && !isDipTraceSchematic(file) && window.music?.accept(file))return;
   if(!file)return;
-  stopLive();
-  if(playing)$('#play').click();
-  referenceAudio.pause();
-  stopComparison();
   cancelPendingUpload();
   const version=++uploadVersion;
   // The generated preview remains playable until a new source is committed.
@@ -2702,11 +2700,17 @@ async function openFile(file){
     setImportState('failed','File too large. Choose a file of up to 10 MB.');
     return;
   }
-  if(file.type && !file.type.startsWith('text/') &&
-     !/\.(pdf|txt|cir|net|sp|spice|netlist|md|markdown|png|gif|jpe?g|xml|ctz|circuitjs)$/i.test(file.name)){
-    setImportState('failed','Choose a PDF, PNG, JPEG, still GIF, Markdown, KiCad XML or text netlist.');
+  let type;
+  try{
+    type=uploadType(file);
+  }catch(error){
+    setImportState('unsupported',error.message+' The previous circuit remains active.');
     return;
   }
+  stopLive();
+  if(playing)$('#play').click();
+  referenceAudio.pause();
+  stopComparison();
   const request=new AbortController();
   pendingUpload=request;
   pendingUploadFile=file;
@@ -2714,7 +2718,6 @@ async function openFile(file){
   $('#import-progress').hidden=false;
   setImportState('analyzing','Analyzing '+file.name+'…');
   try{
-    const type=uploadType(file);
     const model=hostedStudio?await hostedGraph(file,type,request.signal):{netlist:await localNetlist(file,type)};
     if(version!==uploadVersion || request.signal.aborted)return;
     if(model?.port_binding_required && model.native_topology){
@@ -2830,7 +2833,7 @@ async function openFile(file){
   }finally{
     if(pendingUpload===request){
       cancelPendingUpload();
-      if(hostedStudio && version===uploadVersion && /^(application\/pdf|image\/(jpeg|png|gif))$/.test(uploadType(file)))
+      if(hostedStudio && version===uploadVersion && /^(application\/pdf|image\/(jpeg|png|gif))$/.test(type))
         schematicInspection.offer(file);
     }
   }
