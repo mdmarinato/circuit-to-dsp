@@ -181,6 +181,71 @@ def inspect_kicad_xml(data):
     return {"components": len(refs), "nets": len(names), "pin_contacts": len(pins)}
 
 
+def physical_timer_pair_diagnostic(data, cause):
+    """Explain an unsupported physical LM555 pair without projecting a model."""
+    if not isinstance(cause, KiCadConversionBlocked) or cause.diagnostic["code"] != "unsupported_model":
+        return None
+    root = parse_kicad_xml(data)
+    stock = "Timer", "LM555xN"
+    libraries = [part for part in root.findall("libparts/libpart")
+                 if (part.get("lib"), part.get("part")) == stock]
+    if len(libraries) != 1:
+        return None
+    definitions = libraries[0].findall("pins/pin")
+    expected = {"1": ("GND", "power_in"), "2": ("TR", "input"), "3": ("Q", "output"),
+                "4": ("R", "input"), "5": ("CV", "input"), "6": ("THR", "input"),
+                "7": ("DIS", "input"), "8": ("VCC", "power_in")}
+    if len(definitions) != len(expected) or {
+        pin.get("num"): (pin.get("name"), pin.get("type")) for pin in definitions
+    } != expected:
+        return None
+
+    devices = set()
+    for part in root.findall("components/comp"):
+        links = part.findall("libsource")
+        if not any((link.get("lib"), link.get("part")) == stock for link in links):
+            continue
+        ref = part.get("ref", "")
+        flags = {prop.get("name", "").lower() for prop in
+                 part.findall("fields/field") + part.findall("property")}
+        if (len(links) != 1 or not re.fullmatch(r"U[1-9][0-9]{0,5}", ref)
+                or flags & {"dnp", "exclude_from_sim", "c2dsp_timer"}
+                or any(flag.startswith(("sim.", "spice_")) for flag in flags)):
+            return None
+        devices.add(ref)
+    if len(devices) != 2:
+        return None
+
+    def matches(contact, number):
+        name, typ = expected[number]
+        return (contact.get("ref") in devices and contact.get("pin") == number
+                and contact.get("pinfunction") in {name, f"{name}_{number}"}
+                and contact.get("pintype") == typ)
+
+    confirmed = []
+    for net in root.findall("nets/net"):
+        contacts = net.findall("node")
+        if len(contacts) != 2:
+            continue
+        outs = [contact for contact in contacts if matches(contact, "3")]
+        triggers = [contact for contact in contacts if matches(contact, "2")]
+        if len(outs) == len(triggers) == 1 and outs[0].get("ref") != triggers[0].get("ref"):
+            confirmed.append((outs[0].get("ref"), triggers[0].get("ref"), net.get("name")))
+    if len(confirmed) != 1:
+        return None
+
+    driver, triggered, net = confirmed[0]
+    return {
+        "code": "physical_timer_model_required",
+        "detail": f"Physical LM555 timers: {driver}.3 (Q) is connected to {triggered}.2 (TR) in the XML.",
+        "next_step": "Use this XML for inspection only. The ideal timer profile is not a physical LM555 model.",
+        "output_ref": driver,
+        "trigger_ref": triggered,
+        "net": net,
+        "cause": cause.diagnostic,
+    }
+
+
 def check_rheostat_symbol(part, ref, symbol, lib_pins, declarations):
     """Require numbered stock passive contacts, not a guessed wiper."""
     if symbol != POT_SYMBOL:

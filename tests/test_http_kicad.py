@@ -105,6 +105,40 @@ class HttpKiCadTest(unittest.TestCase):
                     self.assertIn("previous circuit remains active", result["message"])
                     self.assertEqual(set(result), {"native_topology", "message", "native_diagnostic"})
 
+    def test_physical_timer_pair_is_inspection_only_with_first_error_preserved(self):
+        fixture = Path(__file__).resolve().parents[1]/"fixtures/kicad/physical_timer_diagnostic.xml"
+        xml = fixture.read_bytes()
+        with patch("app.analyze_graph", side_effect=AssertionError("No projection for physical timers")):
+            result = json.loads(self.upload(xml, 200))
+        issue = result["native_diagnostic"]
+        self.assertEqual(issue["code"], "physical_timer_model_required")
+        self.assertEqual((issue["output_ref"], issue["trigger_ref"], issue["net"]), ("U4", "U8", "/Q-TR"))
+        self.assertEqual(issue["cause"]["code"], "unsupported_model")
+        self.assertEqual(issue["cause"]["reference"], "C1")
+        self.assertIn(issue["cause"]["detail"], result["message"])
+        self.assertIn("previous circuit remains active", result["message"])
+        self.assertLess(result["message"].index("U4.3"), result["message"].index("C1"))
+        self.assertEqual(result["native_topology"]["source_sha256"], sha256(xml).hexdigest())
+        self.assertEqual(set(result), {"native_topology", "message", "native_diagnostic"})
+
+    def test_timer_diagnostic_requires_corroborating_roles_and_net(self):
+        fixture = Path(__file__).resolve().parents[1]/"fixtures/kicad/physical_timer_diagnostic.xml"
+        original = fixture.read_bytes()
+        for old, new in (
+            (b'pinfunction="TR_2"', b'pinfunction="THR_2"'),
+            (b'name="Q" type="output"', b'name="Q" type="passive"'),
+            (b'<node ref="U8" pin="2"', b'</net><net name="/OTHER"><node ref="U8" pin="2"'),
+            (b'lib="Timer" part="LM555xN"/></comp>', b'lib="Custom" part="LM555xN"/></comp>'),
+            (b'<value>LM555xN</value>', b'<value>LM555xN</value><property name="dnp"/>'),
+        ):
+            with self.subTest(old=old):
+                xml = original.replace(old, new, 1)
+                self.assertNotEqual(xml, original)
+                result = json.loads(self.upload(xml, 200))
+                self.assertEqual(result["native_diagnostic"]["code"], "unsupported_model")
+                self.assertEqual(result["native_diagnostic"]["reference"], "C1")
+                self.assertEqual(set(result), {"native_topology", "message", "native_diagnostic"})
+
     def test_reject_bad_structure_and_forbidden_declarations(self):
         for xml in (
             RC.replace(b"</design>", b'<sheet number="2"/></design>'),

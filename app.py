@@ -22,7 +22,8 @@ from circuit2dsp.circuit_catalog import listed_examples, studio_records
 from circuit2vult.triage import page_summary
 from circuit2vult.compressor_upload import compressor_artifacts, is_compressor_candidate
 from circuit2vult.drive_upload import drive_artifacts, is_drive_candidate
-from circuit2vult.kicad import KiCadConversionBlocked, KiCadPortsRequired, inspect_kicad_xml, read_kicad
+from circuit2vult.kicad import (KiCadConversionBlocked, KiCadPortsRequired, inspect_kicad_xml,
+                              physical_timer_pair_diagnostic, read_kicad)
 from circuit2vult.kicad_attenuator import inspect_attenuator, project_attenuator
 from circuit2vult.kicad_drive import drive_kicad_artifacts
 from circuit2vult.kicad_compressor import kicad_compressor_artifacts
@@ -421,7 +422,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
                         raise ValueError(f"Unsupported two-jack attenuator: {exc}") from exc
                     self.reply_json(200, {
                         "native_topology": topology,
-                        "message": f"KiCad topology read. The previous circuit remains active. "
+                        "message": "KiCad topology read. The previous circuit remains active. "
                                    f"Unsupported two-jack attenuator: {exc}",
                     })
                     return
@@ -488,8 +489,17 @@ class ConverterHandler(BaseHTTPRequestHandler):
                                    + str(exc),
                     }
                     if isinstance(exc, KiCadConversionBlocked):
-                        result["native_diagnostic"] = exc.diagnostic
-                        result["message"] += " " + exc.diagnostic["next_step"]
+                        timer_issue = physical_timer_pair_diagnostic(data, exc)
+                        if timer_issue is None:
+                            result["native_diagnostic"] = exc.diagnostic
+                            result["message"] += " " + exc.diagnostic["next_step"]
+                        else:
+                            result["native_diagnostic"] = timer_issue
+                            result["message"] = (
+                                "KiCad topology read. The previous circuit remains active. "
+                                f"{timer_issue['detail']} {timer_issue['next_step']} "
+                                f"First projection error: {exc}"
+                            )
                     self.reply_json(200, result)
                 else:
                     self.reply_graph(graph, native_topology=topology)
