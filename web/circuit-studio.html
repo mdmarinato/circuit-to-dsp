@@ -603,8 +603,8 @@
 <small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.10.0-rc.1" target="_blank" rel="noopener">Circuit2DSP 0.10.0-rc.1</a> by mdmarinato</small></div>
 </dialog>
 <script src="library.js?v=0.10.0-rc.1"></script>
-<script src="compressor-wav.js?v=local-dynamics-3"></script>
-<script src="drive-wav-client.js?v=1"></script>
+<script src="compressor-wav.js?v=0.10.0-rc.1"></script>
+<script src="drive-wav-client.js?v=0.10.0-rc.1"></script>
 <script src="schmitt-keys.js"></script>
 <script>
 // Contextual guides support pointer preview, touch, keyboard and links.
@@ -2034,7 +2034,7 @@ const wavInput=$('#generated-input-wav');
 const wavStatus=$('#generated-input-status');
 const wavCancel=$('#generated-cancel-wav');
 const wavProgress=$('#generated-wav-progress');
-const localDrive=driveWavClient.create(()=>new Worker('drive-wav-worker.js?v=1'));
+const localDrive=driveWavClient.create(()=>new Worker('drive-wav-worker.js?v=0.10.0-rc.1'));
 function finishWavUI(){
   wavProgress.hidden=wavCancel.hidden=true;
 }

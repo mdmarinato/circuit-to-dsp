@@ -3,6 +3,8 @@
 This is a prerelease for evaluating the circuit factory locally, not a
 replacement for the stable 0.9.1 release or an update to the public Studio.
 
+[ZIP](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0-rc.1/circuit2dsp-0.10.0-rc.1.zip) · [tar.gz](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0-rc.1/circuit2dsp-0.10.0-rc.1.tar.gz) · [SHA-256](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0-rc.1/SHA256SUMS.txt) · [Standalone Monotron reference](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0-rc.1/poc-00.html)
+
 ## What's new
 
 - Audition recognized Schmitt oscillators as playable keyboard instruments and build the same generated voice locally as a monophonic MIDI CLAP.
@@ -16,6 +18,8 @@ replacement for the stable 0.9.1 release or an update to the public Studio.
 1. Check the source archive against `SHA256SUMS.txt`.
 2. Run the application locally using the [build guide](https://github.com/mdmarinato/circuit-to-dsp/blob/v0.10.0-rc.1/docs/build.md). Try `fixtures/factory/schmitt-oscillator.cir` and `fixtures/factory/two-reservoir-leveler.cir`.
 3. In the generated preview, use **Build a plugin locally**, then follow the [plugin guide](https://github.com/mdmarinato/circuit-to-dsp/blob/v0.10.0-rc.1/docs/plugins.md). No native plugin binaries are bundled.
+
+[Installation](https://github.com/mdmarinato/circuit-to-dsp/blob/v0.10.0-rc.1/docs/install.md) · [Studio controls](https://github.com/mdmarinato/circuit-to-dsp/blob/v0.10.0-rc.1/docs/controls.md)
 
 Qualification covers the named profiles in software only. It does not imply
 conversion of arbitrary photos, physical circuit equivalence, a commercial
