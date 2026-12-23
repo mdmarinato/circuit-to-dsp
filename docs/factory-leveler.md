@@ -48,3 +48,36 @@ independent ngspice reference at 44.1, 48 and 96 kHz. See
 [ngspice behavioral sources](https://ngspice.sourceforge.io/docs/ngspice-manual.pdf#page=105)
 for the SPICE expression syntax. It does not establish resemblance to a
 physical device.
+
+## Local KiCad schematic qualification
+
+The [author-owned KiCad fixture](../fixtures/kicad/two_reservoir_leveler.kicad_sch)
+declares the same behavioral model with three explicit sources, two RC
+branches, and three schematic contacts for input, output and return. The
+input is a named voltage reference in the rectifier and signed output
+expressions, not a hidden third pin on either two-terminal source. The
+contacts themselves are test points excluded from simulation.
+
+Run this only on trusted local schematics derived from this fixture.
+The command was verified on KiCad 10.0.8; it checks the export format, not
+the executable version:
+
+```sh
+mkdir -p build
+python -m circuit2vult.kicad_leveler \
+  fixtures/kicad/two_reservoir_leveler.kicad_sch build/kicad-leveler
+```
+
+The command exports XML and SPICE from the same local snapshot. It
+requires the numbered pin contacts, source polarity, behavioral fields,
+values, and named ports to agree across the exports before using the
+bounded leveler compiler. It writes the original export bytes, generated
+C99, and a JSON record of digests and port bindings. An extra simulation
+directive, a changed pin, or an unsupported expression produces no C.
+The [example SPICE export](../fixtures/kicad/two_reservoir_leveler-export.cir)
+was generated using KiCad 10.0.8. For audition, upload the resulting
+`leveler.cir` to Studio, not the `.kicad_sch`. Studio recognizes only the
+supported leveler behavior and keeps the raw netlist digest in its audio
+record. The native pin audit remains a separate local conversion record.
+Neither path runs the uploaded SPICE or validates an optical device or
+general compressor schematic.

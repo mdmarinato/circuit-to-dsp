@@ -212,11 +212,28 @@ int main(void) {
     assert.deepEqual(await downloadWet(),newDemo);
     assert.equal((await record()).source_sha256,sha(switched));
     assert.ok(await paused());
+
+    // Pass the raw SPICE export from the native KiCad fixture to Studio.
+    // It must use the leveler pipeline, without claiming native contact proof.
+    const native=fs.readFileSync(path.join(path.dirname(fixture),"../kicad/two_reservoir_leveler-export.cir"));
+    await upload("native-leveler.cir",native);
+    await page.waitForFunction(()=>document.querySelector("#generated-synth-summary").textContent.includes("650.0 ms"));
+    const nativeRecord=await record();
+    assert.equal(nativeRecord.source_sha256,sha(native));
+    assert.equal(nativeRecord.c_sha256,sha(code));
+    assert.equal(nativeRecord.native_topology,undefined);
+    assert.deepEqual(await downloadWet(),demo);
+    assert.ok(await paused());
+    const nativeBad=Buffer.from(native.toString().replace(".end",".tran 1u 10m\n.end"));
+    await upload("native-bad.cir",nativeBad);
+    await page.locator("#msg").getByText(/Unsupported two-reservoir leveler/).waitFor();
+    assert.equal((await record()).source_sha256,sha(native));
+    assert.deepEqual(await downloadWet(),demo);
     assert.deepEqual(errors,[]);
     console.log(JSON.stringify({url,browser:browser.version(),lsb:Math.max(A.error,B.error),
       compared_frames:(loud.pcm.length+long.pcm.length)/2,
       stereo_frames:loud.pcm.length/2,stereo_lsb:stereoError,recovery_db:[db(0),db(.1),db(.2)],
-      musician_wav_http_requests:offlineRequests},null,2));
+      musician_wav_http_requests:offlineRequests,native_export_source_sha256:sha(native)},null,2));
   }finally{
     await browser.close();
     fs.rmSync(dir,{recursive:true,force:true});

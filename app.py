@@ -481,17 +481,19 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     return
             markdown = mime in ("text/markdown", "text/x-markdown")
             text_input = not pdf_input and (mime == "text/plain" or markdown)
-            if route == "/circuit-graph" and text_input and not markdown and is_kicad_style_spice(data):
-                graph = read_uploaded_netlist(data)
-                analyze_graph(graph, graph["native_spice"]["source_sha256"])
-                self.reply_graph(graph)
-                return
+            # A qualified behavioral leveler can have the same KiCad title as
+            # the passive grammar. Only the typed leveler compiler may accept it.
             if route == "/circuit-graph" and text_input and not markdown and is_leveler_candidate(data):
                 try:
                     result = leveler_artifacts(data)
                 except ValueError as exc:
                     raise ValueError(f"Unsupported two-reservoir leveler: {exc}") from exc
                 self.reply_json(200, result)
+                return
+            if route == "/circuit-graph" and text_input and not markdown and is_kicad_style_spice(data):
+                graph = read_uploaded_netlist(data)
+                analyze_graph(graph, graph["native_spice"]["source_sha256"])
+                self.reply_graph(graph)
                 return
             if route == "/circuit-graph" and text_input and not markdown and is_compressor_candidate(data):
                 try:

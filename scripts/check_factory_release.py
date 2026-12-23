@@ -18,6 +18,7 @@ CHECKS=(
     ("compressor", ("scripts/check_factory_compressor.py",)),
     ("drive", ("scripts/check_factory_drive.py",)),
     ("leveler", ("scripts/check_factory_leveler.py",)),
+    ("native_leveler", ("-m","unittest","discover","-s","tests","-p","test_kicad_leveler_cli.py")),
     ("leveler_plugin_source", ("-m","unittest","discover","-s","tests","-p","test_leveler_plugin.py")),
     ("schmitt_plugin_source", ("-m","unittest","discover","-s","tests","-p","test_schmitt_plugin.py")),
     ("timer_pair", ("scripts/check_factory_timer_pair.py",)),

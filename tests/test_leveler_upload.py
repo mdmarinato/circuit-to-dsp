@@ -44,6 +44,20 @@ class LevelerUpload(unittest.TestCase):
         self.assertEqual(cases[0]["dry_wav_sha256"],cases[1]["dry_wav_sha256"])
         self.assertNotEqual(cases[0]["wav_sha256"],cases[1]["wav_sha256"])
         self.assertNotEqual(cases[0]["c_sha256"],cases[1]["c_sha256"])
+        native=(FIXTURES.parent/"kicad"/"two_reservoir_leveler-export.cir").read_bytes()
+        status,body=post(native)
+        self.assertEqual(status,200,body)
+        exported=json.loads(body)
+        self.assertEqual(exported["source_sha256"],hashlib.sha256(native).hexdigest())
+        self.assertEqual(exported["kind"],"generated_leveler")
+        self.assertNotIn("native_topology",exported)
+        for key in ("c_source","c_sha256","wav_sha256","dry_wav_sha256"):
+            self.assertEqual(exported[key],cases[0][key])
+        for invalid in (native.replace(b".end",b".tran 1u 10m\n.end"),
+                        native.replace(b"R2 rect fast",b"R2 rect slow")):
+            status,body=post(invalid)
+            self.assertEqual(status,422,body)
+            self.assertIn(b"Unsupported two-reservoir leveler",body)
         status,body=post(deck.replace(b"Rslow rect slow",b"Rslow fast slow"))
         self.assertEqual(status,422,body)
         self.assertIn(b"Unsupported two-reservoir leveler",body)
