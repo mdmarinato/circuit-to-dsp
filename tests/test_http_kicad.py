@@ -4,6 +4,7 @@ from hashlib import sha256
 from http.client import HTTPConnection
 from http.server import HTTPServer
 import json
+from pathlib import Path
 from threading import Thread
 import unittest
 from unittest.mock import patch
@@ -43,6 +44,30 @@ class HttpKiCadTest(unittest.TestCase):
         self.assertIn("r1 in out 10k", result["netlist"])
         self.assertEqual(result["graph"]["components"][0]["origin"]["pin_nets"],
                          {"1": "/OUT", "2": "/GND"})
+
+    def test_native_annotated_drive_matches_spice_export(self):
+        from circuit2vult.drive_upload import drive_artifacts
+        root = Path(__file__).resolve().parents[1]/"fixtures"
+        xml = (root/"kicad/diode_drive.xml").read_bytes()
+        spice = drive_artifacts((root/"factory/antiparallel-drive.cir").read_bytes())
+        with patch("app.subprocess.run", side_effect=AssertionError("Do not execute uploaded exports")):
+            result = json.loads(self.upload(xml, 200))
+        self.assertEqual(result["source_sha256"], sha256(xml).hexdigest())
+        self.assertEqual(result["translated_netlist_sha256"], sha256(result["translated_netlist"].encode()).hexdigest())
+        self.assertEqual(result["native_pin_nets"]["D1"], {"1": "/GND", "2": "/OUT"})
+        self.assertEqual(result["native_pin_nets"]["D2"], {"1": "/OUT", "2": "/GND"})
+        self.assertEqual(result["native_topology"]["pin_contacts"], 6)
+        for key in ("c_sha256", "wav_sha256", "dry_wav_sha256"):
+            self.assertEqual(result[key], spice[key])
+        for bad in (
+                xml.replace(b">1.8</field>", b">1.5</field>", 1),
+                xml.replace(b"<fields>", b'<fields><field name="Sim.Library">other.lib</field>', 1),
+                xml.replace(b'pinfunction="A_2"', b'pinfunction="K_2"', 1),
+        ):
+            refused = json.loads(self.upload(bad, 200))
+            self.assertIn("previous circuit remains active",refused["message"])
+            self.assertNotIn("wav",refused)
+            self.assertNotIn("translated_netlist",refused)
 
     def test_read_only_report_for_valid_unsupported_topology(self):
         xml = RC.replace(b"C1", b"J1").replace(b'part="C"', b'part="Conn_01x02"')

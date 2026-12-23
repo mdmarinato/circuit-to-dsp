@@ -9,6 +9,7 @@ const {chromium}=require(process.env.PLAYWRIGHT_PACKAGE || "playwright");
 const [url,fixture]=process.argv.slice(2);
 assert.ok(["127.0.0.1","localhost","[::1]"].includes(new URL(url).hostname));
 const source=fs.readFileSync(fixture);
+const native=fixture.endsWith(".xml");
 const sha=x=>createHash("sha256").update(x).digest("hex");
 
 function compare(source,dry,wet){
@@ -59,7 +60,7 @@ int main(void) {
       const file=await pending;
       return fs.readFileSync(await file.path());
     };
-    await upload("original-drive.cir",source);
+    await upload(native?"original-drive.xml":"original-drive.cir",source);
     await page.getByRole("heading",{name:"Generated diode drive"}).waitFor();
     const dryAudio=page.locator("#generated-dry-audio"), wetAudio=page.locator("#generated-synth-audio");
     assert.ok(await page.locator("#generated-compressor-source").isHidden());
@@ -77,12 +78,30 @@ int main(void) {
     assert.equal(record.dry_wav_sha256,sha(dry));
     assert.equal(record.c_sha256,sha(code));
     assert.equal(record.resistance_ohms,4700);
+    assert.equal(await page.locator("#generated-bridge-netlist").isVisible(),native);
+    if(native){
+      const bridge=await get("#generated-bridge-netlist");
+      assert.equal(record.translated_netlist_sha256,sha(bridge));
+      assert.equal(record.native_topology.pin_contacts,6);
+      assert.deepEqual(record.native_pin_nets,{
+        D1:{"1":"/GND","2":"/OUT"},D2:{"1":"/OUT","2":"/GND"},R1:{"1":"IN","2":"/OUT"}
+      });
+      const translated=bridge.toString();
+      assert.match(translated,/^d1 out 0 dnom$/m);
+      assert.match(translated,/^d2 0 out dnom$/m);
+    }
     const c=compare(code,dry,wet);
-    await upload("wrong-orientation.cir",Buffer.from(source.toString().replace("Dlo 0 out","Dlo out 0")));
-    await page.locator("#msg").getByText(/unsupported diode drive/i).waitFor();
+    if(native){
+      await upload("inconsistent-model.xml",Buffer.from(source.toString().replace(">1.8</field>",">1.6</field>")));
+      await page.locator("#msg").getByText(/previous circuit remains active/i).waitFor();
+      assert.equal(await page.locator("#generated-bridge-netlist").getAttribute("href"),null);
+    }else{
+      await upload("wrong-orientation.cir",Buffer.from(source.toString().replace("Dlo 0 out","Dlo out 0")));
+      await page.locator("#msg").getByText(/unsupported diode drive/i).waitFor();
+    }
     assert.ok(await page.locator("#generated-synth").isHidden());
     assert.ok(await wetAudio.evaluate(el=>el.paused&&!el.hasAttribute("src")));
     assert.deepEqual(errors,[]);
-    console.log(JSON.stringify({profile:record.scope,...c}));
+    console.log(JSON.stringify({profile:record.scope,format:native?"KiCad XML":"SPICE",...c}));
   }finally{await browser.close();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

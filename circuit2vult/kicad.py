@@ -71,7 +71,7 @@ def inspect_kicad_xml(data):
     return {"components": len(refs), "nets": len(names), "pin_contacts": len(pins)}
 
 
-def read_kicad(data):
+def read_kicad(data, *, custom_diodes=None):
     try:
         root = ElementTree.fromstring(data)
     except ElementTree.ParseError as exc:
@@ -104,7 +104,10 @@ def read_kicad(data):
             literal = None
         elif ref.startswith("D"):
             allowed = DIODE_MODELS.get((kind or "").removesuffix("_Small"), ())
-            if literal.lower() not in allowed:
+            if custom_diodes and ref in custom_diodes:
+                if kind not in ("D", "D_Small") or literal.lower() != custom_diodes[ref]:
+                    raise ValueError(f"{ref} requires the explicit generic diode symbol and declared model.")
+            elif literal.lower() not in allowed:
                 raise ValueError(f"{ref} requires an explicit diode model compatible with its KiCad symbol.")
         elif kind not in (ref[0], ref[0] + "_Small") or len(literal.split()) != 1:
             raise ValueError(f"Unsupported KiCad symbol or missing value for {ref}.")

@@ -11,6 +11,8 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from circuit2dsp.circuit_graph import parse_netlist
+from circuit2vult.kicad_drive import drive_kicad_artifacts
 from circuit2dsp.converter import analyze_graph, pdf_circuit_graph
 from circuit2vult.kicad import export_xml, read_kicad
 
@@ -136,6 +138,15 @@ def audit(path):
         require_rejection(reason, pdf_circuit_graph, pdf)
         return "joined L1 rejected by XML and PDF readers"
 
+    if path.stem == "diode_drive":
+        model = drive_kicad_artifacts(xml)
+        if not model or model["native_pin_nets"] != {ref:pins for ref,(_,pins) in reference.items()}:
+            raise ValueError("Native drive pin evidence differs from the OrCAD export.")
+        # Evaluate all grouped terminals in actual translated SPICE order.
+        graph = parse_netlist("\n".join(line for line in model["translated_netlist"].splitlines()[1:]
+                                          if not line.startswith(".model ")))
+        compare(graph, reference)
+        return "all native drive terminals and SPICE polarities matched OrCAD"
     graph = read_kicad(xml)
     compare(graph, reference, native=True)
     if path.stem == "sallen_key_swapped":

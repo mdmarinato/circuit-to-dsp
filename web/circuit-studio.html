@@ -193,6 +193,7 @@
   <div class="import-actions">
     <a id="generated-synth-wav" download="schmitt-preview.wav">Download WAV</a>
     <a id="generated-synth-c" download="schmitt-audio.c">Download C99</a>
+    <a id="generated-bridge-netlist" download="recognized-drive.cir" hidden>Download recognized SPICE netlist</a>
     <a id="generated-voice-c" download="schmitt-instrument.c" hidden>Download playable C99</a>
     <a id="generated-synth-record" download="schmitt-conversion.json">Download conversion record</a>
   </div>
@@ -2002,7 +2003,7 @@ function releaseGeneratedMedia(){
     audio.removeAttribute('src');
     audio.load();
   }
-  for(const selector of ['#generated-synth-wav','#generated-synth-c','#generated-voice-c','#generated-synth-record','#generated-dry-wav'])
+  for(const selector of ['#generated-synth-wav','#generated-synth-c','#generated-voice-c','#generated-bridge-netlist','#generated-synth-record','#generated-dry-wav'])
     $(selector).removeAttribute('href');
   for(const url of synthUrls)URL.revokeObjectURL(url);
   synthUrls=[];
@@ -2023,19 +2024,21 @@ async function generatedSynthBytes(model,file){
   const source=new TextEncoder().encode(model.c_source);
   const keyboard=model.kind==='generated_schmitt'?decode(model.keyboard_fourier_f32le):null;
   const voice=keyboard?new TextEncoder().encode(model.voice_c_source):null;
+  const translated=model.source_format==='kicad_xml'?new TextEncoder().encode(model.translated_netlist):null;
   if(!globalThis.crypto?.subtle)throw Error('Use HTTPS or local Studio to verify generated files.');
-  const [inputHash,cHash,wavHash,dryHash,keyboardHash,voiceHash]=await Promise.all([
+  const [inputHash,cHash,wavHash,dryHash,keyboardHash,voiceHash,translatedHash]=await Promise.all([
     file.arrayBuffer().then(digest),digest(source),digest(bytes),
-    dryBytes?digest(dryBytes):null,keyboard?digest(keyboard):null,voice?digest(voice):null
+    dryBytes?digest(dryBytes):null,keyboard?digest(keyboard):null,voice?digest(voice):null,translated?digest(translated):null
   ]);
   if(inputHash!==model.source_sha256 || cHash!==model.c_sha256 || wavHash!==model.wav_sha256 ||
       (dryBytes && dryHash!==model.dry_wav_sha256) ||
       (keyboard && keyboardHash!==model.keyboard_sha256) ||
-      (voice && voiceHash!==model.voice_c_sha256))
+      (voice && voiceHash!==model.voice_c_sha256) ||
+      (translated && translatedHash!==model.translated_netlist_sha256))
     throw Error('Generated audio files did not match their conversion record.');
-  return {bytes,source,dryBytes,voice,partials:keyboard?schmittKeys.readPartials(keyboard):null};
+  return {bytes,source,dryBytes,voice,translated,partials:keyboard?schmittKeys.readPartials(keyboard):null};
 }
-function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice},userWav=false){
+function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translated},userWav=false){
   releaseGeneratedMedia();
   const isCompressor=model.kind==='generated_compressor';
   const isDrive=model.kind==='generated_drive';
@@ -2045,6 +2048,7 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice},userWav
   delete record.dry_wav;
   delete record.keyboard_fourier_f32le;
   delete record.voice_c_source;
+  delete record.translated_netlist;
   generatedKeys.set(partials);
   delete record.c_source;
   synthUrls=[
@@ -2068,6 +2072,12 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice},userWav
   $('#generated-synth-c').href=synthUrls[1];
   $('#generated-synth-c').textContent=paired?'Download C99':'Download fixed-pitch C99';
   $('#generated-voice-c').hidden=!voice;
+  $('#generated-bridge-netlist').hidden=!translated;
+  if(translated){
+    const url=URL.createObjectURL(new Blob([translated],{type:'text/plain'}));
+    synthUrls.push(url);
+    $('#generated-bridge-netlist').href=url;
+  }
   if(voice){
     const url=URL.createObjectURL(new Blob([voice],{type:'text/plain'}));
     synthUrls.push(url);
@@ -2224,7 +2234,9 @@ async function openFile(file){
       if(model.kind==='generated_compressor')
         setImportState('compressor','Feed-forward topology recognized. Compare the dry and processed test signals below.');
       else if(model.kind==='generated_drive')
-        setImportState('drive','Opposed diode pair recognized. Compare the dry and processed test signals below.');
+        setImportState('drive',model.source_format==='kicad_xml'?
+          'KiCad connections and literal diode model recognized. Compare the signals below or download the recognized netlist.':
+          'Opposed diode pair recognized. Compare the dry and processed test signals below.');
       else
         setImportState('synth','Schmitt topology recognized. Listen below or download the generated files.');
       return;

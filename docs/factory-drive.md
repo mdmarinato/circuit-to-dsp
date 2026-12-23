@@ -39,3 +39,40 @@ rejection case, reduced alias-bin energy for two coherent tones at
 44.1/48/96 kHz, and independently integrates the transfer to verify the
 audio path. These checks qualify neither arbitrary distortion circuits
 nor arbitrary source audio.
+
+## Using a KiCad schematic
+
+Open the [original KiCad file](../fixtures/kicad/diode_drive.kicad_sch).
+For your own single-sheet drive, label the ports **IN**, **OUT**, and **GND**.
+Use the generic KiCad diode symbol and give both diodes the same model name
+as Value. Add identical symbol fields **C2DSP_IS** and **C2DSP_N**, using
+literal SPICE numbers. Do not attach a simulator model or external library
+for this profile.
+
+Export the schematic locally with KiCad:
+
+```sh
+kicad-cli sch export netlist --format kicadxml \
+  -o diode_drive.xml diode_drive.kicad_sch
+```
+
+Upload the **XML** using **Convert circuit**. Studio reads the explicitly
+numbered terminals and parameters and does not invoke KiCad on the server.
+The translation record includes the original net names at each pin, the
+XML digest and the digest of the downloadable recognized SPICE. A valid XML
+with missing or contradictory model evidence reports its connections but
+does not replace the current circuit or generate audio. An XML file may
+include the original machine's file path; check it before uploading to a
+service, or run Studio locally. A PDF or photo does not supply this model
+evidence.
+
+To skip the manual XML export step on a trusted local machine with KiCad
+installed, convert directly into a **new** output folder:
+
+```sh
+python -m circuit2vult.kicad_drive diode_drive.kicad_sch drive-out
+```
+
+The command writes the exported XML, recognized SPICE, dry and wet WAVs,
+C99, and the conversion record. This one-command path requires local KiCad;
+it is not a server-side schematic upload.
