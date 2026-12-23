@@ -2097,6 +2097,9 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
     const url=URL.createObjectURL(new Blob([translated],{type:'text/plain'}));
     synthUrls.push(url);
     $('#generated-bridge-netlist').href=url;
+    $('#generated-bridge-netlist').download=isTimerPair?'recognized-two-timer.cir':'recognized-drive.cir';
+    $('#generated-bridge-netlist').textContent=isTimerPair?
+      'Download recognized timer netlist':'Download recognized SPICE netlist';
   }
   if(voice){
     const url=URL.createObjectURL(new Blob([voice],{type:'text/plain'}));
@@ -2121,7 +2124,8 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
     ('Generic mono compressor on '+(userWav?'your WAV':'a built-in test signal')+', not an optical hardware model or plugin. The previous circuit remains available.'):
     isDrive?'Built-in dry and processed test signal. Static diode model with alias reduction, no pedal or hardware emulation.':
     isLeveler?'Built-in dry and processed test signal. An original dual-exposure model, not a capture of an optical device or a DAW plugin.':
-    isTimerPair?'Fixed-pitch preview from an idealized timer pair. No physical 556 model, keyboard or plugin.':
+    isTimerPair?((model.native_topology?'Mapped '+model.native_topology.pin_contacts+' KiCad pin contacts. ':'')+
+      'Fixed-pitch preview from an idealized timer pair. No physical 556 model, keyboard or plugin.'):
     'The preview WAV and fixed-pitch C99 are unchanged. Playable C99 transposes the same modeled cycle as the Studio keyboard. It does not retune the electrical circuit or provide a MIDI/DAW plugin.';
   $('#generated-synth').hidden=false;
 }
@@ -2265,7 +2269,9 @@ async function openFile(file){
       else if(model.kind==='generated_leveler')
         setImportState('leveler','Two exposure paths recognized. Compare the dry and processed test signals below.');
       else if(model.kind==='generated_timer_pair')
-        setImportState('synth','Two-timer topology recognized. Listen below or download the generated files.');
+        setImportState('synth',model.source_format==='kicad_xml'?
+          'KiCad two-timer topology recognized. Listen below or download the recognized netlist.':
+          'Two-timer topology recognized. Listen below or download the generated files.');
       else
         setImportState('synth','Schmitt topology recognized. Listen below or download the generated files.');
       return;

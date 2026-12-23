@@ -23,6 +23,7 @@ from circuit2vult.compressor_upload import compressor_artifacts, is_compressor_c
 from circuit2vult.drive_upload import drive_artifacts, is_drive_candidate
 from circuit2vult.kicad import inspect_kicad_xml, read_kicad
 from circuit2vult.kicad_drive import drive_kicad_artifacts
+from circuit2vult.kicad_timer_pair import timer_pair_kicad_artifacts
 from circuit2vult.memory_upload import leveler_artifacts, is_leveler_candidate
 from circuit2vult.synth_upload import is_schmitt_candidate, synth_artifacts
 from circuit2vult.timer_pair import is_timer_pair
@@ -335,6 +336,13 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 topology = inspect_kicad_xml(data)
                 digest = hashlib.sha256(data).hexdigest()
                 topology["source_sha256"] = digest
+                try:
+                    pair = timer_pair_kicad_artifacts(data, topology=topology)
+                except ValueError as exc:
+                    raise ValueError(f"Unsupported KiCad two-timer oscillator: {exc}") from exc
+                if pair is not None:
+                    self.reply_json(200, pair)
+                    return
                 try:
                     generated = drive_kicad_artifacts(data, topology=topology)
                     if generated is not None:

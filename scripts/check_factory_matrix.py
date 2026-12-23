@@ -21,6 +21,8 @@ import pypdfium2
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from app import ConverterHandler
+from xml.etree import ElementTree as ET
+
 from scripts.check_kicad_pins import compare,export_orcad
 from circuit2vult.kicad import export_xml
 from circuit2dsp.circuit_graph import parse_text_netlist
@@ -37,6 +39,8 @@ DIRECT=(
      b"Dlo 0 out",b"Dlo out 0","resistance_ohms",10/4.7),
     ("leveler","two-reservoir-leveler.cir","generated_leveler",b"650k",b"1meg",
      b"Rslow rect slow",b"Rslow fast slow","slow_ms",1000/650),
+    ("timer_pair","two-timer-oscillator.cir","generated_timer_pair",b"50k",b"20k",
+     b"pulse_timing clock out",b"pulse_timing timing out","frequency_hz",2),
 )
 # Two filters from each of the RC and higher-order groups, matched across input formats.
 DRAWINGS=(
@@ -218,6 +222,38 @@ def run(server,tmp,probe=False,verify_vult=False):
     status,_,record=post(server,xml_variant,"application/vnd.kicad.netlist+xml")
     assert status==200 and no_dsp(record) and "native_topology" in record
     rows.append(row("drive","conflicting_model","kicad_xml",xml_variant,status,"topology_only"))
+    # Same timer topology from an actual KiCad export. Refuse a wrong reset
+    # and keep otherwise identical unmarked XML at inspection only.
+    schematic=(K/"two_timer.kicad_sch").read_bytes()
+    xml=export_xml(schematic)
+    ref=export_orcad(schematic,timer_pair=True)
+    status,_,record=post(server,xml,"application/vnd.kicad.netlist+xml")
+    assert status==200 and record["kind"]=="generated_timer_pair"
+    assert record["native_pin_nets"]=={r:pins for r,(_,pins) in ref.items()}
+    assert record["translated_netlist_sha256"]==digest(record["translated_netlist"].encode())
+    nominal=next(x for x in rows if x["family"]=="timer_pair" and x["case"]=="nominal")
+    assert record["frequency_hz"]==nominal["effect_parameter"]["frequency_hz"]
+    checked_assets(record,xml,tmp)
+    rows.append(row("timer_pair","annotated","kicad_xml",xml,status,"wav_plus_c99",
+                    pin_contacts=sum(len(pins) for _,pins in ref.values()), oracle="KiCad OrCAD export"))
+    root=ET.fromstring(xml)
+    high,ground=(root.find(f"nets/net[@name='/{pin}']") for pin in ("vcc","GND"))
+    reset=high.find("node[@ref='U2'][@pin='5']")
+    high.remove(reset)
+    ground.append(reset)
+    bad=ET.tostring(root,encoding="utf-8")
+    status,_,record=post(server,bad,"application/vnd.kicad.netlist+xml")
+    assert status==422 and no_dsp(record)
+    rows.append(row("timer_pair","miswired_reset","kicad_xml",bad,status,"rejected"))
+    root=ET.fromstring(xml)
+    for parent in root.iter():
+        for entry in list(parent):
+            if entry.get("name")=="C2DSP_TIMER":
+                parent.remove(entry)
+    plain=ET.tostring(root,encoding="utf-8")
+    status,_,record=post(server,plain,"application/vnd.kicad.netlist+xml")
+    assert status==200 and no_dsp(record) and "native_topology" in record
+    rows.append(row("timer_pair","unannotated","kicad_xml",plain,status,"topology_only"))
     # Equal sample counts and exact underlying circuits for all three drawing forms.
     for family,stem in DRAWINGS:
         native=(K/(stem+".kicad_sch")).read_bytes()

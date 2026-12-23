@@ -50,3 +50,32 @@ vendor latch or physical bench measurement. The public description of
 the [two-stage oscillator](https://www.jameco.com/Jameco/workshop/diy/atari-punk-console.html)
 and [TI's NE556 timer principles](https://www.ti.com/lit/ds/symlink/ne556.pdf)
 informed the idealization. The test circuit is original to this repository.
+
+## KiCad schematic and native XML
+
+Open the [original KiCad schematic](../fixtures/kicad/two_timer.kicad_sch)
+in KiCad. To use Studio, export its netlist as KiCad XML, or upload the
+[checked XML export](../fixtures/kicad/two_timer.xml) directly. Studio
+provides the same WAV and C99 as the text circuit and lets you download
+the recognized timer netlist. The conversion record keeps the original XML
+hash, the translation hash, and the original net name of each pin.
+
+The bridge accepts single-sheet KiCad exports with a single declared unit
+and all expected pins present. The `Circuit2DSP:IdealAstable` and
+`Circuit2DSP:IdealOneShot` symbols declare `C2DSP_TIMER=ASTABLE` and
+`C2DSP_TIMER=ONESHOT`, respectively. Pin numbers and functions are checked
+against the symbol definitions and the contacts in the exported nets.
+Unmarked XML does not generate audio. Bare 555 or 556 symbols, swapped
+reset/trigger contacts, hidden pins and mixed simulation models do not
+qualify for audio output.
+
+To convert a `.kicad_sch` directly on your computer with KiCad 10 installed:
+
+```sh
+python -m circuit2vult.kicad_timer_pair fixtures/kicad/two_timer.kicad_sch build/two-timer
+```
+
+Choose a new output directory. The browser upload does not invoke KiCad;
+only the trusted local command uses it to export a netlist. The fixture's
+24 contacts and seven translated nets are checked independently against
+the KiCad OrCAD PCB II export by `python scripts/check_kicad_pins.py`.

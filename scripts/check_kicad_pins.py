@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from circuit2dsp.circuit_graph import parse_netlist
 from circuit2vult.kicad_drive import drive_kicad_artifacts
+from circuit2vult.kicad_timer_pair import timer_pair_kicad_artifacts
 from circuit2dsp.converter import analyze_graph, pdf_circuit_graph
 from circuit2vult.kicad import export_xml, read_kicad
 
@@ -26,7 +27,7 @@ PINS = {
 PORTS = {"IN": "in", "OUT": "out", "GND": "0"}
 
 
-def read_orcad(text):
+def read_orcad(text, *, timer_pair=False):
     """Read only the simple single-token fields in the trusted fixture exports."""
     lines = text.strip().splitlines()
     if not lines or not lines[0].startswith("( { EESchema Netlist ") or lines[-2:] != [")", "*"]:
@@ -37,12 +38,14 @@ def read_orcad(text):
         fields = line.split()
         if ref is None and len(fields) == 5 and fields[0] == "(":
             ref, value = fields[-2:]
-            if ref in parts or not re.fullmatch(r"[RCLOD]\d+", ref):
+            if ref in parts or not re.fullmatch(r"[RCLOD]\d+" if not timer_pair else r"[RCUV]\d+", ref):
                 raise ValueError(f"Unexpected or duplicate reference {ref}.")
             pins = {}
             parts[ref] = (value, pins)
         elif ref and fields == [")"]:
-            if set(pins) != {number for _, number in PINS.get(ref[0], PASSIVE)}:
+            expected = set("123456") if timer_pair and ref.startswith("U") else {
+                number for _, number in PINS.get(ref[0], PASSIVE)}
+            if set(pins) != expected:
                 raise ValueError(f"Unexpected pin set on {ref}.")
             ref = None
         elif ref and len(fields) == 4 and fields[0] == "(" and fields[-1] == ")":
@@ -57,7 +60,7 @@ def read_orcad(text):
     return parts
 
 
-def export_orcad(data):
+def export_orcad(data, *, timer_pair=False):
     with TemporaryDirectory() as tmp:
         source = Path(tmp) / "input.kicad_sch"
         source.write_bytes(data)
@@ -66,7 +69,7 @@ def export_orcad(data):
              "-o", "circuit.net", source.name],
             cwd=tmp, capture_output=True, check=True, timeout=30,
         )
-        return read_orcad((Path(tmp) / "circuit.net").read_text())
+        return read_orcad((Path(tmp) / "circuit.net").read_text(), timer_pair=timer_pair)
 
 
 def matches_value(part, label):
@@ -128,7 +131,7 @@ def require_rejection(reason, reader, *args):
 def audit(path):
     data = path.read_bytes()
     xml = export_xml(data)
-    reference = export_orcad(data)
+    reference = export_orcad(data, timer_pair=path.stem == "two_timer")
     pdf = path.with_suffix(".pdf")
     if path.stem == "series_rlc_joined":
         if reference["L1"][1] != {"1": "/OUT", "2": "/OUT"}:
@@ -137,6 +140,31 @@ def audit(path):
         require_rejection(reason, read_kicad, xml)
         require_rejection(reason, pdf_circuit_graph, pdf)
         return "joined L1 rejected by XML and PDF readers"
+
+    if path.stem == "two_timer":
+        model = timer_pair_kicad_artifacts(xml)
+        if not model or model["native_pin_nets"] != {r: p for r, (_, p) in reference.items()}:
+            raise ValueError("Native timer pin evidence differs from the OrCAD export.")
+        wanted, actual = defaultdict(set), defaultdict(set)
+        for ref, (_, contacts) in reference.items():
+            for num, net in contacts.items():
+                wanted[net].add((ref, num))
+        for line in model["translated_netlist"].splitlines()[1:-1]:
+            net_ref, *nodes, literal = line.split()
+            ref = net_ref.removeprefix("X")
+            value, pins = reference[ref]
+            expected = {"IdealAstable": "c2d_astable", "IdealOneShot": "c2d_oneshot"}.get(value, value)
+            if len(nodes) != len(pins) or literal != expected:
+                raise ValueError(f"Translated timer value or pin count differs on {ref}.")
+            for num, node in enumerate(nodes, 1):
+                actual[node].add((ref, str(num)))
+        def groups(nets):
+            ports = {"gnd": "0", "0": "0", "out": "out"}
+            return {(ports.get(name.removeprefix("/").lower()), frozenset(contacts))
+                    for name, contacts in nets.items()}
+        if groups(wanted) != groups(actual):
+            raise ValueError("Translated timer pin groups/ports differ from OrCAD.")
+        return "all 24 native timer contacts and seven translated nets matched OrCAD"
 
     if path.stem == "diode_drive":
         model = drive_kicad_artifacts(xml)

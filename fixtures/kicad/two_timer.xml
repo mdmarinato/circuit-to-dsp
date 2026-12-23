@@ -1,0 +1,323 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>two_timer.kicad_sch</source>
+    <tool>Eeschema 10.0.8</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title>Circuit2DSP ideal timer pair</title>
+        <company/>
+        <rev/>
+        <date/>
+        <source>two_timer.kicad_sch</source>
+        <comment number="1" value="Original behavioral fixture; not an IC pinout or device schematic"/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="C1">
+      <value>100n</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="two_timer.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>704683f0-2c1a-5185-b340-7c9bd9327a39</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="C2">
+      <value>100n</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="C" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="two_timer.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>4ff8c02e-ccba-5f37-a087-6d903ee64274</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R1">
+      <value>10k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="two_timer.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>c2aba879-016a-50b2-9fa7-75c967eab0bb</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R2">
+      <value>22k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="two_timer.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f6b225c3-e0df-502c-9298-caee228d5fdc</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R3">
+      <value>50k</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Device" part="R" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="two_timer.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>acea2381-0c27-53c3-8dcc-2c9245193b1f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U1">
+      <value>IdealAstable</value>
+      <fields>
+        <field name="C2DSP_TIMER">ASTABLE</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Circuit2DSP" part="IdealAstable" description=""/>
+      <property name="C2DSP_TIMER" value="ASTABLE"/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="two_timer.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>872945a1-2b58-5040-aa86-8c092a24434c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+            <pin num="5"/>
+            <pin num="4"/>
+            <pin num="3"/>
+            <pin num="6"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="U2">
+      <value>IdealOneShot</value>
+      <fields>
+        <field name="C2DSP_TIMER">ONESHOT</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Circuit2DSP" part="IdealOneShot" description=""/>
+      <property name="C2DSP_TIMER" value="ONESHOT"/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="two_timer.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>77e9d7a7-63fb-5810-8a25-e4e72dec7ee3</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="5"/>
+            <pin num="2"/>
+            <pin num="3"/>
+            <pin num="4"/>
+            <pin num="6"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="V1">
+      <value>5</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Circuit2DSP" part="DCSource" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="two_timer.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>9f73d407-0e29-5d02-996e-2e6a819e011c</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="Circuit2DSP" part="DCSource">
+      <fields>
+        <field name="Reference">V</field>
+        <field name="Value">DCSource</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="+" type="passive"/>
+        <pin num="2" name="-" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Circuit2DSP" part="IdealAstable">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">IdealAstable</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VDD" type="power_in"/>
+        <pin num="2" name="TIMING" type="input"/>
+        <pin num="3" name="DISCHARGE" type="passive"/>
+        <pin num="4" name="CLOCK" type="output"/>
+        <pin num="5" name="RESET" type="input"/>
+        <pin num="6" name="GND" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="Circuit2DSP" part="IdealOneShot">
+      <fields>
+        <field name="Reference">U</field>
+        <field name="Value">IdealOneShot</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="VDD" type="power_in"/>
+        <pin num="2" name="TIMING" type="input"/>
+        <pin num="3" name="TRIGGER" type="input"/>
+        <pin num="4" name="OUT" type="output"/>
+        <pin num="5" name="RESET" type="input"/>
+        <pin num="6" name="GND" type="power_in"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="C">
+      <fields>
+        <field name="Reference">C</field>
+        <field name="Value">C</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Device" part="R">
+      <fields>
+        <field name="Reference">R</field>
+        <field name="Value">R</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries/>
+  <nets>
+    <net code="1" name="/GND" class="Default">
+      <node ref="C1" pin="2" pintype="passive"/>
+      <node ref="C2" pin="2" pintype="passive"/>
+      <node ref="U1" pin="6" pinfunction="GND_6" pintype="power_in"/>
+      <node ref="U2" pin="6" pinfunction="GND_6" pintype="power_in"/>
+      <node ref="V1" pin="2" pinfunction="-_2" pintype="passive"/>
+    </net>
+    <net code="2" name="/clock" class="Default">
+      <node ref="U1" pin="4" pinfunction="CLOCK_4" pintype="output"/>
+      <node ref="U2" pin="3" pinfunction="TRIGGER_3" pintype="input"/>
+    </net>
+    <net code="3" name="/discharge" class="Default">
+      <node ref="R1" pin="2" pintype="passive"/>
+      <node ref="R2" pin="1" pintype="passive"/>
+      <node ref="U1" pin="3" pinfunction="DISCHARGE_3" pintype="passive"/>
+    </net>
+    <net code="4" name="/out" class="Default">
+      <node ref="U2" pin="4" pinfunction="OUT_4" pintype="output"/>
+    </net>
+    <net code="5" name="/pulse_timing" class="Default">
+      <node ref="C2" pin="1" pintype="passive"/>
+      <node ref="R3" pin="2" pintype="passive"/>
+      <node ref="U2" pin="2" pinfunction="TIMING_2" pintype="input"/>
+    </net>
+    <net code="6" name="/timing" class="Default">
+      <node ref="C1" pin="1" pintype="passive"/>
+      <node ref="R2" pin="2" pintype="passive"/>
+      <node ref="U1" pin="2" pinfunction="TIMING_2" pintype="input"/>
+    </net>
+    <net code="7" name="/vcc" class="Default">
+      <node ref="R1" pin="1" pintype="passive"/>
+      <node ref="R3" pin="1" pintype="passive"/>
+      <node ref="U1" pin="1" pinfunction="VDD_1" pintype="power_in"/>
+      <node ref="U1" pin="5" pinfunction="RESET_5" pintype="input"/>
+      <node ref="U2" pin="1" pinfunction="VDD_1" pintype="power_in"/>
+      <node ref="U2" pin="5" pinfunction="RESET_5" pintype="input"/>
+      <node ref="V1" pin="1" pinfunction="+_1" pintype="passive"/>
+    </net>
+  </nets>
+</export>

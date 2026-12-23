@@ -21,6 +21,7 @@ CHECKS=(
 )
 BROWSER_CHECKS=(
     ("instruments_and_fx", ("scripts/check_synth_browser.py",)),
+    ("native_timer_pair", ("scripts/check_kicad_timer_browser.py",)),
     ("rc_review", ("scripts/check_scan_autofill.py",)),
     ("rlc_review", ("scripts/check_rlc_scan_review.py",)),
     ("active_review", ("scripts/check_active_feedback.py",)),
