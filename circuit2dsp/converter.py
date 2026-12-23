@@ -13,7 +13,8 @@ import tempfile
 
 import pdfplumber
 
-from circuit2dsp.circuit_graph import netlist_blocks, component_statement, missing_models, parse_netlist, parse_text_netlist, to_netlist
+from circuit2dsp.circuit_graph import netlist_blocks, component_statement, missing_models, parse_netlist, to_netlist
+from circuit2dsp.kicad_spice import read_uploaded_netlist
 from circuit2vult.triage import summarize_page
 from circuit2dsp.passive import passive_source
 from circuit2dsp.monotron_symbols import MONOTRON
@@ -124,7 +125,7 @@ def analyze(pdf):
 
 
 def analyze_netlist(data, *, markdown=False, setting=1.0):
-    graph = parse_text_netlist(data.decode("utf-8-sig"), markdown=markdown)
+    graph = read_uploaded_netlist(data, markdown=markdown)
     return analyze_graph(graph, hashlib.sha256(data).hexdigest(), setting=setting)
 
 

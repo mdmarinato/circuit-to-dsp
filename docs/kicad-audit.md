@@ -33,6 +33,27 @@ download records the original net names and source digest. The
 ordinary Vult export uses the normalized circuit with those roles.
 No KiCad executable runs when XML is uploaded.
 
+## Passive SPICE exports
+
+On a trusted local design, run
+`kicad-cli sch export netlist --format spice -o filter.cir filter.kicad_sch`.
+For a supported passive R/C/L circuit, open the resulting `.cir`
+directly in Studio. No intermediate rename or netlist rewrite is needed
+for the standard signal nets `/IN`, `/OUT`, and `GND`.
+
+Studio recognizes a narrow KiCad-style grammar: the title, literal
+four-field R/C/L rows, optional full-line comments, and a terminal
+`.end`. It does not run the uploaded file, identify the program that
+created it, or process other directives, sources, or device models.
+Use KiCad XML if ports need explicit selection or the SPICE export has
+opaque device lines. Those XML cases still require a supported DSP model.
+
+**Component sources** lists the original line, value token and numbered
+net names, including opaque KiCad names like `Net-_L1-Pad1_`. The graph
+download records the SHA-256 of the original bytes, not a hash of its
+normalized netlist. SPICE scale factors are unchanged: use `Meg` for
+mega and bare `M` or `m` for milli.
+
 ## One strapped potentiometer in an RC ladder
 
 Export a single-sheet KiCad XML netlist with **IN**, **OUT**, and **GND**

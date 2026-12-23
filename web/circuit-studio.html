@@ -934,8 +934,9 @@ function showGraphSources(graph, preview){
     const item=document.createElement('li');
     const name=component.id.toUpperCase(), origin=component.origin;
     item.dataset.c=name;
-    const native=origin.kind==='kicad';
-    const source=native?'KiCad XML':origin.kind==='pdf_vector'?('PDF page '+origin.page+' · vector trace')
+    const native=origin.kind==='kicad'||origin.kind==='kicad_spice';
+    const source=origin.kind==='kicad_spice'?'KiCad-style SPICE · line '+origin.line:
+      native?'KiCad XML':origin.kind==='pdf_vector'?('PDF page '+origin.page+' · vector trace')
       :(origin.kind==='pdf_annotation'?'Annotated PDF page '+origin.page
        :origin.kind==='test_fixture'?'Simulation test load'
        :origin.page?'PDF page '+origin.page+' · line '+origin.line:'Netlist line '+origin.line);
@@ -946,7 +947,7 @@ function showGraphSources(graph, preview){
       const provenance=Object.entries(origin.pin_nets||{}).map(([number,net])=>'pin '+number+' → '+net);
       const strap=origin.rheostat;
       item.textContent=[origin.reference,source,...provenance,
-        ...(origin.value_label?['KiCad value '+origin.value_label]:[]),...(strap?[
+        ...(origin.value_label?[(origin.kind==='kicad_spice'?'SPICE value ':'KiCad value ')+origin.value_label]:[]),...(strap?[
         'Wiper '+strap.wiper_pin+' strapped to '+strap.strap_pin,
         'DSP control '+name+' · effective resistance, 1–100%'
       ]:[])].join(' · ');
@@ -2488,7 +2489,11 @@ async function openFile(file){
       setImportState(model.review?.image_size?'review':'unsupported',model.review?.image_size ? model.message+' Open Manual review to continue.' : model.message);
       return;
     }
-    loadImportedGraph(file,model);
+    if(loadImportedGraph(file,model) && model.graph?.native_spice){
+      $('#save-graph').hidden=false;
+      $('#save-graph').onclick=()=>downloadBlob(new Blob([JSON.stringify(model.graph,null,2)],
+        {type:'application/json'}),'recognized-graph.json');
+    }
   }catch(error){
     if(version===uploadVersion && !request.signal.aborted){
       if(stagedKiCad)clearGeneratedSynth();

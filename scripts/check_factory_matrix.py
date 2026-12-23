@@ -4,7 +4,6 @@ import base64
 from collections import Counter
 import hashlib
 from http.client import HTTPConnection
-from urllib.parse import quote
 from http.server import HTTPServer
 from io import BytesIO
 import json
@@ -15,6 +14,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
+from urllib.parse import quote
 import wave
 
 import pypdfium2
@@ -25,6 +25,7 @@ from app import ConverterHandler
 from xml.etree import ElementTree as ET
 
 from scripts.check_kicad_pins import compare,export_orcad
+from scripts.check_kicad_spice_browser import official_spice_export
 from circuit2vult.kicad import export_xml
 from circuit2dsp.circuit_graph import parse_text_netlist
 from scripts.review_raster_rc import propose_scan
@@ -290,6 +291,22 @@ def run(server,tmp,probe=False,verify_vult=False):
     assert code_status==200 and b"filter_sample" in code
     rows.append(row("native_ports","explicit_confirmation","kicad_xml",renamed,status,"vult_source",
                     ports=bindings,vult_sha256=digest(code)))
+    for stem in ("rc","high_pass","series_rlc","sallen_key","diode_ac_coupled"):
+        filename=tmp/f"spice-export-{stem}.cir"
+        official_spice_export(stem,filename)
+        original=filename.read_bytes()
+        status,body,record=post(server,original,"text/plain")
+        if stem in ("sallen_key","diode_ac_coupled"):
+            assert status==422 and no_dsp(record) and b"Use KiCad XML" in body
+            rows.append(row("kicad_style_spice",stem,"kicad_spice",original,status,"rejected"))
+            continue
+        assert status==200 and record["graph"]["native_spice"]["source_sha256"]==digest(original)
+        reference=export_orcad((K/f"{stem}.kicad_sch").read_bytes())
+        compare(record["graph"],reference)
+        export,code,_=post(server,original,"text/plain","/convert")
+        assert export==200 and b"filter_sample" in code
+        rows.append(row("kicad_style_spice",stem,"kicad_spice",original,status,"vult_source",
+                        oracle="KiCad OrCAD export",vult_sha256=digest(code)))
     # Equal sample counts and exact underlying circuits for all three drawing forms.
     for family,stem in DRAWINGS:
         native=(K/(stem+".kicad_sch")).read_bytes()

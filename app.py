@@ -29,7 +29,8 @@ from circuit2vult.memory_upload import leveler_artifacts, is_leveler_candidate
 from circuit2vult.synth_upload import is_schmitt_candidate, synth_artifacts
 from circuit2vult.timer_pair import is_timer_pair
 from circuit2vult.timer_pair_audio import timer_pair_artifacts
-from circuit2dsp.circuit_graph import missing_models, parse_netlist, parse_text_netlist, to_netlist
+from circuit2dsp.circuit_graph import missing_models, parse_netlist, to_netlist
+from circuit2dsp.kicad_spice import is_kicad_style_spice, read_uploaded_netlist
 from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_graph, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
 from circuit2dsp.monotron_audit import FIXTURE as MONOTRON_FIXTURE, audit_monotron
 from circuit2dsp.scan_terminals import find_opamp_terminals
@@ -337,6 +338,8 @@ class ConverterHandler(BaseHTTPRequestHandler):
             if route == "/wdf":
                 if len(data) > 8192:
                     raise ValueError("Use a fixed passive netlist up to 8 KB.")
+                if is_kicad_style_spice(data):
+                    raise ValueError("Import the KiCad-style SPICE file into Studio before exporting WDF.")
                 self.reply_json(200, studio_wdf(parse_netlist(data.decode("utf-8"))))
                 return
             if route == "/schematic-ac":
@@ -402,6 +405,11 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     return
             markdown = mime in ("text/markdown", "text/x-markdown")
             text_input = not pdf_input and (mime == "text/plain" or markdown)
+            if route == "/circuit-graph" and text_input and not markdown and is_kicad_style_spice(data):
+                graph = read_uploaded_netlist(data)
+                analyze_graph(graph, graph["native_spice"]["source_sha256"])
+                self.reply_graph(graph)
+                return
             if route == "/circuit-graph" and text_input and not markdown and is_leveler_candidate(data):
                 try:
                     result = leveler_artifacts(data)
@@ -438,7 +446,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 self.reply_json(200, result)
                 return
             if text_input and self.route in ("/circuit-graph", "/netlist"):
-                graph = parse_text_netlist(data.decode("utf-8-sig"), markdown=markdown)
+                graph = read_uploaded_netlist(data, markdown=markdown)
                 if self.route == "/netlist":
                     self.reply(200, "text/plain; charset=utf-8", to_netlist(graph).encode())
                 else:

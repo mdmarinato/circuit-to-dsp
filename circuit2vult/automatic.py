@@ -12,12 +12,15 @@ from tempfile import TemporaryDirectory
 
 from circuit2dsp.circuit_graph import SCALE, parse_text_netlist, to_netlist
 from circuit2dsp.converter import PdfImportError, analyze_graph, read_pdf_circuit
+from circuit2dsp.kicad_spice import is_kicad_style_spice, read_kicad_style_spice
 from circuit2vult.kicad import export_xml, read_kicad
 from circuit2vult.validate import UnverifiedBlock, check_netlist, compare_filter
 from scripts.review_raster_rc import RASTER_IMAGE_FORMATS, propose_scan
 
 
 def read_components(data):
+    if is_kicad_style_spice(data):
+        return read_kicad_style_spice(data)
     text = data.decode("utf-8-sig")
     check_netlist(text)
     return parse_text_netlist(text)
@@ -29,7 +32,8 @@ def read_design(path, data):
         return read_kicad(export_xml(data)), "kicad"
     if suffix == ".xml":
         return read_kicad(data), "kicad_xml"
-    return read_components(data), "netlist"
+    format_name = "kicad_style_spice" if is_kicad_style_spice(data) else "netlist"
+    return read_components(data), format_name
 
 
 def read_graph(path, data, digest):

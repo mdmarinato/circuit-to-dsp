@@ -22,6 +22,7 @@ an existing report.
 | KiCad XML: diode drive and ideal timer pair | Two WAV/C99 results with native pin agreement; two topology-only results with no DSP and a miswired reset rejected. |
 | KiCad XML: RC ladder with one strapped potentiometer | Two Vult results with numbered-pin agreement; true divider and open wiper remain topology-only. |
 | KiCad XML: RC filter with noncanonical port names | The unconfirmed upload offers only exact net choices; after confirmation, its Vult source matches the canonical circuit. |
+| KiCad-style SPICE: direct exports from the original RC, high-pass and series RLC schematics | Three Vult results, with source SHA and numbered-pin groups checked against OrCAD. Opaque amplifier and diode export lines are refused. |
 | Vector PDF: low-pass RC, high-pass RC, series RLC, Sallen-Key | Four checked pin groups against KiCad's OrCAD netlist, with Vult source generated. This test does not audition or run the Vult output. |
 | Raster PDF and JPEG: same four underlying drawings in each format | Four review-only results in each. No unattended Studio export. The JPEGs are rendered page images, **not camera photographs**. |
 | Open RC connection: matched vector, raster PDF and JPEG negative | None may export. Raster routes may still show a review preview. |
