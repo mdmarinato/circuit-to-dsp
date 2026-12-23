@@ -5,7 +5,42 @@
   const maxFrames = 30 * rate;
   const maxBytes = 2 * maxFrames + 65536;
 
+  function driveProcessor(model) {
+    const {resistance_ohms:r, isat_amperes:is, emission_coefficient:n, temperature_c, processing} = model;
+    if (![r,is,n].every(Number.isFinite) || r < 10 || r > 1e6 ||
+        is < 1e-14 || is > 1e-5 || n < 1 || n > 3 ||
+        temperature_c !== 27 || processing !== 'first_order_adaa')
+      throw Error('The generated diode drive parameters are unavailable.');
+    const scale = 2 * r * is, thermal = n * (8.617333262145e-5 * 300.15);
+    function transfer(x) {
+      const mag = Math.abs(x);
+      let lo = 0, hi = mag;
+      for (let i = 0; i < 45; i++) {
+        const v = (lo + hi) * .5;
+        if (v + scale * Math.sinh(v / thermal) < mag) lo = v;
+        else hi = v;
+      }
+      return (x < 0 ? -1 : 1) * (lo + hi) * .5;
+    }
+    let previous = 0, area = 0, primed = false;
+    return x => {
+      const v = transfer(x), a = v / thermal, half = Math.sinh(.5 * a);
+      const integral = .5 * v * v + scale * (v * Math.sinh(a) - 2 * thermal * half * half);
+      const delta = x - previous;
+      const y = !primed ? v : Math.abs(delta) < 1e-3 ?
+        transfer(.5 * (x + previous)) : (integral - area) / delta;
+      previous = x;
+      area = integral;
+      primed = true;
+      return y;
+    };
+  }
+
   function makeProcessor(model) {
+    if (model.kind === 'generated_drive') {
+      const next = driveProcessor(model);
+      return pcm => 32768 * next(pcm / 32768);
+    }
     const coefficient = ms => -Math.expm1(-1 / (rate * (ms / 1000)));
     if (model.kind === 'generated_leveler') {
       const {fast_ms, slow_ms, fast_weight, slow_weight} = model;
@@ -43,7 +78,7 @@
     };
   }
 
-  function render(input, model) {
+  function startRender(input, model) {
     if (input.byteLength < 44 || input.byteLength > maxBytes)
       throw Error('Choose a PCM16 WAV up to 30 seconds.');
     const view = new DataView(input);
@@ -86,12 +121,27 @@
     dest.setUint16(32, 2, true);
     dest.setUint16(34, 16, true);
     dest.setUint32(40, size, true);
-    for (let i = 0; i < size; i += 2)
-      dest.setInt16(44 + i, Math.round(next(view.getInt16(data + i, true))), true);
-    return {wet: out, duration: size / (2 * rate)};
+    let offset = 0;
+    return {
+      duration: size / (2 * rate), wet: out,
+      step(maxBlockFrames) {
+        const end = Math.min(size, offset + 2 * maxBlockFrames);
+        for (; offset < end; offset += 2) {
+          const y = Math.round(next(view.getInt16(data + offset, true)));
+          dest.setInt16(44 + offset, Math.max(-32768, Math.min(32767, y)), true);
+        }
+        return offset / size;
+      },
+    };
   }
 
-  const api = {maxBytes, render};
+  function render(input, model) {
+    const {step, wet, duration} = startRender(input,model);
+    step(maxFrames);
+    return {wet,duration};
+  }
+
+  const api = {maxBytes, render, startRender, driveProcessor};
   if (typeof module === 'object' && module.exports) module.exports = api;
   else root.generatedDynamicsWav = api;
 })(globalThis);

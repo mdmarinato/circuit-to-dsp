@@ -66,5 +66,5 @@ test("leveler accepts bounded models only and rejects ambiguous processor kinds"
     assert.throws(()=>render(wav(),{...leveler,...change}),/leveler parameters/);
   assert.doesNotThrow(()=>render(wav(),{...leveler,fast_ms:2,slow_ms:6}));
   assert.doesNotThrow(()=>render(wav(),{...leveler,fast_ms:250,slow_ms:5000}));
-  assert.throws(()=>render(wav(),{...model,kind:"generated_drive"}),/does not support/);
+  assert.throws(()=>render(wav(),{...model,kind:"generated_schmitt"}),/does not support/);
 });

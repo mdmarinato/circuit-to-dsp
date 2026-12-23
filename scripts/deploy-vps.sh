@@ -114,7 +114,7 @@ for route, asset in (("/", "web/circuit-studio.html"), ("/library.js", "web/libr
                      ("/drawing-editor.js", "web/drawing-editor.js"),
                      ("/music-worklet.js", "web/music-worklet.js"),
                      ("/performance.js", "web/performance.js"),
-                     ("/dsp-core.js", "web/dsp-core.js"), ("/audit.js", "web/audit.js"), ("/inspection.js", "web/inspection.js"), ("/ac-review.js", "web/ac-review.js"), ("/comparison.js", "web/comparison.js"), ("/compressor-wav.js", "web/compressor-wav.js"), ("/schmitt-keys.js", "web/schmitt-keys.js"), ("/studio.css", "web/studio.css"),
+                     ("/dsp-core.js", "web/dsp-core.js"), ("/audit.js", "web/audit.js"), ("/inspection.js", "web/inspection.js"), ("/ac-review.js", "web/ac-review.js"), ("/comparison.js", "web/comparison.js"), ("/compressor-wav.js", "web/compressor-wav.js"), ("/drive-wav-client.js", "web/drive-wav-client.js"), ("/drive-wav-worker.js", "web/drive-wav-worker.js"), ("/schmitt-keys.js", "web/schmitt-keys.js"), ("/studio.css", "web/studio.css"),
                      ("/instruments.js", "web/instruments.js"), ("/references/poc-00", "web/monotron.html")):
     with urlopen(base + route, timeout=10) as response:
         if response.read() != Path(asset).read_bytes():

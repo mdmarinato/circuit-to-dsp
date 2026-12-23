@@ -63,7 +63,7 @@ int main(void) {
     await upload(native?"original-drive.xml":"original-drive.cir",source);
     await page.getByRole("heading",{name:leveler?"Generated two-reservoir leveler":"Generated diode drive"}).waitFor();
     const dryAudio=page.locator("#generated-dry-audio"), wetAudio=page.locator("#generated-synth-audio");
-    assert.equal(await page.locator("#generated-dynamics-input").isVisible(),leveler);
+    assert.equal(await page.locator("#generated-dynamics-input").isVisible(),true);
     assert.ok(await page.locator("#generated-keys").isHidden());
     assert.ok(await dryAudio.evaluate(el=>el.paused));
     await dryAudio.evaluate(el=>el.play());
@@ -92,6 +92,16 @@ int main(void) {
       const translated=bridge.toString();
       assert.match(translated,/^d1 out 0 dnom$/m);
       assert.match(translated,/^d2 0 out dnom$/m);
+      await page.locator("#generated-input-wav").setInputFiles({
+        name:"KiCad re-audition.wav",mimeType:"audio/wav",buffer:dry
+      });
+      await page.locator("#generated-input-status").getByText(/Ready · KiCad re-audition/).waitFor();
+      const own=JSON.parse(await get("#generated-synth-record"));
+      assert.equal(own.source_sha256,record.source_sha256);
+      assert.equal(own.translated_netlist_sha256,record.translated_netlist_sha256);
+      assert.equal(own.scope,"static_antiparallel_shockley_local_wav");
+      assert.deepEqual(await get("#generated-bridge-netlist"),bridge);
+      assert.deepEqual(await get("#generated-dry-wav"),dry);
     }
     const c=compare(code,dry,wet);
     if(native){

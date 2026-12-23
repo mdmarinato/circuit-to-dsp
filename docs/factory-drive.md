@@ -3,10 +3,19 @@
 In Studio, choose **Convert circuit** and select the original
 [antiparallel fixture](../fixtures/factory/antiparallel-drive.cir). Listen
 to the same test signal dry or through the modeled drive. Save the paired
-WAVs, native C99 and conversion record. The dry file maps PCM16 / 32767 to
-volts; no makeup gain, normalization, resampling, or input audio upload
-occurs. The existing built-in diode models still use the separate Vult
-conversion path.
+WAVs, native C99 and conversion record. The built-in test uses PCM16 /
+32767. For your own audio, choose **Try your own WAV** (mono PCM16,
+48 kHz, up to 30 s). Its PCM16 values map to volts using 32768 as full
+scale, and Dry preserves the original file bytes. The browser processes
+the recording with the same first-order antialiasing as `drive_next`.
+It loads the processing code when the supported circuit opens; once
+loaded, the worker can process WAVs offline. No audio is uploaded.
+
+The progress bar and **Cancel WAV processing** leave the last successful
+pair available. **Use test signal** restores the demo; neither action
+starts playback. Each new file gets fresh drive state. There is no
+makeup gain, normalization or resampling. The existing built-in diode
+models still use the separate Vult conversion path.
 
 The new profile recognizes one resistor from IN to OUT and two opposite
 diodes from OUT to ground sharing one static Shockley model.
@@ -30,6 +39,7 @@ For a reproducible local check:
 python -m circuit2vult.drive_factory fixtures/factory/antiparallel-drive.cir drive.c
 cc -std=c99 -Wall -Wextra -Werror -c drive.c
 python scripts/check_factory_drive.py
+python scripts/check_drive_wav_browser.py
 ```
 
 When linking your host, link `-lm`. The reference checks 801 DC points
@@ -37,8 +47,11 @@ against independent ngspice values and repeats the comparison with a
 changed series resistor. It checks exact signs, passivity, a topology
 rejection case, reduced alias-bin energy for two coherent tones at
 44.1/48/96 kHz, and independently integrates the transfer to verify the
-audio path. These checks qualify neither arbitrary distortion circuits
-nor arbitrary source audio.
+audio path. The browser check compares the worker against compiled C99
+over 30-second synthetic input, including small input deltas and
+opposite-sign transitions across a worker chunk. It also checks offline
+rendering, cancellation, retry, and byte-preserving Dry export. These
+checks qualify neither arbitrary distortion circuits nor hardware.
 
 ## Using a KiCad schematic
 

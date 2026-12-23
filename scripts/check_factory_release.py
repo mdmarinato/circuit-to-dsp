@@ -23,6 +23,7 @@ BROWSER_CHECKS=(
     ("instruments_and_fx", ("scripts/check_synth_browser.py",)),
     ("native_timer_pair", ("scripts/check_kicad_timer_browser.py",)),
     ("leveler_local_wav", ("scripts/check_leveler_wav_browser.py",)),
+    ("drive_local_wav", ("scripts/check_drive_wav_browser.py",)),
     ("rc_review", ("scripts/check_scan_autofill.py",)),
     ("rlc_review", ("scripts/check_rlc_scan_review.py",)),
     ("active_review", ("scripts/check_active_feedback.py",)),
@@ -62,7 +63,7 @@ def main():
     for name,command in CHECKS:
         run(name,command)
     run("keyboard_startup",("--test","tests/test_schmitt_keys.cjs"),executable="node")
-    run("dynamics_wav",("--test","tests/test_compressor_wav.cjs"),executable="node")
+    run("dynamics_wav",("--test","tests/test_compressor_wav.cjs","tests/test_drive_wav.cjs"),executable="node")
     run("matrix",("scripts/check_factory_matrix.py","--probe-raster","--verify-vult",
                   "--report",str(out/"coverage.json")))
     if (out/"coverage.json").exists():

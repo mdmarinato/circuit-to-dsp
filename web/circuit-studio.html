@@ -180,6 +180,8 @@
     <label for="generated-input-wav">Try your own WAV</label>
     <input id="generated-input-wav" type="file" accept=".wav,audio/wav" aria-describedby="generated-input-hint">
     <button type="button" id="generated-demo">Use test signal</button>
+    <button type="button" id="generated-cancel-wav" hidden>Cancel WAV processing</button>
+    <progress id="generated-wav-progress" max="100" value="0" aria-label="WAV processing progress" hidden></progress>
     <p id="generated-input-hint">Mono PCM16, 48 kHz, up to 30 s. Your audio stays in this browser.</p>
     <p id="generated-input-status" role="status"></p>
   </div>
@@ -579,7 +581,8 @@
 <small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.9.1" target="_blank" rel="noopener">Circuit2DSP 0.9.1</a> by mdmarinato</small></div>
 </dialog>
 <script src="library.js?v=0.9.1"></script>
-<script src="compressor-wav.js?v=local-dynamics-2"></script>
+<script src="compressor-wav.js?v=local-dynamics-3"></script>
+<script src="drive-wav-client.js?v=1"></script>
 <script src="schmitt-keys.js"></script>
 <script>
 // Contextual guides support pointer preview, touch, keyboard and links.
@@ -1990,6 +1993,18 @@ const generatedDryAudio=$('#generated-dry-audio');
 let synthUrls=[], currentWavCircuit, wavInputVersion=0;
 const wavInput=$('#generated-input-wav');
 const wavStatus=$('#generated-input-status');
+const wavCancel=$('#generated-cancel-wav');
+const wavProgress=$('#generated-wav-progress');
+const localDrive=driveWavClient.create(()=>new Worker('drive-wav-worker.js?v=1'));
+function finishWavUI(){
+  wavProgress.hidden=wavCancel.hidden=true;
+}
+function cancelLocalWav(){
+  const version=++wavInputVersion;
+  localDrive.cancel();
+  finishWavUI();
+  return version;
+}
 const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),
   byte=>byte.toString(16).padStart(2,'0')).join('');
 function pauseGeneratedAudio(){generatedSynthAudio.pause();generatedDryAudio.pause();}
@@ -2026,7 +2041,7 @@ function releaseGeneratedMedia(){
   synthUrls=[];
 }
 function clearGeneratedSynth(){
-  ++wavInputVersion;
+  cancelLocalWav();
   currentWavCircuit=undefined;
   wavInput.value='';
   wavStatus.textContent='';
@@ -2076,7 +2091,7 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
     URL.createObjectURL(new Blob([source],{type:'text/plain'})),
     URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}))
   ];
-  $('#generated-dynamics-input').hidden=!(isCompressor||isLeveler);
+  $('#generated-dynamics-input').hidden=!paired;
   $('#generated-demo').disabled=!userWav;
   $('#generated-dry-label').textContent=userWav?'Dry · your WAV':'Dry test signal';
   $('#generated-wet-label').textContent=userWav?'Processed · your WAV':'Processed test signal';
@@ -2122,7 +2137,7 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
   $('#generated-synth-summary').textContent=params+' · '+(model.sample_rate_hz/1000)+' kHz · '+model.duration_s+' s';
   $('#generated-audio-scope').textContent=isCompressor?
     ('Generic mono compressor on '+(userWav?'your WAV':'a built-in test signal')+', not an optical hardware model or plugin. The previous circuit remains available.'):
-    isDrive?'Built-in dry and processed test signal. Static diode model with alias reduction, no pedal or hardware emulation.':
+    isDrive?('Antiparallel diode drive on '+(userWav?'your WAV':'a built-in test signal')+'. Includes alias reduction, not a measured pedal or DAW plugin.'):
     isLeveler?('Original two-reservoir leveler on '+(userWav?'your WAV':'a built-in test signal')+'. Not a measured optical device or a DAW plugin.'):
     isTimerPair?((model.native_topology?'Mapped '+model.native_topology.pin_contacts+' KiCad pin contacts. ':'')+
       'Fixed-pitch preview from an idealized timer pair. No physical 556 model, keyboard or plugin.'):
@@ -2133,30 +2148,47 @@ wavInput.addEventListener('change',async()=>{
   const file=wavInput.files?.[0], previous=currentWavCircuit;
   wavInput.value='';
   if(!file || !previous)return;
-  const version=++wavInputVersion;
+  const version=cancelLocalWav();
+  const isDrive=previous.model.kind==='generated_drive';
   $('#generated-demo').disabled=false;
+  if(isDrive){
+    wavProgress.value=0;
+    wavProgress.hidden=wavCancel.hidden=false;
+  }
   wavStatus.textContent='Processing locally…';
   try{
     if(file.size>generatedDynamicsWav.maxBytes)throw Error('Choose a PCM16 WAV up to 30 seconds.');
-    const dry=await file.arrayBuffer();
+    let dry=await file.arrayBuffer();
     if(version!==wavInputVersion)return;
-    const {wet,duration}=generatedDynamicsWav.render(dry,previous.model);
+    const result=isDrive?await localDrive.run(dry,previous.model,percent=>{
+      if(version===wavInputVersion)wavProgress.value=percent;
+    }):generatedDynamicsWav.render(dry,previous.model);
+    if(version!==wavInputVersion)return;
+    if(isDrive)dry=result.dry;
+    const {wet,duration}=result;
     const [dryHash,wetHash]=await Promise.all([digest(dry),digest(wet)]);
     if(version!==wavInputVersion)return;
-    const scope=previous.model.kind==='generated_leveler'?
+    const scope=isDrive?'static_antiparallel_shockley_local_wav':previous.model.kind==='generated_leveler'?
       'two_reservoir_leveler_local_wav':'generic_compressor_local_wav';
     showGeneratedSynth({...previous.model,scope,
       duration_s:duration,dry_wav_sha256:dryHash,wav_sha256:wetHash},
-      {bytes:wet,source:previous.artifacts.source,dryBytes:dry},true);
+      {...previous.artifacts,bytes:wet,dryBytes:dry},true);
     wavStatus.textContent='Ready · '+file.name+' · processed in this browser.';
   }catch(error){
     if(version===wavInputVersion)
       wavStatus.textContent=error.message+' The previous audio pair is still available.';
+  }finally{
+    if(version===wavInputVersion)finishWavUI();
   }
+});
+wavCancel.addEventListener('click',()=>{
+  cancelLocalWav();
+  wavStatus.textContent='WAV processing canceled. The previous audio pair is still available.';
+  wavInput.focus();
 });
 $('#generated-demo').addEventListener('click',()=>{
   if(!currentWavCircuit)return;
-  ++wavInputVersion;
+  cancelLocalWav();
   showGeneratedSynth(currentWavCircuit.model,currentWavCircuit.artifacts);
   wavStatus.textContent='Test signal restored.';
 });
@@ -2260,8 +2292,13 @@ async function openFile(file){
     if(['generated_schmitt','generated_compressor','generated_drive','generated_leveler','generated_timer_pair'].includes(model?.kind)){
       const artifacts=await generatedSynthBytes(model,file);
       if(version!==uploadVersion || request.signal.aborted)return;
-      if(['generated_compressor','generated_leveler'].includes(model.kind))
+      if(['generated_compressor','generated_leveler','generated_drive'].includes(model.kind))
         currentWavCircuit=Object.freeze({model:Object.freeze(model),artifacts:Object.freeze(artifacts)});
+      if(model.kind==='generated_drive'){
+        // Preload the local decoder and DSP worker while the circuit is opened.
+        // Keep the demonstration usable even if this browser blocks workers.
+        try { localDrive.warm(); } catch (_) {}
+      }
       showGeneratedSynth(model,artifacts);
       if(model.kind==='generated_compressor')
         setImportState('compressor','Feed-forward topology recognized. Compare the dry and processed test signals below.');
