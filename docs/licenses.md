@@ -28,3 +28,7 @@ Original Circuit2DSP code uses the [MIT License](../LICENSE). Before packaging, 
 For distribution, review the license and notice files for the exact installed versions and their transitive dependencies. The Python requirements and npm lockfile identify the direct dependencies used by this repository.
 
 [External recognition benchmarks and source terms](recognition.md#external-drawings) · [CGS26 and Korg references](references.md#korg-monotron-delay)
+
+The compressed CircuitJS importer uses [lz-string](https://github.com/pieroxy/lz-string)
+1.5.0 (MIT, copyright 2013 pieroxy). CircuitJS itself is used as an
+independent reference and is not bundled as importer code.

@@ -81,3 +81,21 @@ The qualification uses a Linux CLAP test host, not a commercial DAW. It
 does not certify active CLAP reset, VST3 instrument support, hardware parity,
 or Windows/macOS compatibility. The pitch is a transposition of the
 modeled steady cycle, not a physical retuning of the circuit.
+
+## CircuitJS catalog oscillator import
+
+Open a CircuitJS compressed export (.ctz), or save the exported drawing text
+with a .circuitjs extension. This importer recognizes the catalog’s
+single-supply relaxation topology by its actual pin connections, including
+the strapped potentiometer and the second amplifier as a unity buffer.
+It accepts supported timing-resistance and capacitance changes, but
+rejects separate loads, different rails, unsupported flags, or feedback
+changes instead of silently substituting a catalog sound.
+
+The stereo preview is centered and scaled: left is Audio Out, and right
+is the buffered Audio 2. The 48 kHz C99 and Vult exports model both outputs
+in volts under ideal steady-state rails; they do not replay the saved
+initial state, model a dated op-amp or certify a physical circuit. The
+saved CircuitJS trace qualifies only the original timing values, not
+edited variants. The JSON record identifies source bytes, decoded drawing,
+pin evidence and all downloadable artifacts by hash.

@@ -3,6 +3,7 @@
   "author": "mdmarinato",
   "private": true,
   "dependencies": {
+    "lz-string": "1.5.0",
     "vult": "0.4.15"
   },
   "devDependencies": {

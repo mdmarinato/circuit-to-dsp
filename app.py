@@ -27,6 +27,7 @@ from circuit2vult.kicad_attenuator import inspect_attenuator, project_attenuator
 from circuit2vult.kicad_drive import drive_kicad_artifacts
 from circuit2vult.kicad_timer_pair import timer_pair_kicad_artifacts
 from circuit2vult.memory_upload import leveler_artifacts, is_leveler_candidate
+from circuit2vult.circuitjs_oscillator import oscillator_artifacts as circuitjs_oscillator_artifacts
 from circuit2vult.synth_upload import is_schmitt_candidate, synth_artifacts
 from circuit2vult.timer_pair import is_timer_pair
 from circuit2vult.timer_pair_audio import timer_pair_artifacts
@@ -392,6 +393,12 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 self.reply_scan_terminals(data)
                 return
             mime = self.headers.get_content_type()
+            if mime in {"application/vnd.circuitjs.ctz", "application/vnd.circuitjs.text"}:
+                if route != "/circuit-graph":
+                    raise ValueError("Open the CircuitJS oscillator in Studio to generate audio and exports.")
+                self.reply_json(200, circuitjs_oscillator_artifacts(
+                    data, compressed=mime == "application/vnd.circuitjs.ctz"))
+                return
             is_native = route == "/circuit-graph" and mime == "application/vnd.kicad.netlist+xml"
             if self.headers.get_all("X-KiCad-Attenuator") and not is_native:
                 raise ValueError("Attenuator model selection requires the original native KiCad XML.")

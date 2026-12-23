@@ -14,7 +14,7 @@
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
 <button id="convert-file" title="Choose a file or drop one anywhere in Studio" type="button" aria-label="Convert circuit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span>Convert<span class="wide-label"> circuit</span></span></button>
-<input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.md,.markdown,.xml" hidden>
+<input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.md,.markdown,.xml,.ctz,.circuitjs" hidden>
 <button id="jump-audit" aria-controls="inspector"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M3 5l1 1 2-2M3 11l1 1 2-2M3 17l1 1 2-2"/></svg>Audit</button>
 <button id="play" aria-pressed="false">Listen</button>
 <button id="perform" aria-expanded="false" aria-controls="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-9v14m5-16v18m5-15v12m4-8v4"/></svg>Play music</button>
@@ -213,6 +213,7 @@
     <a id="generated-synth-wav" download="schmitt-preview.wav">Download WAV</a>
     <a id="generated-synth-c" download="schmitt-audio.c">Download C99</a>
     <a id="generated-bridge-netlist" download="recognized-drive.cir" hidden>Download recognized SPICE netlist</a>
+    <a id="generated-circuitjs-vult" download="circuitjs-oscillator.vult" hidden>Download Vult</a>
     <a id="generated-voice-c" download="schmitt-instrument.c" hidden>Download playable C99</a>
     <a id="generated-synth-record" download="schmitt-conversion.json">Download conversion record</a>
   </div>
@@ -1379,6 +1380,8 @@ const kicadXmlType='application/vnd.kicad.netlist+xml';
 function uploadType(file){
   const extension=file.name.toLowerCase().split('.').pop();
   if(extension==='xml')return kicadXmlType;
+  if(extension==='ctz')return 'application/vnd.circuitjs.ctz';
+  if(extension==='circuitjs')return 'application/vnd.circuitjs.text';
   if(extension==='pdf')return 'application/pdf';
   if(extension==='png')return 'image/png';
   if(extension==='jpg'||extension==='jpeg')return 'image/jpeg';
@@ -2037,6 +2040,7 @@ async function localNetlist(file,type){
   if(type===kicadXmlType)throw Error('KiCad XML requires the server-backed Studio or local Python app.');
   if(type==='application/pdf')return pdfNetlist(file);
   if(type.startsWith('image/'))throw Error('Image review requires the hosted Studio or the local Python app.');
+  if(type.startsWith('application/vnd.circuitjs.'))throw Error('CircuitJS generation requires the hosted Studio or the local Python app.');
   const text=(await file.text()).replace(/\r\n?/g,'\n');
   if(type!=='text/markdown')return text;
   const fence=/^ {0,3}(`{3,}|~{3,})[ \t]*([\w-]*)[^\n]*\n([\s\S]*?)^ {0,3}\1[`~]*[ \t]*$/gm;
@@ -2106,7 +2110,7 @@ function releaseGeneratedMedia(){
     audio.removeAttribute('src');
     audio.load();
   }
-  for(const selector of ['#generated-synth-wav','#generated-synth-c','#generated-voice-c','#generated-bridge-netlist','#generated-synth-record','#generated-dry-wav'])
+  for(const selector of ['#generated-synth-wav','#generated-synth-c','#generated-voice-c','#generated-circuitjs-vult','#generated-bridge-netlist','#generated-synth-record','#generated-dry-wav'])
     $(selector).removeAttribute('href');
   for(const url of synthUrls)URL.revokeObjectURL(url);
   synthUrls=[];
@@ -2128,30 +2132,33 @@ async function generatedSynthBytes(model,file){
   const source=new TextEncoder().encode(model.c_source);
   const keyboard=model.kind==='generated_schmitt'?decode(model.keyboard_fourier_f32le):null;
   const voice=keyboard?new TextEncoder().encode(model.voice_c_source):null;
+  const circuitjsVult=model.kind==='generated_circuitjs_schmitt'?new TextEncoder().encode(model.vult_source):null;
   const translated=model.source_format==='kicad_xml'?new TextEncoder().encode(model.translated_netlist):null;
   if(!globalThis.crypto?.subtle)throw Error('Use HTTPS or local Studio to verify generated files.');
   const input=await file.arrayBuffer();
-  const [inputHash,cHash,wavHash,dryHash,keyboardHash,voiceHash,translatedHash]=await Promise.all([
+  const [inputHash,cHash,wavHash,dryHash,keyboardHash,voiceHash,translatedHash,circuitjsHash]=await Promise.all([
     digest(input),digest(source),digest(bytes),
-    dryBytes?digest(dryBytes):null,keyboard?digest(keyboard):null,voice?digest(voice):null,translated?digest(translated):null
+    dryBytes?digest(dryBytes):null,keyboard?digest(keyboard):null,voice?digest(voice):null,translated?digest(translated):null,circuitjsVult?digest(circuitjsVult):null
   ]);
   if(inputHash!==model.source_sha256 || cHash!==model.c_sha256 || wavHash!==model.wav_sha256 ||
       (dryBytes && dryHash!==model.dry_wav_sha256) ||
       (keyboard && keyboardHash!==model.keyboard_sha256) ||
       (voice && voiceHash!==model.voice_c_sha256) ||
-      (translated && translatedHash!==model.translated_netlist_sha256))
+      (translated && translatedHash!==model.translated_netlist_sha256) ||
+      (circuitjsVult && circuitjsHash!==model.vult_sha256))
     throw Error('Generated audio files did not match their conversion record.');
   const pluginInput=['generated_schmitt','generated_leveler'].includes(model.kind)?input:null;
-  return {bytes,source,dryBytes,voice,translated,pluginInput,
+  return {bytes,source,dryBytes,voice,translated,pluginInput,circuitjsVult,
     partials:keyboard?schmittKeys.readPartials(keyboard):null};
 }
-function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translated,pluginInput},userWav=false){
+function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translated,pluginInput,circuitjsVult},userWav=false){
   const keepPluginOpen=pluginBuild.open && pluginSourceSha.textContent===model.source_sha256;
   releaseGeneratedMedia();
   const isCompressor=model.kind==='generated_compressor';
   const isDrive=model.kind==='generated_drive';
   const isLeveler=model.kind==='generated_leveler';
   const isTimerPair=model.kind==='generated_timer_pair';
+  const isCircuitJS=model.kind==='generated_circuitjs_schmitt';
   const paired=isCompressor||isDrive||isLeveler;
   const record={...model};
   delete record.wav;
@@ -2161,6 +2168,7 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
   delete record.translated_netlist;
   generatedKeys.set(partials);
   delete record.c_source;
+  delete record.vult_source;
   synthUrls=[
     URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})),
     URL.createObjectURL(new Blob([source],{type:'text/plain'})),
@@ -2180,7 +2188,7 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
   generatedSynthAudio.src=$('#generated-synth-wav').href=synthUrls[0];
   generatedSynthAudio.setAttribute('aria-label',paired?(userWav?'Processed user audio':'Processed test signal'):'Generated oscillator preview');
   $('#generated-synth-c').href=synthUrls[1];
-  $('#generated-synth-c').textContent=paired?'Download C99':'Download fixed-pitch C99';
+  $('#generated-synth-c').textContent=paired || isCircuitJS?'Download C99':'Download fixed-pitch C99';
   $('#generated-voice-c').hidden=!voice;
   $('#generated-bridge-netlist').hidden=!translated;
   if(translated){
@@ -2190,6 +2198,12 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
     $('#generated-bridge-netlist').download=isTimerPair?'recognized-two-timer.cir':'recognized-drive.cir';
     $('#generated-bridge-netlist').textContent=isTimerPair?
       'Download recognized timer netlist':'Download recognized SPICE netlist';
+  }
+  $('#generated-circuitjs-vult').hidden=!circuitjsVult;
+  if(circuitjsVult){
+    const url=URL.createObjectURL(new Blob([circuitjsVult],{type:'text/plain'}));
+    synthUrls.push(url);
+    $('#generated-circuitjs-vult').href=url;
   }
   if(voice){
     const url=URL.createObjectURL(new Blob([voice],{type:'text/plain'}));
@@ -2214,7 +2228,7 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
     pluginBuild.open=keepPluginOpen;
   }
   $('#generated-synth-record').href=synthUrls[2];
-  const stem=isCompressor?'compressor':isDrive?'diode-drive':isLeveler?'two-reservoir-leveler':isTimerPair?'two-timer':'schmitt';
+  const stem=isCompressor?'compressor':isDrive?'diode-drive':isLeveler?'two-reservoir-leveler':isTimerPair?'two-timer':isCircuitJS?'circuitjs-oscillator':'schmitt';
   $('#generated-dry-wav').download=stem+(userWav?'-user-dry.wav':'-dry.wav');
   $('#generated-synth-wav').download=stem+(userWav?'-user-wet.wav':paired?'-wet.wav':'-preview.wav');
   $('#generated-synth-c').download=stem+'-audio.c';
@@ -2233,6 +2247,9 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
     isLeveler?('Original two-reservoir leveler on '+(userWav?'your WAV':'a built-in test signal')+'. This preview is not a measured optical device.'):
     isTimerPair?((model.native_topology?'Mapped '+model.native_topology.pin_contacts+' KiCad pin contacts. ':'')+
       'Fixed-pitch preview from an idealized timer pair. No physical 556 model, keyboard or plugin.'):
+    isCircuitJS?('Ideal steady state, not the original startup. Left: Audio Out. Right: buffered Audio 2. '+
+      (model.reference==='catalog_nominal_settings'?'Catalog model at the saved settings.':
+       'Modified timing; the catalog trace does not validate this variant.')) :
     'The preview WAV and fixed-pitch C99 are unchanged. Playable C99 transposes the same modeled cycle as the Studio keyboard. It does not retune the electrical circuit. Build the separate CLAP instrument locally below.';
   $('#generated-synth').hidden=false;
 }
@@ -2564,7 +2581,7 @@ async function openFile(file){
     return;
   }
   if(file.type && !file.type.startsWith('text/') &&
-     !/\.(pdf|txt|cir|net|sp|spice|netlist|md|markdown|png|gif|jpe?g|xml)$/i.test(file.name)){
+     !/\.(pdf|txt|cir|net|sp|spice|netlist|md|markdown|png|gif|jpe?g|xml|ctz|circuitjs)$/i.test(file.name)){
     setImportState('failed','Choose a PDF, PNG, JPEG, still GIF, Markdown, KiCad XML or text netlist.');
     return;
   }
@@ -2585,7 +2602,7 @@ async function openFile(file){
       offerPortBinding(file,model,sourceHash,version);
       return;
     }
-    if(['generated_schmitt','generated_compressor','generated_drive','generated_leveler','generated_timer_pair'].includes(model?.kind)){
+    if(['generated_schmitt','generated_compressor','generated_drive','generated_leveler','generated_timer_pair','generated_circuitjs_schmitt'].includes(model?.kind)){
       const artifacts=await generatedSynthBytes(model,file);
       if(version!==uploadVersion || request.signal.aborted)return;
       clearGeneratedSynth();
@@ -2605,6 +2622,8 @@ async function openFile(file){
           'Opposed diode pair recognized. Compare the dry and processed test signals below.');
       else if(model.kind==='generated_leveler')
         setImportState('leveler','Two exposure paths recognized. Hear the test signal or choose your own WAV below.');
+      else if(model.kind==='generated_circuitjs_schmitt')
+        setImportState('synth','CircuitJS oscillator recognized. Play the stereo preview or download Vult and C99 below.');
       else if(model.kind==='generated_timer_pair')
         setImportState('synth',model.source_format==='kicad_xml'?
           'KiCad two-timer topology recognized. Listen below or download the recognized netlist.':
