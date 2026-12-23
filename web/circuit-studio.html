@@ -871,6 +871,7 @@ function gen(options){
   h+=L(cs.join(' '),`KCL ${nm(i)}: ${t.join(' + ')} = ${r.join(' ')||'0'}  <i>→</i> <b class="v" data-v="${i}">0</b>`)}
  h+='\n'+L('',`fun process(u) { solve KCL (${M}×${M}) ; return ${nm(probe)}; }`);C.forEach(c=>{if(c.k=='C')h+=L(c.n,`ih_${c.n} = 2·geq_${c.n}·Δv − ih_${c.n};`);if(c.k=='L')h+=L(c.n,`ih_${c.n} = 2·geq_${c.n}·Δv + ih_${c.n};`)});
  $('#code').innerHTML=h}
+let fixedAttenuatorValues=false;
 function controls(){
   const parts=C.filter(c=>c.k!=='O' && c.k!=='D').sort((a,b)=>Number(isPot(b))-Number(isPot(a)) || a.n.localeCompare(b.n));
   $('#ctl').replaceChildren(...parts.map(c=>{
@@ -910,7 +911,12 @@ function controls(){
       invalidateVult();
     };
     presets.onchange=()=>{ slider.value=presets.value; slider.oninput(); };
-    box.querySelector('button').onclick=()=>{ slider.value=slider.defaultValue; slider.oninput(); };
+    const reset=box.querySelector('button');
+    reset.onclick=()=>{ slider.value=slider.defaultValue; slider.oninput(); };
+    if(fixedAttenuatorValues){
+      for(const input of [slider,presets,reset])input.disabled=true;
+      box.title='Change the verified model using the attenuator form, or edit the netlist to make a new circuit.';
+    }
     refresh();
     return box;
   }));
@@ -1057,6 +1063,7 @@ function load(t,graph,preview,title="Edited netlist",contacts=null,retainAttenua
     return false;
   }
   circuitReady=true;
+  fixedAttenuatorValues=retainAttenuator;
   $('#current').textContent=title;
   const monotron=title==='Monotron · R71 / C21';
   if(!monotron)$('#audit-panel').hidden=true;

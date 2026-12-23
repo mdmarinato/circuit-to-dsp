@@ -124,6 +124,8 @@ const sha=data=>createHash('sha256').update(data).digest('hex');
      assert.equal(model.input_jack,input);
      assert.equal(model.output_jack,output);
      assert.equal(model.load_ohms,ohms);
+     assert.equal(await page.locator('#ctl [aria-label=RLOAD]').isDisabled(),true);
+     assert.equal(await page.locator('#ctl input:enabled').count(),0);
      const source=await savedAs(page.locator('#download-vult'));
      const netlist=await page.locator('#net').inputValue();
      assert.equal(sha(source),model.vult_sha256);
@@ -167,6 +169,14 @@ const sha=data=>createHash('sha256').update(data).digest('hex');
      assert.ok(Math.abs(browserGain-last.gain)<1e-6,'Wrong gain in active browser audition.');
      await page.locator('#audition-import').click();
    }
+   assert.deepEqual(conversions,[]);
+   // Editing the actual netlist starts a new generic circuit instead of
+   // changing the fixed verified load while keeping its badge.
+   await page.locator('#t2').click();
+   await page.locator('#net').fill((await page.locator('#net').inputValue())+'\n');
+   assert.ok(await page.locator('#attenuator-model').isHidden());
+   assert.ok(await page.locator('#save-graph').isHidden());
+   assert.ok(await page.locator('#ctl [aria-label=RLOAD]').isEnabled());
    assert.deepEqual(conversions,[]);
    assert.deepEqual(errors,[]);
    console.log(JSON.stringify({mount:path,browser:browser.version(),source_sha256:hash,

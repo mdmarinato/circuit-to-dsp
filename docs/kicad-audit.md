@@ -115,7 +115,9 @@ To simulate a load, explicitly choose the input jack and enter your receiving
 device's input impedance in whole ohms (1 kΩ to 100 MΩ). The opposite
 jack becomes the output. Apply these conditions to hear the modeled circuit
 or download its Vult source. The model record links the selected direction,
-load, source XML, netlist and Vult checksums. The virtual load is marked as
+load, source XML, netlist and Vult checksums. Change the load in the
+attenuator form; resistance sliders are locked on the applied model. A
+manual netlist edit starts a new circuit without the verified record. The virtual load is marked as
 an application assumption, not a component found on the board. A canceled
 or rejected selection leaves the current audio and export unchanged. Arbitrary
 connectors and powered circuits remain unsupported.
