@@ -78,6 +78,33 @@ class HttpKiCadTest(unittest.TestCase):
         for key in ("netlist", "graph", "source", "kernel"):
             self.assertNotIn(key, result)
 
+    def test_diagnostics_are_tied_to_observed_pin_net_value_and_model(self):
+        pin = b'<node ref="R1" pin="2" pintype="passive"/>'
+        single_contact = b'<net name="/UNFINISHED">' + pin + b'</net>'
+        open_net = RC.replace(pin, b'').replace(b'</nets>', single_contact + b'</nets>')
+        cases = (
+            (RC.replace(pin, b''), "missing_pin_contact", {"reference":"R1", "pins":["2"]}, "R1.2"),
+            (open_net, "open_internal_net", {"net":"/UNFINISHED", "contact":"R1.2"}, "/UNFINISHED"),
+            (RC.replace(b"<value>10k</value>", b"<value/>"), "missing_value",
+             {"reference":"R1", "expected_component":"R"}, "BOM"),
+            (RC.replace(b"10k", b"10mH"), "invalid_value",
+             {"reference":"R1", "expected_component":"R"}, "matching KiCad unit"),
+            (RC.replace(b"R1", b"U1").replace(b'part="R"', b'part="OpAmp"'),
+             "unsupported_model", {"reference":"U1"}, "U1"),
+        )
+        with patch("app.analyze_graph", side_effect=AssertionError("No projection for blocked XML")):
+            for xml, code, evidence, visible in cases:
+                with self.subTest(code=code):
+                    result = json.loads(self.upload(xml, 200))
+                    issue = result["native_diagnostic"]
+                    self.assertEqual(issue["code"], code)
+                    self.assertEqual({key:issue[key] for key in evidence}, evidence)
+                    self.assertEqual(result["native_topology"]["source_sha256"], sha256(xml).hexdigest())
+                    self.assertIn(visible, result["message"])
+                    self.assertIn(issue["next_step"], result["message"])
+                    self.assertIn("previous circuit remains active", result["message"])
+                    self.assertEqual(set(result), {"native_topology", "message", "native_diagnostic"})
+
     def test_reject_bad_structure_and_forbidden_declarations(self):
         for xml in (
             RC.replace(b"</design>", b'<sheet number="2"/></design>'),

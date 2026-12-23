@@ -53,6 +53,14 @@ def kicad_passive_literal(value, kind):
     return number + scale.lower().replace("µ","u").replace("μ","u")
 
 
+class KiCadConversionBlocked(ValueError):
+    """A verified XML field blocked conversion, not a proposed circuit edit."""
+
+    def __init__(self, code, detail, next_step, **evidence):
+        super().__init__(detail)
+        self.diagnostic = {"code": code, "detail": detail, "next_step": next_step, **evidence}
+
+
 def component_value(literal, ref, kind):
     try:
         value = kicad_passive_literal(literal, kind)
@@ -62,7 +70,11 @@ def component_value(literal, ref, kind):
             raise ValueError("Component values must be finite and positive.")
         return value
     except ValueError as exc:
-        raise ValueError(f"{ref}: {exc}") from exc
+        raise KiCadConversionBlocked(
+            "invalid_value" if literal else "missing_value", f"{ref}: {exc}",
+            f"Check the {ref} value against the source schematic or BOM; enter a verified literal value in KiCad and export XML again.",
+            reference=ref, expected_component=kind,
+        ) from exc
 
 
 class KiCadPortsRequired(ValueError):
@@ -209,8 +221,15 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
         library_symbol = (symbol.get("lib"), symbol.get("part")) if symbol is not None else (None, None)
         kind = library_symbol[1]
         literal = (part.findtext("value") or "").strip()
-        if ref in parts or not re.fullmatch(r"(?:RV|[RCLOD])[0-9]+", ref):
+        if ref in parts:
             raise ValueError(f"Unsupported or duplicate KiCad reference: {ref}.")
+        if not re.fullmatch(r"(?:RV|[RCLOD])[0-9]+", ref):
+            ref_hint = ref[:64] + ("…" if len(ref) > 64 else "")
+            raise KiCadConversionBlocked(
+                "unsupported_model", f"Unsupported KiCad component reference: {ref_hint}.",
+                "Check whether the part has a matching supported model. Keep its designator and connections unchanged if no verified model exists.",
+                reference=ref_hint,
+            )
         if part.find("property[@name='dnp']") is not None:
             raise ValueError(f"Resolve the unpopulated component {ref} before conversion.")
         if ref.startswith("RV"):
@@ -231,10 +250,18 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
                 if kind not in ("D", "D_Small") or literal.lower() != custom_diodes[ref]:
                     raise ValueError(f"{ref} requires the explicit generic diode symbol and declared model.")
             elif literal.lower() not in allowed:
-                raise ValueError(f"{ref} requires an explicit diode model compatible with its KiCad symbol.")
+                raise KiCadConversionBlocked(
+                    "unsupported_model", f"{ref} requires an explicit diode model compatible with its KiCad symbol.",
+                    f"Check the declared diode model for {ref} against the design documentation; do not substitute a different diode to force conversion.",
+                    reference=ref,
+                )
         else:
             if kind not in (ref[0], ref[0] + "_Small"):
-                raise ValueError(f"Unsupported KiCad symbol or missing value for {ref}.")
+                raise KiCadConversionBlocked(
+                    "unsupported_model", f"Unsupported KiCad symbol for {ref}.",
+                    f"Confirm the symbol and its model in KiCad. If it has no supported equivalent, use the XML for inspection only.",
+                    reference=ref,
+                )
             native_values[ref] = literal
             literal = component_value(literal, ref, ref[0])
         parts[ref] = literal
@@ -283,8 +310,14 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
             pins[key] = name
     for ref, literal in parts.items():
         numbers = POT_PINS if ref == rheostat or literal is None else ("1", "2")
-        if any((ref, n) not in pins for n in numbers):
-            raise ValueError(f"Missing KiCad pin on {ref}.")
+        missing = [n for n in numbers if (ref, n) not in pins]
+        if missing:
+            contacts = ", ".join(f"{ref}.{n}" for n in missing)
+            raise KiCadConversionBlocked(
+                "missing_pin_contact", f"Missing KiCad pin contact: {contacts}.",
+                f"Inspect {contacts} in the source schematic and confirm its intended net before exporting again; no wire was inferred.",
+                reference=ref, pins=missing,
+            )
     if rheostat:
         end1, wiper, end3 = (pins[rheostat,n] for n in POT_PINS)
         if end1 == end3 or wiper not in (end1,end3):
@@ -296,7 +329,13 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
     ports = {name: ROLE_NODES[role] for role,name in chosen.items()}
     for name,size in counts.items():
         if name not in ports and size < 2:
-            raise ValueError(f"Open KiCad net: {name}.")
+            contact, = (f"{ref}.{pin}" for (ref, pin), net in pins.items() if net == name)
+            net_hint = name[:128] + ("…" if len(name) > 128 else "")
+            raise KiCadConversionBlocked(
+                "open_internal_net", f"Open KiCad net: {net_hint} lists only {contact}.",
+                "Check the named net in KiCad for an intended contact or a legitimate no-connect before exporting again; do not join nets by guesswork.",
+                net=net_hint, contact=contact,
+            )
     nets = {name: ports.get(name,f"n{i}") for i,name in enumerate(counts)}
 
     lines, origins = [], []

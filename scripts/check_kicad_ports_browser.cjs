@@ -165,6 +165,22 @@ function deferred(){
   assert.equal(wire.length,countBeforeCancel);
   assert.ok(await form.isHidden());
   assert.equal(await editor.inputValue(),active);
+  // Rejected typed evidence is visible without replacing the active model.
+  const prior=await download("#download-vult");
+  const original=canonical.toString();
+  assert.match(original,/<node ref="R1" pin="2"[^>]*\/>/);
+  for(const [name,source,detail,next] of [
+    ["missing-pin.xml",original.replace(/<node ref="R1" pin="2"[^>]*\/>/,""),/R1\.2/,/no wire was inferred/],
+    ["invalid-value.xml",original.replace("<value>10k</value>","<value>10mH</value>"),/matching KiCad unit/,/schematic or BOM/],
+  ]){
+    assert.notEqual(source,original);
+    await upload(name,Buffer.from(source));
+    const unsupported=page.locator("#import-status[data-state=unsupported]");
+    await unsupported.getByText(detail).waitFor();
+    assert.match(await unsupported.textContent(),next);
+    assert.equal(await editor.inputValue(),active,"blocked XML must not replace the active circuit");
+  }
+  assert.deepEqual(await download("#download-vult"),prior,"the prior Vult export survives both blocked uploads");
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({browser:browser.version(),requests:wire.length,
     confirmation_count:wire.filter(r=>r.header).length,binding,canonical_and_stale:"passed"},null,2));
