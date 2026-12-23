@@ -22,6 +22,7 @@ if __name__ == "__main__":
         ("check_drive_browser.cjs", "antiparallel-drive.cir"),
         ("check_drive_browser.cjs", "../kicad/diode_drive.xml"),
         ("check_drive_browser.cjs", "two-reservoir-leveler.cir"),
+        ("check_timer_pair_browser.cjs", "two-timer-oscillator.cir"),
     ]
     if mode == "offline":
         # Compressors and drives still use host playback in their own smokes.

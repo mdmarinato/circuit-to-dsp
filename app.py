@@ -25,6 +25,8 @@ from circuit2vult.kicad import inspect_kicad_xml, read_kicad
 from circuit2vult.kicad_drive import drive_kicad_artifacts
 from circuit2vult.memory_upload import leveler_artifacts, is_leveler_candidate
 from circuit2vult.synth_upload import is_schmitt_candidate, synth_artifacts
+from circuit2vult.timer_pair import is_timer_pair
+from circuit2vult.timer_pair_audio import timer_pair_artifacts
 from circuit2dsp.circuit_graph import missing_models, parse_netlist, parse_text_netlist, to_netlist
 from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_graph, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
 from circuit2dsp.monotron_audit import FIXTURE as MONOTRON_FIXTURE, audit_monotron
@@ -370,6 +372,13 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     result = compressor_artifacts(data)
                 except ValueError as exc:
                     raise ValueError(f"Unsupported compressor: {exc}") from exc
+                self.reply_json(200, result)
+                return
+            if route == "/circuit-graph" and text_input and not markdown and is_timer_pair(data):
+                try:
+                    result = timer_pair_artifacts(data)
+                except ValueError as exc:
+                    raise ValueError(f"Unsupported two-timer oscillator: {exc}") from exc
                 self.reply_json(200, result)
                 return
             if route == "/circuit-graph" and text_input and not markdown and is_schmitt_candidate(data):

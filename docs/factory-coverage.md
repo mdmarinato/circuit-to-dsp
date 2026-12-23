@@ -81,6 +81,9 @@ feedback claim. Run `python scripts/check_active_feedback.py` to see the
 inspection outcome in local Chromium. Prefer a vector PDF or a native
 KiCad netlist when available for conversion.
 
+The [idealized two-timer oscillator](factory-timer-pair.md) qualifies a separate
+autonomous waveform family with ignored edge timing, not a physical 556 model.
+
 ### Local release qualification
 
 Run `make factory-check FACTORY_OUT=build/new-qualification` with KiCad,
