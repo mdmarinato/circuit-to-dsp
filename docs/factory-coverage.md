@@ -127,3 +127,18 @@ the same upload and compares full f32 output, including attacks,
 retrigger, crossfade, repeated release and reset. An independent FFT
 compares pitch and inharmonic residual, and must reject an above-Nyquist
 source folded into a nonharmonic bin. No live audio device is used.
+
+A separate local-only preview can wire the deterministic worklet to the
+actual keyboard: run `python scripts/serve_schmitt_experiment.py` and open
+`http://127.0.0.1:34785/?schmitt=worklet`. Upload one of the two Schmitt
+fixtures; press A, overlap A and S, release them, then try a screen key and
+Escape. The regular server does not load this experiment. Use the preview's
+**Use regular keyboard** link to go back. If the module cannot start on a
+working audio context, the preview stays on compatibility audio until
+reload; a processor error stops the current note and asks for a new press.
+
+`python scripts/check_schmitt_live.py` instruments the browser's actual
+graph in Chromium on both routes. The graph meter proves a digital signal
+and checks recovery from delayed, failed, and timed-out initialization,
+circuit swap and processor error. It does not measure speaker output or
+physical latency. Keep Firefox offline and live-device evidence separate.

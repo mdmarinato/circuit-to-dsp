@@ -45,6 +45,8 @@
     const keyboard=panel.querySelector('[data-keys]'), status=panel.querySelector('[data-keys-status]');
     const oct=panel.querySelector('select');
     let partials, context, voice, token=0, held=new Map(), tap, cancelStart;
+    const wantsExperiment=panel.hasAttribute?.('data-schmitt-experiment');
+    let allowExperiment=wantsExperiment, live, loadLive, liveModule;
     const buttons=keys.map((code,index)=>{
       const el=document.createElement('button');
       el.type='button';
@@ -96,15 +98,43 @@
         );
       });
     }
+    function preloadLive(){
+      // Loading code alone cannot construct or resume an audio device.
+      liveModule ||= import('./schmitt-live.mjs').catch(()=>null);
+    }
+    function waitForLive(ctx){
+      preloadLive();
+      loadLive ||= liveModule.then(module=>{
+        if(!module)throw Error('Experimental keyboard module unavailable.');
+        return module.loadLiveSchmitt(ctx);
+      });
+      return new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(Error('Experimental audio took too long.')),startTimeoutMs);
+        cancelStart=()=>{clearTimeout(timer);resolve(null);};
+        loadLive.then(factory=>{clearTimeout(timer);resolve(factory);},
+          error=>{clearTimeout(timer);reject(error);});
+      });
+    }
+    function closeLive(){
+      if(live)live.close();
+      live=undefined;loadLive=undefined;
+    }
+    function liveFailed(){
+      allowExperiment=false;
+      closeLive();
+      stop();
+      panel.setAttribute('data-keys-engine','compatibility');
+      status.textContent='Experimental audio stopped. Press a key to use compatibility audio.';
+    }
     function stop(){
-      ++token; clearStart(); clearTimeout(tap); tap=undefined; held.clear(); endVoice(); draw();
+      ++token; clearStart(); clearTimeout(tap); tap=undefined; held.clear(); endVoice(); if(live)live.reset(); draw();
       status.textContent='';
     }
     async function update(){
       const [id,index]=[...held.entries()].at(-1) || [];
       const version=++token;
       clearStart();
-      if(index===undefined){endVoice();draw();status.textContent='';return;}
+      if(index===undefined){endVoice();if(live)live.off();draw();status.textContent='';return;}
       const midi=(Number(oct.value)+1)*12+index;
       let startingContext;
       try{
@@ -114,10 +144,26 @@
         if(!await waitForAudio(startingContext) || version!==token || !partials)return;
         clearStart();
         if(startingContext.state!=='running')throw Error('Audio did not start.');
+        if(allowExperiment && !live){
+          try{
+            status.textContent='Loading experimental keyboard…';
+            const factory=await waitForLive(startingContext);
+            if(!factory || version!==token || !partials)return;
+            clearStart();
+            live=factory(liveFailed);
+          }catch(_){
+            if(version!==token)return;
+            clearStart();
+            allowExperiment=false;
+            closeLive();
+          }
+        }
         endVoice();
-        voice=connect(startingContext,partials,midi);
+        if(live)live.note(partials,midi);
+        else voice=connect(startingContext,partials,midi);
         draw(index);
-        status.textContent=label(index);
+        if(wantsExperiment)panel.setAttribute('data-keys-engine',live?'worklet':'compatibility');
+        status.textContent=label(index)+(wantsExperiment && !live?' (compatibility audio)':'');
         if(id==='tap' && tap===undefined){
           tap=setTimeout(()=>{tap=undefined;release('tap');},260);
         }
@@ -126,6 +172,7 @@
         stop();
         if(context && context===startingContext){
           const failed=context;
+          closeLive();
           context=undefined;
           if(failed.state!=='closed')failed.close().catch(()=>{});
         }
@@ -158,7 +205,12 @@
     panel.querySelector('[data-keys-stop]').addEventListener('click',stop);
     draw();
     return {
-      set(data){stop();partials=data;panel.hidden=!data;},
+      set(data){
+        stop();
+        if(live)live.clear();
+        partials=data;panel.hidden=!data;
+        if(data && allowExperiment)preloadLive();
+      },
       stop
     };
   }
