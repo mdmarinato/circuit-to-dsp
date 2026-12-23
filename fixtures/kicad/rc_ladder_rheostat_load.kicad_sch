@@ -1,0 +1,542 @@
+(kicad_sch (version 20250114) (generator eeschema) (uuid "9adc03f6-b8a2-5743-b282-30fe2c5dcee1") (paper "A4")
+(title_block (title "Circuit2DSP native RC ladder: load strap 2 to 3") (comment 1 "Original schematic with KiCad Device library symbols"))
+(lib_symbols
+(symbol "Device:R"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "R"
+			(at 2.032 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R"
+			(at 0 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at -1.778 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "R res resistor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "R_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "R_0_1"
+			(rectangle
+				(start -1.016 -2.54)
+				(end 1.016 2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "R_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 1.27)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 1.27)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Device:C"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0.254)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "C"
+			(at 0.635 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "C"
+			(at 0.635 -2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0.9652 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Unpolarized capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "cap capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "C_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "C_0_1"
+			(polyline
+				(pts
+					(xy -2.032 0.762) (xy 2.032 0.762)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -2.032 -0.762) (xy 2.032 -0.762)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "C_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Device:R_Potentiometer"
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "RV"
+			(at -4.445 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R_Potentiometer"
+			(at -2.54 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Potentiometer"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Device" "R"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Type" "POT"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=r0 2=wiper 3=r1"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "resistor variable"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "Potentiometer*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "R_Potentiometer_0_1"
+			(rectangle
+				(start 1.016 2.54)
+				(end -1.016 -2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.143 0) (xy 2.286 0.508) (xy 2.286 -0.508) (xy 1.143 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 0) (xy 1.524 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "R_Potentiometer_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 1.27)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 0 180)
+				(length 1.27)
+				(name "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 1.27)
+				(name "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+)
+(symbol (lib_id "Device:R") (at 63.5000 88.9000 90) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "c5cf75cc-cbfe-5320-8d61-d50b364009ae") (property "Reference" "R1" (at 63.5000 82.5500 0) (effects (font (size 1.27 1.27)))) (property "Value" "10k" (at 63.5000 85.0900 0) (effects (font (size 1.27 1.27)))) (instances (project "rc_ladder_rheostat_load" (path "/9adc03f6-b8a2-5743-b282-30fe2c5dcee1" (reference "R1") (unit 1)))))
+(symbol (lib_id "Device:R") (at 101.6000 88.9000 90) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "bcd6dfb2-6480-5998-9adf-1e821e652c9a") (property "Reference" "R2" (at 101.6000 82.5500 0) (effects (font (size 1.27 1.27)))) (property "Value" "15k" (at 101.6000 85.0900 0) (effects (font (size 1.27 1.27)))) (instances (project "rc_ladder_rheostat_load" (path "/9adc03f6-b8a2-5743-b282-30fe2c5dcee1" (reference "R2") (unit 1)))))
+(wire (pts (xy 49.5300 88.9000) (xy 59.6900 88.9000)) (stroke (width 0) (type default)) (uuid "ea87d3e1-7ca3-5d7b-8d83-32d7c9474777"))
+(label "IN" (at 49.5300 88.9000 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "88bcc78e-0f5d-5787-8e9d-c6204ba16e5c"))
+(wire (pts (xy 67.3100 88.9000) (xy 81.2800 88.9000)) (stroke (width 0) (type default)) (uuid "b48c1eb1-b21d-5dbd-a2c9-3579eaabb64e"))
+(wire (pts (xy 81.2800 88.9000) (xy 97.7900 88.9000)) (stroke (width 0) (type default)) (uuid "a9626e9b-93a0-573e-b865-c760fddee4e4"))
+(junction (at 81.2800 88.9000) (diameter 0) (color 0 0 0 0) (uuid "4ba89064-747e-54b5-a767-4cb1ec47097a"))
+(label "STAGE" (at 81.2800 88.9000 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "4ea1d3a9-a6a1-5636-b35f-8bc56e99aed9"))
+(wire (pts (xy 105.4100 88.9000) (xy 119.3800 88.9000)) (stroke (width 0) (type default)) (uuid "1300c64d-82b6-504f-b2f8-c6e7237df274"))
+(wire (pts (xy 119.3800 88.9000) (xy 146.0500 88.9000)) (stroke (width 0) (type default)) (uuid "c0cab2f7-60cc-596e-9409-6e838f1745f6"))
+(junction (at 119.3800 88.9000) (diameter 0) (color 0 0 0 0) (uuid "30412f80-688e-5918-a8e8-f9a8c62932a8"))
+(label "OUT" (at 146.0500 88.9000 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "5037a52a-58cd-53c6-8715-9976bb9c70e9"))
+(symbol (lib_id "Device:C") (at 81.2800 104.1400 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "717ea6b1-4864-5eb6-81a5-770963adf586") (property "Reference" "C1" (at 88.9000 104.1400 0) (effects (font (size 1.27 1.27)))) (property "Value" "100n" (at 88.9000 106.6800 0) (effects (font (size 1.27 1.27)))) (instances (project "rc_ladder_rheostat_load" (path "/9adc03f6-b8a2-5743-b282-30fe2c5dcee1" (reference "C1") (unit 1)))))
+(symbol (lib_id "Device:C") (at 119.3800 104.1400 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "9f8cd6f5-f756-5f4f-aee7-d5c4061d489d") (property "Reference" "C2" (at 127.0000 104.1400 0) (effects (font (size 1.27 1.27)))) (property "Value" "47n" (at 127.0000 106.6800 0) (effects (font (size 1.27 1.27)))) (instances (project "rc_ladder_rheostat_load" (path "/9adc03f6-b8a2-5743-b282-30fe2c5dcee1" (reference "C2") (unit 1)))))
+(wire (pts (xy 81.2800 88.9000) (xy 81.2800 100.3300)) (stroke (width 0) (type default)) (uuid "f94cc95c-8fab-50f7-bba0-763769ad3242"))
+(wire (pts (xy 119.3800 88.9000) (xy 119.3800 100.3300)) (stroke (width 0) (type default)) (uuid "97710ba5-5f28-536f-a7d1-979aa8bd2eba"))
+(wire (pts (xy 81.2800 107.9500) (xy 81.2800 120.6500)) (stroke (width 0) (type default)) (uuid "2c303ead-b907-5711-be1c-4eee936ef39e"))
+(wire (pts (xy 81.2800 120.6500) (xy 119.3800 120.6500)) (stroke (width 0) (type default)) (uuid "6db388da-12a3-5ed3-9afc-1d828034dd0b"))
+(junction (at 119.3800 120.6500) (diameter 0) (color 0 0 0 0) (uuid "d7dfbd2c-3331-53e8-be35-0199c14b535c"))
+(wire (pts (xy 119.3800 107.9500) (xy 119.3800 120.6500)) (stroke (width 0) (type default)) (uuid "f38a3af3-5cb8-5ec0-afc5-15ef4e276625"))
+(wire (pts (xy 119.3800 120.6500) (xy 146.0500 120.6500)) (stroke (width 0) (type default)) (uuid "357f66be-1d87-5bad-84bd-79601737b40a"))
+(label "GND" (at 81.2800 120.6500 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "81e3ab39-41fd-5e73-9c3d-6f43cdc08650"))
+(symbol (lib_id "Device:R_Potentiometer") (at 146.0500 104.1400 0) (unit 1) (in_bom yes) (on_board yes) (dnp no) (uuid "16fbba89-88b8-544c-9651-976586cd9cb1") (property "Reference" "RV1" (at 153.6700 104.1400 0) (effects (font (size 1.27 1.27)))) (property "Value" "22k" (at 153.6700 106.6800 0) (effects (font (size 1.27 1.27)))) (instances (project "rc_ladder_rheostat_load" (path "/9adc03f6-b8a2-5743-b282-30fe2c5dcee1" (reference "RV1") (unit 1)))))
+(wire (pts (xy 146.0500 88.9000) (xy 146.0500 100.3300)) (stroke (width 0) (type default)) (uuid "2f0749b9-df82-58dc-a387-c9a4a60b78b9"))
+(wire (pts (xy 146.0500 107.9500) (xy 146.0500 120.6500)) (stroke (width 0) (type default)) (uuid "b364a013-584a-557c-b5ee-0a6c3bdafec2"))
+(wire (pts (xy 149.8600 104.1400) (xy 158.7500 104.1400)) (stroke (width 0) (type default)) (uuid "d4c01c84-fb51-5bf0-9daf-4eeb2a49955a"))
+(wire (pts (xy 158.7500 104.1400) (xy 158.7500 120.6500)) (stroke (width 0) (type default)) (uuid "bc770c70-eb6e-5279-8d47-d438f5123d82"))
+(wire (pts (xy 158.7500 120.6500) (xy 146.0500 120.6500)) (stroke (width 0) (type default)) (uuid "ffebef17-c571-5921-a73c-3bbb23545ae9"))
+(junction (at 146.0500 120.6500) (diameter 0) (color 0 0 0 0) (uuid "ecbd5f69-ba38-5607-b9ee-19e831d82665"))
+)

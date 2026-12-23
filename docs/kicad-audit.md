@@ -16,3 +16,34 @@ Six intact XML/PDF pairs should match, including the short ground wire in `high_
 Only the simple OrCAD records and value formats in these fixtures are covered. The [regressions](../tests/test_kicad_pins.py) exercise altered pins and values without KiCad. The live fixture test skips if the executable is missing.
 
 Replotting `high_pass_short` exposed an ambiguity for labels centered on short leads. The vector reader can now resolve a tie only for two endpoints of one wire and an upright KiCad label whose origin matches a unique endpoint within 0.15 PDF points. A separate [regression](../tests/test_kicad_fixture.py) plots three variants and checks that detaching the ground label by 0.25 mm blocks import.
+
+## One strapped potentiometer in an RC ladder
+
+Export a single-sheet KiCad XML netlist with **IN**, **OUT**, and **GND**
+labels. Use a stock `Device:R_Potentiometer` with a literal total
+resistance (1 Ω to 10 MΩ) and connect pin 2 directly to either pin 1
+or pin 3. Keep the two end nets distinct. In the supported two-stage RC
+ladder, that two-terminal resistance can be in a series leg or the
+output load. A three-net divider, a floating wiper, shorted ends,
+ambiguous library pins or a conflicting simulation model does not export.
+
+Open the XML with **Convert circuit**. **Component sources** lists the
+original KiCad reference, all numbered contacts and the end to which the
+wiper is strapped. The **VR1** control for **RV1** ranges from 1% to 100%
+of total electrical resistance. It is not knob angle or measured taper;
+the direction of the physical knob depends on the wired end. **Download
+Vult** captures the selected value. The existing circuit remains loaded
+if a new XML cannot supply a supported DSP model.
+
+The original [series](../fixtures/kicad/rc_ladder_rheostat_series.kicad_sch)
+and [load](../fixtures/kicad/rc_ladder_rheostat_load.kicad_sch) designs use
+unchanged Device symbols from KiCad 10.0.8 under its
+[library license and design exception](https://www.kicad.org/libraries/license/index.html).
+Their corresponding XML and the divider and open-wiper controls are in
+the same directory. No symbol library is redistributed separately.
+
+`python scripts/check_kicad_pins.py` compares numbered contacts with
+OrCAD. `python scripts/check_rheostat_browser.py` imports through Studio,
+downloads the 1%, 50%, and 100% Vult variants, compiles their actual
+`process()` entries and compares them against separate ngspice AC decks.
+These checks do not measure a physical potentiometer.

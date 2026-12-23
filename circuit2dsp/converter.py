@@ -210,7 +210,10 @@ def specialized_model(graph, digest, setting):
         magnitude = component["value"]
         parts[key] = ({a, b}, magnitude)
         origin = component["origin"]
-        location = f'Page {origin["page"]}' if "page" in origin else f'Netlist line {origin["line"]}'
+        if origin["kind"] == "kicad":
+            location = f'KiCad XML {origin["reference"]}'
+        else:
+            location = f'Page {origin["page"]}' if "page" in origin else f'Netlist line {origin["line"]}'
         unit = "ohms" if key == "r" else "F"
         evidence.append(f"{location} · {component_statement(component).upper()} → "
                         f"{key.upper()} between {a} and {b} ({magnitude:g} {unit}).")

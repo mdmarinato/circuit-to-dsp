@@ -38,12 +38,12 @@ def read_orcad(text, *, timer_pair=False):
         fields = line.split()
         if ref is None and len(fields) == 5 and fields[0] == "(":
             ref, value = fields[-2:]
-            if ref in parts or not re.fullmatch(r"[RCLOD]\d+" if not timer_pair else r"[RCUV]\d+", ref):
+            if ref in parts or not re.fullmatch(r"(?:RV|[RCLOD])\d+" if not timer_pair else r"[RCUV]\d+", ref):
                 raise ValueError(f"Unexpected or duplicate reference {ref}.")
             pins = {}
             parts[ref] = (value, pins)
         elif ref and fields == [")"]:
-            expected = set("123456") if timer_pair and ref.startswith("U") else {
+            expected = set("123456") if timer_pair and ref.startswith("U") else set("123") if ref.startswith("RV") else {
                 number for _, number in PINS.get(ref[0], PASSIVE)}
             if set(pins) != expected:
                 raise ValueError(f"Unexpected pin set on {ref}.")
@@ -88,22 +88,33 @@ def matches_value(part, label):
 
 def compare(graph, reference, *, native=False):
     parts = graph["components"]
-    if len(parts) != len(reference) or {p["id"].upper() for p in parts} != set(reference):
+    def reference_name(part):
+        return part["origin"]["reference"] if native else part["id"].upper()
+    if len(parts) != len(reference) or {reference_name(p) for p in parts} != set(reference):
         raise ValueError("Component identifiers differ from OrCAD.")
     expected, actual = defaultdict(set), defaultdict(set)
     for part in parts:
-        ref = part["id"].upper()
+        ref = reference_name(part)
         label, pins = reference[ref]
-        if part["kind"] != ref[0].lower() or not matches_value(part, label):
+        is_rheostat = ref.startswith("RV")
+        if part["kind"] != ("vr" if is_rheostat else ref[0].lower()) or not matches_value(part, label):
             raise ValueError(f"{ref} value or model differs from OrCAD ({label}).")
         if native and part["origin"]["pin_nets"] != pins:
             raise ValueError(f"{ref} original pin names differ from OrCAD.")
-        for pin, (role, number) in zip(part["pins"], PINS.get(ref[0], PASSIVE), strict=True):
+        roles = (("1", "1"), ("2", "3")) if is_rheostat else PINS.get(ref[0], PASSIVE)
+        for pin, (role, number) in zip(part["pins"], roles, strict=True):
             terminal = f"{ref}.{number}"
             if pin["role"] != role:
                 raise ValueError(f"Wrong role for {terminal}, expected {role}.")
             expected[pins[number]].add(terminal)
             actual[pin["node"]].add(terminal)
+        if is_rheostat:
+            strap = part["origin"]["rheostat"]
+            attached = [n for n in ("1", "3") if pins["2"] == pins[n]]
+            if attached != [strap["strap_pin"]] or strap["wiper_pin"] != "2":
+                raise ValueError(f"{ref} wiper bridge differs from OrCAD.")
+            expected[pins["2"]].add(f"{ref}.2")
+            actual[part["pins"][("1", "3").index(attached[0])]["node"]].add(f"{ref}.2")
 
     # Compare whole sets of terminals. Internal labels may change, ports may not.
     def groups(nets, ports):
@@ -133,6 +144,23 @@ def audit(path):
     xml = export_xml(data)
     reference = export_orcad(data, timer_pair=path.stem == "two_timer")
     pdf = path.with_suffix(".pdf")
+    if path.stem.startswith("rc_ladder_"):
+        _, contacts = reference["RV1"]
+        if path.stem.endswith("_pot_open"):
+            if not contacts["2"].startswith(("?", "unconnected-")):
+                raise ValueError("Expected OrCAD to report the unconnected wiper.")
+            require_rejection("unconnected KiCad net", read_kicad, xml)
+            return "unconnected wiper rejected"
+        if path.stem.endswith("_pot_divider"):
+            if len(set(contacts.values())) != 3:
+                raise ValueError("Expected three distinct potentiometer nets.")
+            require_rejection("strapped to exactly one end", read_kicad, xml)
+            return "three-terminal divider rejected"
+        graph = read_kicad(xml)
+        compare(graph, reference, native=True)
+        if analyze_graph(graph, sha256(data).hexdigest())["control"] != "VR1":
+            raise ValueError("Native rheostat control was lost.")
+        return "all eleven contacts and explicit wiper strap matched OrCAD"
     if path.stem == "series_rlc_joined":
         if reference["L1"][1] != {"1": "/OUT", "2": "/OUT"}:
             raise ValueError("Expected both inductor pins on OUT.")

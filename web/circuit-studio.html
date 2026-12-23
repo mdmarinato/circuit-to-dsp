@@ -926,13 +926,23 @@ function showGraphSources(graph, preview){
     const item=document.createElement('li');
     const name=component.id.toUpperCase(), origin=component.origin;
     item.dataset.c=name;
-    const source=origin.kind==='pdf_vector'?('PDF page '+origin.page+' · vector trace')
+    const native=origin.kind==='kicad';
+    const source=native?'KiCad XML':origin.kind==='pdf_vector'?('PDF page '+origin.page+' · vector trace')
       :(origin.kind==='pdf_annotation'?'Annotated PDF page '+origin.page
        :origin.kind==='test_fixture'?'Simulation test load'
        :origin.page?'PDF page '+origin.page+' · line '+origin.line:'Netlist line '+origin.line);
     const pins=component.pins.map(pin=>(component.kind==='o'?opAmpPinLabels[pin.role]+' = ':'')
       +pin.node.toUpperCase()+(pin.point?' ('+pin.point.join(', ')+' pt)':''));
     const pinList=pins.join(component.kind==='o'?' · ':' → ');
+    if(native){
+      const provenance=Object.entries(origin.pin_nets||{}).map(([number,net])=>'pin '+number+' → '+net);
+      const strap=origin.rheostat;
+      item.textContent=[origin.reference,source,...provenance,...(strap?[
+        'Wiper '+strap.wiper_pin+' strapped to '+strap.strap_pin,
+        'DSP control '+name+' · effective resistance, 1–100%'
+      ]:[])].join(' · ');
+      return item;
+    }
     if(preview && origin.page===preview.page && component.pins.some(pin=>pin.point)){
       const button=document.createElement('button');
       button.type='button';

@@ -24,6 +24,7 @@ BROWSER_CHECKS=(
     ("native_timer_pair", ("scripts/check_kicad_timer_browser.py",)),
     ("leveler_local_wav", ("scripts/check_leveler_wav_browser.py",)),
     ("drive_local_wav", ("scripts/check_drive_wav_browser.py",)),
+    ("native_rheostat", ("scripts/check_rheostat_browser.py",)),
     ("rc_review", ("scripts/check_scan_autofill.py",)),
     ("rlc_review", ("scripts/check_rlc_scan_review.py",)),
     ("active_review", ("scripts/check_active_feedback.py",)),

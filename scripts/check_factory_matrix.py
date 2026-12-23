@@ -254,6 +254,23 @@ def run(server,tmp,probe=False,verify_vult=False):
     status,_,record=post(server,plain,"application/vnd.kicad.netlist+xml")
     assert status==200 and no_dsp(record) and "native_topology" in record
     rows.append(row("timer_pair","unannotated","kicad_xml",plain,status,"topology_only"))
+    for case in ("rheostat_series","rheostat_load","pot_divider","pot_open"):
+        schematic=(K/f"rc_ladder_{case}.kicad_sch").read_bytes()
+        xml=export_xml(schematic)
+        status,_,record=post(server,xml,"application/vnd.kicad.netlist+xml")
+        assert status==200 and record["native_topology"]["source_sha256"]==digest(xml)
+        if case.startswith("pot_"):
+            assert no_dsp(record)
+            rows.append(row("rheostat",case,"kicad_xml",xml,status,"topology_only"))
+            continue
+        reference=export_orcad(schematic)
+        compare(record["graph"],reference,native=True)
+        source=record["netlist"].encode()
+        export,code,_=post(server,source,"text/plain","/convert")
+        assert export==200 and b"val fraction" in code
+        rows.append(row("rheostat",case,"kicad_xml",xml,status,"vult_source",
+                        pin_contacts=sum(len(pins) for _,pins in reference.values()),
+                        oracle="KiCad OrCAD export",vult_sha256=digest(code)))
     # Equal sample counts and exact underlying circuits for all three drawing forms.
     for family,stem in DRAWINGS:
         native=(K/(stem+".kicad_sch")).read_bytes()
