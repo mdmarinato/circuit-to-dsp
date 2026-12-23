@@ -13,6 +13,7 @@ CHECKS=(
     ("topology", ("scripts/check_kicad_pins.py",)),
     ("attenuator_topology", ("-m","unittest","discover","-s","tests","-p","test_kicad_attenuator.py")),
     ("attenuator_model", ("-m","unittest","discover","-s","tests","-p","test_attenuator_model.py")),
+    ("attenuator_cli", ("-m","unittest","discover","-s","tests","-p","test_attenuator_cli.py")),
     ("compressor", ("scripts/check_factory_compressor.py",)),
     ("drive", ("scripts/check_factory_drive.py",)),
     ("leveler", ("scripts/check_factory_leveler.py",)),

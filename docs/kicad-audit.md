@@ -134,3 +134,16 @@ the live digital signal gain in Chromium and rejects obsolete responses.
 Run `python scripts/check_attenuator_browser.py --model-output build/attenuator-check`
 followed by `python scripts/check_attenuator_reference.py build/attenuator-check --case authored`
 to compare the actual downloaded Vult with an independent ngspice deck.
+
+For a private project, the same attenuator model can be built in one local
+command from a KiCad schematic (with KiCad CLI installed) or native XML:
+
+    python -m circuit2vult.circuit2vult attenuator.kicad_sch --attenuator-input J1 --output-load-ohms 100000 --out build/attenuator
+
+Use the jack reference printed on your schematic and your receiving device's
+load; the example does not supply defaults. The command writes only a measured
+Vult model, normalized netlist and JSON report after validation passes. It
+records the original source digest and the KiCad XML digest separately. Use
+the reference option with a separately prepared text netlist to compare
+topology. The local ngspice check alone validates the compiled response
+of the projected circuit, not physical audio.

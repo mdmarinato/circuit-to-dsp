@@ -14,6 +14,7 @@ from circuit2dsp.circuit_graph import SCALE, parse_text_netlist, to_netlist
 from circuit2dsp.converter import PdfImportError, analyze_graph, read_pdf_circuit
 from circuit2dsp.kicad_spice import is_kicad_style_spice, read_kicad_style_spice
 from circuit2vult.kicad import export_xml, read_kicad
+from circuit2vult.kicad_attenuator import inspect_attenuator, project_attenuator
 from circuit2vult.validate import UnverifiedBlock, check_netlist, compare_filter
 from scripts.review_raster_rc import RASTER_IMAGE_FORMATS, propose_scan
 
@@ -116,12 +117,34 @@ def empty_destination(path):
     return (entry.st_dev, entry.st_ino, entry.st_uid, entry.st_gid, entry.st_mode)
 
 
-def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_header=None, opamp=None):
+def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_header=None, opamp=None,
+            attenuator_input=None, output_load_ohms=None):
     """Keep the measured source, normalized deck and extraction evidence together."""
     original_destination = empty_destination(destination)
-    data = path.read_bytes()
-    digest = sha256(data).hexdigest()
-    graph, kind = read_graph(path, data, digest)
+    boundary = model = None
+    if attenuator_input is not None or output_load_ohms is not None:
+        if attenuator_input is None or output_load_ohms is None:
+            raise ValueError("Supply both --attenuator-input and --output-load-ohms.")
+        if wdf or wdf_header is not None or opamp is not None:
+            raise ValueError("The attenuator pilot exports a fixed passive Vult model only.")
+        suffix = path.suffix.lower()
+        if suffix not in {".xml", ".kicad_sch"}:
+            raise ValueError("Supply a native KiCad schematic or XML for the attenuator model.")
+        with path.open("rb") as stream:
+            data = stream.read(4 * 1024 * 1024 + 1)
+        if len(data) > 4 * 1024 * 1024:
+            raise ValueError("Use a single-sheet KiCad source of at most 4 MiB.")
+        digest = sha256(data).hexdigest()
+        native = export_xml(data) if suffix == ".kicad_sch" else data
+        boundary = inspect_attenuator(native)
+        if boundary is None:
+            raise ValueError("This KiCad source is not a verified two-jack attenuator.")
+        graph, model = project_attenuator(boundary, attenuator_input, output_load_ohms)
+        kind = "kicad_attenuator" if suffix == ".kicad_sch" else "kicad_xml_attenuator"
+    else:
+        data = path.read_bytes()
+        digest = sha256(data).hexdigest()
+        graph, kind = read_graph(path, data, digest)
     comparison = {"status": "not_run"}
     if reference:
         if reference.samefile(path):
@@ -151,6 +174,12 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
         "measurement": result.detalhes,
         "hardware": "not_run",
     }
+    if model is not None:
+        model["original_input_sha256"] = digest
+        model["netlist_sha256"] = sha256(deck.encode()).hexdigest()
+        model["vult_sha256"] = sha256(source.encode()).hexdigest()
+        report["attenuator_model"] = model
+        report["native_attenuator"] = boundary
     if not result.passou:
         return report
 
@@ -188,12 +217,14 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
     return report
 
 
-def run(path, destination, reference, *, wdf=False, wdf_header=None, opamp=None):
+def run(path, destination, reference, *, wdf=False, wdf_header=None, opamp=None,
+        attenuator_input=None, output_load_ohms=None):
     try:
         header = wdf_header.read_bytes() if wdf_header is not None else None
         from circuit2dsp.opamp import DominantPole
         model = DominantPole(*opamp) if opamp else None
-        report = convert(path, destination, reference, wdf=wdf, wdf_header=header, opamp=model)
+        report = convert(path, destination, reference, wdf=wdf, wdf_header=header, opamp=model,
+                         attenuator_input=attenuator_input, output_load_ohms=output_load_ohms)
     except (ValueError, OSError, UnverifiedBlock) as exc:
         print(json.dumps({"status": "unverified", "reason": str(exc)}))
         return 1

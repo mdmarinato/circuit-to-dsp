@@ -346,6 +346,10 @@ Examples:
     parser.add_argument("--wdf-header", type=Path, metavar="PATH",
                         help="Add a cross-check with the pinned chowdsp_wdf single header (implies --wdf)")
     parser.add_argument("--reference", type=Path, help="Check every value and pin against a KiCad design or text netlist (required for scans)")
+    parser.add_argument("--attenuator-input", metavar="JACK",
+                        help="Select an exact input jack for the verified two-jack KiCad attenuator")
+    parser.add_argument("--output-load-ohms", type=int, metavar="OHMS",
+                        help="Apply an explicit 1000–100000000 ohm output load to that attenuator")
     parser.add_argument("--out", "-o", help="New or empty export directory (default: build/<input stem>)")
     parser.add_argument("--stage", "-s", action="append", choices=[s.value for s in Stage],
                         help="Run experimental stages instead of automatic conversion. Repeat for multiple stages.")
@@ -381,8 +385,11 @@ def main():
         from circuit2vult.automatic import run
         path = Path(args.pdf)
         return run(path, Path(args.out) if args.out else Path("build") / path.stem,
-                   args.reference, opamp=args.opamp, wdf=args.wdf, wdf_header=args.wdf_header)
+                   args.reference, opamp=args.opamp, wdf=args.wdf, wdf_header=args.wdf_header,
+                   attenuator_input=args.attenuator_input, output_load_ohms=args.output_load_ohms)
 
+    if args.attenuator_input is not None or args.output_load_ohms is not None:
+        parser.error("Attenuator options require automatic conversion.")
     if args.opamp:
         parser.error("--opamp requires automatic conversion.")
     if args.wdf or args.wdf_header:
