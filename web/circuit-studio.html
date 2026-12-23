@@ -2113,6 +2113,14 @@ async function playGeneratedAB(){
   updateGeneratedAB();
   try {
     stopOtherStudioPlayers();
+    if(audio.error){
+      // An asynchronous media failure can leave the element unusable even
+      // though the verified, downloadable bytes are still available.
+      const time=audio.currentTime<audio.duration?audio.currentTime:0;
+      audio.src=$(audio===generatedDryAudio?'#generated-dry-wav':'#generated-synth-wav').href;
+      audio.load();
+      audio.currentTime=time;
+    }
     await audio.play();
   }catch(_){
     if(generatedABPending===request){
@@ -2161,6 +2169,15 @@ const generatedKeys=schmittKeys.mount($('#generated-keys'),()=>{
 });
 function pauseGeneratedSynth(){pauseGeneratedAudio();generatedKeys.stop();}
 for(const audio of [generatedSynthAudio,generatedDryAudio]){
+  audio.addEventListener('error',()=>{
+    // Ignore stale errors after a source swap, and errors on the other
+    // side of an active comparison. Never stop other Studio players here.
+    if(generatedAB.hidden || generatedABSide!==audio || !audio.error)return;
+    generatedABPending=undefined;
+    audio.pause();
+    generatedABStatus.textContent='Playback failed. Press Play comparison to retry or download the WAV.';
+    updateGeneratedAB();
+  });
   audio.addEventListener('play',()=>{
     // Media events are queued. Ignore a play already canceled by a rapid
     // switch, and let native controls select the element they started.

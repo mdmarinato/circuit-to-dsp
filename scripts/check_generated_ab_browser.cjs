@@ -170,6 +170,49 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
     assert.equal(record.wav_sha256,sha(initialWet));
     assert.equal(record.sample_rate_hz,rate);
 
+    // Browser may report a decoder/sink error after play() settled. Use a
+    // deliberately invalid Blob for the element only; downloads stay intact.
+    await play.click();
+    await playing('wet');
+    const badUrl=await media('wet').evaluate(async el=>{
+      await el.play();
+      const url=URL.createObjectURL(new Blob(['not a WAV'],{type:'audio/wav'}));
+      el.src=url;
+      el.load();
+      return url;
+    });
+    await page.waitForFunction(()=>!!document.getElementById('generated-synth-audio').error);
+    await status(/Playback failed.*download the WAV/);
+    await stopped();
+    assert.equal(await play.textContent(),'Play comparison');
+    assert.deepEqual(await blob('#generated-synth-wav'),initialWet);
+    await play.click();
+    await playing('wet');
+    await page.waitForFunction(()=>document.getElementById('generated-synth-audio').currentTime>.03);
+    assert.equal(await media('wet').getAttribute('src'),
+      await page.locator('#generated-synth-wav').getAttribute('href'));
+    assert.equal(await panel.locator('#generated-ab-status').textContent(),'');
+    await page.evaluate(url=>URL.revokeObjectURL(url),badUrl);
+    const lateOtherSide=await page.evaluate(async()=>{
+      const dry=document.getElementById('generated-dry-audio');
+      const wet=document.getElementById('generated-synth-audio');
+      const download=document.getElementById('generated-dry-wav').href;
+      wet.currentTime=.2;
+      const error=new Promise(resolve=>dry.addEventListener('error',resolve,{once:true}));
+      const broken=URL.createObjectURL(new Blob(['not a WAV'],{type:'audio/wav'}));
+      dry.src=broken;
+      dry.load();
+      await error;
+      const state={wetPaused:wet.paused,status:document.getElementById('generated-ab-status').textContent};
+      dry.src=download;
+      dry.load();
+      URL.revokeObjectURL(broken);
+      return state;
+    });
+    assert.deepEqual(lateOtherSide,{wetPaused:false,status:''});
+    await pause();
+    await ready();
+
     // Failure and explicit retry.
     await hold('before');
     await play.click();
