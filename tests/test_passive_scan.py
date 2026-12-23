@@ -2,15 +2,19 @@
 from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
+import shutil
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import pdfplumber
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from circuit2dsp.converter import analyze_netlist
-from scripts.passive_scan import geometry, prepare
+from scripts.passive_scan import corroborate_tight_values, geometry, prepare
+from scripts.check_factory_matrix import draw_forms
 from scripts.report_independent_scans import held_out_layouts, prepare_scan
 from scripts.review_raster_rc import propose_scan, review, review_image
 
@@ -44,6 +48,70 @@ def automatic(path):
 
 
 class PassiveScanTests(unittest.TestCase):
+    def test_pass_low_scan_values_require_confirmed_wire_evidence(self):
+        with TemporaryDirectory() as folder:
+            forms=list(draw_forms(ROOT/"fixtures/kicad/rc.pdf"))[1:]
+            for form,_,raw in forms:
+                with self.subTest(form=form):
+                    path=Path(folder)/("blind.pdf" if form=="raster_pdf" else "blind.jpg")
+                    path.write_bytes(raw)
+                    result=propose_scan(path,automatic(path))
+                    self.assertEqual(result["status"],"needs_review")
+                    draft=result["draft_review"]
+                    with self.assertRaisesRegex(ValueError,"Confirm"):
+                        review(path,draft)
+                    netlist,source=review(path,dict(draft,confirmed=True))
+                    self.assertEqual(netlist,"R1 in out 10k\nC1 out 0 100n\n")
+                    self.assertEqual(source,analyze_netlist(netlist.encode())["source"])
+                    self.assertTrue(any(r.get("pass")=="tight_value_geometry"
+                        for part in result["components"] for r in part["fields"]["value"]["readings"]))
+
+    def test_open_kicad_port_does_not_get_an_autofill_draft(self):
+        with TemporaryDirectory() as folder:
+            for form,_,raw in list(draw_forms(ROOT/"fixtures/kicad/high_pass_open.pdf"))[1:]:
+                with self.subTest(form=form):
+                    path=Path(folder)/("open.pdf" if form=="raster_pdf" else "open.jpg")
+                    path.write_bytes(raw)
+                    result=None
+                    try:
+                        result=propose_scan(path,automatic(path))
+                    except ValueError as error:
+                        self.assertRegex(str(error),r"wire|ports|ground|terminal|lead")
+                    if result is not None:
+                        self.assertNotIn("draft_review",result)
+
+    @unittest.skipUnless(shutil.which("kicad-cli"), "Needs local KiCad for new value layouts")
+    def test_blind_value_changes_on_the_same_pin_graph(self):
+        original=(ROOT/"fixtures/kicad/rc.kicad_sch").read_bytes()
+        with TemporaryDirectory() as folder:
+            folder=Path(folder)
+            for value in ("22k","47k"):
+                schematic=folder/"unseen.kicad_sch"
+                vector=folder/"unseen.pdf"
+                schematic.write_bytes(original.replace(b'"10k"',f'"{value}"'.encode()).replace(b'"100n"',b'"220n"'))
+                subprocess.run(["kicad-cli","sch","export","pdf","--output",str(vector),str(schematic)],
+                               check=True,capture_output=True,timeout=30)
+                for form,_,raw in list(draw_forms(vector))[1:]:
+                    with self.subTest(value=value,form=form):
+                        path=folder/("rotated-fields.pdf" if form=="raster_pdf" else "rotated-fields.jpg")
+                        path.write_bytes(raw)
+                        packet=propose_scan(path,automatic(path))["draft_review"]
+                        deck,_=review(path,dict(packet,confirmed=True))
+                        self.assertEqual(deck,f"R1 in out {value}\nC1 out 0 220n\n")
+
+    def test_conflicting_tight_value_read_is_not_promoted(self):
+        image=Image.new("L",(160,100),255)
+        evidence={"candidate":None,"readings":[
+            {"box":[40,20,60,38],"rotation":270,"raw":"47k","candidate":None}
+        ]}
+        report={"components":[{"kind":"R","box":[38,49,60,61],
+                              "fields":{"id":{"candidate":"R2"},"value":evidence},
+                              "pins":[{"candidate_paths":[{"net":"in"}]},{"candidate_paths":[{"net":"out"}]}]}]}
+        conflicting=[{"raw":t,"candidate":t} for t in ("47k","47k","4.7k","47k")]
+        with patch("scripts.passive_scan.read_field",side_effect=conflicting):
+            corroborate_tight_values(image,report)
+        self.assertIsNone(evidence["candidate"])
+
     def test_ladder_without_coordinates(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / 'ladder.png'

@@ -10,7 +10,8 @@ from scripts.raster_rc_geometry import locate_symbols
 from scripts.raster_wire_paths import OrthogonalTrace
 from scripts.review_raster_rc import (align_image, attach_review_draft, check_span,
                                       horizontal_pin_pair, is_standard_rc_body, read_fields,
-                                      crosscheck_unconfirmed_values, recover_clipped_suffix)
+                                      crosscheck_unconfirmed_values, recover_clipped_suffix,
+                                      field_options, has_decimal_ink, read_field)
 
 
 def prepare(image):
@@ -182,6 +183,62 @@ def geometry(image):
     return {"symbol_region": region, "net_anchors": anchors, "components": parts}
 
 
+def corroborate_tight_values(image, report):
+    """Confirm a rejected complete token with separate, tight value crops.
+
+    Keep the preflight readings (including conflicting tokens). No character
+    insertion, nominal value guessing, or changes to the wire trace.
+    """
+    if report.get("deskew") or any(
+            len(pin["candidate_paths"]) != 1
+            for part in report["components"] for pin in part["pins"]):
+        return
+    for part in report["components"]:
+        reference, value = (part["fields"][field] for field in ("id", "value"))
+        if reference["candidate"] is None or value["candidate"] is not None:
+            continue
+        pattern, alphabet = field_options(part["kind"], "value")
+        if horizontal_pin_pair(part):
+            # A stacked quarter-turn value alongside a confirmed designator.
+            sources = {(tuple(r["box"]),r["rotation"],r["raw"].replace("K","k"))
+                       for r in value["readings"] if r.get("rotation") in (90,270)
+                       and "pass" not in r and pattern.fullmatch(r["raw"].replace("K","k"))}
+            if len(sources)!=1:
+                continue
+            (x,y,u,v), angle, token = next(iter(sources))
+            crops = [((x+1,y+1,u,v),7,3),((x+1,y+1,u,v),8,3),
+                     ((x,y,u+1,v+1),7,3),((x,y,u+1,v+1),7,5)]
+        else:
+            # Two preview-grid readings concurred; the initial loose crop
+            # disagreed. Re-segment with two shifted, shorter word crops.
+            confirmations = {}
+            for r in value["readings"]:
+                if r.get("pass")=="native_value" and r.get("candidate") and not r.get("rotation"):
+                    key=(tuple(r["box"]),r["candidate"])
+                    confirmations.setdefault(key,set()).add(r["scale"])
+            sources = [key for key,scales in confirmations.items() if len(scales)>=2]
+            if len(sources)!=1:
+                continue
+            (x,y,u,v), token = sources[0]
+            angle=0
+            crops = [((x+k,y+2,u+1,v-1),7,scale) for k in (1,2) for scale in (3,5)]
+        if not re.fullmatch(r"(?:0\.[0-9]+|[1-9][0-9]*(?:\.[0-9]+)?)(?:meg|[kmunp])",token):
+            continue
+        checks=[]
+        for box, psm, scale in crops:
+            left, top, right, bottom=box
+            if not 0 <= left < right <= image.width or not 0 <= top < bottom <= image.height:
+                break
+            if "." not in token and has_decimal_ink(image,box,angle,isolated=True):
+                break
+            reading=read_field(image,box,pattern,alphabet,rotation=angle,scale=scale,psm=psm)
+            value["readings"].append({"box":list(box),"rotation":angle,"scale":scale,
+                                      "psm":psm,"pass":"tight_value_geometry",**reading})
+            checks.append(reading["candidate"])
+        if checks==[token]*len(crops):
+            value["candidate"]=token
+
+
 def propose(image, digest):
     image, alignment = prepare(image)
     report = geometry(image)
@@ -197,6 +254,7 @@ def propose(image, digest):
         part["fields"] = fields
     crosscheck_unconfirmed_values(image, {"components": report["components"]})
     recover_clipped_suffix(image, report["components"])
+    corroborate_tight_values(image, report)
     attach_review_draft(report)
     if "draft_review" in report:
         report["draft_review"]["automatic"] = True

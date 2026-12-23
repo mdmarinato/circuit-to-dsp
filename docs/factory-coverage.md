@@ -43,3 +43,12 @@ Add `--verify-vult` after installing the locked Node dependencies to
 compile the four vector outputs, confirm the exported source matches the
 one compiled, and record the generated JavaScript kernel's hash. This
 still does not count as browser audition.
+
+The scan autofill regression adds two blinded resistor/capacitor value
+variants from the same KiCad pin layout. A rejected full-token OCR
+reading can be recovered only when corroborating tight crops all agree
+and every pin already has a unique trace. The tool retains conflicting
+readings for review. The browser check
+`python scripts/check_scan_autofill.py` verifies the suggested fields
+and confirms that Vult remains unavailable until approval. These
+generated rasters do not demonstrate arbitrary scans or camera photos.
