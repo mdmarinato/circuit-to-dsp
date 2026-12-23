@@ -1,0 +1,212 @@
+"""Measure Circuit2DSP coverage without counting review-only output as conversion."""
+import argparse
+import base64
+from collections import Counter
+import hashlib
+from http.client import HTTPConnection
+from http.server import HTTPServer
+from io import BytesIO
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+from threading import Thread
+import wave
+
+import pypdfium2
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from app import ConverterHandler
+from scripts.check_kicad_pins import compare,export_orcad
+from circuit2vult.kicad import export_xml
+
+F=ROOT/"fixtures/factory"
+K=ROOT/"fixtures/kicad"
+DIRECT=(
+    ("synth","schmitt-oscillator.cir","generated_schmitt",b"100n",b"150n",
+     b"S1 square 0 ramp 0",b"S1 square 0 square 0","frequency_hz",2/3),
+    ("compressor","feedforward-compressor.cir","generated_compressor",b"/80000",b"/160000",
+     b"Bcharge 0 env",b"Bcharge env 0","release_ms",2),
+    ("drive","antiparallel-drive.cir","generated_drive",b"4.7k",b"10k",
+     b"Dlo 0 out",b"Dlo out 0","resistance_ohms",10/4.7),
+    ("leveler","two-reservoir-leveler.cir","generated_leveler",b"650k",b"1meg",
+     b"Rslow rect slow",b"Rslow fast slow","slow_ms",1000/650),
+)
+# Two filters from each of the RC and higher-order groups, matched across input formats.
+DRAWINGS=(
+    ("rc","rc"),
+    ("rc","high_pass"),
+    ("rlc","series_rlc"),
+    ("active","sallen_key"),
+)
+
+
+def post(server,data,mime,route="/circuit-graph"):
+    conn=HTTPConnection(*server.server_address,timeout=90)
+    try:
+        conn.request("POST",route,data,{"Content-Type":mime,"X-PDF-Intake":"1"})
+        response=conn.getresponse()
+        body=response.read()
+        content=response.headers.get_content_type()
+        return response.status,body,json.loads(body) if content=="application/json" else {}
+    finally:
+        conn.close()
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def checked_assets(record,data,tmp):
+    assert record["source_sha256"]==digest(data)
+    for value,expected in (("wav","wav_sha256"),("dry_wav","dry_wav_sha256")):
+        if value not in record:
+            continue
+        audio=base64.b64decode(record[value],validate=True)
+        assert digest(audio)==record[expected]
+        with wave.open(BytesIO(audio),"rb") as handle:
+            assert handle.getnframes()==round(record["duration_s"]*record["sample_rate_hz"])
+            assert handle.getnchannels()==1 and handle.getsampwidth()==2
+            assert handle.getframerate()==record["sample_rate_hz"]
+            assert any(handle.readframes(handle.getnframes()))
+    for field,sha in (("c_source","c_sha256"),("voice_c_source","voice_c_sha256")):
+        if field not in record:
+            continue
+        code=record[field].encode("ascii")
+        assert digest(code)==record[sha]
+        c_path=tmp/(field+".c")
+        c_path.write_bytes(code)
+        subprocess.run([os.environ.get("CC","cc"),"-std=c99","-Wall","-Wextra","-Werror",
+                        "-pedantic","-fsyntax-only",str(c_path)],check=True)
+
+
+def draw_forms(path):
+    # Use the same owned vector page for each representation. The JPEG is
+    # a re-encoding of rendered pixels, not a picture taken with a camera.
+    owned=path.read_bytes()
+    doc=pypdfium2.PdfDocument(owned)
+    page=doc[0]
+    bitmap=page.render(scale=2)
+    image=bitmap.to_pil().convert("RGB").copy()
+    bitmap.close()
+    page.close()
+    doc.close()
+    yield "vector_pdf","application/pdf",owned
+    for label,format,mime in (("raster_pdf","PDF","application/pdf"),
+                              ("jpeg_surrogate","JPEG","image/jpeg")):
+        sink=BytesIO()
+        if format=="PDF":
+            image.save(sink,format,resolution=144)
+        else:
+            image.save(sink,format,quality=82)
+        yield label,mime,sink.getvalue()
+
+
+def no_dsp(r):
+    return not any(k in r for k in ("source","kernel","netlist","c_source","wav"))
+
+
+def row(family,case,form,data,status,stage,**evidence):
+    return dict(family=family,case=case,form=form,input_sha256=digest(data),status=status,
+                highest_evidenced_stage=stage,**evidence)
+
+
+def run(server,tmp):
+    rows=[]
+    for family,file,kind,before,after,valid,invalid,parameter,ratio in DIRECT:
+        original=(F/file).read_bytes()
+        assert before in original and valid in original
+        controls={"nominal":original,
+                  "blind_value_variant":b"Unlabelled circuit used for a coverage test\n"+
+                      original.split(b"\n",1)[1].replace(before,after),
+                  "bad_connection":original.replace(valid,invalid)}
+        model=None
+        for case,data in controls.items():
+            status,body,record=post(server,data,"text/plain")
+            if case=="bad_connection":
+                assert status==422 and no_dsp(record),(body,record)
+                rows.append(row(family,case,"spice",data,status,"rejected"))
+                continue
+            assert status==200 and record["kind"]==kind,body[:100]
+            checked_assets(record,data,tmp)
+            if case=="nominal":
+                model=record
+            else:
+                assert abs(record[parameter]/model[parameter]-ratio)<1e-9
+                assert record["c_sha256"]!=model["c_sha256"]
+                assert record["wav_sha256"]!=model["wav_sha256"]
+            rows.append(row(family,case,"spice",data,status,"wav_plus_c99",
+                            effect_parameter={parameter:record[parameter]}, artifact_check="WAV and C99 verified"))
+    # A distinct intake path that already generated the same verified drive.
+    schematic=(K/"diode_drive.kicad_sch").read_bytes()
+    xml=export_xml(schematic)
+    ref=export_orcad(schematic)
+    status,_,record=post(server,xml,"application/vnd.kicad.netlist+xml")
+    assert status==200 and record["kind"]=="generated_drive"
+    assert record["native_pin_nets"]=={r:pins for r,(_,pins) in ref.items()}
+    assert record["translated_netlist_sha256"]==digest(record["translated_netlist"].encode())
+    checked_assets(record,xml,tmp)
+    rows.append(row("drive","annotated","kicad_xml",xml,status,"wav_plus_c99",
+                    pin_contacts=sum(len(pins) for _,pins in ref.values()), oracle="KiCad OrCAD export"))
+    xml_variant=xml.replace(b">1.8</field>",b">9</field>",1)
+    status,_,record=post(server,xml_variant,"application/vnd.kicad.netlist+xml")
+    assert status==200 and no_dsp(record) and "native_topology" in record
+    rows.append(row("drive","conflicting_model","kicad_xml",xml_variant,status,"topology_only"))
+    # Equal sample counts and exact underlying circuits for all three drawing forms.
+    for family,stem in DRAWINGS:
+        native=(K/(stem+".kicad_sch")).read_bytes()
+        reference=export_orcad(native)
+        for form,mime,data in draw_forms(K/(stem+".pdf")):
+            status,body,record=post(server,data,mime)
+            if form=="vector_pdf":
+                assert status==200 and "graph" in record and "message" not in record,(stem,body[:240])
+                compare(record["graph"],reference)
+                export,code,_=post(server,data,mime,"/convert")
+                assert export==200 and b"filter_sample" in code,(stem,export,code[:240])
+                rows.append(row(family,stem,form,data,status,"vult_source",
+                                pin_contacts=sum(len(p) for _,p in reference.values()),
+                                oracle="KiCad OrCAD export",vult_sha256=digest(code)))
+            else:
+                assert status==422 and no_dsp(record) and "review" in record,(stem,body[:240])
+                assert record["review"]["pdf_sha256"]==digest(data)
+                deny,_,_=post(server,data,mime,"/convert")
+                assert deny==422
+                rows.append(row(family,stem,form,data,status,"review_only",
+                                export_without_confirmation="denied"))
+    for form,mime,data in draw_forms(K/"high_pass_open.pdf"):
+        status,body,record=post(server,data,mime)
+        assert status==422 and no_dsp(record),(form,body[:220])
+        deny,_,_=post(server,data,mime,"/convert")
+        assert deny==422
+        rows.append(row("rc","open_pin",form,data,status,
+                        "review_only" if "review" in record else "rejected"))
+    return rows
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report",type=Path,required=True)
+    args=parser.parse_args()
+    if args.report.exists():
+        parser.error("Choose a new report path.")
+    with TemporaryDirectory() as d,HTTPServer(("127.0.0.1",0),ConverterHandler) as server:
+        # Keep server logs off stdout, where the summary is emitted.
+        thread=Thread(target=server.serve_forever,daemon=True)
+        thread.start()
+        try:
+            rows=run(server,Path(d))
+        finally:
+            server.shutdown()
+            thread.join()
+    summary={}
+    for r in rows:
+        summary.setdefault(r["form"],Counter())[r["highest_evidenced_stage"]]+=1
+    report=dict(schema_version=1,scope="repository-owned case matrix; no camera photos, no physical hardware",
+                methodology="HTTP upload and export; WAV structural/hash/C syntax checks; native pin oracle; no browser claim",
+                summary=summary, rows=rows)
+    with args.report.open("x") as file:
+        json.dump(report,file,indent=2)
+    print(json.dumps(summary,indent=2))

@@ -1,0 +1,34 @@
+# Circuit factory coverage gate
+
+Use the case matrix before deciding what the Circuit2DSP release can
+promise. Results are separated by form and by the highest stage actually
+verified. Upload acceptance, a review preview, and audio export are not
+interchangeable.
+
+```sh
+python scripts/check_factory_matrix.py --report factory-matrix.json
+```
+
+Run from the checkout with the normal app dependencies, KiCad CLI, and a
+C99 compiler installed. The harness starts a private loopback service and
+uploads the same cases without assigning circuit names. It writes a JSON
+report with source hashes and evidence for each case. It does not rewrite
+an existing report.
+
+| Input and case type | What the matrix requires |
+| --- | --- |
+| SPICE: four profiles, original and blinded value variant | Eight generated WAV/C99 cases. Validate hashes, WAV structure, C99 syntax and the expected change in one electrical parameter. |
+| SPICE: incorrect connections | Four rejections with no DSP result. |
+| KiCad XML: annotated diode drive and conflicting field | One WAV/C99 result with native pin agreement; one topology-only result with no DSP. |
+| Vector PDF: low-pass RC, high-pass RC, series RLC, Sallen-Key | Four checked pin groups against KiCad's OrCAD netlist, with Vult source generated. This test does not audition or run the Vult output. |
+| Raster PDF and JPEG: same four underlying drawings in each format | Four review-only results in each. No unattended Studio export. The JPEGs are rendered page images, **not camera photographs**. |
+| Open RC connection: matched vector, raster PDF and JPEG negative | None may export. Raster routes may still show a review preview. |
+
+For separate Chromium audio playback/download and native C comparisons,
+run `python scripts/check_synth_browser.py` with the Playwright/Chromium
+setup described in its tests. For local scan conversion, check the
+independent-reference CLI and raster tests separately: a result with a
+provided netlist reference does not qualify blind Studio import. Use the
+profile-specific oracle scripts for sample-level agreement. This matrix
+does not measure hardware, plugin interoperability, or field-photo
+conversion rates.
