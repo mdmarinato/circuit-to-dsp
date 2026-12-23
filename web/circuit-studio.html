@@ -2019,7 +2019,7 @@ function clearGeneratedSynth(){
 async function generatedSynthBytes(model,file){
   const decode=encoded=>Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));
   const bytes=decode(model.wav);
-  const dryBytes=model.kind==='generated_compressor'?decode(model.dry_wav):null;
+  const dryBytes=model.kind==='generated_schmitt'?null:decode(model.dry_wav);
   const source=new TextEncoder().encode(model.c_source);
   const keyboard=model.kind==='generated_schmitt'?decode(model.keyboard_fourier_f32le):null;
   const voice=keyboard?new TextEncoder().encode(model.voice_c_source):null;
@@ -2038,6 +2038,8 @@ async function generatedSynthBytes(model,file){
 function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice},userWav=false){
   releaseGeneratedMedia();
   const isCompressor=model.kind==='generated_compressor';
+  const isDrive=model.kind==='generated_drive';
+  const paired=isCompressor||isDrive;
   const record={...model};
   delete record.wav;
   delete record.dry_wav;
@@ -2054,17 +2056,17 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice},userWav
   $('#generated-demo').disabled=!userWav;
   $('#generated-dry-label').textContent=userWav?'Dry · your WAV':'Dry test signal';
   $('#generated-wet-label').textContent=userWav?'Processed · your WAV':'Processed test signal';
-  generatedDryAudio.setAttribute('aria-label',userWav?'Dry user audio':'Dry compressor test signal');
-  $('#generated-dry').hidden=$('#generated-wet-label').hidden=!isCompressor;
-  if(isCompressor){
+  generatedDryAudio.setAttribute('aria-label',userWav?'Dry user audio':'Dry test signal');
+  $('#generated-dry').hidden=$('#generated-wet-label').hidden=!paired;
+  if(paired){
     const dry=URL.createObjectURL(new Blob([dryBytes],{type:'audio/wav'}));
     synthUrls.push(dry);
     generatedDryAudio.src=$('#generated-dry-wav').href=dry;
   }
   generatedSynthAudio.src=$('#generated-synth-wav').href=synthUrls[0];
-  generatedSynthAudio.setAttribute('aria-label',isCompressor?(userWav?'Processed user audio':'Processed compressor test signal'):'Generated oscillator preview');
+  generatedSynthAudio.setAttribute('aria-label',paired?(userWav?'Processed user audio':'Processed test signal'):'Generated oscillator preview');
   $('#generated-synth-c').href=synthUrls[1];
-  $('#generated-synth-c').textContent=isCompressor?'Download C99':'Download fixed-pitch C99';
+  $('#generated-synth-c').textContent=paired?'Download C99':'Download fixed-pitch C99';
   $('#generated-voice-c').hidden=!voice;
   if(voice){
     const url=URL.createObjectURL(new Blob([voice],{type:'text/plain'}));
@@ -2072,17 +2074,20 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice},userWav
     $('#generated-voice-c').href=url;
   }
   $('#generated-synth-record').href=synthUrls[2];
-  const stem=isCompressor?'compressor':'schmitt';
-  $('#generated-synth-wav').download=stem+(isCompressor?'-wet.wav':'-preview.wav');
+  const stem=isCompressor?'compressor':isDrive?'diode-drive':'schmitt';
+  $('#generated-dry-wav').download=stem+'-dry.wav';
+  $('#generated-synth-wav').download=stem+(paired?'-wet.wav':'-preview.wav');
   $('#generated-synth-c').download=stem+'-audio.c';
   $('#generated-synth-record').download=stem+'-conversion.json';
   $('#generated-synth-title').textContent=model.title;
   const params=isCompressor?
     model.attack_ms.toFixed(1)+' ms attack · '+model.release_ms.toFixed(1)+' ms release · '+model.ratio.toFixed(2)+':1':
+    isDrive?(model.resistance_ohms/1000).toPrecision(3)+' kΩ · opposed diode pair':
     model.frequency_hz.toFixed(2)+' Hz';
   $('#generated-synth-summary').textContent=params+' · '+(model.sample_rate_hz/1000)+' kHz · '+model.duration_s+' s';
   $('#generated-audio-scope').textContent=isCompressor?
     ('Generic mono compressor on '+(userWav?'your WAV':'a built-in test signal')+', not an optical hardware model or plugin. The previous circuit remains available.'):
+    isDrive?'Built-in dry and processed test signal. Static diode model with alias reduction, no pedal or hardware emulation.':
     'The preview WAV and fixed-pitch C99 are unchanged. Playable C99 transposes the same modeled cycle as the Studio keyboard. It does not retune the electrical circuit or provide a MIDI/DAW plugin.';
   $('#generated-synth').hidden=false;
 }
@@ -2122,6 +2127,7 @@ const importTitles={
   module:'Reference opened',
   synth:'Oscillator generated',
   compressor:'Compressor generated',
+  drive:'Diode drive generated',
   review:'Needs your review',
   unsupported:'Circuit could not be converted',
   failed:'Could not open this file',
@@ -2210,13 +2216,15 @@ async function openFile(file){
     const type=uploadType(file);
     const model=hostedStudio?await hostedGraph(file,type,request.signal):{netlist:await localNetlist(file,type)};
     if(version!==uploadVersion || request.signal.aborted)return;
-    if(model?.kind==='generated_schmitt' || model?.kind==='generated_compressor'){
+    if(['generated_schmitt','generated_compressor','generated_drive'].includes(model?.kind)){
       const artifacts=await generatedSynthBytes(model,file);
       if(version!==uploadVersion || request.signal.aborted)return;
       if(model.kind==='generated_compressor')currentCompressor={model,artifacts};
       showGeneratedSynth(model,artifacts);
       if(model.kind==='generated_compressor')
         setImportState('compressor','Feed-forward topology recognized. Compare the dry and processed test signals below.');
+      else if(model.kind==='generated_drive')
+        setImportState('drive','Opposed diode pair recognized. Compare the dry and processed test signals below.');
       else
         setImportState('synth','Schmitt topology recognized. Listen below or download the generated files.');
       return;

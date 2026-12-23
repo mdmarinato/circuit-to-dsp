@@ -72,3 +72,8 @@ hardware measurements, external MIDI or a DAW plugin.
 A [supported feed-forward compressor](factory-compressor.md) also produces
 paired dry/wet WAVs from a built-in test sequence and exports the matching
 C99. This is a mono behavioral model, not optical hardware emulation.
+
+The [native diode drive profile](factory-drive.md) accepts a custom
+static diode model in one exact antiparallel topology and adds a paired
+audition and C99 export. Other diode topologies use the existing Vult path
+where supported.

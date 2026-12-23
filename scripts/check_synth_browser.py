@@ -20,6 +20,7 @@ if __name__ == "__main__":
                 for smoke, fixture in (
                     ("check_synth_browser.cjs", "schmitt-oscillator.cir"),
                     ("check_compressor_browser.cjs", "feedforward-compressor.cir"),
+                    ("check_drive_browser.cjs", "antiparallel-drive.cir"),
                 ):
                     subprocess.run([
                         "node", ROOT / "scripts" / smoke,
