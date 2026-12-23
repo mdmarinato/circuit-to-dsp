@@ -26,12 +26,18 @@ def digest(path):
 
 def compressor_trial(out, dpf, require_plugin):
     out.mkdir()
+    fixture=[]
+    if require_plugin:
+        export=out/"compressor-input.xml"
+        run(["kicad-cli","sch","export","netlist","--format","kicadxml","-o",export,
+             ROOT/"fixtures/kicad/feedforward_compressor.kicad_sch"])
+        fixture=[export]
     with HTTPServer(("127.0.0.1",0),ConverterHandler) as server:
         thread=Thread(target=server.serve_forever,daemon=True)
         thread.start()
         try:
             run(["node","scripts/check_factory_trial.cjs",f"http://127.0.0.1:{server.server_port}/",out,
-                 "required" if require_plugin else "optional"])
+                 "required" if require_plugin else "optional",*fixture])
         finally:
             server.shutdown()
     harness=out/"check.c"
@@ -124,7 +130,7 @@ def main():
     effect_demo=render_leveler_demo(out)
     assert git("rev-parse","HEAD")==head and not git("status","--porcelain")
     files={str(p.relative_to(out)):digest(p) for p in sorted(out.rglob("*"))
-           if p.is_file() and p.suffix in {".json",".cir",".c",".wav"} and not p.is_symlink()}
+           if p.is_file() and p.suffix in {".json",".cir",".c",".wav",".xml"} and not p.is_symlink()}
     record={"git_head":head,"git_tree":git("rev-parse","HEAD^{tree}"),
             "scope":"Clean source tree; real Studio downloads; Linux native test hosts; not physical or DAW qualification.",
             "synth":"Studio handoff, MIDI CLAP and compiled playable C99",

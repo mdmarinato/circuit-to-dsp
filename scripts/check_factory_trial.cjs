@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const {createHash} = require("node:crypto");
 const {launchFactoryBrowser} = require("./factory_browser.cjs");
-const [url,out,expectation] = process.argv.slice(2);
+const [url,out,expectation,fixture] = process.argv.slice(2);
 assert.ok(["optional","required"].includes(expectation));
 const address = new URL(url);
 assert.equal(address.protocol,"http:");
@@ -20,7 +20,9 @@ for(let n=0;n<frames;n++){
   const voice=.8*Math.sin(2*Math.PI*196*t)+.2*Math.sin(2*Math.PI*392*t);
   wav.writeInt16LE(Math.round(32767*amp*voice),44+2*n);
 }
-const source=fs.readFileSync(path.join(__dirname,"../fixtures/factory/feedforward-compressor.cir"));
+const input=fixture||path.join(__dirname,"../fixtures/factory/feedforward-compressor.cir");
+const source=fs.readFileSync(input);
+const sourceIsXml=path.extname(input)===".xml";
 const sha=data=>createHash("sha256").update(data).digest("hex");
 (async()=>{
   const browser=await launchFactoryBrowser();
@@ -30,7 +32,7 @@ const sha=data=>createHash("sha256").update(data).digest("hex");
     const requests=[];
     page.on("request",request=>{if(/^https?:/.test(request.url())) requests.push(request.url());});
     await page.goto(url,{waitUntil:"networkidle"});
-    await page.locator("#file").setInputFiles({name:"feedforward-compressor.cir",mimeType:"text/plain",buffer:source});
+    await page.locator("#file").setInputFiles({name:path.basename(input),mimeType:sourceIsXml?"application/xml":"text/plain",buffer:source});
     await page.getByRole("heading",{name:"Generated feed-forward compressor"}).waitFor();
     const card=page.locator("#generated-plugin-build");
     const plugin=await card.isVisible();
@@ -63,8 +65,14 @@ const sha=data=>createHash("sha256").update(data).digest("hex");
     assert.notDeepEqual(downloads["processed.wav"],wav);
     const record=JSON.parse(downloads["conversion.json"]);
     assert.equal(record.source_sha256,sha(source)); assert.equal(record.dry_wav_sha256,sha(wav));
+    if(sourceIsXml){
+      assert.equal(record.source_format,"kicad_xml");
+      assert.equal(record.source_evidence_scope,"exported_xml_only");
+      assert.equal(record.translated_netlist_sha256,pluginSourceSha);
+      assert.notEqual(pluginSourceSha,record.source_sha256);
+    }
     assert.equal(record.wav_sha256,sha(downloads["processed.wav"])); assert.equal(record.c_sha256,sha(downloads["compressor.c"]));
     fs.writeFileSync(path.join(out,"compressor-evidence.json"),JSON.stringify({browser:browser.version(),frames,rate,
-      source_sha256:sha(source),local_requests:requests.length-count,plugin_source_sha256:pluginSourceSha},null,2)+"\n",{flag:"wx"});
+      source_sha256:sha(source),source_format:sourceIsXml?"kicad_xml":"cir",local_requests:requests.length-count,plugin_source_sha256:pluginSourceSha},null,2)+"\n",{flag:"wx"});
   } finally { await browser.close(); }
 })().catch(error=>{console.error(error);process.exitCode=1;});
