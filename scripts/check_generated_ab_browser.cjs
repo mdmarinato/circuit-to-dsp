@@ -84,6 +84,34 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
       assert.ok(await media('wet').getAttribute('controls')!==null);
       await stopped();
 
+      if(name===profiles[0][0]){
+        // Native keyboard order and focus stay intact while the button
+        // changes its accessible Play/Pause name. Held Enter must not
+        // turn a play gesture into a sequence of alternating restarts.
+        await dry.focus();
+        await page.keyboard.press('Tab');
+        assert.ok(await wet.evaluate(el=>el===document.activeElement));
+        await page.keyboard.press('Enter');
+        assert.equal(await chosen('wet'),'true');
+        await page.keyboard.press('Tab');
+        assert.ok(await play.evaluate(el=>el===document.activeElement));
+        await page.keyboard.down('Enter');
+        await playing('wet');
+        const starts=await page.evaluate(()=>window.generatedABCalls.length);
+        await page.keyboard.down('Enter');
+        await page.keyboard.down('Enter');
+        await page.keyboard.up('Enter');
+        assert.equal(await page.evaluate(()=>window.generatedABCalls.length),starts,
+          'held Enter must not toggle playback again');
+        assert.equal(await play.textContent(),'Pause comparison');
+        assert.ok(await play.evaluate(el=>el===document.activeElement &&
+          getComputedStyle(el).outlineStyle!=='none'));
+        await page.keyboard.press('Space');
+        await stopped();
+        assert.equal(await play.textContent(),'Play comparison');
+        await switchTo('dry');
+      }
+
       // Starting from a manually chosen position should carry across the
       // A/B switch, and the opposite player must already be paused at play().
       await media('dry').evaluate(el=>{el.currentTime=.31;});

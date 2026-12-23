@@ -2139,6 +2139,11 @@ function selectGeneratedAB(audio){
 }
 generatedABDry.addEventListener('click',()=>selectGeneratedAB(generatedDryAudio));
 generatedABWet.addEventListener('click',()=>selectGeneratedAB(generatedSynthAudio));
+generatedABPlay.addEventListener('keydown',event=>{
+  // Holding Enter repeats native button clicks; a transport gesture
+  // must toggle once rather than repeatedly stopping other playback.
+  if(event.repeat && (event.key==='Enter' || event.key===' '))event.preventDefault();
+});
 generatedABPlay.addEventListener('click',()=>{
   if(generatedAB.hidden)return;
   if(generatedABPending || !generatedABSide.paused)pauseGeneratedAudio();
