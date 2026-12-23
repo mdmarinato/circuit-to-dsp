@@ -1,0 +1,47 @@
+# Feed-forward compressor factory pilot
+
+This pilot recognizes a six-component, mono **behavioral** SPICE circuit:
+full-wave rectifier, separate charge/discharge currents, detector capacitor,
+hard-knee gain law, and multiplication by the original signed input. It
+checks net incidence, current directions, and exact supported mathematical
+forms rather than matching a filename. Reordering components or consistently
+renaming nodes does not change the generated model. Extra components,
+expressions, arbitrary SPICE commands and unsupported ranges are rejected.
+
+```sh
+python -m circuit2vult.compressor_factory \
+  fixtures/factory/feedforward-compressor.cir compressor.c
+cc -std=c99 -Wall -Wextra -Werror -shared -fPIC compressor.c -lm -o compressor.so
+python scripts/check_factory_compressor.py
+```
+
+The reference netlist encodes a 10 ms attack, an 80 ms release, a 0.25 V
+threshold in the rectified detector domain, and a 4:1 steady-state ratio above
+the hard knee. There is no makeup gain, lookahead, stereo linking, optical
+cell, saturation stage, or calibrated dBFS mapping. The exact time constants
+are detector parameters, not claims about a particular level-dependent optical
+hardware unit.
+
+The generated compressor emits the causal sample at time n/fs using the
+detector state already accumulated at n/fs. It then advances the state under a
+constant held input using the exact exponential solution of the RC equation.
+No allocation or external command runs in the sample callback. Initialize per
+instance and sample rate, and reset the detector explicitly. Inputs are voltages.
+The test compares generated C against an independent ngspice run of the owned
+fixture, with the same held input; held samples are interpolated to SPICE
+using a 1 ns transition and a maximum integration step reduced for convergence.
+The SPICE test is a development oracle only; the converter does not execute
+an uploaded netlist.
+
+In server-backed Studio, choose **Convert circuit** and upload the reference
+`.cir`. The panel shows the generated parameters and offers two versions of
+the same built-in burst sequence: dry and processed without makeup gain.
+They use the same amplitude scale. These are separate playback controls; the
+demo does not allow uploading a custom audio input or claim synchronized
+switching. Download both WAVs, the corresponding C and the conversion record.
+The application does not run uploaded SPICE directives or execute generated
+C. Do not interpret an unsupported optical device as this generic gain law.
+
+The next step is a user-supplied audio preview and then a plugin host test.
+An optical model is a separate release gate and requires measured dynamic
+behavior; an LA-2A-like curve is not inferred by recognizing these six blocks.

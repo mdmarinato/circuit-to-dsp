@@ -61,3 +61,7 @@ artifacts to their SHA-256 digests. This does not execute uploaded decks or
 compile user code. The electrical model and output tap are separate; a
 successful preview does not certify arbitrary analog circuits, hardware
 measurements, MIDI support or a DAW plugin.
+
+A [supported feed-forward compressor](factory-compressor.md) also produces
+paired dry/wet WAVs from a built-in test sequence and exports the matching
+C99. This is a mono behavioral model, not optical hardware emulation.

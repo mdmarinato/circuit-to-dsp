@@ -1,4 +1,4 @@
-"""Exercise the local generated oscillator panel in Chromium."""
+"""Exercise generated oscillator and compressor panels locally in Chromium."""
 
 from http.server import HTTPServer
 from pathlib import Path
@@ -17,11 +17,15 @@ if __name__ == "__main__":
         worker.start()
         try:
             for mount in ("", "/circuit2vult"):
-                subprocess.run([
-                    "node", ROOT / "scripts/check_synth_browser.cjs",
-                    f"http://127.0.0.1:{server.server_port}{mount}/",
-                    ROOT / "fixtures/factory/schmitt-oscillator.cir",
-                ], cwd=ROOT, check=True)
+                for smoke, fixture in (
+                    ("check_synth_browser.cjs", "schmitt-oscillator.cir"),
+                    ("check_compressor_browser.cjs", "feedforward-compressor.cir"),
+                ):
+                    subprocess.run([
+                        "node", ROOT / "scripts" / smoke,
+                        f"http://127.0.0.1:{server.server_port}{mount}/",
+                        ROOT / "fixtures/factory" / fixture,
+                    ], cwd=ROOT, check=True)
         finally:
             server.shutdown()
             worker.join()

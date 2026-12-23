@@ -176,13 +176,19 @@
 <section id="generated-synth" class="card" aria-labelledby="generated-synth-title" hidden>
   <h2 id="generated-synth-title">Generated Schmitt oscillator</h2>
   <p id="generated-synth-summary"></p>
-  <audio id="generated-synth-audio" controls preload="metadata" aria-label="Generated oscillator preview"></audio>
+  <div id="generated-dry" hidden>
+    <p>Dry test signal</p>
+    <audio id="generated-dry-audio" controls preload="metadata" aria-label="Dry compressor test signal"></audio>
+    <a id="generated-dry-wav" download="compressor-dry.wav">Download dry WAV</a>
+  </div>
+  <p id="generated-wet-label" hidden>Processed test signal</p>
+  <audio id="generated-synth-audio" controls preload="metadata" aria-label="Generated audio preview"></audio>
   <div class="import-actions">
     <a id="generated-synth-wav" download="schmitt-preview.wav">Download WAV</a>
     <a id="generated-synth-c" download="schmitt-audio.c">Download C99</a>
     <a id="generated-synth-record" download="schmitt-conversion.json">Download conversion record</a>
   </div>
-  <p>Fixed-pitch digital preview. No MIDI or plugin was generated. The previous circuit remains available.</p>
+  <p id="generated-audio-scope"></p>
 </section>
 <section id="drawing-inspection" class="card" hidden aria-labelledby="inspection-title">
   <div class="inspection-bar">
@@ -1944,53 +1950,81 @@ async function localNetlist(file,type){
   throw Error('Markdown needs one spice or netlist code block, or a .netlist … .end block.');
 }
 const generatedSynthAudio=$('#generated-synth-audio');
+const generatedDryAudio=$('#generated-dry-audio');
 let synthUrls=[];
-function pauseGeneratedSynth(){generatedSynthAudio.pause();}
-generatedSynthAudio.addEventListener('play',()=>{
-  stopProbeListening();
-  stopLive();
-  stopComparison();
-  referenceAudio.pause();
-  window.music?.stop();
-});
+function pauseGeneratedSynth(){generatedSynthAudio.pause();generatedDryAudio.pause();}
+for(const audio of [generatedSynthAudio,generatedDryAudio]){
+  audio.addEventListener('play',()=>{
+    (audio===generatedDryAudio?generatedSynthAudio:generatedDryAudio).pause();
+    stopProbeListening();
+    stopLive();
+    stopComparison();
+    referenceAudio.pause();
+    window.music?.stop();
+  });
+}
 function clearGeneratedSynth(){
   pauseGeneratedSynth();
   $('#generated-synth').hidden=true;
   if(!synthUrls.length)return;
-  generatedSynthAudio.removeAttribute('src');
-  generatedSynthAudio.load();
-  for(const selector of ['#generated-synth-wav','#generated-synth-c','#generated-synth-record'])
+  for(const audio of [generatedSynthAudio,generatedDryAudio]){
+    audio.removeAttribute('src');
+    audio.load();
+  }
+  for(const selector of ['#generated-synth-wav','#generated-synth-c','#generated-synth-record','#generated-dry-wav'])
     $(selector).removeAttribute('href');
   for(const url of synthUrls)URL.revokeObjectURL(url);
   synthUrls=[];
 }
 async function generatedSynthBytes(model,file){
-  const bytes=Uint8Array.from(atob(model.wav),ch=>ch.charCodeAt(0));
+  const decode=encoded=>Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));
+  const bytes=decode(model.wav);
+  const dryBytes=model.kind==='generated_compressor'?decode(model.dry_wav):null;
   const source=new TextEncoder().encode(model.c_source);
   if(!globalThis.crypto?.subtle)throw Error('Use HTTPS or local Studio to verify generated files.');
   const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),
     byte=>byte.toString(16).padStart(2,'0')).join('');
-  const [inputHash,cHash,wavHash]=await Promise.all([
-    file.arrayBuffer().then(digest),digest(source),digest(bytes)
+  const [inputHash,cHash,wavHash,dryHash]=await Promise.all([
+    file.arrayBuffer().then(digest),digest(source),digest(bytes),dryBytes?digest(dryBytes):null
   ]);
-  if(inputHash!==model.source_sha256 || cHash!==model.c_sha256 || wavHash!==model.wav_sha256)
-    throw Error('Generated oscillator files did not match their conversion record.');
-  return {bytes,source};
+  if(inputHash!==model.source_sha256 || cHash!==model.c_sha256 || wavHash!==model.wav_sha256 ||
+      (dryBytes && dryHash!==model.dry_wav_sha256))
+    throw Error('Generated audio files did not match their conversion record.');
+  return {bytes,source,dryBytes};
 }
-function showGeneratedSynth(model,{bytes,source}){
+function showGeneratedSynth(model,{bytes,source,dryBytes}){
+  const isCompressor=model.kind==='generated_compressor';
   const record={...model};
   delete record.wav;
+  delete record.dry_wav;
   delete record.c_source;
   synthUrls=[
     URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})),
     URL.createObjectURL(new Blob([source],{type:'text/plain'})),
     URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}))
   ];
+  $('#generated-dry').hidden=$('#generated-wet-label').hidden=!isCompressor;
+  if(isCompressor){
+    const dry=URL.createObjectURL(new Blob([dryBytes],{type:'audio/wav'}));
+    synthUrls.push(dry);
+    generatedDryAudio.src=$('#generated-dry-wav').href=dry;
+  }
   generatedSynthAudio.src=$('#generated-synth-wav').href=synthUrls[0];
+  generatedSynthAudio.setAttribute('aria-label',isCompressor?'Processed compressor test signal':'Generated oscillator preview');
   $('#generated-synth-c').href=synthUrls[1];
   $('#generated-synth-record').href=synthUrls[2];
-  $('#generated-synth-summary').textContent=model.frequency_hz.toFixed(2)+' Hz · '+
-    (model.sample_rate_hz/1000)+' kHz · '+model.duration_s+' s';
+  const stem=isCompressor?'compressor':'schmitt';
+  $('#generated-synth-wav').download=stem+(isCompressor?'-wet.wav':'-preview.wav');
+  $('#generated-synth-c').download=stem+'-audio.c';
+  $('#generated-synth-record').download=stem+'-conversion.json';
+  $('#generated-synth-title').textContent=model.title;
+  const params=isCompressor?
+    model.attack_ms.toFixed(1)+' ms attack · '+model.release_ms.toFixed(1)+' ms release · '+model.ratio.toFixed(2)+':1':
+    model.frequency_hz.toFixed(2)+' Hz';
+  $('#generated-synth-summary').textContent=params+' · '+(model.sample_rate_hz/1000)+' kHz · '+model.duration_s+' s';
+  $('#generated-audio-scope').textContent=isCompressor?
+    'Generic mono compressor on a built-in test signal, not an optical hardware model or plugin. The previous circuit remains available.':
+    'Fixed-pitch digital preview. No MIDI or plugin was generated. The previous circuit remains available.';
   $('#generated-synth').hidden=false;
 }
 let uploadVersion=0, pendingUpload, pendingUploadFile, activeFile, interruptedFile;
@@ -1999,6 +2033,7 @@ const importTitles={
   recognized:'Circuit recognized',
   module:'Reference opened',
   synth:'Oscillator generated',
+  compressor:'Compressor generated',
   review:'Needs your review',
   unsupported:'Circuit could not be converted',
   failed:'Could not open this file',
@@ -2087,11 +2122,14 @@ async function openFile(file){
     const type=uploadType(file);
     const model=hostedStudio?await hostedGraph(file,type,request.signal):{netlist:await localNetlist(file,type)};
     if(version!==uploadVersion || request.signal.aborted)return;
-    if(model?.kind==='generated_schmitt'){
+    if(model?.kind==='generated_schmitt' || model?.kind==='generated_compressor'){
       const artifacts=await generatedSynthBytes(model,file);
       if(version!==uploadVersion || request.signal.aborted)return;
       showGeneratedSynth(model,artifacts);
-      setImportState('synth','Schmitt topology recognized. Listen below or download the generated files.');
+      if(model.kind==='generated_compressor')
+        setImportState('compressor','Feed-forward topology recognized. Compare the dry and processed test signals below.');
+      else
+        setImportState('synth','Schmitt topology recognized. Listen below or download the generated files.');
       return;
     }
     if(model?.native_topology){

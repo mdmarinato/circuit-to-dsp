@@ -19,6 +19,7 @@ from circuit2dsp.wdf import studio_wdf
 from circuit2dsp.bmc011_scan import read_scan as read_bmc011_scan
 from circuit2dsp.circuit_catalog import listed_examples, studio_records
 from circuit2vult.triage import page_summary
+from circuit2vult.compressor_upload import compressor_artifacts, is_compressor_candidate
 from circuit2vult.kicad import inspect_kicad_xml, read_kicad
 from circuit2vult.synth_upload import is_schmitt_candidate, synth_artifacts
 from circuit2dsp.circuit_graph import missing_models, parse_netlist, parse_text_netlist, to_netlist
@@ -350,6 +351,13 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     return
             markdown = mime in ("text/markdown", "text/x-markdown")
             text_input = not pdf_input and (mime == "text/plain" or markdown)
+            if route == "/circuit-graph" and text_input and not markdown and is_compressor_candidate(data):
+                try:
+                    result = compressor_artifacts(data)
+                except ValueError as exc:
+                    raise ValueError(f"Unsupported compressor: {exc}") from exc
+                self.reply_json(200, result)
+                return
             if route == "/circuit-graph" and text_input and not markdown and is_schmitt_candidate(data):
                 try:
                     result = synth_artifacts(data)
