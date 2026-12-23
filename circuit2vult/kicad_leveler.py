@@ -19,12 +19,13 @@ from .schmitt_factory import MAX_BYTES
 SCHEMATIC_LIMIT = 256 * 1024
 PORTS = {"in": "input", "out": "output", "0": "return"}
 REF = re.compile(r"(?:[BRC]|TP)[1-9][0-9]*", re.ASCII)
+LEVELER_SHAPE = {"components": 10, "nets": 7, "pin_contacts": 17}
 
 
-def project_xml(root, counts):
+def project_xml(root, counts, *, shape=LEVELER_SHAPE, library="Fixture"):
     """Read bounded model rows and evidence from declared fixture contacts."""
-    if counts != {"components": 10, "nets": 7, "pin_contacts": 17}:
-        raise ValueError("Expected seven leveler devices and three explicit port contacts.")
+    if counts != shape:
+        raise ValueError(f"Expected {shape['components'] - 3} model devices and three explicit port contacts.")
     contacts, functions = {}, {}
     for net in root.findall("nets/net"):
         name = net.get("name")
@@ -40,7 +41,7 @@ def project_xml(root, counts):
     symbols = {}
     for symbol in root.findall("libparts/libpart"):
         key = symbol.get("lib"), symbol.get("part")
-        if key[0] != "Fixture" or key[1] not in {"B", "R", "C", "Port"}:
+        if key[0] != library or key[1] not in {"B", "R", "C", "Port"}:
             continue
         if key in symbols or len(symbol.findall("pins")) != 1:
             raise ValueError("Duplicate or ambiguous fixture library pins.")
@@ -70,7 +71,7 @@ def project_xml(root, counts):
             raise ValueError(f"Do not omit or substitute {ref}.")
         libparts = part.findall("libsource")
         symbol = "Port" if is_port else ref[0]
-        key = "Fixture", symbol
+        key = library, symbol
         if len(libparts) != 1 or (libparts[0].get("lib"), libparts[0].get("part")) != key or key not in symbols:
             raise ValueError(f"{ref} is not a declared fixture primitive.")
         expected = ["1"] if is_port else ["1", "2"]
@@ -119,31 +120,38 @@ def project_xml(root, counts):
     return rows, {"ports": native_ports, **counts}, pin_nets
 
 
-def kicad_leveler_artifacts(data, *, topology=None, manual_ports=False):
-    """Recognize only the configured leveler family; never run a CAD or SPICE tool."""
+def kicad_dynamics_artifacts(data, *, label, library, shape, render, topology=None, manual_ports=False):
+    """Project only the selected authored family; never run a CAD or SPICE tool."""
     root = parse_kicad_xml(data)
-    candidates = root.findall("components/comp/libsource[@lib='Fixture'][@part='B']")
-    if not candidates:
+    candidates = root.findall("components/comp/libsource[@part='B']")
+    if not any(source.get("lib") == library for source in candidates):
         return None
     if len(data) > SCHEMATIC_LIMIT:
-        raise ValueError("Use a leveler XML export of up to 256 KiB.")
+        raise ValueError(f"Use a {label} XML export of up to 256 KiB.")
     if manual_ports:
-        raise ValueError("This leveler binds its declared in/out/0 contacts; do not select alternate ports.")
+        raise ValueError(f"This {label} binds its declared in/out/0 contacts; do not select alternate ports.")
     counts = inspect_kicad_xml(data) if topology is None else {
         key: topology[key] for key in ("components", "nets", "pin_contacts")
     }
-    rows, evidence, pin_nets = project_xml(root, counts)
-    canonical = ("Circuit2DSP model projected from KiCad leveler XML\n" +
+    rows, evidence, pin_nets = project_xml(root, counts, shape=shape, library=library)
+    canonical = (f"Circuit2DSP model projected from KiCad {label} XML\n" +
                  "\n".join(" ".join((ref, *fields)) for ref, fields in sorted(rows.items())) +
                  "\n.end\n").encode("ascii")
-    from .memory_upload import leveler_artifacts
-    result = leveler_artifacts(canonical)
+    # The bounded renderer runs its exact topology, expression and value checks.
+    result = render(canonical)
     source_digest, model_digest = sha256(data).hexdigest(), result["source_sha256"]
     return {**result, "source_format": "kicad_xml", "source_sha256": source_digest,
             "source_evidence_scope": "exported_xml_only",
             "translated_netlist": canonical.decode("ascii"), "translated_netlist_sha256": model_digest,
             "native_topology": {**counts, "source_sha256": source_digest},
             "native_ports": evidence["ports"], "native_pin_nets": pin_nets}
+
+
+def kicad_leveler_artifacts(data, *, topology=None, manual_ports=False):
+    from .memory_upload import leveler_artifacts
+
+    return kicad_dynamics_artifacts(data, label="leveler", library="Fixture", shape=LEVELER_SHAPE,
+                                    render=leveler_artifacts, topology=topology, manual_ports=manual_ports)
 
 
 def qualify(xml, spice):

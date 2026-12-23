@@ -2249,6 +2249,7 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
   const keepPluginOpen=pluginBuild.open && pluginSourceSha.textContent===pluginHash;
   releaseGeneratedMedia();
   const isCompressor=model.kind==='generated_compressor';
+  const isNativeCompressor=isCompressor && model.source_format==='kicad_xml';
   const isDrive=model.kind==='generated_drive';
   const isLeveler=model.kind==='generated_leveler';
   const isTimerPair=model.kind==='generated_timer_pair';
@@ -2296,7 +2297,8 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
     const url=URL.createObjectURL(new Blob([translated],{type:'text/plain'}));
     synthUrls.push(url);
     $('#generated-bridge-netlist').href=url;
-    $('#generated-bridge-netlist').download=isTimerPair?'recognized-two-timer.cir':isNativeLeveler?'recognized-leveler.cir':'recognized-drive.cir';
+    $('#generated-bridge-netlist').download=isTimerPair?'recognized-two-timer.cir':
+      isNativeLeveler?'recognized-leveler.cir':isNativeCompressor?'recognized-compressor.cir':'recognized-drive.cir';
     $('#generated-bridge-netlist').textContent=isTimerPair?
       'Download recognized timer netlist':'Download recognized SPICE netlist';
   }
@@ -2347,7 +2349,9 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translat
     model.frequency_hz.toFixed(2)+' Hz';
   $('#generated-synth-summary').textContent=params+' · '+(model.sample_rate_hz/1000)+' kHz · '+model.duration_s+' s';
   $('#generated-audio-scope').textContent=isCompressor?
-    ('Generic compressor on '+(userWav?'your WAV':'a built-in test signal')+', not an optical hardware model or plugin. The previous circuit remains available.'):
+    ('Generic compressor on '+(userWav?'your WAV':'a built-in test signal')+'. '+
+      (isNativeCompressor?'Matched 15 contacts, including input, output and return, in the exported KiCad XML only. The original schematic was not checked. ':'')+
+      'This preview is not an optical hardware model or plugin. The previous circuit remains available.'):
     isDrive?('Antiparallel diode drive on '+(userWav?'your WAV':'a built-in test signal')+'. Includes alias reduction, not a measured pedal or DAW plugin.'):
     isLeveler?('Original two-reservoir leveler on '+(userWav?'your WAV':'a built-in test signal')+'. '+
       (isNativeLeveler?'Matched 17 contacts, including input, output and return, in the exported KiCad XML only. The original schematic was not checked. ':'')+
@@ -2725,7 +2729,9 @@ async function openFile(file){
       }
       showGeneratedSynth(model,artifacts);
       if(model.kind==='generated_compressor')
-        setImportState('compressor','Feed-forward topology recognized. Compare the dry and processed test signals below.');
+        setImportState('compressor',model.source_format==='kicad_xml'?
+          'KiCad compressor contacts and behavioral fields recognized. Hear the test signal or choose your own WAV below.':
+          'Feed-forward topology recognized. Compare the dry and processed test signals below.');
       else if(model.kind==='generated_drive')
         setImportState('drive',model.source_format==='kicad_xml'?
           'KiCad connections and literal diode model recognized. Compare the signals below or download the recognized netlist.':

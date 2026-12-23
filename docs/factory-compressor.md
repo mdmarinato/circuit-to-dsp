@@ -55,3 +55,30 @@ directives nor renders arbitrary compressor schematics.
 
 An optical model is a separate release gate and requires measured dynamic
 behavior; an LA-2A-like curve is not inferred by recognizing these six blocks.
+
+## Authored KiCad XML fixture
+
+The [KiCad schematic](../fixtures/kicad/feedforward_compressor.kicad_sch)
+declares the same behavioral model and names the explicit input,
+output and return contacts. The positive and negative pins of each
+behavioral source carry that source's output voltage or current; the
+rectifier and signed output expressions refer to the declared input
+by name.
+
+To preview it, export **KiCad XML** locally and choose the resulting file
+with **Convert circuit** in server-backed Studio:
+
+```sh
+kicad-cli sch export netlist --format kicadxml --output compressor.xml \
+  fixtures/kicad/feedforward_compressor.kicad_sch
+```
+
+The recognized family must have the declared pin roles and supported
+feed-forward topology. It produces the same built-in dry/processed WAVs
+and C99 as the matching text circuit. The conversion record separately
+hashes the supplied XML and recognized bounded netlist and records their
+port bindings. The server invokes neither KiCad nor a simulator. The
+record applies only to the exported XML, not to original schematic
+directives that are absent from that export. This is still a behavioral
+mono model, not a general compressor schematic importer, optical
+hardware emulation or a native plugin.
