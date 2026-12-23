@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from circuit2dsp.circuit_graph import parse_netlist
 from circuit2vult.kicad_drive import drive_kicad_artifacts
+from circuit2vult.kicad_compressor import kicad_compressor_artifacts
+from circuit2vult.kicad_leveler import kicad_leveler_artifacts
 from circuit2vult.kicad_timer_pair import timer_pair_kicad_artifacts
 from circuit2dsp.converter import analyze_graph, pdf_circuit_graph
 from circuit2vult.kicad import export_xml, read_kicad
@@ -25,26 +27,35 @@ PINS = {
     "O": (("out", "1"), ("minus", "2"), ("plus", "3")),
 }
 PORTS = {"IN": "in", "OUT": "out", "GND": "0"}
+DYNAMICS = {
+    "feedforward_compressor": (kicad_compressor_artifacts, 15),
+    "two_reservoir_leveler": (kicad_leveler_artifacts, 17),
+}
+FIXTURE_TESTPOINTS = {"TP1": "in", "TP2": "out", "TP3": "0"}
 
 
-def read_orcad(text, *, timer_pair=False):
+def read_orcad(text, *, timer_pair=False, behavioral=False):
     """Read only the simple single-token fields in the trusted fixture exports."""
     lines = text.strip().splitlines()
     if not lines or not lines[0].startswith("( { EESchema Netlist ") or lines[-2:] != [")", "*"]:
         raise ValueError("Incomplete OrCAD PCB II export.")
+    pattern = (r"(?:TP|[BRC])\d+" if behavioral else
+               r"[RCUV]\d+" if timer_pair else r"(?:RV|[RCLOD])\d+")
     parts = {}
     ref = None
     for line in lines[1:-2]:
         fields = line.split()
         if ref is None and len(fields) == 5 and fields[0] == "(":
             ref, value = fields[-2:]
-            if ref in parts or not re.fullmatch(r"(?:RV|[RCLOD])\d+" if not timer_pair else r"[RCUV]\d+", ref):
+            if ref in parts or not re.fullmatch(pattern, ref):
                 raise ValueError(f"Unexpected or duplicate reference {ref}.")
             pins = {}
             parts[ref] = (value, pins)
         elif ref and fields == [")"]:
-            expected = set("123456") if timer_pair and ref.startswith("U") else set("123") if ref.startswith("RV") else {
-                number for _, number in PINS.get(ref[0], PASSIVE)}
+            expected = ({"1"} if behavioral and ref.startswith("TP") else
+                        set("123456") if timer_pair and ref.startswith("U") else
+                        set("123") if ref.startswith("RV") else
+                        {number for _, number in PINS.get(ref[0], PASSIVE)})
             if set(pins) != expected:
                 raise ValueError(f"Unexpected pin set on {ref}.")
             ref = None
@@ -60,16 +71,34 @@ def read_orcad(text, *, timer_pair=False):
     return parts
 
 
-def export_orcad(data, *, timer_pair=False):
+def include_fixture_testpoints(data):
+    """Toggle only the three authored testpoints' board flags in the audit copy."""
+    seen, result = set(), []
+    for line in data.splitlines(keepends=True):
+        match = re.search(rb'\(property "Reference" "(TP[123])" ', line)
+        if match and re.match(rb'\s*\(symbol \(lib_id "(?:Fixture|C2DSP_Compressor):Port"\)', line):
+            ref = match[1].decode("ascii")
+            if ref in seen or line.count(b"(on_board no)") != 1:
+                raise ValueError("Expected one board exclusion for each fixture testpoint.")
+            seen.add(ref)
+            line = line.replace(b"(on_board no)", b"(on_board yes)", 1)
+        result.append(line)
+    if seen != set(FIXTURE_TESTPOINTS):
+        raise ValueError("Expected three authored testpoints for the OrCAD pin audit.")
+    return b"".join(result)
+
+
+def export_orcad(data, *, timer_pair=False, behavioral=False):
     with TemporaryDirectory() as tmp:
         source = Path(tmp) / "input.kicad_sch"
-        source.write_bytes(data)
+        source.write_bytes(include_fixture_testpoints(data) if behavioral else data)
         subprocess.run(
             ["kicad-cli", "sch", "export", "netlist", "--format", "orcadpcb2",
              "-o", "circuit.net", source.name],
             cwd=tmp, capture_output=True, check=True, timeout=30,
         )
-        return read_orcad((Path(tmp) / "circuit.net").read_text(), timer_pair=timer_pair)
+        return read_orcad((Path(tmp) / "circuit.net").read_text(), timer_pair=timer_pair,
+                          behavioral=behavioral)
 
 
 def matches_value(part, label):
@@ -139,10 +168,37 @@ def require_rejection(reason, reader, *args):
     raise ValueError(f"{reader.__name__} accepted a broken control.")
 
 
+def compare_behavioral(model, reference, expected_contacts):
+    if not model or model["native_pin_nets"] != {ref: pins for ref, (_, pins) in reference.items()}:
+        raise ValueError("Native behavioral pins differ from the independent OrCAD export.")
+    if sum(len(pins) for _, pins in reference.values()) != expected_contacts:
+        raise ValueError("Unexpected behavioral fixture contact count.")
+    roles = {"in": "input", "out": "output", "0": "return"}
+    for ref, net in FIXTURE_TESTPOINTS.items():
+        if reference[ref] != (net, {"1": net}) or model["native_ports"].get(net) != {
+            "reference": ref, "pin": "1", "role": roles[net],
+        }:
+            raise ValueError(f"Behavioral port {ref} differs from the independent OrCAD export.")
+    wanted = {ref.lower(): pins for ref, (_, pins) in reference.items() if ref not in FIXTURE_TESTPOINTS}
+    actual = {}
+    for line in model["translated_netlist"].splitlines()[1:-1]:
+        ref, positive, negative, _ = line.split()
+        if ref in actual:
+            raise ValueError(f"Duplicate behavioral projection for {ref}.")
+        actual[ref] = {"1": positive, "2": negative}
+    if actual != wanted:
+        raise ValueError("Translated behavioral pin groups differ from the independent OrCAD export.")
+
+
 def audit(path):
     data = path.read_bytes()
     xml = export_xml(data)
-    reference = export_orcad(data, timer_pair=path.stem == "two_timer")
+    mode = DYNAMICS.get(path.stem)
+    reference = export_orcad(data, timer_pair=path.stem == "two_timer", behavioral=mode is not None)
+    if mode:
+        reader, contacts = mode
+        compare_behavioral(reader(xml), reference, contacts)
+        return f"all {contacts} behavioral native contacts, three ports and projected pins matched OrCAD"
     pdf = path.with_suffix(".pdf")
     if path.stem.startswith("rc_ladder_"):
         _, contacts = reference["RV1"]
