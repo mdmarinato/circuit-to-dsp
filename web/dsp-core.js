@@ -51,9 +51,16 @@ const liveModels = {
       if (probe===4) return input;
       return probe ? liveKernels.Bmc011_wave_animator_triangle(phase) : output;
     },
-    source(values) {
-      return liveSources.bmc011_wave_animator.replace(/pot([ABC])( = resistance - | \+ )[0-9]+\.0/g,
+    source(values,probe=0) {
+      const source=liveSources.bmc011_wave_animator.replace(/pot([ABC])( = resistance - | \+ )[0-9]+\.0/g,
         (_,letter,sign)=>'pot'+letter+sign+values['ABC'.indexOf(letter)]*1000+'.0');
+      const expression=[null,'triangle(phaseA)','triangle(phaseB + 0.23)','triangle(phaseC + 0.51)','input'][probe];
+      // Read the selected probe before advancing phase, as the live model does.
+      return expression?source.replace(/val output = [^;]+;/,'val output = '+expression+';'):source;
+    },
+    sourceFile(probe) {
+      const suffix=['','_lfo_a','_lfo_b','_lfo_c','_in'][probe]||'';
+      return this.file+suffix;
     }
   },
   player: {

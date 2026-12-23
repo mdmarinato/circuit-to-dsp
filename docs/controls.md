@@ -15,7 +15,7 @@ Choose a category in **Circuit library**, then select a circuit. All 15 entries 
 | Wave shaping | CGS26 Analog Logic | Set B and C while A follows the input. Listen to the minimum, maximum or either inverted output. |
 | Wave shaping | NPN differential drive | Adjust the matched collector loads, gain, capacitance, temperature and tail current. Compare the signal before and after the RC load. |
 
-Open **Compare with original** alongside the bench. **Open source file** provides direct access if the publisher prevents embedding. On BMC011, Falstad and NPN drive, **Save probe WAV** follows the probe and **Download Vult** saves the current component settings. **Nominal reference** keeps the original measurements separate from edits.
+Open **Compare with original** alongside the bench. **Open source file** provides direct access if the publisher prevents embedding. On BMC011, Falstad and NPN drive, **Save probe WAV** follows the probe and **Download Vult** saves the current component settings. On BMC011 it also follows the selected probe; LFO and IN downloads are named separately from OUT. **Nominal reference** keeps the original measurements separate from edits.
 
 Use **Audit** to jump to the Inspector for the current circuit. Select **Components** to check labels and **Validation** to inspect the available comparisons. The diagram uses electrical symbols for resistors, capacitors, inductors and diodes. Select a node to change the listening probe. Hover, focus or tap a **?** for help and related guides. Press Escape to close it.
 

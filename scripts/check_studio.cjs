@@ -59,6 +59,53 @@ async function checkToneAliasing(page) {
   }
 }
 
+async function checkBmcProbeExport(browser,url) {
+  const page=await browser.newPage();
+  const os=require("node:os"), path=require("node:path"), {execFileSync}=require("node:child_process");
+  const temp=fs.mkdtempSync(path.join(os.tmpdir(),"c2d-probe-"));
+  try {
+    await page.goto(url+"/");
+    await page.click("#pre");
+    await page.locator('[data-id="bmc011"]').press("Enter");
+    await page.waitForFunction(()=>liveSession?.mode==="module");
+    const nominal=await page.locator("#reference-source").textContent();
+    assert.equal(nominal,fs.readFileSync("web/references/bmc011_wave_animator.vult","utf8"));
+    await page.getByRole("slider",{name:"Pot B",exact:true}).press("Home");
+    for (const [i,suffix] of ["lfo_a","lfo_b","lfo_c","in"].entries()) {
+      await page.selectOption("#osc-output",{index:i+1});
+      const pending=page.waitForEvent("download");
+      await page.click("#export");
+      const downloaded=await pending;
+      const name=`bmc011_wave_animator_${suffix}.vult`;
+      assert.equal(downloaded.suggestedFilename(),name);
+      const source=path.join(temp,name);
+      fs.copyFileSync(await downloaded.path(),source);
+      const code=execFileSync("node_modules/.bin/vultc",["-jscode","-samplerate","48000",source],{encoding:"utf8"});
+      const kernel={abs:Math.abs,real:Number};
+      new Function(code).call(kernel);
+      const processKey=`Bmc011_wave_animator_${suffix}_process`;
+      const state=kernel[processKey+"_init"]?.();
+      const process=kernel[processKey].bind(kernel);
+      const {input,measured}=await page.evaluate(()=>{
+        const next=makeVoice(liveSession), dt=liveSession.pitch/48000;
+        let phase=0;
+        const input=Array.from({length:480},()=>{
+          const v=studioTone(liveSession.wave,phase,dt)*liveSession.amplitude;
+          phase=(phase+dt)%1;
+          return v;
+        });
+        return {input,measured:Array.from({length:480},next)};
+      });
+      const error=Math.max(...measured.map((v,i)=>Math.abs(v-(state===undefined
+        ?process(input[i]):process(state,input[i])))));
+      assert.ok(error<1e-12,"Downloaded "+suffix+" must match the live probe, error "+error);
+    }
+  } finally {
+    fs.rmSync(temp,{recursive:true,force:true});
+    await page.close();
+  }
+}
+
 async function studioResponse(page, netlist, kernel) {
   return page.evaluate(({ netlist, kernel, rate }) => {
     fs = rate;
@@ -374,6 +421,7 @@ async function main() {
   try {
     await require("./check_player.cjs")(browser, url);
     await require("./check_music.cjs")(browser,url);
+    await checkBmcProbeExport(browser,url);
     await checkStandaloneImports(browser);
     await auditMobileAccessibility(browser);
     await checkRunSelectionRecovery(browser);
