@@ -193,6 +193,7 @@
   <div class="import-actions">
     <a id="generated-synth-wav" download="schmitt-preview.wav">Download WAV</a>
     <a id="generated-synth-c" download="schmitt-audio.c">Download C99</a>
+    <a id="generated-voice-c" download="schmitt-instrument.c" hidden>Download playable C99</a>
     <a id="generated-synth-record" download="schmitt-conversion.json">Download conversion record</a>
   </div>
   <p id="generated-audio-scope"></p>
@@ -2001,7 +2002,7 @@ function releaseGeneratedMedia(){
     audio.removeAttribute('src');
     audio.load();
   }
-  for(const selector of ['#generated-synth-wav','#generated-synth-c','#generated-synth-record','#generated-dry-wav'])
+  for(const selector of ['#generated-synth-wav','#generated-synth-c','#generated-voice-c','#generated-synth-record','#generated-dry-wav'])
     $(selector).removeAttribute('href');
   for(const url of synthUrls)URL.revokeObjectURL(url);
   synthUrls=[];
@@ -2021,24 +2022,27 @@ async function generatedSynthBytes(model,file){
   const dryBytes=model.kind==='generated_compressor'?decode(model.dry_wav):null;
   const source=new TextEncoder().encode(model.c_source);
   const keyboard=model.kind==='generated_schmitt'?decode(model.keyboard_fourier_f32le):null;
+  const voice=keyboard?new TextEncoder().encode(model.voice_c_source):null;
   if(!globalThis.crypto?.subtle)throw Error('Use HTTPS or local Studio to verify generated files.');
-  const [inputHash,cHash,wavHash,dryHash,keyboardHash]=await Promise.all([
+  const [inputHash,cHash,wavHash,dryHash,keyboardHash,voiceHash]=await Promise.all([
     file.arrayBuffer().then(digest),digest(source),digest(bytes),
-    dryBytes?digest(dryBytes):null,keyboard?digest(keyboard):null
+    dryBytes?digest(dryBytes):null,keyboard?digest(keyboard):null,voice?digest(voice):null
   ]);
   if(inputHash!==model.source_sha256 || cHash!==model.c_sha256 || wavHash!==model.wav_sha256 ||
       (dryBytes && dryHash!==model.dry_wav_sha256) ||
-      (keyboard && keyboardHash!==model.keyboard_sha256))
+      (keyboard && keyboardHash!==model.keyboard_sha256) ||
+      (voice && voiceHash!==model.voice_c_sha256))
     throw Error('Generated audio files did not match their conversion record.');
-  return {bytes,source,dryBytes,partials:keyboard?schmittKeys.readPartials(keyboard):null};
+  return {bytes,source,dryBytes,voice,partials:keyboard?schmittKeys.readPartials(keyboard):null};
 }
-function showGeneratedSynth(model,{bytes,source,dryBytes,partials},userWav=false){
+function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice},userWav=false){
   releaseGeneratedMedia();
   const isCompressor=model.kind==='generated_compressor';
   const record={...model};
   delete record.wav;
   delete record.dry_wav;
   delete record.keyboard_fourier_f32le;
+  delete record.voice_c_source;
   generatedKeys.set(partials);
   delete record.c_source;
   synthUrls=[
@@ -2060,6 +2064,13 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials},userWav=false
   generatedSynthAudio.src=$('#generated-synth-wav').href=synthUrls[0];
   generatedSynthAudio.setAttribute('aria-label',isCompressor?(userWav?'Processed user audio':'Processed compressor test signal'):'Generated oscillator preview');
   $('#generated-synth-c').href=synthUrls[1];
+  $('#generated-synth-c').textContent=isCompressor?'Download C99':'Download fixed-pitch C99';
+  $('#generated-voice-c').hidden=!voice;
+  if(voice){
+    const url=URL.createObjectURL(new Blob([voice],{type:'text/plain'}));
+    synthUrls.push(url);
+    $('#generated-voice-c').href=url;
+  }
   $('#generated-synth-record').href=synthUrls[2];
   const stem=isCompressor?'compressor':'schmitt';
   $('#generated-synth-wav').download=stem+(isCompressor?'-wet.wav':'-preview.wav');
@@ -2072,7 +2083,7 @@ function showGeneratedSynth(model,{bytes,source,dryBytes,partials},userWav=false
   $('#generated-synth-summary').textContent=params+' · '+(model.sample_rate_hz/1000)+' kHz · '+model.duration_s+' s';
   $('#generated-audio-scope').textContent=isCompressor?
     ('Generic mono compressor on '+(userWav?'your WAV':'a built-in test signal')+', not an optical hardware model or plugin. The previous circuit remains available.'):
-    'The WAV and C99 are fixed-pitch. The Studio keyboard transposes the modeled cycle, not the electrical circuit. No hardware MIDI or plugin was generated.';
+    'The preview WAV and fixed-pitch C99 are unchanged. Playable C99 transposes the same modeled cycle as the Studio keyboard. It does not retune the electrical circuit or provide a MIDI/DAW plugin.';
   $('#generated-synth').hidden=false;
 }
 wavInput.addEventListener('change',async()=>{

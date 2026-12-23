@@ -11,6 +11,7 @@ import numpy as np
 
 from .schmitt_audio import MAX_HARMONICS, coefficient, design_audio, render_c
 from .schmitt_factory import compile_profile
+from .schmitt_voice import render_voice
 
 _SWITCH_MODEL = re.compile(rb"^[ \t]*\.model[ \t]+[^\r\n \t]+[ \t]+sw\b",
                            re.IGNORECASE | re.MULTILINE)
@@ -56,6 +57,7 @@ def synth_artifacts(data):
     scale = .6 / sum(2 * abs(c) for c in partials)
     instrument = b"".join(struct.pack("<ff", 2 * scale * c.real, -2 * scale * c.imag)
                           for c in partials)
+    voice = render_voice(instrument)
     return {
         "kind": "generated_schmitt",
         "title": "Generated Schmitt oscillator",
@@ -69,6 +71,9 @@ def synth_artifacts(data):
         "keyboard_scope": "transposed_steady_cycle_browser_only",
         "keyboard_sha256": hashlib.sha256(instrument).hexdigest(),
         "keyboard_fourier_f32le": base64.b64encode(instrument).decode("ascii"),
+        "voice_c_scope": "transposed_steady_cycle_portable_c99",
+        "voice_c_sha256": hashlib.sha256(voice.encode("ascii")).hexdigest(),
+        "voice_c_source": voice,
         "c_source": source,
         "wav": base64.b64encode(audio).decode("ascii"),
     }

@@ -1,0 +1,53 @@
+# Playable Schmitt C99
+
+Upload the [Schmitt fixture](../fixtures/factory/schmitt-oscillator.cir) in
+Studio. **Download playable C99** exports a monophonic DSP voice, separate
+from **Download fixed-pitch C99** and the preview WAV. The new export uses
+the same 256 binary32 Fourier coefficient pairs as the browser keyboard.
+Its conversion record lists both the Fourier digest and the playable-C
+digest. The export transposes the loaded steady-state Schmitt cycle; it
+does not retune the original timing circuit or generate a plugin.
+
+The engine supports MIDI note numbers 48–96 at sample rates from 44,100
+to 96,000 Hz. A host supplies note events and plays the returned mono
+samples. It computes the cutoff and taper per note, starting at 40% of the
+sample rate and reaching zero by 45%. To keep the sample path constant-time,
+it fills an 8,192-point float lookup table off the audio thread, then
+interpolates between adjacent points. The browser uses its own Web Audio
+oscillator; their steady-state pitch and timbre are comparable, but their
+phase, envelopes and exact samples are not a compatibility contract.
+
+Minimal host integration (include the generated source in one translation
+unit; link with `-lm`):
+
+```c
+#include "schmitt-instrument.c"
+
+static SchmittNote a4;
+static SchmittKeys voice;
+
+int prepare(double rate) {  /* not on the audio thread */
+    return schmitt_keys_init(&voice, rate) &&
+           schmitt_keys_prepare(&a4, 69, rate);
+}
+
+void audio_note_on(void) { schmitt_keys_on(&voice, &a4); }
+void audio_note_off(void) { schmitt_keys_off(&voice); }
+double audio_sample(void) { return schmitt_keys_next(&voice); }
+```
+
+A first note ramps in over about 8 ms; Note Off ramps to silence over about
+18 ms. A pitch change uses a 3 ms crossfade. If another pitch arrives
+during that crossfade, `schmitt_keys_on` returns 0 and the host should
+keep the latest requested note and retry. Apply note ownership (e.g. last
+held key) and discard stale commands in the host; Note Off closes the
+current gate. Do not rewrite or destroy a note table in use. Publish
+prepared tables with the host's normal synchronization, and check
+`schmitt_keys_in_use` from the audio thread before reclaiming an old
+table. The C99 source does not provide cross-thread synchronization.
+
+The browser regression downloads and compiles the actual export, checks
+its exact Fourier data against the browser payload and measures steady
+tones at three pitches and three sample rates. It also checks the release,
+pitch changes, and block partitioning. These tests are not a hardware or
+DAW certification.

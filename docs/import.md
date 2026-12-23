@@ -61,7 +61,8 @@ on-screen keyboard and hold the labeled keys or click them. The keyboard
 transposes the loaded steady-state cycle in the browser, using up to 256
 partials and tapering high harmonics for each pitch and sample rate. It is
 monophonic, with last-note priority and short attack/release ramps. This
-transposition does not change the electrical circuit or the fixed-pitch export.
+transposition does not change the electrical circuit or the fixed-pitch export. For note and gate control
+outside Studio, use [Download playable C99](factory-schmitt-voice.md).
 The conversion record identifies the source, WAV, C and browser Fourier data.
 See the [Web Audio definition of PeriodicWave](https://www.w3.org/TR/webaudio/#PeriodicWave)
 for the cosine/sine convention. This does not execute uploaded decks or compile

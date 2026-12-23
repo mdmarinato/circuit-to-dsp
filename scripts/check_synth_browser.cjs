@@ -9,6 +9,7 @@ const { createHash } = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
+const os = require("node:os");
 
 const [url, source] = process.argv.slice(2);
 assert.ok(url && source, "Pass the local Studio URL and original Schmitt .cir path");
@@ -201,6 +202,8 @@ function checkWav(bytes) {
     const wav = await download(controls.wav, ".wav");
     const wave = checkWav(wav.bytes);
     const c = await download(controls.c, ".c");
+    const voice = await download(page.locator("#generated-voice-c"), ".c");
+    assert.notDeepEqual(voice.bytes,c.bytes);
     const recordDownload = await download(page.locator("#generated-synth-record"), ".json");
     const record = JSON.parse(recordDownload.bytes.toString());
     assert.equal(record.source_sha256,hash(original));
@@ -208,6 +211,23 @@ function checkWav(bytes) {
     assert.equal(record.wav_sha256,hash(wav.bytes));
     assert.equal(record.keyboard_sha256,hash(Buffer.from(payload.keyboard_fourier_f32le,"base64")));
     assert.ok(!("keyboard_fourier_f32le" in record));
+    assert.ok(!("voice_c_source" in record));
+    assert.equal(record.voice_c_sha256,hash(voice.bytes));
+    assert.match(voice.bytes.toString(),new RegExp(record.keyboard_sha256));
+    const dir=fs.mkdtempSync(path.join(os.tmpdir(),"c2d-voice-"));
+    try {
+      const fourier=path.join(dir,"partials.f32le");
+      fs.writeFileSync(fourier,Buffer.from(payload.keyboard_fourier_f32le,"base64"));
+      const native=JSON.parse(execFileSync(process.env.PYTHON || "python",
+        ["scripts/check_schmitt_voice.py",voice.downloadPath,fourier],{encoding:"utf8"}));
+      assert.equal(native.length,spectrum.length);
+      for(const [i,point] of native.entries()) {
+        assert.equal(point.hz,spectrum[i].f);
+        assert.equal(point.rate,spectrum[i].sr);
+        assert.ok(Math.abs(point.peak - .7*spectrum[i].peak)<.02);
+      }
+      console.log(JSON.stringify({native},null,2));
+    } finally { fs.rmSync(dir,{recursive:true,force:true}); }
     const code = c.bytes.toString("ascii");
     assert.match(code, /\bschmitt_audio_init\s*\(/);
     assert.match(code, /\bschmitt_audio_next\s*\(/);
@@ -225,6 +245,7 @@ function checkWav(bytes) {
     await controls.panel.waitFor({ state: "hidden" });
     await page.keyboard.up("a");
     await silent();
+    assert.equal(await page.locator("#generated-voice-c").getAttribute("href"),null);
     assert.ok(await controls.audio.isHidden() && await controls.wav.isHidden() && await controls.c.isHidden());
     assert.ok(await controls.audio.evaluate(el => !el || el.paused),
       "the rejected upload must not leave the old generated audio playing");
@@ -240,7 +261,7 @@ function checkWav(bytes) {
     await page.route(pattern,async route=>{
       const response=await route.fetch();
       const model=await response.json();
-      model.keyboard_sha256="0".repeat(64);
+      model.voice_c_sha256="0".repeat(64);
       await route.fulfill({response,json:model});
     });
     await controls.input.setInputFiles({ name: "tampered-paired-result.cir", mimeType: "text/plain", buffer: original });
