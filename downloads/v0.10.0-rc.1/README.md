@@ -1,0 +1,22 @@
+# Circuit2DSP 0.10.0-rc.1
+
+This is a prerelease for evaluating the circuit factory locally, not a
+replacement for the stable 0.9.1 release or an update to the public Studio.
+
+## What's new
+
+- Audition recognized Schmitt oscillators as playable keyboard instruments and build the same generated voice locally as a monophonic MIDI CLAP.
+- Compare dry and processed WAVs with the generated compressor, diode drive, and two-reservoir leveler. The original leveler also has local VST3 and CLAP builds.
+- Start a local plugin build from the exact verified original circuit. A rejected, canceled, or obsolete upload does not discard the current generated preview or WAV.
+- Import qualified native KiCad XML and passive KiCad SPICE exports; choose signal ports when the exact names are nonstandard. Raster and PCB images remain review-only unless corroborated. A visual candidate is not a verified netlist.
+- Verify representations and audio with independent local reference checks. See the [factory coverage matrix](https://github.com/mdmarinato/circuit-to-dsp/blob/v0.10.0-rc.1/docs/factory-coverage.md).
+
+## Try the preview
+
+1. Check the source archive against `SHA256SUMS.txt`.
+2. Run the application locally using the [build guide](https://github.com/mdmarinato/circuit-to-dsp/blob/v0.10.0-rc.1/docs/build.md). Try `fixtures/factory/schmitt-oscillator.cir` and `fixtures/factory/two-reservoir-leveler.cir`.
+3. In the generated preview, use **Build a plugin locally**, then follow the [plugin guide](https://github.com/mdmarinato/circuit-to-dsp/blob/v0.10.0-rc.1/docs/plugins.md). No native plugin binaries are bundled.
+
+Qualification covers the named profiles in software only. It does not imply
+conversion of arbitrary photos, physical circuit equivalence, a commercial
+compressor clone, or certified DAW compatibility.

@@ -4,6 +4,15 @@
 
 ## Unreleased
 
+## 0.10.0-rc.1 · 2026-12-23
+
+- Audition and export supported oscillator, compressor, diode-drive and leveler profiles from the circuit factory.
+- Build a Schmitt MIDI CLAP or a native leveler effect from the verified circuit downloaded in Studio.
+- Expand native KiCad import and signed raster inspection without treating visual candidates as verified connections.
+- Preserve generated audio and its source when a replacement upload does not complete.
+
+See the [preview notes](downloads/v0.10.0-rc.1/README.md).
+
 ## 0.9.1 · 2026-12-23
 
 - Export the selected BMC011 listening probe as Vult. LFO A/B/C and IN have distinct compiler-compatible filenames; the default OUT export is unchanged.
