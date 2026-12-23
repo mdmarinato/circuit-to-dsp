@@ -503,6 +503,7 @@ window.music = (() => {
     return Array.from({length:buffer.numberOfChannels},(_,i)=>buffer.getChannelData(i));
   }
   startButton.onclick=async()=>{
+    pauseGeneratedSynth();
     stopProbeListening();
     stopLive();stopComparison();referenceAudio.pause();stop();
     const s=active={mode:mode.value,channels:+$('#channels').value,cursor:0};

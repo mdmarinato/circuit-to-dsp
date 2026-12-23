@@ -235,6 +235,7 @@ $('#stop').onclick=stopComparison;
 for (const button of trackButtons) button.onclick=async()=>{
   if (!pair) return;
   window.music?.stop();
+  if(typeof pauseGeneratedSynth==='function')pauseGeneratedSynth();
   stopProbeListening();
   const token=comparisonToken, request=++playbackRequest;
   comparisonAudio ??= new AudioContext();

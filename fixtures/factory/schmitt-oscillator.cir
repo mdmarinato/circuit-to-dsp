@@ -1,0 +1,9 @@
+Original 1 V Schmitt relaxation fixture (not a hardware recreation)
+VDD supply 0 1
+RP supply square 100
+RT square ramp 10k
+CT ramp 0 100n ic=0.4
+S1 square 0 ramp 0 SCH OFF
+.model SCH SW (RON=1m ROFF=1e12 VT=0.5 VH=0.1)
+.tran 0.25u 10m 0 0.25u uic
+.end

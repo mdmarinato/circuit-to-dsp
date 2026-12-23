@@ -47,3 +47,17 @@ For netlists containing an unknown diode model, bipolar transistor (`Q`), JFET (
 4. Choose **Load circuit and export Vult**. The server checks the reviewed paths against the scan before generating code.
 
 If a pin is open or a value remains uncertain, use a clearer drawing or a verified netlist. [Scan benchmarks](scans.md) · [Supported models](validation.md#verified-coverage)
+
+### Generated oscillator pilot
+
+Server-backed Studio can recognize the included
+[grounded Schmitt RC fixture](../fixtures/factory/schmitt-oscillator.cir) and
+supported literal component variants by inspection of a SPICE netlist. Choose
+**Convert circuit**, select the `.cir` file, and listen to the two-second preview
+or download the corresponding C99 source and conversion record. The preview
+and C share a 48 kHz anti-aliased, fixed-pitch audio tap. WAV has an additional
+short fade at its boundaries. The record binds the original bytes and two
+artifacts to their SHA-256 digests. This does not execute uploaded decks or
+compile user code. The electrical model and output tap are separate; a
+successful preview does not certify arbitrary analog circuits, hardware
+measurements, MIDI support or a DAW plugin.
