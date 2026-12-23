@@ -42,11 +42,11 @@ def main():
                        capture_output=True,text=True).stdout.strip()
     dirty=subprocess.run(["git","status","--porcelain"],cwd=ROOT,check=False,
                          capture_output=True,text=True).stdout
-    def run(name,command,env=None):
+    def run(name,command,env=None, executable=sys.executable):
         log=out/(name+".log")
         with log.open("xb") as stream:
             try:
-                proc=subprocess.run([sys.executable,*command],cwd=ROOT,env=env,
+                proc=subprocess.run([executable,*command],cwd=ROOT,env=env,
                                     stdout=stream,stderr=subprocess.STDOUT,timeout=240)
                 rc=proc.returncode
             except (OSError,subprocess.TimeoutExpired) as exc:
@@ -58,6 +58,7 @@ def main():
 
     for name,command in CHECKS:
         run(name,command)
+    run("keyboard_startup",("--test","tests/test_schmitt_keys.cjs"),executable="node")
     run("matrix",("scripts/check_factory_matrix.py","--probe-raster","--verify-vult",
                   "--report",str(out/"coverage.json")))
     if (out/"coverage.json").exists():

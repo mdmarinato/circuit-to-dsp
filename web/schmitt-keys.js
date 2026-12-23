@@ -1,7 +1,7 @@
 /* Browser-only transposition of the recognized Schmitt oscillator cycle. */
 (function (root) {
   'use strict';
-  const partialCount=256;
+  const partialCount=256, startTimeoutMs=3000;
   const keys=['KeyA','KeyW','KeyS','KeyE','KeyD','KeyF','KeyT','KeyG','KeyY','KeyH','KeyU','KeyJ','KeyK'];
   const notes=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B','C'];
   const hz=midi=>440*2**((midi-69)/12);
@@ -44,7 +44,7 @@
   function mount(panel,beforeSound) {
     const keyboard=panel.querySelector('[data-keys]'), status=panel.querySelector('[data-keys-status]');
     const oct=panel.querySelector('select');
-    let partials, context, voice, token=0, held=new Map(), tap;
+    let partials, context, voice, token=0, held=new Map(), tap, cancelStart;
     const buttons=keys.map((code,index)=>{
       const el=document.createElement('button');
       el.type='button';
@@ -53,10 +53,9 @@
       el.addEventListener('click',()=>{
         if(!partials)return;
         keyboard.focus();
-        clearTimeout(tap);
+        clearTimeout(tap); tap=undefined;
         held.delete('tap'); held.set('tap',index);
         update();
-        tap=setTimeout(()=>release('tap'),260);
       });
       keyboard.append(el);
       return el;
@@ -82,26 +81,55 @@
         button.title=label(i);
       });
     }
+    function clearStart(){
+      if(cancelStart)cancelStart();
+      cancelStart=undefined;
+    }
+    function waitForAudio(ctx){
+      const resume=ctx.resume();
+      return new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(Error('Audio start timed out.')),startTimeoutMs);
+        cancelStart=()=>{clearTimeout(timer);resolve(false);};
+        resume.then(
+          ()=>{clearTimeout(timer);resolve(true);},
+          error=>{clearTimeout(timer);reject(error);}
+        );
+      });
+    }
     function stop(){
-      ++token; clearTimeout(tap); held.clear(); endVoice(); draw();
+      ++token; clearStart(); clearTimeout(tap); tap=undefined; held.clear(); endVoice(); draw();
       status.textContent='';
     }
     async function update(){
-      const index=[...held.values()].at(-1);
+      const [id,index]=[...held.entries()].at(-1) || [];
       const version=++token;
+      clearStart();
       if(index===undefined){endVoice();draw();status.textContent='';return;}
       const midi=(Number(oct.value)+1)*12+index;
+      let startingContext;
       try{
         beforeSound();
-        context ||= new AudioContext({latencyHint:'interactive'});
-        await context.resume();
-        if(version!==token || !partials)return;
+        startingContext=context ||= new AudioContext({latencyHint:'interactive'});
+        if(context.state!=='running')status.textContent='Starting keyboard audio…';
+        if(!await waitForAudio(startingContext) || version!==token || !partials)return;
+        clearStart();
+        if(startingContext.state!=='running')throw Error('Audio did not start.');
         endVoice();
-        voice=connect(context,partials,midi);
+        voice=connect(startingContext,partials,midi);
         draw(index);
         status.textContent=label(index);
+        if(id==='tap' && tap===undefined){
+          tap=setTimeout(()=>{tap=undefined;release('tap');},260);
+        }
       }catch(_){
-        if(version===token){stop();status.textContent='Could not start keyboard audio. Try again.';}
+        if(version!==token)return;
+        stop();
+        if(context && context===startingContext){
+          const failed=context;
+          context=undefined;
+          if(failed.state!=='closed')failed.close().catch(()=>{});
+        }
+        status.textContent='Could not start keyboard audio. Try again.';
       }
     }
     function release(id){
@@ -116,6 +144,8 @@
       if(!partials || index<0 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.isComposing)return;
       e.preventDefault();
       if(e.repeat || held.has(e.code))return;
+      // A tap that never sounded must not start later after a physical key.
+      if(tap===undefined)held.delete('tap');
       held.set(e.code,index);
       update();
     });
