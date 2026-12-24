@@ -1,9 +1,13 @@
 """Offline-only proof for an explicitly ideal one-output RC oscillator."""
 
-from dataclasses import dataclass
+import argparse
+from dataclasses import asdict, dataclass
 from hashlib import sha256
+import json
 from math import isfinite, log1p
+from pathlib import Path
 import re
+import sys
 
 PROFILE = "c2d.ideal_bipolar_rc.v1"
 RATES = {44100, 48000, 96000}
@@ -96,3 +100,28 @@ double c2d_ideal_bipolar_next(C2DIdealBipolar *state)
     return output;
 }}
 """
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path, help="Local explicitly ideal lab text")
+    parser.add_argument("--emit-c", action="store_true", help="Print bounded numerical C99 to stdout")
+    parser.add_argument("--sample-rate", type=int, choices=sorted(RATES), default=48000)
+    args = parser.parse_args(argv)
+    try:
+        with args.source.open("rb") as stream:
+            raw = stream.read(1025)
+        if args.emit_c:
+            sys.stdout.write(emit_ideal_bipolar_c(raw, sample_rate=args.sample_rate))
+        else:
+            model = read_ideal_bipolar(raw)
+            report = {"profile": PROFILE, **asdict(model), "frequency_hz": model.frequency_hz,
+                      "scope": "offline numerical steady state, one unloaded output relative to 0"}
+            print(json.dumps(report, indent=2))
+    except (OSError, ValueError) as exc:
+        parser.exit(2, f"Ideal bipolar lab: {exc}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

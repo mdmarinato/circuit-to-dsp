@@ -2,10 +2,12 @@
 
 import ctypes
 import hashlib
+import json
 import math
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -46,6 +48,21 @@ class State(ctypes.Structure):
 
 
 class IdealBipolarTest(unittest.TestCase):
+    def test_dedicated_lab_command_exports_only_declared_text(self):
+        with TemporaryDirectory() as tmp:
+            fixture = Path(tmp) / "ideal.txt"
+            fixture.write_bytes(SOURCE)
+            args = [sys.executable, "-m", "circuit2vult.ideal_bipolar", str(fixture)]
+            receipt = json.loads(subprocess.check_output(args, timeout=5))
+            self.assertEqual(receipt["source_sha256"], hashlib.sha256(SOURCE).hexdigest())
+            c_code = subprocess.check_output(args + ["--emit-c", "--sample-rate", "96000"], text=True, timeout=5)
+            self.assertEqual(c_code, emit_ideal_bipolar_c(SOURCE, sample_rate=96000))
+            fixture.write_bytes(SOURCE + b"r_load OUT 0 1000\n")
+            refused = subprocess.run(args + ["--emit-c"], capture_output=True, timeout=5)
+            self.assertEqual(refused.returncode, 2)
+            self.assertEqual(refused.stdout, b"")
+            self.assertIn(b"Expected the exact explicit ideal bipolar profile", refused.stderr)
+
     def test_ideal_threshold_period_and_source(self):
         result = read_ideal_bipolar(SOURCE)
         self.assertEqual(result.source_sha256, hashlib.sha256(SOURCE).hexdigest())

@@ -2,7 +2,7 @@
 
 This offline proof has **one unloaded output, OUT relative to 0**,
 and no external input. It is not a CircuitJS or SPICE import, not
-a physical op-amp model, and not connected to Studio, CLI conversion,
+a physical op-amp model, and not connected to Studio, general conversion,
 plugin export, or listening. It writes no audio.
 
 The profile is six typed records after the exact marker. This independently
@@ -30,9 +30,12 @@ There is no slew, output loading, overshoot, or antialiasing model.
 For local code use, `read_ideal_bipolar(raw_bytes)` reports the source
 digest, threshold, and frequency; `emit_ideal_bipolar_c(raw_bytes,
 sample_rate=48000)` returns C99 source without writing any file.
-Run the numerical regression with:
+Save the typed example above as `ideal-bipolar.txt`. For the local receipt,
+C99 on stdout, and numerical regression:
 
 ```sh
+python -m circuit2vult.ideal_bipolar ideal-bipolar.txt
+python -m circuit2vult.ideal_bipolar ideal-bipolar.txt --emit-c --sample-rate 48000
 PYTHONPATH=tests:. python -m unittest test_ideal_bipolar
 ```
 
