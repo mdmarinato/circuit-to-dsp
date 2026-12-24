@@ -1,0 +1,75 @@
+{
+  "scope": "DC operating point only; no hardware measurement, AC or DSP",
+  "revision": "5e969bc8434f8be733b37777bc94b46784618f52",
+  "input_sha256": {
+    "amps/5f1/netlist.cir": "aa7f34e11409c53422f91ef9ea5cab9d79caefbff54ee55c4c2dd271bdc2948f",
+    "amps/5f1/voltages.yaml": "3c8d01a26bef661151078054648c1d26cb9db11a06377c293a64d07923c6e275",
+    "models/12ax7.inc": "e1203ef10a839336abd47c4c9778f6af861caae78ffaee2c95868328f2aa9ed8",
+    "models/6v6gt.inc": "7b99177048b2257eb777cf4a77bbdb0cfeaeced7c4a8c2a57a9cc72c9b289c83"
+  },
+  "simulator": "ngspice-44.2 shared library",
+  "temperature_c": 27,
+  "imposed_bp1_v": 340,
+  "probes": {
+    "bp2": {
+      "chart_v": 295,
+      "acceptance_pct": 5,
+      "nominal_v": 291.530044,
+      "mutant_v": 299.93062,
+      "nominal_pass": true,
+      "mutant_pass": true
+    },
+    "bp3": {
+      "chart_v": 250,
+      "acceptance_pct": 5,
+      "nominal_v": 252.117387,
+      "mutant_v": 110.707163,
+      "nominal_pass": true,
+      "mutant_pass": false
+    },
+    "p1a": {
+      "chart_v": 150,
+      "acceptance_pct": 20,
+      "nominal_v": 163.856655,
+      "mutant_v": 68.11644,
+      "nominal_pass": true,
+      "mutant_pass": false
+    },
+    "p1b": {
+      "chart_v": 150,
+      "acceptance_pct": 20,
+      "nominal_v": 161.22968,
+      "mutant_v": 67.287223,
+      "nominal_pass": true,
+      "mutant_pass": false
+    },
+    "k1a": {
+      "chart_v": 1.5,
+      "acceptance_pct": 20,
+      "nominal_v": 1.323911,
+      "mutant_v": 0.638861,
+      "nominal_pass": true,
+      "mutant_pass": false
+    },
+    "k1b": {
+      "chart_v": 1.5,
+      "acceptance_pct": 20,
+      "nominal_v": 1.276295,
+      "mutant_v": 0.609727,
+      "nominal_pass": true,
+      "mutant_pass": false
+    },
+    "k2": {
+      "chart_v": 18,
+      "acceptance_pct": 20,
+      "nominal_v": 18.028419,
+      "mutant_v": 18.63308,
+      "nominal_pass": true,
+      "mutant_pass": true
+    }
+  },
+  "mutant": "R11 only, 22k to 220k",
+  "bp3_mutant_minus_nominal_v": -141.410224,
+  "nominal_replay_max_error_v": 0.0,
+  "missing_model_rejected_before_simulation": "models/6v6gt.inc"
+}

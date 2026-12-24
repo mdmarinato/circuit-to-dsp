@@ -34,13 +34,22 @@ class SchematicTestBank(TestCase):
         with self.assertRaisesRegex(ValueError, "SHA-256"):
             validate(variant, self.ids)
 
-    def test_exploratory_sources_are_opt_in_and_not_qualified(self):
+    def test_exploratory_sources_are_opt_in_and_dc_is_not_dsp_qualification(self):
         extra = json.loads((ROOT / "database/exploratory-schematic-cases.json").read_bytes())
         ids = {source["id"] for source in extra["sources"]}
         self.assertFalse(ids & self.ids)
         cases = validate(extra, ids)
         for case in cases:
-            self.assertEqual(case["state"], "planned")
+            if case["id"] == "codex-5f1-chart":
+                self.assertEqual(case["state"], "observed_dc")
+                report = json.loads((ROOT / case["repo_evidence"][0]).read_bytes())
+                self.assertIn("no hardware measurement, AC or DSP", report["scope"])
+                self.assertEqual(len(report["probes"]), 7)
+                self.assertTrue(all(row["nominal_pass"] for row in report["probes"].values()))
+                self.assertFalse(report["probes"]["bp3"]["mutant_pass"])
+                self.assertLess(report["bp3_mutant_minus_nominal_v"], 0)
+            else:
+                self.assertEqual(case["state"], "planned")
             self.assertTrue(case["positive_probe"])
             self.assertTrue(case["falsifier"])
 

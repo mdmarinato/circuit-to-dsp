@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "audit_date": "2026-12-23",
-  "assets_policy": "Scout queue. Public references and test hypotheses only; no downloaded source files, rights grants, automatic tests, or Studio entries.",
+  "assets_policy": "Public source references and opt-in bench evidence only; no vendored source files, rights grants, or Studio entries.",
   "sources": [
     {
       "id": "circuit-codex",
@@ -27,7 +27,7 @@
       "id": "codex-5f1-chart",
       "source_id": "circuit-codex",
       "title": "Circuit Codex 5F1: DC before audio",
-      "state": "planned",
+      "state": "observed_dc",
       "queue_priority": 1,
       "assets": [
         {
@@ -45,22 +45,31 @@
         {
           "format": "measurement_data",
           "url": "https://github.com/TheAnalogMaker/circuit-codex/blob/5e969bc8434f8be733b37777bc94b46784618f52/amps/5f1/voltages.yaml",
-          "selector": "Transcribed published nominal chart, not a fresh measurement"
+          "selector": "Transcribed published nominal chart, not a fresh measurement",
+          "sha256": "3c8d01a26bef661151078054648c1d26cb9db11a06377c293a64d07923c6e275"
         },
         {
           "format": "spice_model",
           "url": "https://github.com/TheAnalogMaker/circuit-codex/blob/5e969bc8434f8be733b37777bc94b46784618f52/models/12ax7.inc",
-          "selector": "Published tube models",
+          "selector": "Published 12AX7 SPICE model",
           "sha256": "e1203ef10a839336abd47c4c9778f6af861caae78ffaee2c95868328f2aa9ed8"
+        },
+        {
+          "format": "spice_model",
+          "url": "https://github.com/TheAnalogMaker/circuit-codex/blob/5e969bc8434f8be733b37777bc94b46784618f52/models/6v6gt.inc",
+          "selector": "Published 6V6GT SPICE model",
+          "sha256": "7b99177048b2257eb777cf4a77bbdb0cfeaeced7c4a8c2a57a9cc72c9b289c83"
         }
       ],
       "application": "Active tube drive: first DC-bias oracle, then a separate AC/nonlinear comparison before local plugin work.",
-      "observed": "Pinned schematic/model/voltage-data paths inspected; no Circuit2DSP conversion or host test. The nominal chart gives a 12AX7 plate and cathode target. Upstream meta marks its chart gate verified; this is not a Circuit2DSP pass.",
-      "next_gate": "Run an isolated model against the chart using declared tolerances and reference conditions, and reject a missing model include.",
-      "positive_probe": "5f1_chart_dc: check B+2/B+3 and declared 12AX7 plate/cathode values against the published chart.",
+      "observed": "External DC-only model rerun in ngspice 44.2: 7/7 declared points passed, R11 variant failed 5/7 with B+3 down 141.410224 V, and omitting the 6V6GT model was blocked before simulation. No AC, DSP, or new hardware measurement.",
+      "next_gate": "Require a separately attributed, runnable AC/transient reference and small-signal gain/roll-off and overload tests before designing a local DSP or POC panel.",
+      "positive_probe": "5f1_chart_dc: check B+2/B+3, four 12AX7 electrodes and the 6V6GT cathode against the published chart. B+1 is imposed and excluded.",
       "falsifier": "Increase the declared screen-to-preamp dropper resistance in a separate simulated control: B+3 must fall and chart comparison must fail.",
       "reuse": "[Upstream terms](https://github.com/TheAnalogMaker/circuit-codex/blob/5e969bc8434f8be733b37777bc94b46784618f52/README.md#licensing): MIT pipeline, CC BY-SA 4.0 amp data, CC0 authored models. Rights of underlying published charts are separate; no raw assets included.",
-      "repo_evidence": []
+      "repo_evidence": [
+        "docs/evidence/codex-5f1-dc-2026-12-23.json"
+      ]
     },
     {
       "id": "windfisch-vco-heldout",
