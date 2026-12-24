@@ -1,0 +1,182 @@
+{
+  "schema": "c2d.cmos_startup_topology.v1",
+  "supply_v": 4.5,
+  "output": {
+    "node": "OUT",
+    "return": "0",
+    "external_load": "none"
+  },
+  "startup": {
+    "mode": "zero_charge_no_operating_point",
+    "source_mode": "declared_dc"
+  },
+  "passives": {
+    "R1": {
+      "pins": [
+        "STAGE1",
+        "TIMING"
+      ],
+      "value_si": 27000
+    },
+    "R2": {
+      "pins": [
+        "INPUT",
+        "TIMING"
+      ],
+      "value_si": 125000
+    },
+    "C1": {
+      "pins": [
+        "OUT",
+        "TIMING"
+      ],
+      "value_si": 8.2e-10
+    }
+  },
+  "mos": {
+    "P1": {
+      "level": 1,
+      "type": "PMOS",
+      "pins": {
+        "d": "STAGE1",
+        "g": "INPUT",
+        "s": "VDD",
+        "b": "VDD"
+      },
+      "geometry_si": {
+        "W": 8e-05,
+        "L": 4e-05,
+        "AD": 0.0,
+        "AS": 0.0,
+        "PD": 0.0,
+        "PS": 0.0
+      },
+      "parameters_si": {
+        "VTO": -1.1,
+        "KP": 0.003,
+        "GAMMA": 0.0,
+        "PHI": 0.7,
+        "LAMBDA": 0.02,
+        "RD": 45,
+        "RS": 0.0,
+        "IS": 1e-15,
+        "PB": 0.8,
+        "MJ": 0.45,
+        "CBD": 2e-10,
+        "CBS": 1e-10,
+        "CGSO": 1e-07,
+        "CGDO": 2e-07,
+        "CGBO": 0,
+        "TNOM_C": 27
+      }
+    },
+    "N1": {
+      "level": 1,
+      "type": "NMOS",
+      "pins": {
+        "d": "STAGE1",
+        "g": "INPUT",
+        "s": "0",
+        "b": "0"
+      },
+      "geometry_si": {
+        "W": 8e-05,
+        "L": 4e-05,
+        "AD": 0.0,
+        "AS": 0.0,
+        "PD": 0.0,
+        "PS": 0.0
+      },
+      "parameters_si": {
+        "VTO": 0.9,
+        "KP": 0.003,
+        "GAMMA": 0.0,
+        "PHI": 0.7,
+        "LAMBDA": 0.02,
+        "RD": 12,
+        "RS": 0.0,
+        "IS": 1e-15,
+        "PB": 0.8,
+        "MJ": 0.45,
+        "CBD": 2e-10,
+        "CBS": 1e-10,
+        "CGSO": 1e-07,
+        "CGDO": 2e-07,
+        "CGBO": 0,
+        "TNOM_C": 27
+      }
+    },
+    "P2": {
+      "level": 1,
+      "type": "PMOS",
+      "pins": {
+        "d": "OUT",
+        "g": "STAGE1",
+        "s": "VDD",
+        "b": "VDD"
+      },
+      "geometry_si": {
+        "W": 8e-05,
+        "L": 4e-05,
+        "AD": 0.0,
+        "AS": 0.0,
+        "PD": 0.0,
+        "PS": 0.0
+      },
+      "parameters_si": {
+        "VTO": -1.1,
+        "KP": 0.003,
+        "GAMMA": 0.0,
+        "PHI": 0.7,
+        "LAMBDA": 0.02,
+        "RD": 45,
+        "RS": 0.0,
+        "IS": 1e-15,
+        "PB": 0.8,
+        "MJ": 0.45,
+        "CBD": 2e-10,
+        "CBS": 1e-10,
+        "CGSO": 1e-07,
+        "CGDO": 2e-07,
+        "CGBO": 0,
+        "TNOM_C": 27
+      }
+    },
+    "N2": {
+      "level": 1,
+      "type": "NMOS",
+      "pins": {
+        "d": "OUT",
+        "g": "STAGE1",
+        "s": "0",
+        "b": "0"
+      },
+      "geometry_si": {
+        "W": 8e-05,
+        "L": 4e-05,
+        "AD": 0.0,
+        "AS": 0.0,
+        "PD": 0.0,
+        "PS": 0.0
+      },
+      "parameters_si": {
+        "VTO": 0.9,
+        "KP": 0.003,
+        "GAMMA": 0.0,
+        "PHI": 0.7,
+        "LAMBDA": 0.02,
+        "RD": 12,
+        "RS": 0.0,
+        "IS": 1e-15,
+        "PB": 0.8,
+        "MJ": 0.45,
+        "CBD": 2e-10,
+        "CBS": 1e-10,
+        "CGSO": 1e-07,
+        "CGDO": 2e-07,
+        "CGBO": 0,
+        "TNOM_C": 27
+      }
+    }
+  }
+}
