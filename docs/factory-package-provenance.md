@@ -149,3 +149,17 @@ This is a consistency and integrity check, not an authenticity check:
 someone who can rewrite all evidence can also rewrite its hashes. It
 does not prove that tests ran, supply missing evidence, certify a
 package, or authorize a release.
+
+### Diagnose a single front before running the full gate
+
+From the checkout with the usual review dependencies available:
+
+| Command | Diagnostic scope |
+| --- | --- |
+| `python scripts/check_focus.py kicad` | Native import, passive boundaries, values and ports, and HTTP projection controls |
+| `python scripts/check_focus.py numeric` | Periodic/edge ADAA and diode numerical regressions, without Studio or playback |
+| `python scripts/check_focus.py docs` | CI's local Markdown link and anchor checker on Git-tracked files; no external URL checks |
+
+The summary is always `focused_only`. An empty or unknown selection, test
+failure, or skip is not a pass. Use the full verification and release
+gates separately; a green result here does not replace them.
