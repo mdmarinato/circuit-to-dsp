@@ -38,6 +38,37 @@ def stimulus(rate):
     return time, x
 
 
+def sample_held_output(time, drive, native_time, native_input, native_output, rate, step_factor):
+    """Read the native right-hand ZOH output without interpolating across a jump."""
+    if (native_time.ndim != 1 or len(native_time) < 2 or
+            native_time.shape != native_input.shape or native_time.shape != native_output.shape or
+            not all(np.isfinite(trace).all() for trace in (native_time, native_input, native_output)) or
+            np.any(np.diff(native_time) <= 0)):
+        raise ValueError("Invalid native SPICE output trace.")
+    # Keep the existing 20 ns right-hand query. Any substituted native point
+    # must be within one allowed solver step and before the next PWL ramp.
+    query = time + 2e-8
+    right = np.searchsorted(native_time, query, side="left")
+    if np.any(right == len(native_time)):
+        raise ValueError("Missing right-hand SPICE output sample.")
+    ends = time + 1/rate - 1e-9
+    right_times = native_time[right]
+    if np.any(right_times - query > 1/rate/step_factor + 1e-12) or np.any(right_times >= ends):
+        raise ValueError("Right-hand SPICE sample is outside the held interval.")
+    if not np.allclose(native_input[right], drive, rtol=0, atol=1e-8):
+        raise ValueError("Right-hand SPICE input does not match the held stimulus.")
+    left = np.maximum(right - 1, 0)
+    same_hold = (left != right) & (np.abs(native_input[left] - drive) <= 1e-8)
+    result = native_output[right].copy()
+    # Only interpolate between native points on the same input plateau.
+    # If the left point is from before/inside the edge, take the verified
+    # native right point, not a mix of the two differently driven outputs.
+    a, b = left[same_hold], right[same_hold]
+    weight = (query[same_hold] - native_time[a]) / (native_time[b] - native_time[a])
+    result[same_hold] = native_output[a] + weight * (native_output[b] - native_output[a])
+    return result
+
+
 def spice_response(time, drive, rate, step_factor):
     # The only SPICE text this runner accepts comes from our checked-in fixture.
     # The server-side recognizer never calls this path. Replace ideal jumps
@@ -69,11 +100,13 @@ def spice_response(time, drive, rate, step_factor):
 
     times = vector("time")
     assert times[-1] >= time[-1] and len(times) > len(time)
-    # Estimate the right-hand limit of the sampled output after the 1 ns
-    # source transition. The envelope is continuous and measured at n/fs.
-    points = (np.interp(time, times, vector("env"), left=0),
-              np.interp(time + 2e-8, times, vector("out"), left=0))
-    cmd(b"destroy all")
+    # The envelope is continuous and measured at n/fs, unlike OUT.
+    try:
+        points = (np.interp(time, times, vector("env"), left=0),
+                  sample_held_output(time, drive, times, vector("in"), vector("out"),
+                                     rate, step_factor))
+    finally:
+        cmd(b"destroy all")
     return tuple(points)
 
 
