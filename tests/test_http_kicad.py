@@ -218,6 +218,50 @@ class HttpKiCadTest(unittest.TestCase):
         self.assertEqual(result["native_topology"]["source_sha256"], sha256(xml).hexdigest())
         self.assertEqual(set(result), {"native_topology", "message", "native_diagnostic"})
 
+    def test_timer_report_names_missing_stock_lm324_power_contacts(self):
+        xml = (Path(__file__).resolve().parents[1] /
+               "fixtures/kicad/physical_timer_diagnostic.xml").read_bytes()
+        root = ET.fromstring(xml)
+        part = ET.SubElement(root.find("components"), "comp", ref="U9")
+        ET.SubElement(part, "value").text = "LM324"
+        ET.SubElement(part, "libsource", lib="Amplifier_Operational", part="LM324")
+        library = ET.SubElement(root.find("libparts"), "libpart",
+                                lib="Amplifier_Operational", part="LM324")
+        pins = ET.SubElement(library, "pins")
+        for n, name, kind in (("4", "V+", "power_in"), ("11", "V-", "power_in"),
+                              ("7", "", "output")):
+            ET.SubElement(pins, "pin", num=n, name=name, type=kind)
+        output = ET.SubElement(root.find("nets"), "net", name="/BUFFER")
+        ET.SubElement(output, "node", ref="U9", pin="7", pintype="output")
+        for mount in ("", "/circuit2vult"):
+            with self.subTest(mount=mount):
+                result = json.loads(self.upload(ET.tostring(root), 200, mount + "/circuit-graph"))
+                self.assertEqual(result["native_diagnostic"]["missing_power_contacts"],
+                                 [{"reference": "U9", "pins": ["4", "11"]}])
+                self.assertIn("U9.4, U9.11", result["message"])
+                self.assertIn("exported nets", result["message"])
+                self.assertEqual(set(result), {"native_topology", "message", "native_diagnostic"})
+                self.upload(ET.tostring(root), 422, mount + "/convert")
+        for mutation in ("both_present", "only_one_present", "unverified_symbol", "no_signal"):
+            copy = ET.fromstring(ET.tostring(root))
+            if mutation in ("both_present", "only_one_present"):
+                selected = ("4", "11") if mutation == "both_present" else ("4",)
+                for n in selected:
+                    net = ET.SubElement(copy.find("nets"), "net", name="/SUPPLY_" + n)
+                    ET.SubElement(net, "node", ref="U9", pin=n, pintype="power_in")
+            elif mutation == "unverified_symbol":
+                copy.find('components/comp[@ref="U9"]/libsource').set("lib", "Custom")
+            else:
+                copy.find("nets").remove(copy.find('nets/net[@name="/BUFFER"]'))
+            result = json.loads(self.upload(ET.tostring(copy), 200))
+            with self.subTest(mutation=mutation):
+                if mutation == "only_one_present":
+                    self.assertEqual(result["native_diagnostic"]["missing_power_contacts"],
+                                     [{"reference": "U9", "pins": ["11"]}])
+                else:
+                    self.assertNotIn("missing_power_contacts", result["native_diagnostic"])
+                self.assertNotIn("netlist", result)
+
     def test_timer_diagnostic_requires_corroborating_roles_and_net(self):
         fixture = Path(__file__).resolve().parents[1]/"fixtures/kicad/physical_timer_diagnostic.xml"
         original = fixture.read_bytes()

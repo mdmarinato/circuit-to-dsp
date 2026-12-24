@@ -239,6 +239,42 @@ def placeholder_value_evidence(data, cause):
     return {"placeholder_value_count": len(placeholders), "placeholder_values": placeholders[:8]}
 
 
+def missing_lm324_power_contacts(root):
+    """Report absent rows in the exported XML, not a physical supply diagnosis."""
+    stock = ("Amplifier_Operational", "LM324")
+    libraries = [part for part in root.findall("libparts/libpart")
+                 if (part.get("lib"), part.get("part")) == stock]
+    if len(libraries) != 1 or len(libraries[0].findall("pins")) != 1:
+        return []
+    pin_defs = libraries[0].findall("pins/pin")
+    supply = {"4": "V+", "11": "V-"}
+    if (len({pin.get("num") for pin in pin_defs}) != len(pin_defs)
+            or {pin.get("num"): pin.get("name") for pin in pin_defs
+                if pin.get("type") == "power_in"} != supply):
+        return []
+    signal = {pin.get("num") for pin in pin_defs if pin.get("type") in {"input", "output"}}
+    per_ref = {}
+    for node in root.findall("nets/net/node"):
+        per_ref.setdefault(node.get("ref"), set()).add(node.get("pin"))
+    evidence = []
+    for part in root.findall("components/comp"):
+        ref, links = part.get("ref", ""), part.findall("libsource")
+        if (len(links) != 1 or not re.fullmatch(r"U[1-9][0-9]{0,5}", ref)
+                or (links[0].get("lib"), links[0].get("part")) != stock):
+            continue
+        flags = {prop.get("name", "").lower() for prop in
+                 part.findall("fields/field") + part.findall("property")}
+        contacts = per_ref.get(ref, set())
+        missing = [pin for pin in supply if pin not in contacts]
+        if missing and contacts & signal and not (
+                flags & {"dnp", "exclude_from_sim"}
+                or any(flag.startswith(("sim.", "spice_")) for flag in flags)):
+            evidence.append({"reference": ref, "pins": missing})
+            if len(evidence) == 8:
+                break
+    return evidence
+
+
 def physical_timer_pair_diagnostic(data, cause):
     """Explain an unsupported physical LM555 pair without projecting a model."""
     if not isinstance(cause, KiCadConversionBlocked) or cause.diagnostic["code"] != "unsupported_model":
@@ -293,7 +329,7 @@ def physical_timer_pair_diagnostic(data, cause):
         return None
 
     driver, triggered, net = confirmed[0]
-    return {
+    result = {
         "code": "physical_timer_model_required",
         "detail": f"Physical LM555 timers: {driver}.3 (Q) is connected to {triggered}.2 (TR) in the XML.",
         "next_step": "Use this XML for inspection only. The ideal timer profile is not a physical LM555 model.",
@@ -302,6 +338,12 @@ def physical_timer_pair_diagnostic(data, cause):
         "net": net,
         "cause": cause.diagnostic,
     }
+    if missing := missing_lm324_power_contacts(root):
+        labels = ", ".join(f"{row['reference']}.{pin}" for row in missing for pin in row["pins"])
+        result["missing_power_contacts"] = missing
+        result["detail"] += f" LM324 power contacts {labels} are absent from the exported nets."
+        result["next_step"] += " Verify the amplifier power unit and re-export the schematic."
+    return result
 
 
 def check_rheostat_symbol(part, ref, symbol, lib_pins, declarations):

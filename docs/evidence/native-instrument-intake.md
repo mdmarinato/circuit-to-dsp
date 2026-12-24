@@ -45,3 +45,43 @@ open. For a first external positive, require the exact component model,
 input/output and load, plus an independent startup/frequency or
 gain/attack/release reference. Do not claim success for either the famous
 name or the graph alone.
+
+## Atari Punk Console: supply contacts and an isolated timing bound
+
+The newer schematic contains an LM324 output buffer that is absent from
+the published XML. Its KiCad library defines power pins 4 (V+) and 11
+(V−); the fresh XML has signal contacts for the buffer but no net rows
+for either supply pin. Studio now reports those exact missing contacts
+alongside the independent LM555-model refusal. This describes the export,
+not the condition of a physical board. The original XML does not show
+the same blocker, and neither file exports DSP. Both mounts agreed. A
+wired-supply control, a one-contact control, an unknown symbol and a
+component without a signal contact exercise the diagnostic boundary.
+
+For the one-shot only, both exports join U2.6 and U2.7 to the 0.1 µF
+capacitor C2 and a variable charging resistor VR1 (470 kΩ in the
+published XML, 500 kΩ in the fresh XML). The [TI LM555 datasheet,
+SNAS548D §7.4.1](https://www.ti.com/lit/ds/symlink/lm555.pdf) describes
+its nominal two-thirds threshold and trigger release condition. With a
+capacitor starting at 0 V, an ideal 9 V rail, an open discharge switch
+and no load, the first 6 V crossing is `R × C × ln(3)`. An independently
+simulated passive ngspice circuit (DC source, one series resistor and that
+capacitor to ground, initial voltage 0) gave:
+
+| Isolated RC case | Analytical crossing | ngspice crossing |
+| --- | ---: | ---: |
+| Published VR1 at 470 kΩ | 51.63478 ms | 51.63478 ms |
+| Fresh VR1 at 500 kΩ | 54.93061 ms | 54.93061 ms |
+| Half the fresh resistance, sensitivity control | 27.46531 ms | 27.46531 ms |
+
+Transient: `.tran 4u 80m 0 4u uic`, repeated with an 8 µs maximum step;
+sample the upward crossing at 6 V by interpolation. Worst error versus
+the formula was below 0.05 ns in both numerical runs. No source file
+was modified or run in SPICE. This is a passive RC cross-check, **not**
+a pulse-width measurement from U2, because the input trigger comes
+directly from U1, and real comparator, latch, discharge and rearming
+behavior can change the result. U1's input also depends on the unspecified
+CV drive. Do not infer pitch, skipped triggers, or the buffer transfer.
+Require a verified circuit revision and source/load, a trusted LM555
+transient model or measured U1.3/U2.2/U2.3 waveforms, and an LM324 power
+unit before any whole-device equivalence test.
