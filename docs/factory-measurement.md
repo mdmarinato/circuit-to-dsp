@@ -70,9 +70,12 @@ For a matching unit and a locally authorized capture directory, run
 The [parser fixture](../tests/test_physical_capture_evidence.py) demonstrates
 all receipt fields with inert text, not actual measurements. Keep the
 receipt and all referenced artifacts local; paths are relative to the
-receipt and each artifact is checked against its SHA-256. A missing file,
-symlink, hash mismatch, reused measurement ID, or reused file content
-invalidates the receipt.
+receipt and each artifact is checked against its SHA-256. A missing artifact, symlink in an artifact path, hash mismatch, reused
+measurement ID, or reused file content invalidates the receipt. The output field `receipt_sha256` binds the exact
+receipt JSON bytes, including inline criteria and declared timestamps;
+`model_sha256` and `limits_sha256` identify the two referenced artifact files,
+not the declaration. None of these hashes authenticates a timestamp or
+proves that held-out measurements were excluded from fitting.
 
 Record the as-built revision and unit, the specific model file, stimulus,
 load, controls, routing, and calibration record with uncertainty in the

@@ -62,10 +62,27 @@ class PhysicalReceiptTests(unittest.TestCase):
                                        str(self.receipt)], cwd=ROOT, timeout=10)
         result = json.loads(raw)
         self.assertEqual(result["scope"], "metadata_and_file_hashes_only")
+        self.assertEqual(result["receipt_sha256"], hashlib.sha256(self.receipt.read_bytes()).hexdigest())
         self.assertEqual(result["model_sha256"], self.case["model"]["sha256"])
         self.assertEqual((result["fit_pairs"], result["held_out_pairs"], result["artifacts"]), (1, 1, 9))
         for claim in ("hardware_verified", "fit_verified", "independence_verified"):
             self.assertIs(result[claim], False)
+
+    def test_checked_declaration_digest_changes_without_changing_artifact_hashes(self):
+        self.write(self.case)
+        original = check_receipt(self.receipt)
+        changes = (
+            lambda d: d["predeclared_limits"]["criteria"]["gain"].update(value=0.2),
+            lambda d: d["predeclared_limits"].update(frozen_utc="2000-01-02T01:00:00Z"),
+        )
+        for change in changes:
+            candidate = deepcopy(self.case)
+            change(candidate)
+            self.write(candidate)
+            changed = check_receipt(self.receipt)
+            self.assertNotEqual(original["receipt_sha256"], changed["receipt_sha256"])
+            self.assertEqual(changed.pop("receipt_sha256"), hashlib.sha256(self.receipt.read_bytes()).hexdigest())
+            self.assertEqual(changed, {k: v for k, v in original.items() if k != "receipt_sha256"})
 
     def test_missing_role_pair_or_artifact_fails(self):
         self.rejected(lambda d: d.pop("as_built"), "receipt fields")

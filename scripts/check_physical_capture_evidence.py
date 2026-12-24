@@ -1,6 +1,7 @@
 """Check local physical-capture receipt metadata and hashes, not hardware or fit."""
 import argparse
 from datetime import datetime
+from hashlib import sha256
 import json
 import math
 from pathlib import Path
@@ -110,7 +111,8 @@ def check_receipt(receipt_path):
             artifact(record["input"])
             artifact(record["output"])
     return {"scope": "metadata_and_file_hashes_only", "hardware_verified": False,
-            "fit_verified": False, "independence_verified": False, "model_sha256": model_sha256,
+            "fit_verified": False, "independence_verified": False,
+            "receipt_sha256": sha256(raw).hexdigest(), "model_sha256": model_sha256,
             "limits_sha256": limits_sha256, "fit_pairs": len(data["fit"]),
             "held_out_pairs": len(data["held_out"]), "artifacts": len(used_paths)}
 
