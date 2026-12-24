@@ -101,3 +101,9 @@ no session was saved, no render was captured and no session was reopened.
 This diagnostic is not a DAW acceptance record and cannot promote a tuple.
 Use a workstation with a supported JACK or PipeWire-JACK session and a display,
 then record an actual session according to the matrix above.
+
+A later [Ardour 8.12 Linux VST3 pilot](evidence/ardour-8.12-leveler-session-pilot.md)
+verified the mono leveler's saved Wet value after silent Dummy transport
+processing and reopen in a separate process. The immediate-save control
+did not preserve it. This is partial session evidence, not a render or
+a completed DAW gate.

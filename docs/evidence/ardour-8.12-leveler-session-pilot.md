@@ -1,0 +1,87 @@
+# Linux Ardour VST3 session pilot: partial evidence
+
+**Observed:** the same mono two-reservoir leveler VST3 was scanned, loaded
+into a 48 kHz Ardour session, saved with Wet at 0.25 and reopened in a
+separate Ardour process at 0.25 after the transport processed silence
+before saving. This is the real Ardour engine via its Lua utility and
+Dummy backend, not a generic plugin host or a graphical DAW test.
+
+- Host: Debian 13, Linux x86-64; Ardour Debian package
+  `1:8.12.0+ds-1` (amd64), SHA-256
+  `7713c7c87b9ba7dd8560471c088a96953f4f4d4bda76cf72b865299a48d20af8`.
+  The package was checked against Debian's signed index and extracted
+  under a temporary directory, not installed system-wide. Additional
+  extracted libraries: `liblo7 0.32-2` and `libvamp-hostsdk3t64 2.10.0-5`.
+- Source commit `655cec5b1933c8c4975bfec542074898d01e0cab`, tree
+  `7932a1aa9b3714720b2bee1180b52757bc6d6f70`; DPF
+  `4238e1c7f0351bbe488d79f0899c540543ac7583`. Build the leveler from the
+  [owned fixture](../../fixtures/factory/two-reservoir-leveler.cir) using
+  the [documented plugin command](../plugins.md).
+  The source netlist SHA-256 was
+  `e2e96c7e18fba60b47aafb814c7c2dffefdec0abaabc24977ba7f6a435363b83`.
+- Host name for this plugin: `C2tworeservoirleveler5160d68d`; VST3 class
+  UID `2046504473616C638DD6606100000000`. The bundle contained one file,
+  `Contents/x86_64-linux/C2tworeservoirleveler5160d68d.so`, SHA-256
+  `07f7c9e7b73b1f5a10148e1d6d506b93030f38006f174b5cf00498264fcde88c`.
+  The module in the scan location was byte-identical to the build.
+  This is a file digest, not a qualified archive receipt.
+
+## Procedure and observations
+
+Use a fresh HOME and XDG config/cache/data directories, with the built
+bundle under that HOME's `.vst3/`. Run the scanner and both Lua
+processes in the same environment. In an extracted Debian tree, point
+`LD_LIBRARY_PATH` at the extracted `usr/lib/ardour8` and
+`usr/lib/x86_64-linux-gnu`; set `ARDOUR_DLL_PATH` to the Ardour library
+directory and `ARDOUR_CONFIG_PATH` to the extracted `etc/ardour8`.
+The pilot set `ARDOUR_DATA_PATH` to an empty scratch directory.
+The [8.12 scanner](https://github.com/Ardour/ardour/blob/8.12/libs/fst/vst3-scanner.cc)
+takes the bundle path, not its inner module:
+
+```sh
+python scripts/build_plugin.py fixtures/factory/two-reservoir-leveler.cir \
+  --leveler --dpf "$DPF" --output "$BUILD"
+"$ARDOUR_DLL_PATH/ardour-vst3-scanner" -f -v "$HOME/.vst3/C2tworeservoirleveler5160d68d.vst3"
+"$ARDOUR_DLL_PATH/luasession" -X save.lua
+"$ARDOUR_DLL_PATH/luasession" -X reopen.lua
+```
+
+These illustrative script names describe the following actions in the
+[Ardour 8.12 Lua utility](https://github.com/Ardour/ardour/blob/8.12/luasession/luasession.cc).
+When using an extracted package, invoke `luasession` from the Ardour
+library directory rather than its Debian wrapper with system paths. Set
+`C2D_SESSION_ROOT` to the same scratch session directory and
+`C2D_VST_ID` to the expected UID for both scripts.
+
+1. Open a new 48 kHz session; insert that exact VST3 UID on a mono
+   track with no media. Find the parameter by its `Wet` label, set it
+   to 0.25 via `ARDOUR.LuaAPI.set_processor_param`, and read it back.
+2. Call `session:request_roll` with `ARDOUR.TransportRequestSource.TRS_UI`,
+   wait for transport advancement, stop, then call `session:save_state("")`
+   and `close_session()`. The pilot checked advancement after 0.4 s,
+   then waited 0.15 s after requesting stop. The observed advance was
+   16,384 frames.
+3. In a new process, load the saved session, check 48 kHz, find the
+   track and insert, and verify the same VST3 UID and Wet within
+   `1e-5` of 0.25.
+
+```text
+DUMMY_TRANSPORT_FRAMES 16384
+VST3_SAVED 2046504473616C638DD6606100000000 Wet 0.25
+VST3_REOPENED 2046504473616C638DD6606100000000 Wet 0.25
+```
+
+The negative control saved immediately, without rolling the transport.
+The reopened plugin was still the same UID but reported Wet 1.0. The
+saved Ardour parameter and control were 0.25 while the embedded VST3
+state contained Wet 1.0. The processed control scopes the observed
+difference; it does not establish the general cause or a fix. The
+utility reported no MIDI audition synth, and the reopen logged a
+Lua dispatch warning. No MIDI was tested.
+
+**Still open:** this did not render or examine any audio, verify mono
+routing with a signal, repeat/reset, exercise automation or an editor,
+check 44.1/96 kHz bypass, or test another DAW, OS or format. No native
+package or media was published. Gate 9 remains open; next, render an
+owned nonmusical reference through the saved/reopened project and compare
+it, then qualify automation and the rate boundary separately.
