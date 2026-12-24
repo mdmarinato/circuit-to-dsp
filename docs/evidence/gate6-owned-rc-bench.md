@@ -86,6 +86,28 @@ the loaded case by +0.82489 dB at 100 Hz, larger than both the 0.50 dB
 control margin and the 0.35 dB loaded-case limit. These numbers are
 software only; no capture, linearity or step acceptance was attempted.
 
+## Check the capture folder before leaving the bench
+
+Use one folder for the normalized trial CSVs and keep the raw instrument
+exports and calibration records separately. Print the expected filenames
+before capture, then check the folder after each sweep:
+
+```sh
+python -m scripts.check_gate6_capture_inventory --list-expected
+python -m scripts.check_gate6_capture_inventory ./normalized-trials > trial-inventory.json
+```
+
+The inventory covers 48 AC trials (eight frequencies × two levels × three
+repeats), three step trials, and one 100 Hz no-load control. It lists missing
+trials, invalid file headers, and identical bytes saved under different trial
+names, and records each available trial's SHA-256. Extra files such as
+loopbacks and 6/12 kHz diagnostics do not count as trials. Exit 0 means the
+required trial files were found without duplicates; exit 1 means inspect the
+report for problems. Neither means the samples, calibration, locked model,
+or physical performance were validated. Keep the sidecar and run the
+acquired-capture checks below. The inventory always reports
+`acceptance: not_assessed`.
+
 ## Inspect an acquired AC CSV
 
 Preserve the original capture and its hash, then export the three numeric
