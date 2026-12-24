@@ -128,3 +128,43 @@ Frozen run digests (SHA-256):
 Four distinct designs have now been measured across two upstream sources.
 The 12-design/8-negative cross-tool qualification is not complete; kpv was
 not executed, and no user-facing PDF navigation or connectivity was tested.
+
+### Registered synth-bank source diversity (single sheet)
+
+The [Len Popp Attenuator](https://github.com/Len42/Synth/tree/df2c9bce0b41f2facde5b948054e239a5dcf9d07/misc/Attenuator)
+([CC BY 4.0](https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/misc/Attenuator/README.md#license))
+and [mohoyt's 2600ish VCF](https://github.com/mohoyt/2600ish_vcf/tree/3546edf933df33979cc11000c67504eab0c0ef43)
+([CERN-OHL-S-2.0](https://github.com/mohoyt/2600ish_vcf/blob/3546edf933df33979cc11000c67504eab0c0ef43/LICENSE))
+add different project authors. The 2600ish authorship is distinct, not
+independent circuit ancestry: its project credits Eddy Bergman and Yusynth
+as design influences. Both are single-sheet format controls, not new
+hierarchical designs. No image or physical board revision was tested.
+
+Both passed the same predeclared literal-field gates on KiCad 10.0.8:
+1/1 sheets each, no ambiguity or mismatch, at least 80% matches, zero
+matches when re-exported without property popups, and no authority over
+export or connectivity. The divider had 10/10 fields (5 Values, 5
+Footprints) and the filter 186/190 (93 Values, 93 Footprints). The filter
+had four safe omissions across two component references. Legacy Value
+results were 0/5 and 0/95, respectively. No-popup results were 0/10 and
+0/190.
+
+Frozen source/production/control digests (SHA-256):
+
+| Design | Artifact | Digest |
+| --- | --- | --- |
+| Attenuator | native schematic | `ba19951dba0c65584dc760a07a2ba7da532219d5e3850cdfbf3ce727d180230a` |
+| Attenuator | matched PDF | `4c6f436899c47b378698d5c9d841cc3e4e8c60e822fe6848c88ab82476642db6` |
+| Attenuator | matched XML | `a966d2821799cddb6f0263b03017a81be516e27e7309c081f7d39d5e58d648da` |
+| Attenuator | no-popup PDF | `d7bcefb96718e3f377386e224ad61b6dc1c817c7a51203fb12370efe674f78e1` |
+| 2600ish VCF | native schematic | `9ec42bfb729ca1830652aece0db497f23db82529ae5032682ea52860349e5871` |
+| 2600ish VCF | matched PDF | `a84d422aab2d028d95a2adb7eeb73e62512229eafac0c87bc186c1e976a8d7b2` |
+| 2600ish VCF | matched XML | `ddb8ab3771fd0e4584a9631ee000fd99bdda6f576bb8b7cab0fe158399075465` |
+| 2600ish VCF | no-popup PDF | `84776ff3a4860eefeab7632a20b793539e03743a61d1b552d78eccc16e8e303f` |
+
+This brings coverage to six distinct designs from four authors/publishers,
+including four multi-sheet designs. The formal cross-tool pilot remains
+open. An already provisioned offline `kicad-pdf-dump` build of the pinned
+kpv source is needed to compare its emitted sheet/ref/hotspot results
+against the same frozen inputs; no binary or Rust toolchain was available
+locally. No upstream source or generated file is bundled here.
