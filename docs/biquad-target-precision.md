@@ -61,3 +61,34 @@ production or native plug-in-host behavior was tested for this change.
 ```sh
 PYTHONPATH=tests:. python -m unittest test_second_order_precision
 ```
+
+## Separate F08 zero-input rounding falsifier
+
+The coefficient certificate above does not imply exact zero after a finite
+number of samples. An authored C99 probe illustrates an even narrower
+counterexample: the zero-input recurrence `x[n+1] = (3/4)*x[n]`, realizable
+as a degenerate second-order section with strictly stable polynomial
+`z*(z-3/4)`, can have nonzero **fixed points** after binary32 rounding.
+With gradual underflow, state magnitudes of one or two subnormal units
+(each unit is `2^-149`, about 1.4e-45 in the state units) round back to
+the same bit pattern after each multiplication. In exact arithmetic the
+same seeds contract. At coefficient 1/2, one unit is a halfway case that
+rounds to zero, while three units round to two; both signs were tested,
+including signed zero.
+
+The independent oracle uses exact Python fractions in subnormal grid units
+and ties-to-even integer rounding. The C99 probe checks the binary32 type,
+rounding mode, subnormal input/output preservation and representative ties;
+unsupported mode exits with code 77 and the test records a skip, not a
+qualification. It does not change the process floating-point settings.
+This was executed on Linux x86_64, AMD EPYC 9V74, GCC 14.2.0
+(Debian 14.2.0-19) with `-std=c99 -O2 -ffp-contract=off -fno-fast-math`:
+4,356 state words matched bit for bit.
+
+```sh
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=tests:. python -m unittest test_binary32_zero_input_probe -v
+```
+
+This is not the current generated biquad kernel, an audible-effect claim,
+a backend equivalence test, or a reason to weaken or broaden the existing
+coefficient gate. Flush-to-zero and alternate runtimes were not qualified.
