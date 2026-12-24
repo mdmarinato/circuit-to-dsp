@@ -104,3 +104,36 @@ refinement); the coarser clock moved the fundamental less than
 See the [separate receipt](evidence/drive-adaa-2x-stimulus-holdout-2800907.json).
 This check does not cover nonstationary material, perceived sound, other
 circuits, runtime budgets, or measured physical distortion.
+
+## Nonperiodic numerical edge stress
+
+Run `python -m scripts.check_drive_adaa_2x_edges`. This separate test
+uses 1,518 voltage samples at 48 kHz: 256 zeros, +0.90 V for 384 frames,
+−0.65 V for 384, a 101-point ramp to +0.30 V, a +1.20 V burst for nine
+frames, then 384 zeros. It tests cold-start, settling and overshoot rather
+than steady coherent alias bins. Product and reference start from zero
+history and are compared at the same sample indices with no adaptive
+delay. The candidate source tree is the frozen
+`d643b05a38e98faea884de0535953aeb59e2411a` (original proof commit
+`eb92846598ab336cffd2e08599d0190295528f95`; restored local commit
+`7e52d852bab9e218d2460423e4148dd1e3f9ddc2`).
+
+The independent comparator uses direct linear causal FIR convolution,
+the literal native-ngspice DC table and the exact antiderivative of its
+piecewise-linear interpolation between adjacent high-rate inputs. The
+5/2.5 mV DC table refinement moved the reference by at most 5.06 µV
+(limit 10 µV). Compiled C99 differed by at most 1.69 µV over the entire
+sequence (limit 20 µV).
+
+| Step | Half-step crossing | Overshoot | 1% settling |
+|---|---:|---:|---:|
+| 0 → +0.90 V | 126.589 frames | 1.190% | 129 frames |
+| +0.90 → −0.65 V | 126.755 frames | 6.241% | 135 frames |
+
+Both met the predeclared 127 ±2-frame crossing, ≤18% overshoot and
+<256-frame settling guards. The final tail after 256 zero frames is
+exactly zero (limit 1 µV); reset and replay in irregular blocks are
+byte-identical to 64-frame blocks. The [numeric receipt](evidence/drive-adaa-2x-nonperiodic-edges-eb928465.json)
+covers these states and this bounded sequence only. It does not establish
+audio quality, physical hardware behavior, performance budgets, or an
+independent circuit implementation beyond the authored model.

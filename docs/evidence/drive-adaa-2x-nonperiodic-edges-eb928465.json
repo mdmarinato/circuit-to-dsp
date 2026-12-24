@@ -1,0 +1,65 @@
+{
+  "scope": "owned_nonperiodic_numeric_edges_only",
+  "samples": 1518,
+  "compiled_c_sha256": "3fd4718cd4980aa90e8b7cc3d50d065a2dad399994e32fd44ae66eaf456a8073",
+  "limits": {
+    "refinement_max_v": 1e-05,
+    "stream_error_max_v": 2e-05,
+    "crossing_nominal_frames": 127,
+    "crossing_tolerance_frames": 2,
+    "overshoot_fraction_max": 0.18,
+    "settling_band_fraction": 0.01,
+    "settling_max_frames": 256,
+    "zero_tail_max_v": 1e-06
+  },
+  "checks": {
+    "reference_refines": true,
+    "sample_error": true,
+    "alignment": true,
+    "overshoot": true,
+    "settling": true,
+    "zero_tail": true,
+    "reset_and_irregular_partition": true
+  },
+  "reference_refinement_max_v": 5.064327151138581e-06,
+  "sample_error_max_v": 1.685977370102787e-06,
+  "zero_tail_max_v": 0.0,
+  "edges": [
+    {
+      "start_frame": 256,
+      "from_v": 0.0,
+      "to_v": 0.9,
+      "half_step_crossing_frames": 126.58934142109129,
+      "overshoot_fraction": 0.011897533393959714,
+      "settling_frames": 129
+    },
+    {
+      "start_frame": 640,
+      "from_v": 0.9,
+      "to_v": -0.65,
+      "half_step_crossing_frames": 126.75492800460093,
+      "overshoot_fraction": 0.062412882119897706,
+      "settling_frames": 135
+    }
+  ],
+  "reference_edges": [
+    {
+      "start_frame": 256,
+      "from_v": 0.0,
+      "to_v": 0.9,
+      "half_step_crossing_frames": 126.58934224239077,
+      "overshoot_fraction": 0.011897125000174702,
+      "settling_frames": 129
+    },
+    {
+      "start_frame": 640,
+      "from_v": 0.9,
+      "to_v": -0.65,
+      "half_step_crossing_frames": 126.75492800883265,
+      "overshoot_fraction": 0.06241231938399494,
+      "settling_frames": 135
+    }
+  ],
+  "status": "matched",
+  "hardware": "not_run"
+}
