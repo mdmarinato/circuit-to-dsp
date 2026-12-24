@@ -11,16 +11,20 @@ machine or hardware revision must remain labeled as such.
 | 2 | Native intake in supported families | Verified | Exact byte provenance, topology and supported boundaries are demonstrated in the [coverage matrix](factory-coverage.md). |
 | 3 | Studio workflow | Verified | Users can open supported examples, compare a signal and inspect/download the result, as in the [three-circuit trial](factory-trial.md). |
 | 4 | Native plugin proof | Verified | Selected Linux CLAP/VST3 hosts run exported models with documented supported rates and modes; see the [trial](factory-trial.md). This does not qualify other OSes or DAWs. |
-| 5 | Broader active conversion | Verified locally | The [owned T-feedback amplifier](owned-t-feedback.md#gate-5-qualification) is a previously refused topology. The frozen load, ports and model were validated through actual export and an independent reference. Wrong polarity, unsupported models and a missing branch remain blocked. |
+| 5 | Broader active conversion | Verified in RC.3 | The [owned T-feedback amplifier](owned-t-feedback.md#gate-5-qualification) is a previously refused topology. The frozen load, ports and model were validated through actual export and an independent reference. Wrong polarity, unsupported models and a missing branch remain blocked. |
 | 6 | Measured signal agreement | Partial | Match the exact physical variant, stimulus, control settings and load; hold back data from fitting, specify frequency/linearity/time-domain error limits before testing. Report untouched devices/controls explicitly. The [exploratory bench](exploratory-source-bench.md) separates DC, simulated signal and physical records. The [measured-data intake](evidence/gate6-measurement-intake-2026-12-24.md) records why the recent external leads are not qualification data. |
 | 7 | Document/photo intake | Partial | Admit only explicitly validated profiles, with real paired documents/photos and distinct revision evidence. Report correct pin/net extraction separately from recognition and review. Inaccessible or ambiguous connections must remain unresolved, never exported by inference. The [input matrix](input-matrix.md) documents the limits. |
 | 8 | Independent unseen batch | Open | At least 20 eligible independent positive circuits across synth, compressor and effect, 18 of 20 or 90% pass with no netlist edits and at least one passing positive per category, p90 local intake at most 120 s, at least 10 negatives and zero false-ready exports. The pilot below does not meet this size or generality. Signal checks and installed-plugin acceptance are separate rows. |
 | 9 | Real DAW acceptance | Open | On Linux, Windows and macOS, run real sessions against the exact installed artifact for every declared profile/format, with transport, controls, bypass where applicable, offline processing and project reopen. See the [DAW acceptance matrix](factory-daw-acceptance.md). |
 | 10 | Integrated candidate and distribution | Open | A clean frozen revision must pass required software and native tests and reproduce its package checksums. Release, Latest and production require explicit scoped authorization and separate verification. See [candidate packaging](factory-trial.md#candidate-packaging-gate). |
 
-**Local candidate: 5/10 (50%)**. The public preview still has the earlier
-4/10 record. Gate 5 is limited to the explicitly qualified T-feedback
-family; it is not a new full CI run or an expansion of the hardware claim.
+**Published RC.3: 5/10 (50%)**. The separate older preview branch has the
+4/10 record. The [RC.3 pre-release](https://github.com/mdmarinato/circuit-to-dsp/releases/tag/v0.10.0-rc.3)
+is the base for continued development, not a replacement for stable.
+Its [qualification run](https://github.com/mdmarinato/circuit-to-dsp/actions/runs/51613932748)
+built and tested the exact release source. Gate 5 is still limited to the
+explicitly qualified T-feedback family and does not extend to hardware.
+See the [RC.3 continuation handoff](evidence/rc3-continuation.md).
 Gates change only when their evidence is earned.
 A negative test that blocks an incorrect export is progress; it is not
 positive hardware or automatic-conversion coverage.
