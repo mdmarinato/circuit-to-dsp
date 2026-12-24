@@ -1,0 +1,64 @@
+{
+  "scope": "external cross-engine numerical reference, not a product conversion or audio test",
+  "revision": "480cd7ace5a50ca242fcfa73a3ca3a54c008ff40",
+  "input_sha256": {
+    "4049osc.cir": "17213048661e53c9922a071ebb1aa9f55f672e77ed91cf696cbc4588be973923",
+    "4049osc.cir.prn": "ae0b5e030d1d6de78c00e620758b3694ba5f1ecd97b906e441c98aed042fd3a1"
+  },
+  "simulator": "ngspice-44.2 shared library",
+  "probe": "V(8) at 2.5 V crossings after 100 us",
+  "xyce_gold": {
+    "samples": 11209,
+    "steady_rises": 2,
+    "steady_min_v": -0.1224357879000002,
+    "steady_max_v": 5.0997927861,
+    "frequency_hz": 5076.391161337539,
+    "duty": 0.5448912593253664
+  },
+  "ngspice_uic": {
+    "samples": 10113,
+    "steady_rises": 2,
+    "steady_min_v": -0.12225194650684612,
+    "steady_max_v": 5.099724925677935,
+    "frequency_hz": 5076.4671942116065,
+    "duty": 0.5448927303763352
+  },
+  "ngspice_operating_point_negative": {
+    "samples": 10008,
+    "steady_rises": 0,
+    "steady_min_v": 2.100025084084024,
+    "steady_max_v": 2.1000250998235996
+  },
+  "errors": {
+    "frequency_error_fraction": 1.4977741401356326e-05,
+    "duty_error_fraction": 1.4710509688153905e-06,
+    "output_extent_error_v": 0.00018384139315408277
+  },
+  "limits": {
+    "frequency_error_fraction": 0.001,
+    "duty_error_fraction": 0.005,
+    "output_extent_error_v": 0.02
+  },
+  "original_product_attempts": {
+    "/": {
+      "/circuit-graph": {
+        "http": 422,
+        "reason": "Invalid netlist component on line 1."
+      },
+      "/convert": {
+        "http": 422,
+        "reason": "Invalid netlist component on line 1."
+      }
+    },
+    "/circuit2vult": {
+      "/circuit-graph": {
+        "http": 422,
+        "reason": "Invalid netlist component on line 1."
+      },
+      "/convert": {
+        "http": 422,
+        "reason": "Invalid netlist component on line 1."
+      }
+    }
+  }
+}
