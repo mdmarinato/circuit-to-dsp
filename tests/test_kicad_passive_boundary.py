@@ -25,6 +25,10 @@ AUTHORED = (RC.replace(b"100n", b"47n").replace(b"10k", b"6k8")
     <pins><pin num="1" name="Pin_1" type="passive"/></pins></libpart>
   <libpart lib="Connector" part="TestPoint">
     <pins><pin num="1" name="1" type="passive"/></pins></libpart>
+  <libpart lib="Device" part="R">
+    <pins><pin num="1" type="passive"/><pin num="2" type="passive"/></pins></libpart>
+  <libpart lib="Device" part="C">
+    <pins><pin num="1" type="passive"/><pin num="2" type="passive"/></pins></libpart>
 </libparts>""")
     .replace(b'<net name="/IN">', b'<net name="/VIN"><node ref="J1" pin="1" pintype="passive" pinfunction="Pin_1_1"/>')
     .replace(b'<net name="/OUT">', b'<net name="/VOUT"><node ref="TP1" pin="1" pintype="passive" pinfunction="1_1"/>'))
@@ -66,6 +70,18 @@ class KiCadPassiveBoundary(unittest.TestCase):
                 read_kicad(data)
         with self.assertRaises(ValueError):
             read_kicad(AUTHORED, port_bindings={"in": "/VOUT", "out": "/VIN", "return": "/GND"})
+
+    def test_blocks_disagreeing_device_library_pins_and_role_lookalikes(self):
+        for extra in (
+            b'<pin num="1" type="power_in"/><pin num="2" type="passive"/>',
+            b'<pin num="1" type="passive"/><pin num="2" type="passive"/><pin num="3" type="input"/>',
+        ):
+            changed = AUTHORED.replace(
+                b'<pin num="1" type="passive"/><pin num="2" type="passive"/>', extra, 1)
+            with self.assertRaisesRegex(ValueError, "two-passive-pin library"):
+                read_kicad(changed)
+        with self.assertRaisesRegex(ValueError, "uppercase"):
+            read_kicad(AUTHORED.replace(b'/VIN"', b'/vin"'))
 
     def test_compiles_and_matches_independent_ngspice_reference(self):
         with TemporaryDirectory() as directory:

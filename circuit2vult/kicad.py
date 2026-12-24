@@ -354,6 +354,24 @@ def reject_boundary_overrides(root):
                 raise ValueError("Passive boundaries cannot include simulation overrides or an external load.")
 
 
+def check_boundary_passives(root, parts, symbols):
+    """Corroborate the declared passive projection with the XML library and instance."""
+    libraries = {}
+    for item in root.findall("libparts/libpart"):
+        libraries.setdefault((item.get("lib"), item.get("part")), []).append(item)
+    for part in root.findall("components/comp"):
+        ref = part.get("ref")
+        if ref not in parts:
+            continue
+        matches = libraries.get(symbols[ref], [])
+        pins = sorted((pin.get("num", ""), pin.get("type", ""))
+                      for item in matches for pin in item.findall("pins/pin"))
+        instance = sorted(pin.get("num", "") for pin in part.findall("units/unit/pins/pin"))
+        if (len(matches) != 1 or pins != [("1", "passive"), ("2", "passive")]
+                or (instance and instance != ["1", "2"])):
+            raise ValueError(f"{ref} needs a corroborated stock two-passive-pin library declaration.")
+
+
 def read_kicad(data, *, custom_diodes=None, port_bindings=None):
     root = parse_kicad_xml(data)
     if root.tag != "export" or len(root.findall("design/sheet")) != 1:
@@ -441,6 +459,7 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
                             for ref in parts):
             raise ValueError("Passive boundaries support only stock literal R, C and L circuits.")
         reject_boundary_overrides(root)
+        check_boundary_passives(root, parts, symbols)
 
     def matches_role(contact, expected):
         pin_type, name = expected
@@ -509,8 +528,11 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
         for net, count in counts.items():
             if not count or not available_port(net):
                 raise ValueError(f"Passive boundary circuit contains an isolated or powered net: {net}.")
+            label = net.removeprefix("/")
             for role, labels in BOUNDARY_LABELS.items():
-                if net.removeprefix("/") in labels:
+                if label.upper() in labels:
+                    if label not in labels:
+                        raise ValueError("Passive boundary role labels must use the documented uppercase spelling.")
                     if role in from_labels:
                         raise ValueError(f"Ambiguous passive boundary role: {role}.")
                     from_labels[role] = net
