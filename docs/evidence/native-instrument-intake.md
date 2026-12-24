@@ -85,3 +85,32 @@ CV drive. Do not infer pitch, skipped triggers, or the buffer transfer.
 Require a verified circuit revision and source/load, a trusted LM555
 transient model or measured U1.3/U2.2/U2.3 waveforms, and an LM324 power
 unit before any whole-device equivalence test.
+
+### Held-low trigger: a control against the ideal timer shortcut
+
+Run `python -m scripts.check_timer_trigger_window` to recheck the
+isolated fresh 500 kΩ / 0.1 µF case. It compares two *ideal* end predicates
+in ngspice and checks them against analytical times. One ends an
+already-triggered pulse at the RC threshold, the other waits until
+both the threshold is crossed and the input trigger has gone high.
+The second is motivated by the [TI NE555 functional description](https://www.ti.com/lit/ds/symlink/ne555.pdf);
+it is not a vendor LM555 model. The 10 µs release margin is recorded
+separately from the ideal predicates, using the
+[LM555 application condition](https://www.ti.com/lit/ds/symlink/lm555.pdf).
+Neither model predicts the behavior inside the real device's marginal
+timing region.
+
+| Time held low in the test | RC-only end | End waiting for trigger release | Meets 10 µs early-release condition |
+| --- | ---: | ---: | --- |
+| 1 ms | 54.931 ms | 54.931 ms | Yes |
+| Release 20 µs before threshold | 54.931 ms | 54.931 ms | Yes |
+| Release 5 µs before threshold | 54.931 ms | 54.931 ms | No |
+| 80 ms | 54.931 ms | 80.000 ms | No |
+
+The 4 µs and 2 µs maximum-step runs agree within their observation
+resolution. The long case distinguishes the predicates by about
+25.07 ms even though the short controls cannot. The timer's capacitor
+discharge, repeated triggers, and the connected U1 oscillator are not
+simulated. This test does not establish that U1 holds the real circuit
+low for 80 ms; it establishes why testing only short pulses cannot
+clear the blocker. No change to export or supported circuit families.
