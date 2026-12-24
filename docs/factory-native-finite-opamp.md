@@ -27,3 +27,25 @@ a physical part name on the explicit ideal symbol does not produce a bundle.
 This is not a Studio upload feature for finite amplifier settings, a
 general device-model importer, a TL072/LM741 model, or hardware validation.
 It does not model slew, saturation, rail behavior, noise or output impedance.
+
+## Owned loaded unity follower
+
+The authored [XML fixture and independent SPICE comparator](../tests/test_native_loaded_follower.py)
+qualify a single buffered channel through the same finite-model CLI
+implementation. The unity feedback senses the buffer output, before a
+1 kΩ series resistor. The declared output is after that resistor, with
+a fixed 100 kΩ shunt load to return. The nominal low-frequency divider is
+100/101, multiplied by the finite amplifier's closed-loop response.
+The net labels are electrical observation points, not connector models.
+
+An independent VCVS/RC deck checks the compiled Vult at 64 frequencies
+(20 Hz–20 kHz, bilinear mapping at 48 kHz). Moving the oracle's feedback
+sense to the loaded output changes the result by about 0.086 dB and is
+not equivalent. This is an authored electrical fixture, not a copy,
+conversion or hardware qualification of the BMC037 source bank.
+
+A declared stock passive connector marker is refused in the active graph:
+that marker profile accepts only literal passive R/L/C networks. No
+plugged/unplugged change, switched jack, normalling or physical amplifier
+is inferred. The fixed load is an explicit resistor in the authored
+fixture, not an attribute of the port.
