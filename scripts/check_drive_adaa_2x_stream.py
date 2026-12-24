@@ -86,6 +86,12 @@ def periodic_target(lib, probe):
     return periodic_fir(drive_period(lib, 2 * periodic_fir(up)))[::2]
 
 
+def checked_output(output, shape, label):
+    if output.shape != shape or not np.isfinite(output).all():
+        raise ValueError(f"{label}: expected finite output with shape {shape}.")
+    return output
+
+
 def analyze(lib):
     results = []
     for centered in BINS:
@@ -98,17 +104,19 @@ def analyze(lib):
             batches = []
             for partition in ((1,), (64,), (7, 1, 64, 113, 5, 128, 17)):
                 lib.stream_reset(state)
-                batches.append(render(lib, state, signal, partition))
+                batches.append(checked_output(render(lib, state, signal, partition),
+                                              signal.shape, f"Active partition {partition}"))
             bit_exact_fragments = all(y.tobytes() == batches[0].tobytes() for y in batches[1:])
-            expected = periodic_target(lib, probe)
+            expected = checked_output(periodic_target(lib, probe), probe.shape, "Periodic target")
             warm_error = float(max(abs(batches[0][-N:] - expected)))
             cold_error = float(max(abs(batches[0][:N] - expected)))
             silence = np.zeros(N)
-            dirty = render(lib, state, silence, (64,))
+            dirty = checked_output(render(lib, state, silence, (64,)), silence.shape, "Dirty silence")
             lib.stream_reset(state)
-            clean = render(lib, state, silence, (64,))
+            clean = checked_output(render(lib, state, silence, (64,)), silence.shape, "Reset silence")
             lib.stream_reset(state)
-            reset_replay = render(lib, state, signal, (64,))
+            reset_replay = checked_output(render(lib, state, signal, (64,)),
+                                          signal.shape, "Reset signal")
             results.append({"hz": centered * FS / N, "steady_alignment_error_v": warm_error,
                             "without_warmup_error_v": cold_error,
                             "without_reset_silence_contamination_v": float(max(abs(dirty))),
