@@ -1,0 +1,99 @@
+{
+  "scope": "owned_antiparallel_adaa_numeric_only",
+  "limits": {
+    "alias_reduction_db_min": 1,
+    "fundamental_loss_db_max": 12,
+    "refinement_db_max": 0.05,
+    "reference_folded_dbc_max": -100
+  },
+  "generated_c_sha256": "2cd9b828141c33d806158d39c901944aba7e100ba3845a51cbdacc399b95b8b8",
+  "rates_hz": [
+    48000,
+    1536000,
+    3072000
+  ],
+  "runs": [
+    {
+      "bin": 137,
+      "hz": 12843.75,
+      "folded_bins": [
+        101,
+        173,
+        65,
+        209
+      ],
+      "folded_mutant_dbc": -12.701399676800353,
+      "folded_adaa_dbc": -30.843610588913872,
+      "folded_alias_reduction_db": 18.14221091211352,
+      "folded_absolute_reduction_db": 19.967802125693755,
+      "alias_margin_db": 17.14221091211352,
+      "retention_margin_db": 10.174423436363687,
+      "fundamental_loss_db": 1.8255765636363122,
+      "all_residue_adaa_dbc": -30.837876920672148,
+      "all_residue_mutant_dbc": -12.697046495726607,
+      "reference_refinement_db": 3.226991683811486e-09,
+      "reference_folded_dbc": -176.70719110300524,
+      "gates": {
+        "reference_refines": true,
+        "reference_separates_folds": true,
+        "alias_reduction": true,
+        "fundamental_retention": true
+      }
+    },
+    {
+      "bin": 199,
+      "hz": 18656.25,
+      "folded_bins": [
+        85,
+        29,
+        143,
+        255
+      ],
+      "folded_mutant_dbc": -12.7013996768003,
+      "folded_adaa_dbc": -14.454474037201084,
+      "folded_alias_reduction_db": 1.7530743604007846,
+      "folded_absolute_reduction_db": 7.561194097965957,
+      "alias_margin_db": 0.7530743604007846,
+      "retention_margin_db": 6.191894912378729,
+      "fundamental_loss_db": 5.808105087621271,
+      "all_residue_adaa_dbc": -14.452989460323671,
+      "all_residue_mutant_dbc": -12.69704649572656,
+      "reference_refinement_db": 3.226990719484019e-09,
+      "reference_folded_dbc": -167.6895155087159,
+      "gates": {
+        "reference_refines": true,
+        "reference_separates_folds": true,
+        "alias_reduction": true,
+        "fundamental_retention": true
+      }
+    },
+    {
+      "bin": 233,
+      "hz": 21843.75,
+      "folded_bins": [
+        187,
+        141,
+        95,
+        49
+      ],
+      "folded_mutant_dbc": -12.70139967680051,
+      "folded_adaa_dbc": -12.093693822798308,
+      "folded_alias_reduction_db": -0.6077058540022016,
+      "folded_absolute_reduction_db": 12.337656744314858,
+      "alias_margin_db": -1.6077058540022016,
+      "retention_margin_db": -0.9453479483731755,
+      "fundamental_loss_db": 12.945347948373175,
+      "all_residue_adaa_dbc": -12.088150501634365,
+      "all_residue_mutant_dbc": -12.69704649572676,
+      "reference_refinement_db": 3.2269887908290844e-09,
+      "reference_folded_dbc": -170.49372749141367,
+      "gates": {
+        "reference_refines": true,
+        "reference_separates_folds": true,
+        "alias_reduction": false,
+        "fundamental_retention": false
+      }
+    }
+  ],
+  "status": "not_matched"
+}
