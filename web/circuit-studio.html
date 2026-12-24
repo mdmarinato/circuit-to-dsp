@@ -2917,9 +2917,11 @@ async function openFile(file){
       setImportState(model.review?.image_size?'review':'unsupported',model.review?.image_size ? model.message+' Open Manual review to continue.' : model.message);
       return;
     }
-    if(loadImportedGraph(file,model) && model.graph?.native_spice){
-      $('#save-graph').hidden=false;
-      $('#save-graph').onclick=()=>downloadBlob(new Blob([JSON.stringify(model.graph,null,2)],
+    if(loadImportedGraph(file,model) && (model.graph?.native_spice || nativeMarkers)){
+      const save=$('#save-graph');
+      save.hidden=false;
+      if(nativeMarkers)save.textContent='Download KiCad boundary evidence';
+      save.onclick=()=>downloadBlob(new Blob([JSON.stringify(model.graph,null,2)],
         {type:'application/json'}),'recognized-graph.json');
     }
   }catch(error){
