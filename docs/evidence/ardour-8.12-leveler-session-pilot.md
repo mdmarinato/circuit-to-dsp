@@ -181,3 +181,33 @@ digest and records whether a digest was pinned independently.
 This is local Linux artifact evidence, not a cryptographic attestation
 of the host, isolation against malicious executables, or a substitute
 for a trusted source and runtime. It does not qualify the audio output.
+
+### Host enable state at 44.1 and 96 kHz
+
+A separate pilot used the same Debian Ardour 8.12 amd64 Dummy runtime,
+the same mono VST3 UID, and the exact module digest above. Each
+save/reopen process verified the staged executable mapping. Four
+empty projects covered both host states at both rates:
+
+| Actual and nominal rate (Hz), initial and reopened | Saved host enable state | Reopened host state | Snapshot `active` |
+| ---: | --- | --- | ---: |
+| 44100 | Off | Off | 0 |
+| 44100 | On | On | 1 |
+| 96000 | Off | Off | 0 |
+| 96000 | On | On | 1 |
+
+In the [Ardour 8.12 Lua utility](https://github.com/Ardour/ardour/blob/8.12/luasession/luasession.cc),
+create a session with `create_session(dir, "leveler", rate)`, insert the
+owned VST3 on a disconnected mono track, and confirm the fresh insert is
+enabled. Use `insert:enable(false)` or `insert:enable(true)`, let the
+Dummy transport advance on the empty project, then stop, save and close.
+Reopen with `load_session(dir, "leveler")` in a separate process. Check
+`session:sample_rate()`, `session:nominal_sample_rate()`, the plugin
+UID, and `insert:enabled()` without setting state again. An independent
+XML check confirmed the expected rate and only the intended VST3
+`active` bit, with no media sources or connected track input.
+
+This is **host insert-state persistence**, not proof of the plugin's
+internal sample-rate bypass or of signal passthrough on either route.
+No media or render was produced; Gate 9's signal-based rate boundary
+remains pending.
