@@ -4,12 +4,13 @@ from pathlib import Path
 import shutil
 from tempfile import TemporaryDirectory
 import unittest
+from xml.etree import ElementTree as ET
 
 import numpy as np
 
 from circuit2dsp.opamp import DominantPole
 from circuit2vult.automatic import convert
-from circuit2vult.kicad import export_xml
+from circuit2vult.kicad import KiCadConversionBlocked, export_xml, read_kicad
 from scripts.report_rc_fidelity import errors, impulse
 from scripts.spice_decks import ac_responses
 
@@ -85,3 +86,44 @@ class NativeFiniteOpAmpTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "explicit IdealOpAmp"):
                 convert(xml, target, opamp=MODEL)
             self.assertFalse(target.exists())
+
+
+    def test_explicit_library_contradiction_refuses_conversion(self):
+        source = export_xml((FIXTURES / "sallen_key.kicad_sch").read_bytes())
+        normal = read_kicad(source)
+        root = ET.fromstring(source)
+        all_parts = root.find("libparts")
+        amplifier = all_parts.find("libpart[@lib='Fixture'][@part='IdealOpAmp']")
+        unrelated = ET.SubElement(all_parts, "libpart", {"lib": "Other", "part": "IdealOpAmp"})
+        ET.SubElement(ET.SubElement(unrelated, "pins"), "pin",
+                      {"num": "4", "type": "power_in", "name": "V+"})
+        self.assertEqual(normal, read_kicad(ET.tostring(root)))
+
+        cases = (
+            ({"num": "4", "type": "input", "name": "extra"}, "three-pin ideal amplifier"),
+            ({"num": "4", "type": "power_in", "name": "V+"}, "O1 declares a supply pin"),
+        )
+        for declaration, expected in cases:
+            with self.subTest(declaration=declaration), TemporaryDirectory() as temporary:
+                added = ET.SubElement(amplifier.find("pins"), "pin", declaration)
+                altered = ET.tostring(root)
+                amplifier.find("pins").remove(added)
+                path = Path(temporary) / "altered.xml"
+                path.write_bytes(altered)
+                target = Path(temporary) / "no-export"
+                with self.assertRaisesRegex(KiCadConversionBlocked, expected) as caught:
+                    convert(path, target, opamp=MODEL)
+                self.assertEqual(caught.exception.diagnostic["code"], "unsupported_ideal_amplifier_pins")
+                self.assertEqual(caught.exception.diagnostic["reference"], "O1")
+                self.assertFalse(target.exists())
+
+    def test_matching_library_can_be_omitted_in_legacy_typed_xml(self):
+        root = ET.fromstring(export_xml((FIXTURES / "sallen_key.kicad_sch").read_bytes()))
+        renamed = {"-_2": "-", "+_3": "+"}
+        for node in root.findall("nets/net/node[@ref='O1']"):
+            function = node.get("pinfunction", "")
+            if function in renamed:
+                node.set("pinfunction", renamed[function])
+        expected = read_kicad(ET.tostring(root))
+        root.remove(root.find("libparts"))
+        self.assertEqual(expected, read_kicad(ET.tostring(root)))

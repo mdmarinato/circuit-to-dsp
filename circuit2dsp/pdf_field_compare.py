@@ -167,8 +167,12 @@ def compare(pdf_path, xml_path):
                 if not _REF.fullmatch(ref):
                     continue
                 x0, top, x1, bottom = (annotation[k] for k in ('x0', 'top', 'x1', 'bottom'))
+                box = None
                 if 0 <= x0 < x1 <= page.width and 0 <= top < bottom <= page.height:
-                    rows[path, ref].append((fields, [round(v, 3) for v in (x0, top, x1, bottom)]))
+                    box = tuple(round(v, 3) for v in (x0, top, x1, bottom))
+                # A literal conflict is still a conflict when its box cannot
+                # be used for navigation. A box is required to confirm a match.
+                rows[path, ref].append((fields, box))
 
     for path in duplicated:
         del pages[path]
@@ -177,13 +181,15 @@ def compare(pdf_path, xml_path):
         forms = rows[sheet, ref] if sheet in pages else []
         for field, want in wanted.items():
             seen = {values[field] for values, _ in forms if field in values}
-            status = ('matched' if seen == {want} else 'missing' if not seen
-                      else 'ambiguous' if len(seen) > 1 else 'mismatch')
+            located = {values[field] for values, box in forms
+                       if box is not None and field in values}
+            status = ('ambiguous' if len(seen) > 1 else 'missing' if not located
+                      else 'matched' if want in located else 'mismatch')
             # A multi-unit part can have several legitimate locations on a sheet.
             findings.append({'sheet': sheet, 'ref': ref, 'field': field, 'status': status,
                              'legacy_match': sheet in pages and field == 'Value' and (sheet, ref.lower(), want) in legacy,
                              'page': pages.get(sheet),
-                             'boxes': sorted({tuple(box) for values, box in forms if values.get(field) == want})
+                             'boxes': sorted({box for values, box in forms if box is not None and values.get(field) == want})
                              if status == 'matched' else []})
     counts = {status: sum(r['status'] == status for r in findings)
               for status in ('matched', 'missing', 'ambiguous', 'mismatch')}

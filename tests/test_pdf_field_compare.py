@@ -34,14 +34,18 @@ def make_pdf(specs, producer='KiCad PDF'):
         content = len(objects)
         annots = []
         for i, action in enumerate(actions):
+            x0 = 40 + 25 * i
+            box = (x0, 40, x0 + 20, 60)
+            if isinstance(action, dict):
+                box, action = action['rect'], action['payload']
             if isinstance(action, tuple):
                 subtype, action_map = action
             else:
                 subtype = 'Link'
                 action_map = f'<< /S /JavaScript /JS <{action.encode().hex()}> >>'
-            x0 = 40 + 25 * i
+            rect = " ".join(map(str, box))
             objects.append(
-                f'<< /Type /Annot /Subtype /{subtype} /Rect [{x0} 40 {x0 + 20} 60] /A {action_map} >>'
+                f'<< /Type /Annot /Subtype /{subtype} /Rect [{rect}] /A {action_map} >>'
             )
             annots.append(f'{len(objects)} 0 R')
         objects.append(
@@ -101,6 +105,22 @@ class PDFFieldCompareTests(unittest.TestCase):
         self.assertEqual(result['counts'], {'matched': 1, 'missing': 2, 'ambiguous': 1, 'mismatch': 0})
         self.assertEqual(result['sheet_problems'], [{'page': 2, 'reason': 'repeated_sheet'}])
         self.assertEqual(result['missing_sheet_paths'], ['/Left/'])
+
+    def test_conflicting_off_page_popup_never_confirms_in_page_value(self):
+        conflicting = {'rect': (190, 40, 210, 60), 'payload': popup('11k')}
+        for actions in ([popup('10k'), conflicting], [conflicting, popup('10k')]):
+            with self.subTest(actions=actions):
+                result = self.result([('/Left/', 'A', actions)])
+                value, footprint = [field for field in result['fields'] if field['sheet'] == '/Left/']
+                self.assertEqual((value['status'], value['boxes']), ('ambiguous', []))
+                self.assertEqual(footprint['status'], 'matched')
+                self.assertEqual(len(footprint['boxes']), 1)
+
+    def test_literal_agreement_without_usable_rectangle_is_not_a_match(self):
+        invisible = {'rect': (190, 40, 210, 60), 'payload': popup('10k')}
+        result = self.result([('/Left/', 'A', [invisible])])
+        self.assertEqual(result['counts']['matched'], 0)
+        self.assertTrue(all(not field['boxes'] for field in result['fields']))
 
     def test_literal_grammar_ignores_link_data_and_rejects_executable_suffixes(self):
         source = b'ShM([\n["Reference = V/Oct1"],\n["Value = 1\\u0025"],["Datasheet = url", "url"],\n]);'

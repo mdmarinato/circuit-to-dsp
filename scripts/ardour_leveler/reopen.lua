@@ -7,6 +7,9 @@ local p = route:nth_plugin(0)
 assert(not p:isnil())
 local plugin = p:to_insert():plugin(0)
 assert(plugin:unique_id()==id)
+if os.getenv("C2D_MODULE_CHECK") then
+    dofile(assert(os.getenv("C2D_MODULE_CHECK")))
+end
 local wet = nil
 for i=0,plugin:parameter_count()-1 do
  local ctrl,found=plugin:nth_parameter(i)

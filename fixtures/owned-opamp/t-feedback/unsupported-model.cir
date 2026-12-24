@@ -1,0 +1,8 @@
+.netlist
+Rin in minus 10k
+Rfa out tee 4.7k
+Rfb tee minus 4.7k
+Rsh tee 0 10k
+O1 out minus 0 LM741
+Rload out 0 68k
+.end

@@ -52,6 +52,22 @@ test-host result, not a session test in a DAW, optical hardware parity,
 or a signed release. The existing DPF lifetime warnings may appear
 when the VST3 test host unloads the plugin.
 
+To probe the original leveler's rate boundary without producing media or
+diagnostic sample files, use the separately trusted mono VST3 bundle:
+
+```bash
+python3 scripts/check_leveler_vst3_rate_controls.py \
+  --bundle build/leveler/C2tworeservoirleveler5160d68d.vst3 \
+  --module-sha256 "$MODULE_SHA256"
+```
+
+Use an independently recorded digest of the built module. This Linux probe
+sets Wet, input gain and output gain to non-unity values and uses two
+buffer sizes. It tests every float32 bit, including signed zero, at
+44.1/96 kHz; active processing at 48 kHz before and after rejects an
+always-bypassed instance. It is a Pedalboard check, not an Ardour signal
+test or a claim about other rates or profiles.
+
 ## Feed-forward compressor
 
 The [bounded feed-forward compressor](factory-compressor.md#local-clap-and-vst3)
