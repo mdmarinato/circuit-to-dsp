@@ -189,6 +189,14 @@ class ConverterHandler(BaseHTTPRequestHandler):
         if self.route == "/references/poc-00":
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/monotron.html").read_bytes())
             return
+        if self.route in ("/references/poc-01", "/references/poc-01.css", "/references/poc-01.js"):
+            file, mime = {
+                "/references/poc-01": ("poc-01.html", "text/html"),
+                "/references/poc-01.css": ("poc-01.css", "text/css"),
+                "/references/poc-01.js": ("poc-01.js", "text/javascript"),
+            }[self.route]
+            self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / "references" / file).read_bytes())
+            return
         if self.route in self.oscillator_reference:
             asset = ROOT / "web" / self.route.lstrip("/")
             self.reply(200, self.oscillator_reference[self.route], asset.read_bytes())
