@@ -94,3 +94,37 @@ globally distinct components). Neither the positive nor the controls can
 set connectivity or export readiness.
 
 No third-party PDF or XML bytes are committed.
+
+### Two additional distinct official demo designs
+
+At Circuit2DSP `6e11b216`, KiCad 10.0.8 exported matched local PDF/XML
+pairs from [video](https://github.com/KiCad/kicad-source-mirror/tree/31ab276aaf5459be49475aab03509cb1b91a269e/demos/video)
+(seven unique child sheets) and [flat_hierarchy](https://github.com/KiCad/kicad-source-mirror/tree/31ab276aaf5459be49475aab03509cb1b91a269e/demos/flat_hierarchy)
+(two distinct child pages in a flat project). These are distinct native
+designs, but share the KiCad demo publisher and CC BY-SA 4.0 license with
+the complex hierarchy demo; neither adds a repeated-child design.
+
+The predeclared gates were all sheet paths seen, at least 80% of literal
+fields matched, no mismatch or ambiguity on a clean pair, no match after
+an independent KiCad export without property popups, and no export or
+connectivity authorization. All gates passed:
+
+| Design | Paths | Fields in clean pair | Legacy Values | No-popup matches |
+| --- | ---: | --- | ---: | ---: |
+| video | 8/8 | 378/378 (189 Values and 189 Footprints) | 0/189 | 0/378 |
+| flat_hierarchy | 3/3 | 126/128 (63 Values and 63 Footprints, two safe omissions) | 0/64 | 0/128 |
+
+Frozen run digests (SHA-256):
+
+| Design | Artifact | Digest |
+| --- | --- | --- |
+| video | matched PDF | `4eed5b0d75605e866f82a92d91b75a3b542178e6cc0ed937e25582f940d1cba8` |
+| video | matched XML | `f32e7b2dd932fead9f8cc9a5c59c308303ed86df35e81c8bc29b7bc488f64938` |
+| video | no-popup PDF | `f20b4beb1ea0baa65f3754af1908eb0a0ad4c4ab1f7c503f03a517489e04dd7b` |
+| flat_hierarchy | matched PDF | `be7de72f0a6aedd9d98a82f4f631848f3bde3341e2d82cacceebf9aa22c15626` |
+| flat_hierarchy | matched XML | `d58ec5f6d8b5a914798036e2669321d7f5a11773ba8286305944af2459a0a4a7` |
+| flat_hierarchy | no-popup PDF | `56d6dd108b9354d8b2d240ba0284f3ee622cb31584cec91f07c00b6265f07861` |
+
+Four distinct designs have now been measured across two upstream sources.
+The 12-design/8-negative cross-tool qualification is not complete; kpv was
+not executed, and no user-facing PDF navigation or connectivity was tested.
