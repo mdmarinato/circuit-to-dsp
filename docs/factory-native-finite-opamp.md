@@ -113,3 +113,23 @@ The production converter on both HTTP mounts still refuses the declaration
 without a download. Actual BMC037 conversion and physical qualification
 would require its confirmed pinout, jack states, load and a measured
 reference; this owned probe does not close those gates.
+
+Use the same offline declaration to generate and run a fixed-grid C99
+numeric executable, separately from the default JSON solver:
+
+```sh
+python -m circuit2vult.owned_jack fixtures/owned-jack/loaded-contact.json \
+  --c99-rate 500000 > owned-jack.c
+cc -std=c99 -pedantic -O2 owned-jack.c -o owned-jack
+./owned-jack
+```
+
+The executable emits CSV rows in this order: time in seconds, closed (0/1),
+tip volts, common volts, contact current in amperes. It bakes fixed-rate
+coefficients, starts from removed DC equilibrium, and can run twice in the
+same process with `--repeat` to check reset. At an event, the state is
+right-continuous and the sampled capacitor voltage remains continuous.
+Each event and probe must lie on the chosen grid; the source fixture lies
+on the 500 kHz numeric grid, not 48 kHz. The generator rejects off-grid
+times instead of rounding switching edges. This is not a 500 kHz audio
+render, a model of a physical jack or an export in Studio.

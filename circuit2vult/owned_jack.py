@@ -2,7 +2,7 @@
 import argparse
 import hashlib
 import json
-from math import exp, isfinite
+from math import exp, expm1, isfinite
 from pathlib import Path
 
 
@@ -27,7 +27,7 @@ def number(value, low, high):
     return value
 
 
-def solve(raw):
+def solve(raw, *, c99_rate=None):
     if len(raw) > 65536:
         raise ValueError("Probe exceeds 64 KiB.")
     cfg = object_of(json.loads(raw, object_pairs_hook=unique_pairs), "schema", "terminals",
@@ -78,6 +78,9 @@ def solve(raw):
 
     off, tau_off = limits(open_ohm)
     on, tau_on = limits(closed_ohm)
+    if c99_rate is not None:
+        return c99_probe(c99_rate, inserted, removed, times, supply, series, closed_ohm, open_ohm,
+                         off, on, tau_off, tau_on, hashlib.sha256(raw).hexdigest())
     at_removal = on + (off - on) * exp(-(removed - inserted) / tau_on)
     rows = []
     for t in times:
@@ -97,16 +100,79 @@ def solve(raw):
             "samples": rows}
 
 
+def c99_probe(rate, inserted, removed, times, supply, series, closed, opened, off, on,
+              tau_off, tau_on, digest):
+    if type(rate) is not int or not 48000 <= rate <= 500000:
+        raise ValueError("Numeric C99 rate must be an integer from 48000 to 500000.")
+
+    def frame(seconds):
+        index = round(seconds * rate)
+        if abs(seconds * rate - index) > 1e-9:
+            raise ValueError("C99 requires every event and probe on the fixed sample grid; no rounding.")
+        return index
+
+    inserted, removed = frame(inserted), frame(removed)
+    probes = [frame(t) for t in times]
+    if not 0 < inserted < removed or any(a >= b for a, b in zip(probes, probes[1:])):
+        raise ValueError("C99 frames must preserve strictly ordered events and probes.")
+    values = {"off": off, "on": on, "off_step": -expm1(-1 / (rate * tau_off)),
+              "on_step": -expm1(-1 / (rate * tau_on)), "supply": supply, "series": series,
+              "open_path": series + opened, "closed_path": series + closed}
+    literals = "\n".join(f"static const double {name} = {float(value).hex()};"
+                         for name, value in values.items())
+    return f"""/* Owned jack, numeric only; declaration SHA-256 {digest}. */
+#include <stddef.h>
+#include <stdio.h>
+#include <string.h>
+
+{literals}
+static const unsigned long probes[] = {{ {", ".join(map(str, probes))} }};
+static const unsigned long insertion = {inserted};
+static const unsigned long removal = {removed};
+static const double rate = {rate}.0;
+
+static void run(void) {{
+    double tip = off; /* Reset to the declared removed DC state each run. */
+    unsigned long tick;
+    size_t next = 0;
+    for (tick = 0; next < sizeof(probes) / sizeof(probes[0]); ++tick) {{
+        int closed = tick >= insertion && tick < removal;
+        if (tick == probes[next]) {{
+            double current = (supply - tip) / (closed ? closed_path : open_path);
+            printf("%.17g,%d,%.17g,%.17g,%.17g\\n",
+                   tick / rate, closed, tip, supply - current * series, current);
+            ++next;
+        }}
+        /* At the edge report the new contact with continuous tip voltage,
+           then advance the capacitor over this interval under the new state. */
+        tip += ((closed ? on : off) - tip) * (closed ? on_step : off_step);
+    }}
+}}
+
+int main(int argc, char **argv) {{
+    if (argc != 1 && (argc != 2 || strcmp(argv[1], "--repeat") != 0)) return 2;
+    run();
+    if (argc == 2) run();
+    return ferror(stdout) ? 1 : 0;
+}}
+"""
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("declaration", type=Path)
+    parser.add_argument("--c99-rate", type=int, metavar="HZ",
+                        help="emit numeric C99 instead of JSON; exact grid only")
     args = parser.parse_args()
     try:
         with args.declaration.open("rb") as handle:
-            value = solve(handle.read(65537))
+            value = solve(handle.read(65537), c99_rate=args.c99_rate)
     except (OSError, ValueError, RecursionError) as exc:
         parser.error(str(exc))
-    print(json.dumps(value, allow_nan=False))
+    if args.c99_rate is None:
+        print(json.dumps(value, allow_nan=False))
+    else:
+        print(value, end="")
 
 
 if __name__ == "__main__":
