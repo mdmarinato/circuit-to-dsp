@@ -1,0 +1,52 @@
+from copy import deepcopy
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from unittest.mock import patch
+
+from scripts.check_factory_holdout import evaluate, freeze, summary
+
+ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = ROOT / "holdout-frozen/manifest.json"
+
+
+class HoldoutRunner(TestCase):
+    def test_frozen_manifest_has_four_positives_and_four_matched_negatives(self):
+        _, manifest_sha, entries = freeze(MANIFEST)
+        self.assertEqual(manifest_sha, "e3495c951d56e9beaaf70e4783352085853eebe25a53c329fccd38baeaa5bf9c")
+        self.assertEqual([row["expected"]["status"] for row, _, _ in entries].count(200), 4)
+        self.assertEqual([row["expected"]["status"] for row, _, _ in entries].count(422), 4)
+
+    def test_changed_bytes_and_paths_outside_manifest_are_rejected(self):
+        spec = json.loads(MANIFEST.read_bytes())
+        spec["cases"] = spec["cases"][:1]
+        with TemporaryDirectory() as d:
+            manifest = Path(d) / "manifest.json"
+            manifest.write_text(json.dumps(spec))
+            (manifest.parent / "schmitt.cir").write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "Changed, repeated"):
+                freeze(manifest)
+            spec["cases"][0]["input"]["file"] = str(MANIFEST.parent / "schmitt.cir")
+            manifest.write_text(json.dumps(spec))
+            with self.assertRaisesRegex(ValueError, "local manifested"):
+                freeze(manifest)
+
+    def test_direct_export_escape_is_false_ready_even_when_intake_refuses(self):
+        _, _, frozen = freeze(MANIFEST)
+        first_negative = next(entry for entry in frozen if entry[0]["expected"]["status"] == 422)
+        with patch("scripts.check_factory_holdout.post", side_effect=[(422, {}), (200, {"source": "DSP"})]):
+            record = evaluate(("127.0.0.1", 1), *first_negative)
+        self.assertTrue(record["false_ready"])
+        self.assertFalse(record["passed"])
+
+    def test_pilot_or_wrong_coverage_cannot_be_full_pass(self):
+        pos = {"expected_status": 200, "profile": "synth", "seconds": 0.1, "passed": True, "false_ready": False}
+        neg = {**pos, "expected_status": 422, "seconds": 0.2}
+        self.assertFalse(summary([pos]*4+[neg]*4, True)["full_gate_pass"])
+        varied = [{**pos, "profile": ("synth", "compressor", "effect")[i % 3]} for i in range(20)]
+        expanded = varied + [deepcopy(neg) for _ in range(10)]
+        self.assertFalse(summary(expanded, False)["full_gate_pass"])
+        self.assertTrue(summary(expanded, True)["full_gate_pass"])
+        expanded[-1]["false_ready"] = True
+        self.assertFalse(summary(expanded, True)["full_gate_pass"])
