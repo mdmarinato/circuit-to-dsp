@@ -62,3 +62,28 @@ not consume the budget.
    any sample offset used for alignment rather than baking it into the DSP
    claim. If no matching physical reference was measured, mark hardware
    validation pending. None of the three bench rows asserts physical parity.
+
+### Optional local capture receipt
+
+For a matching unit and a locally authorized capture directory, run
+`python scripts/check_physical_capture_evidence.py path/to/receipt.json`.
+The [parser fixture](../tests/test_physical_capture_evidence.py) demonstrates
+all receipt fields with inert text, not actual measurements. Keep the
+receipt and all referenced artifacts local; paths are relative to the
+receipt and each artifact is checked against its SHA-256. A missing file,
+symlink, hash mismatch, reused measurement ID, or reused file content
+invalidates the receipt.
+
+Record the as-built revision and unit, the specific model file, stimulus,
+load, controls, routing, and calibration record with uncertainty in the
+same units as the predeclared limits. Preserve the frozen limits file
+before capture, and keep each fitted input/output pair separate from its
+held-out pairs. The checker compares the declared UTC order and requires
+at least one held-out capture, but does not prove when a file was created
+or whether held-out data were actually unavailable to the fit.
+
+This check does not inspect waveform contents, evaluate limits, verify the
+fit, authenticate measurements or claim hardware fidelity. It always
+reports hardware, fit and independence as unverified. An operator must
+confirm provenance and bench results separately. Do not use synthetic,
+simulated or missing evidence to close the physical validation gate.
