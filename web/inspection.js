@@ -171,6 +171,14 @@ const schematicInspection = (() => {
       }
       $('#inspection-ports').textContent='Port and supply labels · '+
         ([...new Set(data.ports.map(p=>p.label))].join(', ')||'none detected');
+      const sourceType=uploadType(file);
+      const needsConnections='Confirm pin-to-net connections, component values and IN, OUT and ground in the original source.';
+      const nativeNext='Then choose a verified KiCad XML or supported SPICE netlist with Import circuit.';
+      $('#inspection-next').textContent=sourceType.startsWith('image/') ?
+        'A picture cannot confirm circuit connectivity. For a board photo, get the matching schematic or netlist; hidden traces are not visible. '+needsConnections+' '+nativeNext :
+        data.mode==='passive scan' && !$('#open-manual-review').hidden ?
+        'If every connection and value is legible, use Open Manual review below the uploaded file to confirm the supported passive drawing. Otherwise, confirm the source first. '+nativeNext :
+        'The candidates alone are not an exportable circuit. '+needsConnections+' '+nativeNext;
       save.hidden=$('#inspection-body').hidden=false;
       list();
       draw();
