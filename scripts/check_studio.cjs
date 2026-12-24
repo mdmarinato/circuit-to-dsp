@@ -513,7 +513,9 @@ async function main() {
       mimeType: "application/zip",
       buffer: Buffer.from("not a circuit"),
     });
-    await page.getByRole("status").filter({hasText: "Choose a PDF, PNG, JPEG, still GIF, Markdown, KiCad XML or text netlist."}).waitFor();
+    await page.locator('#import-status[data-state="unsupported"]').waitFor();
+    await page.getByRole("status").filter({hasText: /Choose a PDF,.*KiCad XML or netlist text file/}).waitFor();
+    assert.match(await page.locator("#msg").textContent(), /previous circuit remains active/i);
     await page.getByRole("button", {name: "Choose another file"}).waitFor();
     assert.equal(await page.locator("#net").inputValue(), originalNetlist);
     await page.click("#pre");
