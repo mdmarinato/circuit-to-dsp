@@ -5,6 +5,7 @@ const schematicInspection = (() => {
   const map = $('#inspection-map'), filter = $('#inspection-filter');
   let file, pending, report, selected;
   let requestedPage=1;
+  const rasterMode=data=>!['vector','KiCad'].includes(data.mode);
   const nativeNext='Then choose a verified KiCad XML or supported SPICE netlist with Import circuit.';
   const imageNext='For a board photo, get the matching schematic or netlist; hidden traces are not visible.';
 
@@ -103,7 +104,7 @@ const schematicInspection = (() => {
           selected.polarity_hint && 'Check '+selected.polarity_hint.mark+' at '+selected.polarity_hint.first,
           selected.pins?.length?'Pin groups '+selected.pins.map(p=>(p.role?p.role+' · ':'')+(p.net||'unresolved')).join(' / '):'Pins unresolved']
           .filter(Boolean).join(' · ')
-      : 'Choose a row to magnify the symbol or label. Verify all readings and wire groups before use.';
+      : 'Choose a row to magnify the symbol or label. Check candidates against the original source before use.';
   }
   function list() {
     const items = $('#inspection-items');
@@ -167,16 +168,21 @@ const schematicInspection = (() => {
       page.replaceChildren(...Array.from({length:data.pages},(_,i)=>new Option(i+1,i+1)));
       page.value=data.page;
       $('#inspection-pages').hidden=data.pages===1;
-      message.textContent=data.mode+' · '+data.components.length+' component candidates · '+
-        new Set(data.wires.map(w=>w.net)).size+' wire groups · '+data.possible_gaps.length+
-        ' possible breaks. Review only. The simulation is unchanged.';
+      const geometry=sourceType.startsWith('image/') || rasterMode(data);
+      const groups=geometry?'Geometry groups':'Candidate wire groups';
+      $('#inspection-groups-label').textContent=groups;
+      message.textContent=(geometry?'Image-based candidates':data.mode)+' · '+data.components.length+
+        ' component candidates · '+new Set(data.wires.map(w=>w.net)).size+' '+groups.toLowerCase()+
+        ' · '+data.possible_gaps.length+' detected gap candidates. '+
+        (data.possible_gaps.length===0?'No detected gaps does not verify continuity. ':'')+
+        'Review only. The simulation is unchanged.';
       if(data.feedback_evidence?.status==='return_path_only'){
         const negative=data.feedback_evidence.return_input==='inverting';
         message.textContent+=' Visible output return to '+(negative?'− (inverting)':
           '+ (non-inverting)')+' input. '+(negative?'Remaining wiring and values unverified.':
           'Do not use this as a negative-feedback circuit.');
       }
-      $('#inspection-ports').textContent='Port and supply labels · '+
+      $('#inspection-ports').textContent='Port and supply label candidates · '+
         ([...new Set(data.ports.map(p=>p.label))].join(', ')||'none detected');
       const needsConnections='Confirm pin-to-net connections, component values and IN, OUT and ground in the original source.';
       $('#inspection-next').textContent=sourceType.startsWith('image/') ?

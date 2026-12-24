@@ -71,23 +71,23 @@
       "id": "bmc037-eurobuffer",
       "source_id": "barton",
       "title": "BMC037 Eurobuffer",
-      "state": "planned",
+      "state": "observed_review",
       "assets": [
         {
           "format": "pdf",
           "url": "https://www.bartonmusicalcircuits.com/eurobuffer/documentation.pdf",
           "sha256": "bc9119bd43c0c9fe96688a898004ea123e451e0b9d184d2aecc1798f46599b70",
-          "selector": "2015-09-28; schematic p3; prototype photo p4"
+          "selector": "2015-09-28; schematic p3; populated prototype PCB p4 embedded xref 25 (production PCB markings differ)"
         },
         {
           "format": "photo",
           "url": "https://www.bartonmusicalcircuits.com/eurobuffer/pic.jpg",
           "sha256": "0390360a41578818bdf1fb54f851dc917f1ea4ad34776d7c2fff3d3dfc2b393a",
-          "selector": "Board revision not verified"
+          "selector": "Finished front panel; no visible board or wiring"
         }
       ],
       "application": "Ideal buffer and explicit jack-normalization emulator.",
-      "observed": "Author assets and fixed components verified; no DSP run for this case.",
+      "observed": "Both Studio mounts refused graph intake for the schematic page, the manual’s embedded populated prototype PCB, and the separate front panel (422 each). All three opened for review (200), with no port labels and no export. Candidate geometry did not establish continuity or PCB revision; no DSP run.",
       "next_gate": "First isolate one follower. With ideal source, 1 kΩ series and declared 100 kΩ load expect 100/101 V/V; then exercise plugged/unplugged jack and block photo-only input.",
       "reuse": "External reference; no redistribution permission established.",
       "repo_evidence": []

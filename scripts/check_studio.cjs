@@ -1222,6 +1222,12 @@ async function main() {
         await page.locator("#inspect-upload").click();
         await page.locator("#inspection-next").getByText(guidance).waitFor();
         assert.match(await page.locator("#inspection-next").textContent(), /verified KiCad XML or supported SPICE/);
+        const summary = await page.locator("#inspection-summary").textContent();
+        assert.match(summary, /Image-based candidates.*geometry groups.*detected gap candidates/);
+        assert.doesNotMatch(summary, /wire groups/);
+        if (/ · 0 detected gap candidates/.test(summary))
+          assert.match(summary, /No detected gaps does not verify continuity/);
+        assert.equal(await page.locator("#inspection-groups-label").textContent(), "Geometry groups");
         assert.deepEqual(await activeInspectionCircuit(), beforeInspection);
         await page.locator("#close-inspection").press("Enter");
         assert.equal(await page.evaluate(() => document.activeElement.id), "inspect-upload");
