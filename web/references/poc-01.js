@@ -108,14 +108,31 @@
       control.setPointerCapture(event.pointerId);
       drag = {id:event.pointerId, x:event.clientX, y:event.clientY, value:Number(control.value)};
     });
+    function setDial(value) {
+      const old = control.value;
+      control.value = Math.round((value - min) / step) * step + min;
+      if (control.value !== old) control.dispatchEvent(new Event('input', {bubbles:true}));
+    }
     control.addEventListener('pointermove', event => {
       if (drag?.id !== event.pointerId) return;
-      const delta = (event.clientX - drag.x) + (drag.y - event.clientY);
-      const old = control.value;
-      control.value = Math.round((drag.value + delta * (max - min) / 180) / step) * step;
-      if (control.value !== old) control.dispatchEvent(new Event('input', {bubbles:true}));
+      const dx = event.clientX - drag.x, dy = drag.y - event.clientY;
+      if (!drag.moved && Math.hypot(dx, dy) < 5) return;
+      drag.moved = true;
+      setDial(drag.value + (dx + dy) * (max - min) / 180);
     });
-    function release(event) { if (drag?.id === event.pointerId) drag = undefined; }
+    function release(event) {
+      if (drag?.id !== event.pointerId) return;
+      if (event.type === 'pointerup' && !drag.moved) {
+        const rect = control.getBoundingClientRect(), radius = rect.width / 2;
+        const x = event.clientX - rect.left - radius, y = event.clientY - rect.top - rect.height / 2;
+        const turn = Math.atan2(x, -y) * 180 / Math.PI;
+        // Centre taps only focus; the unmarked bottom sector is not a setting.
+        if (Math.hypot(x, y) >= radius*.45 && Math.hypot(x, y) <= radius && Math.abs(turn) <= 135) {
+          setDial(min + (turn + 135) / 270 * (max - min));
+        }
+      }
+      drag = undefined;
+    }
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) control.addEventListener(type, release);
     control.addEventListener('input', () => { values[i] = Number(control.value); refresh(); update(); });
     refresh();
