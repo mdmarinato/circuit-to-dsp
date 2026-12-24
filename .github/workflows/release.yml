@@ -32,6 +32,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          candidate="$(git rev-parse HEAD)"
+          release_state() {
+            python3 scripts/check_release_preflight.py "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$candidate" release
+          }
+          state="$(release_state)"
+          if [[ "$state" == identical ]]; then
+            echo "The exact release is already public; no changes needed."
+            exit 0
+          fi
+          test "$state" = absent
           version="${GITHUB_REF_NAME#v}"
           notes="downloads/$GITHUB_REF_NAME/README.md"
           test -s "$notes"
@@ -44,6 +54,9 @@ jobs:
           if [[ "$version" == *-rc.* ]]; then
             flags+=(--prerelease --latest=false)
           fi
-          gh release create "$GITHUB_REF_NAME" release/* "${flags[@]}" \
-            --verify-tag --title "Circuit2DSP ${GITHUB_REF_NAME#v}" \
-            --notes-file "$RUNNER_TEMP/notes.md"
+          if ! gh release create "$GITHUB_REF_NAME" release/* "${flags[@]}" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Circuit2DSP ${GITHUB_REF_NAME#v}" \
+            --notes-file "$RUNNER_TEMP/notes.md"; then
+            # A simultaneous publisher may have won. Only accept exact public bytes.
+            test "$(release_state)" = identical
+          fi
