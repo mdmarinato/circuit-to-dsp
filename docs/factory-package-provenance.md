@@ -163,3 +163,6 @@ From the checkout with the usual review dependencies available:
 The summary is always `focused_only`. An empty or unknown selection, test
 failure, or skip is not a pass. Use the full verification and release
 gates separately; a green result here does not replace them.
+
+See the [preview evidence index](evidence/preview-wave-test-index.md) for
+the recorded test scope, reproducible checks, and open gates for the next wave.

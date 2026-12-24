@@ -2,8 +2,11 @@
 
 This index describes a pending Circuit2DSP preview wave. The public baseline
 when this handoff was prepared was `28009073faa299764e88d120adfb9c54a6f7fa8a`.
-Evidence below is tied to the named tested trees; it is not a claim that all
-raw logs are published or that each later commit inherits every result.
+The local validation IDs below identify the original runs; synchronization
+may assign different commit IDs. The serial run used source tree
+`8554d28cfa4b53d5705f61a8b1784d592184cdc4` and the later focused run used
+`eb3b3d205986e6ad00a4c2821911fbaa80386f3a`. This index does not publish all
+raw logs or give later trees credit for tests they have not run.
 
 | Scope | Recorded evidence | Limit |
 | --- | --- | --- |
