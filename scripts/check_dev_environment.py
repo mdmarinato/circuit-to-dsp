@@ -9,6 +9,7 @@ import shutil
 import socket
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 if __name__ == "__main__":
@@ -29,6 +30,19 @@ def loopback():
         listener.listen()
         with socket.create_connection(listener.getsockname(), timeout=2):
             pass
+
+
+
+def unix_stream():
+    """Check the host socket prerequisite without launching Chromium."""
+    with TemporaryDirectory(prefix="c2d-dev-socket-") as scratch:
+        address = str(Path(scratch) / "probe.sock")
+        with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
+            listener.bind(address)
+            listener.listen()
+            with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as client:
+                client.settimeout(2)
+                client.connect(address)
 
 
 def probe(action):
@@ -63,11 +77,17 @@ def inventory(root):
         "playwright_module": probe(lambda: playwright_path(root)),
         "ipv4_loopback": probe(loopback),
     }
+    linux = sys.platform.startswith("linux")
+    if linux:
+        checks["unix_stream"] = probe(unix_stream)
+    else:
+        checks["unix_stream"] = {"available": None, "status": "not_applicable"}
     chromium = command(os.environ.get("CHROMIUM_PATH") or "/usr/bin/chromium")
     browser_missing = [name for name, ready in (
         ("chromium_executable", chromium["available"]),
         ("playwright_module", checks["playwright_module"]["available"]),
         ("ipv4_loopback", checks["ipv4_loopback"]["available"]),
+        ("unix_stream", not linux or checks["unix_stream"]["available"]),
     ) if not ready]
     return {
         "scope": "environment_only",

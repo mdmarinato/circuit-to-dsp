@@ -26,10 +26,24 @@ class DevEnvironmentTest(unittest.TestCase):
              patch.object(env, "find_spec", return_value=True), \
              patch.object(env, "load_spice", return_value=True), \
              patch.object(env, "loopback", return_value=None), \
+             patch.object(env, "unix_stream", return_value=None), \
              patch.object(env.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "ok\n")):
             result = env.inventory(Path("/example"))
         self.assertEqual(result["chromium"]["status"], "launch_not_tested")
         self.assertEqual(result["product_tests"], "not_run")
+        self.assertTrue(all(result["focused_prerequisites_observed"].values()))
+
+    def test_linux_unix_only_denial_blocks_chromium_not_focused_software(self):
+        with patch.object(env.sys, "platform", "linux"), \
+             patch.object(env.shutil, "which", return_value="/example"), \
+             patch.object(env, "find_spec", return_value=True), \
+             patch.object(env, "load_spice", return_value=True), \
+             patch.object(env, "loopback", return_value=None), \
+             patch.object(env, "unix_stream", side_effect=PermissionError("AF_UNIX denied")), \
+             patch.object(env.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "ok\n")):
+            result = env.inventory(Path("/example"))
+        self.assertEqual(result["chromium"]["status"], "blocked")
+        self.assertEqual(result["chromium"]["missing_prerequisites"], ["unix_stream"])
         self.assertTrue(all(result["focused_prerequisites_observed"].values()))
 
     def test_version_probe_timeout_reports_unavailable(self):
