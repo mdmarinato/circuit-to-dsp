@@ -58,6 +58,8 @@ class KiCadPassiveBoundary(unittest.TestCase):
             AUTHORED.replace(b'<node ref="TP1" pin="1" pintype="passive" pinfunction="1_1"/>', b''),
             AUTHORED.replace(b'</comp>\n</components>', b'<property name="dnp"/></comp>\n</components>'),
             AUTHORED.replace(b'</fields></comp>', b'<field name="Sim.Model">50ohm</field></fields></comp>'),
+            AUTHORED.replace(b'</fields></comp>', b'<field name="exclude_from_sim">yes</field></fields></comp>'),
+            AUTHORED.replace(b'</comp>\n</components>', b'<property name="exclude_from_sim"/></comp>\n</components>'),
             AUTHORED.replace(b'<node ref="R1" pin="1" pintype="passive"/>', b''),
         ):
             with self.subTest(data=data), self.assertRaises(ValueError):

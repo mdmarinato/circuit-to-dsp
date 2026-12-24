@@ -346,8 +346,11 @@ def passive_boundary(part, symbol, library, literal):
 def reject_boundary_overrides(root):
     for obj in (*root.findall("components/comp"), *root.findall("libparts/libpart")):
         for field in (*obj.findall("fields/field"), *obj.findall("property")):
-            if (field.get("name", "").lower().startswith(("sim.", "spice_"))
-                    and (field.get("value") or field.text or "").strip()):
+            name = field.get("name", "").lower()
+            value = (field.get("value") or field.text or "").strip()
+            if name == "exclude_from_sim" and value.lower() not in {"no", "false", "0"}:
+                raise ValueError("Passive boundaries cannot include parts declared excluded from simulation.")
+            if name.startswith(("sim.", "spice_")) and value:
                 raise ValueError("Passive boundaries cannot include simulation overrides or an external load.")
 
 

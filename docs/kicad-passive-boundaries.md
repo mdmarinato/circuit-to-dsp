@@ -13,7 +13,10 @@ In KiCad, set the symbol field `C2D.PassiveBoundary` to `IN`, `OUT`, or
 present, but they do not each require a physical marker. Export the
 schematic as KiCad XML. The projection requires corroborating stock pin 1
 metadata; missing, extra, conflicting, unconnected, or power contacts
-are not converted. Bare labels or simulation overrides do not qualify.
+are not converted. Bare labels, exported simulation overrides, or explicit
+simulation exclusions do not qualify. This imports the physical connectivity
+and literal values present in the supplied XML. It does not execute the KiCad
+simulation profile, and the XML exporter can omit schematic simulation flags.
 The original contact, role, symbol, net and source digest remain in the
 graph as `native_passive_boundaries` and `native_ports`; markers are not
 electrical components in the generated circuit.
