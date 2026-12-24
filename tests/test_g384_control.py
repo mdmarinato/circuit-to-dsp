@@ -1,6 +1,7 @@
 """Numerical control-series fixtures only; no audio input or playback."""
+from importlib.util import find_spec
 from pathlib import Path
-from unittest import TestCase
+from unittest import TestCase, skipUnless
 from unittest.mock import patch
 
 import numpy as np
@@ -17,6 +18,7 @@ def synthetic_gain(duration, tau):
 
 
 class G384ControlTest(TestCase):
+    @skipUnless(find_spec("scipy"), "optional scipy control-container dependency")
     def test_matches_direction_and_rejects_fixed_rate(self):
         p = {"selection": [
             {"duration_s": .01, "path": "short", "sha256": "test"},
