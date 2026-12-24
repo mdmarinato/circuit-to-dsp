@@ -4,6 +4,15 @@
 
 ## Unreleased
 
+- Qualify original Studio synth, dynamics and active-filter workflows with pinned Linux plugin hosts.
+- Extend native KiCad and bounded SPICE intake, with explicit port and load assumptions and inspection-only diagnostics when evidence is incomplete.
+- Keep the active circuit safe during unsuccessful uploads, A/B playback recovery and unverified offline feedback imports.
+- Add a fixed loaded-divider builder and replayable checks for candidate artifacts.
+
+See the [consolidated preview status](docs/preview-status.md) for exact
+revisions, local-package boundaries and remaining verification.
+
+
 ## 0.10.0-rc.2 · 2026-12-23
 
 - Install KiCad 10 for native schematic verification on GitHub Actions.

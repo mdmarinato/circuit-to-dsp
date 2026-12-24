@@ -13,6 +13,8 @@
 
 ## Check the evidence
 
+- [Consolidated preview status](preview-status.md) covers synchronized updates, their evidence, and remaining qualification.
+
 - [KiCad pin audit](kicad-audit.md) compares numbered pins and values across two export formats.
 - [Symbolic verification](symbolic.md) derives the analog response of nine passive filters and checks compiled Vult.
 - [Wave digital filters](engine-study.md) covers C++ export, oversampling, latency and reference measurements.
