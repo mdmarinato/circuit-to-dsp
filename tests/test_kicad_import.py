@@ -172,11 +172,14 @@ class KiCadImportTests(unittest.TestCase):
         for broken in (
             xml.replace(b'pinfunction="-_2"', b'pinfunction="+_2"'),
             xml.replace(b'pinfunction="-_2"', b'pinfunction="-_3"'),
-            xml.replace(b'name="-" type="input"', b'name="+" type="input"'),
         ):
             self.assertNotEqual(broken, xml)
             with self.subTest(xml=broken), self.assertRaisesRegex(ValueError, r"ideal amplifier pin: O1\.2"):
                 read_kicad(broken)
+        wrong_declaration = xml.replace(b'name="-" type="input"', b'name="+" type="input"')
+        self.assertNotEqual(wrong_declaration, xml)
+        with self.assertRaisesRegex(ValueError, "three-pin ideal amplifier"):
+            read_kicad(wrong_declaration)
 
     @unittest.skipUnless(shutil.which("kicad-cli"), "requires KiCad CLI")
     def test_native_antiparallel_clipper(self):

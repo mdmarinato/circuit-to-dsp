@@ -1,6 +1,9 @@
 # Preview evidence index
 
-This index describes a pending Circuit2DSP preview wave. The public baseline
+For the later exact CI run and reproducing the subsequent local checks,
+see [Night validation: results and reproduction](night-validation-2026-12-24.md).
+
+This index describes an earlier Circuit2DSP preview wave. The public baseline
 when this handoff was prepared was `28009073faa299764e88d120adfb9c54a6f7fa8a`.
 The local validation IDs below identify the original runs; synchronization
 may assign different commit IDs. The serial run used source tree
@@ -18,7 +21,7 @@ raw logs or give later trees credit for tests they have not run.
 | Timing and target precision | [Alternating-clock transport lab](../alternating-clock-transport.md) and [binary32 zero-input falsifier](../biquad-target-precision.md). | Token transport and rounded state examples are not a hardware BBD or a certificate for every emitted kernel. |
 | DAW persistence | [Ardour 8.12 pilot](ardour-8.12-leveler-session-pilot.md): eight silent stages, including save/reopen, envelope storage and Play/Off control checks. [Renoise VST3 procedure](../factory-daw-acceptance.md) is an unexecuted second-OS candidate. | No audio rendered or assessed, no full Gate 9. |
 
-Chromium coverage for the pending wave is incomplete. DAW signal rendering and
+Chromium coverage was incomplete at this earlier checkpoint. DAW signal rendering and
 full saved-session acceptance, independent physical measures, and production
 readiness are not established by these results. The full gate and the focused
 runner deliberately remain separate.

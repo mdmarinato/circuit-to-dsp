@@ -5,6 +5,24 @@ import numpy as np
 from circuit2dsp.diodes import diode_lines, diode_port, ladder_lines
 
 
+def _resistive_t_feedback(parts, nodes, out, minus, plus):
+    """Accept only an inverting, explicitly loaded five-resistor T network."""
+    if (out != "out" or plus != "0" or minus in {"in", "out", "0"} or
+            len(parts) != 5 or len(nodes) != 3 or
+            any(p["kind"] != "r" or not np.isfinite(p["value"]) or p["value"] <= 0 for p in parts)):
+        return False
+    center = set(nodes) - {out, minus}
+    if len(center) != 1 or minus not in nodes:
+        return False
+    tee, = center
+    expected = {
+        frozenset(("in", minus)), frozenset((out, tee)),
+        frozenset((tee, minus)), frozenset((tee, "0")), frozenset((out, "0")),
+    }
+    # Matching five roles against five branches excludes parallel duplicates.
+    return {frozenset(pin["node"] for pin in part["pins"]) for part in parts} == expected
+
+
 def passive_source(graph, *, opamp=None):
     parts = [p for p in graph["components"] if p["kind"] != "o"]
     amplifiers = [p for p in graph["components"] if p["kind"] == "o"]
@@ -42,7 +60,8 @@ def passive_source(graph, *, opamp=None):
                 or minus in ("in","0")
                 or (minus != out and not any(
                     p["kind"] == "r" and {pin["node"] for pin in p["pins"]} == {out,minus}
-                    for p in parts))):
+                    for p in parts) and not (
+                        len(amplifiers) == 1 and _resistive_t_feedback(parts, nodes, out, minus, plus)))):
             raise ValueError("Use a distinct output and direct or resistive negative feedback.")
         constraints[out] = (minus,plus)
         for terminal in (minus,plus):

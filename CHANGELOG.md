@@ -15,6 +15,15 @@ See the [consolidated preview status](docs/preview-status.md) for exact
 revisions, local-package boundaries and remaining verification.
 
 
+## 0.10.0-rc.3 · 2026-12-24
+
+- Preserve the active Studio circuit when an import is refused, and group examples in the circuit atlas.
+- Support the explicitly bounded inverting resistive T-feedback network and keep unsupported feedback inspection-only.
+- Add locally reproducible loaded-RC bench tooling, independent PDF field checks, and a VST3 teardown probe.
+
+See the [preview notes](downloads/v0.10.0-rc.3/README.md) and
+[local test index](docs/evidence/local-integration-2026-12-24.md).
+
 ## 0.10.0-rc.2 · 2026-12-23
 
 - Install KiCad 10 for native schematic verification on GitHub Actions.

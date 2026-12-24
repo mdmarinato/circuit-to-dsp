@@ -4,6 +4,8 @@ from hashlib import sha256
 from http.client import HTTPConnection
 from http.server import HTTPServer
 import json
+import shutil
+from xml.etree import ElementTree as ET
 from pathlib import Path
 from threading import Thread
 import unittest
@@ -67,6 +69,32 @@ class HttpKiCadTest(unittest.TestCase):
                         self.assertEqual(body["native_diagnostic"]["reference"], "R1")
                         self.assertIn("previous circuit remains active", body["message"])
                         self.assertIn(b"before exporting DSP", self.upload(xml, 422, export_route))
+
+    @unittest.skipUnless(shutil.which("kicad-cli"), "requires KiCad CLI")
+    def test_extra_amplifier_supply_is_topology_only(self):
+        from circuit2vult.kicad import export_xml
+        root = Path(__file__).resolve().parents[1]
+        original = export_xml((root / "fixtures/kicad/sallen_key.kicad_sch").read_bytes())
+        mutant = ET.fromstring(original)
+        pins = mutant.find("libparts/libpart[@lib='Fixture'][@part='IdealOpAmp']/pins")
+        ET.SubElement(pins, "pin", {"num": "4", "type": "power_in", "name": "V+"})
+        mutated = ET.tostring(mutant)
+        for mount in ("", "/circuit2vult"):
+            with self.subTest(mount=mount):
+                graph = json.loads(self.upload(original, 200, mount + "/circuit-graph"))
+                self.assertIn("netlist", graph)
+                blocked = json.loads(self.upload(mutated, 200, mount + "/circuit-graph"))
+                self.assertEqual(set(blocked), {"native_topology", "message", "native_diagnostic"})
+                self.assertEqual(blocked["native_topology"]["source_sha256"], sha256(mutated).hexdigest())
+                self.assertEqual(blocked["native_diagnostic"]["code"], "unsupported_ideal_amplifier_pins")
+                message = blocked["message"]
+                self.assertIn("O1 declares a supply pin", message)
+                self.assertIn("No DSP model was generated.", message)
+                self.assertIn("Do not remove supply pins to force conversion.", message)
+                self.assertIn("previous circuit remains active", message)
+                self.assertIn(blocked["native_diagnostic"]["detail"], message)
+                for route in ("/convert", "/analyze", "/netlist"):
+                    self.assertIn(b"before exporting DSP", self.upload(mutated, 422, mount + route))
 
     def test_native_annotated_drive_matches_spice_export(self):
         from circuit2vult.drive_upload import drive_artifacts

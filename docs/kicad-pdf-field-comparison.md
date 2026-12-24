@@ -18,7 +18,9 @@ both file versions are authenticated or their nets agree.
 The comparator accepts the bounded, literal subset of KiCad's property popup
 annotations. It reads them as data without running JavaScript or visiting
 datasheet URLs. It uses printed sheet paths, not page order, and rejects
-duplicate page paths and conflicting locations rather than guessing.
+duplicate page paths and conflicting locations rather than guessing. A parsed
+popup whose rectangle is out of bounds cannot supply a location or confirm a
+match, but its conflicting literal value is not silently discarded.
 Malformed annotation actions cannot supply fields to either parser; a page
 the PDF library cannot normalize is flagged. Duplicate XML structural
 elements or field values are refused before a report is emitted.
