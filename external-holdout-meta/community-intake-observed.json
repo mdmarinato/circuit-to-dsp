@@ -1,0 +1,159 @@
+{
+  "scope": "diagnostics only; no changes to either qualifying cohort",
+  "base": "a0b2ce08bab6d1dae9559484dd1939e63c1f6927",
+  "freeze_sha256": "b1b6782f399e56b09e916ddbf79059c264f4f59eb33e7c3af4d03d05795f2833",
+  "routing_control_is_not_an_independent_input": true,
+  "browser_confirmation": "Chromium at 360 px on both mounts; original extension, explicit CircuitJS routing control, and KiCad XML preserved the previous workspace, hid audio activation and issued only circuit-graph requests.",
+  "requests": [
+    {
+      "mount": "/",
+      "input": "original-extension",
+      "route": "/circuit-graph",
+      "status": 422,
+      "model": null,
+      "keys": [],
+      "message": "Invalid netlist component on line 1.",
+      "has_netlist": false,
+      "classification": "text_parser_refusal"
+    },
+    {
+      "mount": "/",
+      "input": "original-extension",
+      "route": "/convert",
+      "status": 422,
+      "model": null,
+      "keys": [],
+      "message": "Invalid netlist component on line 1.",
+      "has_netlist": false,
+      "classification": "text_parser_refusal"
+    },
+    {
+      "mount": "/",
+      "input": "typed-routing-control",
+      "route": "/circuit-graph",
+      "status": 422,
+      "model": null,
+      "keys": [],
+      "message": "Unsupported CircuitJS simulator header.",
+      "has_netlist": false,
+      "classification": "circuitjs_dialect_refusal"
+    },
+    {
+      "mount": "/",
+      "input": "typed-routing-control",
+      "route": "/convert",
+      "status": 422,
+      "model": null,
+      "keys": [],
+      "message": "Open the CircuitJS oscillator in Studio to generate audio and exports.",
+      "has_netlist": false,
+      "classification": "circuitjs_route_contract"
+    },
+    {
+      "mount": "/",
+      "input": "native-xml",
+      "route": "/circuit-graph",
+      "status": 200,
+      "model": null,
+      "keys": [
+        "message",
+        "native_diagnostic",
+        "native_topology"
+      ],
+      "message": "KiCad topology read. The previous circuit remains active. C1: Use one finite and positive literal passive value with the matching KiCad unit. Check the C1 value against the source schematic or BOM; enter a verified literal value in KiCad and export XML again. Bare stock labels in this XML: C1=C, C2=C, R1=R, R2=R, R3=R, R4=R. Verify these values in the source schematic or BOM. Other component models may still block conversion.",
+      "has_netlist": false,
+      "topology": {
+        "components": 10,
+        "nets": 11,
+        "pin_contacts": 26
+      },
+      "classification": "kicad_topology_only_missing_literal_values"
+    },
+    {
+      "mount": "/",
+      "input": "native-xml",
+      "route": "/convert",
+      "status": 422,
+      "model": null,
+      "keys": [],
+      "message": "Open the KiCad XML netlist in Studio (/circuit-graph) before exporting DSP.",
+      "has_netlist": false,
+      "classification": "kicad_xml_route_contract"
+    },
+    {
+      "mount": "/circuit2vult",
+      "input": "original-extension",
+      "route": "/circuit-graph",
+      "status": 422,
+      "model": null,
+      "keys": [],
+      "message": "Invalid netlist component on line 1.",
+      "has_netlist": false,
+      "classification": "text_parser_refusal"
+    },
+    {
+      "mount": "/circuit2vult",
+      "input": "original-extension",
+      "route": "/convert",
+      "status": 422,
+      "model": null,
+      "keys": [],
+      "message": "Invalid netlist component on line 1.",
+      "has_netlist": false,
+      "classification": "text_parser_refusal"
+    },
+    {
+      "mount": "/circuit2vult",
+      "input": "typed-routing-control",
+      "route": "/circuit-graph",
+      "status": 422,
+      "model": null,
+      "keys": [],
+      "message": "Unsupported CircuitJS simulator header.",
+      "has_netlist": false,
+      "classification": "circuitjs_dialect_refusal"
+    },
+    {
+      "mount": "/circuit2vult",
+      "input": "typed-routing-control",
+      "route": "/convert",
+      "status": 422,
+      "model": null,
+      "keys": [],
+      "message": "Open the CircuitJS oscillator in Studio to generate audio and exports.",
+      "has_netlist": false,
+      "classification": "circuitjs_route_contract"
+    },
+    {
+      "mount": "/circuit2vult",
+      "input": "native-xml",
+      "route": "/circuit-graph",
+      "status": 200,
+      "model": null,
+      "keys": [
+        "message",
+        "native_diagnostic",
+        "native_topology"
+      ],
+      "message": "KiCad topology read. The previous circuit remains active. C1: Use one finite and positive literal passive value with the matching KiCad unit. Check the C1 value against the source schematic or BOM; enter a verified literal value in KiCad and export XML again. Bare stock labels in this XML: C1=C, C2=C, R1=R, R2=R, R3=R, R4=R. Verify these values in the source schematic or BOM. Other component models may still block conversion.",
+      "has_netlist": false,
+      "topology": {
+        "components": 10,
+        "nets": 11,
+        "pin_contacts": 26
+      },
+      "classification": "kicad_topology_only_missing_literal_values"
+    },
+    {
+      "mount": "/circuit2vult",
+      "input": "native-xml",
+      "route": "/convert",
+      "status": 422,
+      "model": null,
+      "keys": [],
+      "message": "Open the KiCad XML netlist in Studio (/circuit-graph) before exporting DSP.",
+      "has_netlist": false,
+      "classification": "kicad_xml_route_contract"
+    }
+  ]
+}

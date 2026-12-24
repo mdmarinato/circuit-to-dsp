@@ -117,3 +117,43 @@ refused the multi-cell structure and conversion refused export under the
 inspection-only contract. No cell was extracted or normalized. This
 diagnostic does not add to either qualification cohort; the circuit source
 and derivatives are not included.
+
+### Two fresh community intake diagnostics
+
+The [frozen provenance](../external-holdout-meta/community-intake-freeze.json)
+and [observations](../external-holdout-meta/community-intake-observed.json) record
+two separate source designs at preview `a0b2ce08bab6d1dae9559484dd1939e63c1f6927`:
+
+- [AudioDIWHY LC oscillator](https://github.com/cslammy/discrete-designs/blob/0302de8510f6c35ad8a8e1cd1891c6ddc306af3d/falstad%20LC%20OSC%201.txt)
+  (MIT). The original `.txt` is a Falstad `<cir>` XML snapshot with saved
+  capacitor and inductor state, not the supported legacy CircuitJS text.
+  The original name routes to the text parser, which refuses it. Explicitly
+  selecting the CircuitJS route with identical bytes still refuses the
+  simulator header; the direct converter returns the CircuitJS route message.
+  No state was cleared and no alternate oscillator model was substituted.
+- [Hawk453 LM741 low-pass](https://github.com/Hawk453/Active-Low-Pass-Filter-PCB/blob/b59b4e087318499946eb5b6d5dd51af5d12caab6/Second_Order_Low_Pass_Filter_Ac.kicad_sch)
+  (GPL-3.0). The unchanged project was exported to XML in KiCad 10.0.8.
+  Studio reports 10 components, 11 nets and 26 pin contacts, but blocks
+  projection: C1 and C2 are labeled `C`; R1 through R4 are labeled `R`.
+  Reading the topology is not model or circuit qualification. The direct
+  converter's 422 is its XML route contract, not another electrical test.
+
+All 12 local HTTP requests were run, six per mount. A separate Chromium pass
+confirmed the actual import behavior without replacing the open circuit.
+There were no exports or raw files added, and no elapsed times from these
+diagnostics enter the positive speed gate. Neither candidate nor the
+CircuitJS routing control increments the positive or negative cohort.
+
+For the next eligible blind batch, reserve source originals from independent
+authors that already contain the accepted format, actual component values,
+port/load definitions and model or startup conditions. An upstream export
+of a published exact KiCad design is fine; filling values from a README,
+altering a saved snapshot or substituting a chip model during qualification
+is not. For synth and compressor candidates, first obtain a separately
+versioned startup/frequency reference or gain/attack/release reference,
+respectively, including permission for local testing and the original
+design revision/hash. Freeze originals and independent references before
+intake; an author-supplied revision with newly explicit values or models is
+a different frozen source, not a manual edit that turns these diagnostics
+into passes. Do not use designs that already informed importer or comparator
+changes as unseen evidence for that implementation.
