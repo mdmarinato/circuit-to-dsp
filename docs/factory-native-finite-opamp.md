@@ -49,3 +49,25 @@ that marker profile accepts only literal passive R/L/C networks. No
 plugged/unplugged change, switched jack, normalling or physical amplifier
 is inferred. The fixed load is an explicit resistor in the authored
 fixture, not an attribute of the port.
+
+### Authored switched-jack state bench (numeric only)
+
+Run `python -m unittest discover -s tests -p test_authored_switched_jack.py -v`.
+The owned circuit declares a 1 kΩ series resistor and reciprocal contacts from
+the common tip to a normal 100 kΩ load or an inserted 10 kΩ load. Only one
+contact is on in either state. Positive control-to-return polarity closes the
+declared contact; a reversed differential does not. Each fixed state is
+represented by literal 1 mΩ / 1 TΩ contact resistances in the independent
+ngspice AC deck, not by an inferred connector or a dynamic switch model.
+
+At 20 Hz, the tip is approximately 0.99009 V/V when normal and 0.90908
+V/V when inserted with feedback sensing before the series resistor.
+Sensing after that resistor gives approximately 0.99999 V/V in both states.
+Independent closed-form KCL checks buffer, tip and both throw voltages at
+20 Hz, 1 kHz and 20 kHz. Reversed control, both-open contacts and the wrong
+inserted load are distinguishable. The both-open negative is near floating
+but retains finite modeled off-state leakage.
+
+No physical contact layout, unplugging transient, native switch projection,
+or relationship to the actual BMC037 circuit is claimed. The tested states
+do not change the production import/export boundary.
