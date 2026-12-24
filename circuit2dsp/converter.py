@@ -20,7 +20,7 @@ from circuit2dsp.passive import passive_source
 from circuit2dsp.monotron_symbols import MONOTRON
 from circuit2dsp.parallel_rc import parallel_rc_source
 from circuit2dsp.rc_ladder import ladder_source
-from circuit2dsp.second_order import second_order_model
+from circuit2dsp.second_order import SecondOrderPrecisionError, second_order_model
 from circuit2dsp.vector_kicad import trace_kicad
 from circuit2dsp.vector_rc import trace_vector_rc
 
@@ -153,6 +153,9 @@ def analyze_graph(graph, digest, *, setting=1.0):
                     evidence=evidence, control=None, source=source, graph=graph)
     try:
         return specialized_model(graph, digest, setting)
+    except SecondOrderPrecisionError:
+        # A different realization must not bypass the recognized precision gate.
+        raise
     except ValueError as original:
         if any(p["kind"] == "o" for p in graph["components"]):
             try:

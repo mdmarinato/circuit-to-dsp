@@ -1,6 +1,48 @@
 """Graph-based Vult export for fixed second-order circuits."""
 
 import math
+from decimal import Decimal
+from fractions import Fraction
+import struct
+
+
+# Vult 0.4.15 emits decimal coefficients with "%.12g"; JavaScript reads
+# them as binary64 and native Vult emits C/C++ float literals.
+_VULT_DIGITS = 12
+
+
+class SecondOrderPrecisionError(ValueError):
+    """A recognized biquad cannot be safely exported to both targets."""
+
+
+def _binary32(value):
+    return struct.unpack(">f", struct.pack(">f", value))[0]
+
+
+def _target_bounds(value):
+    # The source's 17 significant decimal digits round-trip its binary64
+    # value. Enclose Vult's shorter decimal by a full last-place decimal
+    # unit (conservative vs half-unit rounding), then enclose parsing on
+    # both targets. Widen binary64 endpoints before rounding to binary32.
+    if value == 0.0:
+        return Fraction(0), Fraction(0)
+    exponent = Decimal.from_float(value).adjusted() - _VULT_DIGITS + 1
+    unit = 10.0 ** exponent
+    low = math.nextafter(value - unit, -math.inf)
+    high = math.nextafter(value + unit, math.inf)
+    return Fraction(min(low, _binary32(low))), Fraction(max(high, _binary32(high)))
+
+
+def _guard_target_stability(a1, a2):
+    # Exact Jury inequalities over the full coefficient rectangle.
+    a1_low, a1_high = _target_bounds(a1)
+    a2_low, a2_high = _target_bounds(a2)
+    if not (-1 < a2_low and a2_high < 1
+            and 1 + a1_low + a2_low > 0 and 1 - a1_high + a2_low > 0):
+        raise SecondOrderPrecisionError(
+            "Second-order stability is not guaranteed after native float32 coefficient rounding "
+            "at 48 kHz. No Vult export was generated."
+        )
 
 
 def second_order_model(graph):
@@ -77,7 +119,8 @@ def second_order_source(label, linear, quadratic, numerator):
     b0, b1, b2 = u + v + w, 2 * (u - w), u - v + w
     a1, a2 = (2 - 2 * q) / denominator, (1 - p + q) / denominator
     if not (abs(a2) < 1 and 1 + a1 + a2 > 0 and 1 - a1 + a2 > 0):
-        raise ValueError("The rounded coefficients do not define a stable filter at 48 kHz.")
+        raise SecondOrderPrecisionError("The rounded coefficients do not define a stable filter at 48 kHz.")
+    _guard_target_stability(a1, a2)
     return f"""// {label}, bilinear transform at 48000 Hz.
 fun filter_sample(x:real, setting:real) : real {{
   mem state_1;

@@ -17,6 +17,7 @@ from PIL import Image, UnidentifiedImageError
 
 from circuit2dsp import bmc011
 from circuit2dsp.wdf import studio_wdf
+from circuit2dsp.second_order import SecondOrderPrecisionError, second_order_model
 from circuit2dsp.bmc011_scan import read_scan as read_bmc011_scan
 from circuit2dsp.circuit_catalog import listed_examples, studio_records
 from circuit2vult.triage import page_summary
@@ -237,21 +238,37 @@ class ConverterHandler(BaseHTTPRequestHandler):
         else:
             self.reply_json(200, result)
 
-    def reply_graph(self, graph, pdf=None, pages=None, *, native_topology=None):
+    def reply_graph(self, graph, pdf=None, pages=None, *, native_topology=None, precision_error=None):
         payload = {"graph": graph, "netlist": to_netlist(graph), "pages": pages or []}
         if native_topology is not None:
             payload["native_topology"] = native_topology
         reason = missing_models(graph)
+        parts = graph["components"]
+        # Avoid running the general passive solver on an arbitrary sized
+        # graph just to check the specific three-component biquad.
+        small_rlc = len(parts) == 3 and {part["kind"] for part in parts} == {"r", "l", "c"}
         # Native KiCad feedback has already been checked during graph projection.
         needs_model_check = any(
             part["kind"] == "d" or (part["kind"] == "o" and native_topology is None)
-            for part in graph["components"]
+            for part in parts
         )
-        if not reason and needs_model_check:
+        if not reason and precision_error is None and (needs_model_check or small_rlc):
             try:
-                analyze_graph(graph, None)
+                if small_rlc:
+                    second_order_model(graph)
+                else:
+                    analyze_graph(graph, None)
+            except SecondOrderPrecisionError as exc:
+                precision_error = exc
             except ValueError as exc:
-                reason = str(exc)
+                if needs_model_check:
+                    reason = str(exc)
+        if precision_error is not None:
+            reason = str(precision_error)
+            payload.pop("netlist")
+            payload["diagnostic"] = {
+                "code": "second_order_target_precision", "stage": "export_stability",
+            }
         if reason:
             payload["message"] = reason + " The previous circuit remains active. Download the recognized graph for inspection."
         origin = graph["components"][0]["origin"]
@@ -494,6 +511,9 @@ class ConverterHandler(BaseHTTPRequestHandler):
                         return
                     graph = read_kicad(data, port_bindings=port_bindings)
                     analyze_graph(graph, digest)
+                except SecondOrderPrecisionError as exc:
+                    self.reply_graph(graph, native_topology=topology, precision_error=exc)
+                    return
                 except KiCadPortsRequired as exc:
                     self.reply_json(200, {
                         "native_topology": topology,
@@ -577,8 +597,12 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 return
             if route == "/circuit-graph" and text_input and not markdown and is_kicad_style_spice(data):
                 graph = read_uploaded_netlist(data)
-                analyze_graph(graph, graph["native_spice"]["source_sha256"])
-                self.reply_graph(graph)
+                try:
+                    analyze_graph(graph, graph["native_spice"]["source_sha256"])
+                except SecondOrderPrecisionError as exc:
+                    self.reply_graph(graph, precision_error=exc)
+                else:
+                    self.reply_graph(graph)
                 return
             if route == "/circuit-graph" and text_input and not markdown and is_compressor_candidate(data):
                 try:
@@ -703,6 +727,13 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     return
                 name, code = result["filename"], result["source"]
             self.reply(200, "text/plain; charset=utf-8", code.encode(), name)
+        except SecondOrderPrecisionError as exc:
+            if self.headers.get("Accept") == "application/json":
+                self.reply_json(422, {"message": str(exc), "diagnostic": {
+                    "code": "second_order_target_precision", "stage": "export_stability",
+                }})
+            else:
+                self.reply(422, "text/plain; charset=utf-8", str(exc).encode())
         except ValueError as exc:
             self.reply(422, "text/plain; charset=utf-8", str(exc).encode())
         except subprocess.SubprocessError:
