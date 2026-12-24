@@ -79,17 +79,17 @@ def post(address, path, data):
         conn.close()
 
 
-def evaluate(address, row, data, input_sha):
+def evaluate(address, row, data, input_sha, prefix=""):
     expected = row["expected"]
     start = time.monotonic()
-    status, body = post(address, "/circuit-graph", data)
+    status, body = post(address, prefix + "/circuit-graph", data)
     reasons, oracle, hashes = [], {}, {}
     direct_status = None
     false_ready = False
     if status != expected["status"]:
         reasons.append("intake status mismatch")
     if expected.get("no_export"):
-        direct_status, direct = post(address, "/convert", data)
+        direct_status, direct = post(address, prefix + "/convert", data)
         false_ready = (
             any(body.get(field) for field in DSP_FIELDS)
             or str(body.get("kind", "")).startswith("generated_")
@@ -178,8 +178,17 @@ def main():
         Thread(target=server.serve_forever, daemon=True).start()
         try:
             results = [evaluate(server.server_address, *entry) for entry in frozen]
+            prefixed = [evaluate(server.server_address, *entry, prefix="/circuit2vult") for entry in frozen]
         finally:
             server.shutdown()
+    for a, b in zip(results, prefixed):
+        stable_result = lambda row: {k: v for k, v in row.items() if k != "seconds"}
+        if stable_result(a) != stable_result(b):
+            a["passed"] = False
+            a["failures"].append("mounted routes disagree")
+        a["false_ready"] = a["false_ready"] or b["false_ready"]
+        a["per_mount_seconds"] = {"/": a["seconds"], "/circuit2vult/": b["seconds"]}
+        a["seconds"] = max(a["seconds"], b["seconds"])
     stable = (not dirty and git("rev-parse", "HEAD") == head and not git("status", "--porcelain"))
     metrics = summary(results, stable and args.independent_external_holdout)
     print(json.dumps({"scope": "Frozen native-text intake and C99 syntax only; not DAW or hardware",

@@ -43,3 +43,7 @@ use the full gate flags. Do not increase its denominator by counting changed
 parameters, duplicate encodings or image transformations as independent
 designs. Use `--require-full-gate` for a qualification run; the bundled pilot
 must not pass that stricter gate.
+
+The fixture is replayed through both server mounts. A mounted replay never
+adds to the denominator; disagreement fails the case, and latency uses the
+slower mount for each input.
