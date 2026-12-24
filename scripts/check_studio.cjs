@@ -1203,6 +1203,34 @@ async function main() {
     assert.deepEqual(await page.locator("#pdf-pages li").allTextContents(),
       ["Page 1 · Text only · selectable text", "Page 2 · Text only · selectable text"]);
 
+    const activeInspectionCircuit = () => page.evaluate(() => [
+      document.querySelector("#current").textContent, document.querySelector("#net").value,
+    ]);
+    const beforeInspection = await activeInspectionCircuit();
+    const inspectionConversions = [];
+    const onInspectionRequest = request => {
+      if (request.method() === "POST" && new URL(request.url()).pathname.endsWith("/convert"))
+        inspectionConversions.push(request.url());
+    };
+    page.on("request", onInspectionRequest);
+    try {
+      for (const [file, guidance] of [
+        ["fixtures/raster/and_gate.png", /For a board photo.*hidden traces/],
+        ["fixtures/raster/high_pass_scan.pdf", /use Open Manual review/],
+      ]) {
+        await page.locator("#file").setInputFiles(file);
+        await page.locator("#inspect-upload").click();
+        await page.locator("#inspection-next").getByText(guidance).waitFor();
+        assert.match(await page.locator("#inspection-next").textContent(), /verified KiCad XML or supported SPICE/);
+        assert.deepEqual(await activeInspectionCircuit(), beforeInspection);
+        await page.locator("#close-inspection").press("Enter");
+        assert.equal(await page.evaluate(() => document.activeElement.id), "inspect-upload");
+      }
+      assert.deepEqual(inspectionConversions, []);
+    } finally {
+      page.off("request", onInspectionRequest);
+    }
+
     await page.locator("#file").setInputFiles({
       name: "mixed.pdf", mimeType: "application/pdf", buffer: Buffer.from(mixed_pdf, "base64"),
     });
