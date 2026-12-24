@@ -98,6 +98,10 @@ function snapshot() {
 function exportJSON(data, name) {
   downloadBlob(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),name);
 }
+// Only display a ramp scope when the recorded validation explicitly identifies it.
+function recordedRampScope(run) {
+  return run.validation?.scope === rampScope ? run.validation.scope : '';
+}
 $('#capture').onclick = () => {
   const run = snapshot();
   if (!run) return;
@@ -111,6 +115,12 @@ $('#capture').onclick = () => {
     run.probe, run.rms_v.toFixed(4)+' V', run.peak_v.toFixed(4)+' V',
     fs/1000+' kHz', run.validation?.fidelity || 'Not tested'
   ]);
+  const scope = recordedRampScope(run);
+  if (scope) {
+    const note = document.createElement('small');
+    note.textContent = ' · Ramp agreement: '+scope;
+    row.cells[9].append(note);
+  }
   const check = document.createElement('input');
   check.type = 'checkbox';
   check.value = run.id;
@@ -133,14 +143,14 @@ $('#report').onclick = () => {
   exportJSON({schema_version:2,current,runs}, 'circuit2dsp-report.json');
 };
 $('#csv').onclick = () => {
-  const fields = ['id','captured_at','circuit','changes','probe','wave','frequency_hz','rms_v','peak_v','dc_v','sample_rate_hz','fidelity','independent_comparison'];
+  const fields = ['id','captured_at','circuit','changes','probe','wave','frequency_hz','rms_v','peak_v','dc_v','sample_rate_hz','fidelity','independent_comparison','validation_scope'];
   const quote = value => {
     let text = String(value ?? '');
     if (typeof value==='string' && /^[\s]*[=+@-]/.test(text)) text="'"+text;
     return '"'+text.replaceAll('"','""')+'"';
   };
   const rows = runs.map(run=>{
-    const values={...run,...run.stimulus,fidelity:run.validation?.fidelity ?? 'Not tested'};
+    const values={...run,...run.stimulus,fidelity:run.validation?.fidelity ?? 'Not tested', validation_scope:recordedRampScope(run)};
     return fields.map(key=>quote(values[key])).join(',');
   });
   downloadBlob(new Blob([[fields.join(','), ...rows].join('\r\n')],{type:'text/csv'}),'circuit2dsp-runs.csv');
