@@ -165,17 +165,26 @@ def parse_kicad_xml(data):
 def inspect_kicad_xml(data):
     """Count declared native contacts without inferring supported DSP models."""
     root = parse_kicad_xml(data)
+    sheets = root.findall("design/sheet")
     if (root.tag != "export" or len(root.findall("design")) != 1
-            or len(root.findall("design/sheet")) != 1
+            or not sheets
             or len(root.findall("components")) != 1 or len(root.findall("nets")) != 1):
         raise ValueError("Expected a single-sheet KiCad XML netlist.")
 
     if not root.findall("components/comp") and not root.findall("nets/net"):
+        if len(sheets) > 1:
+            raise ValueError(
+                f"This KiCad XML lists {len(sheets)} sheets but contains no components or nets. "
+                "Re-export the original project with matching symbol libraries and verify the populated nets. "
+                "Multi-sheet conversion is not supported; use a verified single-sheet export for this circuit."
+            )
         raise ValueError(
             "The KiCad XML export is empty: no components or nets. Open the original schematic "
             "in a compatible KiCad version with matching libraries, verify the connections, then export XML again. "
             "If the source cannot be opened reliably, request a current XML netlist from its author."
         )
+    if len(sheets) != 1:
+        raise ValueError("Expected a single-sheet KiCad XML netlist.")
     refs, names, pins = set(), set(), set()
     for part in root.findall("components/comp"):
         ref = part.get("ref", "")

@@ -1,0 +1,63 @@
+{
+  "scope": "Pinned Oskitone POLY555 intake refusal only. No usable hierarchy, model, sound, or DSP.",
+  "source_revision": "6e64cc3cbc8631b170cc02510fa27aacf938bbbd",
+  "kicad_cli": "10.0.8",
+  "cases": {
+    "fresh_export": {
+      "sha256": "ace13c353a3d3898fdc472917e7cc94167768426397e112c516479203efe274b",
+      "http": {
+        "/": {
+          "status": 422,
+          "diagnostic_fragment": "lists 22 sheets but contains no components or nets"
+        },
+        "/circuit2vult": {
+          "status": 422,
+          "diagnostic_fragment": "lists 22 sheets but contains no components or nets"
+        }
+      },
+      "counts": {
+        "sheets": 22,
+        "components": 0,
+        "nets": 0,
+        "contacts": 0
+      }
+    },
+    "stock_table_retry": {
+      "sha256": "ef7b31bbc110c8c83ab1a14109be4f33bf640c4ce9f10b46ec42e27e5e3274bc",
+      "http": {
+        "/": {
+          "status": 422,
+          "diagnostic_fragment": "lists 22 sheets but contains no components or nets"
+        },
+        "/circuit2vult": {
+          "status": 422,
+          "diagnostic_fragment": "lists 22 sheets but contains no components or nets"
+        }
+      },
+      "counts": {
+        "sheets": 22,
+        "components": 0,
+        "nets": 0,
+        "contacts": 0
+      }
+    },
+    "legacy_root": {
+      "sha256": "22eef4a9bccd1c1ff4a80330d858995c629150e40d9ad82d942c142ad98e0757",
+      "http": {
+        "/": {
+          "status": 415,
+          "diagnostic_fragment": "legacy KiCad schematic"
+        },
+        "/circuit2vult": {
+          "status": 415,
+          "diagnostic_fragment": "legacy KiCad schematic"
+        }
+      }
+    }
+  },
+  "original_legacy_upgrade_exit": 2,
+  "stale_netlist_not_used": {
+    "sha256": "2abd43b115c49b113235034c4ea25b4ea69d985383778d401595bc083512b057",
+    "reason": "Root U1 is LM386 in the committed 2020 netlist, not NE555P in the current child schematic."
+  }
+}

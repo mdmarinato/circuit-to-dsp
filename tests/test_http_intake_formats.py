@@ -96,6 +96,21 @@ class IntakeFormatsTests(TestCase):
                     self.assertEqual(status, 422)
                     self.assertIn("KiCad XML netlist in Studio (/circuit-graph)", body)
 
+    def test_empty_hierarchy_reports_both_blockers_without_flattening(self):
+        empty = (b'<export><design><sheet number="1"/><sheet number="2"/></design>'
+                 b'<components/><libparts/><nets/></export>')
+        mime = "application/vnd.kicad.netlist+xml"
+        for mount in ("", "/circuit2vult"):
+            status, body = self.post(mount + "/circuit-graph", empty, mime)
+            self.assertEqual(status, 422)
+            self.assertIn("lists 2 sheets but contains no components or nets", body)
+            self.assertIn("Multi-sheet conversion is not supported", body)
+            populated = RC.replace(b"</design>", b'<sheet number="2"/></design>')
+            status, body = self.post(mount + "/circuit-graph", populated, mime)
+            self.assertEqual(status, 422)
+            self.assertIn("Expected a single-sheet KiCad XML netlist.", body)
+            self.assertNotIn("contains no components or nets", body)
+
     def test_feedback_graph_does_not_open_undamped_or_unstable_circuits(self):
         root = VECTOR_PDF.parents[1]
         good = (root / "fixtures/factory/sallen-key-gain.cir").read_bytes()
