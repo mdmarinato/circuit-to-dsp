@@ -1,14 +1,18 @@
 """Check the supported subset of passive CircuitJS drawings."""
 import json
+from pathlib import Path
+import subprocess
 from http.client import HTTPConnection
 from http.server import HTTPServer
 from threading import Thread
 import unittest
+from unittest.mock import patch
 
 from app import ConverterHandler
 
 from circuit2dsp.circuitjs import passive_lines
 from circuit2dsp.converter import analyze_netlist
+from circuit2vult.circuitjs_oscillator import inspect_oscillator
 
 FILTER = """$ 1 5e-6 10 50 5 50
 170 0 0 -10 0 3 10 1000 5 0.1
@@ -19,6 +23,15 @@ c 40 0 40 20 0 47e-9 0
 w 40 0 30 0 0
 w 20 0 30 0 0
 """
+
+
+def compress_drawing(data):
+    return subprocess.run([
+        "node", "-e",
+        "process.stdout.write(require('lz-string').compressToEncodedURIComponent("
+        "require('fs').readFileSync(0, 'utf8')))",
+    ], input=data, cwd=Path(__file__).resolve().parents[1],
+        capture_output=True, check=True, timeout=5).stdout
 
 
 class CircuitJSTests(unittest.TestCase):
@@ -37,7 +50,10 @@ class CircuitJSTests(unittest.TestCase):
                 passive_lines(source)
 
 
-    def test_studio_typed_native_passive_matches_plain_text(self):
+    def test_studio_typed_and_compressed_passive_match_plain_text(self):
+        compressed = compress_drawing(FILTER.encode())
+        compressed_state = compress_drawing(FILTER.replace("47e-9 0", "47e-9 1").encode())
+        compressed_spice = compress_drawing(b"R1 in out 4700\nC1 out 0 47n")
         with HTTPServer(("127.0.0.1", 0), ConverterHandler) as server:
             worker = Thread(target=server.serve_forever, daemon=True)
             worker.start()
@@ -52,6 +68,7 @@ class CircuitJSTests(unittest.TestCase):
                         connection.close()
 
                 typed = "application/vnd.circuitjs.text"
+                ctz = "application/vnd.circuitjs.ctz"
                 for mount in ("", "/circuit2vult"):
                     with self.subTest(mount=mount):
                         graph = mount + "/circuit-graph"
@@ -63,17 +80,47 @@ class CircuitJSTests(unittest.TestCase):
                         result = json.loads(body)
                         self.assertEqual(result, json.loads(expected))
                         self.assertIn("r1 in out 4700", result["netlist"])
+                        status, zipped = upload(graph, compressed, ctz)
+                        self.assertEqual(status, 200, zipped)
+                        self.assertEqual(json.loads(zipped), result)
                         status, compiled = upload(
                             mount + "/convert", result["netlist"].encode(), "text/plain")
                         self.assertEqual(status, 200, compiled)
-                        for path, refused in (
-                            (graph, raw.replace(b"47e-9 0", b"47e-9 1")),
-                            (graph, b"R1 in out 4700\nC1 out 0 47n"),
-                            (mount + "/convert", raw),
+                        for path, refused, mime in (
+                            (graph, raw.replace(b"47e-9 0", b"47e-9 1"), typed),
+                            (graph, b"R1 in out 4700\nC1 out 0 47n", typed),
+                            (mount + "/convert", raw, typed),
+                            (graph, compressed_state, ctz),
+                            (graph, compressed_spice, ctz),
+                            (graph, compressed + b"AAAA", ctz),
+                            (graph, b"https://example.test/circuit?ctz=" + compressed, ctz),
+                            (mount + "/convert", compressed, ctz),
                         ):
-                            status, body = upload(path, refused, typed)
+                            status, body = upload(path, refused, mime)
                             self.assertEqual(status, 422, body)
                             self.assertNotIn(b'"vult"', body)
             finally:
                 server.shutdown()
                 worker.join()
+
+
+    def test_original_oscillator_keeps_exact_decoded_input_and_dispatch(self):
+        fixture = Path(__file__).resolve().parents[1] / "fixtures/falstad/relaxation-oscillator.ctz"
+        raw = fixture.read_bytes()
+        seen = []
+
+        def qualified_dispatch(original, decoded, *, compressed):
+            self.assertEqual(original, raw)
+            self.assertTrue(compressed)
+            self.assertAlmostEqual(inspect_oscillator(decoded)["frequency_hz"],
+                                   40.5867928984, places=8)
+            seen.append(decoded)
+            return {"kind": "oscillator_dispatch_only"}
+
+        from circuit2vult import circuitjs_oscillator as importer
+        with patch.object(importer, "_oscillator_artifacts", side_effect=qualified_dispatch), \
+             patch.object(importer, "decode_circuitjs", wraps=importer.decode_circuitjs) as decode:
+            self.assertEqual(importer.studio_circuitjs_import(raw, compressed=True),
+                             (None, {"kind": "oscillator_dispatch_only"}))
+            decode.assert_called_once_with(raw, compressed=True)
+        self.assertEqual(len(seen), 1)

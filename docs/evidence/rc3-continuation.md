@@ -17,9 +17,10 @@ version are separate from this development line.
   now reports category counts. An effect-heavy submission cannot claim
   full coverage when every synth or compressor case fails.
 - Untouched CircuitJS text with a supported passive topology now opens in
-  Studio as `.circuitjs` as well as `.txt`. Both mounts return the same
-  graph and netlist, and the projected netlist exports to Vult. Unsupported
-  saved state remains blocked. Compressed `.ctz` handling is unchanged.
+  Studio as `.txt`, `.circuitjs` or compressed `.ctz`. Both mounts return
+  the same graph and netlist, and the projected netlist exports to Vult.
+  Each typed upload is decoded once with the existing bounded decoder.
+  Unsupported saved state and invalid compressed files remain blocked.
 
 Run both focused suites and the bundled pilot:
 

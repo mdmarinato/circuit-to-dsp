@@ -267,6 +267,24 @@ def buffered_partials(evidence):
 
 def oscillator_artifacts(raw, *, compressed):
     text = decode_circuitjs(raw, compressed=compressed)
+    return _oscillator_artifacts(raw, text, compressed=compressed)
+
+
+def studio_circuitjs_import(raw, *, compressed):
+    """Decode once, returning either a strict passive graph or oscillator artifacts."""
+    text = decode_circuitjs(raw, compressed=compressed)
+    if text.startswith("$ "):
+        from circuit2dsp.circuit_graph import parse_text_netlist
+        try:
+            graph = parse_text_netlist(text)
+        except ValueError:
+            pass  # Fall through to the separate strict oscillator grammar.
+        else:
+            return graph, None
+    return None, _oscillator_artifacts(raw, text, compressed=compressed)
+
+
+def _oscillator_artifacts(raw, text, *, compressed):
     evidence = inspect_oscillator(text)
     source = emit_c(evidence)
     audio = _preview(evidence)

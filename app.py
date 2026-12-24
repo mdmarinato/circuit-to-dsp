@@ -32,7 +32,7 @@ from circuit2vult.kicad_compressor import kicad_compressor_artifacts
 from circuit2vult.kicad_leveler import kicad_leveler_artifacts
 from circuit2vult.kicad_timer_pair import timer_pair_kicad_artifacts
 from circuit2vult.memory_upload import leveler_artifacts, is_leveler_candidate
-from circuit2vult.circuitjs_oscillator import oscillator_artifacts as circuitjs_oscillator_artifacts
+from circuit2vult.circuitjs_oscillator import studio_circuitjs_import
 from circuit2vult import native_self_sensing_sw
 from circuit2vult.synth_upload import is_schmitt_candidate, synth_artifacts
 from circuit2vult.timer_pair import is_timer_pair
@@ -434,18 +434,12 @@ class ConverterHandler(BaseHTTPRequestHandler):
             if mime in {"application/vnd.circuitjs.ctz", "application/vnd.circuitjs.text"}:
                 if route != "/circuit-graph":
                     raise ValueError("Open the CircuitJS drawing in Studio before exporting DSP.")
-                if mime == "application/vnd.circuitjs.text" and data.startswith(b"$ "):
-                    # Use the same strict passive grammar as a .txt upload.
-                    # Never reinterpret non-CircuitJS text as a SPICE netlist.
-                    try:
-                        passive_graph = read_uploaded_netlist(data)
-                    except ValueError:
-                        pass  # A supported oscillator still has its own strict parser.
-                    else:
-                        self.reply_graph(passive_graph)
-                        return
-                self.reply_json(200, circuitjs_oscillator_artifacts(
-                    data, compressed=mime == "application/vnd.circuitjs.ctz"))
+                passive_graph, artifacts = studio_circuitjs_import(
+                    data, compressed=mime == "application/vnd.circuitjs.ctz")
+                if passive_graph is not None:
+                    self.reply_graph(passive_graph)
+                else:
+                    self.reply_json(200, artifacts)
                 return
             is_native = mime == "application/vnd.kicad.netlist+xml"
             if is_native and route != "/circuit-graph":
