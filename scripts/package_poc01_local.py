@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+from tempfile import TemporaryDirectory
 
 PAGE = "web/references/poc-01.html"
 STYLE = "web/references/poc-01.css"
@@ -65,10 +66,26 @@ def package(source, dest):
         "inputs_sha256": {path: sha256(data).hexdigest() for path, data in assets.items()},
         "output": {"name": OUTPUT, "sha256": sha256(page).hexdigest()},
     }
-    dest.mkdir(exist_ok=False)
-    (dest / OUTPUT).write_bytes(page)
-    (dest / "provenance.json").write_text(json.dumps(report, indent=2) + "\n",
-                                          encoding="utf-8", newline="\n")
+    # Complete both writes before reserving the destination. A failed write
+    # must not leave an apparent bundle without its provenance.
+    with TemporaryDirectory(prefix=".poc01-", dir=dest.parent) as directory:
+        stage = Path(directory)
+        (stage / OUTPUT).write_bytes(page)
+        (stage / "provenance.json").write_text(json.dumps(report, indent=2) + "\n",
+                                               encoding="utf-8", newline="\n")
+        dest.mkdir(exist_ok=False)
+        installed = []
+        try:
+            # Move the manifest first; the HTML appears only when both exist.
+            for name in ("provenance.json", OUTPUT):
+                target = dest / name
+                (stage / name).rename(target)
+                installed.append(target)
+        except OSError:
+            for path in installed:
+                path.unlink()
+            dest.rmdir()
+            raise
     return report
 
 
