@@ -31,3 +31,23 @@ class ExternalHoldoutManifestTest(TestCase):
                 self.assertEqual(row["frequency_spots"], len(item["expect"]["analytical_response"]))
                 self.assertLessEqual(row["max_gain_error_db"], spec["oracle"]["gain_tolerance_db"])
                 self.assertLessEqual(row["max_phase_error_deg"], spec["oracle"]["phase_tolerance_deg"])
+
+    def test_negative_coverage_keeps_topology_only_distinct_from_export(self):
+        frozen = (ROOT / "negative-nominations.json").read_bytes()
+        spec = json.loads(frozen)
+        observed = json.loads((ROOT / "negative-observed.json").read_bytes())
+        self.assertEqual(hashlib.sha256(frozen).hexdigest(), observed["frozen_manifest_sha256"])
+        expected = {r["id"]: r["source_sha256"] for r in spec["negative_cases"]}
+        self.assertEqual(len(expected), 10)
+        self.assertEqual(len(observed["rows"]), 20)
+        self.assertEqual({r["id"] for r in observed["rows"]}, set(expected))
+        self.assertEqual({(r["id"], r["mount"]) for r in observed["rows"]},
+                         {(case, mount) for case in expected for mount in ("/", "/circuit2vult")})
+        for row in observed["rows"]:
+            self.assertEqual(row["pinned_original_sha256"], expected[row["id"]])
+            self.assertEqual(row["outcome"], "blocked")
+            self.assertFalse(row["graph"]["artifact_fields_present"])
+            self.assertEqual(row["direct_convert"]["http"], 422)
+            self.assertEqual(row["direct_convert"]["mime"], "text/plain")
+            self.assertFalse(row["direct_convert"].get("artifact_fields_present", []))
+        self.assertEqual(sum(r["graph"]["http"] == 200 for r in observed["rows"]), 12)

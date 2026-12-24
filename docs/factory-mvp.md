@@ -73,3 +73,12 @@ window must stay below the existing tail tolerance. The [notch CLI rerun](eviden
 passed at 16,384 samples over 64 frequencies against ngspice; an authored case
 that still rings at the cap remains unverified. This does not change the
 Vult export or the direct Studio analyze route.
+
+Ten [pre-frozen refusal candidates](../external-holdout-meta/negative-nominations.json)
+were then checked without source edits in 40 local HTTP requests. All ten were
+blocked from export. Six KiCad XML inputs returned topology only; their 422
+on the direct converter is the XML route contract, not a proof that a
+device model was qualified. Four CircuitJS inputs were refused by saved-state
+or unsupported-element checks. See the [observed stages](../external-holdout-meta/negative-observed.json).
+The positive external cohort is still only three effects, with no qualified
+external synth or compressor positives. Gate 8 remains open.
