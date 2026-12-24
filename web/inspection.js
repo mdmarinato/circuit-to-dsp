@@ -5,6 +5,8 @@ const schematicInspection = (() => {
   const map = $('#inspection-map'), filter = $('#inspection-filter');
   let file, pending, report, selected;
   let requestedPage=1;
+  const nativeNext='Then choose a verified KiCad XML or supported SPICE netlist with Import circuit.';
+  const imageNext='For a board photo, get the matching schematic or netlist; hidden traces are not visible.';
 
   function close() {
     acReview.invalidate();
@@ -136,11 +138,16 @@ const schematicInspection = (() => {
     filter.value='';
     const message=$('#inspection-summary');
     message.textContent='Reading components and wire paths…';
+    let sourceType, rejected=false;
     try {
+      sourceType=uploadType(file);
       const response=await fetch(mount+'/schematic-review?page='+number,{
-        method:'POST',body:file,signal:request.signal,headers:{'Content-Type':uploadType(file)}
+        method:'POST',body:file,signal:request.signal,headers:{'Content-Type':sourceType}
       });
-      if (!response.ok) throw Error(await response.text());
+      if (!response.ok) {
+        rejected=response.status===422;
+        throw Error(await response.text());
+      }
       const data=await response.json();
       if (pending!==request) return;
       report=data;
@@ -171,11 +178,9 @@ const schematicInspection = (() => {
       }
       $('#inspection-ports').textContent='Port and supply labels · '+
         ([...new Set(data.ports.map(p=>p.label))].join(', ')||'none detected');
-      const sourceType=uploadType(file);
       const needsConnections='Confirm pin-to-net connections, component values and IN, OUT and ground in the original source.';
-      const nativeNext='Then choose a verified KiCad XML or supported SPICE netlist with Import circuit.';
       $('#inspection-next').textContent=sourceType.startsWith('image/') ?
-        'A picture cannot confirm circuit connectivity. For a board photo, get the matching schematic or netlist; hidden traces are not visible. '+needsConnections+' '+nativeNext :
+        'A picture cannot confirm circuit connectivity. '+imageNext+' '+needsConnections+' '+nativeNext :
         data.mode==='passive scan' && !$('#open-manual-review').hidden ?
         'If every connection and value is legible, use Open Manual review below the uploaded file to confirm the supported passive drawing. Otherwise, confirm the source first. '+nativeNext :
         'The candidates alone are not an exportable circuit. '+needsConnections+' '+nativeNext;
@@ -183,7 +188,11 @@ const schematicInspection = (() => {
       list();
       draw();
     } catch(error) {
-      if (request===pending) message.textContent='Inspection failed. '+error.message;
+      if (request===pending) {
+        message.textContent='Inspection failed. '+error.message;
+        if (rejected) message.textContent+=' '+(sourceType.startsWith('image/') ? imageNext :
+          'If a clearer drawing is unavailable, confirm connections in the original source.')+' '+nativeNext;
+      }
     } finally {
       if (request===pending) pending=null;
     }
