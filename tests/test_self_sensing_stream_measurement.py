@@ -2,6 +2,7 @@
 
 import unittest
 import numpy as np
+from scripts.check_self_sensing_sw_clock_density import summary
 from scripts.check_self_sensing_sw_stream import summarize_pair
 
 
@@ -19,3 +20,13 @@ class PairedMeasurementTest(unittest.TestCase):
         for values in ([], [[1, np.nan]], [[1, -1]], [[1]], [[1, 2, 3]]):
             with self.subTest(values=values), self.assertRaises(ValueError):
                 summarize_pair(np.asarray(values), 10.)
+
+
+    def test_batch_crossing_one_call_budget_is_not_an_individual_overrun(self):
+        # One dense call overruns; the batch arm records only total timing.
+        values = np.array([[1000, 400, 900, 30, 1, 0, 900, 800],
+                           [500, 400, 40, 30, 0, 0, 450, 420]], dtype=float)
+        got = summary(values)
+        self.assertEqual(got["individual_overruns_observed_in_per_call_arm"], {"wall": 1, "thread_cpu": 0})
+        self.assertEqual(got["once_per_group"]["wall"]["over_budget"], 0)
+        self.assertEqual(got["groups_reaching_a_single_block_budget"]["batch_wall"], 1)

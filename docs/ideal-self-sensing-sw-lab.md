@@ -232,3 +232,31 @@ than arithmetic throughput; it does not determine the cause of the
 CPU-accounted outliers. The release gate remains held. The paired harness
 defaults to three repeats (`--repeats 3`) and never changes numerical gates
 or the processing function.
+
+### Clock-density differentiation at 96 kHz
+
+In one further [controlled comparison](evidence/self-sensing-sw-clock-density.json),
+two state instances of the same compiled kernel alternated measurement order
+on consecutive 16-call groups. The same Dune voltage output compared
+byte-for-byte, including warmup. One arm nested both clock reads around
+every 64-frame call; the other nested one pair around the whole group.
+The per-call arm sums measured call intervals (excluding between-call
+bookkeeping); the group timer includes the dispatch loop. Six repeats
+produced 4,500 groups per arm in one compiler profile and environment.
+
+| Group timing arm | Wall median / p99.9 / max (µs) | CPU p99.9 / max (µs) |
+| --- | ---: | ---: |
+| Sum of individual intervals | 339.9 / 1187.8 / 5782.1 | 952.1 / 1319.5 |
+| One interval per group | 336.3 / 1862.3 / 4421.2 | 1715.3 / 2498.2 |
+
+Long tails were observed even with the lower clock density. This does not
+identify why the tails occurred or establish a statistically significant
+difference between arms. Individual timing observed four wall and two CPU
+misses against the 666.7 µs per-call budget. In the batch arm, the 24
+wall-clock groups that reached that budget do not reveal which individual
+calls, if any, missed; no group exceeded its 10,666.7 µs combined budget.
+The product export decision remains held.
+
+```sh
+PYTHONPATH=. python scripts/check_self_sensing_sw_clock_density.py --dune-literal /path/to/unaltered-dune-literal.cir
+```
