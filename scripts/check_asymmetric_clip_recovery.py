@@ -1,4 +1,5 @@
 """Falsification bench: numeric asymmetric clip/recovery, no audio or WDF."""
+import argparse
 from hashlib import sha256
 from itertools import product
 import json
@@ -103,7 +104,8 @@ def kcl(vin, out):
     return peak
 
 
-def run():
+def run(widths=(24, 144)):
+    short, long = widths
     decks = {"nominal": PRODUCT, "zero_cap": PRODUCT.replace("C1 out 0 47n\n", ""),
              "extra_cap": PRODUCT.replace("47n", "100n"),
              "symmetric": PRODUCT.replace("DSCHOTTKY", "DSI")}
@@ -114,7 +116,7 @@ def run():
         settled = [product_kernel(deck, np.r_[0., np.full(4096, x)])[-1] for x in (-.8, .8)]
         dc_stats[key] = {"outputs_v": settled, "error_v": float(max(abs(settled-dc))),
                          "asymmetry_v": float(abs(sum(settled)))}
-    for level, width in product((-.8, .8), (24, 144)):
+    for level, width in product((-.8, .8), widths):
         release = EDGES + width
         drive = np.zeros(release + 384)
         drive[EDGES:release] = level
@@ -144,10 +146,10 @@ def run():
             "product_end_plateau_v": float(observed[release-1]),
             "spice_end_plateau_v": float(fine[release-1]),
         }
-    short_long = {str(level): float(max(abs(row[(level,24)]["spice_recovery"] -
-                                            row[(level,144)]["spice_recovery"]))) for level in (-.8, .8)}
-    actual_asym = abs(sum(row[(x,144)]["product_end_plateau_v"] for x in (-.8,.8)))
-    reference_asym = abs(sum(row[(x,144)]["spice_end_plateau_v"] for x in (-.8,.8)))
+    short_long = {str(level): float(max(abs(row[(level, short)]["spice_recovery"] -
+                                            row[(level, long)]["spice_recovery"]))) for level in (-.8, .8)}
+    actual_asym = abs(sum(row[(x, long)]["product_end_plateau_v"] for x in (-.8,.8)))
+    reference_asym = abs(sum(row[(x, long)]["spice_end_plateau_v"] for x in (-.8,.8)))
     for result in row.values():
         del result["spice_recovery"]
     gates = {
@@ -178,6 +180,9 @@ def run():
 
 
 if __name__ == "__main__":
-    report = run()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pulse-suite", choices=("original", "duration"), default="original")
+    args = parser.parse_args()
+    report = run((2, 96) if args.pulse_suite == "duration" else (24, 144))
     print(json.dumps(report, indent=2))
     raise SystemExit(0 if report["status"] == "matched" else 1)

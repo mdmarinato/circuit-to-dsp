@@ -44,3 +44,32 @@ That is consistent with input-interpolation and discrete-integration
 differences near the transition rather than a static Shockley mismatch;
 it neither shifts the traces nor passes the original ZOH gate. Neither
 the solver nor any production acceptance rule was changed.
+
+## Separate duration control (2 and 96 frames)
+
+Run `python -m scripts.check_asymmetric_clip_recovery --pulse-suite duration`.
+This separately predeclared control changes only the widths to 2 and 96
+frames. It retains the ±0.8 V levels, same zero prelude and 8 ms release,
+1 ns native edges ending on sample knots, 48 kHz comparison clock,
+Ts/16 and Ts/32 refinement (limit 10 µV), and no alignment. The recovery
+measurement remains frames +6 through +30 inclusive after release. Each
+product case still requires ≤1 mV RMS and ≤5 mV peak, the native
+same-sign duration contrast must reach ≥10 mV, and the 0/100 nF
+mutants must preserve DC at ≤1 mV but each differ by ≥10 mV at least once.
+It neither replaces nor modifies the original receipt.
+
+| Pulse voltage / frames | ZOH recovery RMS | ZOH recovery peak | Recovery result | Linear-input diagnostic peak |
+|---|---:|---:|---|---:|
+| −0.8 V / 2 | 0.724 mV | 1.171 mV | Pass | 0.018 mV |
+| −0.8 V / 96 | 1.665 mV | 3.115 mV | Fail, RMS | 0.290 mV |
+| +0.8 V / 2 | 0.736 mV | 1.136 mV | Pass | 0.014 mV |
+| +0.8 V / 96 | 4.629 mV | 7.177 mV | Fail, RMS and peak | 0.165 mV |
+
+The [separate numeric receipt](evidence/asymmetric-diode-duration-2-96.json)
+shows that the independent oracle now distinguishes short from long recovery:
+51.273 mV on the negative side and 279.786 mV on the positive side. Refinement
+moved at most 1.473 µV. Static comparisons, discrete KCL and capacitance
+mutants passed; the product still fails the four-case ZOH recovery gate.
+Both runners therefore exit 1 with `status: not_matched`. The linear-input
+column is a separate diagnostic, not a correction, alternate acceptance
+criterion or hardware measurement.
