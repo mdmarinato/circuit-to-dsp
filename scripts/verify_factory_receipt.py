@@ -1,7 +1,7 @@
 """Check local Factory v1 receipt integrity and expected scope, not authenticity."""
 import argparse
 from collections import Counter
-from hashlib import file_digest
+from hashlib import file_digest, sha256
 import json
 import os
 from pathlib import Path
@@ -47,12 +47,20 @@ def open_regular(path):
         raise
 
 
-def read_json(path):
-    with open_regular(path) as stream:
-        return json.load(stream, object_pairs_hook=unique_object, parse_constant=invalid_constant)
+def parse_json(data):
+    return json.loads(data, object_pairs_hook=unique_object, parse_constant=invalid_constant)
+
+
+def read_json_bytes(stream):
+    limit = 16 * 1024 * 1024
+    data = stream.read(limit + 1)
+    require(len(data) <= limit, "JSON evidence exceeds 16 MiB.")
+    return data
 
 
 def verify(directory, head, tree, browser):
+    require(os.name == "posix" and hasattr(os, "O_NOFOLLOW") and hasattr(os, "O_NONBLOCK"),
+            "Receipt verification requires POSIX with O_NOFOLLOW and O_NONBLOCK.")
     require(all(re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", oid) for oid in (head, tree))
             and len(head) == len(tree), "Specify full commit and tree object IDs.")
     require(directory.is_dir() and not directory.is_symlink(), "Expected a real evidence directory.")
@@ -66,7 +74,8 @@ def verify(directory, head, tree, browser):
     require({path.name for path in directory.iterdir()} == artifacts | {"qualification.json"},
             "Evidence directory has missing or unexpected entries.")
 
-    receipt = read_json(directory / "qualification.json")
+    with open_regular(directory / "qualification.json") as stream:
+        receipt = parse_json(read_json_bytes(stream))
     require(type(receipt) is dict and type(receipt.get("schema_version")) is int
             and receipt["schema_version"] == 1, "Expected Factory receipt schema v1.")
     require(receipt.get("scope") == SCOPE and receipt.get("excluded") == EXCLUDED, "Unexpected scope statement.")
@@ -81,10 +90,16 @@ def verify(directory, head, tree, browser):
             and [row.get("name") for row in rows] == expected, "Unexpected checks or ordering.")
     hashes = receipt.get("sha256")
     require(type(hashes) is dict and hashes.keys() == artifacts, "Unexpected artifact manifest.")
+    coverage_data = None
     for name, digest in hashes.items():
         require(type(digest) is str and re.fullmatch(r"[0-9a-f]{64}", digest), f"Invalid SHA-256: {name}")
         with open_regular(directory / name) as stream:
-            require(file_digest(stream, "sha256").hexdigest() == digest, f"SHA-256 mismatch: {name}")
+            if name == "coverage.json":
+                coverage_data = read_json_bytes(stream)
+                actual = sha256(coverage_data).hexdigest()
+            else:
+                actual = file_digest(stream, "sha256").hexdigest()
+            require(actual == digest, f"SHA-256 mismatch: {name}")
 
     for row in rows:
         name = row["name"]
@@ -95,7 +110,7 @@ def verify(directory, head, tree, browser):
                 require(type(actual) is dict and actual == source and actual["worktree_dirty"] is False,
                         f"Invalid source identity: {boundary}")
         elif name == "raster_probe_correctness":
-            coverage = read_json(directory / "coverage.json")
+            coverage = parse_json(coverage_data)
             require(type(coverage) is dict and type(coverage.get("rows")) is list, "Invalid coverage rows.")
             probes = []
             for case in coverage["rows"]:

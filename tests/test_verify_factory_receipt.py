@@ -4,8 +4,10 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import verify_factory_receipt as verifier
 from verify_factory_receipt import BROWSER_CHECKS, CHECKS, EXCLUDED, SCOPE, verify
 
 HEAD, TREE = "a" * 40, "b" * 40
@@ -94,6 +96,19 @@ class TestFactoryReceipt(unittest.TestCase):
                 self.write()
                 with self.assertRaises(ValueError):
                     verify(self.root, HEAD, TREE, "firefox")
+
+    def test_coverage_is_opened_once_for_digest_and_parse(self):
+        self.fixture()
+        opened = []
+        original = verifier.open_regular
+
+        def record(path):
+            opened.append(path.name)
+            return original(path)
+
+        with patch.object(verifier, "open_regular", side_effect=record):
+            verify(self.root, HEAD, TREE, "none")
+        self.assertEqual(opened.count("coverage.json"), 1)
 
     def test_missing_extra_symlink_tamper_and_wrong_manifest(self):
         for fault in ("missing", "extra", "symlink", "tamper", "manifest"):

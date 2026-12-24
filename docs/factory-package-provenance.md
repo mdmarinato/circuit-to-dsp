@@ -128,6 +128,8 @@ nothing on the VPS.
 
 ### Check a recovered Factory receipt without rerunning tests
 
+Requires a POSIX system with no-follow file support (Linux or macOS).
+
 ```sh
 python scripts/verify_factory_receipt.py /private/checkpoint/factory \
   --commit FULL_COMMIT_ID --tree FULL_TREE_ID --browser none
