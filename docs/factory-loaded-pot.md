@@ -27,8 +27,14 @@ reference yields silence, but the generic resistor graph does not export
 a distinct OUT for that case. Do not substitute an epsilon resistance and
 call it an exact endpoint.
 
-To generate a new fixed position, provide the loading assumptions explicitly
-(in ohms, as plain decimals) and open the new file under **Convert circuit**:
+In Studio, open [**Circuit library → Build fixed divider**](controls.md#build-a-fixed-loaded-divider).
+The default preview matches the example's wiring and values. Previewing
+or downloading does not change the current circuit. **Open in Studio**
+uses the normal importer.
+
+To generate the same fixed-position netlist from a terminal, provide the
+loading assumptions explicitly (in ohms, as plain decimals), then open
+the new file under **Convert circuit**:
 
 ```sh
 python scripts/generate_loaded_pot.py --position-percent 25 \

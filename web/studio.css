@@ -572,3 +572,9 @@ header #pre { width:clamp(190px,24vw,360px); flex:1; max-width:390px; margin-rig
 .project-links a { font:500 13px/1.6 system-ui,sans-serif; color:#b1bfb4; text-decoration:underline; text-underline-offset:4px; text-decoration-color:#456050 }
 .project-links a:hover, .project-links a:focus-visible { color:#39e783; text-decoration-color:currentColor }
 .project-links { justify-content:flex-end; padding:8px 0; border-bottom:1px solid var(--line) }
+
+#divider-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.7rem}
+#divider-fields label{display:grid;gap:.2rem}
+#divider-fields input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.4rem .6rem;width:100%;min-width:0;box-sizing:border-box}
+#divider-fields input[aria-invalid=true]{border-color:var(--bad)}
+#divider-preview{white-space:pre-wrap;overflow-wrap:anywhere}

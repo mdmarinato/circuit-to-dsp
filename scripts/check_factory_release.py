@@ -35,6 +35,7 @@ BROWSER_CHECKS=(
     ("native_timer_pair", ("scripts/check_kicad_timer_browser.py",)),
     ("leveler_local_wav", ("scripts/check_leveler_wav_browser.py",)),
     ("dynamics_native_rate_wav", ("scripts/check_dynamics_rate_browser.py",)),
+    ("loaded_divider", ("scripts/check_loaded_divider_browser.py",)),
     ("generated_audio_ab", ("scripts/check_generated_ab_browser.py",)),
     ("native_leveler", ("scripts/check_kicad_leveler_browser.py",)),
     ("drive_local_wav", ("scripts/check_drive_wav_browser.py",)),
@@ -97,7 +98,7 @@ def main():
         for name,command in BROWSER_CHECKS:
             # Transport qualification needs a working audio clock; Firefox
             # headless runners without a media sink are not qualified here.
-            if engine=="firefox" and name=="generated_audio_ab":
+            if engine=="firefox" and name in {"generated_audio_ab","loaded_divider"}:
                 continue
             run(engine+"_"+name,command,env)
     files={file.name:sha256(file.read_bytes()).hexdigest() for file in sorted(out.iterdir())}

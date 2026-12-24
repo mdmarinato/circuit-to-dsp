@@ -616,8 +616,31 @@
 <p>Use Import circuit to review a saved schematic. Panel photos show the hardware. Wiring needs a schematic or netlist.</p>
 </details>
 <p id="import-privacy"></p>
-<div class="library-footer"><button id="import-library">Import circuit</button>
+<div class="library-footer"><div class="actions">
+<button id="import-library">Import circuit</button>
+<button id="build-divider" type="button" aria-haspopup="dialog" aria-controls="divider-dialog">Build fixed divider</button>
+</div>
 <small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.10.0-rc.2" target="_blank" rel="noopener">Circuit2DSP 0.10.0-rc.2</a> by mdmarinato</small></div>
+</dialog>
+<dialog id="divider-dialog" aria-labelledby="divider-title" aria-describedby="divider-hint">
+  <div class="panel-head"><h2 id="divider-title">Fixed loaded divider</h2><button id="divider-close" type="button">Close</button></div>
+  <p id="divider-hint">Build an original linear potentiometer with a source and load. Choose one position measured from ground. This is a fixed passive circuit, not a live knob or a hardware reconstruction.</p>
+  <form id="divider-form" novalidate>
+    <div id="divider-fields">
+      <label>Position from ground (%) <input id="divider-position" inputmode="decimal" maxlength="15" value="25" autofocus></label>
+      <label>Source resistance (Ω) <input id="divider-source" inputmode="decimal" maxlength="15" value="1000"></label>
+      <label>Track resistance (Ω) <input id="divider-track" inputmode="decimal" maxlength="15" value="100000"></label>
+      <label>Load resistance (Ω) <input id="divider-load" inputmode="decimal" maxlength="15" value="33000"></label>
+    </div>
+    <p>Use plain decimals with up to six decimal places. Enter 1 to 10,000,000 Ω for each resistance.</p>
+    <div class="actions">
+      <button type="submit">Preview netlist</button>
+      <button id="divider-download" type="button" disabled>Download .cir</button>
+      <button id="divider-apply" type="button" disabled>Open in Studio</button>
+    </div>
+    <p id="divider-status" role="status"></p>
+    <pre id="divider-preview" role="region" aria-label="Fixed divider netlist" hidden></pre>
+  </form>
 </dialog>
 <script src="library.js?v=0.10.0-rc.2"></script>
 <script src="compressor-wav.js?v=0.10.0-rc.2"></script>
@@ -2894,6 +2917,95 @@ monotronEmulator.onclick=()=>{
   stopLive();
   if(playing)$('#play').click();
   stopComparison();
+};
+// The Studio form emits the same fixed circuit and decimal bounds as
+// scripts/generate_loaded_pot.py. Integer decimal arithmetic prevents an
+// endpoint from turning into a tiny resistor due to floating-point rounding.
+const dividerDialog=$('#divider-dialog');
+const dividerForm=$('#divider-form');
+const dividerStatus=$('#divider-status');
+const dividerPreview=$('#divider-preview');
+const dividerDownload=$('#divider-download');
+const dividerApply=$('#divider-apply');
+const dividerInputs=['position','source','track','load'].map(name=>$('#divider-'+name));
+let dividerDraft;
+function clearDividerPreview(){
+  dividerDraft=undefined;
+  dividerPreview.textContent='';
+  dividerPreview.hidden=true;
+  dividerDownload.disabled=dividerApply.disabled=true;
+  dividerStatus.textContent='';
+  dividerInputs.forEach(input=>input.removeAttribute('aria-invalid'));
+}
+function dividerLiteral(value,places){
+  const padded=value.toString().padStart(places+1,'0');
+  const fraction=padded.slice(-places).replace(/0+$/,'');
+  return padded.slice(0,-places)+(fraction?'.'+fraction:'');
+}
+function previewDivider(){
+  clearDividerPreview();
+  const micro=1_000_000n, segmentScale=100n*micro*micro;
+  let invalid;
+  function read(input){
+    invalid=input;
+    if(!/^[0-9]{1,8}(?:\.[0-9]{1,6})?$/.test(input.value))
+      throw Error('Use a plain decimal with up to six decimal places.');
+    const [whole,fraction='']=input.value.split('.');
+    return BigInt(whole)*micro+BigInt(fraction.padEnd(6,'0'));
+  }
+  try{
+    const [position,source,track,load]=dividerInputs.map((input,i)=>{
+      const value=read(input);
+      if(i===0){
+        if(value>100n*micro)throw Error('Position must be between 0 and 100 percent.');
+        if(value===0n)throw Error('At 0% the wiper is ground: silent, without a distinct Studio output.');
+      }else if(value<micro || value>10_000_000n*micro){
+        throw Error('Enter a resistance from 1 to 10,000,000 ohms.');
+      }
+      return value;
+    });
+    const lower=track*position, upper=track*100n*micro-lower;
+    invalid=dividerInputs[0];
+    if(lower<segmentScale || (upper>0n && upper<segmentScale))
+      throw Error('A nonzero track segment must be at least 1 ohm. Choose another position or track resistance.');
+    const [p,rs,rtrack,rl]=[position,source,track,load].map(value=>dividerLiteral(value,6));
+    const rows=['.netlist','* Fixed linear potentiometer; position measured from ground',
+      '* position_percent='+p+' source_ohms='+rs+' track_ohms='+rtrack+' load_ohms='+rl,
+      '* in is before source resistance; out is the wiper; 0 is return'];
+    if(upper===0n){
+      rows.push('R1 in out '+rs,'R2 out 0 '+rtrack,'R3 out 0 '+rl);
+    }else{
+      rows.push('R1 in top '+rs,'R2 top out '+dividerLiteral(upper,14),
+        'R3 out 0 '+dividerLiteral(lower,14),'R4 out 0 '+rl);
+    }
+    dividerDraft=rows.concat('.end','').join('\n');
+    dividerPreview.textContent=dividerDraft;
+    dividerPreview.hidden=false;
+    dividerDownload.disabled=dividerApply.disabled=false;
+    dividerStatus.textContent='Preview ready. The current circuit has not changed.';
+  }catch(error){
+    dividerStatus.textContent=error.message+' The current circuit has not changed.';
+    invalid.setAttribute('aria-invalid','true');
+    invalid.focus();
+  }
+}
+$('#build-divider').onclick=()=>dividerDialog.showModal();
+$('#divider-close').onclick=()=>dividerDialog.close();
+dividerForm.addEventListener('input',clearDividerPreview);
+dividerForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  previewDivider();
+});
+dividerDownload.onclick=()=>{
+  if(dividerDraft)downloadBlob(new Blob([dividerDraft],{type:'text/plain'}),'fixed-loaded-divider.cir');
+};
+dividerApply.onclick=()=>{
+  if(!dividerDraft)return;
+  const file=new File([dividerDraft],'fixed-loaded-divider.cir',{type:'text/plain'});
+  dividerDialog.close();
+  $('#library').close();
+  $('#pre').focus();
+  void openFile(file);
 };
 $('#convert-file').onclick=()=>$('#file').click();
 const dropHint=$('#drop-hint');

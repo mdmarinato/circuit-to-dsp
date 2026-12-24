@@ -74,6 +74,21 @@ Use a slider for continuous changes, the preset selector for repeatable values a
 
 In local Vult exports, `process(x)` uses the selected position. Call `filter_sample(x, setting)` to vary the resistance while retaining capacitor state. The two-stage model supports one variable series or load resistor. The model does not simulate a three-terminal divider.
 
+### Build a fixed loaded divider
+
+Open **Circuit library → Build fixed divider**. Enter the linear position
+from ground, source resistance, track resistance and load. **Preview netlist**
+shows the original resistor network without changing the active circuit.
+**Download .cir** saves those exact bytes; **Open in Studio** loads them through
+the normal importer and does not start playback.
+
+The defaults are 25%, 1 kΩ source, 100 kΩ track and 33 kΩ load. At 100%,
+the wiper joins the top of the track. At 0%, the wiper is ground, so Studio
+refuses to export a separate OUT. Neither endpoint introduces a fake
+resistance. This is a fixed model with ideal resistors, not a physical-device
+measurement or a live three-terminal potentiometer. To choose a different
+position, build another snapshot rather than editing a single track resistor.
+
 ### Switch the signal path
 
 Both RC ladders have two ideal switches under **Signal path**. **Output capacitor** connects either C2 or C3 between OUT and ground. **Output load** connects or disconnects a 22 kΩ resistor across those nodes. Use the arrow keys on the selector and Space on the load button. The status line names the connected capacitor and load state.
