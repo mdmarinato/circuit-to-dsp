@@ -207,3 +207,28 @@ resolve that; this is not real-time qualification, or a claim about why a
 particular block missed. Before public export, measure on defined target
 hardware in the intended callback mode with multi-instance load, budget
 for the host and I/O, and investigate the tail rather than discounting it.
+
+### Paired thread-time follow-up
+
+A separate [paired timing run](evidence/self-sensing-sw-stream-paired.json)
+made three repeats of 12,000 calls at each rate on an AMD EPYC 9V74 x86-64
+Linux host. Stable CPU base/max frequency was not exposed by the host.
+The harness nested `CLOCK_THREAD_CPUTIME_ID` inside `CLOCK_MONOTONIC`
+around each *unchanged* processing call (both clocks reported 1 ns
+resolution). Timings include the cost of the applicable clock reads.
+The evidence stores repeat-level and pooled statistics:
+
+| Rate | Wall p99.9 / max (µs) | Thread CPU p99.9 / max (µs) | Wall-only misses | Both miss |
+| ---: | ---: | ---: | ---: | ---: |
+| 44,100 | 107.2 / 255.0 | 106.2 / 254.7 | 0 | 0 |
+| 48,000 | 125.0 / 5740.5 | 117.0 / 2349.8 | 1 | 1 |
+| 96,000 | 117.0 / 1626.4 | 116.8 / 1625.7 | 0 | 1 |
+
+No CPU-only misses occurred. The wall-only event is consistent with time
+not charged to the measured thread, but it does not identify its cause.
+The two paired misses rule out attributing *all* the misses to off-thread
+time under these clocks. Thread accounting can still include effects other
+than arithmetic throughput; it does not determine the cause of the
+CPU-accounted outliers. The release gate remains held. The paired harness
+defaults to three repeats (`--repeats 3`) and never changes numerical gates
+or the processing function.
