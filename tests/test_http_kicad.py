@@ -105,6 +105,52 @@ class HttpKiCadTest(unittest.TestCase):
                     self.assertIn("previous circuit remains active", result["message"])
                     self.assertEqual(set(result), {"native_topology", "message", "native_diagnostic"})
 
+    def test_reports_exact_stock_passive_placeholder_labels_without_projection(self):
+        stock = (RC.replace(b'part="C"', b'lib="Device" part="C"')
+                 .replace(b'part="R"', b'lib="Device" part="R"')
+                 .replace(b">100n<", b">C<").replace(b">10k<", b">R<"))
+        cases = (
+            (stock, ["C1", "R1"]),
+            (stock.replace(b">C<", b">10mH<"), []),
+            (stock.replace(b">C<", b">c<"), []),
+            (stock.replace(b'lib="Device" part="C"', b'lib="Custom" part="C"'), []),
+            (stock.replace(b">R<", b">r<"), ["C1"]),
+            (stock.replace(b'lib="Device" part="R"', b'lib="Custom" part="R"'), ["C1"]),
+            (stock.replace(b"<value>R</value>", b'<value>R</value><property name="dnp"/>'), ["C1"]),
+            (stock.replace(b"<value>R</value>", b'<value>R</value><property name="Sim.Model"/>'), ["C1"]),
+        )
+        with patch("app.analyze_graph", side_effect=AssertionError("No projection for placeholders")):
+            for xml, expected in cases:
+                with self.subTest(expected=expected, xml=xml):
+                    body = json.loads(self.upload(xml, 200))
+                    self.assertEqual(set(body), {"native_topology", "message", "native_diagnostic"})
+                    self.assertEqual(body["native_topology"]["source_sha256"], sha256(xml).hexdigest())
+                    issue = body["native_diagnostic"]
+                    self.assertEqual((issue["code"], issue["reference"]), ("invalid_value", "C1"))
+                    self.assertIn(issue["next_step"], body["message"])
+                    if expected:
+                        self.assertEqual(issue["placeholder_values"],
+                                         [{"reference": ref, "literal": ref[0]} for ref in expected])
+                        self.assertEqual(issue["placeholder_value_count"], len(expected))
+                        self.assertIn("Other component models may still block conversion", body["message"])
+                    else:
+                        self.assertNotIn("placeholder_values", issue)
+
+    def test_limits_placeholder_labels_without_losing_the_count(self):
+        stock = (RC.replace(b'part="C"', b'lib="Device" part="C"')
+                 .replace(b">100n<", b">C<"))
+        extra = b"".join(
+            f'<comp ref="R{i}"><value>R</value><libsource lib="Device" part="R"/></comp>'.encode()
+            for i in range(11, 1, -1)
+        )
+        stock = stock.replace(b"</components>", extra + b"</components>")
+        body = json.loads(self.upload(stock, 200))
+        issue = body["native_diagnostic"]
+        self.assertEqual(issue["placeholder_value_count"], 11)
+        self.assertEqual([part["reference"] for part in issue["placeholder_values"]],
+                         ["C1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"])
+        self.assertIn("and 3 more", body["message"])
+
     def test_physical_timer_pair_is_inspection_only_with_first_error_preserved(self):
         fixture = Path(__file__).resolve().parents[1]/"fixtures/kicad/physical_timer_diagnostic.xml"
         xml = fixture.read_bytes()

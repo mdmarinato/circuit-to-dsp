@@ -199,6 +199,33 @@ def inspect_kicad_xml(data):
     return {"components": len(refs), "nets": len(names), "pin_contacts": len(pins)}
 
 
+def placeholder_value_evidence(data, cause):
+    """List exact stock passive placeholders on an already-blocked XML path."""
+    issue = cause.diagnostic
+    if issue["code"] != "invalid_value":
+        return None
+    root = parse_kicad_xml(data)
+    placeholders = []
+    for part in root.findall("components/comp"):
+        ref = part.get("ref", "")
+        if not re.fullmatch(r"[RCL][0-9]{1,8}", ref):
+            continue
+        kind = ref[0]
+        links, values = part.findall("libsource"), part.findall("value")
+        fields = part.findall("fields/field") + part.findall("property")
+        flags = {field.get("name", "").lower() for field in fields}
+        if (len(links) == len(values) == 1 and links[0].get("lib") == "Device"
+                and links[0].get("part") in (kind, kind + "_Small")
+                and not list(values[0]) and (values[0].text or "").strip() == kind
+                and not flags & {"dnp", "exclude_from_sim"}
+                and not any(flag.startswith(("sim.", "spice_")) for flag in flags)):
+            placeholders.append({"reference": ref, "literal": kind})
+    if not any(part["reference"] == issue["reference"] for part in placeholders):
+        return None
+    placeholders.sort(key=lambda x: (x["literal"], int(x["reference"][1:]), x["reference"]))
+    return {"placeholder_value_count": len(placeholders), "placeholder_values": placeholders[:8]}
+
+
 def physical_timer_pair_diagnostic(data, cause):
     """Explain an unsupported physical LM555 pair without projecting a model."""
     if not isinstance(cause, KiCadConversionBlocked) or cause.diagnostic["code"] != "unsupported_model":

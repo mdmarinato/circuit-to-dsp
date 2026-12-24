@@ -24,7 +24,7 @@ from circuit2vult.compressor_upload import compressor_artifacts, is_compressor_c
 from circuit2vult.drive_upload import drive_artifacts, is_drive_candidate
 from circuit2vult.kicad import (LEGACY_SCHEMATIC_MESSAGE, KiCadConversionBlocked, KiCadPortsRequired,
                               inspect_kicad_xml, is_legacy_kicad_schematic,
-                              physical_timer_pair_diagnostic, read_kicad)
+                              physical_timer_pair_diagnostic, placeholder_value_evidence, read_kicad)
 from circuit2vult.kicad_attenuator import inspect_attenuator, project_attenuator
 from circuit2vult.kicad_drive import drive_kicad_artifacts
 from circuit2vult.kicad_compressor import kicad_compressor_artifacts
@@ -500,8 +500,21 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     if isinstance(exc, KiCadConversionBlocked):
                         timer_issue = physical_timer_pair_diagnostic(data, exc)
                         if timer_issue is None:
-                            result["native_diagnostic"] = exc.diagnostic
-                            result["message"] += " " + exc.diagnostic["next_step"]
+                            issue = exc.diagnostic
+                            result["message"] += " " + issue["next_step"]
+                            evidence = placeholder_value_evidence(data, exc)
+                            if evidence:
+                                issue = {**issue, **evidence}
+                                examples = ", ".join(f"{part['reference']}={part['literal']}"
+                                                     for part in evidence["placeholder_values"])
+                                supplemental = evidence["placeholder_value_count"] - len(evidence["placeholder_values"])
+                                result["message"] += f" Bare stock labels in this XML: {examples}"
+                                result["message"] += f" and {supplemental} more." if supplemental else "."
+                                result["message"] += (
+                                    " Verify these values in the source schematic or BOM. "
+                                    "Other component models may still block conversion."
+                                )
+                            result["native_diagnostic"] = issue
                         else:
                             result["native_diagnostic"] = timer_issue
                             result["message"] = (
