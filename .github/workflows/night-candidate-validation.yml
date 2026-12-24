@@ -1,0 +1,74 @@
+name: Exact night candidate validation
+on:
+  pull_request:
+    branches: [preview/circuit-factory]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  exact:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'validation/night-0644-20261224'
+    name: Exact candidate / ${{ matrix.gate }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        gate: [verify, chromium-factory]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Select and bind the candidate (exclude this temporary workflow)
+        shell: bash
+        run: |
+          git checkout --detach HEAD^2
+          test "$(git rev-parse HEAD)" = 17cd16dfe6d4b4d79b5436b16a063c70d6a255a1
+          test "$(git rev-parse 'HEAD^{tree}')" = d81535c73952648eb40df824cbf5d9f621c004de
+          test -z "$(git status --porcelain)"
+          echo "SOURCE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "SOURCE_TREE=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_ENV"
+          printf '%s\n' "$(git rev-parse HEAD)" "$(git rev-parse 'HEAD^{tree}')" > "$RUNNER_TEMP/candidate-identity.txt"
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+      - name: Install the project's native validation tools
+        run: |
+          sudo add-apt-repository --yes ppa:kicad/kicad-10.0-releases
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libngspice0 tesseract-ocr kicad
+          kicad-cli version | grep -E '^10\.'
+      - run: python -m pip install -r requirements-review.txt
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run the official full verification
+        if: matrix.gate == 'verify'
+        shell: bash
+        run: |
+          export CHROMIUM_PATH="$(node -p 'require("playwright").chromium.executablePath()')"
+          make --jobs=1 --output-sync=target --keep-going verify 2>&1 | tee "$RUNNER_TEMP/preview-verify.log"
+      - name: Run and verify the exact Chromium Factory receipt
+        if: matrix.gate == 'chromium-factory'
+        run: |
+          export CHROMIUM_PATH="$(node -p 'require("playwright").chromium.executablePath()')"
+          python scripts/check_factory_release.py --out "$RUNNER_TEMP/factory-chromium" --browser chromium
+          python scripts/verify_factory_receipt.py "$RUNNER_TEMP/factory-chromium" \
+            --commit "$SOURCE_COMMIT" --tree "$SOURCE_TREE" --browser chromium
+      - name: Verify the candidate still matches its source tree and is clean
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$SOURCE_TREE"
+          test -z "$(git status --porcelain)"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: exact-night-0644-${{ matrix.gate }}
+          path: |
+            ${{ runner.temp }}/candidate-identity.txt
+            ${{ runner.temp }}/preview-verify.log
+            ${{ runner.temp }}/factory-chromium
