@@ -98,6 +98,37 @@ async function check(browser, width) {
     assert.match(await page.locator('body').innerText(), /fixed OUT[\s\S]+does not expose these sliders/i);
     assert.match(await page.locator('body').innerText(), /20 Hz high-pass[\s\S]+raw volts/i);
     const requestedOnLoad = requests.length;
+    assert.ok(requests.every(({url}) => new URL(url).origin === rootUrl.origin), 'no remote image request');
+    const dials = [];
+    for (const channel of ['a', 'b', 'c']) {
+      const pot = loc('pot-' + channel);
+      assert.equal(await pot.getAttribute('type'), 'range');
+      const box = await pot.boundingBox();
+      assert.ok(box.width >= 44 && box.height >= 44);
+      dials.push(box);
+    }
+    if (width >= 760) assert.ok(dials[0].y < dials[1].y && dials[1].y < dials[2].y, 'original-inspired stack on desktop');
+    else assert.ok(dials[0].x < dials[1].x && dials[1].x < dials[2].x, 'reflowed bank on mobile');
+    const firstPot = loc('pot-a');
+    await firstPot.scrollIntoViewIfNeeded();
+    const knob = await firstPot.boundingBox();
+    const center = {x: knob.x + knob.width / 2, y: knob.y + knob.height / 2};
+    const beforeDrag = Number(await firstPot.inputValue());
+    await page.mouse.move(center.x, center.y);
+    await page.mouse.down();
+    assert.equal(Number(await firstPot.inputValue()), beforeDrag, 'picking up dial does not jump');
+    await page.mouse.move(center.x, center.y - 30, {steps: 5});
+    await page.mouse.up();
+    const afterDrag = Number(await firstPot.inputValue());
+    assert.ok(afterDrag > beforeDrag, 'dragging up increases resistance');
+    if (width < 400) await page.touchscreen.tap(center.x, center.y);
+    else await page.mouse.click(center.x, center.y);
+    assert.equal(Number(await firstPot.inputValue()), afterDrag, 'center tap only focuses');
+    const tap = {x: center.x, y: center.y - Math.round(knob.height * .36)};
+    if (width < 400) await page.touchscreen.tap(tap.x, tap.y);
+    else await page.mouse.click(tap.x, tap.y);
+    assert.ok(Math.abs(Number(await firstPot.inputValue()) - 500) <= 15, 'single tap on upper dial sets midrange');
+    assert.match(await firstPot.getAttribute('aria-valuetext'), /kΩ/);
     for (const channel of ['a', 'b', 'c']) {
       const pot = loc('pot-' + channel);
       assert.ok(await pot.isVisible() && await loc('rate-' + channel).isVisible());
@@ -187,7 +218,7 @@ async function check(browser, width) {
     assert.equal((await watch()).microphones, 0);
     assert.deepEqual(errors, []);
     assert.deepEqual(requests.slice(requestedOnLoad).filter(({url}) => !url.startsWith('blob:')), [], 'selected WAV stays local');
-    console.log(JSON.stringify({route: target, width, first, microphones: 0, autoplay: false, importNetwork: 0}));
+    console.log(JSON.stringify({route: target, width, first, dial: ['keyboard', 'mouse-drag', width < 400 ? 'touch-tap' : 'click'], microphones: 0, autoplay: false, importNetwork: 0}));
   } finally {
     await context.close();
   }

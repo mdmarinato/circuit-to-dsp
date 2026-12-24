@@ -42,8 +42,9 @@ based on the actual equipment and the function being demonstrated.
 Extract the checked-out source and open `web/references/poc-01.html`
 with its adjacent assets, or run the local Python service and visit
 `http://127.0.0.1:3000/references/poc-01`. Choose a compatible audio
-file from your computer; it is not uploaded. Adjust a pot or select a
-probe to inspect a voltage envelope. Changing probe or pot stops the
+file from your computer; it is not uploaded. Drag a knob, tap its outer
+arc, or focus it and use the arrow keys. Select a probe to inspect a
+voltage envelope. Changing probe or pot stops the
 monitor and resets the modeled state for the next audition. The
 filtered playback and raw-voltage view intentionally have different
 purposes. This reports the behavior of a software model, not the output
