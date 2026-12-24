@@ -1,0 +1,42 @@
+{
+  "scope": "External measured VCO sweeps only; no matched circuit simulation or DSP",
+  "revision": "c305a21f717dfa2cc809e3488e7512d5c711304a",
+  "acquisition_firmware": "ef54a038da6c0d5c126d3517ab873899670ab93a",
+  "supply": "Nominal 9 V battery; not logged or regulated",
+  "nominal_v_per_dac_step": 0.0005,
+  "time_tick_seconds": 0.0001,
+  "fit": "OLS log2(f) versus nominal CV, first 512 rows in acquisition order",
+  "holdout": "Remaining rows in acquisition order; no randomization or re-fit for error",
+  "bench_slope_bounds_oct_per_v": [
+    0.98,
+    1.02
+  ],
+  "runs": {
+    "bcm847": {
+      "file": "2019-05-25_bcm847.txt",
+      "sha256": "32504cc204df74abc263f9d48a9df1962dd7b06c1bacf0fa73f145f410d773ac",
+      "fit_count": 512,
+      "holdout_count": 523,
+      "fit_octave_per_v": 1.0054364,
+      "holdout_octave_per_v": 1.005729,
+      "holdout_rmse_cent": 12.213649,
+      "holdout_max_abs_cent": 20.593218,
+      "near_positive_1v_per_oct": true,
+      "inverted_cv_holdout_octave_per_v": -1.005729,
+      "inverted_cv_pass": false
+    },
+    "hand_matched_bc547b": {
+      "file": "2019-05-25_pair1.txt",
+      "sha256": "6d99b947f0846e46ea7aee4501079f579d899acec6b2baf367256f1c04723ba9",
+      "fit_count": 512,
+      "holdout_count": 520,
+      "fit_octave_per_v": 1.00363759,
+      "holdout_octave_per_v": 1.00379477,
+      "holdout_rmse_cent": 9.988686,
+      "holdout_max_abs_cent": 16.712585,
+      "near_positive_1v_per_oct": true,
+      "inverted_cv_holdout_octave_per_v": -1.00379477,
+      "inverted_cv_pass": false
+    }
+  }
+}

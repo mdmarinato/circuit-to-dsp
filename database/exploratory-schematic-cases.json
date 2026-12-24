@@ -75,7 +75,7 @@
       "id": "windfisch-vco-heldout",
       "source_id": "windfisch-analog-synth",
       "title": "Windfisch VCO: held-out CV sweep",
-      "state": "planned",
+      "state": "observed_measurement",
       "queue_priority": 2,
       "assets": [
         {
@@ -93,16 +93,24 @@
           "format": "measurement_data",
           "url": "https://github.com/Windfisch/analog-synth/blob/c305a21f717dfa2cc809e3488e7512d5c711304a/measure_vco/experiments/20190625_1v_per_oct_response/2019-05-25_bcm847.txt",
           "sha256": "32504cc204df74abc263f9d48a9df1962dd7b06c1bacf0fa73f145f410d773ac",
-          "selector": "Published BCM847 sample; not yet matched to SPICE or exact reference board"
+          "selector": "Published BCM847 battery run; verified legacy acquisition format only"
+        },
+        {
+          "format": "measurement_data",
+          "url": "https://github.com/Windfisch/analog-synth/blob/c305a21f717dfa2cc809e3488e7512d5c711304a/measure_vco/experiments/20190625_1v_per_oct_response/2019-05-25_pair1.txt",
+          "sha256": "6d99b947f0846e46ea7aee4501079f579d899acec6b2baf367256f1c04723ba9",
+          "selector": "Published hand-matched BC547B battery run, evaluated separately"
         }
       ],
       "application": "Native oscillator investigation with an independent measured tuning reference, before considering an instrument model.",
-      "observed": "Published bench experiments and design source exist, but hardware/transistor variants and matched setup are not reconciled. No local DSP execution.",
-      "next_gate": "Corroborate exact measured transistor pair, source/load, output probe, supply, instrument firmware and temperature. Hold back comparison points.",
+      "observed": "Reproduced slopes of 1.005729 and 1.00379477 octave/V from 523 and 520 withheld rows, respectively, on nominal 9 V battery variants. Reversed CV was rejected on both. No matched simulation, DSP, or new physical measurements.",
+      "next_gate": "Reconcile each measured transistor variant with the exact board, loading, device model, and temperature/supply uncertainty before comparing a simulated oscillator.",
       "positive_probe": "vco_cv_heldout_slope: compare the signed log2-frequency slope and held-out residuals for the matched documented setup.",
       "falsifier": "Invert control-voltage polarity in the test path and require the signed slope check to detect it.",
       "reuse": "[Upstream terms](https://github.com/Windfisch/analog-synth/blob/c305a21f717dfa2cc809e3488e7512d5c711304a/README.md#licensing): project GPLv3, simulation library explicitly excluded where third-party terms apply. Confirm measurement data reuse separately. No vendoring.",
-      "repo_evidence": []
+      "repo_evidence": [
+        "docs/evidence/windfisch-vco-cv-2026-12-23.json"
+      ]
     },
     {
       "id": "plaits-trigger-dual-port",

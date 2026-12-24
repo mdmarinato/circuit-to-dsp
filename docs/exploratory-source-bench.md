@@ -14,11 +14,11 @@ python scripts/check_schematic_test_cases.py --exploratory --source circuit-code
 | Priority | Candidate | Add to the bench | Pass and fail controls |
 | --- | --- | --- | --- |
 | 1 | Circuit Codex 5F1 | [DC operating point reproduced](#5f1-dc-operating-point). | Next: obtain a separately supported signal-domain reference. DC agreement is not a playable plugin or a hardware measurement. |
-| 2 | Windfisch analog VCO | Legacy KiCad plus an independent CV-to-pitch sweep of a documented build. | Reconcile board, transistors and load, then measure the signed log-frequency slope on held-out points. Inverting CV polarity must fail. Do not silently substitute the vendor model or assume the measured transistor case matches the design. |
+| 2 | Windfisch analog VCO | [Two physical CV sweeps characterized on withheld rows](#windfisch-vco-measurement-only). | Reconcile board, transistors and load before comparing a model. Reversing CV was rejected in both sweeps. Do not silently substitute a vendor model. |
 | 3 | Mutable Instruments Plaits | Firmware and DSP core with an upstream host test path. | Use a fixed seed, reset and selected mode for an isolated trigger; compare OUT and AUX separately. An omitted trigger or swapped outputs must fail. This is a firmware-model route, not synthesis of missing firmware or analog board validation. |
 
-The Windfisch and Plaits entries remain hypotheses. No DSP, redistribution of
-source files, audio or hardware measurements were added in this lane. Track the
+The Plaits entry remains a hypothesis. No generated Circuit2DSP model, copied
+source files, audio or new hardware measurements were added in this lane. Track the
 circuit, model, firmware and test-runner permissions separately.
 
 ## 5F1 DC operating point
@@ -44,3 +44,27 @@ primary resistance, rectifier/supply sag and parts of the signal network.
 This corroborates the modeled DC bias only. A separate AC/transient source
 with documented input, load, gain, roll-off and overload is needed before
 proposing a signal model or a playable proof.
+
+## Windfisch VCO: measurement only
+
+Read the [pinned experiment](https://github.com/Windfisch/analog-synth/blob/c305a21f717dfa2cc809e3488e7512d5c711304a/measure_vco/experiments/20190625_1v_per_oct_response/README.md)
+and [legacy acquisition format](https://github.com/Windfisch/analog-synth/blob/c305a21f717dfa2cc809e3488e7512d5c711304a/measure_vco/README.md).
+`python scripts/check_windfisch_cv.py /path/to/experiment` verifies the hashes,
+converts legacy period counts to Hz and fits log-frequency against nominal DAC
+voltage. It uses the first 512 rows of each sweep in recorded order for fitting
+and leaves the remainder out of the fit. These are two transistor variants, not
+independent replicates of a single build. Their supply was a nominal 9 V battery,
+not a calibrated CV source or logged battery voltage. Do not apply the newer
+five-period acquisition format to these files.
+
+| Variant | Withheld rows | Octaves per volt on withheld rows | Prediction RMSE |
+| --- | ---: | ---: | ---: |
+| BCM847 | 523 | 1.005729 | 12.21 cents |
+| Hand-matched BC547B | 520 | 1.003795 | 9.99 cents |
+
+The fitted line was never readjusted to compute these withheld errors. Both
+polarity-inverted controls fail the signed-slope gate. A separately inspected
+damaged source (`pair3`) fails the parser rather than having its malformed rows
+silently dropped. See the [numeric record](evidence/windfisch-vco-cv-2026-12-23.json).
+This is a useful baseline for tuning, not a held-out validation of a circuit
+solver, a measurement of a second board or proof of physical equivalence.

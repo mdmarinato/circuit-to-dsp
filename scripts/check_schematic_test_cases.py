@@ -7,7 +7,7 @@ import re
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-STATES = {"known_profile", "observed_review", "observed_blocked", "observed_dc", "planned"}
+STATES = {"known_profile", "observed_review", "observed_blocked", "observed_dc", "observed_measurement", "planned"}
 FORMATS = {"pdf", "image", "photo", "archive", "kicad_schematic", "xml_evidence",
            "diptrace_schematic", "cad_project", "text_netlist", "circuitjs", "project_page",
            "spice_model", "firmware_source", "measurement_data"}
@@ -36,8 +36,8 @@ def validate(catalog, source_ids, root=ROOT):
                 raise ValueError(f"Unknown format or nonpublic URL in {identifier}.")
             if item.get("sha256") and not re.fullmatch(r"[a-f0-9]{64}", item["sha256"]):
                 raise ValueError(f"Invalid source SHA-256 for {identifier}.")
-        if case["state"] == "observed_dc" and not case.get("repo_evidence"):
-            raise ValueError(f"DC evidence is required for {identifier}.")
+        if case["state"] in {"observed_dc", "observed_measurement"} and not case.get("repo_evidence"):
+            raise ValueError(f"Bench evidence is required for {identifier}.")
         for ref in case.get("repo_evidence", []):
             path = (root / ref).resolve()
             if not path.is_relative_to(root) or not path.is_file():

@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from scripts.catalog_schematic_sources import html_index
 from scripts.check_schematic_test_cases import validate
+from scripts.check_windfisch_cv import parse_legacy
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,10 +49,24 @@ class SchematicTestBank(TestCase):
                 self.assertTrue(all(row["nominal_pass"] for row in report["probes"].values()))
                 self.assertFalse(report["probes"]["bp3"]["mutant_pass"])
                 self.assertLess(report["bp3_mutant_minus_nominal_v"], 0)
+            elif case["id"] == "windfisch-vco-heldout":
+                self.assertEqual(case["state"], "observed_measurement")
+                report = json.loads((ROOT / case["repo_evidence"][0]).read_bytes())
+                self.assertIn("no matched circuit simulation or DSP", report["scope"])
+                self.assertEqual(sorted(row["holdout_count"] for row in report["runs"].values()), [520, 523])
+                for row in report["runs"].values():
+                    self.assertTrue(row["near_positive_1v_per_oct"])
+                    self.assertFalse(row["inverted_cv_pass"])
             else:
                 self.assertEqual(case["state"], "planned")
             self.assertTrue(case["positive_probe"])
             self.assertTrue(case["falsifier"])
+
+    def test_windfisch_legacy_parser_does_not_salvage_bad_rows(self):
+        self.assertEqual(parse_legacy(b"1000 200 10000\n")[0][0], 0.5)
+        for blob in (b"1 10 1000 2 10 1000", b"1 10 1000\n1 20 2000", b"4096 10 1000", b"1 10 0"):
+            with self.assertRaises(ValueError):
+                parse_legacy(blob)
 
     def test_discovery_snapshot_covers_all_registered_sources(self):
         directory = ROOT / "database/discovery"
