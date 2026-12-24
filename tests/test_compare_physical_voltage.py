@@ -1,5 +1,8 @@
 """Synthetic parser/comparison controls; no physical measurements."""
 import hashlib
+import json
+import subprocess
+import sys
 import unittest
 from unittest.mock import patch
 
@@ -104,3 +107,18 @@ class VoltageComparisonTests(unittest.TestCase):
         self.data["predeclared_limits"]["criteria"]["max_abs_voltage_error"]["value"] = .02
         self.fixture.write(self.data)
         self.assertEqual("indeterminate", self.result(".63")["voltage_verdict"])
+
+
+    def test_cli_synthetic_handoff(self):
+        for voltage, expected in ((".63", "matched"),
+                                  (".65", "indeterminate"),
+                                  (".67", "outside")):
+            self.pred.write_text("time_s,vout_pred_v\n0,0\n.001,.5\n.002," + voltage + "\n")
+            out = subprocess.check_output(
+                [sys.executable, "scripts/compare_physical_voltage.py",
+                 str(self.receipt), "HELD-OUT", str(self.pred)],
+                cwd=test_physical_capture_evidence.ROOT,
+            )
+            report = json.loads(out)
+            self.assertEqual(report["voltage_verdict"], expected)
+            self.assertFalse(report["hardware_verified"])
