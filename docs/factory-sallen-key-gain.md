@@ -21,3 +21,20 @@ requires refusal of the undamped and unstable examples.
 
 The example does not model finite bandwidth, slew, rails, real input or
 output loading, a particular device, or inferred KiCad models.
+
+## Check a local plugin
+
+After opening the exact example in local Studio, download its Vult file.
+Run the Linux test with the [pinned DPF checkout](plugins.md), a C++ compiler,
+the repo's Node dependencies, NumPy, and Pedalboard 0.9.26:
+
+```sh
+python scripts/check_sallen_key_gain_plugins.py /path/to/download.vult \
+  --dpf /path/to/DPF --out /path/to/new-result-directory
+```
+
+The check requires the unedited Studio download, builds and exercises CLAP
+and VST3 with a mono nonmusical reference signal, and confirms bypass at
+44.1 and 96 kHz. At 48 kHz the reference is the formula above after the
+bilinear transform. This is a native Linux test, not a commercial DAW
+session, hardware measurement, or an endorsement of other host formats.
