@@ -104,3 +104,16 @@ requests, no download). Graph intake reports distinct structural refusals;
 the converter emits a generic netlist error for both. This is boundary
 evidence, not a synth conversion, DSP comparison, or expansion of the
 qualified positive or negative cohorts. Only metadata is included.
+
+### Independent parameterized switch boundary
+
+The whole [Kronspice example](https://github.com/fdamador/kronspice/blob/713b66021dfbca32ce029eff2da0cd6f3b0fc31a/examples/switch_relaxation/relax.cir)
+instantiates two parameterized self-sensing relaxation cells. The
+[pre-frozen metadata](../external-holdout-meta/kronspice-freeze.json) and
+[observations](../external-holdout-meta/kronspice-observed.json) record that
+the unchanged deck returned 422 in all four requests at preview
+`48b404c57bf1ef63169af4f868c8cf55d0a04350`. On both mounts, graph intake
+refused the multi-cell structure and conversion refused export under the
+inspection-only contract. No cell was extracted or normalized. This
+diagnostic does not add to either qualification cohort; the circuit source
+and derivatives are not included.
