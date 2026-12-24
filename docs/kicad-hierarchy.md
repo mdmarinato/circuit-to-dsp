@@ -27,3 +27,12 @@ These are reported connections, not functional, hardware or signal validation.
 The [empty POLY555 export](poly555-intake.md) is still refused. The default
 Studio and converter do not accept multi-sheet designs. The optional local
 report includes original reference and net labels: inspect it before sharing.
+
+To view the same report without reading JSON in an editor, save the CLI
+output to a file and open **Circuit library → Inspect KiCad report** in
+Studio. The viewer reads the file locally, lists sheet instances, and links
+each cross-instance net to its sheets. It can open offline with the rest
+of the standalone Studio. The 2 MiB viewer limit is separate from the CLI
+input limit. The viewer checks report consistency but does not authenticate
+the source digest or verify that the pictured hardware follows the report.
+Closing it leaves the current circuit untouched.
