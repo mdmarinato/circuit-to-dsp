@@ -37,3 +37,5 @@ can pass a **software comparison** without proving a commercial DAW or
 
 For external candidates, exact asset provenance, prior outcomes and next
 probes are in the [research and test database](source-test-bank.md).
+
+The [exploratory bench](exploratory-source-bench.md) adds two separate reference forms: published/bench electrical data and upstream firmware/test code. Neither is a Studio circuit upload.

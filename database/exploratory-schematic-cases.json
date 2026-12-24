@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-12-23",
+  "assets_policy": "Scout queue. Public references and test hypotheses only; no downloaded source files, rights grants, automatic tests, or Studio entries.",
+  "sources": [
+    {
+      "id": "circuit-codex",
+      "title": "Circuit Codex",
+      "url": "https://github.com/TheAnalogMaker/circuit-codex",
+      "revision": "5e969bc8434f8be733b37777bc94b46784618f52"
+    },
+    {
+      "id": "windfisch-analog-synth",
+      "title": "Windfisch analog-synth",
+      "url": "https://github.com/Windfisch/analog-synth",
+      "revision": "c305a21f717dfa2cc809e3488e7512d5c711304a"
+    },
+    {
+      "id": "mutable-plaits",
+      "title": "Mutable Instruments Plaits",
+      "url": "https://github.com/pichenettes/eurorack",
+      "revision": "f4cfa7697095a28d292bff758beb51deb49b5a86"
+    }
+  ],
+  "cases": [
+    {
+      "id": "codex-5f1-chart",
+      "source_id": "circuit-codex",
+      "title": "Circuit Codex 5F1: DC before audio",
+      "state": "planned",
+      "queue_priority": 1,
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/TheAnalogMaker/circuit-codex/blob/5e969bc8434f8be733b37777bc94b46784618f52/amps/5f1/schematic.kicad_sch",
+          "selector": "5F1 KiCad and simulation directory",
+          "sha256": "1bc695d0580aae82fa5788492dc853dfcd568ef828f87b01d8c892567122412f"
+        },
+        {
+          "format": "text_netlist",
+          "url": "https://github.com/TheAnalogMaker/circuit-codex/blob/5e969bc8434f8be733b37777bc94b46784618f52/amps/5f1/netlist.cir",
+          "sha256": "aa7f34e11409c53422f91ef9ea5cab9d79caefbff54ee55c4c2dd271bdc2948f",
+          "selector": "Author SPICE; inspect model includes before any local execution"
+        },
+        {
+          "format": "measurement_data",
+          "url": "https://github.com/TheAnalogMaker/circuit-codex/blob/5e969bc8434f8be733b37777bc94b46784618f52/amps/5f1/voltages.yaml",
+          "selector": "Transcribed published nominal chart, not a fresh measurement"
+        },
+        {
+          "format": "spice_model",
+          "url": "https://github.com/TheAnalogMaker/circuit-codex/blob/5e969bc8434f8be733b37777bc94b46784618f52/models/12ax7.inc",
+          "selector": "Published tube models",
+          "sha256": "e1203ef10a839336abd47c4c9778f6af861caae78ffaee2c95868328f2aa9ed8"
+        }
+      ],
+      "application": "Active tube drive: first DC-bias oracle, then a separate AC/nonlinear comparison before local plugin work.",
+      "observed": "Pinned schematic/model/voltage-data paths inspected; no Circuit2DSP conversion or host test. The nominal chart gives a 12AX7 plate and cathode target. Upstream meta marks its chart gate verified; this is not a Circuit2DSP pass.",
+      "next_gate": "Run an isolated model against the chart using declared tolerances and reference conditions, and reject a missing model include.",
+      "positive_probe": "5f1_chart_dc: check B+2/B+3 and declared 12AX7 plate/cathode values against the published chart.",
+      "falsifier": "Increase the declared screen-to-preamp dropper resistance in a separate simulated control: B+3 must fall and chart comparison must fail.",
+      "reuse": "[Upstream terms](https://github.com/TheAnalogMaker/circuit-codex/blob/5e969bc8434f8be733b37777bc94b46784618f52/README.md#licensing): MIT pipeline, CC BY-SA 4.0 amp data, CC0 authored models. Rights of underlying published charts are separate; no raw assets included.",
+      "repo_evidence": []
+    },
+    {
+      "id": "windfisch-vco-heldout",
+      "source_id": "windfisch-analog-synth",
+      "title": "Windfisch VCO: held-out CV sweep",
+      "state": "planned",
+      "queue_priority": 2,
+      "assets": [
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Windfisch/analog-synth/blob/c305a21f717dfa2cc809e3488e7512d5c711304a/simulation/vco/vco.sch",
+          "selector": "Legacy KiCad vco.sch; vendor models have separate conditions",
+          "sha256": "e36579e0502207bb8e30d27f99618f010b273afbd31f27341a8a2e18cecd8f7c"
+        },
+        {
+          "format": "measurement_data",
+          "url": "https://github.com/Windfisch/analog-synth/tree/c305a21f717dfa2cc809e3488e7512d5c711304a/measure_vco/experiments/20190625_1v_per_oct_response",
+          "selector": "9 V bench CV sweep and recorded instrument firmware ef54a03"
+        },
+        {
+          "format": "measurement_data",
+          "url": "https://github.com/Windfisch/analog-synth/blob/c305a21f717dfa2cc809e3488e7512d5c711304a/measure_vco/experiments/20190625_1v_per_oct_response/2019-05-25_bcm847.txt",
+          "sha256": "32504cc204df74abc263f9d48a9df1962dd7b06c1bacf0fa73f145f410d773ac",
+          "selector": "Published BCM847 sample; not yet matched to SPICE or exact reference board"
+        }
+      ],
+      "application": "Native oscillator investigation with an independent measured tuning reference, before considering an instrument model.",
+      "observed": "Published bench experiments and design source exist, but hardware/transistor variants and matched setup are not reconciled. No local DSP execution.",
+      "next_gate": "Corroborate exact measured transistor pair, source/load, output probe, supply, instrument firmware and temperature. Hold back comparison points.",
+      "positive_probe": "vco_cv_heldout_slope: compare the signed log2-frequency slope and held-out residuals for the matched documented setup.",
+      "falsifier": "Invert control-voltage polarity in the test path and require the signed slope check to detect it.",
+      "reuse": "[Upstream terms](https://github.com/Windfisch/analog-synth/blob/c305a21f717dfa2cc809e3488e7512d5c711304a/README.md#licensing): project GPLv3, simulation library explicitly excluded where third-party terms apply. Confirm measurement data reuse separately. No vendoring.",
+      "repo_evidence": []
+    },
+    {
+      "id": "plaits-trigger-dual-port",
+      "source_id": "mutable-plaits",
+      "title": "Plaits: firmware trigger and distinct OUT/AUX",
+      "state": "planned",
+      "queue_priority": 3,
+      "assets": [
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/pichenettes/eurorack/blob/f4cfa7697095a28d292bff758beb51deb49b5a86/plaits/dsp/voice.cc",
+          "selector": "Pinned DSP voice",
+          "sha256": "ce7191f647a311b80365392d40dfb1e5fd84e3279bd221e1e59bd8e5ac73d2a9"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/pichenettes/eurorack/blob/f4cfa7697095a28d292bff758beb51deb49b5a86/plaits/plaits.cc",
+          "selector": "Pinned firmware and its control mapping"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/pichenettes/eurorack/blob/f4cfa7697095a28d292bff758beb51deb49b5a86/plaits/test/plaits_test.cc",
+          "selector": "Upstream standalone test source with GPLv3+ header",
+          "sha256": "d1c039b271d2e565bd25a5135e5a0c0bbf199225257e001e7125f52eeeb4e12c"
+        }
+      ],
+      "application": "Firmware-derived isolated core emulator; explicit digital route, not analog-board emulation.",
+      "observed": "Pinned voice, firmware and upstream test files inspected. Not compiled or run in Circuit2DSP.",
+      "next_gate": "Pin stmlib, compiler, mode, seed, reset and control mapping; compare an independent harness against the upstream standalone executable using only technical test stimuli.",
+      "positive_probe": "plaits_trigger_dual_port: compare triggered envelope/onset and separate OUT/AUX signatures after fixed initialization.",
+      "falsifier": "Omit the trigger in a chosen percussive mode and require an onset/energy shortfall; swap OUT and AUX and require port separation to fail.",
+      "reuse": "Voice and firmware files carry MIT terms; the separate upstream test is GPLv3+. Hardware documentation terms are distinct. Do not transplant the upstream test into a differently licensed harness.",
+      "repo_evidence": []
+    }
+  ]
+}

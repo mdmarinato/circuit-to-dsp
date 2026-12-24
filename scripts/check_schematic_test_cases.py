@@ -9,7 +9,8 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 STATES = {"known_profile", "observed_review", "observed_blocked", "planned"}
 FORMATS = {"pdf", "image", "photo", "archive", "kicad_schematic", "xml_evidence",
-           "diptrace_schematic", "cad_project", "text_netlist", "circuitjs", "project_page"}
+           "diptrace_schematic", "cad_project", "text_netlist", "circuitjs", "project_page",
+           "spice_model", "firmware_source", "measurement_data"}
 
 
 def validate(catalog, source_ids, root=ROOT):
@@ -46,14 +47,23 @@ def validate(catalog, source_ids, root=ROOT):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", help="Filter by exact source ID from the registry.")
+    parser.add_argument("--exploratory", action="store_true",
+                        help="Query the scout queue instead of the registered-source case bank.")
+    parser.add_argument("--source", help="Filter by exact source ID from the selected bank.")
     parser.add_argument("--format", choices=sorted(FORMATS))
     parser.add_argument("--state", choices=sorted(STATES))
     parser.add_argument("--json", action="store_true", help="Print full records instead of one-line summaries.")
     args = parser.parse_args()
     registry = json.loads((ROOT / "database/schematic-sources.json").read_bytes())
-    catalog = json.loads((ROOT / "database/schematic-test-cases.json").read_bytes())
-    source_ids = {source["id"] for source in registry["sources"]}
+    registered = {source["id"] for source in registry["sources"]}
+    if args.exploratory:
+        catalog = json.loads((ROOT / "database/exploratory-schematic-cases.json").read_bytes())
+        source_ids = {source["id"] for source in catalog["sources"]}
+        if source_ids & registered:
+            raise ValueError("Exploratory sources must not overwrite registered sources.")
+    else:
+        catalog = json.loads((ROOT / "database/schematic-test-cases.json").read_bytes())
+        source_ids = registered
     if args.source and args.source not in source_ids:
         parser.error("Unknown source ID.")
     cases = validate(catalog, source_ids)
@@ -67,7 +77,8 @@ def main():
         for case in selected:
             print(f"{case['id']:<30} {case['state']:<17} {case['application']}")
         totals = Counter(case["state"] for case in selected)
-        print(f"{len(selected)} selected / {len(cases)} cataloged cases across {len(source_ids)} registered sources")
+        lane = "exploratory" if args.exploratory else "registered"
+        print(f"{len(selected)} selected / {len(cases)} cataloged cases across {len(source_ids)} {lane} sources")
         print(", ".join(f"{name}: {n}" for name, n in sorted(totals.items())))
 
 

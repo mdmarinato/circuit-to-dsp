@@ -79,6 +79,9 @@ underdocumented physical oscillators. For comparison, use the
 [real passive attenuator](factory-real-attenuator.md) as positive controls;
 neither is a new active real-source result.
 
+The opt-in [scout queue](exploratory-source-bench.md) adds independent DC,
+measured VCO and firmware bench candidates without changing the eight-source bank.
+
 ## Swarm task cards
 
 Assign separate worktrees and one design revision per task. A passing result

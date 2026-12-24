@@ -34,6 +34,16 @@ class SchematicTestBank(TestCase):
         with self.assertRaisesRegex(ValueError, "SHA-256"):
             validate(variant, self.ids)
 
+    def test_exploratory_sources_are_opt_in_and_not_qualified(self):
+        extra = json.loads((ROOT / "database/exploratory-schematic-cases.json").read_bytes())
+        ids = {source["id"] for source in extra["sources"]}
+        self.assertFalse(ids & self.ids)
+        cases = validate(extra, ids)
+        for case in cases:
+            self.assertEqual(case["state"], "planned")
+            self.assertTrue(case["positive_probe"])
+            self.assertTrue(case["falsifier"])
+
     def test_discovery_snapshot_covers_all_registered_sources(self):
         directory = ROOT / "database/discovery"
         zipped = (directory / "2026-12-23.json.gz").read_bytes()
