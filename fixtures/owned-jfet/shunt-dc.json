@@ -1,0 +1,53 @@
+{
+  "profile": "owned-jfet-dc-1",
+  "pins": {
+    "D": "out",
+    "G": "gate",
+    "S": "return"
+  },
+  "source": {
+    "between": [
+      "in",
+      "return"
+    ],
+    "input_v": [
+      -0.08,
+      0.08
+    ]
+  },
+  "gate": {
+    "between": [
+      "gate",
+      "return"
+    ],
+    "bias_v": [
+      -1.6,
+      -0.8,
+      -0.4
+    ]
+  },
+  "series": {
+    "between": [
+      "in",
+      "out"
+    ],
+    "ohm": 1000
+  },
+  "load": {
+    "between": [
+      "out",
+      "return"
+    ],
+    "ohm": 10000
+  },
+  "model": {
+    "type": "authored_njf_level_1_triode",
+    "vto_v": -2,
+    "beta_a_per_v2": 0.00045,
+    "lambda_per_v": 0.025,
+    "temperature_c": 27,
+    "intrinsic_capacitance_f": 0,
+    "intrinsic_drain_ohm": 0,
+    "intrinsic_source_ohm": 0
+  }
+}

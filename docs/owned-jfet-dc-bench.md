@@ -63,3 +63,25 @@ one of the two post-ramp probes. Results: 0.056 µV, 0.0052 pC and
 This is a one-direction DC-bias transient with a known external
 capacitance. It says nothing about actual JFET gate dynamics, an imported
 device, physical hardware, audio or a real-time DSP implementation.
+
+## Exact owned-profile C99 export
+
+```sh
+python -m circuit2vult.owned_jfet_dc fixtures/owned-jfet/shunt-dc.json --out /tmp/owned-jfet-dc.c
+cc -std=c99 -pedantic -Wall -Wextra -Werror -O2 /tmp/owned-jfet-dc.c -lm -o /tmp/owned-jfet-dc
+/tmp/owned-jfet-dc -0.045 -0.8
+```
+
+The declaration names D/G/S and all referenced nodes. This first exporter
+accepts only the exact authored topology, units, nominal model and windows
+above; it never infers pin roles, interprets SPICE input, or exports a changed
+network. Output is one numerical DC voltage, not a stream processor. The
+standalone program checks both voltage arguments before emitting anything.
+An unqualified declaration fails before creating a C file, and an existing
+output file is never overwritten.
+
+The real C99 output is compiled strictly and independently compared against
+native J on six previously unused voltages (±15, ±45 and ±75 mV) at each of
+the three qualified gate biases. All 18 comparisons and KCL checks meet the
+same limits as the DC bench. This does not export the separate capacitor
+transient or establish a physical, sound, compressor or Studio claim.
