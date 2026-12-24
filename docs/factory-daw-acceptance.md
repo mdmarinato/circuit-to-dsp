@@ -107,3 +107,35 @@ verified the mono leveler's saved Wet value after silent Dummy transport
 processing and reopen in a separate process. The immediate-save control
 did not preserve it. This is partial session evidence, not a render or
 a completed DAW gate.
+
+## Optional second-OS persistence pilot: Renoise VST3
+
+This is an unexecuted native-project test, not a second-OS result. The
+[Renoise downloads](https://www.renoise.com/download/) list Windows and
+macOS desktop builds; the demo does not render WAV. This pilot needs a
+local DAW installation, an isolated project, and an architecture-matched
+VST3 in the [host's standard scan directory](https://tutorials.renoise.com/preferences/).
+It does not require rendering or a purchase. No supported unattended/headless
+path or upstream CI proof for this test was verified.
+
+For a small XRNX Lua tool in the actual DAW, use
+[Application](https://renoise.github.io/xrnx/API/renoise/renoise.Application.html)
+`save_song_as` and `load_song` for a native `.xrns`, not an exported preset.
+Use the [new-document notifier](https://renoise.github.io/xrnx/API/renoise/renoise.ScriptingTool.html)
+and bound the wait for the loaded document's
+[track devices and parameters](https://renoise.github.io/docs/Renoise.Song.API.lua.html).
+A practical sequence:
+
+1. In an isolated project, confirm the VST3 device path and expected
+   parameter identities. Set legal, nondefault values and a deliberate
+   active/bypass state. Write a text record of them, save to a new `.xrns`,
+   then quit the entire DAW process.
+2. In a fresh process, open that `.xrns`, wait for the correct document,
+   and read back the same device path, parameter identities/values, and
+   active state before changing anything. Log comparison only. A missing
+   device or placeholder, wrong document/track/slot, default or changed
+   control, or timeout must not pass.
+3. Run on the named second OS with its own build hash, architecture and host
+   version. Compare declared parameter values, not opaque preset bytes
+   across OS builds. Treat passing as `save_reopen` evidence only. It does
+   not prove CLAP, the DSP/render cases, or the rest of the acceptance matrix.
