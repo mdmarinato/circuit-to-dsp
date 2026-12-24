@@ -14,8 +14,28 @@ second Studio or a claim that an arbitrary board can be recreated.
 Keep the main [Studio library](controls.md) for selecting and inspecting
 circuits, including cases without a dedicated proof. A proof page should
 have a clear back path, one useful test action, and a link to the exact
-evidence and limitations. Use the same palette and interaction conventions;
-share trusted runtime logic rather than duplicating an emulator.
+evidence and limitations. Share interaction conventions and trusted runtime
+logic, not a generic instrument skin. Give each proof its own visual identity
+based on the actual equipment and the function being demonstrated.
+
+## Equipment references and panel art
+
+- Prefer a verified front-panel photograph when its terms permit editing and
+  redistribution. Record the model or revision, source, photographer or rights
+  holder, license and attribution, and any edits. Do not treat a board photo,
+  drilling template or similar-looking variant as a verified front panel.
+- A permission-cleared photo can be a local, optimized backdrop; do not rebuild
+  the enclosure. Layer real, labeled controls over the relevant regions. Keep
+  labels, current values, focus and keyboard operation available without the
+  image, and reflow to a plain control bank on narrow screens rather than
+  relying on tiny hotspots. No remote image request on page load.
+- When the image cannot be reused, link to its source and use an original
+  control layout inspired by the equipment. Do not include inactive replica
+  controls or imply the interface reproduces unavailable hardware behavior.
+- For POC-01 the [Barton front-panel photograph](https://www.bartonmusicalcircuits.com/saw/pic.jpg)
+  and [drilling guide](https://www.bartonmusicalcircuits.com/saw/drill.jpg)
+  document the three-pot stack. They are reference links, not bundled assets;
+  redistribution and modification rights for the photograph were not verified.
 
 ## Open the local panel
 
