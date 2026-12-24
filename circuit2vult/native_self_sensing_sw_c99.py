@@ -35,12 +35,23 @@ def emit_c(raw: bytes, sample_rate: int) -> str:
 
 typedef struct {{
     double time;    /* startup elapsed or steady-cycle phase */
+    double correction; /* time minus this rounding correction is the represented phase */
     int steady;
 }} c2d_sw_state;
 
 void c2d_sw_reset(c2d_sw_state *s) {{
     s->time = 0.0;
+    s->correction = 0.0;
     s->steady = 0;
+}}
+
+/* Compensate repeated sub-ulp additions at long phases. Do not build
+ * with floating-point reassociation (-ffast-math). */
+static void advance(c2d_sw_state *s, double dt) {{
+    const double step = dt - s->correction;
+    const double sum = s->time + step;
+    s->correction = (sum - s->time) - step;
+    s->time = sum;
 }}
 
 static double rc_probe(double start, double goal, double time, double tau) {{
@@ -61,23 +72,25 @@ void c2d_sw_process(c2d_sw_state *s, double *voltage, unsigned char *closed, siz
        fall between adjacent samples; no event loop or skipped dead time. */
     for (size_t i = 0; i < n; ++i) {{
         if (!s->steady) {{
-            voltage[i] = rc_probe(initial, supply_eq, s->time, charge_tau);
+            voltage[i] = rc_probe(initial, supply_eq, s->time - s->correction, charge_tau);
             closed[i] = 0;
-            s->time += dt;
-            if (s->time >= first_close) {{
+            advance(s, dt);
+            if (s->time - first_close >= s->correction) {{
+                /* Nearby binary64 subtraction is exact; carry correction. */
                 s->time -= first_close;
                 s->steady = 1;
             }}
         }} else {{
-            if (s->time < discharge) {{
-                voltage[i] = rc_probe(upper, shunt_eq, s->time, discharge_tau);
+            const double since_reopen = (s->time - discharge) - s->correction;
+            if (since_reopen < 0.0) {{
+                voltage[i] = rc_probe(upper, shunt_eq, s->time - s->correction, discharge_tau);
                 closed[i] = 1;
             }} else {{
-                voltage[i] = rc_probe(lower, supply_eq, s->time - discharge, charge_tau);
+                voltage[i] = rc_probe(lower, supply_eq, since_reopen, charge_tau);
                 closed[i] = 0;
             }}
-            s->time += dt;
-            if (s->time >= period) s->time -= period;
+            advance(s, dt);
+            if (s->time - period >= s->correction) s->time -= period;
         }}
     }}
 }}

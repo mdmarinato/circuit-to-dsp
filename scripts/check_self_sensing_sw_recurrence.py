@@ -60,7 +60,7 @@ int main(void) {
         if (i & 1) ARM(a,y,c2d_sw_stream_process,0)
         ARM(b,z,recur_c2d_sw_stream_process,2)
         if (!(i & 1)) ARM(a,y,c2d_sw_stream_process,0)
-        if (a.elapsed!=b.elapsed || a.head!=b.head || a.phase!=b.phase || a.started!=b.started) return 4;
+        if (a.elapsed!=b.elapsed || a.correction!=b.correction || a.head!=b.head || a.phase!=b.phase || a.started!=b.started) return 4;
         if (b.interiors>256) return 5;
         for (unsigned f=0;f<group;++f)
             for (unsigned j=0;j<frames;++j) {

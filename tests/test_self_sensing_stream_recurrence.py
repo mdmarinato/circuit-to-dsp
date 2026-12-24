@@ -52,7 +52,8 @@ class RecurrenceTest(unittest.TestCase):
                     chunks = (1, 0, 31, 64, 1025, 7071)
                     reference = run(original, sa, chunks)
                     y = run(variant, sb, chunks)
-                    self.assertEqual((sa.head, sa.phase, sa.elapsed), (sb.head, sb.phase, sb.elapsed))
+                    self.assertEqual((sa.head, sa.phase, sa.elapsed, sa.correction),
+                                     (sb.head, sb.phase, sb.elapsed, sb.correction))
                     self.assertLessEqual(sb.interiors, 256)
                     self.assertLessEqual(float(np.max(np.abs(y - reference))), 2e-9)
                     off = probe(raw, rate, len(y))

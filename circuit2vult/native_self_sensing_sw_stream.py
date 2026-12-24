@@ -43,24 +43,24 @@ def _emit_stream_c(raw, rate, recurrence):
                              f"static const double full_weight[] = {{ {weight} }};\n")
         variant_reset = "    s->interior_offset_v = baseline[0] - equilibrium[0];\n    s->interiors = 0;\n"
         variant_partial = """            s->interior_offset_v = (baseline[phase] - equilibrium[phase]) *
-                exp(-s->elapsed / tau[phase]);
+                exp(-(s->elapsed - s->correction) / tau[phase]);
             s->interiors = 0;
 """
         variant_switch = """        s->interior_offset_v = baseline[s->phase] - equilibrium[s->phase];
         s->interiors = 0;
 """
         variant_fast_path = """    const unsigned interior = s->phase;
-    if (dt == aperture && dt < duration[interior] - s->elapsed) {
+    if (dt == aperture && dt < (duration[interior] - s->elapsed) + s->correction) {
         if (s->interiors == 256) {
             s->interior_offset_v = (baseline[interior] - equilibrium[interior]) *
-                exp(-s->elapsed / tau[interior]);
+                exp(-(s->elapsed - s->correction) / tau[interior]);
             s->interiors = 0;
         }
         const double area = equilibrium[interior] * aperture +
             s->interior_offset_v * full_weight[interior];
         s->interior_offset_v *= full_decay[interior];
         ++s->interiors;
-        s->elapsed += dt;
+        advance(s, dt);
         return area;
     }
 """
@@ -77,6 +77,7 @@ enum {{ C2D_TAPS = 513, C2D_HALF = 256 }};
 typedef struct {{
     double history[2 * C2D_TAPS];
     double elapsed;
+    double correction;
     unsigned head;
     unsigned phase;
     unsigned started;
@@ -98,10 +99,20 @@ size_t c2d_sw_stream_state_bytes(void) {{
 void c2d_sw_stream_reset(c2d_sw_stream_state *s) {{
     for (unsigned i = 0; i < 2 * C2D_TAPS; ++i) s->history[i] = baseline[0];
     s->elapsed = 0.0;
+    s->correction = 0.0;
     s->head = 0;
     s->phase = 0;
     s->started = 0;
 {variant_reset}}}
+
+/* Long phases must not accrue a systematic elapsed error per aperture.
+ * Do not compile with floating-point reassociation (-ffast-math). */
+static void advance(c2d_sw_stream_state *s, double dt) {{
+    const double step = dt - s->correction;
+    const double sum = s->elapsed + step;
+    s->correction = (sum - s->elapsed) - step;
+    s->elapsed = sum;
+}}
 
 static double segment_area(unsigned phase, double offset, double dt) {{
     const double diff = baseline[phase] - equilibrium[phase];
@@ -115,15 +126,16 @@ static double aperture_integral(c2d_sw_stream_state *s, double dt) {{
        to at most two boundaries and thus at most three pieces. */
     for (unsigned piece = 0; piece < 3 && dt > 0.0; ++piece) {{
         const unsigned phase = s->phase;
-        const double left = duration[phase] - s->elapsed;
+        const double left = (duration[phase] - s->elapsed) + s->correction;
         if (dt < left) {{
-            result += segment_area(phase, s->elapsed, dt);
-            s->elapsed += dt;
+            result += segment_area(phase, s->elapsed - s->correction, dt);
+            advance(s, dt);
 {variant_partial}            break;
         }}
-        result += segment_area(phase, s->elapsed, left);
+        result += segment_area(phase, s->elapsed - s->correction, left);
         dt -= left;
         s->elapsed = 0.0;
+        s->correction = 0.0;
         s->phase = phase == 1 ? 2 : 1;
 {variant_switch}    }}
     return result;

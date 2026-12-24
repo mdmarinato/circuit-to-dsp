@@ -301,3 +301,35 @@ does not resolve individual latency tails. Keep product export held.
 PYTHONPATH=tests:. python -m unittest test_self_sensing_stream_recurrence
 PYTHONPATH=. python scripts/check_self_sensing_sw_recurrence.py --dune-literal /path/to/unaltered-dune-literal.cir
 ```
+
+### Long-phase accuracy regression
+
+A separately authored 96 kHz fixture puts its first close just before or
+after a 64-frame boundary near 60 s, then uses another pair of decks to
+bracket reopening after two steady cycles near 120 s. The independent
+50-digit Decimal reference places those four events at offsets of
+−0.200, +0.281, −0.266 and +0.318 ns from their respective boundaries.
+The former raw C99 implementation reported CLOSED one sample early in the
++0.281 ns startup case. The exact and recurrence streaming probes also
+deviated by about 167 nV from independently integrated capacitor voltage
+and the declared FIR near that edge, above the existing 20 nV oracle gate.
+
+All three C99 numeric modes now carry a compensated elapsed phase. Event
+comparisons use the corrected remainder; phase resets preserve the
+sub-aperture residual, and FIR processing/availability is unchanged.
+The long raw regression compares 64-frame groups against 17+0+47 splits
+through the full run and checks switch state on both sides of each edge.
+Both streaming variants are checked against the independent Decimal
+voltage integral in the startup window. On the test host their maximum
+window errors were below 55 fV. Raw phase/correction and the streaming
+state are caller-owned; the revised streaming layout adds one double
+relative to the historical sizes above. Compile without floating-point
+reassociation (for example, without `-ffast-math`).
+
+This only repairs long-run numeric phase and voltage. Earlier timing
+reports remain historical; no real-time tail was retested or qualified,
+and no app or export decision changes.
+
+```sh
+PYTHONPATH=tests:. python -m unittest test_native_self_sensing_sw_longrun
+```

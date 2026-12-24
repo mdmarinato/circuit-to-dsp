@@ -37,7 +37,7 @@ Sp cap 0 cap 0 device OFF
 
 
 class State(ct.Structure):
-    _fields_ = [("time", ct.c_double), ("steady", ct.c_int)]
+    _fields_ = [("time", ct.c_double), ("correction", ct.c_double), ("steady", ct.c_int)]
 
 
 def continuous_reference(t, ron):
@@ -161,7 +161,7 @@ class ExportTest(unittest.TestCase):
                         other, other_closed = run(api, split, chunk_sizes)
                         self.assertEqual(values.tobytes(), other.tobytes())
                         self.assertEqual(closed.tobytes(), other_closed.tobytes())
-                        self.assertEqual((full.time, full.steady), (split.time, split.steady))
+                        self.assertEqual((full.time, full.correction, full.steady), (split.time, split.correction, split.steady))
                         api.c2d_sw_reset(ct.byref(full))
                         self.assertEqual(run(api, full, (n,))[0].tobytes(), values.tobytes())
                         first, down, period, analytic_v, analytic_closed = continuous_reference(time, ron)

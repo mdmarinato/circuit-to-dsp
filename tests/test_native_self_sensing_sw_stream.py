@@ -16,7 +16,7 @@ from scripts.check_self_sensing_sw_band import AUTHORED, RATES
 
 
 class State(ct.Structure):
-    _fields_ = [("history", ct.c_double * 1026), ("elapsed", ct.c_double),
+    _fields_ = [("history", ct.c_double * 1026), ("elapsed", ct.c_double), ("correction", ct.c_double),
                 ("head", ct.c_uint), ("phase", ct.c_uint), ("started", ct.c_uint)]
 
 
