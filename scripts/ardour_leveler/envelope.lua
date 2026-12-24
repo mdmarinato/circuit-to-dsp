@@ -58,7 +58,13 @@ else
         cursor = session:transport_sample()
         if probes[cursor] and not seen[cursor] then
             local control_value = control:get_value()
-            local plugin_value = ARDOUR.LuaAPI.get_processor_param(processor, wet)
+            local plugin_value, plugin_ok = ARDOUR.LuaAPI.get_processor_param(processor, wet)
+            -- The 8.12 binding returns {processor, parameter ordinal, ok}.
+            if type(plugin_ok) == "table" then
+                assert(plugin_ok[2] == wet, "wrong VST3 parameter read")
+                plugin_ok = plugin_ok[3]
+            end
+            assert(plugin_ok == true, "VST3 host parameter read failed")
             if session:transport_sample() == cursor then
                 print(string.format("WET_TRACE %d %.9f %.9f", cursor, control_value, plugin_value))
                 seen[cursor] = true

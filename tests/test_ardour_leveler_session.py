@@ -35,6 +35,13 @@ class ArdourTraceTests(unittest.TestCase):
             with self.subTest(log=log), self.assertRaises(ValueError):
                 envelope_trace(log, "Play")
 
+    def test_marker_order_and_extra_identity(self):
+        first, second, third, identity = PLAY.splitlines()
+        for lines in ((second, first, third, identity), (identity, first, second, third),
+                      (first, second, third, identity, identity.replace("Play", "Off"))):
+            with self.subTest(lines=lines), self.assertRaises(ValueError):
+                envelope_trace("\n".join(lines), "Play")
+
     def test_bad_numeric_tokens_and_disagreement(self):
         for value in ("nan", "inf", "0.520000000", "0.520833313 extra"):
             log = PLAY.replace("0.520833313", value, 1)

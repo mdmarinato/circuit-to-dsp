@@ -27,25 +27,22 @@ def envelope_trace(log, mode):
     """Check fixed cursor probes without treating async reads as sample-exact."""
     if mode not in ("Play", "Off"):
         raise ValueError("Expected Play or Off trace.")
-    if log.splitlines().count(f"WET_ENVELOPE {mode} {UID} 48000") != 1:
-        raise ValueError("Missing or repeated identity marker.")
+    markers = [line for line in log.splitlines() if line.startswith("WET_")]
+    if len(markers) != len(FRAMES) + 1 or markers[-1] != f"WET_ENVELOPE {mode} {UID} 48000":
+        raise ValueError("Expected three probes followed by one matching identity marker.")
     values = {}
-    for line in log.splitlines():
-        if not line.startswith("WET_TRACE"):
-            continue
+    for expected, line in zip(FRAMES, markers[:-1]):
         match = TRACE.fullmatch(line)
         if not match:
             raise ValueError("Malformed control observation.")
         key, control, plugin = match.groups()
         frame, control, plugin = int(key), float(control), float(plugin)
-        if frame not in FRAMES or frame in values:
-            raise ValueError("Unexpected or repeated probe frame.")
+        if frame != expected:
+            raise ValueError("Unexpected, repeated, or reordered probe frame.")
         if not (0 <= control <= 1 and 0 <= plugin <= 1
                 and math.isclose(control, plugin, abs_tol=EPS, rel_tol=0)):
             raise ValueError("Control and host VST3 values disagree.")
         values[frame] = plugin
-    if set(values) != set(FRAMES):
-        raise ValueError("Missing required probe frame.")
     if mode == "Off":
         if any(abs(value - 1) > EPS for value in values.values()):
             raise ValueError("Off must retain the default value.")
@@ -182,8 +179,9 @@ def main():
 
                     def verify(log):
                         envelope_trace(log, mode)
-                        if sha256((case / snapshot.name).read_bytes()).hexdigest() != reference:
-                            raise ValueError("Probe unexpectedly changed its session snapshot.")
+                        if any(sha256(path.read_bytes()).hexdigest() != reference
+                               for path in (snapshot, case / snapshot.name)):
+                            raise ValueError("Probe unexpectedly changed a session snapshot.")
 
                     checks[name] = stage(
                         name, command,
