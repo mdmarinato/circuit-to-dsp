@@ -96,6 +96,28 @@ class IntakeFormatsTests(TestCase):
                     self.assertEqual(status, 422)
                     self.assertIn("KiCad XML netlist in Studio (/circuit-graph)", body)
 
+    def test_feedback_graph_does_not_open_undamped_or_unstable_circuits(self):
+        root = VECTOR_PDF.parents[1]
+        good = (root / "fixtures/factory/sallen-key-gain.cir").read_bytes()
+        unity = (root / "examples/sallen_key.cir").read_bytes()
+        for mount in ("", "/circuit2vult"):
+            for value in (b"20k", b"22k"):
+                with self.subTest(mount=mount, value=value):
+                    bad = good.replace(b"Rf out minus 6k", b"Rf out minus " + value)
+                    status, body = self.post(mount + "/circuit-graph", bad, "text/plain")
+                    self.assertEqual(status, 200)
+                    self.assertIn("graph", body)
+                    self.assertIn("undamped or redundant state", body["message"])
+                    self.assertIn("The previous circuit remains active.", body["message"])
+                    status, rejected = self.post(mount + "/convert", bad, "text/plain")
+                    self.assertEqual(status, 422)
+                    self.assertIn("undamped or redundant state", rejected)
+            for source in (good, unity):
+                status, body = self.post(mount + "/circuit-graph", source, "text/plain")
+                self.assertEqual(status, 200)
+                self.assertIn("netlist", body)
+                self.assertNotIn("message", body)
+
     def test_real_pdf_survives_generic_mime_and_normal_pdf_type(self):
         for content_type in ("application/octet-stream", "application/pdf"):
             with self.subTest(content_type=content_type):

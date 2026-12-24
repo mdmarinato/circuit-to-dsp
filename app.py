@@ -233,7 +233,12 @@ class ConverterHandler(BaseHTTPRequestHandler):
         if native_topology is not None:
             payload["native_topology"] = native_topology
         reason = missing_models(graph)
-        if not reason and any(part["kind"] == "d" for part in graph["components"]):
+        # Native KiCad feedback has already been checked during graph projection.
+        needs_model_check = any(
+            part["kind"] == "d" or (part["kind"] == "o" and native_topology is None)
+            for part in graph["components"]
+        )
+        if not reason and needs_model_check:
             try:
                 analyze_graph(graph, None)
             except ValueError as exc:
