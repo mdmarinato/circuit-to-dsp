@@ -22,3 +22,21 @@ Chromium coverage for the pending wave is incomplete. DAW signal rendering and
 full saved-session acceptance, independent physical measures, and production
 readiness are not established by these results. The full gate and the focused
 runner deliberately remain separate.
+
+## Compressor reference correction found by CI
+
+The first Factory run exercised all 18 Chromium checks successfully, but
+the overall receipt failed at the 44.1 kHz compressor SPICE reference on
+ngspice 42. At 0.74 s, one solver trace had no native point exactly at
+the end of the declared input step. Interpolating across that step created
+a spurious 120.883 mV refinement difference. The test now validates the
+held input and samples native output only on the correct side, within
+one solver step and before the next ramp. The deck, compressor and
+acceptance thresholds are unchanged.
+
+[Four sampling regressions](../../tests/test_factory_compressor_sampling.py)
+and the unchanged compressor command passed locally at 44.1, 48 and 96 kHz
+on both ngspice 42 and 44.2. On ngspice 42 the largest output refinement
+difference was 25.748 µV (75 µV limit). This is a correction to the
+qualification reference, not a claim of physical or rendered-audio
+validation. A fresh Factory/Chromium run is required for this candidate.

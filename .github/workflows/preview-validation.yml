@@ -24,8 +24,8 @@ jobs:
       - name: Select and bind the candidate (exclude this temporary workflow)
         shell: bash
         run: |
-          git checkout --detach HEAD^
-          test "$(git rev-parse 'HEAD^{tree}')" = c7a3710ae52271945a902e28e636fb4bcfb100fa
+          git checkout --detach HEAD^2
+          test "$(git rev-parse 'HEAD^{tree}')" = 9b7b2fd6b3c39e46103dae13c03733c21d693049
           test -z "$(git status --porcelain)"
           echo "SOURCE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           echo "SOURCE_TREE=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_ENV"
