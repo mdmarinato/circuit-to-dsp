@@ -125,3 +125,25 @@ not establish public standalone delivery, third-party reuse rights, native bundl
 a completed [DAW session](factory-daw-acceptance.md), or physical-circuit
 equivalence. It creates no public, signed or notarized artifact and changes
 nothing on the VPS.
+
+### Check a recovered Factory receipt without rerunning tests
+
+```sh
+python scripts/verify_factory_receipt.py /private/checkpoint/factory \
+  --commit FULL_COMMIT_ID --tree FULL_TREE_ID --browser none
+```
+
+Supply both object IDs and the expected browser scope from your trusted
+checkpoint, not from the receipt being checked. Choose `none`,
+`chromium`, `firefox`, or `both` to match the intended run. The verifier
+checks a complete successful v1 receipt against this checkout's Factory
+check plan and compares its listed SHA-256 values to the retained files.
+It does not run those checks again. Software-only stays
+`software_only`; asking for a browser scope does not promote it.
+Firefox uses the existing plan, which skips the two transport-sensitive
+checks. Use the verifier from the corresponding check plan if it changes.
+
+This is a consistency and integrity check, not an authenticity check:
+someone who can rewrite all evidence can also rewrite its hashes. It
+does not prove that tests ran, supply missing evidence, certify a
+package, or authorize a release.
