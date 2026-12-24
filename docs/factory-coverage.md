@@ -91,9 +91,14 @@ autonomous waveform family with ignored edge timing, not a physical 556 model.
 
 Run `make factory-check FACTORY_OUT=build/new-qualification` with KiCad,
 ngspice, a C compiler, the locked Node packages, and the optional OCR
-dependencies installed. The target records the checked commit and dirty
-state, separates failures from missing OCR dependencies and writes each
-log, the coverage matrix, and their SHA-256 digests into a fresh folder.
+dependencies installed. Put evidence outside the checkout or under an
+ignored directory such as `build/`. The target records the checked commit,
+tree and dirty state before and after the run. A Git error, dirty boundary,
+or changed commit/tree fails the receipt even if child checks pass. This
+is an endpoint identity check, not a detector for edits reverted between
+the two samples, ignored files, or changes in the installed toolchain.
+The target separates failures from missing OCR dependencies and writes
+each log, the coverage matrix, and their SHA-256 digests into a fresh folder.
 It runs Chromium by default. If needed, set `CHROMIUM_PATH` to a local
 executable. For Firefox use the browser installed by the locked Playwright
 package (`npx playwright install firefox`), then set

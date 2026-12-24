@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -49,6 +50,41 @@ BROWSER_CHECKS=(
 )
 
 
+def source_state(root):
+    """Identify the exact Git input and fail closed if Git cannot describe it."""
+    def git(*args):
+        return subprocess.check_output(
+            ["git", *args], cwd=root, stderr=subprocess.STDOUT, timeout=30,
+        )
+
+    try:
+        head = git("rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
+        tree = git("rev-parse", "--verify", f"{head}^{{tree}}").decode("ascii").strip()
+        dirty = bool(git("status", "--porcelain=v1", "--untracked-files=normal",
+                         "--ignore-submodules=none"))
+        if any(not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", oid) for oid in (head, tree)):
+            raise ValueError("Invalid Git object identity.")
+        if git("rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip() != head:
+            raise ValueError("HEAD changed while sampling source identity.")
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        return {"git_head": None, "git_tree": None, "worktree_dirty": None,
+                "error": str(exc)}
+    return {"git_head": head, "git_tree": tree, "worktree_dirty": dirty}
+
+
+def check_source_identity(before, after):
+    if "error" in before or "error" in after:
+        reason = "Git could not verify the source identity."
+    elif before["worktree_dirty"] or after["worktree_dirty"]:
+        reason = "The worktree was not clean at both qualification boundaries."
+    elif before != after:
+        reason = "The commit or tree changed during qualification."
+    else:
+        reason = None
+    return {"name": "source_identity", "status": "failed" if reason else "passed",
+            "before": before, "after": after, **({"reason": reason} if reason else {})}
+
+
 def main():
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--out",type=Path,required=True,help="new evidence directory")
@@ -59,12 +95,9 @@ def main():
         cli.error("Choose a new output directory.")
     if not out.parent.is_dir():
         cli.error("Create the parent directory before running this check.")
+    before=source_state(ROOT)
     out.mkdir()
     checks=[]
-    git=subprocess.run(["git","rev-parse","HEAD"],cwd=ROOT,check=False,
-                       capture_output=True,text=True).stdout.strip()
-    dirty=subprocess.run(["git","status","--porcelain"],cwd=ROOT,check=False,
-                         capture_output=True,text=True).stdout
     def run(name,command,env=None, executable=sys.executable):
         log=out/(name+".log")
         with log.open("xb") as stream:
@@ -101,13 +134,17 @@ def main():
             if engine=="firefox" and name in {"generated_audio_ab","loaded_divider"}:
                 continue
             run(engine+"_"+name,command,env)
+    identity=check_source_identity(before,source_state(ROOT))
+    checks.append(identity)
+    print(f"source_identity: {identity['status']}",flush=True)
     files={file.name:sha256(file.read_bytes()).hexdigest() for file in sorted(out.iterdir())}
     ok=all(row["status"]=="passed" for row in checks)
     result={
         "schema_version":1,
         "scope":"factory profiles and authored/corroborated inputs only; not a stable release certification",
-        "git_head":git or None,
-        "worktree_dirty":bool(dirty),
+        "git_head":before["git_head"],
+        "git_tree":before["git_tree"],
+        "worktree_dirty":before["worktree_dirty"],
         "browser_requested":args.browser,
         "browser_engines_run":list(engines),
         "status":("passed" if ok else "failed") if engines else ("software_only" if ok else "failed"),
