@@ -18,6 +18,23 @@ python3 scripts/check_factory_trial.py --require-compressor-plugin --dpf build/d
 
 This opens both Studio routes, tests exact downloads, sends separate MIDI note events to the built CLAP instrument, compares the compressor's local WAV against downloaded C99, and exercises the leveler's CLAP and VST3 output against the same model in Linux hosts. The evidence directory also contains the dry take, its processed WAV, a MIDI-driven CLAP synth WAV and a leveler CLAP WAV made from the same take. Read `trial.json` for the tested source revision, scope and evidence hashes. The compressor starts from a local KiCad CLI XML export; the trial builds the recognized circuit downloaded from Studio and verifies that its canonical model hash differs from the uploaded XML hash. Without `--require-compressor-plugin`, the trial can also audit older trees that have the text compressor but no native handoff.
 
+### Numeric-only evidence
+
+Use a fresh output directory when audition files are not needed:
+
+```sh
+python3 scripts/check_factory_trial.py --numeric-only --require-compressor-plugin --dpf build/dpf --out build/factory-numeric-trial
+```
+
+This mode keeps the Studio handoff, Schmitt MIDI event and pitch probes,
+compressor C99 comparison and native host checks, and leveler CLAP/VST3
+comparisons. It skips the Schmitt MIDI audition WAV and the separate leveler
+audition WAV; their demo hashes are not reported. The compressor still
+keeps the fixed-pitch, stepped-level diagnostic input and processed PCM16
+files. These are numerical test signals, not recordings or music. The
+mode does not skip host dependencies or establish DAW or hardware
+qualification.
+
 ## Candidate packaging gate
 
 - Integrate and review the candidate changes. Record the exact clean commit and tree. Run `make verify`, `make factory-check FACTORY_OUT=build/candidate-qualification FACTORY_BROWSER=chromium` and the three-circuit trial on that tree. Resolve failed or skipped required checks before packaging. Keep browser, software host, simulator and physical-device evidence separate.

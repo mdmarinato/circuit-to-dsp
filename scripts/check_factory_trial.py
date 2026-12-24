@@ -107,6 +107,8 @@ def main():
     cli.add_argument("--out",type=Path,required=True,help="new evidence directory")
     cli.add_argument("--require-compressor-plugin",action="store_true",
                      help="Fail if the tested candidate has no native compressor handoff.")
+    cli.add_argument("--numeric-only",action="store_true",
+                     help="Keep technical comparisons and PCM diagnostics but omit audition demos.")
     a=cli.parse_args()
     dpf,out=a.dpf.resolve(),a.out.resolve()
     if not sys.platform.startswith("linux"):
@@ -124,10 +126,13 @@ def main():
     schmitt=handoff/"root"/"schmitt.cir"
     effect=handoff/"root"/"two-reservoir-leveler.cir"
     assert effect.read_bytes()==(ROOT/"fixtures/factory/two-reservoir-leveler.cir").read_bytes()
-    run([sys.executable,"scripts/check_schmitt_plugin.py","--dpf",dpf,"--fixture",schmitt,"--out",out/"synth"])
+    synth=[sys.executable,"scripts/check_schmitt_plugin.py","--dpf",dpf,"--fixture",schmitt,"--out",out/"synth"]
+    if a.numeric_only:
+        synth.append("--numeric-only")
+    run(synth)
     compressor=compressor_trial(out/"compressor",dpf,a.require_compressor_plugin)
     run([sys.executable,"scripts/check_leveler_plugin.py","--dpf",dpf,"--out",out/"effect"])
-    effect_demo=render_leveler_demo(out)
+    effect_demo={} if a.numeric_only else render_leveler_demo(out)
     assert git("rev-parse","HEAD")==head and not git("status","--porcelain")
     files={str(p.relative_to(out)):digest(p) for p in sorted(out.rglob("*"))
            if p.is_file() and p.suffix in {".json",".cir",".c",".wav",".xml"} and not p.is_symlink()}
@@ -136,6 +141,9 @@ def main():
             "synth":"Studio handoff, MIDI CLAP and compiled playable C99",
             "compressor":compressor,"effect":{"scope":"Studio handoff, mono 48 kHz CLAP/VST3 and C99; 44.1/96 kHz bypass",**effect_demo},
             "sha256":files}
+    if a.numeric_only:
+        record["numeric_only"]=True
+        record["pcm_diagnostics"]=["compressor/dry.wav","compressor/processed.wav"]
     (out/"trial.json").write_text(json.dumps(record,indent=2)+"\n",encoding="utf-8")
     print("Three-circuit trial passed; see",out/"trial.json")
 
