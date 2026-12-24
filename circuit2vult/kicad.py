@@ -162,6 +162,10 @@ def parse_kicad_xml(data):
     return root
 
 
+class KiCadHierarchyRequired(ValueError):
+    """A populated hierarchy must not reach single-sheet model projection."""
+
+
 def inspect_kicad_xml(data):
     """Count declared native contacts without inferring supported DSP models."""
     root = parse_kicad_xml(data)
@@ -184,7 +188,7 @@ def inspect_kicad_xml(data):
             "If the source cannot be opened reliably, request a current XML netlist from its author."
         )
     if len(sheets) != 1:
-        raise ValueError("Expected a single-sheet KiCad XML netlist.")
+        raise KiCadHierarchyRequired("Expected a single-sheet KiCad XML netlist.")
     refs, names, pins = set(), set(), set()
     for part in root.findall("components/comp"):
         ref = part.get("ref", "")

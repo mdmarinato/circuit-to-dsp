@@ -1,4 +1,4 @@
-# Inspect hierarchical KiCad connectivity locally
+# Inspect hierarchical KiCad connectivity
 
 Use the separate inspector on **populated version-E KiCad XML**. It prints
 the declared topology as JSON without flattening the circuit, producing a
@@ -24,9 +24,18 @@ refused conversion intake. The [aggregate receipt](evidence/eddy-maximus-topolog
 contains only counts and provenance; original assets are not redistributed.
 These are reported connections, not functional, hardware or signal validation.
 
-The [empty POLY555 export](poly555-intake.md) is still refused. The default
-Studio and converter do not accept multi-sheet designs. The optional local
-report includes original reference and net labels: inspect it before sharing.
+The [empty POLY555 export](poly555-intake.md) is still refused. The
+server-backed Studio now accepts a populated, validated hierarchy for
+**inspection only** and leaves the previous circuit active. An upload shows
+counts but does not bind ports, flatten the circuit, or generate DSP. For
+more detail, use the separate local report below. It includes original
+reference and net labels: inspect it before sharing.
+
+A stock `Mechanical:MountingHole` with an explicit empty pin declaration
+and a matching pinless library definition can appear in the component
+count, but no net may refer to it. This does not exempt arbitrary custom
+symbols or a mounting-hole pad from the numbered-pin checks. See the
+[side-by-side instrument checks](evidence/native-instrument-intake.md).
 
 To view the same report without reading JSON in an editor, save the CLI
 output to a file and open **Circuit library → Inspect KiCad report** in

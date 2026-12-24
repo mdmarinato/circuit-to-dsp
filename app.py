@@ -23,12 +23,13 @@ from circuit2dsp.circuit_catalog import listed_examples, studio_records
 from circuit2vult.triage import page_summary
 from circuit2vult.compressor_upload import compressor_artifacts, is_compressor_candidate
 from circuit2vult.drive_upload import drive_artifacts, is_drive_candidate
-from circuit2vult.kicad import (LEGACY_SCHEMATIC_MESSAGE, KiCadConversionBlocked, KiCadPortsRequired,
+from circuit2vult.kicad import (LEGACY_SCHEMATIC_MESSAGE, KiCadConversionBlocked, KiCadHierarchyRequired, KiCadPortsRequired,
                               inspect_kicad_xml, is_legacy_kicad_schematic,
                               physical_timer_pair_diagnostic, placeholder_value_evidence, read_kicad)
 from circuit2vult.kicad_attenuator import inspect_attenuator, project_attenuator
 from circuit2vult.kicad_drive import drive_kicad_artifacts
 from circuit2vult.kicad_compressor import kicad_compressor_artifacts
+from circuit2vult.kicad_hierarchy import inspect_hierarchy
 from circuit2vult.kicad_leveler import kicad_leveler_artifacts
 from circuit2vult.kicad_timer_pair import timer_pair_kicad_artifacts
 from circuit2vult.memory_upload import leveler_artifacts, is_leveler_candidate
@@ -447,7 +448,29 @@ class ConverterHandler(BaseHTTPRequestHandler):
             if self.headers.get_all("X-KiCad-Attenuator") and not is_native:
                 raise ValueError("Attenuator model selection requires the original native KiCad XML.")
             if is_native:
-                topology = inspect_kicad_xml(data)
+                try:
+                    topology = inspect_kicad_xml(data)
+                except KiCadHierarchyRequired as exc:
+                    if any(self.headers.get_all(name) for name in
+                           ("X-KiCad-Ports", "X-KiCad-Attenuator")):
+                        raise ValueError("Hierarchical KiCad XML supports inspection only, not model selection.") from exc
+                    try:
+                        evidence = inspect_hierarchy(data)
+                    except ValueError as issue:
+                        raise ValueError(f"{exc} Hierarchy inspection refused: {issue}") from issue
+                    sheets = len(evidence["sheets"])
+                    cross = sum(net["cross_instance"] for net in evidence["nets"])
+                    self.reply_json(200, {
+                        "native_topology": {
+                            "scope": evidence["scope"], "source_sha256": evidence["source_sha256"],
+                            "sheets": sheets, "components": evidence["components"],
+                            "nets": evidence["net_count"], "pin_contacts": evidence["pin_contacts"],
+                            "cross_instance_net_count": cross,
+                        },
+                        "message": f"KiCad hierarchy inspected: {sheets} sheets, {cross} cross-sheet nets. "
+                                   "No DSP model was generated. The previous circuit remains active.",
+                    })
+                    return
                 digest = hashlib.sha256(data).hexdigest()
                 topology["source_sha256"] = digest
                 port_bindings = kicad_port_request(self.headers, digest)

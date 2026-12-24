@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 from app import ConverterHandler
 from test_kicad_import import RC
+from test_kicad_hierarchy import XML as HIERARCHY
 
 VECTOR_PDF = Path(__file__).resolve().parents[1] / "examples/vector_rc.pdf"
 
@@ -24,10 +25,10 @@ class IntakeFormatsTests(TestCase):
         cls.addClassCleanup(thread.join)
         cls.addClassCleanup(server.shutdown)
 
-    def post(self, route, payload, content_type):
+    def post(self, route, payload, content_type, **headers):
         connection = HTTPConnection(*self.address, timeout=15)
         try:
-            connection.request("POST", route, payload, {"Content-Type": content_type, "X-PDF-Intake": "1"})
+            connection.request("POST", route, payload, {"Content-Type": content_type, "X-PDF-Intake": "1", **headers})
             response = connection.getresponse()
             raw = response.read()
             body = (json.loads(raw) if response.getheader("Content-Type").startswith("application/json")
@@ -110,6 +111,30 @@ class IntakeFormatsTests(TestCase):
             self.assertEqual(status, 422)
             self.assertIn("Expected a single-sheet KiCad XML netlist.", body)
             self.assertNotIn("contains no components or nets", body)
+
+    def test_populated_hierarchy_is_inspection_only_on_both_mounts(self):
+        mime = "application/vnd.kicad.netlist+xml"
+        for mount in ("", "/circuit2vult"):
+            with self.subTest(mount=mount), patch(
+                "app.kicad_compressor_artifacts", side_effect=AssertionError("no model projection")
+            ):
+                status, body = self.post(mount + "/circuit-graph", HIERARCHY, mime)
+                self.assertEqual(status, 200)
+                self.assertEqual(set(body), {"native_topology", "message"})
+                self.assertEqual(body["native_topology"]["sheets"], 3)
+                self.assertEqual(body["native_topology"]["pin_contacts"], 4)
+                self.assertIn("previous circuit remains active", body["message"])
+                for route in ("/convert", "/analyze", "/netlist"):
+                    status, _ = self.post(mount + route, HIERARCHY, mime)
+                    self.assertEqual(status, 422)
+                for header in ("X-KiCad-Ports", "X-KiCad-Attenuator"):
+                    status, body = self.post(mount + "/circuit-graph", HIERARCHY, mime, **{header: ""})
+                    self.assertEqual(status, 422)
+                    self.assertIn("not model selection", body)
+                bad = HIERARCHY.replace(b'<node ref="R2" pin="1"/>', b'<node ref="R9" pin="1"/>')
+                status, body = self.post(mount + "/circuit-graph", bad, mime)
+                self.assertEqual(status, 422)
+                self.assertNotIn("native_topology", body)
 
     def test_feedback_graph_does_not_open_undamped_or_unstable_circuits(self):
         root = VECTOR_PDF.parents[1]

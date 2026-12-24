@@ -37,7 +37,7 @@ def _sheets(root):
     return paths
 
 
-def _component_binding(part, paths):
+def _component_binding(part, paths, allow_mounting_hole):
     bindings = part.findall("sheetpath")
     if len(bindings) != 1:
         raise ValueError("Missing or duplicate component sheet binding.")
@@ -49,8 +49,17 @@ def _component_binding(part, paths):
     path = ids.pop()
     if path not in paths or binding.get("names") != paths[path]:
         raise ValueError("Unbound component sheet path.")
+    units = part.findall("units/unit")
+    libraries = part.findall("libsource")
+    if (allow_mounting_hole and len(libraries) == 1
+            and (libraries[0].get("lib"), libraries[0].get("part")) == ("Mechanical", "MountingHole")
+            and len(part.findall("units")) == len(units) == 1 and units[0].get("name") == "A"
+            and len(units[0]) == 1 and units[0][0].tag == "pins" and not len(units[0][0])):
+        # A stock non-plated hole contributes a component, never a contact.
+        # The net validator below will still refuse any reference to its pins.
+        return path, set()
     resolved = set()
-    for unit in part.findall("units/unit"):
+    for unit in units:
         pins = [_token(pin.get("num"), "unit pin") for pin in unit.findall("pins/pin")]
         if not pins or len(pins) != len(set(pins)):
             raise ValueError("Missing or duplicate declared unit pins.")
@@ -71,12 +80,16 @@ def inspect_hierarchy(data):
     if not parts or not nets:
         raise ValueError("Expected populated components and nets; no missing wiring inferred.")
     paths = _sheets(root)
+    holes = [lib for lib in root.findall("libparts/libpart")
+             if (lib.get("lib"), lib.get("part")) == ("Mechanical", "MountingHole")]
+    allow_mounting_hole = (len(root.findall("libparts")) == len(holes) == 1
+                           and all(not len(pins) for pins in holes[0].findall("pins")))
     refs = {}
     for part in parts:
         ref = _token(part.get("ref"), "component reference")
         if ref.casefold() in refs:
             raise ValueError("Ambiguous repeated component reference.")
-        path, pins = _component_binding(part, paths)
+        path, pins = _component_binding(part, paths, allow_mounting_hole)
         refs[ref.casefold()] = (ref, path, pins)
     codes, used, rows = set(), set(), []
     for net in nets:

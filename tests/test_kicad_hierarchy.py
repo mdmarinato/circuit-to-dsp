@@ -57,6 +57,26 @@ class HierarchyInspectionTests(unittest.TestCase):
             with self.subTest(raw=raw), self.assertRaises(ValueError):
                 inspect_hierarchy(raw)
 
+    def test_pinless_stock_mounting_hole_only(self):
+        hole = (b'<comp ref="H1"><libsource lib="Mechanical" part="MountingHole"/>'
+                b'<sheetpath names="/" tstamps="/"/><units><unit name="A"><pins/>'
+                b'</unit></units></comp>')
+        entry = b'<libpart lib="Mechanical" part="MountingHole"/>'
+        library = b'<libparts>' + entry + b'</libparts>'
+        original = XML.replace(b"</components>", hole + b"</components>" + library)
+        report = inspect_hierarchy(original)
+        self.assertEqual((report["components"], report["pin_contacts"]), (3, 4))
+        for raw in (
+            original.replace(library, b""),
+            original.replace(library, library.replace(entry, entry * 2)),
+            original.replace(b"MountingHole", b"MountingHole_Pad"),
+            original.replace(entry, entry[:-2] + b'><pins><pin num="1"/></pins></libpart>'),
+            original.replace(b'<pins/>', b'<pins><pin num=""/></pins>'),
+            original.replace(b'<node ref="R2" pin="1"/>', b'<node ref="H1" pin="1"/>'),
+        ):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                inspect_hierarchy(raw)
+
     def test_empty_hierarchy_preserves_the_old_recovery(self):
         head = XML[:XML.index(b"<components>")]
         raw = head + b"<components/><nets/></export>"

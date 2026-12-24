@@ -2817,6 +2817,22 @@ async function openFile(file){
       }
       stopImportPlayback();
     }
+    if(model?.native_topology?.scope==='hierarchical_topology_only'){
+      const topology=model.native_topology;
+      const sourceHash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      const counts=[topology.sheets,topology.components,topology.nets,topology.pin_contacts,
+        topology.cross_instance_net_count];
+      if(type!==kicadXmlType || sourceHash!==topology.source_sha256 ||
+         Object.keys(model).length!==2 || typeof model.message!=='string' ||
+         counts.some(count=>!Number.isSafeInteger(count)||count<0) ||
+         topology.sheets<2 || topology.components<1 || topology.nets<1 ||
+         topology.pin_contacts<topology.nets || topology.cross_instance_net_count>topology.nets)
+        throw Error('The KiCad hierarchy inspection did not match the uploaded file.');
+      showNativeTopology(topology);
+      setImportState('inspected',model.message);
+      return;
+    }
     if(model?.kind==='native_self_sensing_switch_inspection'){
       const report=model.native_switch_inspection;
       const sourceHash=await digest(await file.arrayBuffer());

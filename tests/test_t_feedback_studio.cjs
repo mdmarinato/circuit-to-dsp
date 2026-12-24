@@ -16,10 +16,11 @@ const code = [
   production("const kicadXmlType=", 'let inkStart, checkingInk=false;'),
   production('const importTitles=', "$('#pick-another-file').onclick"),
   production('function cancelPendingUpload(){', 'function clearPortBinding(){'),
+  production('function showNativeTopology(', 'function selectedPorts(){'),
   production('async function openFile(file){', "$('#instrument-mode').onclick"),
 ].join('\n');
 
-function harness(mount, reply, httpStatus = 200) {
+function harness(mount, reply, httpStatus = 200, native = false) {
   const previous = {netlist: 'previous RC netlist', graph: {id:'previous RC graph'}};
   const state = {...previous};
   const nodes = new Map();
@@ -28,14 +29,15 @@ function harness(mount, reply, httpStatus = 200) {
     if (!nodes.has(id)) nodes.set(id, {
       hidden: true, dataset: {}, textContent: '', contains: () => false,
       removeAttribute: key => { if (key === 'data-state') delete $(id).dataset.state; },
-      focus() {}, click() { assert.equal(id, '#t3'); ++exportRequests; },
+      setAttribute() {}, focus() {}, click() { assert.equal(id, '#t3'); ++exportRequests; },
     });
     return nodes.get(id);
   }
-  const file = {name: 'owned-feedback.cir', size: 128, type: 'application/octet-stream'};
+  const file = {name: native ? 'hierarchy.xml' : 'owned-feedback.cir', size: 128, type: 'application/octet-stream',
+    arrayBuffer: async () => new ArrayBuffer(128)};
   const context = vm.createContext({
     $, mount, hostedStudio: true, uploadVersion: 0, window: {}, AbortController, Blob, TypeError,
-    document: {body: {}}, playing: false, referenceAudio: {pause() {}},
+    document: {body: {}}, digest: async () => '0'.repeat(64), playing: false, referenceAudio: {pause() {}},
     activeFile: undefined, interruptedFile: undefined, pendingUpload: undefined, pendingUploadFile: undefined,
     schematicInspection: {reset() {}},
     clearPortBinding() {}, clearAttenuatorChoice() {}, clearGeneratedSynth() {},
@@ -48,7 +50,7 @@ function harness(mount, reply, httpStatus = 200) {
       assert.equal(url, mount + '/circuit-graph');
       assert.equal(options.method, 'POST');
       assert.equal(options.body, file);
-      assert.equal(options.headers['Content-Type'], 'text/plain');
+      assert.equal(options.headers['Content-Type'], native ? 'application/vnd.kicad.netlist+xml' : 'text/plain');
       if (httpStatus === 200) return {ok: true, json: async () => reply};
       return {
         ok: false, status: httpStatus,
@@ -93,6 +95,22 @@ for (const mount of ['', '/circuit2vult']) {
     assert.deepEqual(h.calls(), {loads: 1, exportRequests: 1, directExports: 0});
     assert.equal(h.$('#import-status').dataset.state, 'recognized');
     assert.equal(h.$('#save-graph').hidden, true);
+  });
+
+  test((mount || '/') + ' native hierarchy reports counts and refuses mixed or stale replies', async () => {
+    const report = {native_topology: {scope:'hierarchical_topology_only', source_sha256:'0'.repeat(64),
+      sheets:4, components:127, nets:93, pin_contacts:375, cross_instance_net_count:9},
+      message:'The previous circuit remains active.'};
+    for (const [reply, expected] of [[report,'inspected'], [{...report,netlist:'do not load'},'failed'],
+      [{...report,native_topology:{...report.native_topology,source_sha256:'1'.repeat(64)}},'failed']]) {
+      const h = harness(mount, reply, 200, true);
+      await h.open();
+      assert.deepEqual(h.state, h.previous);
+      assert.deepEqual(h.calls(), {loads:0, exportRequests:0, directExports:0});
+      assert.equal(h.$('#import-status').dataset.state, expected);
+      assert.equal(h.$('#save-graph').hidden, true);
+      if (expected==='inspected') assert.match(h.$('#import-native-topology').textContent, /375 pin contacts/);
+    }
   });
 
   test((mount || '/') + ' unsupported model HTTP error preserves active circuit', async () => {
