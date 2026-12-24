@@ -9,6 +9,7 @@
 - [Play music](controls.md#play-music) explains recording, audio files, line input and MIDI.
 - [Build a plugin](plugins.md) takes an exported Vult file into a 48 kHz music session.
 - [Import a schematic](import.md) includes sample drawings, netlists and a scan review walkthrough.
+- [Input and test matrix](input-matrix.md) maps formats to examples, sources, checks and applications.
 - [Measure and compare](validation.md) explains the reference data, listening tests and exported reports.
 
 ## Check the evidence

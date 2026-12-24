@@ -1,0 +1,534 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-12-23",
+  "assets_policy": "External references are link metadata only. No redistribution, training, or automatic conversion permission is implied.",
+  "cases": [
+    {
+      "id": "bmc011-wave-animator",
+      "source_id": "barton",
+      "title": "BMC011 Waveform Animator",
+      "state": "known_profile",
+      "assets": [
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/saw/documentation.pdf",
+          "sha256": "b28df70e9a4a30c0a59aa4bf2ac4c25da1956ca74bc7d3fda2439e84a0226060",
+          "selector": "Schematic page 3"
+        }
+      ],
+      "application": "Monotron-like interactive effects panel; test local plugin handoff.",
+      "observed": "A known audited nominal model produces Vult and a generated WAV on supported inputs. Not generic drawing conversion or measured hardware.",
+      "next_gate": "Drive each LFO independently, compare exported probe transfer and transients against independent reference; confirm control mapping and recall in Linux hosts before asking for a physical capture.",
+      "reuse": "External reference; no redistribution permission established.",
+      "repo_evidence": [
+        "docs/bmc011.md",
+        "scripts/check_bmc011_scan_conversion.py"
+      ]
+    },
+    {
+      "id": "bmc055-vcf",
+      "source_id": "barton",
+      "title": "BMC055 Sallen-Key VCF",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/skvcf/documentation.pdf",
+          "sha256": "06828a851f0f6fe94585e790524c90373ffc9e717598b239562d9a19a5bf7e0f",
+          "selector": "Schematic p2; PCB photo p6 xref 35"
+        }
+      ],
+      "application": "Filter VCF candidate, not the authored ideal Sallen-Key.",
+      "observed": "Paired PDF/photo did not export; LM13700, clipping and CV are outside the ideal profile.",
+      "next_gate": "Obtain same-revision verified native pins and a control-domain specification; compare cutoff/CV and distortion independently.",
+      "reuse": "External reference; no redistribution permission established.",
+      "repo_evidence": [
+        "docs/registered-corpus.md"
+      ]
+    },
+    {
+      "id": "bmc108-midi-cv",
+      "source_id": "barton",
+      "title": "BMC108 MIDI 2 CV",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/midi2cv/documentation.pdf",
+          "sha256": "b4705c2da290f9a8e364a0516e82da7bc700198490a1ea4f9dc263f6280d5025",
+          "selector": "2024-04-13; schematic p4; PCB photo p7 xref 38"
+        }
+      ],
+      "application": "MIDI/CV state emulator, not a filter plugin.",
+      "observed": "Original paired files did not export. The PIC behavior is not in the schematic.",
+      "next_gate": "Require authorized firmware or separate verified behavioral traces for notes, clock/reset, priorities and CV; no topology-only emulation claim.",
+      "reuse": "External reference; no redistribution permission established.",
+      "repo_evidence": [
+        "docs/registered-corpus.md"
+      ]
+    },
+    {
+      "id": "bmc037-eurobuffer",
+      "source_id": "barton",
+      "title": "BMC037 Eurobuffer",
+      "state": "planned",
+      "assets": [
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/eurobuffer/documentation.pdf",
+          "sha256": "bc9119bd43c0c9fe96688a898004ea123e451e0b9d184d2aecc1798f46599b70",
+          "selector": "2015-09-28; schematic p3; prototype photo p4"
+        },
+        {
+          "format": "photo",
+          "url": "https://www.bartonmusicalcircuits.com/eurobuffer/pic.jpg",
+          "sha256": "0390360a41578818bdf1fb54f851dc917f1ea4ad34776d7c2fff3d3dfc2b393a",
+          "selector": "Board revision not verified"
+        }
+      ],
+      "application": "Ideal buffer and explicit jack-normalization emulator.",
+      "observed": "Author assets and fixed components verified; no DSP run for this case.",
+      "next_gate": "First isolate one follower. With ideal source, 1 kΩ series and declared 100 kΩ load expect 100/101 V/V; then exercise plugged/unplugged jack and block photo-only input.",
+      "reuse": "External reference; no redistribution permission established.",
+      "repo_evidence": []
+    },
+    {
+      "id": "bmc074-affine",
+      "source_id": "barton",
+      "title": "BMC074 Attenuating Offset Inverting Processor",
+      "state": "planned",
+      "assets": [
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/attoffinv/Documentation.pdf",
+          "sha256": "6d22906d5b8b72063e189010067106d449216679770abf576f495636aa149b1d",
+          "selector": "Schematic p2; completed module/wiring p4"
+        }
+      ],
+      "application": "Controlled gain and offset plugin or two-output utility emulation.",
+      "observed": "Original manual verified; native CAD and physical control calibration not established.",
+      "next_gate": "Define source/load, headroom and pot positions explicitly; independently sweep both polarities and offset; preserve CV/DC semantics and refuse ambiguous output state.",
+      "reuse": "External reference; no redistribution permission established.",
+      "repo_evidence": []
+    },
+    {
+      "id": "harald-vcoiv-401a",
+      "source_id": "haraldswerk",
+      "title": "VCO IV 401 A",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "image",
+          "url": "https://haraldswerk.de/VCO/VCO_III_IV/VCO_IV_401_A_schematic.png",
+          "sha256": "f48717f999fa3b2055f9a847fdd6754219a5feeb4068b00b065fc6f6919f1fa0"
+        }
+      ],
+      "application": "Raster review regression for oscillator schematics.",
+      "observed": "Preview opened; no circuit exported in catalog intake checks.",
+      "next_gate": "Compare declared revision and verify component/pin regions; do not reuse 401 A results for 401 B.",
+      "reuse": "Author restricts site material to private use; no tracked redistribution.",
+      "repo_evidence": [
+        "docs/catalog.md"
+      ]
+    },
+    {
+      "id": "harald-harmonic-oscillator-a1",
+      "source_id": "haraldswerk",
+      "title": "Harmonic Oscillator A1",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "image",
+          "url": "https://haraldswerk.de/VCO/Harmonic_Oscillator/VCO_Harmonics_110_A_schematic_01.png",
+          "sha256": "795e360bad23255d75b47ac2e656a2dd5dc27cd0b4c903dd180f49126be2ba0f"
+        }
+      ],
+      "application": "Stage and terminal review control for a multi-output oscillator.",
+      "observed": "Preview opened; no circuit exported in catalog intake checks.",
+      "next_gate": "Verify output/clock roles against a matched native graph or measured stages before modeling.",
+      "reuse": "Author restricts site material to private use; no tracked redistribution.",
+      "repo_evidence": [
+        "docs/catalog.md"
+      ]
+    },
+    {
+      "id": "harald-vcoiv-401b",
+      "source_id": "haraldswerk",
+      "title": "VCO IV 401 B",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "image",
+          "url": "https://haraldswerk.de/VCO/VCO_III_IV/VCO_IV_401_B_schematic.png",
+          "sha256": "c2e407afe1cb16710453fc856e72abb0609ee300170b91ae7ee2eb0887b1ff06"
+        },
+        {
+          "format": "photo",
+          "url": "https://haraldswerk.de/VCO/VCO_III_IV/VCO_IV_main_PCB_top.JPG",
+          "selector": "Genuine populated board; not an overlay",
+          "sha256": "2da42b6b15bfaf0b81195e900ce4cc18128075155a2b3b76e5df0fbfafef7157"
+        },
+        {
+          "format": "archive",
+          "url": "https://haraldswerk.de/VCO/VCO_III_IV/VCO_IV_401_B_docs.zip",
+          "selector": "VCO_IV_401_B_schematic.pdf, member SHA 5414f85a68a00dc1e639d8c561ebb2fa5f642fc915b762c5f860281cb752da89"
+        }
+      ],
+      "application": "Oscillator core/panel emulation only after matching revision and pin proof.",
+      "observed": "Vector member reviewed; original PDF/PNG/board photo returned 422 on direct graph/export in local c64cc74. No audio. The PNG opened candidate review; the populated Canon board photo required a crop.",
+      "next_gate": "Audit 401 B main/adder boards separately, disclose CA3046 and trim/loads; use CV-to-pitch, waveforms and calibration captures.",
+      "reuse": "Author restricts site material to private use; no tracked redistribution.",
+      "repo_evidence": []
+    },
+    {
+      "id": "cgs26-analog-logic",
+      "source_id": "catgirl-synth",
+      "title": "CGS26 Analog Logic",
+      "state": "known_profile",
+      "assets": [
+        {
+          "format": "photo",
+          "url": "https://static.wikitide.net/sdiywikiwiki/f/fd/Cgs_photo_cgs26_analogic.jpg",
+          "sha256": "ea6a9c125557f957cf23e3bfb2d3b1c4460bc3757b594363ae6e5966c115b007"
+        },
+        {
+          "format": "image",
+          "url": "https://static.wikitide.net/sdiywikiwiki/a/ae/Cgs_schem_cgs26_v12_analog_logic.gif",
+          "sha256": "952fa9f48cf99d84fecd202fe5577bd91daf8dcb6d9d18d5cc63de14756428a8"
+        }
+      ],
+      "application": "Known analog-logic emulator: ideal min/max and inversions.",
+      "observed": "Exact known image selects the existing model. It does not infer wiring from a photograph.",
+      "next_gate": "Compare both exact fingerprints against the ideal logic mapping; modify a photo to exercise the tentative/non-exact boundary.",
+      "reuse": "External reference; no redistribution permission established.",
+      "repo_evidence": [
+        "docs/references.md",
+        "scripts/check_cgs26.cjs"
+      ]
+    },
+    {
+      "id": "cgs48-vco",
+      "source_id": "catgirl-synth",
+      "title": "CGS48 VCO board photo",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "photo",
+          "url": "https://sdiy.info/wiki/File:Cgs_photo_cgs48_vco.jpg",
+          "sha256": "72902e5bf8e252ca9bef1f3b4774587ffb80996f98c7cb273b8d7a46f116603f",
+          "selector": "Wiki file record; digest is original image"
+        }
+      ],
+      "application": "Board identity control, never connectivity inference.",
+      "observed": "Board photo preview opened; matching schematic or netlist needed.",
+      "next_gate": "Confirm revision and obtain paired circuit source; require photo-alone refusal of export.",
+      "reuse": "External reference; no redistribution permission established.",
+      "repo_evidence": [
+        "docs/catalog.md"
+      ]
+    },
+    {
+      "id": "cgs52-wave-folder",
+      "source_id": "catgirl-synth",
+      "title": "CGS52 Simple Wave Folder",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "image",
+          "url": "https://sdiy.info/wiki/File:Cgs_schem_cgs52_folder.gif",
+          "sha256": "c9662e7e1fac7d9db67fca6dcef5abc6741edb44904c66dfe64139fe96ab21ee",
+          "selector": "Wiki file record; digest is original GIF"
+        }
+      ],
+      "application": "Still GIF small-diagram review control.",
+      "observed": "Preview opened with manual review; no automatic export.",
+      "next_gate": "Add exact numbered-pin and component-model reference before comparing transfer or harmonics.",
+      "reuse": "External reference; no redistribution permission established.",
+      "repo_evidence": [
+        "docs/catalog.md"
+      ]
+    },
+    {
+      "id": "cgs304-dc-mixer-v3",
+      "source_id": "catgirl-synth",
+      "title": "CGS304 DC Mixer 3.0",
+      "state": "planned",
+      "assets": [
+        {
+          "format": "pdf",
+          "url": "https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/cgs304-schematics.pdf",
+          "sha256": "4f80be708cacd6ad79bf832a16f3458ab657fb58e28df767d381ca5d20c9e1c4",
+          "selector": "2021-07-27 revision 3.0"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/kc-2-cgs304.pdf",
+          "sha256": "f6ba76f08b00e0914f743fe3694a7c5d659414a0435fccfaa349d6a23b9699cb",
+          "selector": "BOM"
+        },
+        {
+          "format": "photo",
+          "url": "https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/cgs304-pcb.jpg",
+          "sha256": "d6d9498b5a97cb58d00756e5837f5b8443eefca1294a829ab7176bcdd72c508b",
+          "selector": "Manufacturer board image; population/revision not verified"
+        }
+      ],
+      "application": "Six-input audio/CV mixer plugin and panel model.",
+      "observed": "Manufacturer documents verified; no native CAD or export qualified.",
+      "next_gate": "Verify fitted optional capacitor, input roles and output load; compare first inverting and final noninverting stages separately against SPICE; missing junction must refuse.",
+      "reuse": "Manufacturer drawing reserves duplication and manufacturing rights; link and metadata only.",
+      "repo_evidence": []
+    },
+    {
+      "id": "ss-eg-r1",
+      "source_id": "super-synthesis",
+      "title": "EG revision 1",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "diptrace_schematic",
+          "url": "https://github.com/supersynthesis/eurorack/tree/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/EG",
+          "selector": "diptrace/*_REV1.dch"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/supersynthesis/eurorack/tree/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/EG",
+          "selector": "*_REV1_SCHEMATIC.pdf"
+        }
+      ],
+      "application": "Gate/envelope trace emulator.",
+      "observed": "Three paired PDF/DipTrace source cases: PDFs review-only, native .dch rejected; no DSP. New local probe on 749b6d3 confirmed status 415 for the exact same .dch bytes.",
+      "next_gate": "Confirm LM13700/TL072/CD4013 contacts from an authoritative export; test gate edges, envelope durations and retrigger independently.",
+      "reuse": "Author project content CC0 at pinned revision; vendor datasheets and firmware dependencies have separate terms.",
+      "repo_evidence": [
+        "docs/registered-corpus.md"
+      ]
+    },
+    {
+      "id": "ss-tvca-r3",
+      "source_id": "super-synthesis",
+      "title": "TVCA revision 3",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "diptrace_schematic",
+          "url": "https://github.com/supersynthesis/eurorack/tree/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/TVCA",
+          "selector": "diptrace/*_REV3.dch"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/supersynthesis/eurorack/tree/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/TVCA",
+          "selector": "*_REV3_SCHEMATIC.pdf"
+        }
+      ],
+      "application": "Active VCA plugin candidate.",
+      "observed": "Three paired PDF/DipTrace source cases: PDFs review-only, native .dch rejected; no DSP. New local probe on 749b6d3 confirmed status 415 for the exact same .dch bytes.",
+      "next_gate": "Obtain same-revision DipTrace netlist/export; confirm LM13700, TL072 and CV source/load, then compare sweep DC, envelope, AC and distortion against separate model or measured stages.",
+      "reuse": "Author project content CC0 at pinned revision; vendor datasheets and firmware dependencies have separate terms.",
+      "repo_evidence": [
+        "docs/registered-corpus.md"
+      ]
+    },
+    {
+      "id": "ss-2opfm-r5",
+      "source_id": "super-synthesis",
+      "title": "2OPFM revision 5",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "diptrace_schematic",
+          "url": "https://github.com/supersynthesis/eurorack/tree/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/2OPFM",
+          "selector": "diptrace/*_REV5.dch"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/supersynthesis/eurorack/tree/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/2OPFM",
+          "selector": "*_REV5_SCHEMATIC.pdf"
+        }
+      ],
+      "application": "Firmware-aware oscillator emulator.",
+      "observed": "Three paired PDF/DipTrace source cases: PDFs review-only, native .dch rejected; no DSP. New local probe on 749b6d3 confirmed status 415 for the exact same .dch bytes.",
+      "next_gate": "Map authorized STM32 firmware to PCB revision, identify ADC/DAC, clocks and controls, and measure independent transfer/timing. Schematic alone does not define digital behavior.",
+      "reuse": "Author project content CC0 at pinned revision; vendor datasheets and firmware dependencies have separate terms.",
+      "repo_evidence": [
+        "docs/registered-corpus.md"
+      ]
+    },
+    {
+      "id": "mfos-alien-screamer-2012",
+      "source_id": "mfos-alien-screamer",
+      "title": "MFOS Alien Screamer",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "pdf",
+          "url": "https://musicfromouterspace.com/analogsynth_new/ALIENSCREAMER/pdf/alienscreamer_schem.pdf",
+          "sha256": "eb11440ccf2df0b64460e00e31101fd2ad0ec5a6758a646d506f40c271a0f588"
+        },
+        {
+          "format": "photo",
+          "url": "https://musicfromouterspace.com/analogsynth_new/ALIENSCREAMER/images/pcbmount1.jpg",
+          "sha256": "5d3b5e957c8e9ede177546649b71ed0a11826de34d5bf186fa3c6ad80c293092",
+          "selector": "Bare board, not a populated or exact-revision measurement"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/gehel/synth/blob/7ca456f108cd78a93ce007988170039a317de51b/Alien%20Screamer/Alien%20Screamer/Alien%20Screamer.kicad_sch",
+          "sha256": "a46a1a131b6b37a367df8f817f4931a4c6592679a0691f2de857509dfa126fdf",
+          "selector": "Third-party adaptation, equivalence and license not established"
+        }
+      ],
+      "application": "Separate oscillator and switched speaker/line path before modeling front panel.",
+      "observed": "Native-looking adaptation found, not qualified. Author vector page (725 drawings) refuses unsupported geometry and the board photo does not export.",
+      "next_gate": "Audit original vs adaptation pin/BOM and output modes; then independent LM324/comparator, transistor CV and reset behavior under reported loads.",
+      "reuse": "MFOS states noncommercial website use; adaptation has no verified reuse grant. Link-only.",
+      "repo_evidence": [
+        "docs/registered-corpus.md"
+      ]
+    },
+    {
+      "id": "eddy-maximus",
+      "source_id": "eddy-bergman",
+      "title": "Eddy Bergman VCO Maximus",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/eddybergman-rgb/VCO-MAXIMUS/tree/5c6b168b16b86b67bf1f9d189a9a20048e8ccf2e",
+          "selector": "Author's four-sheet KiCad project"
+        },
+        {
+          "format": "project_page",
+          "url": "https://www.eddybergman.com/2026/12/synthesizer-build-part-70-vco-maximus.html"
+        }
+      ],
+      "application": "A bounded AS3340 core or calibrated oscillator panel prototype.",
+      "observed": "Fresh XML and OrCAD export agreed on 366 pin IDs and 89 net groups (shared KiCad engine). Studio rejected multi-sheet import, no DSP. Author JPEG schematic and populated-board images both opened shape review (no ports); neither exported DSP.",
+      "next_gate": "Select a traced stage with explicit boundaries or implement hierarchy only after ownership/port tests; require measured tuning curve, PWM and sync under stated loads.",
+      "reuse": "No root license found at the pinned revision; source consultation only.",
+      "repo_evidence": []
+    },
+    {
+      "id": "bent-apc",
+      "source_id": "bent-wavefield",
+      "title": "Atari Punk Console",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/wenbakefield/bent-wavefield/tree/d500381fbee2cdaac9698c79c65a488d2021faf1/apc_synth",
+          "selector": "Published schematic, PCB, XML and PDF"
+        },
+        {
+          "format": "xml_evidence",
+          "url": "https://github.com/wenbakefield/bent-wavefield/tree/d500381fbee2cdaac9698c79c65a488d2021faf1/apc_synth",
+          "selector": "Published and fresh KiCad exports differ"
+        }
+      ],
+      "application": "Two-timer panel emulator only at an explicitly modeled boundary.",
+      "observed": "Published/fresh XML 8/9/28 vs 13/14/41; both confirm U1.3→U2.2 and stay inspection-only. Author PDF is review-only.",
+      "next_gate": "Resolve exact revision and missing pin/power evidence, then compare LM555 trigger, pulse width and bounded output independently. Do not substitute the ideal timer profile.",
+      "reuse": "No general source license verified; reference only.",
+      "repo_evidence": []
+    },
+    {
+      "id": "bent-baby8",
+      "source_id": "bent-wavefield",
+      "title": "Baby8 sequencer",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/wenbakefield/bent-wavefield/tree/d500381fbee2cdaac9698c79c65a488d2021faf1/baby8_sequencer",
+          "selector": "Published schematic, PCB, XML and PDF"
+        },
+        {
+          "format": "xml_evidence",
+          "url": "https://github.com/wenbakefield/bent-wavefield/tree/d500381fbee2cdaac9698c79c65a488d2021faf1/baby8_sequencer",
+          "selector": "Published and fresh topology comparison"
+        }
+      ],
+      "application": "Clock/reset/one-hot sequencing emulator.",
+      "observed": "Published/fresh XML 49/42/118 vs 48/42/116; both inspection-only. Observed LM555 to CD4017 clock relation retained; wiring/value differences need revision proof.",
+      "next_gate": "Confirm exact clock/reset/gate and load, then validate one full sequence against independent trace with missed clock, reset and CV output controls.",
+      "reuse": "No general source license verified; reference only.",
+      "repo_evidence": []
+    },
+    {
+      "id": "th-vco1-original",
+      "source_id": "thomas-henry-vco-1",
+      "title": "Thomas Henry VCO-1 original",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "pdf",
+          "url": "https://www.birthofasynth.com/Thomas_Henry/pdf/VCO-1/vco1_schem1.pdf",
+          "sha256": "ce1e7624a63b508e0fce3ba96375fa06d5f58da4e24993d8f9fb45147920178d",
+          "selector": "Raster sheet 1"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.birthofasynth.com/Thomas_Henry/pdf/VCO-1/vco1_schem2.pdf",
+          "sha256": "67d283d82e43009747bf6b5341b730cc014361423897998fc386545ff268b42f",
+          "selector": "Raster sheet 2"
+        },
+        {
+          "format": "photo",
+          "url": "https://www.birthofasynth.com/Thomas_Henry/Images/VCO-1/vco1front.jpg",
+          "selector": "Finished front panel, not board"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/TomWhitwell/TH-VCO1/tree/b65c543122f45d176720f79659f3b5ee4f85b7cb",
+          "selector": "Different Eagle adaptation; not original"
+        }
+      ],
+      "application": "Two-sheet oscillator tuning and waveform prototype after source permission and measurements.",
+      "observed": "Exact c64cc74 reader classified both official PDF sheets as image-only review-needed, without DSP. Eagle adaptation changes supply and OTA.",
+      "next_gate": "Require two-sheet independent pin/jumper audit and original CA3080 behavior, measured startup, pulse duty and pitch over CV and temperature. Do not treat the adaptation as an oracle.",
+      "reuse": "Original project page restricts design to personal use and requires publication permission; Eagle adaptation expressly grants no license.",
+      "repo_evidence": []
+    },
+    {
+      "id": "harald-quad-adder-101b",
+      "source_id": "haraldswerk",
+      "title": "Quad Precision Adder 101 B",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "image",
+          "url": "https://haraldswerk.de/Utilities/Quad_Precision_Adder/Quad_Precision_Adder_101_B_schematic.png",
+          "sha256": "15d2162ecd793f76679da0b64c46c0f3469efe62017cd40a078ff3ec735b62b4"
+        },
+        {
+          "format": "photo",
+          "url": "https://haraldswerk.de/Utilities/Quad_Precision_Adder/Quad_Precision_Adder_main_PCB_top.JPG",
+          "sha256": "167facb488a1f2d583bcd3c6668632fa8bc6a2f6ed8bea63e7742509435d22d5"
+        }
+      ],
+      "application": "Scoped two-input CV adder, not a complete eight-input/four-output module.",
+      "observed": "Local c64cc74 schematic review needs_review; populated board photo required a clearer background. Neither exported DSP.",
+      "next_gate": "Use a separately sourced native stage and prove Vout=A+B with declared signs, rails and loads; exercise tied-input and wrong-polarity negatives.",
+      "reuse": "Author restricts site material to private use; no tracked redistribution.",
+      "repo_evidence": []
+    },
+    {
+      "id": "eddy-subosc-69",
+      "source_id": "eddy-bergman",
+      "title": "Feature Rich Sub-Oscillator #69",
+      "state": "planned",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.eddybergman.com/2025/12/suboscillator.html?m=1",
+          "selector": "2025-12-15 project; CD4070 and CD4013"
+        }
+      ],
+      "application": "Logic-based sub-oscillator with selectable mode and a bounded clock emulator.",
+      "observed": "Author project source verified; no converter result. Division ratios in different prose sections must be corroborated.",
+      "next_gate": "Measure interval, duty and phase in every switch position; check offset/load and reset; keep logic separate from ideal audio oscillator profiles.",
+      "reuse": "No reuse license verified for the specific assets; reference only.",
+      "repo_evidence": []
+    }
+  ]
+}
