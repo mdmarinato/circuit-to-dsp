@@ -1,0 +1,69 @@
+# Factory source package provenance check
+
+## Local preview audit, not a release
+
+On **2026-12-24 at 03:14 UTC**, two clean local packaging runs used
+preview commit **77c3174bd32c9bdbccba073aa9e914fd065a3639**,
+tree **1085cd9c133ba2417ba4d2c55d2392380a97aa52**, and Git **2.56.1**.
+The preview carried the committed version field 0.10.0-rc.2. That field
+determines the local file names; these bytes are **not** the published
+RC2, a new candidate version, or a distribution artifact.
+
+The two runs used different caller time zones, America/Los_Angeles and
+Asia/Tokyo. All four outputs matched byte for byte. The independent
+archive checker re-read **586 regular paths per archive**, checked mode
+and bytes against Git, verified the standalone POC 00 and manifest, and
+reproduced both archive bytes with fresh local Git commands. This is
+same-commit, same-toolchain evidence; it does not promise byte equality
+across Git/compressor versions or different commits with the same tree.
+
+| Local audit file | SHA-256 |
+| --- | --- |
+| circuit2dsp-0.10.0-rc.2.tar.gz | a1c60faf842cf914117014f7fa288cf40992e054558fadefef1530d3fe011635 |
+| circuit2dsp-0.10.0-rc.2.zip | bd9cb586aca5960dd4da6931e9d4b93a5ed600b4659521ed0b82358b257c0925 |
+| poc-00.html | a5af4fb6ee69978a5d346f5aaecde8f17bdd995e02eb5bd569f14ba05446054a |
+| SHA256SUMS.txt | 1056a6aacc548e072eab850037678aabd099986a7fff5bc7645cdd4d5436880f |
+
+The checker JSON report, including these hashes and tree identity, had
+SHA-256 35e03dea852eefce20fb798862484f695a6167a64ae18a4793de3b46fe8a0bf7.
+As a negative control, one README byte inside a disposable ZIP copy was
+changed without changing its length. Recomputed package checksums passed
+a basic checksum check, but source verification rejected the archived
+README as different from Git. A checksum list alone is not provenance.
+
+## Reproduce without a tag or deployment
+
+From a repository that already contains the exact preview commit:
+
+```sh
+set -eu
+scratch=$(mktemp -d)
+git worktree add --detach "$scratch/source" 77c3174bd32c9bdbccba073aa9e914fd065a3639
+(
+  cd "$scratch/source"
+  test "$(git rev-parse HEAD^{tree})" = 1085cd9c133ba2417ba4d2c55d2392380a97aa52
+  test -z "$(git status --porcelain)"
+  tag=v$(node -p 'require("./package.json").version')
+  TZ=America/Los_Angeles bash scripts/package_release.sh "$tag" "$scratch/a"
+  TZ=Asia/Tokyo bash scripts/package_release.sh "$tag" "$scratch/b"
+  for file in "$scratch"/a/*; do cmp "$file" "$scratch/b/${file##*/}"; done
+  python scripts/check_release_archive.py "$scratch/a" --source . --reproduce
+  python scripts/check_release_archive.py "$scratch/b" --source . --reproduce
+)
+```
+
+The tag-shaped argument is a version check only: the packaging script
+does not create a tag. Audit bundles stay local. Neither checkout nor
+packaging runs the server or a DAW.
+
+## Remaining distribution gates
+
+Before an authorized candidate is distributed, choose an unused version
+and qualify the exact versioned commit again. Check that its release
+notes, assets and narrow support claims agree with that commit. POC 01
+HTML, CSS and JS are in the source archives; the current hooks only emit
+POC 00 as a separate standalone HTML asset. This audit does not establish
+standalone POC 01 delivery, third-party reuse rights, native bundles,
+a completed [DAW session](factory-daw-acceptance.md), or physical-circuit
+equivalence. It creates no public, signed or notarized artifact and changes
+nothing on the VPS.
