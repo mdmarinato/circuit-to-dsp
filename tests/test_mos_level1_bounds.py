@@ -29,6 +29,7 @@ def run_owned_spice(deck, vector):
             command(f"wrdata {data} {vector}")
             return np.loadtxt(data).T
         finally:
+            command("unset wr_singlescale")
             command("destroy all")
             command("remcirc")
 

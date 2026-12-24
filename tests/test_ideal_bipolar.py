@@ -130,6 +130,7 @@ class IdealBipolarTest(unittest.TestCase):
                     self.assertAlmostEqual(np.max(cap), 6.25, places=2)
                     self.assertAlmostEqual(np.min(cap), -6.25, places=2)
                 finally:
+                    cmd("unset wr_singlescale")
                     cmd("destroy all")
                     cmd("remcirc")
 
