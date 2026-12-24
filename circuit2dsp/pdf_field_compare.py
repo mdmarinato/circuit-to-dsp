@@ -83,6 +83,54 @@ def _popup_payload(annotation):
     return action.get('JS')
 
 
+def _footer_labels(page):
+    """Read the locally aligned KiCad title block, not a full-page text line."""
+    left, top, _, _ = page.bbox
+    words = [w for w in page.extract_words()
+             if w["x0"] >= left + page.width * .50
+             and w["top"] >= top + page.height * .70]
+
+    def anchors(label):
+        return [w for w in words if w["text"] == label]
+
+    def same_row(a, b):
+        return abs(a["top"] - b["top"]) <= 1.5
+
+    def aligned(a, b):
+        return abs(a["x0"] - b["x0"]) <= 2
+
+    def value_after(label):
+        right = label["x1"]
+        parts = []
+        for word in sorted(words, key=lambda w: w["x0"]):
+            if word["x0"] < right or not same_row(label, word):
+                continue
+            if word["x0"] - right > 8:
+                break  # Adjacent drawing or title-block cell, not the value.
+            parts.append(word["text"])
+            right = word["x1"]
+        return " ".join(parts)
+
+    files, sizes = anchors("File:"), anchors("Size:")
+    if not files and not sizes:
+        printed = page.extract_text() or ""
+        return _FOOTER.findall(printed), _REV.findall(printed)
+    if len(files) > 16 or len(sizes) > 16:
+        return [], []
+    blocks = [(f, s) for f in files for s in sizes
+              if aligned(f, s) and 12 <= s["top"] - f["top"] <= 34]
+    if len(blocks) != 1:
+        return [], []
+    file_label, size_label = blocks[0]
+    sheet_labels = [w for w in anchors("Sheet:")
+                    if aligned(w, file_label) and 4 <= file_label["top"] - w["top"] <= 18]
+    revision_labels = [w for w in anchors("Rev:")
+                       if w["x0"] > size_label["x1"] and same_row(w, size_label)]
+    if len(sheet_labels) != 1 or len(revision_labels) != 1:
+        return [], []
+    return [value_after(sheet_labels[0])], [value_after(revision_labels[0])]
+
+
 def _read_bounded(path, limit):
     with path.open('rb') as stream:
         raw = stream.read(limit + 1)
@@ -135,8 +183,7 @@ def compare(pdf_path, xml_path):
         if pdf.metadata.get('Producer') != 'KiCad PDF' or len(pdf.pages) > 100:
             raise ValueError('expected KiCad PDF with at most 100 pages')
         for page in pdf.pages:
-            printed = page.extract_text() or ''
-            paths = _FOOTER.findall(printed)
+            paths, printed_revisions = _footer_labels(page)
             if len(paths) != 1 or paths[0].strip() not in sheets:
                 ambiguities.append({'page': page.page_number, 'reason': 'missing_or_ambiguous_sheet'})
                 continue
@@ -146,7 +193,7 @@ def compare(pdf_path, xml_path):
                 ambiguities.append({'page': page.page_number, 'reason': 'repeated_sheet'})
                 continue
             pages[path] = page.page_number
-            revisions = [value.strip() for value in _REV.findall(printed)]
+            revisions = [value.strip() for value in printed_revisions]
             expected_revision = sheets[path]
             accepted_revisions = ([expected_revision],) if expected_revision else ([], [''])
             if revisions not in accepted_revisions:

@@ -23,13 +23,16 @@ def popup(value):
     return 'ShM([\n' + ''.join('[' + json.dumps(s) + '],\n' for s in fields) + ']);'
 
 
-def make_pdf(specs, producer='KiCad PDF'):
+def make_pdf(specs, producer='KiCad PDF', footer=None):
     """Write a small owned PDF, including independent sheet labels and boxes."""
     objects = ['', '', f'<< /Producer ({producer}) >>',
                '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>']
     ids = []
     for sheet, rev, actions in specs:
         stream = f'BT /F1 12 Tf 15 90 Td (Sheet: {sheet}) Tj 0 -20 Td (Size: A Rev: {rev}) Tj ET'
+        if footer is not None:
+            stream = " ".join(f"BT /F1 6 Tf {x} {y} Td ({text}) Tj ET"
+                              for x, y, text in footer(sheet, rev))
         objects.append(f'<< /Length {len(stream)} >>\nstream\n{stream}\nendstream')
         content = len(objects)
         annots = []
@@ -71,10 +74,10 @@ def make_pdf(specs, producer='KiCad PDF'):
 
 
 class PDFFieldCompareTests(unittest.TestCase):
-    def result(self, specs, xml=XML):
+    def result(self, specs, xml=XML, footer=None):
         with TemporaryDirectory() as tmp:
             pdf_path, xml_path = (Path(tmp) / name for name in ('owned.pdf', 'owned.xml'))
-            pdf_path.write_bytes(make_pdf(specs))
+            pdf_path.write_bytes(make_pdf(specs, footer=footer))
             xml_path.write_text(xml, encoding='utf8')
             result = compare(pdf_path, xml_path)
         self.assertFalse(result['connectivity_verified'])
@@ -98,6 +101,32 @@ class PDFFieldCompareTests(unittest.TestCase):
             values = [f for f in result['fields'] if f['field'] == 'Value']
             self.assertEqual([f['status'] for f in values], [status, status])
             self.assertTrue(all(not f['boxes'] for f in values))
+
+    def test_positioned_footer_ignores_border_and_canvas_text(self):
+        def footer(sheet, rev):
+            return [(50, 125, 'Sheet: /Right/'),
+                    (108, 42, f'Sheet: {sheet}'), (175, 42, 'D'),
+                    (108, 34, 'File: owned.kicad_sch'),
+                    (108, 18, 'Size: A4'), (146, 18, f'Rev: {rev}')]
+
+        result = self.result([('/Left/', 'A', [popup('10k')])], footer=footer)
+        self.assertEqual(result['sheet_paths_seen'], ['/Left/'])
+        self.assertEqual(result['counts']['matched'], 2)
+        self.assertFalse(result['sheet_problems'])
+
+        for variant in ('missing', 'duplicate', 'wrong_revision'):
+            with self.subTest(variant=variant):
+                def mutated(sheet, rev):
+                    rows = footer(sheet, 'B' if variant == 'wrong_revision' else rev)
+                    if variant == 'missing':
+                        del rows[1]  # Only the misleading canvas label is left.
+                    if variant == 'duplicate':
+                        rows.append((108, 45, 'Sheet: /Right/'))
+                    return rows
+
+                result = self.result([('/Left/', 'A', [popup('10k')])], footer=mutated)
+                self.assertEqual(result['counts']['matched'], 0)
+                self.assertTrue(result['sheet_problems'])
 
     def test_blank_xml_revision_does_not_match_named_pdf_revision(self):
         left_blank = XML.replace("<rev>A</rev>", "<rev/>", 1)

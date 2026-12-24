@@ -43,3 +43,18 @@ test geometry-based footer segmentation on a separate owned fixture,
 including duplicate labels and a fake label in the drawing area, then
 verify with a different unseen project. No parser was changed in this
 bench.
+
+## Regression replay after the reader change
+
+A later implementation uses the aligned File, Size, Sheet and Rev labels
+of the standard title block and reads each local text run. An owned PDF
+test verifies that a misleading canvas label and a distant border mark
+on the same baseline do not supply identity. A missing or duplicate
+anchored sheet label and a wrong revision still refuse field matching.
+
+On the exact same AS3340 PDF/XML bytes, the revised reader matched
+134/136 fields with the independent geometry and found 0/136 with popups
+disabled, retaining the root sheet in both. The older eight regression
+reports remained byte-identical. The original diagnostic receipt above
+is unchanged; AS3340 is now a regression example, **not an unseen pass**
+for the updated implementation.
