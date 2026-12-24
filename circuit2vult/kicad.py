@@ -400,10 +400,31 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
     boundaries = {}
     for part in root.findall("components/comp"):
         ref = part.get("ref", "")
-        symbol = part.find("libsource")
+        ref_hint = ref[:64] + ("…" if len(ref) > 64 else "")
+        sources = part.findall("libsource")
+        if len(sources) > 1:
+            raise KiCadConversionBlocked(
+                "ambiguous_libsource", f"{ref_hint} has more than one direct KiCad library source.",
+                "Verify the component in the source schematic and re-export with one library source.",
+                reference=ref_hint,
+            )
+        symbol = sources[0] if sources else None
         library_symbol = (symbol.get("lib"), symbol.get("part")) if symbol is not None else (None, None)
         kind = library_symbol[1]
-        literal = (part.findtext("value") or "").strip()
+        values = part.findall("value")
+        if len(values) > 1:
+            raise KiCadConversionBlocked(
+                "ambiguous_value", f"{ref_hint} has more than one direct KiCad value.",
+                "Verify the component in the source schematic or BOM and re-export with one value.",
+                reference=ref_hint,
+            )
+        if values and len(values[0]):
+            raise KiCadConversionBlocked(
+                "invalid_value", f"{ref_hint} has nested markup in its KiCad value.",
+                "Verify the component in the source schematic or BOM and re-export with a plain value.",
+                reference=ref_hint,
+            )
+        literal = (values[0].text or "").strip() if values else ""
         if ref in parts or ref in boundaries:
             raise ValueError(f"Unsupported or duplicate KiCad reference: {ref}.")
         if (part.find(f"fields/field[@name='{BOUNDARY_FIELD}']") is not None

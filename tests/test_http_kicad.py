@@ -10,7 +10,7 @@ import unittest
 from unittest.mock import patch
 
 from app import ConverterHandler
-from test_kicad_import import RC
+from test_kicad_import import MALFORMED_RC_SCALARS, RC
 
 
 class HttpKiCadTest(unittest.TestCase):
@@ -24,11 +24,12 @@ class HttpKiCadTest(unittest.TestCase):
         cls.addClassCleanup(thread.join)
         cls.addClassCleanup(server.shutdown)
 
-    def upload(self, xml, status):
+    def upload(self, xml, status, path="/circuit2vult/circuit-graph",
+               mime="application/vnd.kicad.netlist+xml"):
         connection = HTTPConnection(*self.address, timeout=10)
         self.addCleanup(connection.close)
-        connection.request("POST", "/circuit2vult/circuit-graph", xml,
-                           {"Content-Type": "application/vnd.kicad.netlist+xml"})
+        connection.request("POST", path, xml,
+                           {"Content-Type": mime})
         response = connection.getresponse()
         data = response.read()
         self.assertEqual(response.status, status, data)
@@ -44,6 +45,28 @@ class HttpKiCadTest(unittest.TestCase):
         self.assertIn("r1 in out 10k", result["netlist"])
         self.assertEqual(result["graph"]["components"][0]["origin"]["pin_nets"],
                          {"1": "/OUT", "2": "/GND"})
+
+    def test_malformed_scalars_stay_topology_only_on_both_mounts(self):
+        for mount in ("", "/circuit2vult"):
+            graph_route = mount + "/circuit-graph"
+            export_route = mount + "/convert"
+            with self.subTest(mount=mount):
+                clean = json.loads(self.upload(RC, 200, graph_route))
+                self.assertIn("graph", clean)
+                self.assertIn("r1 in out 10k", clean["netlist"])
+                self.assertIn(b"fun filter_sample", self.upload(
+                    clean["netlist"].encode(), 200, export_route, "text/plain"))
+                self.assertIn(b"before exporting DSP", self.upload(RC, 422, export_route))
+                with patch("app.analyze_graph", side_effect=AssertionError("No projection for malformed scalar")):
+                    for xml, code, message in MALFORMED_RC_SCALARS:
+                        body = json.loads(self.upload(xml, 200, graph_route))
+                        self.assertEqual(set(body), {"native_topology", "message", "native_diagnostic"})
+                        self.assertEqual(body["native_topology"]["source_sha256"], sha256(xml).hexdigest())
+                        self.assertEqual(body["native_diagnostic"]["code"], code)
+                        self.assertIn(message, body["message"])
+                        self.assertEqual(body["native_diagnostic"]["reference"], "R1")
+                        self.assertIn("previous circuit remains active", body["message"])
+                        self.assertIn(b"before exporting DSP", self.upload(xml, 422, export_route))
 
     def test_native_annotated_drive_matches_spice_export(self):
         from circuit2vult.drive_upload import drive_artifacts
