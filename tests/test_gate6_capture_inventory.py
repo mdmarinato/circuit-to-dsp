@@ -45,3 +45,41 @@ class CaptureInventoryTest(TestCase):
             self.assertEqual(report["duplicate_bytes"], [[a, b]])
             self.assertEqual(set(report["invalid"]), {bad, empty, alias})
             self.assertTrue({missing, nominal, no_load} <= set(report["missing"]))
+
+    def test_opt_in_content_preflight_finds_short_ac_and_steps(self):
+        from unittest.mock import patch
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            short_ac, short_step, control = capture_names()[0], "step-r1.csv", capture_names()[-1]
+            (path / short_ac).write_bytes(b"time_s,in_v,out_v\n0,0,0\n0.000005,1,1\n0.000010,0,0\n")
+            (path / short_step).write_bytes(b"time_s,in_v,out_v\n0,0,0\n0.000001,1,0\n0.000002,1,1\n")
+            (path / control).write_bytes(b"time_s,in_v,out_v\n0,0,0\n0.000001,2,0\n0.000002,2,1\n")
+            old = inventory(path)
+            self.assertEqual(old["present_with_csv_header_count"], 3)
+            self.assertNotIn("capture_preflight", old)
+            report = inventory(path, check_samples=True)
+            results = report["capture_preflight"]
+            self.assertFalse(results["all_required_trials_readable"])
+            self.assertEqual(results["checked"], 3)
+            self.assertIn("20 cycles", results["invalid"][short_ac])
+            self.assertIn("2 ms before", results["invalid"][short_step])
+            self.assertIn("20 cycles", results["invalid"][control])
+            self.assertEqual(report["acceptance"], "not_assessed")
+            # Reject a check against different bytes even when the parser succeeds.
+            with patch("scripts.inspect_gate6_scope_csv.read_scope_capture",
+                       return_value=(b"changed", None, None, None, 1.0, 200000.0)):
+                report = inventory(path, check_samples=True)
+            self.assertIn("changed", report["capture_preflight"]["invalid"][short_ac])
+
+    def test_ac_preflight_uses_allowed_frequency_band_without_claiming_fit(self):
+        from scripts.check_gate6_capture_inventory import check_capture_samples
+        from unittest.mock import patch
+        raw = b"mock"
+        digest = sha256(raw).hexdigest()
+        name = "ac-100hz-800mvpp-r2.csv"
+        with patch("scripts.inspect_gate6_scope_csv.read_scope_capture",
+                   return_value=(raw, (1, 2, 3), None, None, .1995, 200000.0)):
+            report = check_capture_samples(Path(name), digest)
+        self.assertEqual(report["nominal_frequency_hz"], 100)
+        self.assertEqual(report["status"], "inspect_with_measured_frequency")
+        self.assertNotIn("gain_db", report)

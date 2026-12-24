@@ -108,6 +108,28 @@ or physical performance were validated. Keep the sidecar and run the
 acquired-capture checks below. The inventory always reports
 `acceptance: not_assessed`.
 
+### Optional sample preflight before disconnecting the bench
+
+After the frequency sweeps and step trials, use:
+
+```sh
+python -m scripts.check_gate6_capture_inventory ./normalized-trials --check-samples > trial-preflight.json
+```
+
+This checks the same 52 files, rechecks the bytes against the inventory
+digests, and reports the exact filename when a trial needs attention.
+AC preflight checks finite numeric rows, a nearly uniform time axis,
+the minimum sample rate, and whether 20 cycles *could* fit within the
+allowed frequency band. It does not use the filename as a measured
+frequency or calculate gain and phase; even a readable capture may be
+too short at its actual frequency. The step trials also go through the
+existing rising-step parser, including the required pre/post time window.
+Exit 1 means at least one required file or sample preflight failed.
+A successful preflight still says `acceptance: not_assessed`. It does
+not validate clipping, calibration, actual drive level, repeatability or
+the as-built model. Keep those checks for the individual acquisition
+and comparison below.
+
 ## Inspect an acquired AC CSV
 
 Preserve the original capture and its hash, then export the three numeric
