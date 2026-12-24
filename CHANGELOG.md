@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Group the existing Studio library into an accessible, responsive circuit atlas without adding a second catalog or a new loading path.
+
 - Qualify original Studio synth, dynamics and active-filter workflows with pinned Linux plugin hosts.
 - Extend native KiCad and bounded SPICE intake, with explicit port and load assumptions and inspection-only diagnostics when evidence is incomplete.
 - Keep the active circuit safe during unsuccessful uploads, A/B playback recovery and unverified offline feedback imports.

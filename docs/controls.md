@@ -2,7 +2,7 @@
 
 [Circuit2DSP](../README.md) · [Documentation](README.md)
 
-Choose a category in **Circuit library**, then select a circuit. All 15 entries open in the same bench with **Overview** selected in the Inspector. **Listen** and **Export Vult** follow the selection. Switching circuits stops the previous audio. Open **Validation** to check which evidence applies to the active circuit.
+Open **Circuit library** to browse the circuit atlas. Search or filter by category, then select a labelled circuit bubble to open its existing workspace. A check mark identifies the current circuit. The short label describes the model or reference available; it is not a hardware-validation badge. The atlas does not start audio or add another catalog. Press Enter on the single search result to open it; Escape closes the library. All 15 entries open in the same bench with **Overview** selected in the Inspector. **Listen** and **Export Vult** follow the selection. Switching circuits stops the previous audio. Open **Validation** to check which evidence applies to the active circuit.
 
 | Category | Circuits | What to check |
 | --- | --- | --- |
