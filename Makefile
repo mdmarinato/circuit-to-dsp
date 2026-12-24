@@ -54,3 +54,7 @@ FACTORY_BROWSER ?= chromium
 factory-check:
 	mkdir -p "$(dir $(FACTORY_OUT))"
 	$(PYTHON) scripts/check_factory_release.py --out "$(FACTORY_OUT)" --browser "$(FACTORY_BROWSER)"
+
+.PHONY: native-switch-browser-check
+native-switch-browser-check:
+	$(PYTHON) scripts/check_native_switch_browser.py
