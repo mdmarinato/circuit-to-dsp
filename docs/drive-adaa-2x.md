@@ -44,3 +44,32 @@ This warrants a separately reviewed causal streaming prototype, not default
 inclusion. It still needs startup/reset and block-boundary equivalence,
 withheld numerical stimuli, passband testing, measured CPU and a decision
 about the latency cost. No hardware equivalence was established.
+
+## Causal C99 stream experiment
+
+Run `python -m scripts.check_drive_adaa_2x_stream` to compile a local
+causal wrapper around the same generated ADAA and exact FIR coefficients.
+It changes no import, Studio or plugin path. Three periods of 512 frames
+are warmed from zero before comparing the fourth period with the
+periodic result at the identical sample indices. No adaptive alignment,
+phase correction or tuning is done. The two FIRs retain the same
+theoretical 127-frame group delay.
+
+The predeclared steady-state limit was 2 nV; the worst observed
+difference was 4.48 pV. The entire output, including startup, was
+byte-identical between one-sample, 64-frame and irregular partitions.
+Explicit reset makes a repeat byte-identical to the original and the
+separately tested silent input exactly zero. The controls show why this
+matters: skipping the warm-up changes the compared output by up to
+0.602 V, and skipping reset leaves up to 0.603 V of previous state in
+an otherwise silent probe. Both exceeded the declared 1 mV minimum for
+the negative controls. See the [numeric receipt](evidence/drive-adaa-2x-stream-91cc4b2.json).
+
+An optional `--time-local` prints separate diagnostics. One local run
+used 128 warm-up and 512 measured Python-to-C calls of 64 frames each:
+median 183.596 µs, observed maximum 376.407 µs. This is a wall-clock
+diagnostic of a specific isolated laboratory run, not CPU headroom
+qualification for a plugin, an audio callback or the browser. The default
+reproducible receipt omits timing. The test verifies state continuity,
+reset and numerical equivalence on existing probes, not hardware aliasing,
+an external holdout, or rollout readiness.
