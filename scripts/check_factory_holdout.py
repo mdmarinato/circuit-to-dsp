@@ -146,16 +146,22 @@ def summary(results, independent_external_holdout=False):
     negative = [r for r in results if r["expected_status"] == 422]
     durations = sorted(r["seconds"] for r in positive)
     p90 = durations[math.ceil(len(durations)*0.9)-1] if durations else None
+    positive_by_kind = {
+        kind: {"total": sum(r["profile"] == kind for r in positive),
+               "passed": sum(r["profile"] == kind and r["passed"] for r in positive)}
+        for kind in sorted(KINDS | {r["profile"] for r in positive})
+    }
     positives_passed = sum(r["passed"] for r in positive)
     pilots_passed = all(r["passed"] for r in results)
     negatives_passed = all(r["passed"] and not r["false_ready"] for r in negative)
     return {
         "positive_count": len(positive), "negative_count": len(negative),
-        "positives_passed": positives_passed, "false_ready": sum(r["false_ready"] for r in negative),
+        "positives_passed": positives_passed, "positive_by_kind": positive_by_kind,
+        "false_ready": sum(r["false_ready"] for r in negative),
         "positive_p90_seconds": p90, "pilot_pass": pilots_passed,
         "full_gate_pass": (
             independent_external_holdout and len(positive) >= 20 and len(negative) >= 10
-            and {r["profile"] for r in positive} >= KINDS
+            and all(positive_by_kind[kind]["passed"] for kind in KINDS)
             and positives_passed / len(positive) >= .90 and negatives_passed and p90 <= 120
         ),
     }

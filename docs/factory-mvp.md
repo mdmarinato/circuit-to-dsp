@@ -14,7 +14,7 @@ machine or hardware revision must remain labeled as such.
 | 5 | Broader active conversion | Verified locally | The [owned T-feedback amplifier](owned-t-feedback.md#gate-5-qualification) is a previously refused topology. The frozen load, ports and model were validated through actual export and an independent reference. Wrong polarity, unsupported models and a missing branch remain blocked. |
 | 6 | Measured signal agreement | Partial | Match the exact physical variant, stimulus, control settings and load; hold back data from fitting, specify frequency/linearity/time-domain error limits before testing. Report untouched devices/controls explicitly. The [exploratory bench](exploratory-source-bench.md) separates DC, simulated signal and physical records. The [measured-data intake](evidence/gate6-measurement-intake-2026-12-24.md) records why the recent external leads are not qualification data. |
 | 7 | Document/photo intake | Partial | Admit only explicitly validated profiles, with real paired documents/photos and distinct revision evidence. Report correct pin/net extraction separately from recognition and review. Inaccessible or ambiguous connections must remain unresolved, never exported by inference. The [input matrix](input-matrix.md) documents the limits. |
-| 8 | Independent unseen batch | Open | At least 20 eligible independent positive circuits across synth, compressor and effect, 18 of 20 or 90% pass with no netlist edits, p90 local intake at most 120 s, at least 10 negatives and zero false-ready exports. The pilot below does not meet this size or generality. Signal checks and installed-plugin acceptance are separate rows. |
+| 8 | Independent unseen batch | Open | At least 20 eligible independent positive circuits across synth, compressor and effect, 18 of 20 or 90% pass with no netlist edits and at least one passing positive per category, p90 local intake at most 120 s, at least 10 negatives and zero false-ready exports. The pilot below does not meet this size or generality. Signal checks and installed-plugin acceptance are separate rows. |
 | 9 | Real DAW acceptance | Open | On Linux, Windows and macOS, run real sessions against the exact installed artifact for every declared profile/format, with transport, controls, bypass where applicable, offline processing and project reopen. See the [DAW acceptance matrix](factory-daw-acceptance.md). |
 | 10 | Integrated candidate and distribution | Open | A clean frozen revision must pass required software and native tests and reproduce its package checksums. Release, Latest and production require explicit scoped authorization and separate verification. See [candidate packaging](factory-trial.md#candidate-packaging-gate). |
 
@@ -45,7 +45,9 @@ An expanded corpus must be frozen and reviewed externally before anyone may
 use the full gate flags. Do not increase its denominator by counting changed
 parameters, duplicate encodings or image transformations as independent
 designs. Use `--require-full-gate` for a qualification run; the bundled pilot
-must not pass that stricter gate.
+must not pass that stricter gate. Inspect `positive_by_kind` in the report:
+a passing aggregate cannot compensate for zero successes in any category.
+The runner does not verify the external provenance attestation.
 
 The fixture is replayed through both server mounts. A mounted replay never
 adds to the denominator; disagreement fails the case, and latency uses the

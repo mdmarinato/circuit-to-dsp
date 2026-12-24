@@ -50,3 +50,23 @@ class HoldoutRunner(TestCase):
         self.assertTrue(summary(expanded, True)["full_gate_pass"])
         expanded[-1]["false_ready"] = True
         self.assertFalse(summary(expanded, True)["full_gate_pass"])
+
+    def test_full_gate_requires_a_passing_positive_in_each_category(self):
+        effect = {"expected_status": 200, "profile": "effect", "seconds": 0.2,
+                  "passed": True, "false_ready": False}
+        negative = {**effect, "expected_status": 422}
+        synth = {**effect, "profile": "synth", "passed": False}
+        compressor = {**effect, "profile": "compressor", "passed": False}
+        results = [effect] * 18 + [synth, compressor] + [negative] * 10
+        metrics = summary(results, True)
+        self.assertEqual(metrics["positives_passed"], 18)
+        self.assertEqual(metrics["positive_by_kind"], {
+            "effect": {"total": 18, "passed": 18},
+            "synth": {"total": 1, "passed": 0},
+            "compressor": {"total": 1, "passed": 0},
+        })
+        self.assertFalse(metrics["full_gate_pass"])
+        synth["passed"] = True
+        self.assertFalse(summary(results, True)["full_gate_pass"])
+        compressor["passed"] = True
+        self.assertTrue(summary(results, True)["full_gate_pass"])
