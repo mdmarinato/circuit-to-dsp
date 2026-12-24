@@ -85,17 +85,38 @@
     const letter = 'abc'[i], container = document.createElement('div');
     container.className = 'pot';
     container.innerHTML = '<label for="pot-' + letter + '">' + name + '</label>' +
-      '<input id="pot-' + letter + '" type="range" aria-describedby="rate-' + letter + '">' +
+      '<div class="dial"><span class="dial-face" aria-hidden="true"></span>' +
+      '<input id="pot-' + letter + '" type="range" aria-describedby="rate-' + letter + '"></div>' +
       '<output for="pot-' + letter + '"></output><small id="rate-' + letter + '"></small>';
     const control = container.querySelector('input');
     Object.assign(control, {min, max, step, value});
     function refresh() {
       const label = control.value + ' ' + units;
+      container.querySelector('.dial').style.setProperty('--turn', (270 * (control.value - min) / (max - min) - 135) + 'deg');
       control.setAttribute('aria-valuetext', label);
       container.querySelector('output').value = label;
       const hz = liveKernels.Bmc011_wave_animator_lfo_rate(Number(control.value) * 1000);
       container.querySelector('small').textContent = hz.toFixed(2) + ' Hz nominal';
     }
+    // The native range remains the only control. The dial adds relative mouse/touch
+    // scrubbing without snapping when a musician grabs it at its current setting.
+    let drag;
+    control.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || drag || matchMedia('(forced-colors: active)').matches) return;
+      event.preventDefault();
+      control.focus({preventScroll:true});
+      control.setPointerCapture(event.pointerId);
+      drag = {id:event.pointerId, x:event.clientX, y:event.clientY, value:Number(control.value)};
+    });
+    control.addEventListener('pointermove', event => {
+      if (drag?.id !== event.pointerId) return;
+      const delta = (event.clientX - drag.x) + (drag.y - event.clientY);
+      const old = control.value;
+      control.value = Math.round((drag.value + delta * (max - min) / 180) / step) * step;
+      if (control.value !== old) control.dispatchEvent(new Event('input', {bubbles:true}));
+    });
+    function release(event) { if (drag?.id === event.pointerId) drag = undefined; }
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) control.addEventListener(type, release);
     control.addEventListener('input', () => { values[i] = Number(control.value); refresh(); update(); });
     refresh();
     $('pots').append(container);

@@ -17,11 +17,11 @@
   <h1>BMC011 Wave Animator</h1>
   <p>Hear how three slow triangles reshape a signal. Set their timing resistances, then inspect OUT or follow a modulation node.</p>
 </header>
-<section aria-labelledby="timing-title">
-  <h2 id="timing-title">Three timing pots</h2>
+<section class="timing-panel" aria-labelledby="timing-title">
+  <div class="row"><h2 id="timing-title">Timing controls</h2><p id="dial-help">Drag a knob, or focus it and use the arrow keys.</p></div>
   <div id="pots"></div>
 </section>
-<section aria-labelledby="probe-title">
+<section class="signal-panel" aria-labelledby="probe-title">
   <div class="row"><h2 id="probe-title">Signal probe</h2><label>Node <select id="probe"></select></label></div>
   <svg id="scope" viewBox="0 0 600 130" role="img" aria-label="First half-second peak envelope of the selected node on a scale from minus 11 to plus 11 volts">
     <path d="M0 65H600" class="axis"></path><path id="trace"></path>
@@ -39,6 +39,7 @@
 </section>
 <footer>
   <p>Nominal circuit model, not a hardware match claim. The separate local Linux plugin has fixed OUT and nominal pot settings; it does not expose these sliders.</p>
+  <a href="https://www.bartonmusicalcircuits.com/saw/pic.jpg">Barton’s original faceplate photo</a>
   <a href="https://www.bartonmusicalcircuits.com/saw/documentation.pdf">Barton’s schematic (PDF)</a>
   <a href="https://github.com/mdmarinato/circuit-to-dsp/blob/812e80d19b732d217a49c7e00cb2ead2bf1b127c/docs/bmc011.md#nominal-out-plugin-local-linux-preview">Model evidence and native plugin guide</a>
 </footer>

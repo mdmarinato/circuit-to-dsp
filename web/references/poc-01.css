@@ -9,10 +9,38 @@ h2{font-size:1.25rem}
 p{color:var(--muted);margin:.55rem 0}
 .label{color:var(--green);letter-spacing:.12em;font:600 .75rem/1.5 ui-monospace,monospace;margin-top:1.5rem}
 a{color:var(--green);overflow-wrap:anywhere;text-underline-offset:.25em}
-#pots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.75rem}
-.pot{border:1px solid var(--line);border-radius:.75rem;padding:.75rem;min-width:0}
+#pots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.timing-panel{border-top:2px solid #be905a;background:linear-gradient(160deg,#332c22,#201e18 65%)}
+#dial-help{font-size:.84rem;margin:0 0 .65rem}
+.pot{text-align:center;min-width:0;padding:.5rem .15rem}
+.pot + .pot{border-inline-start:1px solid var(--line)}
+.pot label{font-weight:650}
 .pot output,.pot small{display:block;font-variant-numeric:tabular-nums;color:var(--muted)}
-input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--green)}
+.pot output{color:var(--text);font-weight:650}
+.pot small{font-size:.78rem}
+.dial{isolation:isolate;position:relative;width:clamp(54px,18vw,112px);aspect-ratio:1;margin:.4rem auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 225deg,var(--line) 0 270deg,transparent 270deg)}
+.dial-face{width:90%;height:90%;border-radius:50%;display:grid;place-items:start center;transform:rotate(var(--turn));background:radial-gradient(circle,#eee2c8 0 65%,transparent 67%),repeating-conic-gradient(#c5a983 0deg 6deg,#796952 6deg 10deg);border:3px solid #aa8d68;box-shadow:0 2px 5px #0009}
+.dial-face::after{content:"";display:block;margin-top:8%;width:3px;height:23%;border-radius:3px;background:#392b20}
+.dial input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:grab;touch-action:none}
+.dial input:active{cursor:grabbing}
+.dial:has(input:focus-visible){outline:2px solid var(--green);outline-offset:3px}
+@media(forced-colors:active){
+ .dial{background:none}
+ .dial-face{display:none}
+ .dial input{opacity:1;cursor:auto}
+}
+@media(min-width:760px){
+ main{display:grid;grid-template-columns:minmax(225px,1fr) minmax(0,2.45fr);gap:1rem}
+ header,section:not(.timing-panel,.signal-panel),footer{grid-column:1/-1}
+ section{margin:0}
+ .timing-panel #pots{grid-template-columns:1fr}
+ .pot{display:grid;grid-template-columns:auto 1fr;gap:.1rem .65rem;align-content:center;text-align:left}
+ .pot label,.pot output,.pot small{grid-column:2}
+ .pot .dial{grid-column:1;grid-row:1/4;width:clamp(54px,8vw,68px);margin:0;align-self:center}
+ .pot + .pot{border-inline-start:0;border-block-start:1px solid var(--line)}
+ .signal-panel{display:flex;flex-direction:column}
+ .signal-panel #scope{flex:1;min-height:120px}
+}
 input[type=file]{display:block;max-width:100%;width:100%;min-height:44px}
 input::file-selector-button,button,select{font:inherit;color:inherit;background:#25392b;border:1px solid #506e59;border-radius:.5rem;padding:.45rem .75rem;min-height:44px}
 button[disabled]{opacity:.55}
