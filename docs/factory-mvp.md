@@ -47,3 +47,22 @@ must not pass that stricter gate.
 The fixture is replayed through both server mounts. A mounted replay never
 adds to the denominator; disagreement fails the case, and latency uses the
 slower mount for each input.
+
+## Actual external inputs: first effect stratum
+
+Three previously unreferenced CircuitJS filter files from one upstream source
+were frozen in the [analytical manifest](../external-holdout-meta/fx-freeze.json)
+before the comparator ran. Their original text bytes went through local graph
+intake and Vult export on both mounts. The resulting kernels matched the
+independent analytical responses at eight predefined frequencies per input;
+see the [observations](../external-holdout-meta/fx-observed.json). These are
+three effects from one upstream source, not six independent inputs, and not
+evidence for external synth and compressor coverage.
+
+The comparison used a bounded, longer lab impulse for the slow notch. A
+separate, shorter Python verification window may initially refuse it;
+the successful long lab result does not downgrade the tail threshold or
+prove behavior outside the eight comparison points. If this fixture is used
+to tune the verifier, it becomes a regression fixture rather than a new
+holdout for that verifier. Circuit files and compiled derivatives are not
+included.
