@@ -71,3 +71,24 @@ but retains finite modeled off-state leakage.
 No physical contact layout, unplugging transient, native switch projection,
 or relationship to the actual BMC037 circuit is claimed. The tested states
 do not change the production import/export boundary.
+
+The [owned contact transient](../tests/test_authored_switched_jack_transient.py)
+adds an explicit 100 nF capacitor across the 100 kΩ load at the tip. It drives
+a one-volt stiff source through 1 kΩ and a single SW contact with 1 mΩ on
+resistance and 1 TΩ off resistance. The test separates the control ramp
+from evidence of electrical contact: the current-related voltage at the
+common node flips near 1.06 ms (control rises through 0.6 V) and near 5.06 ms
+(control falls through 0.4 V), within 2 µs. The tip voltage does not jump at
+either transition; the independently solved RC response is checked at eight
+times across both transitions. Reversed control and a 10 kΩ substituted load
+both fail to produce the declared response.
+
+In a separate minimal two-resistor reproduction on libngspice 44.2, direct
+`.op` and `.tran` showed correct on/off contact voltages (about 0.990099 V and
+100 nV for a 1 V input), while direct `.ac` and the project AC helper both
+returned the off-state gain even with a 1 V DC input bias and a 1 V control
+bias. This is an observed behavior of that simulator setup, not a generalized
+statement about AC or a Circuit2DSP defect. The fixed-state resistor AC checks
+above remain a separate qualification. This transient is not a physical
+insertion model, contact bounce prediction, native import path or BMC037
+bench validation.
