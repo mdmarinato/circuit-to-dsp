@@ -52,3 +52,34 @@ quadratic interpolant is separate from the ngspice bench law and does not
 validate its parameters. It is not a blind new source, a lot/temperature or
 dynamic validation, evidence for the 2N4117, or a positive Gate 8 intake.
 No circuit conversion, audio, or plugin was produced.
+
+## Drain/source reversal: separate exploratory check
+
+The same specimen was also measured with the terminals swapped, as
+described in [the author's procedure](https://github.com/dvhx/jfet-model-maker/blob/3e1af0edcf7372a8dedda3b934eb3c130cfdaa83/README.md#measuring-vsdis-curves).
+Use the [unchanged reversed curve](https://github.com/dvhx/jfet-model-maker/blob/3e1af0edcf7372a8dedda3b934eb3c130cfdaa83/data/MMBFJ201/vsd_is_vgd_2.csv)
+(Git blob `9106d0573bef37cfa464dff957bdde9227752054`). Its header records
+25 °C, `R_meter = 10.2 MΩ`, and `VGD = −350 mV`. In the swapped wiring,
+positive `VSD = V_S − V_D` makes the original drain the lower-potential
+terminal; `VGD` therefore references the same electrical role as
+`VGS` in the forward test. Compare magnitudes, not a sign-flipped gate bias.
+
+Before fetching the full reversed curve, freeze the forward −350 mV
+coefficients above, using `v = VSD` and adding `v/R_meter` to predict
+the measured current magnitude. Include every positive literal sample
+within the forward fit's observed support (18–188 mV) and require at least
+three points. Do not interpolate, extrapolate, or refit. Passing requires
+`abs(I_pred − I_measured) <= max(0.10*abs(I_measured), 2e-6 A)` at every
+included sample. The 2 µA floor is a conservative reporting allowance
+(1 µA current and about 1 mV voltage printing resolution, with model slope
+below 1 mA/V), not a calibrated instrument uncertainty.
+
+Three of the 47 rows qualified, at 45, 93, and 165 mV. Signed errors were
+−0.1816%, −0.9128%, and +0.3345%, respectively. All three passed; the maximum
+absolute error was 0.9128%, or 0.5203 µA (5.203e−7 A).
+
+This comparison did not use the reversed curve to fit the approximation.
+It underwrites neither universal drain/source symmetry nor a prediction of
+swapped dynamic behavior. It covers one device at one gate bias and one
+temperature, on three low-voltage points, with no independent lot or source
+variation. No measurement rows are redistributed.
