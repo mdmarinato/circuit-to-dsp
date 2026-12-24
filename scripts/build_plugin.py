@@ -304,6 +304,15 @@ endif
 DPF_CLAP_SHA256 = "63096f529e6a7e51dc3cd47255e92d7f4769852e7b5a19bf728f6ff506b3fb3a"
 
 
+def require_clean_guarded_dpf(dpf):
+    tracked = subprocess.check_output([
+        "git", "-C", dpf, "status", "--porcelain=v1",
+        "--untracked-files=no", "--ignore-submodules=none",
+    ])
+    if tracked:
+        raise ValueError("Guarded CLAP builds require a DPF checkout with clean tracked files.")
+
+
 def install_clap_state_guard(local_dpf):
     source = local_dpf / "distrho/src/DistrhoPluginCLAP.cpp"
     body = source.read_bytes()
@@ -336,6 +345,8 @@ def build(source, dpf, output, stereo=False, editor=False, *, leveler=False, sch
     revision = subprocess.check_output(["git", "-C", dpf, "rev-parse", "HEAD"], text=True).strip()
     if revision != DPF_REV:
         raise ValueError(f"Use DPF revision {DPF_REV}.")
+    if schmitt or compressor:
+        require_clean_guarded_dpf(dpf)
     if editor and not (dpf / "dgl/src/pugl-upstream/include").is_dir():
         raise ValueError("Initialize the DPF pugl submodule before building the editor.")
     if editor and sys.platform.startswith("linux"):

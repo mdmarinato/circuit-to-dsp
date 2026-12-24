@@ -86,6 +86,10 @@ The Schmitt and feed-forward compressor builds now preflight the complete
 legacy CLAP state before delegating to the pinned DPF loader. The build
 checks the exact upstream CLAP source, applies the guard only in its private
 temporary SDK copy, and preserves the original DPF license and plugin IDs.
+Guarded builds reject staged or unstaged tracked SDK changes, including
+changes reported by Git in initialized submodules. Use a trusted fresh SDK
+checkout; this preflight does not audit untracked or ignored input files.
+The staging copy skips `.git`, `build`, and `bin`.
 The Schmitt's empty state and the compressor's three existing controls use
 unchanged save bytes. Other profiles and VST3 are outside this guard.
 
