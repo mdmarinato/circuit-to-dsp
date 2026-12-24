@@ -309,6 +309,48 @@ def check_rheostat_symbol(part, ref, symbol, lib_pins, declarations):
             raise ValueError(f"{ref} has an unsupported simulation override: {name}.")
 
 
+BOUNDARY_FIELD = "C2D.PassiveBoundary"
+BOUNDARY_ROLES = {"IN": "in", "OUT": "out", "GND": "return"}
+BOUNDARY_LABELS = {"in": {"IN", "VIN"}, "out": {"OUT", "VOUT"}, "return": {"GND", "0"}}
+BOUNDARY_SYMBOLS = {
+    ("Connector", "Conn_01x01_Pin"): (r"J[0-9]+", "Pin_1"),
+    ("Connector", "TestPoint"): (r"TP[0-9]+", "1"),
+}
+
+
+def passive_boundary(part, symbol, library, literal):
+    """Accept only a declared, unloaded single-contact marker."""
+    fields = part.findall(f"fields/field[@name='{BOUNDARY_FIELD}']")
+    properties = part.findall(f"property[@name='{BOUNDARY_FIELD}']")
+    if not fields and not properties:
+        return None
+    ref = part.get("ref", "")
+    declaration = BOUNDARY_SYMBOLS.get(symbol)
+    values = {field.get("value", field.text) for field in (*fields, *properties)}
+    if (declaration is None or len(fields) > 1 or len(properties) > 1
+            or len(values) != 1 or not values.issubset(BOUNDARY_ROLES)
+            or not re.fullmatch(declaration[0], ref)):
+        raise ValueError(f"{ref} requires a single explicit stock passive boundary declaration.")
+    role = BOUNDARY_ROLES[values.pop()]
+    name = declaration[1]
+    pins = [(pin.get("num"), pin.get("type"), pin.get("name", ""))
+            for lib in library for pin in lib.findall("pins/pin")]
+    instance_pins = [pin.get("num") for pin in part.findall("units/unit/pins/pin")]
+    if (len(library) != 1 or pins != [("1", "passive", name)]
+            or (instance_pins and instance_pins != ["1"])
+            or literal not in BOUNDARY_LABELS[role]):
+        raise ValueError(f"{ref} requires an exact stock one-pin declaration and matching value label.")
+    return role, name
+
+
+def reject_boundary_overrides(root):
+    for obj in (*root.findall("components/comp"), *root.findall("libparts/libpart")):
+        for field in (*obj.findall("fields/field"), *obj.findall("property")):
+            if (field.get("name", "").lower().startswith(("sim.", "spice_"))
+                    and (field.get("value") or field.text or "").strip()):
+                raise ValueError("Passive boundaries cannot include simulation overrides or an external load.")
+
+
 def read_kicad(data, *, custom_diodes=None, port_bindings=None):
     root = parse_kicad_xml(data)
     if root.tag != "export" or len(root.findall("design/sheet")) != 1:
@@ -325,14 +367,27 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
             lib_pins[key] = None if key in lib_pins else (pin.get("type"), pin.get("name", ""))
     parts, symbols, native_values = {}, {}, {}
     rheostat = None
+    boundaries = {}
     for part in root.findall("components/comp"):
         ref = part.get("ref", "")
         symbol = part.find("libsource")
         library_symbol = (symbol.get("lib"), symbol.get("part")) if symbol is not None else (None, None)
         kind = library_symbol[1]
         literal = (part.findtext("value") or "").strip()
-        if ref in parts:
+        if ref in parts or ref in boundaries:
             raise ValueError(f"Unsupported or duplicate KiCad reference: {ref}.")
+        if (part.find(f"fields/field[@name='{BOUNDARY_FIELD}']") is not None
+                or part.find(f"property[@name='{BOUNDARY_FIELD}']") is not None):
+            lib, name = library_symbol
+            library = [obj for obj in root.findall("libparts/libpart")
+                       if (obj.get("lib"), obj.get("part")) == (lib, name)]
+            decl = passive_boundary(part, library_symbol, library, literal)
+            if (part.find("property[@name='dnp']") is not None
+                    or any(decl[0] == role for role, *_ in boundaries.values())):
+                raise ValueError(f"{ref} is unpopulated or duplicates a passive boundary role.")
+            boundaries[ref] = (*decl, library_symbol)
+            symbols[ref] = library_symbol
+            continue
         if not re.fullmatch(r"(?:RV|[RCLOD])[0-9]+", ref):
             ref_hint = ref[:64] + ("…" if len(ref) > 64 else "")
             raise KiCadConversionBlocked(
@@ -378,6 +433,12 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
         if symbol is not None:
             symbols[ref] = library_symbol
 
+    if boundaries:
+        if not parts or any(ref[0] not in "RCL" or ref == rheostat or symbols[ref][0] != "Device"
+                            for ref in parts):
+            raise ValueError("Passive boundaries support only stock literal R, C and L circuits.")
+        reject_boundary_overrides(root)
+
     def matches_role(contact, expected):
         pin_type, name = expected
         function = contact.get("pinfunction", "")
@@ -404,9 +465,13 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
         for contact in contacts:
             ref, number = contact.get("ref"), contact.get("pin")
             key = (ref, number)
-            if ref not in parts or key in pins:
+            if (ref not in parts and ref not in boundaries) or key in pins:
                 raise ValueError(f"Unknown or duplicate KiCad pin: {ref}.{number}.")
-            if ref == rheostat:
+            if ref in boundaries:
+                if number != "1" or not matches_role(contact, ("passive", boundaries[ref][1])):
+                    raise ValueError(f"{ref} requires exactly one stock passive contact.")
+                counts[name] -= 1  # A marker cannot hide an open modeled net.
+            elif ref == rheostat:
                 if number not in POT_PINS or not matches_role(contact, ("passive", number)):
                     raise ValueError(f"Unrecognized potentiometer pin: {ref}.{number}.")
             elif ref.startswith("O"):
@@ -435,7 +500,28 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
     for ref, literal in parts.items():
         if literal is not None and pins[ref,"1"] == pins[ref,"3" if ref == rheostat else "2"]:
             raise ValueError(f"{ref} has both ends on one node.")
-    chosen = choose_port_nets(counts,port_bindings)
+    evidence = {}
+    if boundaries:
+        from_labels = {}
+        for net, count in counts.items():
+            if not count or not available_port(net):
+                raise ValueError(f"Passive boundary circuit contains an isolated or powered net: {net}.")
+            for role, labels in BOUNDARY_LABELS.items():
+                if net.removeprefix("/") in labels:
+                    if role in from_labels:
+                        raise ValueError(f"Ambiguous passive boundary role: {role}.")
+                    from_labels[role] = net
+        if set(from_labels) != set(ROLE_NODES) or (port_bindings is not None and port_bindings != from_labels):
+            raise ValueError("Passive boundaries require three unambiguous IN/VIN, OUT/VOUT and GND/0 nets.")
+        for ref, (role, _pin_name, symbol) in boundaries.items():
+            net = pins.get((ref, "1"))
+            if net != from_labels[role]:
+                raise ValueError(f"{ref}.1 does not match the declared passive boundary role.")
+            evidence[role] = {"reference": ref, "pin": "1", "net": net,
+                              "symbol": ":".join(symbol), "assumption": "unloaded"}
+        chosen = from_labels
+    else:
+        chosen = choose_port_nets(counts,port_bindings)
     ports = {name: ROLE_NODES[role] for role,name in chosen.items()}
     for name,size in counts.items():
         if name not in ports and size < 2:
@@ -479,6 +565,8 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
         ladder_source(graph)
     for part, origin in zip(graph["components"], origins, strict=True):
         part["origin"] = origin
-    if port_bindings is not None:
+    if evidence:
+        graph["native_passive_boundaries"] = evidence
+    if port_bindings is not None or evidence:
         graph["native_ports"] = {"bindings": chosen, "source_sha256": sha256(data).hexdigest()}
     return graph

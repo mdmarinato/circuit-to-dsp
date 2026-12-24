@@ -1,0 +1,27 @@
+# Explicit unloaded KiCad boundaries
+
+A stock `Connector:Conn_01x01_Pin` or `Connector:TestPoint` can serve as an
+**unloaded** boundary marker for an otherwise supported, single-sheet,
+stock literal R/C/L circuit. This is not an automatic recognition rule for
+all test points, and it does not infer an attached cable, probe, source
+impedance, load, or fixture. Put any circuit impedance you need in the
+schematic as supported electrical components.
+
+In KiCad, set the symbol field `C2D.PassiveBoundary` to `IN`, `OUT`, or
+`GND`. Use the matching symbol value and net label: `IN`/`VIN`,
+`OUT`/`VOUT`, or `GND`/`0`. Exactly three distinct role nets must be
+present, but they do not each require a physical marker. Export the
+schematic as KiCad XML. The projection requires corroborating stock pin 1
+metadata; missing, extra, conflicting, unconnected, or power contacts
+are not converted. Bare labels or simulation overrides do not qualify.
+The original contact, role, symbol, net and source digest remain in the
+graph as `native_passive_boundaries` and `native_ports`; markers are not
+electrical components in the generated circuit.
+
+The authored 6.8 kΩ/47 nF example in
+`tests/test_kicad_passive_boundary.py` is compared with an independently
+written ngspice deck at 64 points from 20 Hz to 20 kHz at 48 kHz with
+bilinear frequency mapping. The regression also changes the reference
+resistor by a factor of ten to confirm the comparator detects loading
+or behavior changes of that scale. This is a numerical verification of
+the stated ideal reference, not a bench measurement.
