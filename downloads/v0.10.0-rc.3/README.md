@@ -28,3 +28,6 @@ and the [local evidence index](https://github.com/mdmarinato/circuit-to-dsp/blob
 Verify the archive against `SHA256SUMS.txt` before using it. Hardware
 fidelity, broad photo conversion, and cross-platform DAW validation
 remain outside this release's evidence.
+
+[Install and verify](https://github.com/mdmarinato/circuit-to-dsp/blob/v0.10.0-rc.3/docs/install.md) ·
+[Studio controls](https://github.com/mdmarinato/circuit-to-dsp/blob/v0.10.0-rc.3/docs/controls.md)
