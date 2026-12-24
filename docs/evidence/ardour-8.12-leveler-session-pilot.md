@@ -99,9 +99,35 @@ state **Off**. This establishes envelope storage and interpolation,
 not parameter application during playback or render. The earlier
 immediate-save negative control was not changed.
 
+## Wet control during silent transport
+
+A copy of the envelope snapshot was opened in four fresh processes.
+Three set the Wet control's automation state to **Play** through
+`Processor:to_automatable()` and `AutomationControl:set_automation_state`;
+one kept it **Off**. There was no media, connected track input, or
+export. At each probe the reported transport frame was unchanged
+before and after both reads. The Ardour automation control and the
+host-visible VST3 value agreed within `1e-6`.
+
+| Verified transport cursor (frames at 48 kHz) | Play, observed range across 3 runs | Off, observed |
+| ---: | ---: | ---: |
+| 1024 | 0.515625000–0.520833313 | 1.0 |
+| 2048 | 0.729166687–0.734375000 | 1.0 |
+| 3072 | 0.750000000 | 1.0 |
+
+An independent log check required both mid-ramp reads to be increasing
+and within their respective 1024-frame forward curve windows, then
+the settled value to be within `1e-6` of 0.75. The Off run stayed at
+1.0 at all observed frames. These are asynchronous host observations,
+not exact per-sample values at the cursor. The
+[Ardour VST3 getter](https://github.com/Ardour/ardour/blob/8.12/libs/ardour/vst3_plugin.cc)
+returns the host's shadow parameter via the controller's value mapping;
+it does not inspect plugin DSP state or output. The cloned snapshot
+was byte-identical to the original after testing.
+
 **Still open:** this did not render or examine any audio, verify mono
-routing with a signal, repeat/reset, apply automation during processing,
-exercise an editor,
+routing with a signal, repeat/reset, demonstrate that automation changes
+the rendered audio, exercise an editor,
 check 44.1/96 kHz bypass, or test another DAW, OS or format. No native
 package or media was published. Gate 9 remains open; next, render an
 owned nonmusical reference through the saved/reopened project and compare
