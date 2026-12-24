@@ -1,5 +1,11 @@
 """Check the supported subset of passive CircuitJS drawings."""
+import json
+from http.client import HTTPConnection
+from http.server import HTTPServer
+from threading import Thread
 import unittest
+
+from app import ConverterHandler
 
 from circuit2dsp.circuitjs import passive_lines
 from circuit2dsp.converter import analyze_netlist
@@ -29,3 +35,45 @@ class CircuitJSTests(unittest.TestCase):
                        FILTER.replace("w 20 0", "w 21 0")):
             with self.subTest(source=source), self.assertRaises(ValueError):
                 passive_lines(source)
+
+
+    def test_studio_typed_native_passive_matches_plain_text(self):
+        with HTTPServer(("127.0.0.1", 0), ConverterHandler) as server:
+            worker = Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            try:
+                def upload(path, raw, content_type):
+                    connection = HTTPConnection(*server.server_address, timeout=8)
+                    try:
+                        connection.request("POST", path, raw, {"Content-Type": content_type})
+                        response = connection.getresponse()
+                        return response.status, response.read()
+                    finally:
+                        connection.close()
+
+                typed = "application/vnd.circuitjs.text"
+                for mount in ("", "/circuit2vult"):
+                    with self.subTest(mount=mount):
+                        graph = mount + "/circuit-graph"
+                        raw = FILTER.encode()
+                        status, expected = upload(graph, raw, "text/plain")
+                        self.assertEqual(status, 200, expected)
+                        observed, body = upload(graph, raw, typed)
+                        self.assertEqual(observed, 200, body)
+                        result = json.loads(body)
+                        self.assertEqual(result, json.loads(expected))
+                        self.assertIn("r1 in out 4700", result["netlist"])
+                        status, compiled = upload(
+                            mount + "/convert", result["netlist"].encode(), "text/plain")
+                        self.assertEqual(status, 200, compiled)
+                        for path, refused in (
+                            (graph, raw.replace(b"47e-9 0", b"47e-9 1")),
+                            (graph, b"R1 in out 4700\nC1 out 0 47n"),
+                            (mount + "/convert", raw),
+                        ):
+                            status, body = upload(path, refused, typed)
+                            self.assertEqual(status, 422, body)
+                            self.assertNotIn(b'"vult"', body)
+            finally:
+                server.shutdown()
+                worker.join()

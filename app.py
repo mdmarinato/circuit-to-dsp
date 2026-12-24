@@ -433,7 +433,17 @@ class ConverterHandler(BaseHTTPRequestHandler):
             mime = self.headers.get_content_type()
             if mime in {"application/vnd.circuitjs.ctz", "application/vnd.circuitjs.text"}:
                 if route != "/circuit-graph":
-                    raise ValueError("Open the CircuitJS oscillator in Studio to generate audio and exports.")
+                    raise ValueError("Open the CircuitJS drawing in Studio before exporting DSP.")
+                if mime == "application/vnd.circuitjs.text" and data.startswith(b"$ "):
+                    # Use the same strict passive grammar as a .txt upload.
+                    # Never reinterpret non-CircuitJS text as a SPICE netlist.
+                    try:
+                        passive_graph = read_uploaded_netlist(data)
+                    except ValueError:
+                        pass  # A supported oscillator still has its own strict parser.
+                    else:
+                        self.reply_graph(passive_graph)
+                        return
                 self.reply_json(200, circuitjs_oscillator_artifacts(
                     data, compressed=mime == "application/vnd.circuitjs.ctz"))
                 return
