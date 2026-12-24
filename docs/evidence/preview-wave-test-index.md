@@ -1,0 +1,21 @@
+# Preview evidence index
+
+This index describes a pending Circuit2DSP preview wave. The public baseline
+when this handoff was prepared was `28009073faa299764e88d120adfb9c54a6f7fa8a`.
+Evidence below is tied to the named tested trees; it is not a claim that all
+raw logs are published or that each later commit inherits every result.
+
+| Scope | Recorded evidence | Limit |
+| --- | --- | --- |
+| Broad nonbrowser regression | `51f34d8baca0fb01aaeee2d4ba9761825b02e76e`: 559 serial tests, 2 explicit skips, 351.225 s; 26/26 automatic export checks and separate factory software qualification. See [factory coverage and receipts](../factory-package-provenance.md). | Not a full browser, DAW or hardware qualification. |
+| Faster first feedback | Four isolated shards on the same `51f34d8` tree ran the same 559 IDs once, with the same two skip IDs, in 150.626 s in one observed pilot. | Different concurrent load; not a general benchmark or evidence of equivalent test ordering. Serial release gate unchanged. |
+| Later focused gate | `ff0ba7995e44bebf1b353efa8de97f8e71ffd0d5`: [27 KiCad and 16 numerical diagnostics](../../scripts/check_focus.py), spelling out their narrow scope; Markdown links checked; [3 negative runner regressions](../../tests/test_check_focus.py). The local archives were matched by independent Git-byte replay. | The focused tests and package replay do not constitute a new full serial run. |
+| Native KiCad ambiguity | [Importer checks](../../tests/test_kicad_import.py) and [both HTTP mounts](../../tests/test_http_kicad.py): ambiguous scalar fields stay topology-only rather than producing an export. | Does not qualify new component families or turn PDF/photo recognition into proof of wiring. |
+| Numerical drive | [Periodic stimulus holdout](drive-adaa-2x-stimulus-holdout-2800907.json), [nonperiodic edge results](drive-adaa-2x-nonperiodic-edges-eb928465.json), and [nonfinite output rejection tests](../../tests/test_drive_adaa_2x_stream_finite.py). | Authored offline numerical tests, not a realtime, physical or product-audio qualification. |
+| Timing and target precision | [Alternating-clock transport lab](../alternating-clock-transport.md) and [binary32 zero-input falsifier](../biquad-target-precision.md). | Token transport and rounded state examples are not a hardware BBD or a certificate for every emitted kernel. |
+| DAW persistence | [Ardour 8.12 pilot](ardour-8.12-leveler-session-pilot.md): eight silent stages, including save/reopen, envelope storage and Play/Off control checks. [Renoise VST3 procedure](../factory-daw-acceptance.md) is an unexecuted second-OS candidate. | No audio rendered or assessed, no full Gate 9. |
+
+Chromium coverage for the pending wave is incomplete. DAW signal rendering and
+full saved-session acceptance, independent physical measures, and production
+readiness are not established by these results. The full gate and the focused
+runner deliberately remain separate.
