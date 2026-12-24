@@ -58,6 +58,32 @@ The tag-shaped argument is a version check only: the packaging script
 does not create a tag. Audit bundles stay local. Neither checkout nor
 packaging runs the server or a DAW.
 
+## Keep a local checkpoint between stages
+
+Use one private evidence directory per attempt, outside the checkout. Keep
+the exact commit and tree, UTC time, and pre/post worktree status (including
+untracked files). Record them at the actual stage boundaries; a clean
+checkout recovered later does not supply missing evidence for an earlier run.
+Use a trusted Git environment, with repository-selection overrides unset.
+
+Preserve the original files, not only their checksums:
+
+| Stage | Keep | What it establishes |
+| --- | --- | --- |
+| Verification | Unmodified `make verify` log; SHA-256; recorded exit status and a separate `DONE` marker written only after exit 0 | The recorded invocation completed successfully, if source identity also matches |
+| Factory checks | Entire output directory, including `qualification.json` and the named logs | The exact scope, status, and checks in the receipt; `software_only` stays software-only |
+| Package (if built) | Both source archives, standalone files, `SHA256SUMS.txt`, and the archive checker's JSON report | Verification of those local bytes if the report confirms the same commit/tree; not authorization to publish |
+
+Also keep a SHA-256 manifest of the checkpoint files, excluding the new
+manifest itself. Save snapshots to approved private storage that survives
+machine recreation; don't publish them, and review logs for sensitive data
+before transfer. Do not invent a completion marker from a log line such as
+`OK`, because that can belong to just one subprocess. Missing files, unknown
+exit status, in-progress stages, or mismatched identity mean **partial**:
+list the missing evidence and do not promote the attempt to qualified. A
+complete checkpoint preserves the underlying gates; it does not replace
+them or imply hardware, DAW, or distribution qualification.
+
 ## Opt-in POC 01 local preview
 
 For private file-browser testing from a trusted checkout, emit a neutral
