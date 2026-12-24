@@ -52,7 +52,11 @@ opaque device lines. Those XML cases still require a supported DSP model.
 net names, including opaque KiCad names like `Net-_L1-Pad1_`. The graph
 download records the SHA-256 of the original bytes, not a hash of its
 normalized netlist. SPICE scale factors are unchanged: use `Meg` for
-mega and bare `M` or `m` for milli.
+mega and bare `M` or `m` for milli. This KiCad-style reader also accepts
+bounded scientific literals such as `1e-7` and `1.0E+4`, without changing
+the original value tokens in the audit. It normalizes only the projected
+netlist; suffixes combined with exponents and expressions are refused.
+This is notation support, not support for additional device models.
 
 ## One strapped potentiometer in an RC ladder
 

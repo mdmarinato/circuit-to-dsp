@@ -65,6 +65,29 @@ class KiCadStyleSpice(unittest.TestCase):
             self.assertEqual(part["value"],ohms)
             self.assertEqual(part["origin"]["value_label"],raw.decode())
 
+    def test_scientific_values_open_without_editing_native_input(self):
+        original = RC.replace(b"100n", b"1e-7").replace(b"10k", b"1.0E+4")
+        control = RC.replace(b"100n", b"0.0000001").replace(b"10k", b"10000")
+        for mount in ("", "/circuit2vult"):
+            with self.subTest(mount=mount):
+                view = json.loads(self.upload(mount + "/circuit-graph", original))
+                graph = view["graph"]
+                self.assertEqual(graph["native_spice"]["source_sha256"], sha256(original).hexdigest())
+                self.assertEqual([p["origin"]["value_label"] for p in graph["components"]],
+                                 ["1e-7", "1.0E+4"])
+                self.assertEqual([p["origin"]["line"] for p in graph["components"]], [2, 3])
+                self.assertEqual([p["value"] for p in graph["components"]], [1e-7, 10000.0])
+                self.assertEqual(view["netlist"], to_netlist(read_kicad_style_spice(control)))
+                standard = self.upload(mount + "/convert", control)
+                self.assertEqual(self.upload(mount + "/convert", original), standard)
+                self.assertEqual(self.upload(mount + "/convert", view["netlist"].encode()), standard)
+
+    def test_scientific_notation_does_not_enable_expressions_or_outsize_values(self):
+        for value in (b"0e-7", b"-1e-7", b"1e-999", b"1e999", b"1e7k",
+                      b"1e+2/4", b"{1e-7}", b"1e", b"1e-7\x00", b"1e-0000000007"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                read_kicad_style_spice(RC.replace(b"100n", value))
+
     def test_untrusted_envelope_cannot_fall_through_to_generic_parser(self):
         negatives=(
             RC.replace(b".end\n",b""),
