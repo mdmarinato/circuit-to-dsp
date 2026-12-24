@@ -75,6 +75,9 @@ class DiodeTests(TestCase):
                 self.assertEqual(result.teste, "tran")
                 report = result.detalhes
                 self.assertNotIn("dc_points", report)
+                self.assertEqual(report["input_reconstruction"], "linear_pwl")
+                self.assertEqual(report["reference_origin"], "ngspice_same_normalized_netlist")
+                self.assertEqual(report["zoh_validation"], "not_run")
                 self.assertEqual(set(report["runs"]), {"sine_burst", "bipolar_ramp"})
                 self.assertEqual(report["samples_per_run"] - report["release_start_sample"], 96)
                 for row in report["runs"].values():

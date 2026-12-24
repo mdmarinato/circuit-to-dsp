@@ -1046,6 +1046,13 @@ async function main() {
     await page.waitForFunction(()=>validation!==null);
     assert.deepEqual(await page.evaluate(()=>[validation.fidelity,validation.dc_points?.length]),["Passed",0]);
     assert.match(await page.innerText("#scope-note"),/Transient ramp/);
+    const rampGate = page.locator("#gates summary").filter({hasText:"Ramp agreement"});
+    assert.match(await rampGate.innerText(), /Ramp agreement\s*Passed/);
+    await rampGate.focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await rampGate.locator("..").evaluate(el => el.open), true);
+    assert.match(await rampGate.locator("..").innerText(), /201-sample ramp from rest at 48 kHz.*browser vs compiled Vult only.*SPICE, zero-order hold \(ZOH\) and hardware not tested/);
+    assert.equal(await page.locator("#gates summary").filter({hasText:"Fidelity"}).count(), 0);
     const textCircuit = "R1 in out 10k\nC1 out 0 100n\n";
     for (const [name, data] of [
       ["example.txt", textCircuit],

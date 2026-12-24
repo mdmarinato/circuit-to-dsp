@@ -364,6 +364,9 @@ def compare_reactive_diodes(name, deck, source):
         passou=all(r["passed"] for r in runs.values()),
         detalhes={"model": "diode_network", "temperature_c": 27, "sample_rate_hz": rate,
                   "stimulus": "IN to OUT, zero state per run, 1 V peak PWL at 48 kHz, no alignment or gain fit",
+                  "input_reconstruction": "linear_pwl",
+                  "reference_origin": "ngspice_same_normalized_netlist",
+                  "zoh_validation": "not_run",
                   "samples_per_run": len(inputs["sine_burst"]), "release_start_sample": 384,
                   "limits": TRANSIENT_LIMITS, "runs": runs, "netlist_sha256": digest(deck.encode()),
                   "source_sha256": digest(source.encode()), "kernel_sha256": kernel_hash})

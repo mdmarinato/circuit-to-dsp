@@ -309,6 +309,7 @@ function plotTransfer(points){
   for(const [input,output] of points)g.lineTo(x(input),y(output));
   g.stroke();
 }
+const rampScope = 'One 201-sample ramp from rest at 48 kHz · browser vs compiled Vult only. SPICE, zero-order hold (ZOH) and hardware not tested.';
 function validateTransfer(v,baseline,rendered){
   v.max_error_v=baseline.reduce((max,y,i)=>Math.max(max,Math.abs(y-rendered[i])),0);
   v.limits={browser_v:1e-6,spice_v:1e-5};
@@ -319,7 +320,12 @@ function validateTransfer(v,baseline,rendered){
   v.scope=matched?'Browser, compiled Vult and ngspice DC':'Browser and compiled Vult only';
   const ok=v.max_error_v<=v.limits.browser_v && v.dc_points.every(p=>Math.abs(p.error_v)<=v.limits.spice_v);
   v.fidelity=ok?'Passed':'Failed';
-  v.detail='Browser vs Vult · peak '+(dynamicPort()?'ramp':'DC sweep')+' error '+v.max_error_v.toExponential(2)+' V. '+
+  if(dynamicPort()){
+    v.scope=rampScope;
+    v.detail=rampScope+' Peak ramp error '+v.max_error_v.toExponential(2)+' V.';
+    return;
+  }
+  v.detail='Browser vs Vult · peak DC sweep error '+v.max_error_v.toExponential(2)+' V. '+
     (matched?'Vult vs ngspice · 9 DC points, peak error '+
       Math.max(...v.dc_points.map(p=>Math.abs(p.error_v))).toExponential(2)+' V.':'SPICE not tested.');
 }
@@ -440,7 +446,7 @@ function invalidateAnalysis({preserveSavedRuns=false}={}) {
   if(dynamicPort()){
     $('#response').setAttribute('aria-label','Transient ramp from minus one to plus one volt');
     $('#response-note').textContent='201 consecutive samples at 48 kHz, starting from rest. Capacitor charge affects this curve.';
-    $('#scope-note').textContent='Transient ramp from −1 to +1 V. Validation checks the browser against compiled Vult only.';
+    $('#scope-note').textContent='Transient ramp from −1 to +1 V. '+rampScope;
   }
   if (C.some(isPot))
     $('#scope-note').textContent += ' VR sets the resistance from 1% to 100%. Export keeps this setting.';
@@ -455,7 +461,7 @@ function gateRows() {
     ['Connectivity', 'Review', 'Confirm terminals and nets in Components.'],
     ['Simulation', v?.simulation || 'Not tested', diodeNetwork()?'201 finite OUT voltages from −1 to +1 V.':'Finite 8,192-sample OUT impulse at 48 kHz.'],
     ['Compilation', v?.compilation || 'Not tested', 'Vult compiler and filter initialization.'],
-    ['Fidelity', v?.fidelity || 'Not tested', v?.detail || 'Run validation for numerical limits.'],
+    [dynamicPort() ? 'Ramp agreement' : 'Fidelity', v?.fidelity || 'Not tested', v?.detail || (dynamicPort() ? rampScope : 'Run validation for numerical limits.')],
     ['Hardware', comparisonEvidence?.mode==='hardware' ? 'Review' : 'Not tested', 'Requires calibrated paired recordings.']
   ];
 }
