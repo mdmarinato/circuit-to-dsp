@@ -106,3 +106,25 @@ check 44.1/96 kHz bypass, or test another DAW, OS or format. No native
 package or media was published. Gate 9 remains open; next, render an
 owned nonmusical reference through the saved/reopened project and compare
 it, then qualify automation and the rate boundary separately.
+
+### Repeat the same narrow smoke
+
+Using the trusted preprovisioned 8.12 executables, libraries, and owned
+leveler bundle described above:
+
+```sh
+python scripts/check_ardour_leveler_session.py \
+  --ardlua "$ARDOUR_DLL_PATH/luasession" \
+  --scanner "$ARDOUR_DLL_PATH/ardour-vst3-scanner" \
+  --bundle "$BUILD/C2tworeservoirleveler5160d68d.vst3" \
+  --out "$SCRATCH/new-session-smoke"
+```
+
+The output directory must not exist. The wrapper stages the bundle
+there, gives each process the same private HOME and XDG directories,
+and retains logs, the session and a SHA-256 receipt. This isolates
+preferences, not the operating system: use only trusted binaries and a
+trusted bundle. A zero exit alone is not success. Saved/reopened
+markers follow assertions and session close, and the scanner must
+report the expected UID. The wrapper uses an empty mono track and does
+not render. A passing receipt qualifies only the partial scope above.
