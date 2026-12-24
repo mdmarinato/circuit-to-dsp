@@ -18,7 +18,13 @@ function checkTargets() {
   const horizontalOverflow = [modal, entries, document.documentElement]
     .filter(element => element.scrollWidth - element.clientWidth > 1)
     .map(element => element.id || element.tagName);
-  return {targets, horizontalOverflow};
+  return {
+    targets, horizontalOverflow,
+    shellOverflow: modal.scrollHeight - modal.clientHeight,
+    catalogOverflows: entries.scrollHeight > entries.clientHeight,
+    footerVisible: modal.querySelector('.library-footer').getBoundingClientRect().bottom
+      <= modal.getBoundingClientRect().bottom,
+  };
 }
 
 async function check(browser, width) {
@@ -68,6 +74,11 @@ async function check(browser, width) {
     assert.ok((await current.innerText()).includes(initial));
     const sizes = await page.evaluate(checkTargets);
     assert.deepEqual(sizes.horizontalOverflow, [], 'Library must fit without horizontal scrolling');
+    if (width === 360) {
+      assert.ok(sizes.catalogOverflows, 'Long catalog still has its own scroll region');
+      assert.ok(sizes.shellOverflow <= 1, 'Collapsed mobile library only needs the catalog scrollbar');
+      assert.ok(sizes.footerVisible, 'Library actions stay visible under the catalog');
+    }
     for (const item of sizes.targets) {
       assert.ok(item.width >= 44 && item.height >= 44, JSON.stringify(item));
       assert.equal(item.animations, 0, `reduced-motion bubble ${item.id}`);
@@ -135,6 +146,7 @@ async function check(browser, width) {
       route: address.protocol === 'file:' ? 'file://' : address.pathname,
       width, catalogModels: catalog.length,
       checkedTargetCount: sizes.targets.length, minimumTargetHeight: Math.min(...sizes.targets.map(t => t.height)),
+      shellOverflow: sizes.shellOverflow, footerVisible: sizes.footerVisible,
       axeViolations: violations.length, discoveryRequests: discoveryRequests.length, importState: 'recognized', autoplay: false,
     }));
   } finally { await page.close(); }

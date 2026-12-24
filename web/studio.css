@@ -327,7 +327,14 @@ input[type=checkbox] { accent-color:var(--a); }
 @media(max-width:480px){
   .part-actions > * { width:100% }
   #library { max-height:94dvh; padding:14px }
+  #library[open] { display:flex; flex-direction:column }
+  #library > :not(#entries) { flex:none }
+  /* Keep the catalog, not the whole dialog, scrolling at usual phone heights.
+     Preserve a readable list before allowing outer scroll on shorter screens. */
   #entries { max-height:40dvh }
+  #entries:has(.circuit-cluster + .circuit-cluster, .circuit-bubble:nth-child(3)) {
+    min-height:min(11rem,36dvh)
+  }
 }
 #overview .btn { text-decoration:none }
 
