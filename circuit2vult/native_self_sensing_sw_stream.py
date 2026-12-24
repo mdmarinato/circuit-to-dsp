@@ -1,6 +1,7 @@
 """Emit a causal C99 numerical probe for the strict one-node voltage lab."""
 
 from argparse import ArgumentParser
+from math import exp, expm1
 from pathlib import Path
 
 from .native_self_sensing_sw import MAX_BYTES, inspect
@@ -9,6 +10,16 @@ from .native_self_sensing_sw_c99 import RATES
 
 
 def emit_stream_c(raw, rate):
+    """Retain the original exact-per-aperture implementation."""
+    return _emit_stream_c(raw, rate, False)
+
+
+def emit_stream_recurrence_c(raw, rate):
+    """Emit an independent, bounded interior-recurrence variant for comparison only."""
+    return _emit_stream_c(raw, rate, True)
+
+
+def _emit_stream_c(raw, rate, recurrence):
     if type(rate) is not int or rate not in RATES:
         raise ValueError("Choose 44100, 48000, or 96000 Hz.")
     report = inspect(raw)
@@ -19,7 +30,41 @@ def emit_stream_c(raw, rate):
     taps = fir()[:257]
     tap_source = ",\n".join("    " + ", ".join(repr(float(x)) for x in taps[i:i+4])
                             for i in range(0, 257, 4))
-    return f"""/* C99 causal numeric capacitor-voltage probe, {rate} Hz, no audio.
+    variant_fields = variant_constants = variant_reset = variant_suffix = ""
+    variant_partial = variant_switch = variant_fast_path = ""
+    if recurrence:
+        dt = 1 / (8 * rate)
+        taus = [q["off_tau_s"], q["on_tau_s"], q["off_tau_s"]]
+        decay = ", ".join(repr(exp(-dt / t)) for t in taus)
+        weight = ", ".join(repr(-t * expm1(-dt / t)) for t in taus)
+        variant_suffix = " (bounded interior recurrence)"
+        variant_fields = "    double interior_offset_v;\n    unsigned interiors;\n"
+        variant_constants = (f"static const double full_decay[] = {{ {decay} }};\n"
+                             f"static const double full_weight[] = {{ {weight} }};\n")
+        variant_reset = "    s->interior_offset_v = baseline[0] - equilibrium[0];\n    s->interiors = 0;\n"
+        variant_partial = """            s->interior_offset_v = (baseline[phase] - equilibrium[phase]) *
+                exp(-s->elapsed / tau[phase]);
+            s->interiors = 0;
+"""
+        variant_switch = """        s->interior_offset_v = baseline[s->phase] - equilibrium[s->phase];
+        s->interiors = 0;
+"""
+        variant_fast_path = """    const unsigned interior = s->phase;
+    if (dt == aperture && dt < duration[interior] - s->elapsed) {
+        if (s->interiors == 256) {
+            s->interior_offset_v = (baseline[interior] - equilibrium[interior]) *
+                exp(-s->elapsed / tau[interior]);
+            s->interiors = 0;
+        }
+        const double area = equilibrium[interior] * aperture +
+            s->interior_offset_v * full_weight[interior];
+        s->interior_offset_v *= full_decay[interior];
+        ++s->interiors;
+        s->elapsed += dt;
+        return area;
+    }
+"""
+    return f"""/* C99 causal numeric capacitor-voltage probe, {rate} Hz, no audio{variant_suffix}.
  * Input SHA-256: {report['source_sha256']}
  * Output n represents aperture-centered time (n-32)/rate.
  * Output n is available after input aperture end (n+1/16)/rate.
@@ -35,7 +80,7 @@ typedef struct {{
     unsigned head;
     unsigned phase;
     unsigned started;
-}} c2d_sw_stream_state;
+{variant_fields}}} c2d_sw_stream_state;
 
 static const double coefficients[257] = {{
 {tap_source}
@@ -45,7 +90,7 @@ static const double baseline[] = {{ {q['initial_v']!r}, {q['upper_v']!r}, {q['lo
 static const double equilibrium[] = {{ {q['off_equilibrium_v']!r}, {q['on_equilibrium_v']!r}, {q['off_equilibrium_v']!r} }};
 static const double tau[] = {{ {q['off_tau_s']!r}, {q['on_tau_s']!r}, {q['off_tau_s']!r} }};
 static const double aperture = 1.0 / ({rate}.0 * 8.0);
-
+{variant_constants}
 size_t c2d_sw_stream_state_bytes(void) {{
     return sizeof(c2d_sw_stream_state);
 }}
@@ -56,7 +101,7 @@ void c2d_sw_stream_reset(c2d_sw_stream_state *s) {{
     s->head = 0;
     s->phase = 0;
     s->started = 0;
-}}
+{variant_reset}}}
 
 static double segment_area(unsigned phase, double offset, double dt) {{
     const double diff = baseline[phase] - equilibrium[phase];
@@ -65,7 +110,7 @@ static double segment_area(unsigned phase, double offset, double dt) {{
 }}
 
 static double aperture_integral(c2d_sw_stream_state *s, double dt) {{
-    double result = 0.0;
+{variant_fast_path}    double result = 0.0;
     /* The validated period is >=64 apertures. This bounds each aperture
        to at most two boundaries and thus at most three pieces. */
     for (unsigned piece = 0; piece < 3 && dt > 0.0; ++piece) {{
@@ -74,13 +119,13 @@ static double aperture_integral(c2d_sw_stream_state *s, double dt) {{
         if (dt < left) {{
             result += segment_area(phase, s->elapsed, dt);
             s->elapsed += dt;
-            break;
+{variant_partial}            break;
         }}
         result += segment_area(phase, s->elapsed, left);
         dt -= left;
         s->elapsed = 0.0;
         s->phase = phase == 1 ? 2 : 1;
-    }}
+{variant_switch}    }}
     return result;
 }}
 

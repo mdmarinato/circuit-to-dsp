@@ -260,3 +260,44 @@ The product export decision remains held.
 ```sh
 PYTHONPATH=. python scripts/check_self_sensing_sw_clock_density.py --dune-literal /path/to/unaltered-dune-literal.cir
 ```
+
+### Optional interior recurrence (isolated comparison)
+
+An optional numerical C99 variant precomputes the fixed full-aperture
+decay and its integral for each phase. For a full aperture strictly inside
+one phase it multiplies the voltage offset from equilibrium by the fixed
+decay and integrates it with the fixed weight. Threshold and partial
+apertures still use the exact original exponential integral. The offset is
+re-anchored from exact phase time at boundaries, after a partial aperture,
+and after at most 256 full interior updates. Phase timing and FIR history
+indexing are unchanged. This entry point does not replace the original
+emitter (the default emitted C for the exact Dune bytes remained
+byte-identical at all three rates), and nothing in Studio invokes it.
+
+The [frozen acceptance criteria](evidence/self-sensing-sw-recurrence-preregister.json)
+allow a 2 nV variant-to-baseline delta, a 20 nV variant-to-offline delta,
+and require at least 10% lower median thread CPU time at each rate. The
+[matched Dune comparison](evidence/self-sensing-sw-recurrence.json)
+alternated 750 warmed groups of 16 calls to each implementation (64 frames
+per call), compiled in the same `-O2` translation unit. Output voltages
+remained within 65 fV of baseline at every rate, and phase, elapsed time
+and history index agreed at every group boundary.
+
+| Rate | Original / variant group CPU median (µs) | Median CPU reduction |
+| ---: | ---: | ---: |
+| 44,100 | 328.82 / 246.06 | 25.17% |
+| 48,000 | 335.78 / 245.53 | 26.88% |
+| 96,000 | 336.19 / 245.38 | 27.01% |
+
+State grew from 8,232 to 8,248 bytes on this host; no heap was introduced.
+Tests also compare against the previous offline probe on authored narrow,
+wide, sub-aperture, and slower re-anchor cases, including reset, split blocks,
+and refusal paths. These lower typical compute costs are an offline
+observation, not a deadline proof. The earlier per-call deadline evidence
+still applies to the unqualified product envelope; the batched comparison
+does not resolve individual latency tails. Keep product export held.
+
+```sh
+PYTHONPATH=tests:. python -m unittest test_self_sensing_stream_recurrence
+PYTHONPATH=. python scripts/check_self_sensing_sw_recurrence.py --dune-literal /path/to/unaltered-dune-literal.cir
+```

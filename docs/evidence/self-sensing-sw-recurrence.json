@@ -1,0 +1,205 @@
+{
+  "historical_source_sha256": "a39f88eb62cd9e994acba310c56000217e0713633c7169535df76cd210271aef",
+  "host": {
+    "cpu_models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "architecture": "x86_64",
+    "kernel_release": "6.18.64",
+    "allowed_logical_cpus": 9,
+    "cpu_affinity_pinned_by_harness": false,
+    "representative_cpu_frequency_khz": {
+      "base": null,
+      "reported_max": null
+    },
+    "representative_cpu_governor": null,
+    "monotonic_clock_resolution_s": 1e-09,
+    "thread_cpu_clock_resolution_s": 1e-09
+  },
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "comparison": "same -O2 translation unit; alternate order; CPU and monotonic paired by group",
+  "local_comparison_gates_pass": true,
+  "product_release_held": true,
+  "rates": [
+    {
+      "rate_hz": 44100,
+      "block_frames": 64,
+      "group_calls": 16,
+      "groups": 750,
+      "warmup_blocks": 512,
+      "group_budget_us": 23219.954648526076,
+      "exact": {
+        "wall": {
+          "p50_us": 329.02,
+          "p95_us": 403.6275,
+          "p99_us": 479.50861999999984,
+          "p99_9_us": 618.7520990000041,
+          "max_us": 653.093,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 328.8245,
+          "p95_us": 401.00854999999996,
+          "p99_us": 462.8201599999999,
+          "p99_9_us": 597.3070180000011,
+          "max_us": 606.683,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 172.89799999999997,
+        "wall_p99_below_half_budget": true
+      },
+      "variant": {
+        "wall": {
+          "p50_us": 246.2355,
+          "p95_us": 315.1056499999999,
+          "p99_us": 435.5028899999998,
+          "p99_9_us": 872.2178170000446,
+          "max_us": 1243.772,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 246.0565,
+          "p95_us": 311.6011,
+          "p99_us": 405.82491999999985,
+          "p99_9_us": 620.4176210000152,
+          "max_us": 746.902,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 941.9019999999999,
+        "wall_p99_below_half_budget": true
+      },
+      "median_thread_cpu_gain_fraction": 0.25170873824791035,
+      "variant_max_abs_delta_v": 2.708944180085382e-14,
+      "exact_state_bytes": 8232,
+      "variant_state_bytes": 8248,
+      "original_emitted_c_sha256": "271b1c0ccd8ad406bbea49e560da857745928e6407cce0e26d036589689f65f4",
+      "phase_head_elapsed_equal_every_group": true
+    },
+    {
+      "rate_hz": 48000,
+      "block_frames": 64,
+      "group_calls": 16,
+      "groups": 750,
+      "warmup_blocks": 512,
+      "group_budget_us": 21333.333333333332,
+      "exact": {
+        "wall": {
+          "p50_us": 336.086,
+          "p95_us": 373.187,
+          "p99_us": 513.0378499999999,
+          "p99_9_us": 812.1533970000651,
+          "max_us": 1353.416,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 335.78,
+          "p95_us": 372.803,
+          "p99_us": 509.81243,
+          "p99_9_us": 811.4326740000649,
+          "max_us": 1351.592,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 21.88100000000003,
+        "wall_p99_below_half_budget": true
+      },
+      "variant": {
+        "wall": {
+          "p50_us": 245.78,
+          "p95_us": 289.28105,
+          "p99_us": 429.27040999999997,
+          "p99_9_us": 560.0901760000237,
+          "max_us": 757.209,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 245.53050000000002,
+          "p95_us": 288.05454999999995,
+          "p99_us": 428.64750999999995,
+          "p99_9_us": 559.5480910000236,
+          "max_us": 756.416,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 29.769000000000005,
+        "wall_p99_below_half_budget": true
+      },
+      "median_thread_cpu_gain_fraction": 0.2687756864613734,
+      "variant_max_abs_delta_v": 6.483702463810914e-14,
+      "exact_state_bytes": 8232,
+      "variant_state_bytes": 8248,
+      "original_emitted_c_sha256": "422d07237366d27722fd53c9d481bea45fe7aad6ecc2f9605e0d45252e9ca2da",
+      "phase_head_elapsed_equal_every_group": true
+    },
+    {
+      "rate_hz": 96000,
+      "block_frames": 64,
+      "group_calls": 16,
+      "groups": 750,
+      "warmup_blocks": 512,
+      "group_budget_us": 10666.666666666666,
+      "exact": {
+        "wall": {
+          "p50_us": 336.456,
+          "p95_us": 447.4421999999999,
+          "p99_us": 766.6246899999996,
+          "p99_9_us": 2783.2809460000103,
+          "max_us": 2870.499,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 336.18600000000004,
+          "p95_us": 447.00279999999987,
+          "p99_us": 766.1171899999997,
+          "p99_9_us": 2782.8366040000105,
+          "max_us": 2870.173,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 95.69,
+        "wall_p99_below_half_budget": true
+      },
+      "variant": {
+        "wall": {
+          "p50_us": 245.5745,
+          "p95_us": 358.1182499999998,
+          "p99_us": 1439.7745199999943,
+          "p99_9_us": 2743.812819000064,
+          "max_us": 3276.029,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 245.3755,
+          "p95_us": 354.83019999999993,
+          "p99_us": 1439.3086199999943,
+          "p99_9_us": 2737.242272000062,
+          "max_us": 3251.26,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 277.82400000000007,
+        "wall_p99_below_half_budget": true
+      },
+      "median_thread_cpu_gain_fraction": 0.27011981462642715,
+      "variant_max_abs_delta_v": 3.4638958368304884e-14,
+      "exact_state_bytes": 8232,
+      "variant_state_bytes": 8248,
+      "original_emitted_c_sha256": "99054ce02d8fe1f8a5293910da2631ebd41dcc82ad50f2f1e77797961c87cf53",
+      "phase_head_elapsed_equal_every_group": true
+    }
+  ]
+}
