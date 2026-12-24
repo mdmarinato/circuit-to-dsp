@@ -211,3 +211,42 @@ This is **host insert-state persistence**, not proof of the plugin's
 internal sample-rate bypass or of signal passthrough on either route.
 No media or render was produced; Gate 9's signal-based rate boundary
 remains pending.
+
+### In-memory signal-path probe at 44.1, 48 and 96 kHz
+
+The opt-in `--numeric-rate-probe` runs a real Ardour 8.12 mono transport
+through the exact same staged VST3 module before saving and after reopening
+in a new process. It inserts a numerical source (constant, exactly
+representable 0.5) before the VST3 and a meter after it. The meter reads
+block minimum and maximum and writes zero to the track output; the Dummy
+backend has no physical output. The empty sessions contain no source or
+recorded media. The smoke checks actual and nominal rates, all three controls,
+transport advancement, exact module mapping, saved route order and active
+state. It verifies that reopening did not change the snapshot.
+
+Run the same command above with `--numeric-rate-probe`. The saved values
+are Wet 0.5, Input gain 0.75 and Output gain 0.625. The observed last
+processed block was:
+
+| Rate and host insert state | Before save | After reopen |
+| --- | ---: | ---: |
+| 48 kHz, enabled | 0.20593–0.20616 | 0.20095–0.20100 |
+| 48 kHz, bypassed by host | 0.5 | 0.5 |
+| 44.1 kHz, enabled | 0.5 | 0.5 |
+| 96 kHz, enabled | 0.5 | 0.5 |
+
+The 48 kHz enabled case must remain visibly distinct from bypass. The other
+cases must preserve 0.5 exactly. These are constant-value probes, not
+sample-by-sample parity or proof of unchanged processing for arbitrary
+signals. The output of the 48 kHz active probe depends on when the meter
+is read, so the two values are not expected to be identical. The receipt
+stores the actual last-block bounds and observed cumulative meter frames.
+
+An unprimed control that disabled the insert **before** setting the controls
+passed the numerical bypass check but failed control readback after reopen.
+The repeatable smoke therefore applies controls while enabled, runs
+transport, and then disables the insert before the bypass measurement and
+save. This is an Ardour workflow observation, not a fix to the VST3 or a
+cross-host claim. No DAW media render, plugin editor, transport automation
+effect on signal, another DAW/OS, or hardware was qualified. Gate 9 remains
+open.

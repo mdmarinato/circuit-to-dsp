@@ -87,6 +87,42 @@ def check_envelope_snapshot(path):
         raise ValueError("Expected the two saved Wet points at frames 0 and 2400.")
 
 
+NUMERIC_CASES = ((48000, "active"), (48000, "host-bypass"), (44100, "active"), (96000, "active"))
+
+
+def numeric_trace(log, phase, rate, mode):
+    lines = [line.split() for line in log.splitlines() if line.startswith("C2D_NUMERIC ")]
+    if (len(lines) != 1 or len(lines[0]) != 7
+            or lines[0][:4] != ["C2D_NUMERIC", phase, mode, str(rate)]):
+        raise ValueError("Expected one numerical observation for the declared Ardour case.")
+    count, low, high = (int(lines[0][4]), float(lines[0][5]), float(lines[0][6]))
+    if not (8192 <= count <= 1_000_000 and 0 < low <= high <= 1):
+        raise ValueError("Missing, nonfinite or implausible numerical probe values.")
+    # The exact, representable input is 0.5. At 48 kHz the enabled plugin
+    # must apply the leveler; both host bypass and internal off-rate bypass
+    # must preserve it. This checks a DC probe, not full DSP parity.
+    if mode == "active" and rate == 48000:
+        if not (0.1 < low <= high < 0.4):
+            raise ValueError("Enabled 48 kHz DSP did not differ from bypass.")
+    elif not (low == high == 0.5):
+        raise ValueError("Bypass did not preserve the test value.")
+    return {"cumulative_probe_frames": count, "last_block_min": low, "last_block_max": high}
+
+
+def verify_numeric_snapshot(path, mode, rate):
+    root = XML.parse(path).getroot()
+    route = root.find(f"./Routes/Route[@name='LevelerProbe']")
+    if route is None or root.get("sample-rate") != str(rate) or root.findall("./Sources/Source"):
+        raise ValueError("Expected the owned numerical test route with no media.")
+    plugins = [p for p in route.findall("./Processor") if p.get("type") in ("luaproc", "vst3")]
+    if [(p.get("type"), p.get("name"), p.get("active")) for p in plugins] != [
+        ("luaproc", "C2D Numeric Source", "1"),
+        ("vst3", NAME, "1" if mode == "active" else "0"),
+        ("luaproc", "C2D Numeric Sink", "1"),
+    ] or plugins[1].get("unique-id") != UID:
+        raise ValueError("The saved processor chain or host enable state changed.")
+
+
 def module_identity(module):
     """Return digest and file identity for a single regular Linux module."""
     import stat
@@ -108,6 +144,8 @@ def main():
         cli.add_argument(f"--{name}", type=Path, required=True)
     cli.add_argument("--wet-play-off", action="store_true",
                      help="Also test Wet automation control reads in empty Dummy sessions.")
+    cli.add_argument("--numeric-rate-probe", action="store_true",
+                     help="Measure an in-memory DC probe at three rates before and after reopening.")
     cli.add_argument("--module-sha256",
                      help="Require this independently recorded SHA-256 before launching Ardour.")
     args = cli.parse_args()
@@ -229,6 +267,35 @@ def main():
                         name, command,
                         overlay={"C2D_SESSION_ROOT": str(case), "C2D_ENVELOPE_MODE": mode},
                         verify=verify)
+    numeric = {}
+    if args.numeric_rate_probe:
+        data = out / "numeric-data"
+        shutil.copytree(LUA / "numeric_dsp", data / "scripts")
+        command = [ardlua, "-X", LUA / "numeric.lua"]
+        for rate, mode in NUMERIC_CASES:
+            case = f"numeric_{rate}_{mode}"
+            case_dir = out / case
+            snapshot = case_dir / "leveler.ardour"
+            overlay = {"ARDOUR_DATA_PATH": str(data), "C2D_SESSION_ROOT": str(case_dir),
+                       "C2D_NUMERIC_MODE": mode, "C2D_NUMERIC_RATE": str(rate)}
+            for phase in ("save", "reopen"):
+                step = f"{case}_{phase}"
+                checks[step] = {"status": "not_run"}
+                if checks["reopen"]["status"] != "passed" or (
+                        phase == "reopen" and checks[f"{case}_save"]["status"] != "passed"):
+                    continue
+                saved_digest = sha256(snapshot.read_bytes()).hexdigest() if phase == "reopen" else None
+
+                def verify(log):
+                    values = numeric_trace(log, phase, rate, mode)
+                    verify_numeric_snapshot(snapshot, mode, rate)
+                    actual_digest = sha256(snapshot.read_bytes()).hexdigest()
+                    if saved_digest is not None and actual_digest != saved_digest:
+                        raise ValueError("Reopening altered the saved snapshot.")
+                    numeric[step] = values | {"snapshot_sha256": actual_digest}
+
+                checks[step] = stage(step, command, overlay=overlay | {"C2D_NUMERIC_PHASE": phase},
+                                     verify=verify)
     ok = all(c["status"] == "passed" for c in checks.values())
     result = {
         "status": "passed" if ok else "failed",
@@ -246,10 +313,15 @@ def main():
         "checks": checks,
     }
     if args.wet_play_off:
-        result["envelope_sha256"] = (sha256(snapshot.read_bytes()).hexdigest()
+        result["envelope_sha256"] = (sha256((out / "envelope" / "leveler.ardour").read_bytes()).hexdigest()
                                      if checks["envelope_save"]["status"] == "passed" else None)
         result["scope"] += "; Wet envelope persistence and host-visible Play/Off observations"
         result["not_tested"][2] = "automation effect on rendered audio or sample-accurate timing"
+    if args.numeric_rate_probe:
+        result["numeric_rate_probe"] = numeric
+        result["scope"] += "; in-memory mono DC probe before/after reopen at 44.1/48/96 kHz"
+        result["not_tested"].remove("audio routing")
+        result["not_tested"][-1] = "other DAWs, formats, operating systems, or signal paths"
     (out / "receipt.json").write_text(json.dumps(result, indent=2) + "\n")
     print(f"Ardour session smoke: {result['status']} (partial qualification).")
     return 0 if ok else 1

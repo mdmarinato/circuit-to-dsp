@@ -6,7 +6,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 
-from scripts.check_ardour_leveler_session import NAME, UID, envelope_trace, module_identity
+from scripts.check_ardour_leveler_session import NAME, UID, envelope_trace, module_identity, numeric_trace
 
 
 def trace(mode, values):
@@ -64,6 +64,30 @@ class ArdourTraceTests(unittest.TestCase):
         for log in (PLAY.replace(UID, "0" * 32), PLAY.replace("48000", "44100")):
             with self.subTest(log=log), self.assertRaises(ValueError):
                 envelope_trace(log, "Play")
+
+
+class ArdourNumericTraceTests(unittest.TestCase):
+    def test_three_distinct_behaviors(self):
+        for rate, mode, level in (
+            (48000, "active", ".205"),
+            (48000, "host-bypass", ".5"),
+            (44100, "active", ".5"),
+            (96000, "active", ".5"),
+        ):
+            line = f"C2D_NUMERIC reopen {mode} {rate} 19200 {level} {level}"
+            self.assertEqual(numeric_trace(line, "reopen", rate, mode)["last_block_min"], float(level))
+
+    def test_no_false_pass_on_silence_stale_probe_or_wrong_level(self):
+        prefix = "C2D_NUMERIC reopen active 48000 "
+        for body in ("19200 0 0", "100 .205 .205", "19200 .5 .5",
+                     "19200 nan nan", "19200 .3 .2", "19200 .205"):
+            with self.subTest(body=body), self.assertRaises(ValueError):
+                numeric_trace(prefix + body, "reopen", 48000, "active")
+        line = prefix + "19200 .205 .205"
+        with self.assertRaises(ValueError):
+            numeric_trace(line + "\n" + line, "reopen", 48000, "active")
+        with self.assertRaises(ValueError):
+            numeric_trace(line, "reopen", 44100, "active")
 
 
 class ArdourModuleIdentityTests(unittest.TestCase):
