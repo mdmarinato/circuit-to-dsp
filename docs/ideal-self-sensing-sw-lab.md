@@ -65,3 +65,44 @@ for the exact bytes between its R string quotes, without an appended newline.
 The report-only path gives its analytical steady frequency as 1168.376 Hz.
 Neither this report nor the authored offline fixture closes external
 conversion qualification (Gate 8).
+
+## Offline C99 numeric probe candidate
+
+The separate command below reinspects the exact native SPICE bytes. It emits
+C99 source to stdout, without running SPICE. It is not a Studio export route.
+
+```sh
+python -m circuit2vult.native_self_sensing_sw_c99 /path/to/strict-native.cir --sample-rate 48000
+C2D_SW_NUMERIC_EVIDENCE=1 PYTHONPATH=tests:. python -m unittest test_native_self_sensing_sw_c99
+```
+
+The C99 API uses caller-owned `c2d_sw_state`, initialized by
+`c2d_sw_reset`, and `c2d_sw_process` writes voltage and switch-state samples
+into caller-owned arrays. The first sample is exactly the intended initial
+condition; state persists across blocks. Representable threshold events use
+the post-transition switch state. The closed form preserves time across
+thresholds between samples; at most one period wrap is possible in each
+sample. There is no dynamic allocation, event iteration or dependence on
+block length. Identical block splits are checked on the same compiled build,
+not promised bit-for-bit across different math libraries.
+
+The only rates are 44.1, 48 and 96 kHz. The period must cover at least eight
+samples, each dwell must be at least one thousandth of a sample, and startup
+and period must be at most 60 s. Unsupported loads and ambiguous native
+syntax still fail before emission. These checks are numerical guardrails:
+this is raw ideal sampling without bandlimiting or oversampling. The
+switch-state edge is discontinuous, the capacitor voltage has slope changes,
+and a sufficiently short dwell may be invisible in the sampled state.
+No claim of alias-free sound, measured device fidelity, real-time scheduling,
+or plug-in qualification follows from this test. Gate 8 remains open.
+
+For the two authored numerical cases (270 and 4400 ohm RON), the C99
+pointwise maximum error against the independent analytic voltage was
+1.44 pV across all three sample rates. Against the independently transcribed
+ngspice deck (3 ns ceiling and explicit tolerances over the local transient),
+maximum first-close difference was 2.60 ns, maximum individual period
+difference 25.9 ns, and maximum continuous extremum difference 0.106 mV.
+The maximum direct sampled-voltage difference was 18.4 mV in the faster
+discharge case. The wider discharge case also verifies every observed
+switch transition brackets its ngspice reference within one sample. That
+sampled transition claim is intentionally not made for the narrow case.
