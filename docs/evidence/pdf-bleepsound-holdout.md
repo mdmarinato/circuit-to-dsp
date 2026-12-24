@@ -23,3 +23,22 @@ disabled-popups control. Record refusal or an engine disagreement without
 adjusting the parser or inputs. This only assesses literal field review,
 not electrical topology, conversion, audio, the full Gate 7, or Gate 8.
 Do not add any third-party schematic, drawing or netlist to the repository.
+
+## Result
+
+The [receipt](pdf-bleepsound-holdout.json) records all four sheet paths and
+exact agreement on all 508 field outcomes and locations across the two
+PDF exports. The normal export matched 242/254 (95.3%), with 12 missing
+and no conflicts. Disabling popups retained the four sheet paths and
+matched 0/254. The earlier reader also matched 242/254 on this design, so
+this is independent non-regression evidence for the updated reader, not
+a coverage gain on this document. The AS3340 regression remains the
+separate demonstration of recovered coverage.
+
+To replay on the three exact exported files, name them `bleepsound.xml`,
+`bleepsound.pdf` and `bleepsound-no-popups.pdf` in one directory. From
+the repository root:
+
+```sh
+python -c 'from pathlib import Path; from scripts.check_pdf_hotspot_engines import check; print(check(Path("exports"), "bleepsound", sheets=4))'
+```

@@ -25,7 +25,9 @@ version are separate from this development line.
   named revision but the XML is blank. In the frozen flat-hierarchy export,
   clearing only the revision of `/pic_programmer/` blocked 110 previously
   matching fields without changing the other pages. The eight original
-  cross-engine reports remain byte-identical. This is field review only.
+  cross-engine reports remain byte-identical. The updated reader also passed
+  the [unseen BleepSound field review](pdf-bleepsound-holdout.md). This is
+  field review only.
 
 Run both focused suites and the bundled pilot:
 
