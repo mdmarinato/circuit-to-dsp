@@ -102,12 +102,12 @@ def solve(raw, *, c99_rate=None):
 
 def c99_probe(rate, inserted, removed, times, supply, series, closed, opened, off, on,
               tau_off, tau_on, digest):
-    if type(rate) is not int or not 48000 <= rate <= 500000:
-        raise ValueError("Numeric C99 rate must be an integer from 48000 to 500000.")
+    if type(rate) is not int or not 44100 <= rate <= 500000:
+        raise ValueError("Numeric C99 rate must be an integer from 44100 to 500000.")
 
     def frame(seconds):
         index = round(seconds * rate)
-        if abs(seconds * rate - index) > 1e-9:
+        if seconds != index / rate:
             raise ValueError("C99 requires every event and probe on the fixed sample grid; no rounding.")
         return index
 

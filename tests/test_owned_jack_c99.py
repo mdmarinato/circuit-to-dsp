@@ -1,6 +1,7 @@
 """Compile and verify the numeric-only C99 output from the strict jack CLI."""
 import io
 import json
+import math
 import os
 from pathlib import Path
 import shutil
@@ -58,6 +59,45 @@ class OwnedJackC99Tests(unittest.TestCase):
                 np.testing.assert_allclose(sampled[:, out_col],
                                            np.interp(sampled[:, 0], direct[:, 0], direct[:, spice_col]),
                                            atol=1e-4, rtol=0)
+
+    def test_adjacent_binary64_times_are_not_silently_snapped(self):
+        for rate in (44100, RATE):
+            # Canonical times are the nearest binary64 values of exact n/rate.
+            exact = {"insert": 2 / rate, "remove": 6 / rate}
+            base = json.loads(FIXTURE.read_bytes())
+            base["events"] = [{"time_s": exact["insert"], "state": "inserted"},
+                              {"time_s": exact["remove"], "state": "removed"}]
+            base["times_s"] = [1 / rate, exact["insert"], exact["remove"]]
+            with TemporaryDirectory() as temporary:
+                path = Path(temporary) / "edge.json"
+                path.write_text(json.dumps(base))
+                product = cli(path, "--c99-rate", rate)
+                self.assertEqual(product.returncode, 0, product.stderr)
+                source = path.with_suffix(".c")
+                executable = path.with_suffix(".exe")
+                source.write_bytes(product.stdout)
+                subprocess.run([CC, "-std=c99", "-pedantic", "-Wall", "-Wextra", "-Werror",
+                                str(source), "-o", str(executable)], check=True, timeout=15)
+                output = subprocess.check_output([executable], timeout=5)
+                np.testing.assert_array_equal(np.loadtxt(io.BytesIO(output), delimiter=",")[:, 1],
+                                              (0, 1, 0))
+                states = json.loads(cli(path).stdout)["samples"]
+                self.assertEqual([r["declared_state"] for r in states],
+                                 ["removed", "inserted", "removed"])
+                for field in ("event", "probe"):
+                    for toward in (-math.inf, math.inf):
+                        with self.subTest(rate=rate, field=field, toward=toward):
+                            candidate = json.loads(json.dumps(base))
+                            adjacent = math.nextafter(exact["insert"], toward)
+                            if field == "event":
+                                candidate["events"][0]["time_s"] = adjacent
+                            else:
+                                candidate["times_s"][1] = adjacent
+                            path.write_text(json.dumps(candidate))
+                            refused = cli(path, "--c99-rate", rate)
+                            self.assertNotEqual(refused.returncode, 0)
+                            self.assertEqual(refused.stdout, b"")
+                            self.assertIn(b"fixed sample grid", refused.stderr)
 
     def test_off_grid_and_out_of_range_are_refused_without_source(self):
         for rate, reason in ((48000, b"fixed sample grid"), (500001, b"must be an integer")):
