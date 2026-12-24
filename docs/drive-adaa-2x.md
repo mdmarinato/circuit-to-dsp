@@ -73,3 +73,34 @@ qualification for a plugin, an audio callback or the browser. The default
 reproducible receipt omits timing. The test verifies state continuity,
 reset and numerical equivalence on existing probes, not hardware aliasing,
 an external holdout, or rollout readiness.
+
+## Predeclared new numeric probes
+
+Run `python -m scripts.check_drive_adaa_2x_holdout`. The two new cases were
+selected before measurement, without changing the C99 implementation,
+FIR, spectral gates or warm-up. These are stimulus holdouts for the same
+authored circuit, not independent circuit designs or hardware qualification.
+The original three reused probes remain separate.
+
+At 48 kHz / 512 frames, use bin 157 at 0.93 V peak and bin 249 at 1.6 V
+peak. Compile the same causal stream, feed blocks of 64 samples after
+reset, warm up three complete periods, and compare the fourth with no
+alignment or gain correction. The comparator uses independent native
+ngspice diode cards, with a 2.5 mV DC table projected from 64×; compare
+also a 5 mV table at 64× and the fine table at 32× to separate the two
+numerical refinements. The original limits (refinement ≤0.05 dB, projected
+folded floor <−100 dBc, relative reduction >1 dB and fundamental loss
+≤12 dB) apply without change. Compare against the no-ADAA single-rate
+C99 and record absolute folded reduction separately.
+
+| Probe | Relative reduction | Absolute reduction | Fundamental loss |
+|---|---:|---:|---:|
+| 14.71875 kHz, 0.93 V | 32.043 dB | 32.605 dB | 0.562 dB |
+| 23.34375 kHz, 1.6 V | 17.510 dB | 19.154 dB | 1.643 dB |
+
+Both matched. The largest reference change was 0.000020 dB (DC-table
+refinement); the coarser clock moved the fundamental less than
+3 × 10⁻⁹ dB. Projected reference folded floors were below −177 dBc.
+See the [separate receipt](evidence/drive-adaa-2x-stimulus-holdout-2800907.json).
+This check does not cover nonstationary material, perceived sound, other
+circuits, runtime budgets, or measured physical distortion.

@@ -1,0 +1,61 @@
+{
+  "scope": "novel_numeric_stimuli_same_owned_circuit",
+  "status": "matched",
+  "compiled_c_sha256": "3fd4718cd4980aa90e8b7cc3d50d065a2dad399994e32fd44ae66eaf456a8073",
+  "warmup_frames": 1536,
+  "limits": {
+    "alias_reduction_db_min": 1,
+    "fundamental_loss_db_max": 12,
+    "refinement_db_max": 0.05,
+    "reference_folded_dbc_max": -100
+  },
+  "probes": [
+    {
+      "bin": 157,
+      "hz": 14718.75,
+      "amplitude_v": 0.93,
+      "folded_bins": [
+        41,
+        239,
+        75,
+        123
+      ],
+      "relative_reduction_db": 32.04279464514664,
+      "absolute_reduction_db": 32.604991233667306,
+      "fundamental_loss_db": 0.5621879130444127,
+      "clock_refinement_db": 2.504613495976006e-09,
+      "dc_table_refinement_db": 1.911321201348514e-05,
+      "projected_folded_floor_dbc": -177.54304122617947,
+      "gates": {
+        "refinement": true,
+        "separation": true,
+        "relative_reduction": true,
+        "fundamental_retention": true
+      }
+    },
+    {
+      "bin": 249,
+      "hz": 23343.75,
+      "amplitude_v": 1.6,
+      "folded_bins": [
+        235,
+        221,
+        207,
+        193
+      ],
+      "relative_reduction_db": 17.51041762959284,
+      "absolute_reduction_db": 19.153748260059984,
+      "fundamental_loss_db": 1.643326027898818,
+      "clock_refinement_db": 6.041366928416161e-10,
+      "dc_table_refinement_db": 5.793917145253233e-06,
+      "projected_folded_floor_dbc": -190.34345490762166,
+      "gates": {
+        "refinement": true,
+        "separation": true,
+        "relative_reduction": true,
+        "fundamental_retention": true
+      }
+    }
+  ],
+  "hardware": "not_run"
+}
