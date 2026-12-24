@@ -90,3 +90,24 @@ fit, authenticate measurements or claim hardware fidelity. It always
 reports hardware, fit and independence as unverified. An operator must
 confirm provenance and bench results separately. Do not use synthetic,
 simulated or missing evidence to close the physical validation gate.
+
+### Experimental local numerical voltage comparison
+
+After a local receipt passes validation, choose one held-out ID and run
+`python scripts/compare_physical_voltage.py RECEIPT.json HELD_OUT_ID PREDICTION.csv`.
+Input and output must be separate same-acquisition files with exact
+`time_s,vin_v` and `time_s,vout_v` headers. Supply a local prediction with
+`time_s,vout_pred_v` from the frozen model, using the same sample grid.
+All numbers are already in calibrated seconds and volts. The receipt
+must declare `time_grid_error_s <= … s` and
+`max_abs_voltage_error <= … V` with uncertainties in the same units.
+Comparison makes no alignment, calibration, fitting, padding or resampling.
+
+The CLI checks exact timestamp agreement, increments and cumulative clock
+against the frozen tolerance; limits are 32,768 data rows and 2 MiB per
+trace. It reports matched when error plus uncertainty is within the limit,
+outside when error minus uncertainty exceeds the limit, and indeterminate
+otherwise. Hashes bind the compared prediction and receipt, but do not
+prove that the prediction came from the referenced model. A numeric result
+is conditional on the recorded experiment and calibration. It never
+confirms hardware provenance, independent holdout, or hardware fidelity.
