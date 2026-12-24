@@ -252,10 +252,10 @@
   <div class="inspection-bar">
     <h2 id="inspection-title" tabindex="-1">Schematic inspection</h2>
 <div class="guide">
-  <button type="button" data-guide aria-label="Wire inspection help" aria-expanded="false" aria-controls="guide-wires">?</button>
-  <div id="guide-wires" class="guide-card" role="group" aria-label="Trace the connections" hidden>
-    <strong>Trace the connections</strong>
-    <p>Select a part to find it on the page. Check crossings, gaps and polarity against the drawing. A candidate wire group still needs confirmation before it can be used for export.</p>
+  <button type="button" data-guide aria-label="Inspection overlay help" aria-expanded="false" aria-controls="guide-wires">?</button>
+  <div id="guide-wires" class="guide-card" role="group" aria-label="Read the overlay" hidden>
+    <strong>Read the overlay</strong>
+    <p>Select a candidate to locate it. Check the markings against the original schematic before treating them as electrical connections.</p>
     <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/recognition.md">Review a drawing ↗</a>
   </div>
 </div>
@@ -270,10 +270,10 @@
       <div class="inspection-bar">
         <button type="button" id="inspection-fit">Fit page</button>
         <label><input type="checkbox" checked id="inspection-wires"> <span id="inspection-groups-label">Candidate groups</span></label>
-        <label><input type="checkbox" checked id="inspection-marks"> Junctions and gaps</label>
+        <label><input type="checkbox" checked id="inspection-marks"> <span id="inspection-marks-label">Overlay markers</span></label>
       </div>
-      <svg id="inspection-map" role="img" aria-label="Drawing with detected components and tentative connections"></svg>
-      <p>Blue lines show wire groups. Green dots mark junctions, blue rings mark crossings and red rings flag possible breaks. Gold squares mark port and supply candidates.</p>
+      <svg id="inspection-map" role="img" aria-label="Inspection overlay" aria-describedby="inspection-legend"></svg>
+      <p id="inspection-legend"></p>
       <p id="inspection-detail" role="status"></p>
     </div>
     <div>

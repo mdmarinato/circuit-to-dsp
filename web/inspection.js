@@ -138,7 +138,7 @@ const schematicInspection = (() => {
     save.hidden=$('#inspection-body').hidden=true;
     filter.value='';
     const message=$('#inspection-summary');
-    message.textContent='Reading components and wire paths…';
+    message.textContent='Reading inspection candidates…';
     let sourceType, rejected=false;
     try {
       sourceType=uploadType(file);
@@ -171,6 +171,12 @@ const schematicInspection = (() => {
       const geometry=sourceType.startsWith('image/') || rasterMode(data);
       const groups=geometry?'Geometry groups':'Candidate wire groups';
       $('#inspection-groups-label').textContent=groups;
+      $('#inspection-marks-label').textContent=geometry?'Overlay markers':'Candidate junctions and gaps';
+      map.setAttribute('aria-label',geometry?'Image with detected shape candidates':'Schematic with candidate connections');
+      $('#inspection-legend').textContent=geometry ?
+        'Lines and rings show detected shapes, not electrical connections.' :
+        'Lines show candidate wires. Green dots, blue rings and red rings mark possible joins, crossings and gaps.';
+      if(data.ports.length)$('#inspection-legend').textContent+=' Gold squares flag possible port or supply labels.';
       message.textContent=(geometry?'Image-based candidates':data.mode)+' · '+data.components.length+
         ' component candidates · '+new Set(data.wires.map(w=>w.net)).size+' '+groups.toLowerCase()+
         ' · '+data.possible_gaps.length+' detected gap candidates. '+

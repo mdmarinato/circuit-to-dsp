@@ -1228,6 +1228,13 @@ async function main() {
         if (/ · 0 detected gap candidates/.test(summary))
           assert.match(summary, /No detected gaps does not verify continuity/);
         assert.equal(await page.locator("#inspection-groups-label").textContent(), "Geometry groups");
+        const marks = page.getByRole("checkbox", {name:"Overlay markers", exact:true});
+        assert.ok(await marks.isChecked());
+        await marks.press("Space");
+        assert.ok(!(await marks.isChecked()));
+        await marks.press("Space");
+        await page.getByRole("img", {name:"Image with detected shape candidates", exact:true}).waitFor();
+        assert.match(await page.locator("#inspection-legend").textContent(), /not electrical connections/);
         assert.deepEqual(await activeInspectionCircuit(), beforeInspection);
         await page.locator("#close-inspection").press("Enter");
         assert.equal(await page.evaluate(() => document.activeElement.id), "inspect-upload");
