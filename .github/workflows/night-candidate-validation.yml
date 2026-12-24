@@ -25,8 +25,8 @@ jobs:
         shell: bash
         run: |
           git checkout --detach HEAD^2
-          test "$(git rev-parse HEAD)" = a9cde1c9dc3e03ba13c9d4fa13ee46eab9f51889
-          test "$(git rev-parse 'HEAD^{tree}')" = 0e93a3207b6f683f838f3d9352452f563020f07e
+          test "$(git rev-parse HEAD)" = d5865d4dfeaa397ebf55c5ad6d5518bffef6e251
+          test "$(git rev-parse 'HEAD^{tree}')" = b8dd936a96f8c099ae4ca27c01da339d2c093059
           test -z "$(git status --porcelain)"
           echo "SOURCE_COMMIT=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
           echo "SOURCE_TREE=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_ENV"
