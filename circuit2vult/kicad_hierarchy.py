@@ -1,0 +1,120 @@
+"""Inspect declared KiCad hierarchy without projecting a converter netlist."""
+import argparse
+from collections import Counter
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+
+from circuit2vult.kicad import parse_kicad_xml
+
+_LIMIT = 10 * 1024**2
+_SEGMENT = r"(?:[0-9a-f]{8}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})"
+_INSTANCE = re.compile(r"/(?:" + _SEGMENT + r"/)*", re.IGNORECASE)
+
+
+def _token(value, label):
+    if not value or len(value) > 512 or value != value.strip() or not value.isprintable():
+        raise ValueError(f"Missing or invalid {label}.")
+    return value
+
+
+def _sheets(root):
+    sheets = root.findall("design/sheet")
+    if len(sheets) < 2:
+        raise ValueError("Expected a hierarchical export.")
+    paths, aliases = {}, set()
+    for sheet in sheets:
+        path = _token(sheet.get("tstamps"), "sheet ID path")
+        name = _token(sheet.get("name"), "sheet display path")
+        if not _INSTANCE.fullmatch(path) or path.lower() in aliases:
+            raise ValueError("Invalid or duplicate sheet ID path.")
+        aliases.add(path.lower())
+        paths[path] = name
+    if paths.get("/") != "/" or any(path.rsplit("/", 2)[0] + "/" not in paths
+                                    for path in paths if path != "/"):
+        raise ValueError("Missing root or ancestor sheet ID path.")
+    return paths
+
+
+def _component_binding(part, paths):
+    bindings = part.findall("sheetpath")
+    if len(bindings) != 1:
+        raise ValueError("Missing or duplicate component sheet binding.")
+    binding = bindings[0]
+    # KiCad 10 writes uuids here; some version-E exports use tstamps.
+    ids = {binding.attrib[key] for key in ("uuids", "tstamps") if key in binding.attrib}
+    if len(ids) != 1:
+        raise ValueError("Missing or conflicting component sheet ID.")
+    path = ids.pop()
+    if path not in paths or binding.get("names") != paths[path]:
+        raise ValueError("Unbound component sheet path.")
+    resolved = set()
+    for unit in part.findall("units/unit"):
+        pins = [_token(pin.get("num"), "unit pin") for pin in unit.findall("pins/pin")]
+        if not pins or len(pins) != len(set(pins)):
+            raise ValueError("Missing or duplicate declared unit pins.")
+        resolved.update(pins)
+    if not resolved:
+        raise ValueError("Missing declared unit pins.")
+    return path, resolved
+
+
+def inspect_hierarchy(data):
+    if not 0 < len(data) <= _LIMIT:
+        raise ValueError("Use KiCad XML up to 10 MiB.")
+    root = parse_kicad_xml(data)
+    if (root.tag != "export" or root.get("version") != "E"
+            or any(len(root.findall(t)) != 1 for t in ("design", "components", "nets"))):
+        raise ValueError("Expected a KiCad version E XML export.")
+    parts, nets = root.findall("components/comp"), root.findall("nets/net")
+    if not parts or not nets:
+        raise ValueError("Expected populated components and nets; no missing wiring inferred.")
+    paths = _sheets(root)
+    refs = {}
+    for part in parts:
+        ref = _token(part.get("ref"), "component reference")
+        if ref.casefold() in refs:
+            raise ValueError("Ambiguous repeated component reference.")
+        path, pins = _component_binding(part, paths)
+        refs[ref.casefold()] = (ref, path, pins)
+    codes, used, rows = set(), set(), []
+    for net in nets:
+        code, name = _token(net.get("code"), "net code"), _token(net.get("name"), "net name")
+        if not re.fullmatch(r"[1-9][0-9]{0,9}", code) or code in codes:
+            raise ValueError("Invalid or duplicate net code.")
+        codes.add(code)
+        contacts, instances = [], set()
+        for row in net.findall("node"):
+            ref, pin = _token(row.get("ref"), "contact reference"), _token(row.get("pin"), "contact pin")
+            target = refs.get(ref.casefold())
+            if not target or ref != target[0] or pin not in target[2] or (ref, pin) in used:
+                raise ValueError("Unbound, undeclared or duplicate net contact.")
+            used.add((ref, pin))
+            instances.add(target[1])
+            contacts.append({"ref": ref, "pin": pin, "sheet_id": target[1]})
+        if not contacts:
+            raise ValueError("Empty declared net.")
+        rows.append({"code": code, "name": name, "cross_instance": len(instances) > 1, "contacts": contacts})
+    return {"scope": "hierarchical_topology_only", "source_sha256": sha256(data).hexdigest(),
+            "sheets": [{"id": i, "display_name": n} for i, n in paths.items()],
+            "components": len(refs),
+            "component_instances": [{"ref": ref, "sheet_id": path} for ref, path, _ in refs.values()],
+            "net_count": len(rows), "pin_contacts": len(used), "nets": rows,
+            "repeated_net_name_groups": sum(n > 1 for n in Counter(x["name"] for x in rows).values())}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("xml", type=Path, help="Populated version E KiCad XML netlist")
+    args = parser.parse_args()
+    try:
+        with args.xml.open("rb") as file:
+            report = inspect_hierarchy(file.read(_LIMIT + 1))
+    except (ValueError, OSError) as exc:
+        parser.exit(1, f"Inspection refused: {exc}\n")
+    print(json.dumps(report, indent=2))
+
+
+if __name__ == "__main__":
+    main()
