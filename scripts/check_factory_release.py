@@ -50,14 +50,40 @@ BROWSER_CHECKS=(
 )
 
 
-def source_state(root):
-    """Identify the exact Git input and fail closed if Git cannot describe it."""
-    def git(*args):
-        return subprocess.check_output(
-            ["git", *args], cwd=root, stderr=subprocess.STDOUT, timeout=30,
-        )
+def source_environment(root):
+    local_vars = subprocess.check_output(
+        ["git", "rev-parse", "--local-env-vars"], cwd=root,
+        stderr=subprocess.STDOUT, timeout=30,
+    ).decode("ascii").splitlines()
+    if not local_vars or any(not re.fullmatch(r"GIT_[A-Z0-9_]+", name) for name in local_vars):
+        raise ValueError("Git did not report its repository-local environment variables.")
+    names = set(local_vars)
+    return {name: value for name, value in os.environ.items() if name not in names}
 
+
+def unknown_source(exc):
+    return {"git_head": None, "git_tree": None, "worktree_dirty": None, "error": str(exc)}
+
+
+def source_state(root, env=None):
+    """Identify the exact Git input and fail closed if Git cannot describe it."""
     try:
+        expected_root = root.resolve(strict=True)
+        if env is None:
+            env = source_environment(expected_root)
+
+        def git(*args):
+            return subprocess.check_output(
+                ["git", *args], cwd=expected_root, env=env,
+                stderr=subprocess.STDOUT, timeout=30,
+            )
+
+        toplevel = Path(os.fsdecode(git("rev-parse", "--show-toplevel").removesuffix(b"\n")))
+        if toplevel.resolve(strict=True) != expected_root:
+            raise ValueError("Git does not identify the tested directory as its worktree root.")
+        entries = git("ls-files", "-v", "-z").split(b"\0")
+        if any(entry[:1] == b"S" or entry[:1].islower() for entry in entries):
+            raise ValueError("The Git index hides tracked files with skip-worktree or assume-unchanged.")
         head = git("rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip()
         tree = git("rev-parse", "--verify", f"{head}^{{tree}}").decode("ascii").strip()
         dirty = bool(git("status", "--porcelain=v1", "--untracked-files=normal",
@@ -67,8 +93,7 @@ def source_state(root):
         if git("rev-parse", "--verify", "HEAD^{commit}").decode("ascii").strip() != head:
             raise ValueError("HEAD changed while sampling source identity.")
     except (OSError, ValueError, subprocess.SubprocessError) as exc:
-        return {"git_head": None, "git_tree": None, "worktree_dirty": None,
-                "error": str(exc)}
+        return unknown_source(exc)
     return {"git_head": head, "git_tree": tree, "worktree_dirty": dirty}
 
 
@@ -95,14 +120,20 @@ def main():
         cli.error("Choose a new output directory.")
     if not out.parent.is_dir():
         cli.error("Create the parent directory before running this check.")
-    before=source_state(ROOT)
+    try:
+        run_env=source_environment(ROOT)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        run_env=None
+        before=unknown_source(exc)
+    else:
+        before=source_state(ROOT,run_env)
     out.mkdir()
     checks=[]
     def run(name,command,env=None, executable=sys.executable):
         log=out/(name+".log")
         with log.open("xb") as stream:
             try:
-                proc=subprocess.run([executable,*command],cwd=ROOT,env=env,
+                proc=subprocess.run([executable,*command],cwd=ROOT,env=run_env if env is None else env,
                                     stdout=stream,stderr=subprocess.STDOUT,timeout=240)
                 rc=proc.returncode
             except (OSError,subprocess.TimeoutExpired) as exc:
@@ -112,29 +143,32 @@ def main():
         checks.append({"name":name,"status":status,"exit":rc,"log":log.name})
         print(f"{name}: {status}",flush=True)
 
-    for name,command in CHECKS:
-        run(name,command)
-    run("keyboard_startup",("--test","tests/test_schmitt_keys.cjs"),executable="node")
-    run("dynamics_wav",("--test","tests/test_compressor_wav.cjs","tests/test_drive_wav.cjs"),executable="node")
-    run("matrix",("scripts/check_factory_matrix.py","--probe-raster","--verify-vult",
-                  "--report",str(out/"coverage.json")))
-    if (out/"coverage.json").exists():
-        data=json.loads((out/"coverage.json").read_text())
-        count=Counter(r["local_ocr_probe"]["stage"] for r in data["rows"] if "local_ocr_probe" in r)
-        status=("failed" if count.get("draft_mismatch",0) else
-                "not_run" if count.get("not_run",0) else "passed")
-        checks.append({"name":"raster_probe_correctness","status":status,
-                       "observations":dict(count)})
     engines=("chromium","firefox") if args.browser=="both" else (() if args.browser=="none" else (args.browser,))
-    for engine in engines:
-        env={**os.environ,"C2DSP_BROWSER":engine,"C2DSP_SCHMITT_MODE":"live+offline"}
-        for name,command in BROWSER_CHECKS:
-            # Transport qualification needs a working audio clock; Firefox
-            # headless runners without a media sink are not qualified here.
-            if engine=="firefox" and name in {"generated_audio_ab","loaded_divider"}:
-                continue
-            run(engine+"_"+name,command,env)
-    identity=check_source_identity(before,source_state(ROOT))
+    if run_env is not None:
+        for name,command in CHECKS:
+            run(name,command)
+        run("keyboard_startup",("--test","tests/test_schmitt_keys.cjs"),executable="node")
+        run("dynamics_wav",("--test","tests/test_compressor_wav.cjs","tests/test_drive_wav.cjs"),executable="node")
+        run("matrix",("scripts/check_factory_matrix.py","--probe-raster","--verify-vult",
+                      "--report",str(out/"coverage.json")))
+        if (out/"coverage.json").exists():
+            data=json.loads((out/"coverage.json").read_text())
+            count=Counter(r["local_ocr_probe"]["stage"] for r in data["rows"] if "local_ocr_probe" in r)
+            status=("failed" if count.get("draft_mismatch",0) else
+                    "not_run" if count.get("not_run",0) else "passed")
+            checks.append({"name":"raster_probe_correctness","status":status,
+                           "observations":dict(count)})
+        for engine in engines:
+            env={**run_env,"C2DSP_BROWSER":engine,"C2DSP_SCHMITT_MODE":"live+offline"}
+            for name,command in BROWSER_CHECKS:
+                # Transport qualification needs a working audio clock; Firefox
+                # headless runners without a media sink are not qualified here.
+                if engine=="firefox" and name in {"generated_audio_ab","loaded_divider"}:
+                    continue
+                run(engine+"_"+name,command,env)
+    else:
+        engines=()
+    identity=check_source_identity(before,source_state(ROOT,run_env) if run_env is not None else before)
     checks.append(identity)
     print(f"source_identity: {identity['status']}",flush=True)
     files={file.name:sha256(file.read_bytes()).hexdigest() for file in sorted(out.iterdir())}

@@ -1,5 +1,6 @@
 """A successful child check must not certify a different or unknown tree."""
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -35,6 +36,8 @@ class FactoryReceiptTests(unittest.TestCase):
         def run(command, *args, **kwargs):
             if command[0] == "git":
                 return real_run(command, *args, **kwargs)
+            self.assertNotIn("GIT_DIR", kwargs["env"])
+            self.assertNotIn("GIT_WORK_TREE", kwargs["env"])
             if command[1:] == ["fixture-child"]:
                 child()
             return subprocess.CompletedProcess(command, 0)
@@ -80,6 +83,45 @@ class FactoryReceiptTests(unittest.TestCase):
         self.assertEqual((1, "failed"), (rc, evidence["status"]))
         self.assertIn("error", identity["after"])
         self.assertIsNone(identity["after"]["worktree_dirty"])
+
+    def test_repository_local_env_cannot_redirect_clean_source_receipt(self):
+        other = self.root.parent / "other"
+        self.git("clone", "-q", str(self.root), str(other))
+        self.file.write_text("dirty real checkout\n")
+        with patch.dict(os.environ, {"GIT_DIR": str(other / ".git"),
+                                     "GIT_WORK_TREE": str(other)}):
+            rc, evidence, identity = self.receipt()
+        self.assertEqual((1, "failed"), (rc, evidence["status"]))
+        self.assertTrue(identity["before"]["worktree_dirty"])
+        self.assertEqual(identity["before"]["git_head"], self.git("rev-parse", "HEAD"))
+
+    def test_git_status_from_an_ancestor_is_not_this_source(self):
+        inside = self.root / "inner"
+        inside.mkdir()
+        self.assertIn("worktree root", gate.source_state(inside)["error"])
+
+    def test_linked_worktree_is_accepted(self):
+        worktree = self.root.parent / "linked"
+        self.git("worktree", "add", "-q", "--detach", str(worktree), "HEAD")
+        self.assertTrue((worktree / ".git").is_file())
+        state = gate.source_state(worktree)
+        self.assertNotIn("error", state)
+        self.assertEqual(state["git_head"], self.git("rev-parse", "HEAD"))
+        self.assertFalse(state["worktree_dirty"])
+
+    def test_index_flags_hide_tracked_changes_and_must_fail(self):
+        for flag in ("assume-unchanged", "skip-worktree"):
+            with self.subTest(flag=flag):
+                self.git("update-index", "--" + flag, "tracked.txt")
+                try:
+                    self.file.write_text("change hidden from ordinary status\n")
+                    self.assertEqual(self.git("status", "--porcelain"), "")
+                    state = gate.source_state(self.root)
+                    self.assertIn(flag, state["error"])
+                    self.assertIsNone(state["worktree_dirty"])
+                finally:
+                    self.file.write_text("first\n")
+                    self.git("update-index", "--no-" + flag, "tracked.txt")
 
 
 if __name__ == "__main__":

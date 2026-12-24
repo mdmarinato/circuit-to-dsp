@@ -94,8 +94,11 @@ ngspice, a C compiler, the locked Node packages, and the optional OCR
 dependencies installed. Put evidence outside the checkout or under an
 ignored directory such as `build/`. The target records the checked commit,
 tree and dirty state before and after the run. A Git error, dirty boundary,
-or changed commit/tree fails the receipt even if child checks pass. This
-is an endpoint identity check, not a detector for edits reverted between
+or changed commit/tree fails the receipt even if child checks pass. Git
+is queried without repository-local environment overrides and must report
+the tested directory as its worktree root. Child checks also receive the
+filtered environment. The receipt rejects index flags
+that hide tracked files from normal status. This is an endpoint identity check, not a detector for edits reverted between
 the two samples, ignored files, or changes in the installed toolchain.
 The target separates failures from missing OCR dependencies and writes
 each log, the coverage matrix, and their SHA-256 digests into a fresh folder.
