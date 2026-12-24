@@ -1,5 +1,7 @@
 # Factory source package provenance check
 
+Later verification: [local receipt for c7fc5e0](factory-package-receipt-c7fc5e0.md).
+
 ## Local preview audit, not a release
 
 On **2026-12-24 at 03:14 UTC**, two clean local packaging runs used
