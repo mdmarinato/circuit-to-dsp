@@ -10,8 +10,9 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pdfplumber
+from pdfminer.psparser import PSLiteral
 
-from circuit2dsp.vector_kicad import _component_properties
+from circuit2dsp.vector_kicad import PROPERTY_PAIR
 
 _STRING = r'"(?:[^"\\\x00-\x1f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"'
 _ROW = re.compile(
@@ -48,6 +49,40 @@ def literal_fields(payload):
         return {}
 
 
+def _singleton(parent, tag, *, required=False, scalar=False):
+    nodes = parent.findall(tag)
+    if len(nodes) > 1 or (required and not nodes):
+        raise ValueError(f'expected one XML {tag} element')
+    if not nodes:
+        return None
+    node, = nodes
+    if scalar and len(node):
+        raise ValueError(f'expected literal XML {tag} element')
+    return node
+
+
+def _literal_text(parent, tag):
+    node = _singleton(parent, tag, scalar=True)
+    return (node.text or '') if node is not None else ''
+
+
+def _is_literal(value, expected):
+    return isinstance(value, PSLiteral) and value.name == expected
+
+
+def _popup_payload(annotation):
+    if not isinstance(annotation, dict):
+        return None
+    data = annotation.get('data')
+    if not isinstance(data, dict) or not _is_literal(data.get('Subtype'), 'Link'):
+        return None
+    action = data.get('A')
+    if (not isinstance(action, dict) or not _is_literal(action.get('S'), 'JavaScript')
+            or ('Type' in action and not _is_literal(action['Type'], 'Action'))):
+        return None
+    return action.get('JS')
+
+
 def _read_bounded(path, limit):
     with path.open('rb') as stream:
         raw = stream.read(limit + 1)
@@ -68,24 +103,27 @@ def compare(pdf_path, xml_path):
     root = ET.fromstring(xml_text)
     if root.tag != 'export':
         raise ValueError('expected KiCad XML export')
+    design = _singleton(root, 'design', required=True)
+    components = _singleton(root, 'components', required=True)
     sheets = {}
-    for sheet in root.findall('./design/sheet'):
+    for sheet in design.findall('sheet'):
         key = sheet.get('name', '')
         if not key.startswith('/') or key in sheets:
             raise ValueError('missing or duplicate XML sheet path')
-        sheets[key] = sheet.findtext('./title_block/rev', '')
+        title = _singleton(sheet, 'title_block')
+        sheets[key] = _literal_text(title, 'rev') if title is not None else ''
     if not sheets or len(sheets) > 100:
         raise ValueError('expected 1–100 XML sheet paths')
     expected = {}
-    for comp in root.findall('./components/comp'):
+    for comp in components.findall('comp'):
         ref = comp.get('ref', '')
-        path_node = comp.find('sheetpath')
-        path = path_node.get('names') if path_node is not None else None
+        path_node = _singleton(comp, 'sheetpath', required=True, scalar=True)
+        path = path_node.get('names')
         if path not in sheets or not _REF.fullmatch(ref) or (path, ref) in expected:
             raise ValueError('missing or duplicate XML sheet/ref identity')
         expected[path, ref] = {
             pdf_key: value for pdf_key, xml_key in [('Value', 'value'), ('Footprint', 'footprint')]
-            if (value := comp.findtext(xml_key, ''))
+            if (value := _literal_text(comp, xml_key))
         }
 
     pages = {}
@@ -112,10 +150,19 @@ def compare(pdf_path, xml_path):
             if sheets[path] and revisions != [sheets[path]]:
                 ambiguities.append({'page': page.page_number, 'reason': 'revision_mismatch'})
                 continue
-            for ref, val, _ in _component_properties(page):
-                legacy.add((path, ref.lower(), val))
-            for annotation in page.annots:
-                fields = literal_fields(annotation['data'].get('A', {}).get('JS'))
+            try:
+                annotations = page.annots
+            except (AttributeError, KeyError, TypeError, ValueError):
+                # pdfplumber normalizes all links (including URI actions) before
+                # yielding entries. A malformed action can fail inside that step.
+                ambiguities.append({'page': page.page_number, 'reason': 'malformed_annotations'})
+                continue
+            for annotation in annotations:
+                payload = _popup_payload(annotation)
+                old = PROPERTY_PAIR.fullmatch(payload) if isinstance(payload, bytes) else None
+                if old:
+                    legacy.add((path, old[1].decode('ascii').lower(), old[2].decode('utf8', errors='replace')))
+                fields = literal_fields(payload)
                 ref = fields.get('Reference', '')
                 if not _REF.fullmatch(ref):
                     continue

@@ -34,11 +34,14 @@ def make_pdf(specs, producer='KiCad PDF'):
         content = len(objects)
         annots = []
         for i, action in enumerate(actions):
-            hex_action = action.encode().hex()
+            if isinstance(action, tuple):
+                subtype, action_map = action
+            else:
+                subtype = 'Link'
+                action_map = f'<< /S /JavaScript /JS <{action.encode().hex()}> >>'
             x0 = 40 + 25 * i
             objects.append(
-                f'<< /Type /Annot /Subtype /Link /Rect [{x0} 40 {x0 + 20} 60] '
-                f'/A << /S /JavaScript /JS <{hex_action}> >> >>'
+                f'<< /Type /Annot /Subtype /{subtype} /Rect [{x0} 40 {x0 + 20} 60] /A {action_map} >>'
             )
             annots.append(f'{len(objects)} 0 R')
         objects.append(
@@ -111,3 +114,30 @@ class PDFFieldCompareTests(unittest.TestCase):
                         XML.replace('names="/Right/"', 'names="/Left/"')):
             with self.assertRaises(ValueError):
                 self.result([('/Left/', 'A', [popup('10k')])], invalid)
+
+    def test_conflicting_xml_singletons_never_yield_a_field_report(self):
+        duplicates = (
+            ('</value>', '</value><value>999k</value>'),
+            ('</footprint>', '</footprint><footprint>Other:R</footprint>'),
+            ('</rev>', '</rev><rev>B</rev>'),
+            ('</title_block>', '</title_block><title_block><rev>B</rev></title_block>'),
+            ('<sheetpath names="/Left/"/>', '<sheetpath names="/Left/"/><sheetpath names="/Right/"/>'),
+        )
+        for before, after in duplicates:
+            with self.subTest(after=after), self.assertRaisesRegex(ValueError, 'expected one XML'):
+                self.result([('/Left/', 'A', [popup('10k')])], XML.replace(before, after, 1))
+
+    def test_malformed_actions_fail_closed_in_both_popup_readers(self):
+        # Use the strict two-row legacy grammar, so an unguarded legacy parser
+        # would count valid-looking data carried in the wrong action class.
+        js = b'ShM([\n["Reference = R1"],\n["Value = 10k"],\n]);'.hex()
+        wrong = [('Link', '123'), ('Link', '[]'),
+                 ('Link', f'<< /S /URI /JS <{js}> >>'),
+                 ('Link', f'<< /S /JavaScript /Type /Annot /JS <{js}> >>'),
+                 ('Text', f'<< /S /JavaScript /JS <{js}> >>'),
+                 ('Link', f'<< /S (JavaScript) /JS <{js}> >>')]
+        for malformed in wrong:
+            with self.subTest(malformed=malformed):
+                result = self.result([('/Left/', 'A', [malformed])])
+                self.assertEqual(result['counts']['matched'], 0)
+                self.assertEqual(result['legacy_value_matches'], 0)
