@@ -2570,11 +2570,13 @@ function interruptPortBinding(){
   cancelPendingUpload();
   if(activeFile)setImportState('canceled','Port selection interrupted by a circuit change.');
 }
-function showNativeTopology(topology,bindings){
+function showNativeTopology(topology,bindings,markers){
   const {components,nets,pin_contacts}=topology;
   const summary=$('#import-native-topology');
   const roles=bindings?' · Input '+bindings.in+' · Output '+bindings.out+' · Return '+bindings.return:'';
   summary.textContent='KiCad XML · '+components+' components · '+nets+' nets · '+pin_contacts+' pin contacts'+roles;
+  if(markers?.length)summary.textContent+=' · Explicit unloaded markers: '+markers.join('; ')+
+    '. This model does not include an attached cable, probe or load. No hardware measurement.';
   summary.hidden=false;
   $('#import-title').setAttribute('aria-describedby',summary.id);
 }
@@ -2857,7 +2859,23 @@ async function openFile(file){
         {type:'application/json'}),'attenuator-pin-evidence.json');
       return;
     }
-    if(model?.native_topology){
+    const nativeMarkers=model?.graph?.native_passive_boundaries;
+    if(nativeMarkers!==undefined){
+      const topology=model.native_topology, ports=model.graph.native_ports;
+      const hash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      const knownRoles={in:'IN',out:'OUT',return:'GND'};
+      const entries=nativeMarkers && !Array.isArray(nativeMarkers) && typeof nativeMarkers==='object' ?
+        Object.entries(nativeMarkers):[];
+      if(type!==kicadXmlType || !model.netlist || hash!==topology?.source_sha256 || hash!==ports?.source_sha256 ||
+        !entries.length || entries.some(([role,marker])=>
+          !Object.hasOwn(knownRoles,role) || marker?.assumption!=='unloaded' || marker.pin!=='1' ||
+          typeof marker.reference!=='string' || !marker.reference || typeof marker.net!=='string' ||
+          !marker.net || marker.net!==ports.bindings?.[role]))
+        throw Error('The KiCad boundary evidence did not match the uploaded file.');
+      showNativeTopology(topology,undefined,entries.map(([role,marker])=>
+        knownRoles[role]+' '+marker.reference+' pin '+marker.pin+' → '+marker.net));
+    }else if(model?.native_topology){
       showNativeTopology(model.native_topology);
       if(!model.netlist){
         setImportState('unsupported',model.message);
