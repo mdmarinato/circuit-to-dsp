@@ -5,7 +5,10 @@ import json
 from pathlib import Path
 import sys
 
-from check_g384_control import FS, META, REVISION, evaluate, read_pinned, unique
+if __package__:
+    from .check_g384_control import FS, META, REVISION, evaluate, read_pinned, unique
+else:
+    from check_g384_control import FS, META, REVISION, evaluate, read_pinned, unique
 
 # Settings matched by metadata before any of the six CV payloads were read.
 # IDs are a second cross-check, not how settings are selected.
