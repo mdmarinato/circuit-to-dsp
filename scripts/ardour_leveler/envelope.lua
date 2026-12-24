@@ -23,6 +23,9 @@ end
 assert(session:nominal_sample_rate() == 48000)
 local plugin = processor:to_insert():plugin(0)
 assert(plugin:unique_id() == uid)
+if os.getenv("C2D_MODULE_CHECK") then
+    dofile(assert(os.getenv("C2D_MODULE_CHECK")))
+end
 local wet, control_id
 for index = 0, plugin:parameter_count() - 1 do
     local parameter, found = plugin:nth_parameter(index)

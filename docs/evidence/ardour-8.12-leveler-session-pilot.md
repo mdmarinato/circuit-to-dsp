@@ -165,3 +165,19 @@ runs. Lua readback must agree within `1e-6`; the independent log parser
 checks increasing values within the forward block windows, the settled
 endpoint, and the unchanged Off control. This option never renders
 audio and does not convert the partial receipt into Gate 9 evidence.
+
+### Bind the actual staged module
+
+For an exact artifact run add `--module-sha256 DIGEST`, using the
+independently recorded digest of the bundle's sole Linux `.so`.
+A mismatch stops before staging the bundle or starting the scanner.
+The smoke always hashes the staged module and checks that the digest,
+device and inode stay unchanged around each stage. After the VST3 is
+inserted or reopened, the real Ardour process must find an executable
+mapping for that same file (exact path, device and inode) in
+`/proc/self/maps`. The receipt ties the mapping marker to the staged
+digest and records whether a digest was pinned independently.
+
+This is local Linux artifact evidence, not a cryptographic attestation
+of the host, isolation against malicious executables, or a substitute
+for a trusted source and runtime. It does not qualify the audio output.

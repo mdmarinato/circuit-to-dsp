@@ -87,13 +87,32 @@ def check_envelope_snapshot(path):
         raise ValueError("Expected the two saved Wet points at frames 0 and 2400.")
 
 
+def module_identity(module):
+    """Return digest and file identity for a single regular Linux module."""
+    import stat
+
+    before = module.lstat()
+    if not stat.S_ISREG(before.st_mode):
+        raise ValueError("Expected regular VST3 module.")
+    digest = sha256(module.read_bytes()).hexdigest()
+    after = module.lstat()
+    fields = ("st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns")
+    if any(getattr(before, f) != getattr(after, f) for f in fields):
+        raise ValueError("VST3 module changed while hashing.")
+    return digest, before.st_dev, before.st_ino
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     for name in ("ardlua", "scanner", "bundle", "out"):
         cli.add_argument(f"--{name}", type=Path, required=True)
     cli.add_argument("--wet-play-off", action="store_true",
                      help="Also test Wet automation control reads in empty Dummy sessions.")
+    cli.add_argument("--module-sha256",
+                     help="Require this independently recorded SHA-256 before launching Ardour.")
     args = cli.parse_args()
+    if args.module_sha256 is not None and not re.fullmatch("[0-9a-f]{64}", args.module_sha256):
+        cli.error("Use a 64-character lowercase hexadecimal module digest.")
     if platform.system() != "Linux" or platform.machine() != "x86_64":
         cli.error("This smoke is scoped to Linux x86-64.")
     ardlua, scanner, bundle = (
@@ -106,6 +125,12 @@ def main():
         p.is_symlink() or not (p.is_dir() or p == module) for p in bundle.rglob("*")
     ):
         cli.error("Expected the trusted owned leveler bundle with its single Linux module.")
+    try:
+        source_digest, _, _ = module_identity(module)
+    except (OSError, ValueError) as exc:
+        cli.error(str(exc))
+    if args.module_sha256 is not None and args.module_sha256 != source_digest:
+        cli.error("Input VST3 module SHA-256 differs from the declared digest.")
     out = args.out.resolve()
     if args.out.is_symlink() or out.exists() or out.is_relative_to(bundle):
         cli.error("Use a new output directory outside the supplied bundle.")
@@ -115,12 +140,22 @@ def main():
     vst.mkdir(parents=True)
     staged = vst / bundle.name
     shutil.copytree(bundle, staged)
+    staged_module = staged / module.relative_to(bundle)
+    baseline = module_identity(staged_module)
+    if source_digest != baseline[0]:
+        cli.error("Staged VST3 module SHA-256 differs from the input digest.")
+    digest, device, inode = baseline
     env = dict(os.environ)
     for key in tuple(env):
         if key.startswith(("XDG_", "ARDOUR_VST", "VST3_", "VST_")):
             del env[key]
     env.update(HOME=str(home), VST3_PATH=str(vst), C2D_VST_ID=UID,
                C2D_SESSION_ROOT=str(out / "session"), TMPDIR=str(out / "tmp"))
+    env.update(C2D_MODULE_CHECK=str(LUA / "require_staged_module.lua"),
+               C2D_MODULE_PATH=str(staged_module),
+               C2D_MODULE_SHA256=digest,
+               C2D_MODULE_DEVICE=f"{os.major(device):x}:{os.minor(device):x}",
+               C2D_MODULE_INODE=str(inode))
     (out / "tmp").mkdir()
     for location in ("CONFIG_HOME", "CACHE_HOME", "DATA_HOME", "STATE_HOME", "CONFIG_DIRS",
                      "DATA_DIRS", "RUNTIME_DIR"):
@@ -131,12 +166,19 @@ def main():
     def stage(name, command, markers=(), *, overlay=None, verify=None):
         log = out / f"{name}.log"
         rc = None
+        mapping_marker = f"VST3_MODULE_MAPPED {digest}"
         try:
+            if module_identity(staged_module) != baseline:
+                raise ValueError("Staged VST3 artifact changed before this stage.")
             with log.open("wb") as stream:
                 rc = subprocess.run(command, env=env | (overlay or {}), cwd=out, stdout=stream,
                                     stderr=subprocess.STDOUT, timeout=30).returncode
             found = log.read_text(errors="replace")
             ok = rc == 0 and all(re.search(pattern, found, re.M) for pattern in markers)
+            if module_identity(staged_module) != baseline:
+                raise ValueError("Staged VST3 artifact changed after this stage.")
+            if command[0] == ardlua and found.splitlines().count(mapping_marker) != 1:
+                ok = False
             if ok and verify:
                 verify(found)
         except (OSError, subprocess.TimeoutExpired, ValueError, XML.ParseError) as exc:
@@ -197,7 +239,9 @@ def main():
         "uid": UID,
         "sample_rate": 48000,
         "channels": 1,
-        "module_sha256": sha256((staged / module.relative_to(bundle)).read_bytes()).hexdigest(),
+        "module_sha256": digest,
+        "expected_module_sha256": args.module_sha256,
+        "module_binding": "staged executable mapping checked in every Ardour Lua stage",
         "session_sha256": sha256(session.read_bytes()).hexdigest() if session.is_file() else None,
         "checks": checks,
     }
