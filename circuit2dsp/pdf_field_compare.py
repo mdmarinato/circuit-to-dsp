@@ -147,7 +147,9 @@ def compare(pdf_path, xml_path):
                 continue
             pages[path] = page.page_number
             revisions = [value.strip() for value in _REV.findall(printed)]
-            if sheets[path] and revisions != [sheets[path]]:
+            expected_revision = sheets[path]
+            accepted_revisions = ([expected_revision],) if expected_revision else ([], [''])
+            if revisions not in accepted_revisions:
                 ambiguities.append({'page': page.page_number, 'reason': 'revision_mismatch'})
                 continue
             try:

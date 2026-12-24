@@ -25,8 +25,9 @@ Malformed annotation actions cannot supply fields to either parser; a page
 the PDF library cannot normalize is flagged. Duplicate XML structural
 elements or field values are refused before a report is emitted.
 A declared XML revision must match the printed PDF revision before any
-fields on that page can be matched. If the XML has no revision, literal
-field matches do not establish revision identity. This does not cover
+fields on that page can be matched. A named PDF revision never matches a
+blank XML revision. A pair with no revision on either side may be compared
+for literal fields, but those matches do not establish revision identity. This does not cover
 PDFs with omitted title blocks or same-name sheet instances with indistinguishable
 printed paths; use native XML IDs for those. Only Value and Footprint are
 compared, and an omitted field is not inferred from drawing text.

@@ -99,6 +99,19 @@ class PDFFieldCompareTests(unittest.TestCase):
             self.assertEqual([f['status'] for f in values], [status, status])
             self.assertTrue(all(not f['boxes'] for f in values))
 
+    def test_blank_xml_revision_does_not_match_named_pdf_revision(self):
+        left_blank = XML.replace("<rev>A</rev>", "<rev/>", 1)
+        result = self.result([('/Left/', 'A', [popup('10k')]),
+                              ('/Right/', 'A', [popup('22k')])], left_blank)
+        self.assertEqual(result['sheet_problems'], [{'page': 1, 'reason': 'revision_mismatch'}])
+        for field in result['fields']:
+            self.assertEqual(field['status'], 'missing' if field['sheet'] == '/Left/' else 'matched')
+            self.assertEqual(bool(field['boxes']), field['sheet'] == '/Right/')
+        blank_pair = self.result([('/Left/', '', [popup('10k')]),
+                                  ('/Right/', 'A', [popup('22k')])], left_blank)
+        self.assertEqual(blank_pair['counts']['matched'], 4)
+        self.assertEqual(blank_pair['sheet_problems'], [])
+
     def test_repeated_page_and_conflicting_hotspots_are_not_guessed(self):
         result = self.result([('/Left/', 'A', [popup('10k')]), ('/Left/', 'A', [popup('10k')]),
                               ('/Right/', 'A', [popup('22k'), popup('23k')])])

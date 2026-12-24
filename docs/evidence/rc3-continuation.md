@@ -21,6 +21,11 @@ version are separate from this development line.
   the same graph and netlist, and the projected netlist exports to Vult.
   Each typed upload is decoded once with the existing bounded decoder.
   Unsupported saved state and invalid compressed files remain blocked.
+- KiCad PDF review no longer confirms matching fields when the PDF has a
+  named revision but the XML is blank. In the frozen flat-hierarchy export,
+  clearing only the revision of `/pic_programmer/` blocked 110 previously
+  matching fields without changing the other pages. The eight original
+  cross-engine reports remain byte-identical. This is field review only.
 
 Run both focused suites and the bundled pilot:
 
