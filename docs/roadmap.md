@@ -27,6 +27,54 @@ The [0.9.0 integration PR](https://github.com/mdmarinato/circuit2dsp/pull/84) st
 | 7. Monotron | [Component and probe coverage](references.md#monotron-scope), control and supply evidence, feedback and delay approximations | Resolve power and control contacts, reconstruct VCO/LFO around F1/F2, sweep filter and feedback, characterize the PT2399 clock. Verify AUX and headphones with a calibrated physical unit. |
 | 8. Infrastructure | [Parallel audits](testing.md), [pinned deployment with rollback](deployment.md#update-an-existing-vps), [release archive](../downloads/README.md) | Keep heavy builds offline. Measure VPS memory, bound caches by size and invalidate by reference, model and tool versions. Run release checks, preserve checksums and leave a reproducible PR handoff for every advance. |
 
+### Research-informed qualification
+
+These experiments refine the phases above. They do not change the
+[factory acceptance gates](factory-mvp.md), widen an import profile, or
+qualify a release. Freeze each input, independent reference, target, and
+falsifier before testing. Treat the numbers below as proposed pilot criteria,
+not results. Keep new tools outside the Studio runtime unless a later
+decision establishes a benefit, acceptable cost, and compatible rights.
+
+#### First experiments
+
+| Related phase | Experiment | Evidence required |
+| --- | --- | --- |
+| 4, 6. Fidelity and export | Read the actual emitted coefficient bits and state precision for one resonant biquad. Start with a near-unit-pole RLC case and check the compiled native and browser paths before output clipping or bypass. Use [Gappa's rounding model](https://gappa.gitlabpages.inria.fr/gappa/) only if a numerical check leaves a proof gap. | Positive stability margin at every claimed precision, a decaying zero-input tail, and a coefficient mutation that fails. Record coefficient bits, compiler/backend, FMA and subnormal behavior. The near-unit-pole case is a hypothesis, not a confirmed exporter defect. |
+| 1. Transcription | Compare [KiCad PDF Viewer](https://gitlab.com/damped/kicad-pdf-viewer/-/blob/bcc2774af0bf5236fa1ba7ead9fdc36bb5be8c6c/crates/kicad-pdf/src/index.rs) with the existing reader and same-revision KiCad XML. Use 12 matched PDF/XML designs, including at least four hierarchical designs with repeated references, and eight negatives. | Compare exact sheet path, reference, field, and hotspot. Require unique identities and zero false-ready outcomes; look for a 20 percentage-point hotspot coverage gain on unresolved cases. Report p90 time per page separately. A hotspot or a component label never establishes a pin connection. |
+| 3. Devices | Preserve external D/S and internal D′/S′ in an authored MOS fixture with asymmetric nonzero series resistance and explicitly attached gate charge. Use [Xyce MOS1](https://github.com/Xyce/Xyce/blob/0fc3a22783e3be1f046901f40203b7b89032fa17/src/DeviceModelPKG/OpenModels/N_DEV_MOSFET1.C#L1412-L1427) as an external reference, not code to embed. | Compare both node pairs, terminal currents and charge at two timesteps. Aim for at most 2 mV on the chosen voltage traces; show at least 10× error for a misplaced gate capacitor or swapped series resistance. Check collapse at zero resistance. This is a step beyond the [ideal overlap fixture](ideal-cmos-gate-drain-overlap.md), not CD4049 qualification. |
+| 6. Export | Exercise the already identified [CLAP validator](https://github.com/free-audio/clap-validator/releases/tag/0.4.1) on one authored instrument and one mono effect from the same frozen build. | No failed required checks; list optional skips, reject one invalid metadata control, and rerun the existing compiled-C99 comparison unchanged. A pass is protocol evidence, not a DAW or fidelity result. |
+
+#### Follow-up experiments
+
+| Related phase | Experiment | Evidence required |
+| --- | --- | --- |
+| 2. Circuit engine | Use [SUNDIALS IDA](https://github.com/LLNL/sundials/blob/8e17876d3b4d682b4098684b07a85b005a122f81/examples/ida/serial/idaRoberts_dns.c) as a separate offline oracle for a hand-stamped floating nonlinear bridge, not as the realtime solver. | Check internal voltages, KCL, refinement, and consistent initial conditions against the existing limits for the matched profile. An inconsistent initial condition and a reversed differential load must not pass. Consider sparse factoring only after measuring scale, fill and conditioning. |
+| 4, 7. Fidelity and hardware | Compare authorized mixed logic/voltage captures on a shared clock. Use the [sigrok VCD format](https://sigrok.org/wiki/File_format:Vcd) as a data reference, without embedding its writer or claiming calibrated samples from format alone. | Recover exact ticks in two authored traces and detect a ±1-tick control. Before interpreting board data, record revision, supply, load, trigger, calibration and uncertainty; report missing/extra edges and p50/p95 delay. Hardware claims remain held if uncertainty is too large or undocumented. |
+| 5. Review | Evaluate a revision overlay using [KiRI's approach](https://github.com/leoheck/kiri/tree/21ff94c454d60d24b8a7561aafe64975eb57c8bb), alongside the existing semantic comparison. | On eight revision pairs, distinguish cosmetic edits from electrical changes 8/8. Seek 25% lower median review time without changing any pin-to-net or export decision. |
+
+#### Longer-term studies
+
+- **Alternating-clock BBD:** start with an authored numerical transport test,
+  using [Holters and Parker's event-based approach](https://www.dafx.de/paper-archive/details/KbFTgvcTMmHQ2bHZvOUekw).
+  With 8–32 stages, sweep, stop and resume the clock. Require no missing or
+  duplicated transfers, identical block splits, bounded events per sample,
+  and position error at most 0.1 host sample against independent timestamps.
+  Keep reconstruction filtering and device fidelity separate. This is not a
+  PT2399 model or a hardware claim.
+- **State recovery after reduction:** use an independently authored equation
+  set, with [ModelingToolkit's index-reduction example](https://github.com/SciML/ModelingToolkit.jl/blob/8679df59bda5debab77342d76f1011aee679f976/docs/src/examples/modelingtoolkitize_index_reduction.md)
+  as an offline comparator. Recover the eliminated voltage, current and initial
+  capacitor charge against MNA; an open return or short must change the result.
+  Do not add a Julia dependency to Studio.
+
+Do not add hosted OCR, replace the solver or Vult, or adopt an agent
+orchestration layer for these experiments. Do not admit native model binaries
+from uploads. A future offline device-model study must pin the simulator,
+compiler, ABI, model bytes, and license before loading anything. Keep the
+complete test population distinct from smoke subsets, and report a missing
+measurement as not evaluated rather than passed.
+
 ### How to resume
 
 1. Fetch main, check open PRs and review the current branch before editing. Keep unrelated local changes intact.
