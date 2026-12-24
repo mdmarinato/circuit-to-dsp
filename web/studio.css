@@ -604,3 +604,10 @@ header #pre { width:clamp(190px,24vw,360px); flex:1; max-width:390px; margin-rig
 #divider-fields input{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.4rem .6rem;width:100%;min-width:0;box-sizing:border-box}
 #divider-fields input[aria-invalid=true]{border-color:var(--bad)}
 #divider-preview{white-space:pre-wrap;overflow-wrap:anywhere}
+
+#hierarchy-dialog { overflow-wrap:anywhere }
+#hierarchy-dialog > .panel-head { flex-wrap:nowrap }
+#hierarchy-dialog > .panel-head h2 { flex:1 1 auto }
+#hierarchy-dialog input { max-width:100% }
+#hierarchy-dialog li { margin-block:.35rem }
+#hierarchy-dialog li:focus { outline:2px solid var(--focus); outline-offset:3px }

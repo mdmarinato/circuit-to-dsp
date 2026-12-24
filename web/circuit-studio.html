@@ -619,9 +619,23 @@
 <p id="import-privacy"></p>
 <div class="library-footer"><div class="actions">
 <button id="import-library">Import circuit</button>
+<button id="open-hierarchy-report" type="button" aria-haspopup="dialog" aria-controls="hierarchy-dialog">Inspect KiCad report</button>
 <button id="build-divider" type="button" aria-haspopup="dialog" aria-controls="divider-dialog">Build fixed divider</button>
 </div>
 <small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.10.0-rc.2" target="_blank" rel="noopener">Circuit2DSP 0.10.0-rc.2</a> by mdmarinato</small></div>
+</dialog>
+<dialog id="hierarchy-dialog" aria-labelledby="hierarchy-title" aria-describedby="hierarchy-hint">
+  <div class="panel-head"><h2 id="hierarchy-title">KiCad hierarchy report</h2><button id="hierarchy-close" type="button">Close</button></div>
+  <p id="hierarchy-hint">View a local, topology-only JSON report. Nothing is uploaded, converted or loaded into the active circuit.</p>
+  <details><summary>How to create a report</summary><p>Export a populated KiCad version E XML netlist, then run:</p>
+  <code>python -m circuit2vult.kicad_hierarchy export.xml &gt; hierarchy.json</code></details>
+  <p><label for="hierarchy-file">Choose report JSON (up to 2 MiB)</label><br>
+  <input id="hierarchy-file" type="file" accept=".json,application/json" autofocus></p>
+  <p id="hierarchy-status" role="status"></p>
+  <section id="hierarchy-results" hidden aria-label="Declared hierarchy">
+    <h3>Sheet instances</h3><ul id="hierarchy-sheets"></ul>
+    <h3>Nets across instances</h3><ul id="hierarchy-links"></ul>
+  </section>
 </dialog>
 <dialog id="divider-dialog" aria-labelledby="divider-title" aria-describedby="divider-hint">
   <div class="panel-head"><h2 id="divider-title">Fixed loaded divider</h2><button id="divider-close" type="button">Close</button></div>
@@ -2969,6 +2983,109 @@ monotronEmulator.onclick=()=>{
   if(playing)$('#play').click();
   stopComparison();
 };
+// Strict local viewer for the CLI report; never uses the circuit import or graph loader.
+(() => {
+  const dialog=$('#hierarchy-dialog'), input=$('#hierarchy-file'), status=$('#hierarchy-status');
+  const results=$('#hierarchy-results'), limit=2*1024*1024;
+  let version=0;
+  const fields=(row,keys)=>row && typeof row==='object' && !Array.isArray(row) &&
+    Object.keys(row).length===keys.length && keys.every(key=>Object.hasOwn(row,key));
+  const token=value=>typeof value==='string' && value.length>0 && value.length<=512 &&
+    value===value.trim() && !/[\p{C}]/u.test(value);
+  const array=(value,max)=>Array.isArray(value) && value.length>0 && value.length<=max;
+  const sheetId=/^\/(?:(?:[0-9a-f]{8}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\/)*$/i;
+  function readReport(report){
+    const require=condition=>{if(!condition)throw Error('Choose a populated topology-only JSON report from the KiCad hierarchy inspector.');};
+    require(fields(report,['scope','source_sha256','sheets','components','component_instances','net_count','pin_contacts','nets','repeated_net_name_groups']) &&
+      report.scope==='hierarchical_topology_only' && typeof report.source_sha256==='string' && /^[a-f0-9]{64}$/.test(report.source_sha256) &&
+      array(report.sheets,256) && report.sheets.length>=2 && array(report.component_instances,10000) && array(report.nets,10000));
+    const sheets=new Map(), ids=new Set(), refs=new Map(), codes=new Set(), contacts=new Set(), names=new Map(), links=[];
+    for(const row of report.sheets){
+      require(fields(row,['id','display_name']) && token(row.id) && sheetId.test(row.id) && token(row.display_name) && !ids.has(row.id.toLowerCase()));
+      ids.add(row.id.toLowerCase());
+      sheets.set(row.id,{name:row.display_name,count:0,index:sheets.size});
+    }
+    require(sheets.get('/')?.name==='/');
+    for(const id of sheets.keys())require(id==='/' || sheets.has(id.slice(0,id.lastIndexOf('/',id.length-2)+1)));
+    const refAliases=new Set();
+    for(const row of report.component_instances){
+      require(fields(row,['ref','sheet_id']) && token(row.ref) && !refAliases.has(row.ref.toLowerCase()) && sheets.has(row.sheet_id));
+      refAliases.add(row.ref.toLowerCase());
+      refs.set(row.ref,row.sheet_id);
+      sheets.get(row.sheet_id).count++;
+    }
+    for(const net of report.nets){
+      require(fields(net,['code','name','cross_instance','contacts']) &&
+        typeof net.code==='string' && /^[1-9][0-9]{0,9}$/.test(net.code) && !codes.has(net.code) &&
+        token(net.name) && array(net.contacts,20000));
+      codes.add(net.code);
+      names.set(net.name,(names.get(net.name)||0)+1);
+      const instances=new Set();
+      for(const row of net.contacts){
+        require(fields(row,['ref','pin','sheet_id']) && token(row.pin) && refs.get(row.ref)===row.sheet_id && sheets.has(row.sheet_id));
+        const key=JSON.stringify([row.ref,row.pin]);
+        require(!contacts.has(key) && contacts.size<20000);
+        contacts.add(key);
+        instances.add(row.sheet_id);
+      }
+      require(net.cross_instance===(instances.size>1));
+      if(net.cross_instance)links.push({code:net.code,name:net.name,instances});
+    }
+    require(report.components===refs.size && report.net_count===codes.size &&
+      report.pin_contacts===contacts.size && report.repeated_net_name_groups===[...names.values()].filter(n=>n>1).length);
+    return {sheets,links};
+  }
+  const item=parent=>parent.appendChild(document.createElement('li'));
+  function showReport(report){
+    const {sheets,links}=readReport(report), summary=$('#hierarchy-sheets'), nets=$('#hierarchy-links');
+    summary.replaceChildren(); nets.replaceChildren();
+    for(const [id,sheet] of sheets){
+      const row=item(summary); row.id='hierarchy-sheet-'+sheet.index; row.tabIndex=-1;
+      row.textContent=sheet.name+' · '+id+' · '+sheet.count+' components';
+    }
+    for(const net of links.slice(0,100)){
+      const row=item(nets);
+      row.textContent=net.name+' (net '+net.code+') · ';
+      [...net.instances].forEach((id,index)=>{
+        if(index)row.append(' · ');
+        const sheet=sheets.get(id), link=document.createElement('a');
+        link.textContent=sheet.name+' ['+(sheet.index+1)+']';
+        link.href='#hierarchy-sheet-'+sheet.index;
+        link.onclick=event=>{event.preventDefault(); $(link.getAttribute('href')).focus();};
+        row.append(link);
+      });
+    }
+    if(!links.length)item(nets).textContent='None declared.';
+    if(links.length>100)item(nets).textContent='First 100 links shown; the local JSON has the full list.';
+    results.hidden=false;
+    status.textContent=sheets.size+' sheets · '+report.components+' components · '+report.net_count+' nets · '+
+      report.pin_contacts+' contacts · '+links.length+' cross-instance nets. Topology only; no signal or hardware validation.';
+  }
+  $('#open-hierarchy-report').onclick=()=>{$('#library').close(); dialog.showModal();};
+  $('#hierarchy-close').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{
+    if(dialog.open)return;
+    version++; input.value=''; status.textContent=''; results.hidden=true;
+    $('#hierarchy-sheets').replaceChildren(); $('#hierarchy-links').replaceChildren();
+    $('#pre').focus();
+  });
+  input.addEventListener('change',async ()=>{
+    const file=input.files[0];
+    if(!file)return;
+    const request=++version;
+    results.hidden=true;
+    status.textContent='Reading report locally…';
+    try{
+      if(!file.size || file.size>limit)throw Error('Choose a JSON report between 1 byte and 2 MiB.');
+      const text=await file.text();
+      if(request!==version || !dialog.open)return;
+      showReport(JSON.parse(text));
+    }catch(error){
+      if(request===version && dialog.open)status.textContent=error instanceof SyntaxError ?
+        'Invalid JSON. Use the report saved by the KiCad hierarchy inspector.' : error.message;
+    }
+  });
+})();
 // The Studio form emits the same fixed circuit and decimal bounds as
 // scripts/generate_loaded_pot.py. Integer decimal arithmetic prevents an
 // endpoint from turning into a tiny resistor due to floating-point rounding.
