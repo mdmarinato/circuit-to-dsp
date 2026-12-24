@@ -2966,6 +2966,12 @@ async function openFile(file){
       setImportState(model.review?.image_size?'review':'unsupported',model.review?.image_size ? model.message+' Open Manual review to continue.' : model.message);
       return;
     }
+    if(model.graph?.native_spice?.format==='passive_spice_ac_test'){
+      const hash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      if(type!=='text/plain' || hash!==model.graph.native_spice.source_sha256)
+        throw Error('The passive AC evidence did not match the uploaded file.');
+    }
     if(loadImportedGraph(file,model) && (model.graph?.native_spice || nativeMarkers)){
       const save=$('#save-graph');
       save.hidden=false;
@@ -2992,8 +2998,10 @@ function loadImportedGraph(file,model,appliedAttenuator=false){
   if(load(model.netlist,model.graph,model.preview,file.name,null,appliedAttenuator)){
     clearGeneratedSynth();
     showOriginalSource(null,file);
+    const testNote=model.graph?.native_spice?.format==='passive_spice_ac_test'
+      ? 'Passive components only. The test source and sweep were not run. ' : '';
     setImportState('recognized',C.length+' components · Probe '+nm(probe)+'. '+
-      (hostedStudio?'Generating Vult…':'Browser simulation ready.'));
+      testNote+(hostedStudio?'Generating Vult…':'Browser simulation ready.'));
     if(appliedAttenuator){
       selectTab('t3');
       $('#vult').textContent=model.vult;

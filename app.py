@@ -39,7 +39,8 @@ from circuit2vult.synth_upload import is_schmitt_candidate, synth_artifacts
 from circuit2vult.timer_pair import is_timer_pair
 from circuit2vult.timer_pair_audio import timer_pair_artifacts
 from circuit2dsp.circuit_graph import missing_models, parse_netlist, to_netlist
-from circuit2dsp.kicad_spice import is_kicad_style_spice, read_uploaded_netlist
+from circuit2dsp.kicad_spice import (is_kicad_style_spice, is_passive_ac_test,
+                                   read_passive_ac_test, read_uploaded_netlist)
 from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_graph, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
 from circuit2dsp.monotron_audit import FIXTURE as MONOTRON_FIXTURE, audit_monotron
 from circuit2dsp.scan_terminals import find_opamp_terminals
@@ -408,8 +409,8 @@ class ConverterHandler(BaseHTTPRequestHandler):
             if route == "/wdf":
                 if len(data) > 8192:
                     raise ValueError("Use a fixed passive netlist up to 8 KB.")
-                if is_kicad_style_spice(data):
-                    raise ValueError("Import the KiCad-style SPICE file into Studio before exporting WDF.")
+                if is_kicad_style_spice(data) or is_passive_ac_test(data):
+                    raise ValueError("Import the passive SPICE file into Studio before exporting WDF.")
                 self.reply_json(200, studio_wdf(parse_netlist(data.decode("utf-8"))))
                 return
             if route == "/schematic-ac":
@@ -612,6 +613,17 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     "message": ("Self-sensing switch inspected. Timings are ideal estimates; "
                                 "no simulation or DSP export was run. The previous circuit remains active.")
                 })
+                return
+            if text_input and not markdown and is_passive_ac_test(data):
+                if route != "/circuit-graph":
+                    raise ValueError("Open the passive AC test deck in Studio before exporting DSP.")
+                graph = read_passive_ac_test(data)
+                try:
+                    analyze_graph(graph, graph["native_spice"]["source_sha256"])
+                except SecondOrderPrecisionError as exc:
+                    self.reply_graph(graph, precision_error=exc)
+                else:
+                    self.reply_graph(graph)
                 return
             # A qualified behavioral leveler can have the same KiCad title as
             # the passive grammar. Only the typed leveler compiler may accept it.

@@ -42,6 +42,35 @@ class KiCadStyleSpice(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_passive_ac_deck_has_audited_unit_source_but_does_not_execute_sweep(self):
+        original = (b"Test transfer of an RC circuit\nVtest in 0 DC 0 AC 1\n"
+                    b"R1 in out 10k\nC1 out 0 100n\n.ac dec 20 10 100k\n.end\n")
+        control = to_netlist(read_kicad_style_spice(RC))
+        for mount in ("", "/circuit2vult"):
+            with self.subTest(mount=mount), patch("app.subprocess.run", side_effect=AssertionError("no execution")):
+                view = json.loads(self.upload(mount + "/circuit-graph", original))
+                audit = view["graph"]["native_spice"]
+                self.assertEqual(audit["format"], "passive_spice_ac_test")
+                self.assertEqual(audit["source_sha256"], sha256(original).hexdigest())
+                self.assertEqual(audit["test_source"]["line"], 2)
+                self.assertEqual(audit["ac_sweep"], {"line": 5, "points_per_decade": 20,
+                                                    "start_hz": 10.0, "stop_hz": 100000.0})
+                self.assertEqual([p["origin"]["line"] for p in view["graph"]["components"]], [3, 4])
+                self.assertEqual(set(view["netlist"].splitlines()), set(control.splitlines()))
+                self.assertIn(b"filter_sample", self.upload(mount + "/convert", view["netlist"].encode()))
+                self.upload(mount + "/convert", original, 422)
+                for raw in (
+                    original.replace(b"DC 0", b"DC 1"),
+                    original.replace(b"AC 1", b"AC 2"),
+                    original.replace(b"Vtest in 0", b"Vtest 0 in"),
+                    original.replace(b".ac dec", b".tran"),
+                    original.replace(b".ac dec 20 10 100k", b".ac dec 20 100k 10"),
+                    original.replace(b".end", b".include library.lib\n.end"),
+                    original.replace(b".ac ", b"Vextra in 0 DC 0 AC 1\n.ac "),
+                    original.replace(b".end", b".end\nR3 in out 1k")
+                ):
+                    self.upload(mount + "/circuit-graph", raw, 422)
+
     def test_preserves_exact_bytes_lines_and_shared_native_labels(self):
         data=b"\xef\xbb\xbf\r\n"+RLC.replace(b"\n",b"\r\n")
         graph=read_kicad_style_spice(data)

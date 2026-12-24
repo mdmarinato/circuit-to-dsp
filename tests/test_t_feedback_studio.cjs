@@ -113,6 +113,21 @@ for (const mount of ['', '/circuit2vult']) {
     }
   });
 
+  test((mount || '/') + ' passive test source is audited and never executed', async () => {
+    const graph = {native_spice:{format:'passive_spice_ac_test',source_sha256:'0'.repeat(64)}};
+    const h = harness(mount, {graph,netlist:'recognized RC',pages:[]});
+    await h.open();
+    assert.equal(h.$('#import-status').dataset.state, 'recognized');
+    assert.match(h.$('#msg').textContent, /test source and sweep were not run/);
+    assert.deepEqual(h.calls(), {loads:1, exportRequests:1, directExports:0});
+    const stale = harness(mount, {graph:{native_spice:{...graph.native_spice,source_sha256:'1'.repeat(64)}},
+      netlist:'do not load',pages:[]});
+    await stale.open();
+    assert.equal(stale.$('#import-status').dataset.state, 'failed');
+    assert.deepEqual(stale.state, stale.previous);
+    assert.deepEqual(stale.calls(), {loads:0, exportRequests:0, directExports:0});
+  });
+
   test((mount || '/') + ' unsupported model HTTP error preserves active circuit', async () => {
     const reason = 'Unsupported amplifier model.';
     const h = harness(mount, reason, 422);

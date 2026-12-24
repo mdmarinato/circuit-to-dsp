@@ -2,9 +2,10 @@
 
 from decimal import Decimal
 from hashlib import sha256
+import math
 import re
 
-from circuit2dsp.circuit_graph import parse_netlist, parse_text_netlist
+from circuit2dsp.circuit_graph import SCALE, parse_netlist, parse_text_netlist
 
 
 TITLE = ".title KiCad schematic"
@@ -110,6 +111,71 @@ def read_kicad_style_spice(data):
                         "pin_nets":{"1":a,"2":b},"value_label":value}
     graph["native_spice"]={"format":"kicad_style_spice","source_sha256":sha256(data).hexdigest(),
                            "ports":{"in":ports["in"],"out":ports["out"],"return":ports["0"]}}
+    return graph
+
+
+_AC_TEST_SOURCE = re.compile(r"v[a-z0-9_]{1,31}", re.I)
+_AC_FREQUENCY = re.compile(r"([0-9]+(?:\.[0-9]*)?|\.[0-9]+)(meg|[gkmunp])?", re.I)
+
+
+def is_passive_ac_test(data):
+    """Select a narrow SPICE envelope; content is validated before projection."""
+    if not 0 < len(data) <= MAX_BYTES:
+        return False
+    lines = data.removeprefix(b"\xef\xbb\xbf").splitlines()
+    return (len(lines) >= 5 and re.match(rb"[A-Za-z][A-Za-z-]{1,40}[ \t]", lines[0]) is not None
+            and re.match(rb"[Vv][A-Za-z0-9_]{1,31}[ \t]+", lines[1]) is not None)
+
+
+def _sweep_frequency(value):
+    match = _AC_FREQUENCY.fullmatch(value)
+    if not match or len(value) > 32:
+        raise ValueError("Use bounded literal frequencies in the passive AC sweep.")
+    frequency = float(match[1]) * SCALE[(match[2] or "").lower()]
+    if not math.isfinite(frequency) or not 1e-6 <= frequency <= 1e9:
+        raise ValueError("Use bounded literal frequencies in the passive AC sweep.")
+    return frequency
+
+
+def read_passive_ac_test(data):
+    """Project only passive rows, not the stimulus or the SPICE commands."""
+    if not is_passive_ac_test(data):
+        raise ValueError("Use a titled passive SPICE AC test deck.")
+    try:
+        text = data.removeprefix(b"\xef\xbb\xbf").decode("ascii").replace("\r\n", "\n")
+    except UnicodeDecodeError as exc:
+        raise ValueError("The passive AC test format requires ASCII.") from exc
+    lines = text.split("\n")
+    if (len(lines) > MAX_LINES or any(len(line) > 512 for line in lines)
+            or any(ord(char) < 32 and char not in "\n\t" or ord(char) == 127 for char in text)):
+        raise ValueError("The passive AC test deck is too large or contains control characters.")
+    source = lines[1].split()
+    if (not source or not _AC_TEST_SOURCE.fullmatch(source[0])
+            or [token.lower() for token in source[1:]] != ["in", "0", "dc", "0", "ac", "1"]):
+        raise ValueError("The passive AC test requires one zero-bias unit AC source from IN to 0.")
+    end = len(lines) - 1
+    while end > 1 and not lines[end].strip():
+        end -= 1
+    sweep = lines[end - 1].lower().split()
+    if (lines[end].strip().lower() != ".end" or len(sweep) != 5 or sweep[:2] != [".ac", "dec"]
+            or not re.fullmatch(r"[1-9][0-9]{0,2}", sweep[2])):
+        raise ValueError("Use one literal .ac dec sweep immediately before the final .end.")
+    start, stop = map(_sweep_frequency, sweep[3:])
+    if stop <= start:
+        raise ValueError("The passive AC sweep must end above its start frequency.")
+    title = lines[0]
+    lines[0] = TITLE
+    lines[1] = lines[end - 1] = ""
+    graph = read_kicad_style_spice("\n".join(lines).encode("ascii"))
+    if graph["native_spice"]["ports"]["in"].lower() != "in" or graph["native_spice"]["ports"]["return"] != "0":
+        raise ValueError("Use the same IN and 0 nodes in the passive network and test source.")
+    graph["native_spice"].update(
+        format="passive_spice_ac_test", source_sha256=sha256(data).hexdigest(), title=title,
+        test_source={"line": 2, "reference": source[0], "role": "unit_ac_input_not_executed"},
+        ac_sweep={"line": end, "points_per_decade": int(sweep[2]), "start_hz": start, "stop_hz": stop},
+    )
+    for component in graph["components"]:
+        component["origin"]["kind"] = "passive_spice_ac_test"
     return graph
 
 
