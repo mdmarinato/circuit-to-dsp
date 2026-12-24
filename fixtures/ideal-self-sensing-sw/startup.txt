@@ -1,0 +1,6 @@
+c2d.ideal_self_sensing_sw.v1
+port output OUT 0 unloaded
+supply VDD 0 8.2
+pullup VDD OUT 15000
+capacitor OUT 0 82e-9 0.6
+switch ideal_hysteretic OUT 0 OUT 0 off 220 5000000 3.9 1.3
