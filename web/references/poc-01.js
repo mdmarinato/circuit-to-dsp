@@ -86,7 +86,7 @@
     container.className = 'pot';
     container.innerHTML = '<label for="pot-' + letter + '">' + name + '</label>' +
       '<div class="dial"><span class="dial-face" aria-hidden="true"></span>' +
-      '<input id="pot-' + letter + '" type="range" aria-describedby="rate-' + letter + '"></div>' +
+      '<input id="pot-' + letter + '" type="range" aria-describedby="rate-' + letter + '"><span class="dial-capture" aria-hidden="true"></span></div>' +
       '<output for="pot-' + letter + '"></output><small id="rate-' + letter + '"></small>';
     const control = container.querySelector('input');
     Object.assign(control, {min, max, step, value});
@@ -101,11 +101,12 @@
     // The native range remains the only control. The dial adds relative mouse/touch
     // scrubbing without snapping when a musician grabs it at its current setting.
     let drag;
-    control.addEventListener('pointerdown', event => {
+    const surface = container.querySelector('.dial-capture');
+    surface.addEventListener('pointerdown', event => {
       if (event.button !== 0 || drag || matchMedia('(forced-colors: active)').matches) return;
       event.preventDefault();
       control.focus({preventScroll:true});
-      control.setPointerCapture(event.pointerId);
+      surface.setPointerCapture(event.pointerId);
       drag = {id:event.pointerId, x:event.clientX, y:event.clientY, value:Number(control.value)};
     });
     function setDial(value) {
@@ -113,7 +114,7 @@
       control.value = Math.round((value - min) / step) * step + min;
       if (control.value !== old) control.dispatchEvent(new Event('input', {bubbles:true}));
     }
-    control.addEventListener('pointermove', event => {
+    surface.addEventListener('pointermove', event => {
       if (drag?.id !== event.pointerId) return;
       const dx = event.clientX - drag.x, dy = drag.y - event.clientY;
       if (!drag.moved && Math.hypot(dx, dy) < 5) return;
@@ -123,7 +124,7 @@
     function release(event) {
       if (drag?.id !== event.pointerId) return;
       if (event.type === 'pointerup' && !drag.moved) {
-        const rect = control.getBoundingClientRect(), radius = rect.width / 2;
+        const rect = surface.getBoundingClientRect(), radius = rect.width / 2;
         const x = event.clientX - rect.left - radius, y = event.clientY - rect.top - rect.height / 2;
         const turn = Math.atan2(x, -y) * 180 / Math.PI;
         // Centre taps only focus; the unmarked bottom sector is not a setting.
@@ -133,7 +134,7 @@
       }
       drag = undefined;
     }
-    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) control.addEventListener(type, release);
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) surface.addEventListener(type, release);
     control.addEventListener('input', () => { values[i] = Number(control.value); refresh(); update(); });
     refresh();
     $('pots').append(container);

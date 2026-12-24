@@ -21,12 +21,14 @@ a{color:var(--green);overflow-wrap:anywhere;text-underline-offset:.25em}
 .dial{isolation:isolate;position:relative;width:clamp(54px,18vw,112px);aspect-ratio:1;margin:.4rem auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(from 225deg,var(--line) 0 270deg,transparent 270deg)}
 .dial-face{width:90%;height:90%;border-radius:50%;display:grid;place-items:start center;transform:rotate(var(--turn));background:radial-gradient(circle,#eee2c8 0 65%,transparent 67%),repeating-conic-gradient(#c5a983 0deg 6deg,#796952 6deg 10deg);border:3px solid #aa8d68;box-shadow:0 2px 5px #0009}
 .dial-face::after{content:"";display:block;margin-top:8%;width:3px;height:23%;border-radius:3px;background:#392b20}
-.dial input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:grab;touch-action:none}
-.dial input:active{cursor:grabbing}
+.dial input,.dial-capture{position:absolute;inset:0;width:100%;height:100%;margin:0}
+.dial input{opacity:0}
+.dial-capture{cursor:grab;touch-action:none}
+.dial-capture:active{cursor:grabbing}
 .dial:has(input:focus-visible){outline:2px solid var(--green);outline-offset:3px}
 @media(forced-colors:active){
  .dial{background:none}
- .dial-face{display:none}
+ .dial-face,.dial-capture{display:none}
  .dial input{opacity:1;cursor:auto}
 }
 @media(min-width:760px){
