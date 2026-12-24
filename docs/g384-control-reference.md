@@ -31,3 +31,21 @@ the longer burst must retain over 0.05 more of its initial reduction. The
 per-capture normalization deliberately avoids treating a larger initial gain
 reduction as evidence of slower release. This is a directional feature, not
 sample-accurate alignment, measured time-constant fitting or stock validation.
+
+## Verified result
+
+The pinned snapshot passed both commands. Metadata reports nominal stimulus
+levels of −40 dB on and −80 dB off for both bursts. These are stimulus metadata,
+not interchangeable with the unit's effective threshold estimate.
+
+| Burst | CV-derived onset | 8–12 ms reduction | 280–320 ms reduction | Fraction retained |
+| --- | ---: | ---: | ---: | ---: |
+| 10 ms | 0.19955 s | 9.786 dB | 0.858 dB | 8.77% |
+| 1 s | 0.19955 s | 11.449 dB | 7.855 dB | 68.61% |
+
+The signed difference was **+59.84 percentage points**, above the predeclared
++5-point gate. Reversing the labels reverses the difference and must fail. An
+independent synthetic fixed-rate exponential retained approximately the same
+fraction regardless of the burst length and also failed the contrast. Invalid
+float64 shape/type and missing attenuation onset were separately rejected.
+The measured result is specific to the selected two captures.
