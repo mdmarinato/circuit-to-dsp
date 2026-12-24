@@ -39,3 +39,27 @@ preserved; this is an attenuation result, not a symmetric transfer claim.
 No hardware was tested. These constants do not identify a real part or
 reverse-engineer any particular circuit. No DSP, Studio converter,
 import behavior, audio, or external qualification cohort changes here.
+
+## External load capacitance: separate authored transient
+
+Run `python -m scripts.check_owned_jfet_transient`. The input is a fixed
++60 mV DC. Add exactly 100 nF from OUT to return, retaining 1 kΩ series and
+10 kΩ shunt load. Intrinsic JFET Cgs/Cgd remain zero. The gate moves from
+−1.6 to −0.4 V over 200–210 µs, then returns over 700–720 µs, always
+reverse-biased. Both runs start at the DC bias point; the early and late
+slopes are a property of this authored load and gate protocol, not a
+measurement of an effect's attack or release.
+
+The Python comparator integrates the existing loaded KCL with explicit
+RK4 at 0.1 µs, and the independent literal native-J ngspice deck uses
+a maximum step of 0.2 µs at 27 °C. Predeclared limits were 2 µV at 14
+named probes bracketing both ramps, and 2 pC integrated KCL discrepancy
+on every consecutive probe interval using the independent trace. The
+zero-capacitance quasi-static mutant had to miss by more than 5 mV at
+one of the two post-ramp probes. Results: 0.056 µV, 0.0052 pC and
+12.60 mV, respectively. Reproducible oracle deck SHA-256:
+`df393e9ddd713ddf8187d8ee336c25ba945f9e58d8ad886ec78650173c7976a7`.
+
+This is a one-direction DC-bias transient with a known external
+capacitance. It says nothing about actual JFET gate dynamics, an imported
+device, physical hardware, audio or a real-time DSP implementation.
