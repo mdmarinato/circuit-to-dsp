@@ -30,14 +30,16 @@ class FactoryReceiptTests(unittest.TestCase):
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.invalid",
                  "commit", "-qm", message)
 
-    def receipt(self, child=lambda: None):
+    def receipt(self, child=lambda: None, *, browser="none"):
         real_run = subprocess.run
+        self.children = []
 
         def run(command, *args, **kwargs):
             if command[0] == "git":
                 return real_run(command, *args, **kwargs)
             self.assertNotIn("GIT_DIR", kwargs["env"])
             self.assertNotIn("GIT_WORK_TREE", kwargs["env"])
+            self.children.append(command)
             if command[1:] == ["fixture-child"]:
                 child()
             return subprocess.CompletedProcess(command, 0)
@@ -46,7 +48,7 @@ class FactoryReceiptTests(unittest.TestCase):
               patch.object(gate, "CHECKS", (("fixture", ("fixture-child",)),)),
               patch.object(gate, "BROWSER_CHECKS", ()),
               patch.object(gate.subprocess, "run", run),
-              patch.object(sys, "argv", ["gate", "--out", str(self.out), "--browser", "none"])):
+              patch.object(sys, "argv", ["gate", "--out", str(self.out), "--browser", browser])):
             exit_code = gate.main()
         data = json.loads((self.out / "qualification.json").read_text())
         identity = next(check for check in data["checks"] if check["name"] == "source_identity")
@@ -59,6 +61,46 @@ class FactoryReceiptTests(unittest.TestCase):
         self.assertEqual(evidence["git_head"], self.git("rev-parse", "HEAD"))
         self.assertEqual(evidence["git_tree"], self.git("rev-parse", "HEAD^{tree}"))
         self.assertEqual(identity["before"], identity["after"])
+
+    def test_dirty_initial_tree_skips_children_and_keeps_failed_receipt(self):
+        self.file.write_text("already dirty\n")
+        rc, evidence, identity = self.receipt(browser="both")
+        self.assertEqual((1, "failed"), (rc, evidence["status"]))
+        self.assertTrue(identity["before"]["worktree_dirty"])
+        self.assertIsNone(identity["after"])
+        self.assertEqual(evidence["browser_requested"], "both")
+        self.assertEqual(evidence["browser_engines_run"], [])
+        self.assertEqual(evidence["checks"], [identity])
+        self.assertEqual(evidence["sha256"], {})
+        self.assertEqual(self.children, [])
+
+    def test_unverifiable_initial_tree_skips_children_and_keeps_failed_receipt(self):
+        self.git("update-index", "--assume-unchanged", "tracked.txt")
+        rc, evidence, identity = self.receipt()
+        self.assertEqual((1, "failed"), (rc, evidence["status"]))
+        self.assertIn("assume-unchanged", identity["before"]["error"])
+        self.assertIsNone(identity["after"])
+        self.assertEqual(evidence["checks"], [identity])
+        self.assertEqual(self.children, [])
+
+    def test_nonignored_in_checkout_output_is_refused_without_artifacts(self):
+        self.out = self.root / "evidence"
+        with self.assertRaises(SystemExit) as failure:
+            self.receipt()
+        self.assertEqual(failure.exception.code, 2)
+        self.assertFalse(self.out.exists())
+        self.assertEqual(self.children, [])
+        self.assertEqual(self.git("status", "--porcelain"), "")
+
+    def test_directory_ignore_rule_allows_in_checkout_output(self):
+        (self.root / ".gitignore").write_text("/evidence/\n")
+        self.git("add", ".gitignore")
+        self.commit("allow receipts")
+        self.out = self.root / "evidence"
+        rc, evidence, identity = self.receipt()
+        self.assertEqual((0, "software_only"), (rc, evidence["status"]))
+        self.assertEqual(identity["before"], identity["after"])
+        self.assertEqual(len(self.children), 4)
 
     def test_tracked_mutation_after_initial_snapshot_fails_receipt(self):
         rc, evidence, identity = self.receipt(lambda: self.file.write_text("other\n"))

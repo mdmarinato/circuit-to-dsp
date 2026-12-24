@@ -98,7 +98,11 @@ or changed commit/tree fails the receipt even if child checks pass. Git
 is queried without repository-local environment overrides and must report
 the tested directory as its worktree root. Child checks also receive the
 filtered environment. The receipt rejects index flags
-that hide tracked files from normal status. This is an endpoint identity check, not a detector for edits reverted between
+that hide tracked files from normal status. A failed source preflight writes a
+failed receipt without running child checks; use `make verify` or a focused
+script to diagnose a working tree with local changes. An in-checkout evidence
+path that cannot be verified as ignored is refused before creating files.
+This is an endpoint identity check, not a detector for edits reverted between
 the two samples, ignored files, or changes in the installed toolchain.
 The target separates failures from missing OCR dependencies and writes
 each log, the coverage matrix, and their SHA-256 digests into a fresh folder.

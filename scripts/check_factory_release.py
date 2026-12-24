@@ -98,10 +98,14 @@ def source_state(root, env=None):
 
 
 def check_source_identity(before, after):
-    if "error" in before or "error" in after:
+    if "error" in before or (after is not None and "error" in after):
         reason = "Git could not verify the source identity."
-    elif before["worktree_dirty"] or after["worktree_dirty"]:
-        reason = "The worktree was not clean at both qualification boundaries."
+    elif before["worktree_dirty"]:
+        reason = "The worktree was not clean before qualification."
+    elif after is None:
+        reason = "No final source identity was observed."
+    elif after["worktree_dirty"]:
+        reason = "The worktree was not clean after qualification."
     elif before != after:
         reason = "The commit or tree changed during qualification."
     else:
@@ -127,6 +131,21 @@ def main():
         before=unknown_source(exc)
     else:
         before=source_state(ROOT,run_env)
+    root=ROOT.resolve()
+    if out.is_relative_to(root):
+        if run_env is None:
+            cli.error("Cannot verify an in-checkout evidence location without Git. Choose a directory outside the checkout.")
+        try:
+            # A trailing slash also tests directory-only ignore rules, even
+            # though the candidate directory does not exist yet.
+            ignored=subprocess.run(
+                ["git","check-ignore","--quiet","--",out.relative_to(root).as_posix()+"/"],
+                cwd=root,env=run_env,capture_output=True,timeout=30,
+            )
+        except (OSError,subprocess.SubprocessError):
+            cli.error("Cannot check the evidence location. Choose an ignored directory or a directory outside the checkout.")
+        if ignored.returncode != 0:
+            cli.error("Choose an ignored evidence directory or a directory outside the checkout.")
     out.mkdir()
     checks=[]
     def run(name,command,env=None, executable=sys.executable):
@@ -144,7 +163,8 @@ def main():
         print(f"{name}: {status}",flush=True)
 
     engines=("chromium","firefox") if args.browser=="both" else (() if args.browser=="none" else (args.browser,))
-    if run_env is not None:
+    can_run=run_env is not None and before["worktree_dirty"] is False
+    if can_run:
         for name,command in CHECKS:
             run(name,command)
         run("keyboard_startup",("--test","tests/test_schmitt_keys.cjs"),executable="node")
@@ -168,7 +188,7 @@ def main():
                 run(engine+"_"+name,command,env)
     else:
         engines=()
-    identity=check_source_identity(before,source_state(ROOT,run_env) if run_env is not None else before)
+    identity=check_source_identity(before,source_state(ROOT,run_env) if can_run else None)
     checks.append(identity)
     print(f"source_identity: {identity['status']}",flush=True)
     files={file.name:sha256(file.read_bytes()).hexdigest() for file in sorted(out.iterdir())}
