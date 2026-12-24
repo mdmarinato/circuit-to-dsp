@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "preview_head": "fcafd037cf8d3b11f841ff58095abe9162c2af29",
+  "case_origin": "Original held-out technical stimuli assembled within the documented sample topology boundaries. These are profile holdouts, not a claim of arbitrary circuit coverage.",
+  "cases": [
+    {
+      "id": "schmitt",
+      "profile": "synth",
+      "input": {
+        "file": "schmitt.cir",
+        "sha256": "dd65a5cfc601cfd57128eada0f07133d253a4756e5558f5a7d87f1250c5b094e",
+        "content_type": "text/plain"
+      },
+      "expected": {
+        "status": 200,
+        "kind": "generated_schmitt",
+        "fields": {
+          "frequency_hz": {
+            "value": 2855.52452268225,
+            "absolute_tolerance": 2.85552452268225e-06
+          }
+        },
+        "asset_fields": [
+          "wav",
+          "c_source",
+          "voice_c_source"
+        ]
+      }
+    },
+    {
+      "id": "schmitt-stalled",
+      "profile": "synth",
+      "input": {
+        "file": "schmitt-stalled.cir",
+        "sha256": "42f2bf44d1ee559dd39eb4fdb35d87a929a346210d7d9e577954ad8d7beae445",
+        "content_type": "text/plain"
+      },
+      "expected": {
+        "status": 422,
+        "no_export": true,
+        "oracle": "From Ohm law, switch ON pulls pulse to 1.2V; capacitor cannot reach lower threshold 0.9V. No periodic DSP."
+      }
+    },
+    {
+      "id": "compressor",
+      "profile": "compressor",
+      "input": {
+        "file": "compressor.cir",
+        "sha256": "00c75780ec0db44b15504c214ac76cff55f93b07abd119b2d12d06316c592eb8",
+        "content_type": "text/plain"
+      },
+      "expected": {
+        "status": 200,
+        "kind": "generated_compressor",
+        "fields": {
+          "attack_ms": {
+            "value": 14.96,
+            "absolute_tolerance": 1.4960000000000003e-08
+          },
+          "release_ms": {
+            "value": 85.8,
+            "absolute_tolerance": 8.58e-08
+          },
+          "threshold_volts": {
+            "value": 0.18,
+            "absolute_tolerance": 1.8e-10
+          },
+          "ratio": {
+            "value": 2.5,
+            "absolute_tolerance": 2.5e-09
+          }
+        },
+        "asset_fields": [
+          "wav",
+          "c_source",
+          "dry_wav"
+        ]
+      }
+    },
+    {
+      "id": "compressor-rectified",
+      "profile": "compressor",
+      "input": {
+        "file": "compressor-rectified.cir",
+        "sha256": "078b6771e336a6ddb858150d99934c373abe51bcdb171a19498879ad9e8028f4",
+        "content_type": "text/plain"
+      },
+      "expected": {
+        "status": 422,
+        "no_export": true,
+        "oracle": "Output uses rectified rather than input waveform. Different sign behavior; not the requested feed-forward compressor."
+      }
+    },
+    {
+      "id": "leveler",
+      "profile": "leveler",
+      "input": {
+        "file": "leveler.cir",
+        "sha256": "c7d98482303ddec62d0f0ffbcefcc90d7c737a60ce38b03e0dfa6d8e9bff3463",
+        "content_type": "text/plain"
+      },
+      "expected": {
+        "status": 200,
+        "kind": "generated_leveler",
+        "fields": {
+          "fast_ms": {
+            "value": 18.36,
+            "absolute_tolerance": 1.836e-08
+          },
+          "slow_ms": {
+            "value": 468,
+            "absolute_tolerance": 4.68e-07
+          },
+          "fast_weight": {
+            "value": 1.45,
+            "absolute_tolerance": 1.45e-09
+          },
+          "slow_weight": {
+            "value": 0.52,
+            "absolute_tolerance": 5.200000000000001e-10
+          }
+        },
+        "asset_fields": [
+          "wav",
+          "c_source",
+          "dry_wav"
+        ]
+      }
+    },
+    {
+      "id": "leveler-leakage",
+      "profile": "leveler",
+      "input": {
+        "file": "leveler-leakage.cir",
+        "sha256": "6f82e1942695d6535890e732d5a650e587f65f67e6ef356e622427884110c3fe",
+        "content_type": "text/plain"
+      },
+      "expected": {
+        "status": 422,
+        "no_export": true,
+        "oracle": "Extra discharge path changes the slow reservoir time constant, DC gain and history."
+      }
+    },
+    {
+      "id": "drive",
+      "profile": "effect",
+      "input": {
+        "file": "drive.cir",
+        "sha256": "88250057d9ff195d0e5225cebdc32329a7baec689512819323ca2bb72d70e977",
+        "content_type": "text/plain"
+      },
+      "expected": {
+        "status": 200,
+        "kind": "generated_drive",
+        "fields": {
+          "resistance_ohms": {
+            "value": 6800,
+            "absolute_tolerance": 6.8e-06
+          },
+          "isat_amperes": {
+            "value": 1.2e-08,
+            "absolute_tolerance": 1e-15
+          },
+          "emission_coefficient": {
+            "value": 1.55,
+            "absolute_tolerance": 1.5500000000000002e-09
+          }
+        },
+        "asset_fields": [
+          "wav",
+          "c_source",
+          "dry_wav"
+        ]
+      }
+    },
+    {
+      "id": "drive-parallel",
+      "profile": "effect",
+      "input": {
+        "file": "drive-parallel.cir",
+        "sha256": "f3edbb8b25dbd596c894faa3ff6f7787b694ea6551b6400bc44029e70b4a9ba4",
+        "content_type": "text/plain"
+      },
+      "expected": {
+        "status": 422,
+        "no_export": true,
+        "oracle": "Diodes conduct in same direction, so output is not the antisymmetric static drive model."
+      }
+    }
+  ]
+}

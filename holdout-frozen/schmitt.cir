@@ -1,0 +1,10 @@
+Two-threshold RC period benchmark
+* Peg at 3 V; clock capacitor initialized between the two crossings.
+Cbias timing 0 27n IC=0.95
+Sedge pulse 0 timing 0 EDGE OFF
+Rcharge pulse rail 330
+Vref rail 0 3
+Rsweep timing pulse 18k
+.model EDGE SW (VH=0.25 VT=1.15 ROFF=10G RON=0.5)
+.tran 100n 20m 0 100n uic
+.end
