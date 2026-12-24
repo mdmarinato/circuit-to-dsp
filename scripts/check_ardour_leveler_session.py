@@ -4,22 +4,98 @@
 import argparse
 from hashlib import sha256
 import json
+import math
 import os
 from pathlib import Path
 import platform
 import re
 import shutil
 import subprocess
+from xml.etree import ElementTree as XML
 
 NAME = "C2tworeservoirleveler5160d68d"
 UID = "2046504473616C638DD6606100000000"
 LUA = Path(__file__).resolve().parent / "ardour_leveler"
 
 
+EPS = 1e-6
+FRAMES = (1024, 2048, 3072)
+TRACE = re.compile(r"^WET_TRACE ([0-9]+) ([0-9]+[.][0-9]{9}) ([0-9]+[.][0-9]{9})$")
+
+
+def envelope_trace(log, mode):
+    """Check fixed cursor probes without treating async reads as sample-exact."""
+    if mode not in ("Play", "Off"):
+        raise ValueError("Expected Play or Off trace.")
+    if log.splitlines().count(f"WET_ENVELOPE {mode} {UID} 48000") != 1:
+        raise ValueError("Missing or repeated identity marker.")
+    values = {}
+    for line in log.splitlines():
+        if not line.startswith("WET_TRACE"):
+            continue
+        match = TRACE.fullmatch(line)
+        if not match:
+            raise ValueError("Malformed control observation.")
+        key, control, plugin = match.groups()
+        frame, control, plugin = int(key), float(control), float(plugin)
+        if frame not in FRAMES or frame in values:
+            raise ValueError("Unexpected or repeated probe frame.")
+        if not (0 <= control <= 1 and 0 <= plugin <= 1
+                and math.isclose(control, plugin, abs_tol=EPS, rel_tol=0)):
+            raise ValueError("Control and host VST3 values disagree.")
+        values[frame] = plugin
+    if set(values) != set(FRAMES):
+        raise ValueError("Missing required probe frame.")
+    if mode == "Off":
+        if any(abs(value - 1) > EPS for value in values.values()):
+            raise ValueError("Off must retain the default value.")
+    else:
+        def curve(frame):
+            return min(.75, .25 + .5 * frame / 2400)
+
+        for frame in FRAMES:
+            if not curve(frame) - EPS <= values[frame] <= curve(frame + 1024) + EPS:
+                raise ValueError("Play is outside the forward one-block curve window.")
+        if not values[1024] < values[2048] - EPS:
+            raise ValueError("Play must rise between the mid-ramp probes.")
+    return values
+
+
+def check_envelope_snapshot(path):
+    """Independently check the two persisted points in an empty 120 BPM session."""
+    root = XML.parse(path).getroot()
+    tempo = root.findall("./TempoMap/Tempos/Tempo")
+    if (root.get("sample-rate") != "48000" or root.findall("./Sources/Source")
+            or len(tempo) != 1 or any(tempo[0].get(k) != v for k, v in {
+                "type": "Constant", "sclock": "0", "npm": "120", "note-type": "4"
+            }.items())):
+        raise ValueError("Expected an empty 48 kHz session at constant 120 BPM.")
+    route, = root.findall("./Routes/Route[@name='WetEnvelope']")
+    if route.findall("./IO[@direction='Input']/Port/Connection"):
+        raise ValueError("Expected a disconnected WetEnvelope input.")
+    plugin, = route.findall("./Processor[@type='vst3']")
+    if plugin.get("unique-id") != UID:
+        raise ValueError("Wrong VST3 class.")
+    for direction in ("Input", "Output"):
+        channels, = plugin.findall(f"./Configured{direction}/Channels")
+        if (channels.get("type"), channels.get("count")) != ("audio", "1"):
+            raise ValueError("Expected mono VST3 input and output.")
+    wet, = plugin.findall("./Controllable[@name='Wet']")
+    lane, = plugin.findall(
+        f"./Automation/AutomationList[@automation-id='parameter-{wet.get('parameter')}']")
+    # At 120 BPM and 48 kHz, 192 ticks / 1920 ticks per quarter == 2400 frames.
+    if (lane.get("state") != "Off" or lane.get("time-domain") != "BeatTime"
+            or lane.get("interpolation-style") != "Linear"
+            or (lane.findtext("events") or "").split() != ["b0", "0.25", "b192", "0.75"]):
+        raise ValueError("Expected the two saved Wet points at frames 0 and 2400.")
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     for name in ("ardlua", "scanner", "bundle", "out"):
         cli.add_argument(f"--{name}", type=Path, required=True)
+    cli.add_argument("--wet-play-off", action="store_true",
+                     help="Also test Wet automation control reads in empty Dummy sessions.")
     args = cli.parse_args()
     if platform.system() != "Linux" or platform.machine() != "x86_64":
         cli.error("This smoke is scoped to Linux x86-64.")
@@ -55,18 +131,21 @@ def main():
         path.mkdir(mode=0o700)
         env[f"XDG_{location}"] = str(path)
 
-    def stage(name, command, markers=()):
+    def stage(name, command, markers=(), *, overlay=None, verify=None):
         log = out / f"{name}.log"
+        rc = None
         try:
             with log.open("wb") as stream:
-                rc = subprocess.run(command, env=env, cwd=out, stdout=stream,
+                rc = subprocess.run(command, env=env | (overlay or {}), cwd=out, stdout=stream,
                                     stderr=subprocess.STDOUT, timeout=30).returncode
             found = log.read_text(errors="replace")
             ok = rc == 0 and all(re.search(pattern, found, re.M) for pattern in markers)
-        except (OSError, subprocess.TimeoutExpired) as exc:
+            if ok and verify:
+                verify(found)
+        except (OSError, subprocess.TimeoutExpired, ValueError, XML.ParseError) as exc:
             with log.open("a") as stream:
                 print(f"Stage did not complete: {exc}", file=stream)
-            rc, ok = None, False
+            ok = False
         return {"status": "passed" if ok else "failed", "exit": rc,
                 "log": log.name, "sha256": sha256(log.read_bytes()).hexdigest()}
 
@@ -83,6 +162,33 @@ def main():
     if checks["save"]["status"] == "passed" and session.is_file():
         checks["reopen"] = stage("reopen", [ardlua, "-X", LUA / "reopen.lua"],
                                  (rf"^VST3_REOPENED {UID} Wet 0\.25$",))
+    if args.wet_play_off:
+        extra = ("envelope_save", "wet_play_1", "wet_play_2", "wet_play_3", "wet_off")
+        checks.update({name: {"status": "not_run"} for name in extra})
+        if checks["reopen"]["status"] == "passed":
+            command = [ardlua, "-X", LUA / "envelope.lua"]
+            folder = out / "envelope"
+            snapshot = folder / "leveler.ardour"
+            checks["envelope_save"] = stage(
+                "envelope_save", command, (rf"^WET_ENVELOPE Save {UID} 48000$",),
+                overlay={"C2D_SESSION_ROOT": str(folder), "C2D_ENVELOPE_MODE": "Save"},
+                verify=lambda _log: check_envelope_snapshot(snapshot))
+            if checks["envelope_save"]["status"] == "passed":
+                reference = sha256(snapshot.read_bytes()).hexdigest()
+                for name in extra[1:]:
+                    mode = "Off" if name == "wet_off" else "Play"
+                    case = out / name
+                    shutil.copytree(folder, case)
+
+                    def verify(log):
+                        envelope_trace(log, mode)
+                        if sha256((case / snapshot.name).read_bytes()).hexdigest() != reference:
+                            raise ValueError("Probe unexpectedly changed its session snapshot.")
+
+                    checks[name] = stage(
+                        name, command,
+                        overlay={"C2D_SESSION_ROOT": str(case), "C2D_ENVELOPE_MODE": mode},
+                        verify=verify)
     ok = all(c["status"] == "passed" for c in checks.values())
     result = {
         "status": "passed" if ok else "failed",
@@ -91,10 +197,17 @@ def main():
         "not_tested": ["editor", "render", "automation", "audio routing", "hardware",
                        "other DAWs, formats, operating systems or rates"],
         "uid": UID,
+        "sample_rate": 48000,
+        "channels": 1,
         "module_sha256": sha256((staged / module.relative_to(bundle)).read_bytes()).hexdigest(),
         "session_sha256": sha256(session.read_bytes()).hexdigest() if session.is_file() else None,
         "checks": checks,
     }
+    if args.wet_play_off:
+        result["envelope_sha256"] = (sha256(snapshot.read_bytes()).hexdigest()
+                                     if checks["envelope_save"]["status"] == "passed" else None)
+        result["scope"] += "; Wet envelope persistence and host-visible Play/Off observations"
+        result["not_tested"][2] = "automation effect on rendered audio or sample-accurate timing"
     (out / "receipt.json").write_text(json.dumps(result, indent=2) + "\n")
     print(f"Ardour session smoke: {result['status']} (partial qualification).")
     return 0 if ok else 1

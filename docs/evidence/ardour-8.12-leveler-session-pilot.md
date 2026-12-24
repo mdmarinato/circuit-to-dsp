@@ -154,3 +154,14 @@ trusted bundle. A zero exit alone is not success. Saved/reopened
 markers follow assertions and session close, and the scanner must
 report the expected UID. The wrapper uses an empty mono track and does
 not render. A passing receipt qualifies only the partial scope above.
+
+Add `--wet-play-off` to repeat the envelope storage and control-path
+probes as well. The optional stage creates a separate empty snapshot
+and checks the persisted two-point lane before running three Play cases
+and one Off control. Each process gets its own copy of that snapshot.
+The stage requires complete observations at the three 1024-frame Dummy
+cursor probes, fails if any probe is missed, and does not retry failed
+runs. Lua readback must agree within `1e-6`; the independent log parser
+checks increasing values within the forward block windows, the settled
+endpoint, and the unchanged Off control. This option never renders
+audio and does not convert the partial receipt into Gate 9 evidence.
