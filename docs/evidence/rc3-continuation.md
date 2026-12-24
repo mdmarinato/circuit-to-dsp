@@ -21,6 +21,11 @@ version are separate from this development line.
   the same graph and netlist, and the projected netlist exports to Vult.
   Each typed upload is decoded once with the existing bounded decoder.
   Unsupported saved state and invalid compressed files remain blocked.
+  The [RC.3 comparison](circuitjs-typed-route-comparison.md) confirms
+  unchanged graphs and Vult output for three existing passive effects.
+  If both typed profiles reject a validly decoded drawing, Studio now
+  shows the reason from each parser. A passive drawing with saved state
+  or an open terminal no longer reports only an oscillator error.
 - KiCad PDF review no longer confirms matching fields when the PDF has a
   named revision but the XML is blank. In the frozen flat-hierarchy export,
   clearing only the revision of `/pic_programmer/` blocked 110 previously

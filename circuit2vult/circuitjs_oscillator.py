@@ -273,15 +273,24 @@ def oscillator_artifacts(raw, *, compressed):
 def studio_circuitjs_import(raw, *, compressed):
     """Decode once, returning either a strict passive graph or oscillator artifacts."""
     text = decode_circuitjs(raw, compressed=compressed)
-    if text.startswith("$ "):
-        from circuit2dsp.circuit_graph import parse_text_netlist
+    if not text.startswith("$ "):
+        return None, _oscillator_artifacts(raw, text, compressed=compressed)
+    from circuit2dsp.circuit_graph import parse_text_netlist
+    try:
+        return parse_text_netlist(text), None
+    except ValueError as passive_error:
         try:
-            graph = parse_text_netlist(text)
-        except ValueError:
-            pass  # Fall through to the separate strict oscillator grammar.
-        else:
-            return graph, None
-    return None, _oscillator_artifacts(raw, text, compressed=compressed)
+            return None, _oscillator_artifacts(raw, text, compressed=compressed)
+        except ValueError as oscillator_error:
+            # Keep both diagnoses when neither profile accepts the file. Parser
+            # errors can include an input token, so bound and flatten each reason.
+            def reason(error):
+                return " ".join(str(error).split())[:160]
+
+            raise ValueError(
+                f"Passive circuit: {reason(passive_error)} "
+                f"Catalog oscillator: {reason(oscillator_error)}"
+            ) from oscillator_error
 
 
 def _oscillator_artifacts(raw, text, *, compressed):

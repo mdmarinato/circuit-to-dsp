@@ -99,10 +99,34 @@ class CircuitJSTests(unittest.TestCase):
                             status, body = upload(path, refused, mime)
                             self.assertEqual(status, 422, body)
                             self.assertNotIn(b'"vult"', body)
+                            if path == graph and refused in (
+                                raw.replace(b"47e-9 0", b"47e-9 1"), compressed_state,
+                            ):
+                                self.assertIn(b"Passive circuit: Use zero initial conditions", body)
+                                self.assertIn(b"Catalog oscillator:", body)
             finally:
                 server.shutdown()
                 worker.join()
 
+
+    def test_studio_reports_why_the_passive_profile_rejected_the_drawing(self):
+        from circuit2vult.circuitjs_oscillator import studio_circuitjs_import
+
+        saved_state = FILTER.replace("47e-9 0", "47e-9 1").encode()
+        open_terminal = FILTER.replace("w 20 0", "w 21 0").encode()
+        for source, reason in (
+            (saved_state, "Use zero initial conditions"),
+            (open_terminal, "open terminal"),
+        ):
+            for compressed in (False, True):
+                with self.subTest(reason=reason, compressed=compressed):
+                    raw = compress_drawing(source) if compressed else source
+                    with self.assertRaises(ValueError) as error:
+                        studio_circuitjs_import(raw, compressed=compressed)
+                    message = str(error.exception)
+                    self.assertIn("Passive circuit:", message)
+                    self.assertIn(reason, message)
+                    self.assertIn("Catalog oscillator:", message)
 
     def test_original_oscillator_keeps_exact_decoded_input_and_dispatch(self):
         fixture = Path(__file__).resolve().parents[1] / "fixtures/falstad/relaxation-oscillator.ctz"
