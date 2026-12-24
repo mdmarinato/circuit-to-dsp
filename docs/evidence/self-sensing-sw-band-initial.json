@@ -1,0 +1,106 @@
+{
+  "pass": false,
+  "fir_dc": 0.9999999999999998,
+  "delay_output_samples": 32,
+  "rows": [
+    {
+      "case": "authored_fast_dwell",
+      "rate": 44100,
+      "frequency_hz": 1434.310058147678,
+      "oracle_refinement_peak_v": 2.8741675832153788e-05,
+      "mean_alias_dbc": -24.08693079101747,
+      "fir_alias_dbc": -88.61003613785782,
+      "passband_loss_rms_db": -68.84837200779175,
+      "underfilter_alias_dbc": -17.588904361615565,
+      "fir_improvement_db": 64.52310534684035
+    },
+    {
+      "case": "authored_fast_dwell",
+      "rate": 48000,
+      "frequency_hz": 1434.310058147678,
+      "oracle_refinement_peak_v": 3.031564953935503e-05,
+      "mean_alias_dbc": -24.293507663570306,
+      "fir_alias_dbc": -91.69352067501444,
+      "passband_loss_rms_db": -69.03370238798229,
+      "underfilter_alias_dbc": -18.067306758381424,
+      "fir_improvement_db": 67.40001301144413
+    },
+    {
+      "case": "authored_fast_dwell",
+      "rate": 96000,
+      "frequency_hz": 1434.310058147678,
+      "oracle_refinement_peak_v": 5.304349340374554e-05,
+      "mean_alias_dbc": -34.15246521463243,
+      "fir_alias_dbc": -99.66838259934237,
+      "passband_loss_rms_db": -73.3722940689353,
+      "underfilter_alias_dbc": -28.95422566121428,
+      "fir_improvement_db": 65.51591738470994
+    },
+    {
+      "case": "authored_wide_dwell",
+      "rate": 44100,
+      "frequency_hz": 1003.2868016836538,
+      "oracle_refinement_peak_v": 3.154700533237588e-06,
+      "mean_alias_dbc": -52.48863774905932,
+      "fir_alias_dbc": -117.74703370588604,
+      "passband_loss_rms_db": -87.31842489141677,
+      "underfilter_alias_dbc": -46.414743649865535,
+      "fir_improvement_db": 65.25839595682672
+    },
+    {
+      "case": "authored_wide_dwell",
+      "rate": 48000,
+      "frequency_hz": 1003.2868016836538,
+      "oracle_refinement_peak_v": 3.4044479927732136e-06,
+      "mean_alias_dbc": -52.65746324089282,
+      "fir_alias_dbc": -118.72345327218007,
+      "passband_loss_rms_db": -88.27340402322476,
+      "underfilter_alias_dbc": -46.960311889084345,
+      "fir_improvement_db": 66.06599003128724
+    },
+    {
+      "case": "authored_wide_dwell",
+      "rate": 96000,
+      "frequency_hz": 1003.2868016836538,
+      "oracle_refinement_peak_v": 6.93856814698577e-06,
+      "mean_alias_dbc": -62.581725529768605,
+      "fir_alias_dbc": -127.9204228145123,
+      "passband_loss_rms_db": -97.3015590346556,
+      "underfilter_alias_dbc": -56.52583584814949,
+      "fir_improvement_db": 65.3386972847437
+    },
+    {
+      "case": "dune_literal",
+      "rate": 44100,
+      "frequency_hz": 1168.3761334276098,
+      "oracle_refinement_peak_v": 8.573453097856311e-05,
+      "mean_alias_dbc": -23.372870811202155,
+      "fir_alias_dbc": -90.5409698157692,
+      "passband_loss_rms_db": -69.78155438336766,
+      "underfilter_alias_dbc": -17.02535140887283,
+      "fir_improvement_db": 67.16809900456704
+    },
+    {
+      "case": "dune_literal",
+      "rate": 48000,
+      "frequency_hz": 1168.3761334276098,
+      "oracle_refinement_peak_v": 9.677179508100806e-05,
+      "mean_alias_dbc": -24.27829793854751,
+      "fir_alias_dbc": -88.06738919643679,
+      "passband_loss_rms_db": -70.21294275619604,
+      "underfilter_alias_dbc": -17.755220763726594,
+      "fir_improvement_db": 63.78909125788928
+    },
+    {
+      "case": "dune_literal",
+      "rate": 96000,
+      "frequency_hz": 1168.3761334276098,
+      "oracle_refinement_peak_v": 0.00023536593523582785,
+      "mean_alias_dbc": -30.34578220366147,
+      "fir_alias_dbc": -96.82396002116967,
+      "passband_loss_rms_db": -73.96362082516836,
+      "underfilter_alias_dbc": -24.216647078272196,
+      "fir_improvement_db": 66.4781778175082
+    }
+  ]
+}

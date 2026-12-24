@@ -106,3 +106,49 @@ The maximum direct sampled-voltage difference was 18.4 mV in the faster
 discharge case. The wider discharge case also verifies every observed
 switch transition brackets its ngspice reference within one sample. That
 sampled transition claim is intentionally not made for the narrow case.
+
+## Offline alias experiment (not part of the C99 candidate)
+
+The separate numerical experiment uses exact capacitor-voltage integrals
+over each sampling aperture, then applies a unit-DC 513-tap Kaiser FIR at
+8× before decimation. Voltages are in V, integrals in V·s. The nominal cutoff
+is 0.40 times the output rate and the declared passband is at most 0.30 times
+that rate. The symmetric FIR delay is 32 output samples (0.726, 0.667, and
+0.333 ms at 44.1, 48, and 96 kHz). Timestamps refer to aperture centers.
+An implementation that acquires samples in real time would also have to
+account for the half-subinterval aperture support. This lab uses held initial
+voltage for negative-time prehistory; it is not a physical startup model.
+No switch-state waveform is filtered or qualified.
+
+A [preregistered comparison](evidence/self-sensing-sw-band-preregister.json)
+used a separate periodic closed-form voltage oracle with dense phase
+sampling. It compared the filtered, sampled output against the contribution
+from only below-Nyquist harmonics with the same aperture and FIR transfer.
+This measures folded residual, normalized to reference fundamental RMS,
+rather than treating attenuated treble as lower alias. Exact interval
+averaging without the FIR and a high-cutoff filter of the same delay were
+negative controls. Only steady voltage was scored for alias.
+
+The [initial run](evidence/self-sensing-sw-band-initial.json) failed oracle
+resolution (4,096 vs 32,768 phase points: up to 235.4 µV in-band coefficient
+bound). Refining only the oracle to 32,768 vs 262,144 phase points brought
+that bound below 4.02 µV without changing the DUT or the threshold.
+The [refined result](evidence/self-sensing-sw-band-refined.json) passed all
+nine case/rate combinations. In the original narrow-dwell Dune input,
+the box average alone measured −23.37 to −30.35 dBc and the intentional
+underfilter −17.03 to −24.22 dBc. The candidate measured −88.07 to −96.83 dBc
+at the same rates, a 63.79 dB or larger improvement over interval averaging
+alone. These are numerical residuals for these inputs, not hardware or
+plug-in measurements.
+
+With the independently obtained, hash-checked original Dune literal:
+
+```sh
+PYTHONPATH=. python scripts/check_self_sensing_sw_band.py --dune-literal /path/to/unaltered-dune-literal.cir
+PYTHONPATH=tests:. python -m unittest test_native_self_sensing_sw_band
+```
+
+No production graph, C99 generator, live audio or plug-in path calls this
+experiment. Before any product export, separately qualify bounded streaming
+cost and memory, declared startup and actual latency, alias under control
+changes, and independent circuit coverage. Gate 8 remains open.
