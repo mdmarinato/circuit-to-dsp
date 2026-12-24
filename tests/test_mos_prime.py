@@ -64,6 +64,26 @@ def measure(fixture,step_s):
 
 
 class MOSPrimeTest(unittest.TestCase):
+    def assert_native_alias(self, internal, external):
+        self.assertEqual(internal.shape, external.shape)
+        self.assertTrue(internal.size and np.isfinite(internal).all() and np.isfinite(external).all())
+        magnitude = np.maximum(abs(internal), abs(external))
+        self.assertTrue(np.all(magnitude <= MODEL.vdd_v))
+        # Independently evaluated native probes can differ by one bit at
+        # full wrdata precision. Two binary64 ULPs of the larger magnitude
+        # allow roundoff in both paths, with a 4.44e-16 V absolute floor
+        # when cancellation leaves a difference near zero.
+        allowed_v = 2 * np.spacing(np.maximum(1., magnitude))
+        error_v = abs(internal-external)
+        self.assertTrue(np.all(error_v <= allowed_v),
+                        f"Native zero-R differential probes differ by up to {error_v.max():.3g} V.")
+
+    def test_native_alias_gate_is_roundoff_only(self):
+        self.assert_native_alias(np.array([0., 3.5]), np.array([np.spacing(1.), np.nextafter(3.5, 4.)]))
+        for base, changed in ((0., 1e-14), (3.5, 3.5+1e-12), (3.7, 3.7), (np.nan, np.nan)):
+            with self.subTest(base=base, changed=changed), self.assertRaises(AssertionError):
+                self.assert_native_alias(np.array([base]), np.array([changed]))
+
     def test_both_node_pairs_currents_charge_and_two_steps(self):
         t,*data=ref()
         t_native,*native=ref(NATIVE,True)
@@ -110,10 +130,10 @@ class MOSPrimeTest(unittest.TestCase):
         native_zero = NATIVE.replace("RD=650 RS=270", "RD=0 RS=0").replace(
             ".tran", ".save all @m1[vgs] @m1[vds]\n.tran")
         _,gs,ds,ext_gs,ext_ds = run_owned_spice(native_zero,"@m1[vgs] @m1[vds] v(gate,s) v(d,s)")
-        # These are native internal/external differential probes and
-        # therefore don't accumulate two independently rounded outputs.
-        np.testing.assert_array_equal(gs,ext_gs)
-        np.testing.assert_array_equal(ds,ext_ds)
+        # Native directly saved differential probes still have independent
+        # numerical evaluation paths; the typed solver aliases above are exact.
+        self.assert_native_alias(gs,ext_gs)
+        self.assert_native_alias(ds,ext_ds)
         with self.assertRaises(ValueError):
             prime_dc(replace(MODEL,rd_ohm=-1.),1.12)
         with self.assertRaises(ValueError):

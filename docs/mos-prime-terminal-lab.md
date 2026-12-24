@@ -24,8 +24,12 @@ Its **native MOS1 control** instead declares RD/RS and CGDO per width
 with literal device geometry; the live internal saved differential
 voltages give S′ = gate − Vgs and D′ = S′ + Vds. All four
 terminal nodes agree within 11 nV between these two references.
-For native RD=RS=0, both saved internal differential probes equal the
-corresponding external differential probes exactly at recorded precision.
+For native RD=RS=0, saved internal differential probes match the
+external probes within two binary64 ULPs of their larger magnitude
+(at least a 1 V scale, and verified within the 3.6 V rail). At full
+ngspice print precision the drain probes differ by at most one ULP
+(4.44e-16 V) through independent evaluation paths. The typed solver's
+zero-resistance node aliases remain exact.
 No GPL source code was copied. Reference SHA-256:
 - split: `e6beef8b495c8db176deaccc3f057cef393dbf7843513460e53b1d12d9163daa`
 - native: `350a0477dfb42b98cf63673cdd749640bae6f961144fb0aad99ee0b8b228ac64`
