@@ -157,3 +157,37 @@ intake; an author-supplied revision with newly explicit values or models is
 a different frozen source, not a manual edit that turns these diagnostics
 into passes. Do not use designs that already informed importer or comparator
 changes as unseen evidence for that implementation.
+
+### Two published RC input-envelope diagnostics
+
+The [predeclared freeze](../external-holdout-meta/rc-envelope-freeze.json)
+and [observations](../external-holdout-meta/rc-envelope-observed.json)
+record two author-distinct RC inputs, posted as unchanged `text/plain`
+on both local mounts of `6e11b216f6493afe4f3b14e96d87b4a3cd5eaef3`:
+
+- [La tienda de José / Ascurraj](https://shop.ascurrajdev.com/proyectos/filtro-rc-pasa-bajos-0-1e4b61cb93b66262)
+  publishes an original 1 kΩ/100 nF RC simulation deck with numeric AC
+  reference points. All requests were refused at the human title on
+  line 1. The original independent source and later analysis directives
+  were not reached or removed. No express reuse license was found.
+- [Copperhead Fang](https://github.com/copperheadhq/fang/blob/514a47258ac7980d509a6f45adade1b78d535d2a/examples/rc_filter/out/rc_filter.net)
+  publishes a 10 kΩ/10 nF RC with two physical header symbols and an
+  [independent published bench record](https://github.com/copperheadhq/fang/blob/514a47258ac7980d509a6f45adade1b78d535d2a/examples/rc_filter/out/verification.txt)
+  that reports about 1590 Hz for the connector-free test circuit.
+  All requests were refused at the version-E S-expression `.net`
+  opener. The repository is Apache-2.0; the source is not included.
+
+A raw KiCad-style S-expression `.net` is not the supported KiCad XML
+netlist. An exact original `.kicad_sch` is also an S-expression, but
+it can enter the separate local KiCad XML-export path when the original
+schematic and libraries are available. It still needs supported values,
+models, and explicit input/output/return roles. Converting or
+reconstructing these two source files to make them pass was not part
+of the diagnostic.
+
+Across eight requests, both graph and conversion routes returned 422
+with no download. No Circuit2DSP numeric response was produced, so the
+authors' numeric references were not compared to DSP output. These are
+exploratory input-format controls only: **zero new qualification
+positives, zero new qualification negatives**, and no new speed or
+physical evidence. Only URLs, digests and observations are committed.

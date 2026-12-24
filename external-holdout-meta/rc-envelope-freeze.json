@@ -1,0 +1,36 @@
+{
+  "scope": "predeclared exploratory source-envelope diagnostics; no qualification cohort credit",
+  "preview_head": "6e11b216f6493afe4f3b14e96d87b4a3cd5eaef3",
+  "preview_tree": "b01bfc5acbebd2583584dd172a0d79a3db826918",
+  "chronology": "Candidate roles and expected refusals were declared before intake; exact published input bytes and digests were frozen in isolated scratch before observing product responses. This record transcribes that freeze after testing.",
+  "criteria": "Post the exact published bytes as text/plain to /circuit-graph and /convert on both local mounts. No title removal, netlist reduction, component editing, re-export, or format adapter. Expected 422 without attachment in all four requests for each source. Public reference responses are context only.",
+  "cases": [
+    {
+      "id": "ascurraj-rc-low-pass",
+      "class": "effect",
+      "author": "La tienda de José / Ascurraj publication",
+      "project": "https://shop.ascurrajdev.com/proyectos/filtro-rc-pasa-bajos-0-1e4b61cb93b66262",
+      "source_url": "https://shop.ascurrajdev.com/proyectos/filtro-rc-pasa-bajos-0-1e4b61cb93b66262/netlist.cir",
+      "revision": "As-published URL; no immutable revision identified beyond the observed SHA-256",
+      "input_sha256": "3dea23e62dfb3fe68de95a391ed4ce1858c3bbef7f145dfb00b7680b68869909",
+      "bytes": 133,
+      "license": "No express reuse license found",
+      "electrical_scope": "1 kOhm/100 nF nominal unloaded RC, author-published AC magnitude points",
+      "expected_blocker": "Original complete simulation deck has a human title, an independent source and simulation/print directives; not the admitted passive input envelope"
+    },
+    {
+      "id": "fang-rc-filter",
+      "class": "effect",
+      "author": "Copperhead / fang",
+      "project": "https://fang.copperhead.sh/examples/rc_filter/",
+      "source_url": "https://github.com/copperheadhq/fang/blob/514a47258ac7980d509a6f45adade1b78d535d2a/examples/rc_filter/out/rc_filter.net",
+      "revision": "514a47258ac7980d509a6f45adade1b78d535d2a",
+      "input_sha256": "774a5a77f7c2db481baa117cff56e0f94ffbfd796ce751cd77d19b281298b180",
+      "bytes": 1628,
+      "license": "Apache-2.0 per pinned repository LICENSE; source not redistributed",
+      "license_url": "https://github.com/copperheadhq/fang/blob/514a47258ac7980d509a6f45adade1b78d535d2a/LICENSE",
+      "electrical_scope": "10 kOhm/10 nF RC with two physical header symbols; author separately reports an ngspice lumped RC corner with connectors left out",
+      "expected_blocker": "The original published version-E KiCad-style S-expression .net is not the admitted KiCad XML netlist or a native KiCad schematic"
+    }
+  ]
+}
