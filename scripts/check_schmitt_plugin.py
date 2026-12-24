@@ -88,7 +88,7 @@ def cases(rate):
         (53, 48), (54, 48), (off, "release")]
 
 
-def run(fixture, dpf, out):
+def run(fixture, dpf, out, *, numeric_only=False):
     art = read_schmitt_artifacts(fixture)
     name = build(fixture, dpf, out / "native", schmitt=True)
     native = out / "native"
@@ -147,18 +147,19 @@ def run(fixture, dpf, out):
                 raise RuntimeError(f"A4 at {rate} measured {hz:g} Hz.")
             report["measured_a4_hz"][str(rate)] = hz
 
-        notes = [60, 64, 67, 72, 76, 72, 67, 64, 60]
-        events = []
-        for i, note in enumerate(notes):
-            frame = 1000 + i * 12000
-            events.extend([(frame, 144, note, 96), (frame + 9500, 128, note, 0)])
-        subprocess.run([str(host), str(native / f"{name}.clap"), "48000", "111000", str(rendered)],
-                       input="".join(" ".join(map(str, e)) + "\n" for e in events), text=True, check=True)
-        pcm = np.rint(np.fromfile(rendered, dtype="<f4") * 32767).astype("<i2")
-        with wave.open(str(out / "schmitt-clap-demo.wav"), "wb") as f:
-            f.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
-            f.writeframes(pcm.tobytes())
-        report["demo_sha256"] = sha256((out / "schmitt-clap-demo.wav").read_bytes()).hexdigest()
+        if not numeric_only:
+            notes = [60, 64, 67, 72, 76, 72, 67, 64, 60]
+            events = []
+            for i, note in enumerate(notes):
+                frame = 1000 + i * 12000
+                events.extend([(frame, 144, note, 96), (frame + 9500, 128, note, 0)])
+            subprocess.run([str(host), str(native / f"{name}.clap"), "48000", "111000", str(rendered)],
+                           input="".join(" ".join(map(str, e)) + "\n" for e in events), text=True, check=True)
+            pcm = np.rint(np.fromfile(rendered, dtype="<f4") * 32767).astype("<i2")
+            with wave.open(str(out / "schmitt-clap-demo.wav"), "wb") as f:
+                f.setparams((1, 2, 48000, 0, "NONE", "not compressed"))
+                f.writeframes(pcm.tobytes())
+            report["demo_sha256"] = sha256((out / "schmitt-clap-demo.wav").read_bytes()).hexdigest()
     rendered.unlink()
     (out / "schmitt-clap.json").write_text(json.dumps(report, indent=2) + "\n")
     print(f"{len(report['comparisons'])} CLAP-to-C99 comparisons passed.")
@@ -169,6 +170,7 @@ if __name__ == "__main__":
     cli.add_argument("--dpf", type=Path, required=True)
     cli.add_argument("--out", type=Path, required=True)
     cli.add_argument("--fixture", type=Path, default=ROOT / "fixtures/factory/schmitt-oscillator.cir")
+    cli.add_argument("--numeric-only", action="store_true", help="Run only technical comparisons; do not render a demo WAV.")
     options = cli.parse_args()
     options.out.mkdir(parents=True, exist_ok=False)
-    run(options.fixture.resolve(), options.dpf.resolve(), options.out.resolve())
+    run(options.fixture.resolve(), options.dpf.resolve(), options.out.resolve(), numeric_only=options.numeric_only)
