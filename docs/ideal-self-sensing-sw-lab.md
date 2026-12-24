@@ -152,3 +152,58 @@ No production graph, C99 generator, live audio or plug-in path calls this
 experiment. Before any product export, separately qualify bounded streaming
 cost and memory, declared startup and actual latency, alias under control
 changes, and independent circuit coverage. Gate 8 remains open.
+
+## Offline causal C99 stream
+
+A separate C99 candidate computes each aperture integral causally, maintains
+fixed-size FIR history, and writes **capacitor voltage in V** into caller-owned
+arrays. No product route calls it.
+
+```sh
+python -m circuit2vult.native_self_sensing_sw_stream /path/to/strict-native.cir --sample-rate 48000
+PYTHONPATH=tests:. python -m unittest test_native_self_sensing_sw_stream
+PYTHONPATH=. python scripts/check_self_sensing_sw_stream.py --dune-literal /path/to/unaltered-dune-literal.cir
+```
+
+Use the emitted `c2d_sw_stream_state`, call `c2d_sw_stream_reset`, then
+`c2d_sw_stream_process`. Allocate the state outside processing; the observed
+x86-64 layout is 8,232 bytes including duplicated ring storage for bounded
+indexing. The immutable coefficients are not per instance. No per-block
+heap allocation or variable-sized stack buffer is used. A length-zero call
+performs no updates. Each output needs at most eight aperture integrals,
+with at most three pieces in each, then one symmetric FIR sum.
+
+Output index `n` represents aperture-center time `(n - 32)/rate`.
+The latest contributing aperture closes at `(n + 1/16)/rate`;
+availability therefore trails the represented center by **32.0625 output
+samples**. This is the geometric window contract, not the measured
+end-to-end time of a host. Reset establishes stated IC-held history before
+physical time zero. The stream uses one input half-aperture for the first
+subsample and never reads future modeled windows relative to its declared
+availability time.
+
+On the pinned original Dune literal, the three compiled configurations
+matched the previous offline probe within 0.23 nV over 8,192 values at each
+rate. Different block splits and repeated reset were byte-identical within
+each compiled build. The off-by-one control differed by at least 2.75 V.
+Additional authored narrow- and wide-dwell cases check reset and split
+behavior in the test suite; the laboratory checks do not extrapolate to
+arbitrary filters, loads, or physical startup.
+
+The [indicative x86-64 host measurement](evidence/self-sensing-sw-stream.json)
+timed 12,000 consecutive 64-frame calls per rate after 512 warmup calls, on
+the normal host scheduler. Timings include the monotonic clock overhead
+but exclude file I/O and setup. The hard application budget would be
+64/rate seconds per block. Host observations were:
+
+| Rate | Budget (µs) | p50 (µs) | p99 (µs) | p99.9 (µs) | Worst (µs) | Deadline misses |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 44,100 | 1451.2 | 20.4 | 64.8 | 236.1 | 2924.7 | 2 |
+| 48,000 | 1333.3 | 20.4 | 72.9 | 196.5 | 483.1 | 0 |
+| 96,000 | 666.7 | 20.4 | 60.1 | 229.5 | 1407.9 | 3 |
+
+The wall-clock tail exceeded budget at two rates. A fast median does not
+resolve that; this is not real-time qualification, or a claim about why a
+particular block missed. Before public export, measure on defined target
+hardware in the intended callback mode with multi-instance load, budget
+for the host and I/O, and investigate the tail rather than discounting it.
