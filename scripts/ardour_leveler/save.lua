@@ -9,6 +9,9 @@ assert(not p:isnil(), "expected exact VST3")
 assert(route:add_processor_by_index(p,0,nil,true)==0, "cannot insert")
 local plugin = p:to_insert():plugin(0)
 assert(plugin:unique_id()==id)
+if os.getenv("C2D_MODULE_CHECK") then
+    dofile(assert(os.getenv("C2D_MODULE_CHECK")))
+end
 local wet = nil
 for i=0,plugin:parameter_count()-1 do
  local ctrl,found=plugin:nth_parameter(i)

@@ -166,3 +166,22 @@ gates separately; a green result here does not replace them.
 
 See the [preview evidence index](evidence/preview-wave-test-index.md) for
 the recorded test scope, reproducible checks, and open gates for the next wave.
+
+### Check a recovered development environment
+
+Run `python scripts/check_dev_environment.py` with the review Python
+interpreter on the recovered checkout. The report inventories local CLI and
+Python prerequisites, runs the checkout's Vult version command, loads the
+existing ngspice library without setup, resolves Playwright, and opens and
+closes an ephemeral IPv4 loopback socket. On Linux it also probes a Unix
+stream socket in a private temporary directory; on other systems the Unix
+probe is not applicable. It does not download, install,
+write to the source tree, or launch a browser.
+
+`blocked` in the Chromium row means a local prerequisite is missing.
+`launch_not_tested` means only the executable, Playwright resolution and
+the applicable local socket probes passed. Neither certifies browser
+startup, its control transport, or the product. Use `check_focus.py` for
+a focused software run while browser capability remains unresolved,
+without substituting it for a browser or release gate. Process exit 0
+means the inventory was printed, not that all prerequisites are present.
