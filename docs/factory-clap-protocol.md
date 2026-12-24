@@ -79,3 +79,32 @@ This verifies neither a DAW scanner/session nor a hardware output.
 After a protocol fix and a clean rerun, actual DAW load, render,
 save/reopen and profile-specific routing/automation remain to be checked
 with the [DAW acceptance procedure](factory-daw-acceptance.md).
+
+## Follow-up: atomic legacy state restore
+
+The Schmitt and feed-forward compressor builds now preflight the complete
+legacy CLAP state before delegating to the pinned DPF loader. The build
+checks the exact upstream CLAP source, applies the guard only in its private
+temporary SDK copy, and preserves the original DPF license and plugin IDs.
+The Schmitt's empty state and the compressor's three existing controls use
+unchanged save bytes. Other profiles and VST3 are outside this guard.
+
+For local Linux compatibility testing, build both profiles before and after
+the guard with the same pinned SDK and input fixtures. Compile the test host
+and run it with the old then new CLAP artifact for each profile:
+
+```sh
+c++ -std=c++17 -I"$DPF" tests/fixtures/clap_legacy_state.cpp -ldl -o /tmp/c2d-legacy-state
+/tmp/c2d-legacy-state "$OLD_CLAP" "$GUARDED_CLAP"
+```
+
+The host saves valid legacy state (non-default values on the compressor),
+checks every incomplete read and an end-of-stream read error leave state
+unchanged, and reopens the complete state using three host read sizes.
+This is a numerical/protocol and compatibility check, not a real DAW
+session test. The official validator's unfiltered run still fails on its
+zero-parameter division bug; the prior state warnings are resolved on the
+two tested Linux artifacts. The [official latest tag][validator-latest]
+still points to 0.4.1.
+
+[validator-latest]: https://github.com/free-audio/clap-validator/releases/latest

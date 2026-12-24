@@ -299,6 +299,26 @@ endif
     return name
 
 
+# Source-byte pin: this guard relies on the pinned parameter state framing and
+# on DPF accepting the verified legacy state in one read.
+DPF_CLAP_SHA256 = "63096f529e6a7e51dc3cd47255e92d7f4769852e7b5a19bf728f6ff506b3fb3a"
+
+
+def install_clap_state_guard(local_dpf):
+    source = local_dpf / "distrho/src/DistrhoPluginCLAP.cpp"
+    body = source.read_bytes()
+    if sha256(body.replace(b"\r\n", b"\n")).hexdigest() != DPF_CLAP_SHA256:
+        raise ValueError("CLAP state guard requires the unchanged pinned DPF implementation.")
+    entry = b"    bool stateLoad(const clap_istream_t* const stream)"
+    newline = b"\r\n" if b"\r\n" in body else b"\n"
+    anchor = entry + newline + b"    {" + newline
+    if body.count(anchor) != 1:
+        raise ValueError("CLAP state guard insertion point did not match.")
+    guard = (ROOT / "plugins/ClapStateGuard.inc").read_bytes().replace(b"\r\n", b"\n")
+    source.write_bytes(body.replace(
+        anchor, anchor.replace(entry, entry.replace(b"* const stream", b"* stream"))
+        + guard.replace(b"\n", newline)))
+
 def build(source, dpf, output, stereo=False, editor=False, *, leveler=False, schmitt=False, compressor=False,
           bmc011_nominal=False):
     if schmitt and (stereo or editor or leveler):
@@ -333,10 +353,12 @@ def build(source, dpf, output, stereo=False, editor=False, *, leveler=False, sch
             name = prepare_bmc011_nominal(source, work)
         else:
             name = generate(source, work, stereo, editor, leveler=leveler, compressor=compressor)
-        if os.name == "nt":
+        if os.name == "nt" or schmitt or compressor:
             shutil.copytree(dpf, work / "dpf", ignore=shutil.ignore_patterns(".git", "build", "bin"))
         else:
             (work / "dpf").symlink_to(dpf.resolve(), target_is_directory=True)
+        if schmitt or compressor:
+            install_clap_state_guard(work / "dpf")
         formats = ["clap"] if schmitt else ["vst3", "clap"]
         if not (schmitt or compressor or bmc011_nominal) and sys.platform.startswith("linux"):
             formats.append("ladspa")
