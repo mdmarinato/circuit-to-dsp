@@ -90,6 +90,24 @@ class ArdourNumericTraceTests(unittest.TestCase):
             numeric_trace(line, "reopen", 44100, "active")
 
 
+    def test_pattern_requires_order_and_active_processing(self):
+        for rate, mode in ((44100, "active"), (96000, "active"), (48000, "host-bypass")):
+            prefix = f"C2D_NUMERIC reopen {mode} {rate} 16384 "
+            valid = prefix + "-.5 .5 1024 0"
+            self.assertEqual(numeric_trace(valid, "reopen", rate, mode, pattern=True)[
+                "sample_mismatches"], 0)
+            for body in ("-.5 .5 1024 1", "-.5 .5 1024 -1", "-.5 .5 1024 1025",
+                         "-.5 .5 1 0", "-.5 .5", "0 0 1024 0", "nan .5 1024 0"):
+                with self.subTest(body=body), self.assertRaises(ValueError):
+                    numeric_trace(prefix + body, "reopen", rate, mode, pattern=True)
+        prefix = "C2D_NUMERIC save active 48000 16384 "
+        self.assertEqual(numeric_trace(prefix + "-.2 .25 1024 896", "save", 48000,
+                                       "active", pattern=True)["block_frames"], 1024)
+        for body in ("-.5 .5 1024 0", "-.5 .5 1024 1", ".1 .2 1024 1024"):
+            with self.subTest(body=body), self.assertRaises(ValueError):
+                numeric_trace(prefix + body, "save", 48000, "active", pattern=True)
+
+
 class ArdourModuleIdentityTests(unittest.TestCase):
     def test_digest_and_identity_distinguish_same_bytes_on_another_inode(self):
         with TemporaryDirectory() as work:

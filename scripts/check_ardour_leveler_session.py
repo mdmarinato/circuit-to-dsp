@@ -90,14 +90,25 @@ def check_envelope_snapshot(path):
 NUMERIC_CASES = ((48000, "active"), (48000, "host-bypass"), (44100, "active"), (96000, "active"))
 
 
-def numeric_trace(log, phase, rate, mode):
+def numeric_trace(log, phase, rate, mode, *, pattern=False):
     lines = [line.split() for line in log.splitlines() if line.startswith("C2D_NUMERIC ")]
-    if (len(lines) != 1 or len(lines[0]) != 7
+    if (len(lines) != 1 or len(lines[0]) != (9 if pattern else 7)
             or lines[0][:4] != ["C2D_NUMERIC", phase, mode, str(rate)]):
         raise ValueError("Expected one numerical observation for the declared Ardour case.")
     count, low, high = (int(lines[0][4]), float(lines[0][5]), float(lines[0][6]))
-    if not (8192 <= count <= 1_000_000 and 0 < low <= high <= 1):
+    if not (8192 <= count <= 1_000_000 and -1 <= low <= high <= 1):
         raise ValueError("Missing, nonfinite or implausible numerical probe values.")
+    if pattern:
+        frames, mismatches = map(int, lines[0][7:])
+        if not (64 <= frames <= 8192 and 0 <= mismatches <= frames and -1 <= low < high <= 1):
+            raise ValueError("Invalid nonconstant numerical probe block.")
+        if mode == "active" and rate == 48000:
+            if not (mismatches >= frames * 0.75 and low < 0 < high):
+                raise ValueError("The enabled 48 kHz path did not process the signed probe.")
+        elif mismatches != 0 or (low, high) != (-0.5, 0.5):
+            raise ValueError("Bypass changed samples or their order in the signed probe.")
+        return {"cumulative_probe_frames": count, "last_block_min": low,
+                "last_block_max": high, "block_frames": frames, "sample_mismatches": mismatches}
     # The exact, representable input is 0.5. At 48 kHz the enabled plugin
     # must apply the leveler; both host bypass and internal off-rate bypass
     # must preserve it. This checks a DC probe, not full DSP parity.
@@ -146,9 +157,13 @@ def main():
                      help="Also test Wet automation control reads in empty Dummy sessions.")
     cli.add_argument("--numeric-rate-probe", action="store_true",
                      help="Measure an in-memory DC probe at three rates before and after reopening.")
+    cli.add_argument("--numeric-pattern", action="store_true",
+                     help="Use a signed eight-value sequence instead of DC in the numeric probe.")
     cli.add_argument("--module-sha256",
                      help="Require this independently recorded SHA-256 before launching Ardour.")
     args = cli.parse_args()
+    if args.numeric_pattern and not args.numeric_rate_probe:
+        cli.error("--numeric-pattern requires --numeric-rate-probe.")
     if args.module_sha256 is not None and not re.fullmatch("[0-9a-f]{64}", args.module_sha256):
         cli.error("Use a 64-character lowercase hexadecimal module digest.")
     if platform.system() != "Linux" or platform.machine() != "x86_64":
@@ -271,13 +286,24 @@ def main():
     if args.numeric_rate_probe:
         data = out / "numeric-data"
         shutil.copytree(LUA / "numeric_dsp", data / "scripts")
+        if args.numeric_pattern:
+            # Ardour's restricted DSP interpreter lacks getenv. Stage the
+            # owned scripts with a literal, not code or data from a project.
+            for name in ("source.lua", "sink.lua"):
+                script = data / "scripts" / name
+                original = script.read_text()
+                marker = "false -- C2D_PATTERN"
+                if original.count(marker) != 1:
+                    raise ValueError(f"Expected one probe marker in {name}.")
+                script.write_text(original.replace(marker, "true -- C2D_PATTERN"))
         command = [ardlua, "-X", LUA / "numeric.lua"]
         for rate, mode in NUMERIC_CASES:
             case = f"numeric_{rate}_{mode}"
             case_dir = out / case
             snapshot = case_dir / "leveler.ardour"
             overlay = {"ARDOUR_DATA_PATH": str(data), "C2D_SESSION_ROOT": str(case_dir),
-                       "C2D_NUMERIC_MODE": mode, "C2D_NUMERIC_RATE": str(rate)}
+                       "C2D_NUMERIC_MODE": mode, "C2D_NUMERIC_RATE": str(rate),
+                       "C2D_NUMERIC_PATTERN": "1" if args.numeric_pattern else "0"}
             for phase in ("save", "reopen"):
                 step = f"{case}_{phase}"
                 checks[step] = {"status": "not_run"}
@@ -287,7 +313,7 @@ def main():
                 saved_digest = sha256(snapshot.read_bytes()).hexdigest() if phase == "reopen" else None
 
                 def verify(log):
-                    values = numeric_trace(log, phase, rate, mode)
+                    values = numeric_trace(log, phase, rate, mode, pattern=args.numeric_pattern)
                     verify_numeric_snapshot(snapshot, mode, rate)
                     actual_digest = sha256(snapshot.read_bytes()).hexdigest()
                     if saved_digest is not None and actual_digest != saved_digest:
@@ -319,7 +345,8 @@ def main():
         result["not_tested"][2] = "automation effect on rendered audio or sample-accurate timing"
     if args.numeric_rate_probe:
         result["numeric_rate_probe"] = numeric
-        result["scope"] += "; in-memory mono DC probe before/after reopen at 44.1/48/96 kHz"
+        signal = "signed sequence" if args.numeric_pattern else "DC"
+        result["scope"] += f"; in-memory mono {signal} probe before/after reopen at 44.1/48/96 kHz"
         result["not_tested"].remove("audio routing")
         result["not_tested"][-1] = "other DAWs, formats, operating systems, or signal paths"
     (out / "receipt.json").write_text(json.dumps(result, indent=2) + "\n")

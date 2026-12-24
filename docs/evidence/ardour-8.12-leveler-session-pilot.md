@@ -250,3 +250,29 @@ save. This is an Ardour workflow observation, not a fix to the VST3 or a
 cross-host claim. No DAW media render, plugin editor, transport automation
 effect on signal, another DAW/OS, or hardware was qualified. Gate 9 remains
 open.
+
+### Signed-sequence extension
+
+Add `--numeric-pattern` to the numeric probe to replace the DC source with
+eight exactly representable signed test values in a deliberately asymmetric
+order. The sink compares every sample of the observed block against the
+expected value at the same index and then zeros the entire output buffer.
+No media file, physical sound device or render is used. This is a
+last-block test, not a claim that the meter recorded every transport block.
+
+On Ardour 8.12 Linux x86-64 with the same Linux VST3 module and controls,
+all 11 stages passed. Host bypass at 48 kHz and internal bypass at 44.1
+and 96 kHz each preserved all 1,024 compared values in both the save
+and reopen phases. The 48 kHz enabled case changed 896 of 1,024 samples
+in both phases, with nonzero output of both signs. This demonstrates
+active processing, not numerical agreement with a reference dynamics
+model. Signed zero is not distinguished by this Lua comparison.
+
+In a separate disposable copy, swapping two distinct source positions
+without changing its extrema caused exactly 256 mismatches in each
+bypassed block. All three bypass save stages failed and their corresponding
+reopen stages were not run. The ordinary DC mode was also rerun unchanged
+as a regression control. Reopening a checked snapshot still verifies the
+exact staged VST3 mapping, sample rate, routing, controls and snapshot
+bytes. Gate 9 remains open: no offline render, sample-accurate automation
+effect, plugin editor, or other DAW, operating system or hardware coverage.

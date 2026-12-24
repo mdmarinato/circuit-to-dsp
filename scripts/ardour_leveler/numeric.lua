@@ -75,12 +75,13 @@ session:request_roll(transition)
 sleep(0.55)
 assert(session:transport_sample() - start >= 8192, "Dummy transport did not advance enough")
 local meter = sink:to_insert():plugin(0)
-assert(meter:parameter_count() == 3)
+assert(meter:parameter_count() == 5)
 -- Read the latest complete block's bounds off the processing thread.
-local checked1, lo, hi, checked2
+local checked1, lo, hi, frames, mismatches, checked2
 for _=1,16 do
     checked1 = meter:get_parameter(2)
     lo, hi = meter:get_parameter(0), meter:get_parameter(1)
+    frames, mismatches = meter:get_parameter(3), meter:get_parameter(4)
     checked2 = meter:get_parameter(2)
     if checked1 == checked2 and checked2 >= 8192 then break end
 end
@@ -91,4 +92,8 @@ if phase == "save" then assert(session:save_state("") == 0) end
 meter, plugin, insert, source, proc, sink, route, session = nil,nil,nil,nil,nil,nil,nil,nil
 collectgarbage()
 close_session()
-print(string.format("C2D_NUMERIC %s %s %d %d %.9f %.9f", phase, mode, rate, checked2, lo, hi))
+local report = string.format("C2D_NUMERIC %s %s %d %d %.9f %.9f", phase, mode, rate, checked2, lo, hi)
+if os.getenv("C2D_NUMERIC_PATTERN") == "1" then
+    report = report .. string.format(" %d %d", frames, mismatches)
+end
+print(report)
