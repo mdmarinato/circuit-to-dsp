@@ -6,6 +6,7 @@
 
 - [Install and verify](install.md) covers the packaged source, checksums and local setup.
 - [Controls](controls.md) explains the circuit library, listening probe, switches and potentiometer.
+- [Playable proofs of concept](proof-of-concepts.md) tracks the Monotron reference and the proposed follow-ons.
 - [Play music](controls.md#play-music) explains recording, audio files, line input and MIDI.
 - [Build a plugin](plugins.md) takes an exported Vult file into a 48 kHz music session.
 - [Import a schematic](import.md) includes sample drawings, netlists and a scan review walkthrough.
