@@ -79,3 +79,28 @@ class VoltageComparisonTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, pattern):
                     self.result()
             path.write_bytes(original)
+
+
+    def test_absolute_clock_does_not_alias_distinct_decimal_grid(self):
+        self.pair["sample_rate_hz"] = 1024
+        self.data["predeclared_limits"]["criteria"]["time_grid_error_s"]["value"] = 5e-10
+        self.data["calibration"]["uncertainty"]["time_grid_error_s"]["value"] = 0
+        self.trace("input", "time_s,vin_v\n100000000,1\n100000000.0009765625,2\n100000000.001953125,3\n")
+        self.trace("output", "time_s,vout_v\n100000000.0,1\n100000000.00097656250,2\n100000000.001953125,3\n")
+        self.pred.write_text("time_s,vout_pred_v\n1e8,1\n100000000.0009765625,2\n100000000.001953125,3\n")
+        self.assertEqual("matched", tool.compare(self.receipt, "held-out", self.pred)["voltage_verdict"])
+        self.pred.write_text("time_s,vout_pred_v\n100000000.000000001,1\n100000000.0009765635,2\n100000000.001953126,3\n")
+        with self.assertRaisesRegex(ValueError, "grids differ"):
+            tool.compare(self.receipt, "held-out", self.pred)
+
+    def test_acceptance_boundary_and_bounded_decimal(self):
+        self.assertEqual("matched", self.result(".64")["voltage_verdict"])
+        self.assertEqual("indeterminate", self.result(".66")["voltage_verdict"])
+        self.assertEqual("outside", self.result(".66000000000000000000001")["voltage_verdict"])
+        with self.assertRaisesRegex(ValueError, "precision or exponent"):
+            self.result("1e-100000")
+
+    def test_peer_strict_outside_boundary(self):
+        self.data["predeclared_limits"]["criteria"]["max_abs_voltage_error"]["value"] = .02
+        self.fixture.write(self.data)
+        self.assertEqual("indeterminate", self.result(".63")["voltage_verdict"])

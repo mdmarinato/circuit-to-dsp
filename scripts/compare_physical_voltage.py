@@ -1,8 +1,9 @@
 """Experimental byte-bound numerical comparison; never verifies physical provenance."""
 import argparse
+from decimal import Decimal
+from fractions import Fraction
 from hashlib import sha256
 import json
-import math
 from pathlib import Path
 import re
 
@@ -24,6 +25,16 @@ def read_bounded(path, limit):
     return raw
 
 
+def exact_number(token):
+    require(len(token) <= 48 and NUMBER.fullmatch(token), "Expected a bounded decimal.")
+    value = Decimal(token)
+    decimal = value.as_tuple()
+    require(len(decimal.digits) <= 32 and -48 <= decimal.exponent <= 24 and
+            (value.is_zero() or -36 <= value.adjusted() <= 9),
+            "Numeric precision or exponent outside bounds.")
+    return Fraction(value)
+
+
 def read_trace(raw, label):
     lines = raw.decode("ascii").split("\n")
     if lines[-1] == "":
@@ -35,8 +46,8 @@ def read_trace(raw, label):
         cells = line.removesuffix("\r").split(",")
         require(len(cells) == 2 and all(len(c) <= 48 and NUMBER.fullmatch(c) for c in cells),
                 "Expected two numeric SI CSV cells.")
-        t, v = map(float, cells)
-        require(math.isfinite(t) and math.isfinite(v) and abs(t) <= 1e9 and abs(v) <= 1e6,
+        t, v = map(exact_number, cells)
+        require(abs(t) <= 10**9 and abs(v) <= 10**6,
                 "CSV value outside finite time/voltage bounds.")
         require(not time or t > time[-1], "Timestamps must be strictly ascending.")
         time.append(t)
@@ -49,7 +60,7 @@ def compare(receipt, held_id, prediction):
     validated = check_receipt(receipt)
     raw = read_bounded(receipt, 262144)
     require(sha256(raw).hexdigest() == validated["receipt_sha256"], "Receipt changed after validation.")
-    data = json.loads(raw, object_pairs_hook=no_duplicate_keys)
+    data = json.loads(raw, object_pairs_hook=no_duplicate_keys, parse_float=Decimal)
     matches = [entry for entry in data["held_out"] if entry["id"].casefold() == identity]
     require(len(matches) == 1, "Only an explicitly held-out capture may be compared.")
     pair = matches[0]
@@ -59,10 +70,10 @@ def compare(receipt, held_id, prediction):
         rule = limits.get(name, {})
         require(rule.get("unit") == unit and rule.get("operator") == "<=" and
                 rule["value"] >= 0, f"Missing or invalid {name} <= {unit} criterion.")
-        return rule["value"], uncertainty[name]["value"]
+        return exact_number(str(rule["value"])), exact_number(str(uncertainty[name]["value"]))
 
     limit, u = criterion("max_abs_voltage_error", "V")
-    dt = 1 / pair["sample_rate_hz"]
+    dt = Fraction(1, pair["sample_rate_hz"])
     time_limit, time_u = criterion("time_grid_error_s", "s")
     require(time_limit < dt / 2, "Clock tolerance must be below half a sample.")
     root = receipt.parent.resolve()
@@ -86,8 +97,9 @@ def compare(receipt, held_id, prediction):
                "outside" if max(0, error - u) > limit else "indeterminate")
     return {"scope": "numeric_only_conditioned_on_declared_capture_and_calibration",
             "voltage_verdict": verdict, "held_out_id": pair["id"], "rows": len(output),
-            "sample_rate_hz": pair["sample_rate_hz"], "time_grid_error_s": grid_error,
-            "max_abs_voltage_error_v": error, "voltage_uncertainty_v": u, "voltage_limit_v": limit,
+            "sample_rate_hz": pair["sample_rate_hz"], "time_grid_error_s": float(grid_error),
+            "max_abs_voltage_error_v": float(error), "voltage_uncertainty_v": float(u),
+            "voltage_limit_v": float(limit),
             "prediction_sha256": sha256(pred).hexdigest(), "model_sha256": validated["model_sha256"],
             "receipt_sha256": validated["receipt_sha256"], "hardware_verified": False,
             "fit_verified": False, "independence_verified": False}

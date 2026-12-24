@@ -103,7 +103,12 @@ must declare `time_grid_error_s <= … s` and
 `max_abs_voltage_error <= … V` with uncertainties in the same units.
 Comparison makes no alignment, calibration, fitting, padding or resampling.
 
-The CLI checks exact timestamp agreement, increments and cumulative clock
+The CLI compares timestamps and acceptance thresholds as exact rational
+values of bounded decimal inputs (equivalent forms such as 1.0 and 1e0
+are equal). Inputs are limited to 32 significant digits, decimal exponent
+−48 to +24, and nonzero adjusted exponent −36 to +9. JSON reports
+display values rounded to binary64; the status is decided before rounding.
+It checks timestamp agreement, increments and cumulative clock
 against the frozen tolerance; limits are 32,768 data rows and 2 MiB per
 trace. It reports matched when error plus uncertainty is within the limit,
 outside when error minus uncertainty exceeds the limit, and indeterminate
