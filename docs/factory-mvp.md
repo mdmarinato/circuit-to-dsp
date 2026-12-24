@@ -51,7 +51,12 @@ parameters, duplicate encodings or image transformations as independent
 designs. Use `--require-full-gate` for a qualification run; the bundled pilot
 must not pass that stricter gate. Inspect `positive_by_kind` in the report:
 a passing aggregate cannot compensate for zero successes in any category.
-The runner does not verify the external provenance attestation.
+The `qualifying_cohort` counts, pass rate and p90 consider only the declared
+synth, compressor and effect profiles. Ancillary cases remain visible in
+the pilot totals; they cannot pad the qualifying cohort, and any failed
+negative still blocks the full gate. A refusal carrying exportable Vult
+source also fails the negative check. The runner does not verify the
+external provenance attestation.
 
 The fixture is replayed through both server mounts. A mounted replay never
 adds to the denominator; disagreement fails the case, and latency uses the

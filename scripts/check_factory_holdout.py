@@ -20,7 +20,9 @@ from app import ConverterHandler
 
 CODE_ARTIFACTS = {"c_source": "c_sha256", "voice_c_source": "voice_c_sha256"}
 ARTIFACTS = {**CODE_ARTIFACTS, "wav": "wav_sha256", "dry_wav": "dry_wav_sha256"}
-DSP_FIELDS = set(ARTIFACTS) | {"source", "kernel", "wav", "processed_wav", "plugin_source"}
+DSP_FIELDS = set(ARTIFACTS) | {
+    "source", "kernel", "processed_wav", "plugin_source", "vult", "vult_source",
+}
 KINDS = {"synth", "compressor", "effect"}
 
 
@@ -141,11 +143,18 @@ def evaluate(address, row, data, input_sha, prefix=""):
     }
 
 
+def p90_seconds(rows):
+    durations = sorted(r["seconds"] for r in rows)
+    return durations[math.ceil(len(durations) * .9) - 1] if durations else None
+
+
 def summary(results, independent_external_holdout=False):
     positive = [r for r in results if r["expected_status"] == 200]
     negative = [r for r in results if r["expected_status"] == 422]
-    durations = sorted(r["seconds"] for r in positive)
-    p90 = durations[math.ceil(len(durations)*0.9)-1] if durations else None
+    qualifying_positive = [r for r in positive if r["profile"] in KINDS]
+    qualifying_negative = [r for r in negative if r["profile"] in KINDS]
+    qualifying_passed = sum(r["passed"] for r in qualifying_positive)
+    qualifying_p90 = p90_seconds(qualifying_positive)
     positive_by_kind = {
         kind: {"total": sum(r["profile"] == kind for r in positive),
                "passed": sum(r["profile"] == kind and r["passed"] for r in positive)}
@@ -158,11 +167,19 @@ def summary(results, independent_external_holdout=False):
         "positive_count": len(positive), "negative_count": len(negative),
         "positives_passed": positives_passed, "positive_by_kind": positive_by_kind,
         "false_ready": sum(r["false_ready"] for r in negative),
-        "positive_p90_seconds": p90, "pilot_pass": pilots_passed,
+        "positive_p90_seconds": p90_seconds(positive), "pilot_pass": pilots_passed,
+        "qualifying_cohort": {
+            "positive_count": len(qualifying_positive),
+            "negative_count": len(qualifying_negative),
+            "positives_passed": qualifying_passed,
+            "positive_p90_seconds": qualifying_p90,
+        },
         "full_gate_pass": (
-            independent_external_holdout and len(positive) >= 20 and len(negative) >= 10
+            independent_external_holdout
+            and len(qualifying_positive) >= 20 and len(qualifying_negative) >= 10
             and all(positive_by_kind[kind]["passed"] for kind in KINDS)
-            and positives_passed / len(positive) >= .90 and negatives_passed and p90 <= 120
+            and qualifying_passed / len(qualifying_positive) >= .90
+            and negatives_passed and qualifying_p90 <= 120
         ),
     }
 

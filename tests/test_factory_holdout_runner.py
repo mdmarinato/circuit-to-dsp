@@ -70,3 +70,45 @@ class HoldoutRunner(TestCase):
         self.assertFalse(summary(results, True)["full_gate_pass"])
         compressor["passed"] = True
         self.assertTrue(summary(results, True)["full_gate_pass"])
+
+    def test_ancillary_profiles_cannot_pad_the_qualification_cohort(self):
+        pos = {"expected_status": 200, "profile": "synth", "seconds": 0.1,
+               "passed": True, "false_ready": False}
+        positive = [{**pos, "profile": ("synth", "compressor", "effect")[i % 3]}
+                    for i in range(20)]
+        negative = [{**row, "expected_status": 422} for row in positive[:10]]
+        leveler = {**pos, "profile": "leveler"}
+        cases = [
+            positive[:19] + [leveler] + negative,
+            positive + negative[:9] + [{**leveler, "expected_status": 422}],
+            [{**row, "passed": i < 17} for i, row in enumerate(positive)]
+            + [leveler] * 10 + negative,
+        ]
+        for results in cases:
+            with self.subTest(size=len(results)):
+                self.assertFalse(summary(results, True)["full_gate_pass"])
+        result = summary(positive + negative + [leveler], True)
+        self.assertTrue(result["full_gate_pass"])
+        self.assertEqual(result["positive_count"], 21)
+        self.assertEqual(result["qualifying_cohort"]["positive_count"], 20)
+        slow = [{**row, "seconds": 121 if i >= 17 else .1}
+                for i, row in enumerate(positive)]
+        result = summary(slow + negative + [leveler] * 10, True)
+        self.assertLess(result["positive_p90_seconds"], 120)
+        self.assertEqual(result["qualifying_cohort"]["positive_p90_seconds"], 121)
+        self.assertFalse(result["full_gate_pass"])
+        leakage = {**leveler, "expected_status": 422, "false_ready": True, "passed": False}
+        self.assertFalse(summary(positive + negative + [leakage], True)["full_gate_pass"])
+
+    def test_refusal_with_vult_payload_is_still_false_ready(self):
+        _, _, frozen = freeze(MANIFEST)
+        entry = next(row for row in frozen if row[0]["expected"]["status"] == 422)
+        for fld in ("vult", "vult_source"):
+            for index in (0, 1):
+                with self.subTest(field=fld, response_index=index):
+                    responses = [(422, {}), (422, {})]
+                    responses[index][1][fld] = "export payload"
+                    with patch("scripts.check_factory_holdout.post", side_effect=responses):
+                        result = evaluate(("127.0.0.1", 1), *entry)
+                    self.assertTrue(result["false_ready"])
+                    self.assertFalse(result["passed"])
