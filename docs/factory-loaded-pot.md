@@ -27,6 +27,22 @@ reference yields silence, but the generic resistor graph does not export
 a distinct OUT for that case. Do not substitute an epsilon resistance and
 call it an exact endpoint.
 
+To generate a new fixed position, provide the loading assumptions explicitly
+(in ohms, as plain decimals) and open the new file under **Convert circuit**:
+
+```sh
+python scripts/generate_loaded_pot.py --position-percent 25 \
+  --source-ohms 1000 --track-ohms 100000 --load-ohms 33000 --out loaded-25.cir
+```
+
+The file records those exact values as comments. It will not overwrite an
+existing file or write through a symlink. The CLI accepts source, track and
+load values from 1 to 10,000,000 Ω. Nonzero track segments must be at least
+1 Ω, so very near-endpoint positions can be outside the supported range.
+Use exactly 100 for a true upper short; 0 is a silent grounded output
+and is rejected without a file. No position is silently rounded to an
+endpoint. The generated netlist is a snapshot, not a live control.
+
 Run the fixture-only check with NumPy, libngspice, a C++ compiler and the
 repo's Vult dependency installed:
 

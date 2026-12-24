@@ -1,4 +1,5 @@
 """Check an authored fixed-position passive divider against math and ngspice."""
+from decimal import Decimal
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -9,6 +10,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from circuit2dsp.converter import analyze_netlist
+from scripts.generate_loaded_pot import divider_netlist
 from scripts.report_rc_fidelity import impulse
 from scripts.spice_decks import ac_responses
 
@@ -60,14 +62,11 @@ def main():
             # separate output node in the generic R-only graph.
             row["vult_scope"] = "not exported: output aliased to ground"
         else:
-            if p == .25:
-                netlist = FIXTURE.read_bytes()
-            elif p == 1:
-                netlist = deck("R1 in out 1000\nR2 out 0 100000\nR3 out 0 33000").encode()
-            else:
-                netlist = deck(f"R1 in top 1000\nR2 top out {round((1-p)*RT)}\n"
-                               f"R3 out 0 {round(p*RT)}\nR4 out 0 33000").encode()
+            netlist = divider_netlist(Decimal(str(100*p)), Decimal(RS),
+                                      Decimal(RT), Decimal(RL)).encode("ascii")
             source = analyze_netlist(netlist)["source"]
+            if p == .25:
+                assert source == analyze_netlist(FIXTURE.read_bytes())["source"]
             waveform, kernel_hash = impulse(source)
             gain = float(waveform[0])
             assert np.max(np.abs(waveform[1:])) < 1e-12
