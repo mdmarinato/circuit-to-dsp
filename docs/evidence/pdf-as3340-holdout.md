@@ -24,3 +24,22 @@ publisher: the broader research already includes this author's 2600ish VCF.
 No third-party source or generated drawing is added to the repository.
 This is not Gate 8 oscillator qualification: there is no frozen independent
 electrical model and startup comparator for the AS3340 module here.
+
+## Observed result: not qualified
+
+The [receipt](pdf-as3340-holdout.json) records a sheet-path disagreement,
+so this design does not count toward the qualified corpus. The clean PDF
+had 134/136 literal matches in the independent Poppler/pypdf reference;
+the product correctly declined to assign all 136 fields when it could
+not resolve the sheet. With popups disabled, neither comparator matched
+any fields, but the product still did not resolve the sheet.
+
+Poppler's position-aware layout places the sheet path `/` on its own
+footer line. The product's pdfplumber text extraction merges the sheet
+label with the zone border and adjacent file label on this page. It then
+treats the whole line as a path. Do not work around this by assuming the
+root sheet or stripping arbitrary text after a slash. The follow-up is to
+test geometry-based footer segmentation on a separate owned fixture,
+including duplicate labels and a fake label in the drawing area, then
+verify with a different unseen project. No parser was changed in this
+bench.
