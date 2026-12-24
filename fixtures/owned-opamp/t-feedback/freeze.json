@@ -1,0 +1,42 @@
+{
+  "scope": "owned explicit T-feedback amplifier; no physical or external circuit claim",
+  "baseline_commit": "760d99a440bf8e3fd200e1604ff47645ce9d039e",
+  "baseline": {
+    "cli_status": "unverified",
+    "exit": 1,
+    "http_convert_status_both_mounts": 422,
+    "reason": "Sallen-Key export requires two fixed resistors, two capacitors and one ideal op-amp. Feedback network: Use a distinct output and direct or resistive negative feedback.",
+    "bundle_created": false
+  },
+  "ports": {
+    "input": "in",
+    "output": "out",
+    "return": "0"
+  },
+  "fixed_load_ohm": 68000,
+  "model": {
+    "input_symbol": "O",
+    "http_default": "ideal",
+    "cli_finite_gain": 80000,
+    "cli_finite_gbw_hz": 280000
+  },
+  "numerical_gate": {
+    "sample_rate_hz": 48000,
+    "points": 64,
+    "frequency_hz": [
+      20,
+      20000
+    ],
+    "reference_frequency_mapping": "bilinear",
+    "max_gain_error_db": 0.001,
+    "max_phase_error_deg": 0.01,
+    "expected_ideal_dc_gain": -1.1609
+  },
+  "negative_expected": "no CLI bundle or HTTP download",
+  "files_sha256": {
+    "missing-shunt.cir": "af060c96163c085a1215ff0ea6c4e87f04a4408b2ae1f79eccae84eccbeca2a5",
+    "positive.cir": "b4e1ea77d5b6b1acf1bfc2d0bd389bd22bfe0bbc768e2e952ba490f9c44a08bf",
+    "unsupported-model.cir": "044546c443f63ca0d9239aa58aba82a26bd57a9dc05eb93eec7796f0cd9d52f9",
+    "wrong-polarity.cir": "39ef0a526cdc1266db57030ce40aeb6248dc9556a846bea098e8b988ff178247"
+  }
+}

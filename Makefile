@@ -5,11 +5,11 @@ RC_REPORT ?= build/rc-fidelity.json
 NETLIST_REPORT ?= build/verified-netlists.json
 INDEPENDENT_SCAN_REPORT ?= build/independent-scans.json
 
-.PHONY: verify unit-tests scan-check audio-check catalog-check studio-check
+.PHONY: verify unit-tests scan-check audio-check catalog-check studio-check studio-import-check
 .PHONY: prepare-reference fidelity-report recognition-report degraded-report netlist-report
 
 # Keep the busiest independent checks first when GNU Make has parallel slots.
-verify: unit-tests scan-check fidelity-report audio-check
+verify: unit-tests scan-check fidelity-report studio-import-check audio-check
 
 # Several checks read the PDF and its generated crop. Prepare both once per run.
 prepare-reference:
@@ -43,6 +43,10 @@ catalog-check: netlist-report
 
 netlist-report: prepare-reference
 	NODE="$(NODE)" $(PYTHON) scripts/report_netlists.py --out "$(NETLIST_REPORT)"
+
+# Fast control-flow regression; the real browser check still runs separately.
+studio-import-check:
+	$(NODE) --test tests/test_t_feedback_studio.cjs
 
 studio-check: prepare-reference
 	$(PYTHON) scripts/check_studio.py

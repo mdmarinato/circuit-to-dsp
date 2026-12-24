@@ -389,8 +389,10 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
     if len(root.findall("components")) != 1 or len(root.findall("nets")) != 1:
         raise ValueError("Expected one KiCad component list and one net list.")
     lib_pins = {}
+    library_parts = {}
     for symbol in root.findall("libparts/libpart"):
         lib, kind = symbol.get("lib"), symbol.get("part")
+        library_parts.setdefault((lib, kind), []).append(symbol)
         for pin in symbol.findall("pins/pin"):
             key = (lib, kind, pin.get("num"))
             # Ambiguous library declarations cannot corroborate an alias.
@@ -459,6 +461,32 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
         elif ref.startswith("O"):
             if kind != "IdealOpAmp" or literal != "IdealOpAmp":
                 raise ValueError(f"{ref} requires an explicit IdealOpAmp symbol.")
+            # Older typed XML may omit the library block; the contacts
+            # below still have to prove all three roles. An explicit
+            # declaration must not contradict that three-terminal model.
+            declarations = library_parts.get(library_symbol, ())
+            if declarations:
+                expected = [("1", "output", ""), ("2", "input", "-"), ("3", "input", "+")]
+                entries = declarations[0].findall("pins/pin")
+                found = [(pin.get("num"), pin.get("type"), pin.get("name", "")) for pin in entries]
+                if (len(declarations) != 1 or len(declarations[0].findall("pins")) != 1
+                        or sorted(found, key=lambda pin: pin[0] or "") != expected):
+                    extra_supply = len(declarations) == 1 and any(
+                        number and number not in {"1", "2", "3"} and role == "power_in"
+                        for number, role, _ in found
+                    )
+                    if extra_supply:
+                        detail = (f"{ref} declares a supply pin outside the supported three-terminal "
+                                  "ideal amplifier model. No DSP model was generated.")
+                        next_step = ("Use the powered amplifier's actual model or choose a supported circuit. "
+                                     "Do not remove supply pins to force conversion.")
+                    else:
+                        detail = f"{ref} has a library declaration inconsistent with the three-pin ideal amplifier."
+                        next_step = ("Verify the source symbol and export only an explicit three-terminal "
+                                     "ideal amplifier; do not omit supply pins.")
+                    raise KiCadConversionBlocked(
+                        "unsupported_ideal_amplifier_pins", detail, next_step, reference=ref,
+                    )
             literal = None
         elif ref.startswith("D"):
             allowed = DIODE_MODELS.get((kind or "").removesuffix("_Small"), ())

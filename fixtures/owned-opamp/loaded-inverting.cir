@@ -1,0 +1,8 @@
+.netlist
+Rin in minus 10k
+Rf buffer minus 22k
+O1 buffer minus 0
+Rseries buffer out 1k
+Rload out 0 68k
+Cload out 0 22n
+.end

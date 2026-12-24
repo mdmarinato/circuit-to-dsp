@@ -1,7 +1,12 @@
 """Parser negatives for the opt-in Ardour smoke; these do not launch a DAW."""
+from pathlib import Path
+import platform
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 import unittest
 
-from scripts.check_ardour_leveler_session import UID, envelope_trace
+from scripts.check_ardour_leveler_session import NAME, UID, envelope_trace, module_identity
 
 
 def trace(mode, values):
@@ -59,3 +64,49 @@ class ArdourTraceTests(unittest.TestCase):
         for log in (PLAY.replace(UID, "0" * 32), PLAY.replace("48000", "44100")):
             with self.subTest(log=log), self.assertRaises(ValueError):
                 envelope_trace(log, "Play")
+
+
+class ArdourModuleIdentityTests(unittest.TestCase):
+    def test_digest_and_identity_distinguish_same_bytes_on_another_inode(self):
+        with TemporaryDirectory() as work:
+            a, b = Path(work) / "source", Path(work) / "staged"
+            for path in (a, b):
+                path.write_bytes(b"same bytes")
+            self.assertEqual(module_identity(a)[0], module_identity(b)[0])
+            self.assertNotEqual(module_identity(a)[2], module_identity(b)[2])
+            b.write_bytes(b"other bytes")
+            self.assertNotEqual(module_identity(a)[0], module_identity(b)[0])
+
+    def test_symlink_is_not_a_module(self):
+        with TemporaryDirectory() as work:
+            source, link = Path(work) / "source", Path(work) / "link"
+            source.write_bytes(b"trusted module")
+            link.symlink_to(source)
+            with self.assertRaises(ValueError):
+                module_identity(link)
+
+    @unittest.skipUnless(platform.system() == "Linux"
+                         and platform.machine() == "x86_64",
+                         "the smoke accepts Linux x86-64 only")
+    def test_wrong_digest_aborts_before_output_or_host_launch(self):
+        with TemporaryDirectory() as work:
+            root = Path(work)
+            bundle = root / f"{NAME}.vst3"
+            module = bundle / "Contents" / "x86_64-linux" / f"{NAME}.so"
+            module.parent.mkdir(parents=True)
+            module.write_bytes(b"not a loadable module")
+            sentinel = root / "host-launched"
+            host = root / "host"
+            host.write_text(f'#!/bin/sh\ntouch "{sentinel}"\n')
+            host.chmod(0o700)
+            out = root / "unused-out"
+            result = subprocess.run(
+                [sys.executable, "scripts/check_ardour_leveler_session.py",
+                 "--ardlua", str(host), "--scanner", str(host), "--bundle", str(bundle),
+                 "--out", str(out), "--module-sha256", "0" * 64],
+                capture_output=True, text=True, timeout=10,
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("module SHA-256 differs", result.stderr)
+            self.assertFalse(out.exists())
+            self.assertFalse(sentinel.exists())

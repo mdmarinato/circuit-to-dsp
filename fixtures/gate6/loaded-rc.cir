@@ -1,0 +1,6 @@
+.netlist
+* Owned Gate 6 bench reference; nominal component values, not measured hardware.
+Rseries in out 1000
+Cfilter out 0 100n
+Rload out 0 10000
+.end

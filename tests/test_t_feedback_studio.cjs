@@ -1,0 +1,108 @@
+// Node control-flow checks for Studio scripts, not a DOM or browser qualification.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const html = fs.readFileSync(path.join(__dirname, '../web/circuit-studio.html'), 'utf8');
+function production(start, end) {
+  const from = html.indexOf(start);
+  const to = html.indexOf(end, from + start.length);
+  assert.ok(from >= 0 && to > from, 'Studio control-flow seam moved: ' + start);
+  return html.slice(from, to);
+}
+const code = [
+  production("const kicadXmlType=", 'let inkStart, checkingInk=false;'),
+  production('const importTitles=', "$('#pick-another-file').onclick"),
+  production('function cancelPendingUpload(){', 'function clearPortBinding(){'),
+  production('async function openFile(file){', "$('#instrument-mode').onclick"),
+].join('\n');
+
+function harness(mount, reply, httpStatus = 200) {
+  const previous = {netlist: 'previous RC netlist', graph: {id:'previous RC graph'}};
+  const state = {...previous};
+  const nodes = new Map();
+  let loads = 0, exportRequests = 0, directExports = 0, graphDownload;
+  function $(id) {
+    if (!nodes.has(id)) nodes.set(id, {
+      hidden: true, dataset: {}, textContent: '', contains: () => false,
+      removeAttribute: key => { if (key === 'data-state') delete $(id).dataset.state; },
+      focus() {}, click() { assert.equal(id, '#t3'); ++exportRequests; },
+    });
+    return nodes.get(id);
+  }
+  const file = {name: 'owned-feedback.cir', size: 128, type: 'application/octet-stream'};
+  const context = vm.createContext({
+    $, mount, hostedStudio: true, uploadVersion: 0, window: {}, AbortController, Blob, TypeError,
+    document: {body: {}}, playing: false, referenceAudio: {pause() {}},
+    activeFile: undefined, interruptedFile: undefined, pendingUpload: undefined, pendingUploadFile: undefined,
+    schematicInspection: {reset() {}},
+    clearPortBinding() {}, clearAttenuatorChoice() {}, clearGeneratedSynth() {},
+    showPdfIntake() {}, clearReferenceResult() {}, stopLive() {}, stopComparison() {},
+    C: [1], nm: () => 'OUT', probe: 0, selectTab() {}, showOriginalSource() {},
+    load(netlist, graph) { ++loads; Object.assign(state, {netlist, graph}); return true; },
+    setVultDownload() { ++directExports; },
+    downloadBlob(blob, name) { graphDownload = {blob, name}; },
+    async fetch(url, options) {
+      assert.equal(url, mount + '/circuit-graph');
+      assert.equal(options.method, 'POST');
+      assert.equal(options.body, file);
+      assert.equal(options.headers['Content-Type'], 'text/plain');
+      if (httpStatus === 200) return {ok: true, json: async () => reply};
+      return {
+        ok: false, status: httpStatus,
+        headers: new Headers({'Content-Type': 'text/plain'}),
+        text: async () => reply,
+      };
+    },
+  });
+  vm.runInContext(code, context, {filename: 'circuit-studio.html: import control flow'});
+  return {$, file, previous, state, open: () => context.openFile(file),
+    calls: () => ({loads, exportRequests, directExports}), download: () => graphDownload};
+}
+
+for (const mount of ['', '/circuit2vult']) {
+  test((mount || '/') + ' preserves active circuit on inspection-only feedback response', async () => {
+    // Deliberately retain graph AND netlist, as reply_graph does for a blocked
+    // feedback solver, to prevent regressions that check only for their absence.
+    const reply = {
+      graph: {components: [{id: 'O1', kind: 'o', origin: {kind: 'netlist'}}]},
+      netlist: 'blocked feedback netlist', pages: [],
+      message: 'Unsupported feedback. The previous circuit remains active. Download the recognized graph for inspection.',
+    };
+    const h = harness(mount, reply);
+    await h.open();
+    assert.deepEqual(h.state, h.previous);
+    assert.deepEqual(h.calls(), {loads: 0, exportRequests: 0, directExports: 0});
+    assert.equal(h.$('#import-status').dataset.state, 'unsupported');
+    assert.equal(h.$('#msg').textContent, reply.message);
+    assert.equal(h.$('#audition-import').hidden, true);
+    assert.equal(h.$('#check-import').hidden, true);
+    assert.equal(h.$('#save-graph').hidden, false);
+    h.$('#save-graph').onclick();
+    assert.equal(h.download().name, 'recognized-graph.json');
+    assert.deepEqual(JSON.parse(await h.download().blob.text()), reply.graph);
+  });
+
+  test((mount || '/') + ' recognized control enters graph load and export path', async () => {
+    const reply = {graph: {components: [{id: 'R1', kind:'r'}]}, netlist: 'recognized RC', pages: []};
+    const h = harness(mount, reply);
+    await h.open();
+    assert.deepEqual(h.state, {netlist: reply.netlist, graph: reply.graph});
+    assert.deepEqual(h.calls(), {loads: 1, exportRequests: 1, directExports: 0});
+    assert.equal(h.$('#import-status').dataset.state, 'recognized');
+    assert.equal(h.$('#save-graph').hidden, true);
+  });
+
+  test((mount || '/') + ' unsupported model HTTP error preserves active circuit', async () => {
+    const reason = 'Unsupported amplifier model.';
+    const h = harness(mount, reason, 422);
+    await h.open();
+    assert.deepEqual(h.state, h.previous);
+    assert.deepEqual(h.calls(), {loads: 0, exportRequests: 0, directExports: 0});
+    assert.equal(h.$('#import-status').dataset.state, 'failed');
+    assert.equal(h.$('#msg').textContent, reason);
+    assert.equal(h.$('#save-graph').hidden, true);
+  });
+}

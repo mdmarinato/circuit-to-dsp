@@ -133,3 +133,14 @@ Each event and probe must lie on the chosen grid; the source fixture lies
 on the 500 kHz numeric grid, not 48 kHz. The generator rejects off-grid
 times instead of rounding switching edges. This is not a 500 kHz audio
 render, a model of a physical jack or an export in Studio.
+
+## Native symbol declaration boundary
+
+An explicit KiCad library declaration for an active IdealOpAmp must contain
+exactly its modeled three contacts (output, inverting input, non-inverting
+input). Extra terminals, including disconnected supply pins, or conflicting
+declarations are not approximated as the supplied ideal model. The native
+graph still shows topology and the reason, but no inferred netlist is offered.
+Older typed XML can omit the library declaration only if its net contacts
+still independently identify all three documented roles. An unused,
+differently qualified library symbol does not affect the modeled part.
