@@ -1,0 +1,45 @@
+{
+  "kind": "blocked_environment",
+  "scope": "Linux DAW session not executed; binary version check only",
+  "git_head": "1b9a24c67b719b94a36213fe3de986aaa5421bf3",
+  "git_tree": "bc11a450aa1a8e73c1c2e4108d5918f01083fe22",
+  "os": "Debian 13 amd64",
+  "provenance": "Debian trixie main signed APT index; files extracted into isolated scratch (not installed)",
+  "versions": {
+    "qtractor": "1.5.4 / Qt 6.8.2",
+    "jackd": "1.9.22",
+    "xvfb": "2:21.1.16-1.3+deb13u4"
+  },
+  "checks": {
+    "version_only": "Qtractor executable reports 1.5.4; command exits 1 after printing version",
+    "jack_dummy": "non-realtime 48000 Hz, 256 frames: Cannot create server socket err = Operation not permitted",
+    "xvfb": "Unable to open socket for local/unix; stopped own process",
+    "physical_audio_device": false
+  },
+  "not_tested": [
+    "plugin DAW scan",
+    "session load",
+    "render",
+    "numerical processing in DAW",
+    "save and reopen"
+  ],
+  "evidence": {
+    "apt-update.log": "35c64b5b0a47f5e82dcb87f9761aaf09c534dd9c1f3a7530ead46cc029bd21b3",
+    "apt-download.log": "7302acb2ebd599126100b05be10737aba91dac8d0246fc94f1923441a68dae7d",
+    "apt-extra.log": "cc71d83c6ce14c6183135acfebf07a7e467b5fa6b46ecb55e116f229c0f24e33",
+    "jack.log": "8840869820020e5f2f1713acfec2ce22ac361e2b52cd46116df4fec4d18c0028",
+    "xvfb-excerpt.txt": "4c84d871c56f96bebc7b68eebcfabd669ba8a3aa7450914cf2b1c1a4c17b1533"
+  },
+  "deb_sha256": {
+    "jackd2_1.9.22~dfsg-4_amd64.deb": "29c5b981f509b1aca11b410b00c91f137008a75ed311de08591fe6cd1be6da94",
+    "libaubio5_0.4.9-4.7+b2_amd64.deb": "99be3f758080df2df0a52433e116c6109d6280801cb84836e8505d4de6452589",
+    "liblo7_0.32-2_amd64.deb": "896c4c0349c9e6300588ed9a5db1398ec61ccc839cbe09612a02308cef251388",
+    "libmad0_0.15.1b-11+b1_amd64.deb": "2670b1ddb61e805a165f43bc4c81a2781fe042584139d32c8b27f4df2bd6a399",
+    "libxdo3_1%3a3.20160805.1-5.1_amd64.deb": "d634e25d2b50af140ee9f44bab507fcfb665f3556fd483faefdb56e85598cc12",
+    "qtractor_1.5.4-1_amd64.deb": "031efbb9dba36951eca74d1e4531560def6f00fcb8af6fafb1d51b69a448c675",
+    "x11-xkb-utils_7.7+9_amd64.deb": "745e29c79bb435d057cdbf8bb59a35fa33e818e566cb754674f44d381ccd4317",
+    "xauth_1%3a1.1.2-1.1_amd64.deb": "14687bc8e3af350738f61e5a872bcdd83725694cb09d448d75077abd6249679a",
+    "xdotool_1%3a3.20160805.1-5.1_amd64.deb": "98ac8681533b01020c7288fb2e9de403d586747dab48cfd58e04cb00d0c44fb1",
+    "xvfb_2%3a21.1.16-1.3+deb13u4_amd64.deb": "893d87bf159b6de077a929fc796a73c39f837d45310b2076e3eeebebb80552b6"
+  }
+}

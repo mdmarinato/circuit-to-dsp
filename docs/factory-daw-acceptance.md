@@ -91,3 +91,13 @@ It does not launch the host, install, tag or publish. Use the independent
 numerical qualification scripts and inspect the recorded DAW evidence
 separately. Never present a synthetic receipt or a headless harness's
 report as DAW evidence.
+
+## Local DAW attempt
+
+The [Linux environment diagnostic](evidence/linux-daw-environment-2026-12-23.json)
+checks the Debian Qtractor binary and the isolated audio/display stack. The
+executor refused the JACK and X server sockets. No plugin was loaded in a DAW,
+no session was saved, no render was captured and no session was reopened.
+This diagnostic is not a DAW acceptance record and cannot promote a tuple.
+Use a workstation with a supported JACK or PipeWire-JACK session and a display,
+then record an actual session according to the matrix above.
