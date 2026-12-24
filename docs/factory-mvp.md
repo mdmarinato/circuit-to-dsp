@@ -82,3 +82,25 @@ device model was qualified. Four CircuitJS inputs were refused by saved-state
 or unsupported-element checks. See the [observed stages](../external-holdout-meta/negative-observed.json).
 The positive external cohort is still only three effects, with no qualified
 external synth or compressor positives. Gate 8 remains open.
+
+### Two external synth near misses (diagnostics only)
+
+The pre-frozen [inputs](../external-holdout-meta/gate8-freeze.json) are distinct
+from the prior cohorts:
+
+- [Dune relaxation example](https://github.com/milkway/dune/blob/4e82d10fc7c3acaf8738d3b4e090d13074745a04/r/vignettes/defaults.Rmd)
+  (BSD-3-Clause): the exact embedded SPICE byte span uses a self-sensing
+  switch, one resistor, and a switch-model statement outside the supported
+  oscillator form.
+- [ngspice-rs switch transient conformance deck](https://github.com/michaelnavazhylau/ngspice-rs/blob/b9fc7bdcc91e7081a0c6a942f5dfaf4c2074a629/conformance/netlists/switch_tran.cir)
+  (ECL-2.0): the complete deck combines multiple experiments, extra sources,
+  and three switch models. The oscillator branch was not extracted.
+
+The [original observations](../external-holdout-meta/gate8-observed.json) were
+independently reproduced at preview commit
+`41d38f3ddc0f19ee06a423f5c9ea5718115822e1`. Both returned 422 on
+`/circuit-graph` and `/convert` under both `/` and `/circuit2vult` (eight
+requests, no download). Graph intake reports distinct structural refusals;
+the converter emits a generic netlist error for both. This is boundary
+evidence, not a synth conversion, DSP comparison, or expansion of the
+qualified positive or negative cohorts. Only metadata is included.

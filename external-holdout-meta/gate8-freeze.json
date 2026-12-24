@@ -1,0 +1,35 @@
+{
+  "preview_head": "0247823a9a83bf2583f7d5f087488169997df702",
+  "cases": [
+    {
+      "id": "dune-relaxation",
+      "url": "https://github.com/milkway/dune/blob/4e82d10fc7c3acaf8738d3b4e090d13074745a04/r/vignettes/defaults.Rmd",
+      "source_sha256": "1c24edb574c13137806e2894ca8ed0a967a92a1fe0c687e939907cd42ae66c42",
+      "input_sha256": "a39f88eb62cd9e994acba310c56000217e0713633c7169535df76cd210271aef",
+      "mime": "text/plain",
+      "extraction": "embedded SPICE literal, exact byte span, no added final newline",
+      "license": "BSD-3-Clause",
+      "expected": {
+        "/circuit-graph": 422,
+        "/convert": 422,
+        "no_export": true,
+        "reason": "self-sensing ramp/switch output, only one R, unparenthesized SW parameters and short .tran, IC below lower threshold"
+      }
+    },
+    {
+      "id": "ngspice-rs-switch-tran",
+      "url": "https://github.com/michaelnavazhylau/ngspice-rs/blob/b9fc7bdcc91e7081a0c6a942f5dfaf4c2074a629/conformance/netlists/switch_tran.cir",
+      "source_sha256": "1a6eb07b81f438e11d0ead3776c2895923bf021ec8b8230313cc64e2c1ba1bac",
+      "input_sha256": "1a6eb07b81f438e11d0ead3776c2895923bf021ec8b8230313cc64e2c1ba1bac",
+      "mime": "text/plain",
+      "extraction": "whole native .cir file verbatim",
+      "license": "ECL-2.0",
+      "expected": {
+        "/circuit-graph": 422,
+        "/convert": 422,
+        "no_export": true,
+        "reason": "oscillator branch is one of several experiments with delayed current-step drive, extra sources, and three SW models"
+      }
+    }
+  ]
+}
