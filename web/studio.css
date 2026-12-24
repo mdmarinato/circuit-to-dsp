@@ -214,6 +214,11 @@ input:not([type=range],[type=checkbox]) { background:#090d0a; border:1px solid v
 #categories button { padding:5px 10px; font-size:12px; border-radius:18px; }
 button[aria-pressed=true]:not(#play), #inspect-checks { color:var(--a); border-color:var(--a); background:#10351f; }
 #library { width:min(52rem,calc(100% - 1rem)); }
+#library > .panel-head { flex-wrap:nowrap; justify-content:space-between }
+#library > .panel-head h2 { flex:1 1 auto; min-width:0; overflow-wrap:anywhere }
+@media(max-width:600px),(pointer:coarse) {
+  #library #dismiss { min-width:44px; min-height:44px }
+}
 #entries { overflow:auto; max-height:46vh; margin:12px 0; padding:4px; }
 .circuit-cluster + .circuit-cluster { margin-top:1.05rem; }
 .circuit-cluster h3 {
