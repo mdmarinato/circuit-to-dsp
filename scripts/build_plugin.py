@@ -161,6 +161,62 @@ BUILD_C_FLAGS += -std=c99 -fno-fast-math
     return name
 
 
+BMC011_NOMINAL_SHA256 = "45a7a15c9d4b31291fed300a7312e477f5685fbfd2f645107765971766025c8a"
+
+
+def prepare_bmc011_nominal(source, work):
+    if source.suffix.lower() != ".vult":
+        raise ValueError("Supply the audited nominal OUT BMC011 .vult file.")
+    with source.open("rb") as file:
+        raw = file.read(MAX_BYTES + 1)
+    if sha256(raw).hexdigest() != BMC011_NOMINAL_SHA256:
+        raise ValueError("This profile requires the exact nominal OUT BMC011 Vult source (50/200/600 kΩ).")
+    # The pinned compiler only emits float or fixed point. This fixed audited
+    # double-precision port is checked against Studio's compiled JS, not
+    # against newly generated code. No code from the input file is executed.
+    port = (ROOT / "plugins/Bmc011Nominal.cpp").read_bytes()
+    source_digest = bytes.fromhex(BMC011_NOMINAL_SHA256)
+    key = sha256(b"circuit2dsp-bmc011-nominal-out-mono-48k-v1\x00" + source_digest + port).hexdigest()
+    name = "C2Bmc011Nominal" + key[:12]
+    (work / "Bmc011Nominal.cpp").write_bytes(port)
+    (work / f"{name}.build.json").write_text(json.dumps({
+        "schema_version": 1,
+        "profile": "bmc011_nominal_out",
+        "plugin_name": name,
+        "plugin_identity_sha256": key,
+        "source_sha256": BMC011_NOMINAL_SHA256,
+        "processor_cpp_sha256": sha256(port).hexdigest(),
+        "dpf_revision": DPF_REV,
+        "formats": ["clap", "vst3"],
+        "channels": 1,
+        "processing_rate_hz": 48000,
+        "other_rates": "bypass",
+        "input_volts_per_full_scale": 3,
+        "output_volts_per_full_scale": 11,
+        "probe": "OUT",
+        "pot_ohms": [50000, 200000, 600000],
+        "dc_coupled_model": True,
+    }, indent=2) + "\n")
+    (work / "DistrhoPluginInfo.h").write_text(f"""#pragma once
+#define DISTRHO_PLUGIN_BRAND "Circuit2DSP"
+#define DISTRHO_PLUGIN_NAME "{name}"
+#define DISTRHO_PLUGIN_URI "https://github.com/mdmarinato/circuit2dsp#{name}"
+#define DISTRHO_PLUGIN_CLAP_ID "org.mdmarinato.circuit2dsp.{name}"
+#define DISTRHO_PLUGIN_HAS_UI 0
+#define DISTRHO_PLUGIN_NUM_INPUTS 1
+#define DISTRHO_PLUGIN_NUM_OUTPUTS 1
+#define CIRCUIT_ID {int(key[:8], 16) % 0x70000000 + 0x10000000}
+""")
+    (work / "Makefile").write_text(f"""NAME = {name}
+FILES_DSP = Bmc011Nominal.cpp
+DPF_BUILD_DIR = obj
+DPF_TARGET_DIR = bin
+include dpf/Makefile.plugins.mk
+BUILD_CXX_FLAGS += -fno-fast-math
+""")
+    return name
+
+
 def generate(source, work, stereo=False, editor=False, *, leveler=False, compressor=False):
     """Use fixed compilation paths and derive the plugin identity from its source."""
     if leveler and compressor:
@@ -243,15 +299,18 @@ endif
     return name
 
 
-def build(source, dpf, output, stereo=False, editor=False, *, leveler=False, schmitt=False, compressor=False):
+def build(source, dpf, output, stereo=False, editor=False, *, leveler=False, schmitt=False, compressor=False,
+          bmc011_nominal=False):
     if schmitt and (stereo or editor or leveler):
         raise ValueError("The Schmitt preview is a headless mono CLAP instrument.")
-    if sum((leveler, schmitt, compressor)) > 1:
+    if sum((leveler, schmitt, compressor, bmc011_nominal)) > 1:
         raise ValueError("Choose one generated plugin profile.")
     if leveler and (stereo or editor):
         raise ValueError("The generated leveler preview supports a headless mono build only.")
     if compressor and (stereo or editor):
         raise ValueError("The generated compressor preview supports a headless mono build only.")
+    if bmc011_nominal and (stereo or editor):
+        raise ValueError("The BMC011 nominal OUT profile supports a headless mono build only.")
     if not (dpf / "Makefile.plugins.mk").is_file():
         raise ValueError(f"Supply --dpf with a DPF checkout at {DPF_REV}.")
     revision = subprocess.check_output(["git", "-C", dpf, "rev-parse", "HEAD"], text=True).strip()
@@ -268,14 +327,18 @@ def build(source, dpf, output, stereo=False, editor=False, *, leveler=False, sch
             raise ValueError("Linux editors require pkg-config, OpenGL and X11 development files.")
     with TemporaryDirectory() as folder:
         work = Path(folder)
-        name = (prepare_schmitt(source, work) if schmitt else
-                generate(source, work, stereo, editor, leveler=leveler, compressor=compressor))
+        if schmitt:
+            name = prepare_schmitt(source, work)
+        elif bmc011_nominal:
+            name = prepare_bmc011_nominal(source, work)
+        else:
+            name = generate(source, work, stereo, editor, leveler=leveler, compressor=compressor)
         if os.name == "nt":
             shutil.copytree(dpf, work / "dpf", ignore=shutil.ignore_patterns(".git", "build", "bin"))
         else:
             (work / "dpf").symlink_to(dpf.resolve(), target_is_directory=True)
         formats = ["clap"] if schmitt else ["vst3", "clap"]
-        if not schmitt and not compressor and sys.platform.startswith("linux"):
+        if not (schmitt or compressor or bmc011_nominal) and sys.platform.startswith("linux"):
             formats.append("ladspa")
         subprocess.run([os.environ.get("MAKE", "make"), "-j2", *formats], check=True, cwd=work)
         for suffix in ((".clap",) if schmitt else (".vst3", ".clap")):
@@ -295,6 +358,9 @@ def build(source, dpf, output, stereo=False, editor=False, *, leveler=False, sch
         if schmitt:
             shutil.copyfile(work / "schmitt-generated.c", output / f"{name}.c")
             shutil.copyfile(work / f"{name}.build.json", output / f"{name}.build.json")
+        if bmc011_nominal:
+            shutil.copyfile(work / "Bmc011Nominal.cpp", output / f"{name}.cpp")
+            shutil.copyfile(work / f"{name}.build.json", output / f"{name}.build.json")
         print(f"Built {name} in {output}." + ("" if schmitt else " Use a 48 kHz session."))
         return name
 
@@ -313,9 +379,11 @@ if __name__ == "__main__":
                         help="Build a recognized Schmitt .cir or CircuitJS oscillator as a mono CLAP instrument.")
     profiles.add_argument("--compressor", action="store_true",
                           help="Build a recognized feed-forward compressor .cir as a headless mono effect.")
+    profiles.add_argument("--bmc011-nominal", action="store_true",
+                          help="Build the exact audited nominal BMC011 OUT as a mono CLAP/VST3 effect.")
     args = parser.parse_args()
     try:
         build(args.source, args.dpf, args.output, args.stereo, args.editor, leveler=args.leveler,
-              schmitt=args.schmitt, compressor=args.compressor)
+              schmitt=args.schmitt, compressor=args.compressor, bmc011_nominal=args.bmc011_nominal)
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(1, f"Plugin build failed: {error}\n")
