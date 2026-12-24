@@ -79,8 +79,29 @@ difference; it does not establish the general cause or a fix. The
 utility reported no MIDI audition synth, and the reopen logged a
 Lua dispatch warning. No MIDI was tested.
 
+## Wet envelope storage
+
+A second isolated project used the same Ardour, build, UID and 48 kHz
+mono track. With no media, connected track input, transport or export,
+one Lua process found Wet via its label, inserted two points with
+`ARDOUR.LuaAPI.plugin_automation` and `ControlList:editor_add`, and
+saved and closed the session. In a separate process, the same UID and
+Wet lane evaluated to 0.25 at frame 0, 0.50 at frame 1200, and 0.75
+at frame 2400. Only the endpoints were stored; the midpoint is linear
+interpolation.
+
+An independent XML check found exactly two events, `b0 0.25` and
+`b192 0.75`, in the matching VST3 Wet lane, with linear interpolation.
+The snapshot used constant 120 BPM and Ardour's
+[1920 ticks per beat](https://github.com/Ardour/ardour/blob/8.12/libs/temporal/temporal/types.h),
+so these are frames 0 and 2400 at 48 kHz. Both checks kept automation
+state **Off**. This establishes envelope storage and interpolation,
+not parameter application during playback or render. The earlier
+immediate-save negative control was not changed.
+
 **Still open:** this did not render or examine any audio, verify mono
-routing with a signal, repeat/reset, exercise automation or an editor,
+routing with a signal, repeat/reset, apply automation during processing,
+exercise an editor,
 check 44.1/96 kHz bypass, or test another DAW, OS or format. No native
 package or media was published. Gate 9 remains open; next, render an
 owned nonmusical reference through the saved/reopened project and compare
