@@ -1,0 +1,31 @@
+{
+  "scope": "External numerical model checks; no original-hardware or Circuit2DSP signal qualification",
+  "repository": "https://github.com/MarkusWoeckener/Vintamped",
+  "revision": "b34fb41262d70ff51b3984500b1822bdb0357a27",
+  "tree": "0401545015d975853cb6868ada3d8e71d5d330b7",
+  "test_sha256": "617b1f5254c22b77313f1508727c80e7c41d0864705233e9a8277af9df028f07",
+  "local_stdout_sha256": "af97316a09b2c9dd26095930cb85fead368e82d551f93bca4fc935695552f94c",
+  "compiler": "GCC 14.2.0, Linux x86-64 AVX2/FMA",
+  "passes": 19,
+  "failures": 0,
+  "repeat_runs_have_identical_output": true,
+  "harmonics": {
+    "input_hz": 400,
+    "sample_rate_hz": 192000,
+    "volume_normalized": 0.6,
+    "target_fundamental_rms_v": 2,
+    "nominal_load_ohm": 4,
+    "h2_db_relative_to_fundamental": -38.8,
+    "h3_db_relative_to_fundamental": -46.9
+  },
+  "input2_attenuation": {
+    "input_hz": 400,
+    "input_peak_v": 0.02,
+    "sample_rate_hz": 48000,
+    "block_size": 128,
+    "gain_normalized": 0.1,
+    "input2_below_input1_db": 6.38
+  },
+  "hardware": false,
+  "circuit2dsp_signal_model": false
+}

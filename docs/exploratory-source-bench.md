@@ -45,6 +45,28 @@ This corroborates the modeled DC bias only. A separate AC/transient source
 with documented input, load, gain, roll-off and overload is needed before
 proposing a signal model or a playable proof.
 
+### 5F1-family signal references are not interchangeable
+
+| Reference | What it can establish | Why it is not the factory 5F1 signal gate |
+| --- | --- | --- |
+| [B.B. Audio's measured DIY build](https://note.com/bluesman1959/n/n126ba5de4c4f?hl=en) | Independent hardware observations for one modified unit: Input 1, 8 Ω resistive load, volume wiper at 49 kΩ to ground, sweep at 20 mV peak and a separate 400/600 mV clipping check. The positive side flattened first at overload. | The unit has no negative feedback, adds a 0.1 µF cathode bypass, and uses a 5AR4 rectifier and a Tango M-757 output transformer. The article's simulation agreement is not a general tolerance, and the published examples do not supply a verified raw sweep and transient dataset. |
+| [Vintamped Tweed 1x8 at the pinned revision](https://github.com/MarkusWoeckener/Vintamped/blob/b34fb41262d70ff51b3984500b1822bdb0357a27/docs/tweed-1x8-reference.md) | Separate numerical comparator, with 19 upstream checks passing twice. In its 400 Hz checks H2 was −38.8 dB and H3 −46.9 dB relative to the fundamental; Input 2 was 6.38 dB below Input 1. | Its fitted 360 V supply, replacement transformer, modeled speaker and model parameters are not the 340 V Circuit Codex DC fixture or a measured factory unit. No Circuit2DSP signal implementation was tested against it. |
+
+The [numeric record](evidence/vintamped-5f1-signal-2026-12-23.json) is an
+unmodified, standalone run of the upstream GPLv3 test at the pinned revision.
+In a separate checkout with the pinned source available, the Linux x86-64
+reference command was:
+
+```sh
+g++ -std=c++20 -Wall -Wextra -O3 -fno-fast-math -mavx2 -mfma -ffp-contract=off \
+  -Isrc -Isrc/dsp tests/test_tweed_1x8.cpp -o /tmp/tweed_1x8_tests
+/tmp/tweed_1x8_tests
+```
+
+No upstream binary, code, audio or measurement image is shipped here. Keep
+the measured variant, external simulation and Circuit Codex DC evidence
+separate. None of them qualifies a playable POC-02 for the factory unit.
+
 ## Windfisch VCO: measurement only
 
 Read the [pinned experiment](https://github.com/Windfisch/analog-synth/blob/c305a21f717dfa2cc809e3488e7512d5c711304a/measure_vco/experiments/20190625_1v_per_oct_response/README.md)
