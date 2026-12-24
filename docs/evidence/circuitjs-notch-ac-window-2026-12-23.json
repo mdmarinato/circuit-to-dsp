@@ -1,0 +1,25 @@
+{
+  "scope": "Local CLI regression on pinned external CircuitJS notch; no audio, DAW or hardware",
+  "input_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+  "status": "passed",
+  "frequency_points": 64,
+  "sample_rate_hz": 48000,
+  "samples": 16384,
+  "impulse_tail": {
+    "window_samples": 256,
+    "peak_abs": 9.349694383370896e-18,
+    "limit_abs": 1e-12,
+    "max_samples": 65536
+  },
+  "limits": {
+    "max_gain_db": 0.001,
+    "max_phase_deg": 0.01
+  },
+  "errors": {
+    "max_gain_db": 1.225818358828759e-08,
+    "rms_gain_db": 3.320507436867475e-09,
+    "max_phase_deg": 1.1176445937894137e-07,
+    "rms_phase_deg": 2.101323916334575e-08
+  },
+  "kernel_sha256": "094bf9efbf9ffc8f0dc12d7d342dd7f08362fbe2a311746fd6566e90ef2c00e0"
+}

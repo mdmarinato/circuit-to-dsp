@@ -66,3 +66,10 @@ prove behavior outside the eight comparison points. If this fixture is used
 to tune the verifier, it becomes a regression fixture rather than a new
 holdout for that verifier. Circuit files and compiled derivatives are not
 included.
+
+After adopting the notch as a regression, the local CLI now starts at 8,192
+samples and doubles up to 65,536 only as needed. The entire final 256-sample
+window must stay below the existing tail tolerance. The [notch CLI rerun](evidence/circuitjs-notch-ac-window-2026-12-23.json)
+passed at 16,384 samples over 64 frequencies against ngspice; an authored case
+that still rings at the cap remains unverified. This does not change the
+Vult export or the direct Studio analyze route.
