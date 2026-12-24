@@ -56,14 +56,44 @@ The tag-shaped argument is a version check only: the packaging script
 does not create a tag. Audit bundles stay local. Neither checkout nor
 packaging runs the server or a DAW.
 
+## Opt-in POC 01 local preview
+
+For private file-browser testing from a trusted checkout, emit a neutral
+single-file preview and its provenance into a new directory:
+
+```sh
+python scripts/package_poc01_local.py /path/to/new-local-directory
+```
+
+Open **poc-01-local-preview.html** directly. The runtime JS and CSS are
+embedded intact from the exact committed Git blobs (including the shared
+model code). The preview needs no server or additional file requests.
+The Barton and model attribution links remain explicit external links;
+they are not loaded unless followed. No external drawing, recording or
+other media is included. The optional local WAV input is opt-in and only
+the user's selection is read in the browser. The HTML uses a hash-based
+content policy to restrict resource loading; its provenance JSON records
+the commit, tree and all relevant input and output hashes.
+
+For a tested Chromium or Firefox executable, run the silent offline smoke:
+
+```sh
+node scripts/check_poc01_local_package.cjs /path/to/poc-01-local-preview.html chromium /path/to/chromium
+```
+
+The smoke exercises controls in a narrow viewport without loading audio
+or opening an audio context. The packaging command does not affect the
+normal release workflow or release assets. The local filename is version
+neutral; it is not the separately published RC2 or a new released version.
+
 ## Remaining distribution gates
 
 Before an authorized candidate is distributed, choose an unused version
 and qualify the exact versioned commit again. Check that its release
 notes, assets and narrow support claims agree with that commit. POC 01
 HTML, CSS and JS are in the source archives; the current hooks only emit
-POC 00 as a separate standalone HTML asset. This audit does not establish
-standalone POC 01 delivery, third-party reuse rights, native bundles,
+POC 00 as a separate standalone HTML asset. The opt-in local POC 01 does
+not establish public standalone delivery, third-party reuse rights, native bundles,
 a completed [DAW session](factory-daw-acceptance.md), or physical-circuit
 equivalence. It creates no public, signed or notarized artifact and changes
 nothing on the VPS.
