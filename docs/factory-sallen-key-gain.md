@@ -1,7 +1,11 @@
 # Sallen–Key low-pass with explicit gain
 
 Open [the example](../fixtures/factory/sallen-key-gain.cir) as a text circuit
-in local Studio. The existing ideal feedback-network exporter handles it;
+using the local Python app. Standalone Studio opened as a file does not verify
+imported or edited ideal op-amp feedback; it leaves the active circuit intact.
+The browser regression is `node scripts/check_standalone_feedback.cjs` (set
+`C2DSP_BROWSER=firefox` to use installed Playwright Firefox). The existing
+ideal feedback-network exporter handles the example;
 this is not the unity-follower-specific profile. IN is an ideal voltage
 input, OUT is the ideal amplifier output, and 0 is return. Leave input
 headroom: DC gain is 1.6 V/V (about +4.08 dB), not normalized unity.

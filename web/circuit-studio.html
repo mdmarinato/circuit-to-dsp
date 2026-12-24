@@ -750,9 +750,17 @@ function finishCircuit(){
   probe=NI.out||N;
   x=new Float64Array(N+1+C.filter(c=>c.k==='O').length);
 }
+function netlistBlock(t){return /\.netlist([\s\S]*?)\.end/i.exec(t)}
+function offlineFeedbackMessage(t){
+  if(hostedStudio)return '';
+  const body=netlistBlock(t)?.[1]??t;
+  return body.split('\n').some(row=>/^O[A-Z0-9_]+\s/i.test(row.trim()))
+    ? 'Offline Studio cannot verify imported ideal op-amp feedback. Open this circuit in the local Python app to check stability. The previous circuit remains active.'
+    : '';
+}
 function parse(t){
   resetCircuit();
-  const block=/\.netlist([\s\S]*?)\.end/i.exec(t);
+  const block=netlistBlock(t);
   if(!block&&/%PDF/.test(t.slice(0,8)))throw Error('No text netlist found');
   if(/^\s*\.model\b/im.test(t) && /^\s*d\w+\s/im.test(t))throw Error('Custom diode model cards are unsupported.');
   for(const row of (block?block[1]:t).split('\n')){
@@ -1146,7 +1154,18 @@ $('#svg').addEventListener('keydown',event=>{
 });
 const hl=n=>{document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));n.forEach(a=>a&&document.querySelectorAll(`[data-c~="${a}"]`).forEach(e=>e.classList.add('hl')))};
 document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-c]');hl(t?t.dataset.c.split(' '):[])});
-$('#net').addEventListener('input',()=>{cancelPendingUpload();clearImportState();uploadVersion++;load($('#net').value)});
+$('#net').addEventListener('input',()=>{
+  const text=$('#net').value;
+  cancelPendingUpload();
+  uploadVersion++;
+  const offlineMessage=offlineFeedbackMessage(text);
+  if(offlineMessage){
+    $('#msg').textContent=offlineMessage;
+    return;
+  }
+  clearImportState();
+  load(text);
+});
 $('#freq').oninput=()=>$('#fo').textContent=Math.round(40*Math.pow(100,+$('#freq').value))+' Hz';$('#freq').oninput();
 let vultRevision=0, vultTimer, downloadableVult='';
 function setVultDownload(source=''){
@@ -2756,10 +2775,13 @@ async function openFile(file){
       setImportState('unsupported',error.message+' The previous circuit remains active.');
     return;
   }
-  stopLive();
-  if(playing)$('#play').click();
-  referenceAudio.pause();
-  stopComparison();
+  function stopImportPlayback(){
+    stopLive();
+    if(playing)$('#play').click();
+    referenceAudio.pause();
+    stopComparison();
+  }
+  if(hostedStudio)stopImportPlayback();
   const request=new AbortController();
   pendingUpload=request;
   pendingUploadFile=file;
@@ -2769,6 +2791,14 @@ async function openFile(file){
   try{
     const model=hostedStudio?await hostedGraph(file,type,request.signal):{netlist:await localNetlist(file,type)};
     if(version!==uploadVersion || request.signal.aborted)return;
+    if(!hostedStudio){
+      const offlineMessage=offlineFeedbackMessage(model.netlist);
+      if(offlineMessage){
+        setImportState('unsupported',offlineMessage);
+        return;
+      }
+      stopImportPlayback();
+    }
     if(model?.port_binding_required && model.native_topology){
       const sourceHash=await digest(await file.arrayBuffer());
       if(version!==uploadVersion || request.signal.aborted)return;
