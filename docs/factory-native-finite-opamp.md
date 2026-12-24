@@ -92,3 +92,24 @@ statement about AC or a Circuit2DSP defect. The fixed-state resistor AC checks
 above remain a separate qualification. This transient is not a physical
 insertion model, contact bounce prediction, native import path or BMC037
 bench validation.
+
+### Opt-in owned contact probe
+
+Run `python -m circuit2vult.owned_jack fixtures/owned-jack/loaded-contact.json`
+to evaluate the same authored transient from an explicit declaration.
+The declaration names distinct source, common, tip and return terminals;
+requires the common-to-tip contact's removed/inserted states, a single
+ordered insertion/removal pair, load and leakage values, and sample times.
+The initial state is the removed DC equilibrium. JSON output records the
+input hash, declared state and computed tip voltage, common voltage and
+contact current. The state switches at the declared instant; the capacitor
+voltage remains continuous. The CLI does not infer event times from a SPICE
+control or model a physical plug transition.
+
+A subprocess CLI test compares both computed node voltages against an
+independently simulated ngspice voltage-controlled-switch transient. The
+fixture is not a jack pin legend, a circuit importer, or a DSP exporter.
+The production converter on both HTTP mounts still refuses the declaration
+without a download. Actual BMC037 conversion and physical qualification
+would require its confirmed pinout, jack states, load and a measured
+reference; this owned probe does not close those gates.

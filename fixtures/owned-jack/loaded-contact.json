@@ -1,0 +1,12 @@
+{
+  "schema": "owned-jack-1",
+  "terminals": {"source": "buffer", "common": "common", "tip": "tip", "return": "gnd"},
+  "states": {
+    "removed": {"from": "common", "to": "tip", "closed": false},
+    "inserted": {"from": "common", "to": "tip", "closed": true}
+  },
+  "circuit": {"source_v": 1, "series_ohm": 1000, "load_ohm": 100000,
+              "load_f": 1e-7, "closed_ohm": 0.001, "open_ohm": 1e12},
+  "events": [{"time_s": 0.00106, "state": "inserted"}, {"time_s": 0.00506, "state": "removed"}],
+  "times_s": [0.0005, 0.00109, 0.0012, 0.002, 0.005, 0.00508, 0.006, 0.008]
+}
