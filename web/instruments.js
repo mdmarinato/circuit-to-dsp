@@ -4,6 +4,31 @@ const filterOrder = ['rc-low-pass','rc-high-pass','rc-ladder','variable-rc','rlc
 const position = item => filterOrder.includes(item.id) ? filterOrder.indexOf(item.id) : filterOrder.length;
 let category = 'All';
 const studioRate = 48000;
+const atlasMarks = {
+  Effects: 'M2 12h3l3-7 4 14 3-7h7',
+  Filters: 'M2 6h7c6 0 4 12 11 12h2',
+  Oscillators: 'M2 12c4-11 6-11 10 0s6 11 10 0',
+  'Wave shaping': 'M2 18h4l7-12h9'
+};
+function circuitMark(group) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('aria-hidden','true');
+  svg.setAttribute('focusable','false');
+  svg.classList.add('circuit-mark');
+  const path = document.createElementNS(ns,'path');
+  path.setAttribute('d',atlasMarks[group] || 'M2 12h20');
+  svg.append(path);
+  return svg;
+}
+function circuitSummary(item) {
+  if (!hostedStudio && item.mode === 'module') return 'Requires local service';
+  return {
+    module:'Nominal module model', instrument:'Behavioral instrument',
+    logic:'Analog logic model', player:'Oscillator reference', drive:'Amplifier model'
+  }[item.mode] || (item.ac ? 'AC reference' : item.dc ? 'DC reference' : 'Circuit simulation');
+}
 let revision = 0, measurementTimer, analysis, validation, compiled, matched, comparisonEvidence;
 function renderLibrary() {
   const query = $('#search').value.trim().toLowerCase();
@@ -16,24 +41,46 @@ function renderLibrary() {
       [item.name, item.id, item.category, item.designer].join(' ').toLowerCase().includes(query));
     results.sort((a,b) => position(a)-position(b) || a.name.localeCompare(b.name));
     if (!results.length) continue;
+    const section = document.createElement('section');
+    section.className = 'circuit-cluster';
     const heading = document.createElement('h3');
     heading.textContent = group;
-    entries.append(heading);
+    const grid = document.createElement('div');
+    grid.className = 'circuit-bubbles';
+    section.append(heading,grid);
     for (const item of results) {
       const button = document.createElement('button');
-      button.textContent = item.name;
-      const note = document.createElement('small');
-      note.textContent = {simulation:'Live circuit', module:'Live module', instrument:'Live instrument', logic:'Analog logic', player:'Live oscillator', drive:'Live amplifier'}[item.mode];
-      button.append(note);
+      button.type = 'button';
+      button.className = 'circuit-bubble';
       button.dataset.id = item.id;
-      const active = item.name;
-      if ($('#current').textContent === active) button.setAttribute('aria-current','true');
+      const label = document.createElement('span');
+      label.className = 'circuit-bubble-label';
+      const title = document.createElement('span');
+      title.textContent = item.name;
+      const note = document.createElement('small');
+      note.textContent = circuitSummary(item);
+      label.append(title, note);
+      button.append(circuitMark(group),label);
+      if ($('#current').textContent === item.name) {
+        button.setAttribute('aria-current','true');
+        const marker = document.createElement('span');
+        marker.className = 'circuit-current-mark';
+        marker.setAttribute('aria-hidden','true');
+        marker.textContent = '✓';
+        button.append(marker);
+      }
       button.disabled = !hostedStudio && item.mode === 'module';
       button.onclick = () => { $('#library').close(); openEntry(item); };
-      entries.append(button);
+      grid.append(button);
     }
+    entries.append(section);
   }
-  if (!entries.children.length) entries.textContent = 'No results. Try a different category or search.';
+  if (!entries.children.length) {
+    const empty = document.createElement('p');
+    empty.className = 'circuit-empty';
+    empty.textContent = 'No results. Try a different category or search.';
+    entries.append(empty);
+  }
   const buttons = entries.querySelectorAll('button');
   const announcement = !buttons.length ? 'No circuit results.' :
     buttons.length === 1 && !buttons[0].disabled && query ? 'One circuit result. Press Enter to open it.' :
