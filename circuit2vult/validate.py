@@ -15,7 +15,7 @@ from collections import defaultdict
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from circuit2dsp.circuit_graph import to_netlist
 from circuit2dsp.converter import analyze_netlist
-from scripts.report_rc_fidelity import (IMPLEMENTATION_LIMITS, SAMPLES, digest, errors, impulse, render_filter,
+from scripts.report_rc_fidelity import (IMPLEMENTATION_LIMITS, SAMPLES, digest, errors, render_filter,
                                         within_implementation_limits)
 from scripts.spice_decks import ac_responses, diode_traces
 
