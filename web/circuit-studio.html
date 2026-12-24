@@ -2514,6 +2514,7 @@ const importTitles={
   drive:'Diode drive generated',
   leveler:'Two-reservoir leveler generated',
   review:'Needs your review',
+  inspected:'Circuit inspected',
   port_binding:'Choose the circuit ports',
   unsupported:'Circuit could not be converted',
   failed:'Could not open this file',
@@ -2798,7 +2799,7 @@ async function openFile(file){
     referenceAudio.pause();
     stopComparison();
   }
-  if(hostedStudio)stopImportPlayback();
+  if(hostedStudio && type!=='text/plain')stopImportPlayback();
   const request=new AbortController();
   pendingUpload=request;
   pendingUploadFile=file;
@@ -2816,6 +2817,24 @@ async function openFile(file){
       }
       stopImportPlayback();
     }
+    if(model?.kind==='native_self_sensing_switch_inspection'){
+      const report=model.native_switch_inspection;
+      const sourceHash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      if(type!=='text/plain' || report?.scope!=='native_self_sensing_switch_inspection_only' ||
+         sourceHash!==report.source_sha256 || report.transient?.executed!==false)
+        throw Error('The switch inspection did not match the uploaded file.');
+      const hz=report.ideal_analytical_timing?.frequency_hz;
+      if(!Number.isFinite(hz) || hz<=0)throw Error('The switch inspection has invalid timing evidence.');
+      setImportState('inspected',model.message+' Ideal steady frequency: '+hz.toFixed(2)+' Hz.');
+      const save=$('#save-graph');
+      save.hidden=false;
+      save.textContent='Download switch inspection';
+      save.onclick=()=>downloadBlob(new Blob([JSON.stringify(report,null,2)],
+        {type:'application/json'}),'switch-inspection.json');
+      return;
+    }
+    if(hostedStudio && type==='text/plain')stopImportPlayback();
     if(model?.port_binding_required && model.native_topology){
       const sourceHash=await digest(await file.arrayBuffer());
       if(version!==uploadVersion || request.signal.aborted)return;

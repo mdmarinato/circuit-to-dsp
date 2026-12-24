@@ -71,6 +71,11 @@ def solve(raw: bytes) -> SelfSensingReceipt:
                   _number(args["capacitor"][1], 0, vdd))
     ron, roff = (_number(x, 1e-6, 1e12) for x in args["switch"][:2])
     vt, vh = (_number(x, 1e-6, vdd) for x in args["switch"][2:])
+    return solve_values(raw, vdd, rp, c, initial, ron, roff, vt, vh)
+
+
+def solve_values(raw, vdd, rp, c, initial, ron, roff, vt, vh):
+    """Calculate timing from already range-checked, pin-verified ideal parameters."""
     low, high = vt - vh, vt + vh
     if not (ron < roff and 0 < low < high < vdd and initial < high):
         raise ValueError("Invalid SW thresholds, resistances, or initial OFF state.")

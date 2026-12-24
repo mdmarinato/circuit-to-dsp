@@ -39,3 +39,29 @@ An upstream example of this *family* is André Leite's
 Its original SPICE is not included or accepted by the typed lab solver.
 The authored fixture uses different values and startup conditions. Native
 external qualification remains open (Gate 8).
+
+## Native report-only inspection
+
+Hosted Studio can inspect an untouched short native SPICE file in this family.
+Use the regular file picker or POST it with `Content-Type: text/plain` to
+`/circuit-graph`. Studio offers a downloadable JSON receipt, not a circuit
+replacement. The typed offline command above still only accepts the typed
+profile, not native SPICE.
+
+The narrow native grammar requires a plain first-line title, one DC voltage
+source, one pull-up resistor, one capacitor with explicit `IC`, one SW with a
+literal RON/ROFF/VT/VH model, one short `.tran <step> <stop> UIC` card, and
+`.end`. The switch's power and control terminals must both span the capacitor.
+An omitted switch hint is accepted only when the declared initial voltage is
+strictly below the lower switching threshold, where OFF is unambiguous.
+The receipt distinguishes this from a literal OFF hint. No directives are
+executed; the reported transient arguments are source metadata, not proof
+of a simulated waveform, solver convergence or the requested grid's accuracy.
+Direct conversion, netlist projection, and analyze/export requests are refused.
+
+The untouched Dune literal linked above has SHA-256
+`a39f88eb62cd9e994acba310c56000217e0713633c7169535df76cd210271aef`
+for the exact bytes between its R string quotes, without an appended newline.
+The report-only path gives its analytical steady frequency as 1168.376 Hz.
+Neither this report nor the authored offline fixture closes external
+conversion qualification (Gate 8).

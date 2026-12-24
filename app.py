@@ -32,6 +32,7 @@ from circuit2vult.kicad_leveler import kicad_leveler_artifacts
 from circuit2vult.kicad_timer_pair import timer_pair_kicad_artifacts
 from circuit2vult.memory_upload import leveler_artifacts, is_leveler_candidate
 from circuit2vult.circuitjs_oscillator import oscillator_artifacts as circuitjs_oscillator_artifacts
+from circuit2vult import native_self_sensing_sw
 from circuit2vult.synth_upload import is_schmitt_candidate, synth_artifacts
 from circuit2vult.timer_pair import is_timer_pair
 from circuit2vult.timer_pair_audio import timer_pair_artifacts
@@ -552,6 +553,18 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     "Unsupported circuit file format. For a native CAD schematic, export or print it to PDF "
                     "or supply a supported SPICE netlist. KiCad users can also export a KiCad XML netlist."
                 )})
+                return
+            if (route in ("/circuit-graph", "/convert", "/netlist", "/analyze") and text_input
+                    and not markdown and native_self_sensing_sw.is_candidate(data)):
+                if route != "/circuit-graph":
+                    raise ValueError("A native self-sensing switch is inspection-only; no DSP export is available.")
+                report = native_self_sensing_sw.inspect(data)
+                self.reply_json(200, {
+                    "kind": "native_self_sensing_switch_inspection",
+                    "native_switch_inspection": report,
+                    "message": ("Self-sensing switch inspected. Timings are ideal estimates; "
+                                "no simulation or DSP export was run. The previous circuit remains active.")
+                })
                 return
             # A qualified behavioral leveler can have the same KiCad title as
             # the passive grammar. Only the typed leveler compiler may accept it.
