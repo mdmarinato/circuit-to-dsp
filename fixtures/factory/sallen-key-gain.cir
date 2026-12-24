@@ -1,0 +1,9 @@
+.netlist
+R1 in a 10k
+R2 a b 10k
+C1 a out 10n
+C2 b 0 10n
+Rg minus 0 10k
+Rf out minus 6k
+O1 out minus b
+.end
