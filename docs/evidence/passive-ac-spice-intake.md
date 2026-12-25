@@ -153,3 +153,11 @@ unchanged and issues no conversion request for the refused file.
 ```sh
 python -m scripts.check_spice_initial_state_browser /path/to/rc_discharge_uic.cir
 ```
+
+The generic flat importer also refuses active `.subckt` and `.ends` rows.
+Previously, a file containing only an uninstantiated RC subcircuit could
+be accepted and exported as a top-level circuit. Both HTTP mounts now
+reject that input during graph inspection, analysis, Vult conversion,
+netlist extraction and WDF inspection. The message identifies the
+directive and source line. Use a verified flat export when importing the
+circuit; the importer does not infer how subcircuit ports are connected.

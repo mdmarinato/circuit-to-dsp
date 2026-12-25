@@ -1,5 +1,6 @@
 """Text and Markdown netlists keep provenance and bounded parsing work."""
 
+from contextlib import closing
 from http.client import HTTPConnection
 from http.server import HTTPServer
 import json
@@ -59,6 +60,45 @@ class TextNetlistTests(unittest.TestCase):
         text = ".MODEL Dcustom D\n.netlist\nD1 in out DSI\n.end"
         with self.assertRaisesRegex(ValueError, "Custom diode"):
             parse_netlist(text)
+
+    def test_subcircuit_declarations_cannot_be_flattened_into_top_level_parts(self):
+        for text, markdown, line in (
+            (".subckt filter in out\n" + DECK + "\n.ends filter\n.end", False, 1),
+            ("heading\n.netlist\n" + DECK + "\n\t.EnDs f\n.end", True, 5),
+            ("# Example\n\n```spice\n  .SuBcKt f in out\n" + DECK + "\n```", True, 4),
+        ):
+            with self.subTest(markdown=markdown, line=line):
+                with self.assertRaisesRegex(ValueError, rf"hierarchy.*line {line}\b"):
+                    parse_text_netlist(text, markdown=markdown)
+        comment_only = "* .subckt is not a directive\n" + DECK
+        self.assertEqual(to_netlist(parse_netlist(comment_only)), to_netlist(parse_netlist(DECK)))
+
+    def test_local_http_subcircuit_refused_before_flat_export(self):
+        server = HTTPServer(("127.0.0.1", 0), ConverterHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+
+        def post(path, content):
+            with closing(HTTPConnection("127.0.0.1", server.server_port, timeout=5)) as connection:
+                connection.request("POST", path, content.encode(), {"Content-Type": "text/plain"})
+                reply = connection.getresponse()
+                return reply.status, reply.read()
+
+        try:
+            subckt = ".subckt filter in out\n" + DECK + "\n.ends filter\n.end"
+            for mount in ("", "/circuit2vult"):
+                for route in ("/circuit-graph", "/analyze", "/convert", "/netlist", "/wdf"):
+                    with self.subTest(mount=mount, route=route):
+                        status, reply = post(mount + route, subckt)
+                        self.assertEqual(status, 422, reply)
+                        self.assertIn(b"hierarchy", reply)
+                status, reply = post(mount + "/circuit-graph", DECK)
+                self.assertEqual(status, 200, reply)
+                self.assertEqual(json.loads(reply)["netlist"], to_netlist(parse_netlist(DECK)))
+        finally:
+            server.shutdown()
+            thread.join(5)
+            server.server_close()
 
     def test_unterminated_input_finishes_without_repeated_suffix_search(self):
         # A separate local subprocess bounds the regression time on the old
