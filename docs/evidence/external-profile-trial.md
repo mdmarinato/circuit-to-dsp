@@ -1,0 +1,91 @@
+# External synth, compressor and effect trial
+
+This is a local test of the RC.3 evolution tree
+`eeb4e36d8b1d5bc08e3787d278e3b5ef0869de26`, not a new release. The purpose is
+to distinguish external files that convert without editing from the internal
+controls and from honest refusals. No third-party assets are redistributed.
+
+## Effect: one new independent pass
+
+The unchanged MIT-licensed
+[neospice RC AC deck](https://github.com/razorback16/neospice/blob/be914b8632339b0ae73ff27ccde18af596d3e2db/tests/circuits/rc_ac.cir)
+has SHA-256 `9082a19d2b95ef812b199d22788f431f0a471ba6f6b436e3ce4c52f6b5537e9a`.
+This publisher did not inform the AC-deck importer. Both mounts recognized
+the passive network from the original bytes and produced identical Vult from
+that network. Direct conversion of the unprojected deck remained refused.
+The uploaded test source and commands were not run.
+
+The compiled Vult response was checked at eight 48 kHz digital frequencies
+against an independent RC equation and a separately authored ngspice
+reference at bilinear-mapped frequencies. Worst differences against ngspice:
+`2.81e-9 dB` and `5.84e-8 degrees`. Changing only the reference resistance by
++20% produced `1.58 dB` and `5.09 degrees` maximum discrepancies, catching
+a wrong value. This is an ideal two-component filter, not a physical test
+or a claim of equivalent response at the same unmapped analog frequencies.
+
+```sh
+python -m scripts.check_neospice_rc /path/to/neospice/tests/circuits/rc_ac.cir
+```
+
+Two other independent effect sources did not pass. The original MIT
+[circuit-solver RC deck](https://github.com/GUELORD-MWENDERWA/circuit-solver/blob/e114fa9d3344cc6dd7c505e775dfcd7fca51346d/examples/rc_lowpass.cir)
+has a 5 V DC source and no explicit sweep. The Apache-2.0
+[kicad_skills RC reference](https://github.com/sabas0ba/kicad_skills/blob/57fdfde0544612fe9f96dccf219d92645eeb6f26/tests/fixtures/spice/rc_lowpass.cir)
+has a combined AC/transient source and two analysis commands. Each returned
+422 for graph and direct conversion on both mounts, with no DSP returned.
+They were not patched to fit the grammar. The three earlier Hopexist cases
+remain a separate browser-tested, importer-development cohort.
+
+## Synth: numerical control passes; external positive still open
+
+The original
+[four CircuitJS examples from one publisher](https://github.com/sharpie7/circuitjs1/tree/dd47cf43a1baa91e2d6ae0f5884ccf0f589989bf/src/com/lushprojects/circuitjs1/public/circuits)
+(`relaxosc.txt`, `555square.txt`, `vco.txt`, `eclosc.txt`) were submitted with
+the CircuitJS MIME type to both mounts. All 16 graph and direct-conversion
+requests returned 422, without DSP. The source forms include a bipolar
+op-amp relaxation oscillator, a 555 at a different rail, a voltage-controlled
+oscillator and a transistor LC oscillator. These are not the supported
+fixture's models. The external relaxation oscillator's simple ideal RC
+estimate (113.78 Hz) does not qualify the product because no DSP was produced.
+A [second source](https://github.com/arwidcool/BetterSPICE/blob/484838e763e3d5432b6125e7eea60af41f07e1ea/tools/netlist-golden/oscillators.cir)
+was also refused by both graph routes. That file is a multi-circuit bundle,
+not a single oscillator fixture; it cannot be counted as 23 cases.
+
+The **authored** two-timer reference, checked without an audio render,
+classified 4 of 8 ngspice RC clock edges at the nominal one-shot width and
+all 8 when the pulse was shorter. The ideal gate frequency was 133.583 Hz
+and matched the sampled edge timing within 56 ns. This is isolated RC and
+hysteresis evidence, not a vendor LM555/NE556 model or physical synth.
+
+## Compressor: numerical control passes; external positive still open
+
+Three unchanged schematics from the CC BY-NC-SA 4.0
+[DRC-Project](https://github.com/ShaunG-RU/DRC-Project/tree/700a5676bb7aa256ecc70551d0e95ede5ce165d8/LTspice)
+were checked locally: RMS Based Compressor, Alternative Design and
+Knee Control. The exact LTspice drawings were refused as CAD on both graph
+routes (415), and direct conversion also returned 415 on both mounts.
+Forcing a raw text upload exposed the source encoding (422).
+A separate UTF-8 diagnostic was also refused because an ASC drawing is
+not a SPICE netlist. That diagnostic was not scored as an original. The
+drawings use part families such as THAT4305, LTC1966/THAT2181A and
+THAT2180A/VCA824, not the authored gain/detector contract. No third-party
+model libraries were executed.
+
+The **authored** feed-forward circuit remains a numerical positive:
+compiled C vs independent ngspice at 44.1, 48 and 96 kHz was within
+4.68 µV at the output, with 10 ms attack and 80 ms release. An intentionally
+doubled release measured 160 ms. This does not qualify a third-party
+compressor or a commercial emulation.
+
+## Decision
+
+The ten single-file intake cases cover five publishers: one new export
+and nine valid refusals. The multi-circuit BetterSPICE bundle and authored
+positive controls are outside that count.
+
+This wave adds one untouched external effect positive, not a passing
+Factory gate. Next positive synth and compressor candidates need a
+separately licensed portable netlist and independent reference data:
+startup/period for the synth; static gain plus attack and release for
+the compressor. Schematic recognition, playback, DAW and hardware
+equivalence are separate claims.
