@@ -308,9 +308,29 @@ Eight symbol definitions from the same pinned commit were checked. The
 22 `star\ sign` placements use a symbol with no declared pins or model
 attributes; they are not 22 missing electrical models. The 27 TL072
 placements do use a five-pin symbol whose default references the separate
-`TL072.sub` file. That file was not read or executed. The available
+`TL072.sub` file. The follow-up below compares its declaration without
+executing it. The available
 definitions match the declared port counts for THAT2181A (8), 4305RMS
 (6), 4305VCA (7), THAT2180A (7), VCA824 (11), and the pot and exppot
 (3 each). This checks ordered pin declarations and arity, not the actual
 drawing connectivity or model binding. Other symbol instances remain
 unexamined. No source assets were added to the repository.
+
+The follow-up pins all three original files from the same Knee Control
+directory. It compares the text from `.SUBCKT TL072` through `.ENDS` after
+decoding the drawing's escaped newlines and normalizing line endings.
+The two declaration blocks are identical, not competing model bodies.
+The symbol's SpiceOrder maps the five declared slots to In+, In-, V+,
+V-, and OUT in that order. This rules out different TL072 declaration
+bodies in those files; it does not establish how LTspice resolves
+duplicate declarations or which model the 27 placements actually use.
+A generated netlist from that drawing, including its symbol resolution,
+is still needed to verify binding and connectivity.
+
+```sh
+python -m scripts.check_ltspice_tl072_duplicate \
+  'Knee Control DRC.asc' TL072.asy TL072.sub
+```
+
+The CLI checks all three original digests and emits only metadata and
+hashes. It neither searches for model files nor executes any SPICE.
