@@ -398,3 +398,22 @@ parity, a DSP export, or a hardware result.
 ```sh
 python -m scripts.check_ecl_ngspice_reference /path/to/pinned/circuitjs1 /path/to/eclosc.txt
 ```
+
+#### Fixed-step ECL experiment: acceptance contract
+
+Before comparing the fixed-step candidate, freeze this lab contract.
+Compare the wired tank/output, common emitter, and inductor current with
+the independent ngspice deck over 600 ms, using both saved LC state and
+zero LC storage at 44.1, 48, and 96 kHz. Use a maximum ngspice step of
+6.25 µs and cross-check it at 3.125 µs on the same six sample grids.
+Do not align or fit phase, levels, or initial state. Require maximum
+absolute differences of 3 mV at the tank and emitter, and 120 µA on the
+inductor. For rising 0.3 V edges, require the same ordinal count and
+a maximum time difference of one candidate frame. Apply the same bounds
+to the reference refinement and require two unchanged reference runs
+before using the reference as a repeatable baseline if it changes.
+
+At 48 kHz, a plain Euler step with the same devices and initial state
+must fail at least one comparison. A failed candidate stays experimental.
+This test does not qualify real-time execution, a plugin, an audio file,
+or a product export.
