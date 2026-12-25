@@ -20,7 +20,7 @@ MODULES = (
     "test_native_finite_opamp", "test_native_loaded_follower", "test_numeric_preview",
     "test_pdf_field_compare", "test_release_preflight", "test_second_order_precision", "test_spicelite_uic",
     "test_that4301_input_bias", "test_that4301_rms_reference", "test_that4301_vca_reference",
-    "test_t_feedback_oracle", "test_t_feedback_product", "test_timer_trigger_window", "test_verify_factory_receipt",
+    "test_t_feedback_oracle", "test_t_feedback_product", "test_text_netlist", "test_timer_trigger_window", "test_verify_factory_receipt",
 )
 OMITTED = {
     "test_http_kicad.HttpKiCadTest.test_native_annotated_drive_matches_spice_export":

@@ -161,3 +161,10 @@ reject that input during graph inspection, analysis, Vult conversion,
 netlist extraction and WDF inspection. The message identifies the
 directive and source line. Use a verified flat export when importing the
 circuit; the importer does not infer how subcircuit ports are connected.
+
+The generic importer also refuses `.inc`, `.include` and `.lib` rather
+than silently dropping a model dependency. For example, a diode model
+name can match a built-in idealized model while the external library
+actually defines different parameters. The diagnostic shows the directive
+and line, without opening the target or printing its path. An explicit
+built-in model in a self-contained input is unchanged.

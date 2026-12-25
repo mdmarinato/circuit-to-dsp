@@ -145,8 +145,8 @@ def normalize_literal(literal, kind):
 
 def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
     """Normalize connectivity, keeping PDF coordinates or text line provenance."""
-    # The flat graph cannot represent explicit initial state or subcircuits.
-    # Refuse these before projection, even outside a selected .netlist block.
+    # Refuse unsupported state and dependencies before projection, even
+    # outside a selected .netlist block. Never resolve an external file.
     for number, row in enumerate(text.splitlines(), first_line):
         fields = row.lower().split(None, 1)
         if fields and fields[0] == ".ic":
@@ -155,6 +155,9 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
         if fields and fields[0] in {".subckt", ".ends"}:
             raise ValueError(f"SPICE hierarchy ({fields[0]}) on line {number} is unsupported. "
                              "Use a verified flat netlist or inspect the original in a SPICE simulator.")
+        if fields and fields[0] in {".inc", ".include", ".lib"}:
+            raise ValueError(f"SPICE model file directive ({fields[0]}) on line {number} is unsupported. "
+                             "Use a supported self-contained model or inspect the original in a SPICE simulator.")
     model_card = any(re.match(r"\.model\b", value.lstrip(), re.I)
                      for _, _, _, value in _lines(text))
     blocks = list(islice(netlist_blocks(text), 2))

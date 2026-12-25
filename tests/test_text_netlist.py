@@ -73,7 +73,24 @@ class TextNetlistTests(unittest.TestCase):
         comment_only = "* .subckt is not a directive\n" + DECK
         self.assertEqual(to_netlist(parse_netlist(comment_only)), to_netlist(parse_netlist(DECK)))
 
-    def test_local_http_subcircuit_refused_before_flat_export(self):
+    def test_explicit_model_file_is_not_replaced_by_a_builtin_diode(self):
+        bare = b"R1 in out 1k\nD1 out 0 DSI"
+        baseline = analyze_netlist(bare)["source"]
+        self.assertIn("Static Shockley", baseline)
+        for directive in (".include", ".Inc", ".LIB"):
+            for markdown in (False, True):
+                with self.subTest(directive=directive, markdown=markdown):
+                    data = bare + b'\n  ' + directive.encode() + b' "not-loaded.lib"'
+                    line = 3
+                    if markdown:
+                        data = b"```spice\n" + data + b"\n```"
+                        line += 1
+                    with self.assertRaisesRegex(ValueError, rf"model file.*line {line}\b") as refused:
+                        analyze_netlist(data, markdown=markdown)
+                    self.assertNotIn("not-loaded.lib", str(refused.exception))
+        self.assertEqual(analyze_netlist(bare + b"\n* .include is a comment")["source"], baseline)
+
+    def test_local_http_unsupported_dependencies_refused_before_flat_export(self):
         server = HTTPServer(("127.0.0.1", 0), ConverterHandler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -87,11 +104,14 @@ class TextNetlistTests(unittest.TestCase):
         try:
             subckt = ".subckt filter in out\n" + DECK + "\n.ends filter\n.end"
             for mount in ("", "/circuit2vult"):
+                include = DECK + '\n.include "not-loaded.lib"'
                 for route in ("/circuit-graph", "/analyze", "/convert", "/netlist", "/wdf"):
-                    with self.subTest(mount=mount, route=route):
-                        status, reply = post(mount + route, subckt)
-                        self.assertEqual(status, 422, reply)
-                        self.assertIn(b"hierarchy", reply)
+                    for deck, diagnostic in ((subckt, b"hierarchy"), (include, b"model file")):
+                        with self.subTest(mount=mount, route=route, diagnostic=diagnostic):
+                            status, reply = post(mount + route, deck)
+                            self.assertEqual(status, 422, reply)
+                            self.assertIn(diagnostic, reply)
+                            self.assertNotIn(b"not-loaded.lib", reply)
                 status, reply = post(mount + "/circuit-graph", DECK)
                 self.assertEqual(status, 200, reply)
                 self.assertEqual(json.loads(reply)["netlist"], to_netlist(parse_netlist(DECK)))
