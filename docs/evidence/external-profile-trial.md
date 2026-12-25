@@ -233,3 +233,25 @@ bench is not Studio import, hardware qualification, or DSP export.
 python -m scripts.check_circuitjs_timer_feedback /path/to/circuitjs1 /path/to/555square.txt
 python -m unittest discover -s tests -p 'test_circuitjs_timer_feedback.py'
 ```
+
+### Original VCO: convergence at the control ramp wrap
+
+Use the [pinned original VCO drawing](https://github.com/pfalstad/circuitjs1/blob/602b43ac2c3b17ca7afcd6a2649ead84bec6054f/ts/public/circuits/vco.txt)
+with the same official CircuitJS engine. This bench audits the run length
+and the simulator stop marker, not just its process exit code.
+
+```sh
+python -m scripts.check_circuitjs_vco_wrap /path/to/circuitjs1 /path/to/vco.txt
+```
+
+The unmodified drawing completes 6,400 of 8,192 requested steps. The last
+valid sample is at 100 ms, just before the 10 Hz control ramp wraps.
+The engine reports a convergence failure. Reducing only the ramp ceiling
+from 5 V to 4.9 V still fails at the wrap; holding the control at 4.9 V
+instead fails before the first step, while fixed 3 V completes the window.
+Halving the original step to 7.8125 µs completes the full 128 ms window
+and resumes switching after the wrap. These controls distinguish an
+incomplete trace and show sensitivity to both initialization and time step.
+They do not identify the exact failing device, certify a stable 5 V range,
+or demonstrate a physical circuit limit. Do not qualify a conversion by
+discarding the stop marker or substituting the refined deck for the original.
