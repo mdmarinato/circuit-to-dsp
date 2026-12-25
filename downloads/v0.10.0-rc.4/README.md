@@ -16,4 +16,11 @@ The asymmetric diode prototype is experimental and is not a new product
 model in this candidate.
 
 [Build and verification](../../docs/build.md) ·
+[Install and verify](../../docs/install.md) ·
+[Studio controls](../../docs/controls.md) ·
 [Deployment and rollback](../../docs/deployment.md#update-an-existing-vps)
+
+[ZIP](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0-rc.4/circuit2dsp-0.10.0-rc.4.zip) ·
+[tar.gz](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0-rc.4/circuit2dsp-0.10.0-rc.4.tar.gz) ·
+[SHA-256](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0-rc.4/SHA256SUMS.txt) ·
+[Standalone Monotron reference](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0-rc.4/poc-00.html)
