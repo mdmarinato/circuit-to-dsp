@@ -432,3 +432,19 @@ The results apply only to this circuit and these two startup conditions.
 ```sh
 python -m scripts.check_ecl_fixed_step /path/to/pinned/circuitjs1 /path/to/eclosc.txt
 ```
+
+#### Native ECL lab: numerical and deadline gates
+
+The C99 process must meet the same sample and ordinal-edge bounds as
+the Python candidate, bit for bit across arbitrary block partitions of
+one stream and after resetting the initial state. The native experiment
+is standalone: double precision, no fast-math, no lookup tables or
+product integration. Invalid arguments must not advance its state.
+
+For timing, run three passes of 4,096 consecutive 64-frame blocks at
+each rate, with preallocated buffers and a per-rate warm-up. A local
+pass requires no overdue blocks on either the elapsed or thread CPU
+clock, and a 99.9th-percentile time below half the block period on both.
+Report both clocks, all misses and the maximum even if an outlier is
+suspected to be scheduling. This is a solo process throughput probe,
+not a DAW, hardware, or general real-time guarantee.
