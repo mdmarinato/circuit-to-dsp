@@ -65,3 +65,38 @@ The CSV cannot substantiate the report's stated acquisition. It may be from
 a different run; the audit does not determine why. Use neither the reported
 cutoff nor an edited subset of the CSV to score Gate 6. This check read
 numerical data only; it did not run Circuit2DSP on the case.
+
+## F540 two-tone capture: one measured pilot, not an acceptance pass
+
+The [F540 source recording](https://github.com/gwiederhecker/F540_jbook/blob/807bf4fea739b19c90d573e3e3351e986988d64a/guides/exp1/dados/fft_exemplo_experimental_pa_00_34_22.dat)
+was retrieved as exact Git blob `77909d9315077954b357009688d55c586f3333c7`.
+It contains 2,500 simultaneous voltage pairs with a 10 µs interval, not
+an oscilloscope image or a derived sweep table. It is not redistributed.
+
+A joint DC/500 Hz/5 kHz sinusoidal fit preserved the original channel
+orientation and acquisition times. Only the 500 Hz magnitude of the
+first half set an ideal high-pass time constant (equivalent cutoff
+1,123.11 Hz). The 1 kΩ model resistor sets the normalization; neither
+it nor the derived capacitance is evidence of the physical component's
+value. Compare only to the second temporal half, without fitting it or
+using phase in the fit. This is an exploratory split of one acquisition,
+not a separately acquired blind trial.
+
+At 5 kHz, ngspice differed from the second-half measurement by
++0.0041 dB and −0.1485°. The compiled Vult high-pass, evaluated at the
+literal frequency at 48 kHz, differed by +0.0188 dB and −0.5897°.
+Bilinear frequency mapping instead isolates the implementation and
+matches ngspice within 0.000000005 dB and 0.00000005° across both tones.
+The mapping explains an implementation distinction; it is not a
+correction to the measured data or a physical-quality pass. Low-pass
+and swapped-channel controls produced large phase errors; the same
+analysis detects both.
+
+```sh
+python -m scripts.check_f540_two_tone /path/to/fft_exemplo_experimental_pa_00_34_22.dat
+```
+
+The raw capture, as-built component values, load/probe impedance,
+calibration uncertainty and independently acquired trials are different
+requirements. Only the raw capture and its numerical pilot are established
+here. Gate 6 remains open.
