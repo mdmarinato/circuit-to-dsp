@@ -2842,6 +2842,28 @@ async function openFile(file){
       setImportState('inspected',model.message);
       return;
     }
+    if(model?.kind==='circuitjs_bipolar_inspection'){
+      const report=model.inspection;
+      const sourceHash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      const limits=report?.saturation_limits_v;
+      const saved=report?.timing_capacitor?.saved_voltage_v;
+      if(!['text/plain','application/vnd.circuitjs.text','application/vnd.circuitjs.ctz'].includes(type) ||
+         report?.scope!=='bipolar_relaxation_inspection_only' || report.source_sha256!==sourceHash ||
+         report.export_ready!==false || report.simulation_executed!==false ||
+         Object.keys(model).length!==3 || typeof model.message!=='string' ||
+         !Array.isArray(limits) || limits.length!==2 || !limits.every(Number.isFinite) ||
+         limits[0]>=0 || limits[1]<=0 || !Number.isFinite(saved))
+        throw Error('The bipolar oscillator inspection did not match the uploaded file.');
+      setImportState('inspected',model.message+
+        ' Output limits: '+limits[0]+' V / '+limits[1]+' V. Stored capacitor: '+saved.toFixed(3)+' V.');
+      const save=$('#save-graph');
+      save.hidden=false;
+      save.textContent='Download oscillator inspection';
+      save.onclick=()=>downloadBlob(new Blob([JSON.stringify(report,null,2)],
+        {type:'application/json'}),'oscillator-inspection.json');
+      return;
+    }
     if(model?.kind==='native_self_sensing_switch_inspection'){
       const report=model.native_switch_inspection;
       const sourceHash=await digest(await file.arrayBuffer());

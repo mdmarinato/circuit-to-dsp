@@ -270,8 +270,145 @@ def oscillator_artifacts(raw, *, compressed):
     return _oscillator_artifacts(raw, text, compressed=compressed)
 
 
+def inspect_bipolar_relaxation(text):
+    """Extract contacts and stored voltages only; do not emit or simulate anything."""
+    if any(ord(ch) < 32 and ch not in "\t\r\n" or ord(ch) > 126 for ch in text):
+        raise ValueError("Use an ASCII CircuitJS drawing.")
+    rows = [(n, line.split()) for n, line in enumerate(text.splitlines(), 1) if line.strip()]
+    if not rows or len(rows) > 40 or len(rows[0][1]) != 7 or rows[0][1][:2] != ["$", "1"]:
+        raise ValueError("Unsupported bipolar simulator header.")
+    max_step = _number(rows[0][1][2])
+    for token in rows[0][1][3:]:
+        _number(token)
+    if not 1e-9 <= max_step <= 1e-3:
+        raise ValueError("Unsupported maximum time step.")
+
+    parents, parts, scopes, records = {}, {}, [], []
+
+    def root(point):
+        parents.setdefault(point, point)
+        while parents[point] != point:
+            point = parents[point]
+        return point
+
+    for number, tokens in rows[1:]:
+        tag = tokens[0]
+        if tag == "o" and len(tokens) in (9, 10):
+            if not re.fullmatch(r"[0-9]{1,2}", tokens[1]):
+                raise ValueError("Invalid scope attachment.")
+            scopes.append(int(tokens[1]))
+            for field in tokens[2:]:
+                _number(field)
+            continue
+        if len(tokens) < 6 or tokens[5] != "0":
+            raise ValueError(f"Unsupported bipolar drawing flags on row {number}.")
+        x, y, u, v = map(_point, tokens[1:5])
+        a, b = (x, y), (u, v)
+        data = tokens[6:]
+        if a == b or (x != u and y != v):
+            raise ValueError(f"Unsupported bipolar drawing geometry on row {number}.")
+        if tag == "w" and not data:
+            parents[root(a)] = root(b)
+        else:
+            if tag == "g" and not data:
+                pins, values = (a,), ()
+            elif tag == "a" and y == v and u-x >= 64 and len(data) == 5:
+                high, low, gain, minus, plus = map(_number, data)
+                if not (3 <= high <= 18 and -18 <= low <= -3 and gain == 1e6
+                        and low <= minus <= high and low <= plus <= high):
+                    raise ValueError("The bipolar amplifier settings are outside this profile.")
+                pins, values = ((x, y-16), (x, y+16), b), (high, low, minus, plus)
+            elif tag == "r" and len(data) == 1:
+                resistance = _number(data[0])
+                if not 1 <= resistance <= 1e7:
+                    raise ValueError("Unsupported bipolar resistor value.")
+                pins, values = (a, b), (resistance,)
+            elif tag == "c" and len(data) == 2:
+                capacitance, saved = map(_number, data)
+                if not 1e-9 <= capacitance <= 1e-5 or abs(saved) > 18:
+                    raise ValueError("Unsupported timing capacitor or saved state.")
+                pins, values = (a, b), (capacitance, saved)
+            elif tag == "211" and data == ["1", "8000", "1"]:
+                pins, values = (a,), ()
+            else:
+                raise ValueError(f"Unsupported bipolar drawing record on row {number}.")
+            parts.setdefault(tag, []).append((number, pins, values))
+            for pin in pins:
+                root(pin)
+        records.append(tag)
+
+    if {tag: len(items) for tag, items in parts.items()} != {
+            "a": 1, "r": 3, "c": 1, "g": 2, "211": 1}:
+        raise ValueError("Expected one bipolar amplifier and one complete RC feedback loop.")
+    if (len(scopes) != 2 or any(index >= len(records) for index in scopes)
+            or {records[index] for index in scopes} != {"c", "211"}):
+        raise ValueError("Expected one timing and one output scope.")
+    ground_a, ground_b = (root(item[1][0]) for item in parts["g"])
+    # Ground symbols denote the same node even when drawn at separate points.
+    parents[ground_a] = ground_b
+    _, amp, (high, low, minus, plus) = parts["a"][0]
+    timing, feedback, output = map(root, amp)
+    ground = root(ground_b)
+    aliases = {timing: "timing", feedback: "feedback", output: "out", ground: "ground"}
+    if (len(aliases) != 4 or {root(p) for p in parents} != set(aliases)
+            or root(parts["211"][0][1][0]) != output):
+        raise ValueError("Expected four distinct, fully connected bipolar nets.")
+    cap_row, cap_pins, (capacitance, saved) = parts["c"][0]
+    if tuple(map(root, cap_pins)) != (timing, ground) or abs(minus - saved) > 1e-9:
+        raise ValueError("The timing capacitor orientation or saved input does not match.")
+    edges = {}
+    for row, pins, (ohms,) in parts["r"]:
+        pair = frozenset(map(root, pins))
+        if pair in edges:
+            raise ValueError("Duplicate bipolar resistive branch.")
+        edges[pair] = {"line": row, "ohms": ohms}
+    expected = [frozenset((output, timing)), frozenset((output, feedback)), frozenset((feedback, ground))]
+    if set(edges) != set(expected):
+        raise ValueError("The feedback divider or timing resistor does not match the profile.")
+
+    return {
+        "saturation_limits_v": [low, high], "max_time_step_s": max_step,
+        "saved_amplifier_inputs_v": {"inverting": minus, "noninverting": plus},
+        "timing_capacitor": {"line": cap_row, "farads": capacitance, "saved_voltage_v": saved},
+        "timing_resistor": edges[expected[0]],
+        "feedback_resistors": {"out_to_feedback": edges[expected[1]], "feedback_to_ground": edges[expected[2]]},
+        "pin_evidence": [
+            {"line": row, "part": tag, "positions": [list(pin) for pin in pins],
+             "nets": [aliases[root(pin)] for pin in pins]}
+            for tag, entries in parts.items() for row, pins, _ in entries
+        ],
+    }
+
+
+def bipolar_inspection_report(raw, text=None):
+    """Return a read-only receipt for this exact topology, or no match."""
+    if text is None:
+        if not raw.removeprefix(b"\xef\xbb\xbf").startswith(b"$ "):
+            return None
+        try:
+            text = decode_circuitjs(raw, compressed=False)
+        except ValueError:
+            return None
+    try:
+        evidence = inspect_bipolar_relaxation(text)
+    except ValueError:
+        return None
+    return {
+        "kind": "circuitjs_bipolar_inspection",
+        "inspection": {
+            "scope": "bipolar_relaxation_inspection_only",
+            "source_sha256": sha256(raw).hexdigest(),
+            "decoded_sha256": sha256(text.encode()).hexdigest(),
+            "simulation_executed": False, "export_ready": False,
+            **evidence,
+        },
+        "message": ("Bipolar oscillator inspected. Stored state was read, not reset or simulated. "
+                    "No DSP export is available. The previous circuit remains active."),
+    }
+
+
 def studio_circuitjs_import(raw, *, compressed):
-    """Decode once, returning either a strict passive graph or oscillator artifacts."""
+    """Decode once and only use the matching typed circuit profile."""
     text = decode_circuitjs(raw, compressed=compressed)
     if not text.startswith("$ "):
         return None, _oscillator_artifacts(raw, text, compressed=compressed)
@@ -279,6 +416,9 @@ def studio_circuitjs_import(raw, *, compressed):
     try:
         return parse_text_netlist(text), None
     except ValueError as passive_error:
+        report = bipolar_inspection_report(raw, text)
+        if report is not None:
+            return None, report
         try:
             return None, _oscillator_artifacts(raw, text, compressed=compressed)
         except ValueError as oscillator_error:

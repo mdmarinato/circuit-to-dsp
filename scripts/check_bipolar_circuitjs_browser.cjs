@@ -1,0 +1,92 @@
+/* Exercise read-only original CircuitJS intake, with media playback disabled. */
+const assert = require('node:assert/strict');
+const {createHash} = require('node:crypto');
+const fs = require('node:fs/promises');
+const {chromium} = require('playwright');
+
+const [url, file] = process.argv.slice(2);
+assert.ok(url && file, 'Pass the local Studio URL and original CircuitJS drawing.');
+const origin = new URL(url);
+assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(origin.hostname), 'Loopback only.');
+const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+
+async function check(browser, mount, original, altered) {
+  const page = await browser.newPage({acceptDownloads:true});
+  const errors = [];
+  let convertRequests = 0;
+  await page.addInitScript(() => {
+    window.playbackAttempts = 0;
+    HTMLMediaElement.prototype.play = () => {
+      window.playbackAttempts++;
+      return Promise.reject(new Error('Playback is not part of this check.'));
+    };
+  });
+  await page.route('**/*', r => (new URL(r.request().url()).origin !== origin.origin ||
+    r.request().resourceType() === 'media') ? r.abort() : r.continue());
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('request', r => {
+    if (r.method()==='POST' && new URL(r.url()).pathname === mount+'convert') convertRequests++;
+  });
+  async function upload(buffer) {
+    const pending = page.waitForResponse(r => r.request().method() === 'POST' &&
+      new URL(r.url()).pathname === mount+'circuit-graph');
+    const chooser = page.waitForEvent('filechooser');
+    await page.locator('#convert-file').click();
+    await (await chooser).setFiles({name:'relaxosc.txt',mimeType:'text/plain',buffer});
+    return await pending;
+  }
+  try {
+    await page.goto(new URL(mount, origin).href);
+    const net = page.locator('#net');
+    const prior = await net.inputValue();
+    assert.ok(prior.trim(), 'The current Studio circuit must already be present.');
+    const before = convertRequests;
+    const response = await upload(original);
+    assert.equal(response.status(),200);
+    const body = await response.json();
+    assert.equal(body.kind,'circuitjs_bipolar_inspection');
+    const status = await page.locator('#import-status[data-state=inspected]').innerText();
+    assert.match(status,/Stored capacitor: -1\.568 V/);
+    assert.match(status,/No DSP export is available/);
+    assert.equal(await net.inputValue(),prior);
+    assert.equal(convertRequests,before);
+    const trigger = page.waitForEvent('download');
+    await page.locator('#save-graph').click();
+    const download = await trigger;
+    assert.equal(download.suggestedFilename(),'oscillator-inspection.json');
+    const report = JSON.parse(await fs.readFile(await download.path(),'utf8'));
+    assert.deepEqual(report,body.inspection);
+    assert.equal(report.source_sha256,digest(original));
+    assert.equal(report.export_ready,false);
+    assert.equal(report.simulation_executed,false);
+    const negative = await upload(altered);
+    assert.equal(negative.status(),422);
+    await page.locator('#import-status[data-state=failed]').waitFor();
+    assert.equal(await net.inputValue(),prior);
+    assert.equal(convertRequests,before);
+    assert.equal(await page.locator('#save-graph').isVisible(),false);
+    assert.equal(await page.evaluate(() => window.playbackAttempts),0);
+    assert.deepEqual(errors,[]);
+    return {mount, browser:browser.version(), source_sha256:report.source_sha256,
+      saturation_limits_v:report.saturation_limits_v, saved_capacitor_v:report.timing_capacitor.saved_voltage_v,
+      negative_status:negative.status(), convert_requests_during_inspection:0, prior_circuit_retained:true};
+  } finally {
+    await page.close();
+  }
+}
+
+(async () => {
+  const original = await fs.readFile(file);
+  assert.equal(digest(original),'65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d');
+  const altered = Buffer.from(original.toString().replace('c 304 304 208 304','c 208 304 304 304'));
+  assert.notDeepEqual(altered,original);
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',
+    args:['--mute-audio']});
+  try {
+    const result = [];
+    for (const mount of ['/','/circuit2vult/']) result.push(await check(browser,mount,original,altered));
+    process.stdout.write(JSON.stringify(result,null,2)+'\n');
+  } finally {
+    await browser.close();
+  }
+})().catch(e => {console.error(e);process.exitCode=1;});
