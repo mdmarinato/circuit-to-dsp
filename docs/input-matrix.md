@@ -36,6 +36,8 @@ can pass a **software comparison** without proving a commercial DAW or
 | Built-in groove, test probe and catalog records | [Controls](controls.md), [RC library record](../database/circuits/rc-low-pass/record.json) | [Player](../scripts/check_player.cjs), [library generation](catalog.md) | Authored internal stimuli and data, not external schematics or uploaded files. |
 
 For external candidates, exact asset provenance, prior outcomes and next
-probes are in the [research and test database](source-test-bank.md).
+probes are in the [research and test database](source-test-bank.md). The
+[Tom Yum and Kra Pao intake record](evidence/easyeda-photo-pdf-pairs-2026-12-25.md)
+distinguishes original photos and EasyEDA drawings from verified revisions.
 
 The [exploratory bench](exploratory-source-bench.md) adds two separate reference forms: published/bench electrical data and upstream firmware/test code. Neither is a Studio circuit upload.
