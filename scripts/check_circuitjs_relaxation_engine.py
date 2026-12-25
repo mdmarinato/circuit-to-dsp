@@ -81,7 +81,7 @@ def exact_checkout(root, env):
         raise ValueError("Original drawing digest does not match.")
 
 
-def run_trace(root, source, env, *, steps=STEPS, reset=False):
+def run_engine(root, source, env, *, steps, reset=False):
     loader = root / "ts/node_modules/tsx/dist/loader.mjs"
     if not loader.is_file():
         raise ValueError("Install the pinned CircuitJS1 dependencies in ts/ and cxx/tools/ first.")
@@ -89,7 +89,12 @@ def run_trace(root, source, env, *, steps=STEPS, reset=False):
     run = subprocess.run(["node", "--import", str(loader), "tools/simtrace.ts", str(source), str(steps)],
                          cwd=root / "cxx", env=e, text=True, capture_output=True,
                          check=True, timeout=30)
-    return run.stdout, parse_trace(run.stdout, steps)
+    return run.stdout
+
+
+def run_trace(root, source, env, *, steps=STEPS, reset=False):
+    raw = run_engine(root, source, env, steps=steps, reset=reset)
+    return raw, parse_trace(raw, steps)
 
 
 def trace(root, source, env, *, reset=False):

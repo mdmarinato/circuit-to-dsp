@@ -210,3 +210,26 @@ chosen simulation step or the most refined trace. A model that passes only
 a startup or frequency check can still miss later transitions. The comparison
 is numerical only; it does not render audio, qualify an export, or test
 hardware. Studio remains inspection-only for this profile.
+
+### Original 555 with resistive output feedback
+
+Use the pinned CircuitJS engine above and its
+[original 555 square-wave circuit](https://github.com/pfalstad/circuitjs1/blob/602b43ac2c3b17ca7afcd6a2649ead84bec6054f/ts/public/circuits/555square.txt).
+The probe disambiguates the timing capacitor node from the open discharge
+pin. Its first complete low-to-high transition is at 10 µs; the first
+fall is at 3.280 ms and seven rising transitions occur in 30 ms. An independent
+RC calculation using the 1 MΩ supply bias, 10 kΩ output feedback (+1 Ω from
+the upstream output model), and 300 nF predicts 3.263 ms to the first fall.
+Steady high and low intervals differ from the calculation by less than 11 µs.
+
+A negative control replaces **only** the 1 MΩ supply bias with 10 kΩ.
+It still falls once, at 1.660 ms, but the timing node settles at 5.00025 V,
+above the trigger threshold (~3.33 V), so it never retriggers in the 30 ms
+window. This is not the conventional 555 discharge-pin topology. A compiler
+cannot infer conventional timing merely from the chip type. The numerical
+bench is not Studio import, hardware qualification, or DSP export.
+
+```sh
+python -m scripts.check_circuitjs_timer_feedback /path/to/circuitjs1 /path/to/555square.txt
+python -m unittest discover -s tests -p 'test_circuitjs_timer_feedback.py'
+```
