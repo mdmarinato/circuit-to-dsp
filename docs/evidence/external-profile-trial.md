@@ -89,3 +89,33 @@ separately licensed portable netlist and independent reference data:
 startup/period for the synth; static gain plus attack and release for
 the compressor. Schematic recognition, playback, DAW and hardware
 equivalence are separate claims.
+
+## Follow-up: bipolar relaxation boundary
+
+The original [CircuitJS relaxation drawing](https://github.com/sharpie7/circuitjs1/blob/dd47cf43a1baa91e2d6ae0f5884ccf0f589989bf/src/com/lushprojects/circuitjs1/public/circuits/relaxosc.txt)
+specifies a bipolar output limit, a ground-referenced feedback divider and
+a stored capacitor voltage. An independently authored ngspice RC and
+hysteresis model used the documented circuit values: ±15 V, a half-scale
+divider, 10 kΩ and 400 nF. It does not execute the input drawing, recreate
+the CircuitJS op-amp solver or generate a sound file. Reproduce with:
+
+```sh
+python -m scripts.check_bipolar_relaxation_reference /path/to/original/relaxosc.txt
+```
+
+For the ideal low state, the timing capacitor approaches −15 V until it
+crosses −7.5 V. After the first edge, the ideal steady period is
+`2 RC log(3)`. With the stored capacitor value, the first rising edge was
+2.331 ms; with a zero capacitor and the same selected low state it was
+2.773 ms. Both cases settled at 113.780 Hz; simulated first-edge and
+period errors were below 26 ns against the closed form. Halving the
+maximum solver step changed corresponding edge times by at most 0.103 µs.
+
+Changing the rails to 0/5 V without rebiasing, with the initial capacitor
+inside the new range, yielded no rising edges in 40 ms at either step:
+the lower switching point coincides with the low-state asymptote. Thus
+forcing the source into an unmodified unipolar profile would erase
+oscillation, and dropping stored state would alter the initial phase.
+This is a numerical ideal reference for a previously refused external
+file. Edge timing from the original simulation engine and product DSP
+export remain unverified; this adds no Factory positive.
