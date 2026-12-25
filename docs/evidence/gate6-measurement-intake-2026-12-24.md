@@ -100,3 +100,42 @@ The raw capture, as-built component values, load/probe impedance,
 calibration uncertainty and independently acquired trials are different
 requirements. Only the raw capture and its numerical pilot are established
 here. Gate 6 remains open.
+
+## Second F540 acquisition: low-pass prediction without retuning
+
+The [publisher's pinned two-tone ZIP](https://github.com/gwiederhecker/F540_jbook/blob/807bf4fea739b19c90d573e3e3351e986988d64a/guides/exp1/dados/two-tones.zip)
+contains a separate 2,500-pair low-pass recording. Archive Git blob:
+`04c6e57916499a586fb09a8e15e2862f82861f6b`; SHA-256:
+`4cd055f459f905ec69e978e9cb128aa37ae33efeb6ad05d46ec8ea0466829738`.
+The archive's high-pass recording is byte-identical to the earlier input.
+Extract only the exact named data member; no image or external data is
+bundled. Low-pass file SHA-256:
+`46a01a3e5859858ca9d9c012b393a0e88ea49bd06797dc01685cbf11dc3c48b3`.
+
+Use the already frozen high-pass time constant, exchange the ideal R and C
+positions, and compare against all rows of the separate low-pass recording.
+Do not choose a low-pass time constant, gain, alignment, or channel order
+from the low-pass data. This checks transfer of the model across topologies,
+not that the two physical builds share identical parts or instruments.
+
+| Tone | ngspice minus measured magnitude / phase | Compiled Vult at 48 kHz minus measured magnitude / phase |
+| --- | --- | --- |
+| 500 Hz | +0.105 dB / −0.090° | +0.104 dB / −0.098° |
+| 5 kHz | −0.136 dB / +0.025° | −0.439 dB / −0.416° |
+
+At 5 kHz, bilinear frequency mapping removes about 0.303 dB of the
+literal-frequency implementation difference, not the remaining discrepancy
+with the actual trace. The two halves of the low-pass recording differ by
+0.098 dB and 0.808° at 5 kHz; this is observed variation, not a calibration
+uncertainty estimate. The wrong high-pass model misses phase by about 90°
+at both tones; reversing the measured channels misses phase by about 155°
+at 5 kHz. Both are reported rather than silently corrected.
+
+```sh
+unzip -p two-tones.zip fft_exemplo_experimental_pb_20_13_54.dat > low-pass.dat
+python -m scripts.check_f540_two_tone high-pass.dat --compare-lowpass low-pass.dat
+```
+
+Two distinct recordings from the same publisher provide exploratory evidence.
+Without measured as-built and probe/load data, a declared uncertainty, and
+separately qualified trials, they do not close Gate 6.
