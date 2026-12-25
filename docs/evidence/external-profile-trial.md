@@ -139,3 +139,41 @@ source importer, a finite op-amp or a DSP export.
 ```sh
 python -m unittest discover -s tests -p test_bipolar_relaxation_reference.py
 ```
+
+### Original CircuitJS engine: retaining state is not the same as Reset
+
+The upstream [CircuitJS numeric trace harness](https://github.com/pfalstad/circuitjs1/blob/602b43ac2c3b17ca7afcd6a2649ead84bec6054f/cxx/tools/simtrace.ts)
+was run at revision `602b43ac2c3b17ca7afcd6a2649ead84bec6054f` with
+Node.js 24.24.0. The upstream checkout's
+[relaxosc.txt](https://github.com/pfalstad/circuitjs1/blob/602b43ac2c3b17ca7afcd6a2649ead84bec6054f/ts/public/circuits/relaxosc.txt)
+is byte-identical to the original linked above. No circuit file is
+bundled here. In that exact checkout, install the locked dependencies
+in `ts` and `cxx/tools` with `npm ci --ignore-scripts`, then run:
+
+```sh
+python -m scripts.check_circuitjs_relaxation_engine /path/to/circuitjs1 /path/to/original/relaxosc.txt
+```
+
+Each case reads 8,192 numerical simulation steps. The checker observes
+the output rails, timing node and feedback divider. It reports a sampled
+bracket for abrupt transitions rather than interpolating a precise
+analog edge. It does not use the engine's optional WAV output.
+
+| Input or control | First output sample at or above +10 V | Settled frequency |
+| --- | ---: | ---: |
+| Original, saved state kept | 2.359 ms | 113.074 Hz |
+| Original, upstream full Reset | 34.078 ms | 113.074 Hz |
+| Only saved capacitor voltage zeroed | 2.797 ms | 113.475 Hz |
+| Only maximum step halved | 2.344 ms | 113.475 Hz |
+| Only timing capacitance doubled | 4.688 ms | 56.738 Hz |
+
+The original first complete negative-to-positive transition was bracketed
+by 2.344 and 2.359 ms. Under the full Reset control, the node first
+crossed +10 V at 34.078 ms, while the first subsequent complete rise from
+the negative rail was bracketed by 40.141 and 40.156 ms. Near-zero
+startup movement was not counted as a square-wave edge. The earlier
+2.773 ms ideal result for zero capacitor **with an explicitly selected
+low state** is consistent with the capacitor-only control, not with
+resetting the whole engine. This shows why a model must declare which
+saved states it preserves. It does not make the Circuit2DSP exporter
+accept the original or prove hardware equivalence.
