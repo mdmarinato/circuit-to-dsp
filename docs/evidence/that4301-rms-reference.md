@@ -47,3 +47,47 @@ control crossed at the transition within one averaging period. The
 largest plateau change after refinement was 0.90 µV. Keep the observed
 slope distinct from the datasheet's typical value; do not infer parity
 or correct the vendor model numerically to make it pass.
+
+## Separate VCA polarity and temperature probe
+
+The same archive supplies the VCA as a distinct subcircuit. This second
+probe holds its output at virtual ground, tracks EC+ on SYM, and measures
+a signed current slope with symmetric −10/0/+10 µA and −25/0/+25 µA
+inputs. Differencing the endpoints removes bias from the reported gain.
+The independent reference is the two-junction thermal law
+`20 log10(e) × (EC+ − EC−) / (2 kT/q)`; it does not execute or fit the
+vendor model.
+
+```sh
+python -m scripts.check_that4301_vca_reference /path/to/THATMacroModels-Rev05.zip
+python -m unittest discover -s tests -p 'test_that4301*reference.py'
+```
+
+At 55 °C in ngspice, +65 mV on EC− reduced gain by 9.967 dB.
+Moving the same voltage to EC+ instead raised gain by 9.969 dB,
+a 19.935 dB change due solely to exchanging the control ports. Equal
+voltage on both ports changed the zero-differential result by less than
+0.001 dB. The observed control scale was 6.521 mV/dB with the simulator
+at 55 °C and 5.965 mV/dB at 27 °C. The datasheet's nominal 6.5 mV/dB is
+specified with an approximately 55 °C chip temperature; simulator
+temperature is not a physical thermal model. No parameter was fitted to
+force agreement. This probe does not connect the VCA to the RMS output
+or claim a complete compressor result.
+
+### Same simulator temperature does not qualify both blocks
+
+```sh
+python -m scripts.check_that4301_rms_reference /path/to/THATMacroModels-Rev05.zip --compare-temperature
+```
+
+Changing only the simulation temperature to 55 °C did **not** explain
+the RMS detector's lower scale in this setup. Its measured steps
+collapsed to 0.104 and 0.0011 mV/dB, respectively, under the same
+current probe and termination. Halving the timestep at that temperature
+changed the largest plateau by less than 7 nV. The report explicitly
+marks that temperature's scale check as failed. This is a discrepancy
+under this authored input and bias configuration, not proof of a
+physical defect or of behavior under the manufacturer's AC test circuit.
+The [gain and detector conditions](https://www.thatcorp.com/datashts/4301data.pdf#page=2)
+must be matched separately. Do not qualify a shared-temperature
+RMS–VCA assembly from these two component probes alone.

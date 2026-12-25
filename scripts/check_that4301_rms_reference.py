@@ -33,7 +33,7 @@ def pinned_model(archive):
     return model
 
 
-def simulate(model, capacitance_uf, max_step):
+def simulate(model, capacitance_uf, max_step, *, temperature_c=27):
     if sha256(model).hexdigest() != MODEL_SHA256:
         raise ValueError("The 4301 macro digest does not match the pinned revision.")
     lib = load_spice()
@@ -50,7 +50,8 @@ def simulate(model, capacitance_uf, max_step):
         # Inject a zero-mean input current; this is not the DN115 input stage.
         b"Bdrive 0 rms I=.0001*V(osc)*V(amp)",
         b"Xrms rms it ct out vn vp 0 4301RMS", b"Rload out 0 100k",
-        b".options reltol=1e-6", f".tran {max_step} {END} 0 {max_step}".encode(), b".end",
+        b".options reltol=1e-6", f".temp {temperature_c}".encode(),
+        f".tran {max_step} {END} 0 {max_step}".encode(), b".end",
     ]
     assert lib.ngSpice_Circ((c.c_char_p * (len(rows) + 1))(*rows, None)) == 0
     try:
@@ -111,10 +112,34 @@ def metrics(t, v):
     }
 
 
+def temperature_contrast(model):
+    """Diagnostic probe; report (do not waive) failures of detector scaling."""
+    cases = {}
+    for temperature, steps in ((27, (8e-6,)), (55, (8e-6, 4e-6))):
+        for step in steps:
+            result = metrics(*simulate(model, 10, step, temperature_c=temperature))
+            scale_ok = all(5.5 < value < 7 for value in result["observed_mv_per_db"])
+            cases[f"{temperature}C_{step:g}s"] = {
+                "temperature_c": temperature, "max_step_s": step,
+                **result, "detector_scale_gate_passed": scale_ok,
+            }
+    return {
+        "scope": "detector-only temperature diagnostic at the same authored current drive and termination",
+        "vendor_archive_sha256": ARCHIVE_SHA256, "model_sha256": MODEL_SHA256,
+        "datasheet_typical_mv_per_db": 6.5, "cases": cases,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("original_zip", type=Path)
-    model = pinned_model(parser.parse_args().original_zip)
+    parser.add_argument("--compare-temperature", action="store_true",
+                        help="Check detector scale at 27 and 55 °C, retaining failures in the report.")
+    args = parser.parse_args()
+    model = pinned_model(args.original_zip)
+    if args.compare_temperature:
+        print(json.dumps(temperature_contrast(model), indent=2))
+        return
     series = {}
     for label, cap, step in (("nominal", 10, 8e-6), ("refined", 10, 4e-6),
                              ("doubled_timing_capacitor", 20, 8e-6), ("zero_capacitance_control", 0, 8e-6)):
