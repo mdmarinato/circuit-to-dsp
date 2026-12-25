@@ -102,3 +102,32 @@ python -m scripts.check_neospice_rc --profile spicesharp spicesharp-ac.cir
 # With both original files under /path/to/cases, naming the benchmark spice-ts-native-ac.cir:
 node scripts/check_passive_ac_deck_browser.cjs http://127.0.0.1:3000/ /path/to/cases tutorial
 ```
+
+## Separate transient initial-state reference
+
+The exact published `rc_discharge_uic.cir` is intentionally still outside
+the passive AC importer. An [offline numerical check](../../scripts/check_spicelite_uic.py)
+runs the pinned deck in ngspice, preserving the original `.ic` and
+`.tran` commands for the literal case. It compares each native time point
+against the independent exponential for a 1 kΩ, 1 µF discharge starting
+at 5 V. A separate energy check compares initial stored energy to remaining
+capacitor energy plus integrated resistor dissipation.
+
+- The literal deck produced 511 points, with 14.68 µV maximum voltage
+  error and 0.307 nJ energy residual. The finer run produced 1,011 points
+  and reduced the observed voltage error to 3.70 µV.
+- Dropping the initial condition leaves all voltages at zero, instead of
+  1.8394 V at 1 ms. Doubling capacitance gives 3.0327 V at 1 ms.
+- Dropping only `uic` while retaining `.ic` still produces the expected
+  discharge in this passive case. Its saved trace starts at t = 0,
+  unlike the literal UIC trace, whose first point is at 0.1 µs. The
+  example distinguishes stored voltage from zero state, not general
+  equivalence between operating-point and UIC initialization.
+
+```sh
+python -m scripts.check_spicelite_uic /path/to/rc_discharge_uic.cir
+```
+
+This bounded external reference does not import or generalize arbitrary
+transient decks, qualify a synth or compressor, generate DSP or audio,
+or establish physical behavior.

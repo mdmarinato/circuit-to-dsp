@@ -18,7 +18,7 @@ MODULES = (
     "test_gate6_capture_inventory", "test_gate6_scope_csv", "test_http_intake_formats", "test_http_kicad",
     "test_kicad_hierarchy", "test_kicad_passive_boundary", "test_kicad_pins", "test_kicad_spice_upload", "test_ltspice_asc_inventory", "test_ltspice_asy_inventory", "test_ltspice_tl072_duplicate",
     "test_native_finite_opamp", "test_native_loaded_follower", "test_numeric_preview",
-    "test_pdf_field_compare", "test_release_preflight", "test_second_order_precision",
+    "test_pdf_field_compare", "test_release_preflight", "test_second_order_precision", "test_spicelite_uic",
     "test_that4301_input_bias", "test_that4301_rms_reference", "test_that4301_vca_reference",
     "test_t_feedback_oracle", "test_t_feedback_product", "test_timer_trigger_window", "test_verify_factory_receipt",
 )
