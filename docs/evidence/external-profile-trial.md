@@ -448,3 +448,20 @@ clock, and a 99.9th-percentile time below half the block period on both.
 Report both clocks, all misses and the maximum even if an outlier is
 suspected to be scheduling. This is a solo process throughput probe,
 not a DAW, hardware, or general real-time guarantee.
+
+The standalone C99 fixture passed the six numerical comparisons and
+produced byte-identical output for single blocks, uneven partitions, and
+reset/replay of the same initial state. The timing pilot did not qualify:
+the 44.1 and 96 kHz runs both had overdue blocks on the elapsed **and**
+thread CPU clocks. The worst observed 96 kHz block was 3.568 ms elapsed
+against a 0.667 ms period. No scheduling explanation is used to waive
+the result. The fixture is not exposed by Studio.
+
+```sh
+python -m scripts.check_ecl_native_lab /path/to/pinned/circuitjs1 /path/to/eclosc.txt
+python -m scripts.check_ecl_native_lab /path/to/pinned/circuitjs1 /path/to/eclosc.txt --timing
+```
+
+The second command returns a nonzero exit when the timing gate fails
+even if the numerical cases pass. Its receipt reports each pass
+separately rather than pooling away per-pass deadline misses.

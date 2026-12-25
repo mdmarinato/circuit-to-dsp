@@ -13,7 +13,7 @@ MODULES = (
     "test_ardour_leveler_session", "test_bipolar_relaxation_reference",
     "test_circuitjs", "test_circuitjs_bipolar_inspection", "test_circuitjs_bipolar_phase", "test_circuitjs_ecl_tank",
     "test_circuitjs_relaxation_engine", "test_circuitjs_timer_feedback", "test_circuitjs_timer_inspection", "test_circuitjs_vco_wrap", "test_compressor_spacing",
-    "test_ecl_fixed_step", "test_ecl_ngspice_reference", "test_factory_compressor_sampling", "test_factory_holdout_runner",
+    "test_ecl_fixed_step", "test_ecl_native_lab", "test_ecl_ngspice_reference", "test_factory_compressor_sampling", "test_factory_holdout_runner",
     "test_gate6_capture_inventory", "test_http_intake_formats", "test_http_kicad",
     "test_kicad_hierarchy", "test_kicad_spice_upload", "test_ltspice_asc_inventory", "test_ltspice_asy_inventory", "test_ltspice_tl072_duplicate", "test_numeric_preview",
     "test_pdf_field_compare", "test_release_preflight", "test_second_order_precision",
