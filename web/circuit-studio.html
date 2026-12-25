@@ -14,7 +14,7 @@
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
 <button id="convert-file" title="Choose a file or drop one anywhere in Studio" type="button" aria-label="Convert circuit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span>Convert<span class="wide-label"> circuit</span></span></button>
-<input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.md,.markdown,.xml,.ctz,.circuitjs" hidden>
+<input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.md,.markdown,.xml,.ctz,.circuitjs,.asc" hidden>
 <button id="jump-audit" aria-controls="inspector"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M3 5l1 1 2-2M3 11l1 1 2-2M3 17l1 1 2-2"/></svg>Audit</button>
 <button id="play" aria-pressed="false">Listen</button>
 <button id="perform" aria-expanded="false" aria-controls="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-9v14m5-16v18m5-15v12m4-8v4"/></svg>Play music</button>
@@ -1450,12 +1450,15 @@ if(hostedStudio){
   $('#audit-open').onchange=showAudit;
 }
 const kicadXmlType='application/vnd.kicad.netlist+xml';
+const isLTspiceName=file=>/\.asc$/i.test(file.name);
+const ltspiceAscType='application/vnd.ltspice.asc';
 const isDipTraceSchematic=file=>/\.dch$/i.test(file.name);
 const isLegacySchematicName=file=>/\.sch$/i.test(file.name);
 const legacyKiCadMessage='This is a legacy KiCad schematic (.sch), not a netlist. Open it with a compatible KiCad version and matching symbol libraries, verify the connections, then export non-empty KiCad XML. If the source cannot be opened reliably, request a current XML netlist from its author.';
 function uploadType(file){
   const extension=file.name.toLowerCase().split('.').pop();
   if(isDipTraceSchematic(file))throw Error('DipTrace .dch schematics are not supported directly. Export or print the schematic to PDF, or use a compatible SPICE netlist (.cir).');
+  if(isLTspiceName(file))return ltspiceAscType;
   if(extension==='xml')return kicadXmlType;
   if(extension==='ctz')return 'application/vnd.circuitjs.ctz';
   if(extension==='circuitjs')return 'application/vnd.circuitjs.text';
@@ -1467,7 +1470,7 @@ function uploadType(file){
   if(['netlist','txt','cir','net','sp','spice'].includes(extension))return 'text/plain';
   if([kicadXmlType,'application/pdf','image/png','image/jpeg','image/gif','text/plain','text/markdown'].includes(file.type))
     return file.type;
-  throw Error('Choose a PDF, PNG, JPEG, still GIF, KiCad XML or netlist text file.');
+  throw Error('Choose a PDF, PNG, JPEG, still GIF, KiCad XML, LTspice ASC or netlist text file.');
 }
 async function hostedGraph(file,type,signal,ports,attenuator){
   const headers={'Content-Type':type,'X-Circuit-Preview':'1','X-PDF-Intake':'1'};
@@ -2117,6 +2120,7 @@ async function localNetlist(file,type){
   if(type===kicadXmlType)throw Error('KiCad XML requires the server-backed Studio or local Python app.');
   if(type==='application/pdf')return pdfNetlist(file);
   if(type.startsWith('image/'))throw Error('Image review requires the hosted Studio or the local Python app.');
+  if(type===ltspiceAscType)throw Error('LTspice .asc inspection requires the hosted Studio or the local Python app.');
   if(type.startsWith('application/vnd.circuitjs.'))throw Error('CircuitJS generation requires the hosted Studio or the local Python app.');
   const text=(await file.text()).replace(/\r\n?/g,'\n');
   if(type!=='text/markdown')return text;
@@ -2776,7 +2780,7 @@ $('#cancel-upload').onclick=()=>{
   $('#convert-file').focus();
 };
 async function openFile(file){
-  if(file && !isDipTraceSchematic(file) && !isLegacySchematicName(file) && window.music?.accept(file))return;
+  if(file && !isLTspiceName(file) && !isDipTraceSchematic(file) && !isLegacySchematicName(file) && window.music?.accept(file))return;
   if(!file)return;
   cancelPendingUpload();
   const version=++uploadVersion;
@@ -2808,7 +2812,7 @@ async function openFile(file){
     referenceAudio.pause();
     stopComparison();
   }
-  if(hostedStudio && type!=='text/plain')stopImportPlayback();
+  if(hostedStudio && type!=='text/plain' && type!==ltspiceAscType)stopImportPlayback();
   const request=new AbortController();
   pendingUpload=request;
   pendingUploadFile=file;
@@ -2840,6 +2844,31 @@ async function openFile(file){
         throw Error('The KiCad hierarchy inspection did not match the uploaded file.');
       showNativeTopology(topology);
       setImportState('inspected',model.message);
+      return;
+    }
+    if(type===ltspiceAscType){
+      if(model?.kind!=='ltspice_asc_inspection')
+        throw Error((typeof model?.message==='string'?model.message:'Could not inspect this LTspice drawing.')+
+          ' The previous circuit remains active.');
+      const report=model.inspection;
+      const sourceHash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      const counts=[report?.symbol_instances,report?.explicit_x_instances,
+        report?.embedded_subcircuits,report?.file_reference_directives];
+      if(report?.scope!=='ltspice_asc_metadata_only' || report.source_sha256!==sourceHash ||
+         Object.keys(model).length!==3 || typeof model.message!=='string' ||
+         [report.connectivity_verified,report.model_libraries_loaded,report.symbol_definitions_loaded,
+           report.simulation_executed,
+           report.export_ready].some(value=>value!==false) ||
+         counts.some(count=>!Number.isSafeInteger(count)||count<0) || counts[0]<1 || counts[1]>counts[0])
+        throw Error('The LTspice inspection did not match the uploaded file.');
+      setImportState('inspected',model.message+' '+counts[0]+' symbol placements; '+counts[2]+
+        ' embedded subcircuit declarations.');
+      const save=$('#save-graph');
+      save.hidden=false;
+      save.textContent='Download LTspice inspection';
+      save.onclick=()=>downloadBlob(new Blob([JSON.stringify(report,null,2)],
+        {type:'application/json'}),'ltspice-inspection.json');
       return;
     }
     if(model?.kind==='circuitjs_timer_feedback_inspection'){

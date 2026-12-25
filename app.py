@@ -46,6 +46,7 @@ from circuit2dsp.monotron_audit import FIXTURE as MONOTRON_FIXTURE, audit_monotr
 from circuit2dsp.scan_terminals import find_opamp_terminals
 from circuit2dsp.board_reference import identify
 from circuit2dsp.inspection import inspect_drawing
+from circuit2dsp.ltspice_asc_inventory import studio_inspection
 from scripts.review_raster_rc import open_scan_image, propose_scan, review_image, review as review_raster
 
 
@@ -406,6 +407,12 @@ class ConverterHandler(BaseHTTPRequestHandler):
             if route in ("/circuit-graph", "/convert", "/analyze", "/netlist") and is_legacy_kicad_schematic(data):
                 self.reply_json(415, {"message": LEGACY_SCHEMATIC_MESSAGE})
                 return
+            mime = self.headers.get_content_type()
+            if mime == "application/vnd.ltspice.asc":
+                if route != "/circuit-graph":
+                    raise ValueError("LTspice .asc drawings are inspection only, not DSP or netlist inputs.")
+                self.reply_json(200, studio_inspection(data))
+                return
             if route == "/wdf":
                 if len(data) > 8192:
                     raise ValueError("Use a fixed passive netlist up to 8 KB.")
@@ -432,7 +439,6 @@ class ConverterHandler(BaseHTTPRequestHandler):
             if self.route == "/scan-terminals":
                 self.reply_scan_terminals(data)
                 return
-            mime = self.headers.get_content_type()
             if mime in {"application/vnd.circuitjs.ctz", "application/vnd.circuitjs.text"}:
                 if route != "/circuit-graph":
                     raise ValueError("Open the CircuitJS drawing in Studio before exporting DSP.")

@@ -33,7 +33,7 @@ function harness(mount, reply, httpStatus = 200, native = false) {
     });
     return nodes.get(id);
   }
-  const file = {name: native ? 'hierarchy.xml' : 'owned-feedback.cir', size: 128, type: 'application/octet-stream',
+  const file = {name: native === 'asc' ? 'drawing.ASC' : native ? 'hierarchy.xml' : 'owned-feedback.cir', size: 128, type: 'application/octet-stream',
     arrayBuffer: async () => new ArrayBuffer(128)};
   const context = vm.createContext({
     $, mount, hostedStudio: true, uploadVersion: 0, window: {}, AbortController, Blob, TypeError,
@@ -50,7 +50,7 @@ function harness(mount, reply, httpStatus = 200, native = false) {
       assert.equal(url, mount + '/circuit-graph');
       assert.equal(options.method, 'POST');
       assert.equal(options.body, file);
-      assert.equal(options.headers['Content-Type'], native ? 'application/vnd.kicad.netlist+xml' : 'text/plain');
+      assert.equal(options.headers['Content-Type'], native === 'asc' ? 'application/vnd.ltspice.asc' : native ? 'application/vnd.kicad.netlist+xml' : 'text/plain');
       if (httpStatus === 200) return {ok: true, json: async () => reply};
       return {
         ok: false, status: httpStatus,
@@ -126,6 +126,34 @@ for (const mount of ['', '/circuit2vult']) {
     assert.equal(stale.$('#import-status').dataset.state, 'failed');
     assert.deepEqual(stale.state, stale.previous);
     assert.deepEqual(stale.calls(), {loads:0, exportRequests:0, directExports:0});
+  });
+
+  test((mount || '/') + ' ASC accepts only source-bound metadata without replacing the circuit', async () => {
+    const inspection = {scope:'ltspice_asc_metadata_only', source_sha256:'0'.repeat(64),
+      symbol_instances:1, explicit_x_instances:1, embedded_subcircuits:0,
+      file_reference_directives:1, connectivity_verified:false, model_libraries_loaded:false,
+      symbol_definitions_loaded:false, simulation_executed:false, export_ready:false};
+    const reply = {kind:'ltspice_asc_inspection', message:'Read only.', inspection};
+    const h = harness(mount, reply, 200, 'asc');
+    await h.open();
+    assert.equal(h.$('#import-status').dataset.state, 'inspected');
+    h.$('#save-graph').onclick();
+    assert.equal(h.download().name, 'ltspice-inspection.json');
+    assert.deepEqual(JSON.parse(await h.download().blob.text()), inspection);
+    for(const candidate of [
+      {...reply, netlist:'do not import this'},
+      {...reply, inspection:{...inspection,source_sha256:'1'.repeat(64)}},
+      {...reply, inspection:{...inspection,model_libraries_loaded:true}},
+    ]){
+      const refused = harness(mount, candidate, 200, 'asc');
+      await refused.open();
+      assert.equal(refused.$('#import-status').dataset.state, 'failed');
+      assert.equal(refused.$('#save-graph').hidden, true);
+      assert.deepEqual(refused.state, refused.previous);
+      assert.deepEqual(refused.calls(), {loads:0, exportRequests:0, directExports:0});
+    }
+    assert.deepEqual(h.state, h.previous);
+    assert.deepEqual(h.calls(), {loads:0, exportRequests:0, directExports:0});
   });
 
   test((mount || '/') + ' unsupported model HTTP error preserves active circuit', async () => {

@@ -48,3 +48,54 @@ class LtspiceInventoryTest(unittest.TestCase):
                     DRAWING.replace(b";10 ", b";10 \x1d")):
             with self.subTest(raw=raw[:60]), self.assertRaises(ValueError):
                 inventory(raw)
+
+
+class LtspiceStudioTest(unittest.TestCase):
+    def test_http_inspects_only_and_does_not_disclose_directive_arguments(self):
+        from http.client import HTTPConnection
+        from http.server import HTTPServer
+        import json
+        from threading import Thread
+        from unittest.mock import patch
+
+        from app import ConverterHandler
+
+        with HTTPServer(("127.0.0.1", 0), ConverterHandler) as server:
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+
+            def post(route, content):
+                connection = HTTPConnection("127.0.0.1", server.server_port, timeout=5)
+                try:
+                    connection.request("POST", route, content,
+                                       {"Content-Type": "application/vnd.ltspice.asc"})
+                    response = connection.getresponse()
+                    return response.status, response.read()
+                finally:
+                    connection.close()
+
+            try:
+                with patch("app.analyze_netlist", side_effect=AssertionError("No conversion")), \
+                        patch("app.synth_artifacts", side_effect=AssertionError("No media")):
+                    for mount in ("", "/circuit2vult"):
+                        with self.subTest(mount=mount):
+                            status, raw = post(mount + "/circuit-graph", DRAWING)
+                            self.assertEqual(status, 200, raw)
+                            self.assertNotIn(b"private.lib", raw)
+                            self.assertNotIn(b"gaincell", raw)
+                            decoded = json.loads(raw)
+                            self.assertEqual(decoded["kind"], "ltspice_asc_inspection")
+                            self.assertEqual(set(decoded), {"kind", "message", "inspection"})
+                            report = decoded["inspection"]
+                            self.assertEqual(report["source_sha256"], sha256(DRAWING).hexdigest())
+                            self.assertEqual(report["file_reference_directives"], 1)
+                            self.assertEqual(report["embedded_subcircuits"], 1)
+                            for key in ("simulation_executed", "export_ready", "connectivity_verified",
+                                        "symbol_definitions_loaded", "model_libraries_loaded"):
+                                self.assertIs(report[key], False)
+                            for route in ("/wdf", "/convert", "/analyze", "/netlist"):
+                                self.assertEqual(post(mount + route, DRAWING)[0], 422)
+                            self.assertEqual(post(mount + "/circuit-graph", DRAWING + b"\0")[0], 422)
+            finally:
+                server.shutdown()
+                thread.join(5)

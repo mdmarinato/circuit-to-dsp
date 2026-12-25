@@ -334,3 +334,21 @@ python -m scripts.check_ltspice_tl072_duplicate \
 
 The CLI checks all three original digests and emits only metadata and
 hashes. It neither searches for model files nor executes any SPICE.
+
+Studio also accepts `.asc` as read-only input through the Python circuit
+service. Import the drawing using the file chooser; the JSON download
+reports encoding, symbol and declaration counts, and the source digest.
+It does not load symbol definitions, follow model references, generate a
+netlist, or replace the active circuit. The browser refuses a report
+whose digest does not match the upload.
+
+The three pinned Windows-1252 originals above are accepted as typed ASC
+on both local mounts. The actual Chromium check uses Knee Control,
+downloads the metadata, checks that the active circuit survives, and
+rejects both a malformed Version header and a mismatched response digest.
+It uses no DSP or playback:
+
+```sh
+CHROMIUM_PATH=/path/to/chromium node scripts/check_bipolar_circuitjs_browser.cjs \
+  http://127.0.0.1:3000/ 'Knee Control DRC.asc' asc
+```
