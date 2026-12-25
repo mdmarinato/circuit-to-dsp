@@ -139,3 +139,22 @@ Browser transport and local WAV checks were not run. Neither the
 separate software results nor the Chromium subset are an official
 Factory receipt, an external instrument conversion, or release
 qualification.
+
+## KiCad hierarchy with unpopulated child declarations
+
+The [Anthracite v1.0.0](https://github.com/trope-oshw/anthracite/releases/tag/v1.0.0)
+control-board exports show why sheet count alone is not completeness
+evidence. At source `f39fc1dfbc49cf633f5ad0a65605b832a0ce1224`,
+KiCad 10.0.8 exported the root successfully even when the corresponding
+`level-shift.kicad_sch` was absent. Both XML files declared ten sheets.
+Without the child schematic there were 134 components, 109 nets and
+413 contacts; with it there were 224 components, 154 nets and 629
+contacts. The empty export exposed zero cross-sheet nets versus 22 in
+the complete export.
+
+The inspection message now distinguishes a declared child sheet with
+no components in the supplied XML from a populated one. It recommends
+re-exporting the full project if that absence is unexpected. Blank
+sheets can be intentional, so a warning does not imply a missing file.
+Both responses remain topology-only; no wiring, device-bias model or
+DSP is inferred and the active Studio circuit stays unchanged.

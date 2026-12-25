@@ -467,6 +467,15 @@ class ConverterHandler(BaseHTTPRequestHandler):
                         raise ValueError(f"{exc} Hierarchy inspection refused: {issue}") from issue
                     sheets = len(evidence["sheets"])
                     cross = sum(net["cross_instance"] for net in evidence["nets"])
+                    populated = {part["sheet_id"] for part in evidence["component_instances"]}
+                    empty_children = sum(sheet["id"] != "/" and sheet["id"] not in populated
+                                         for sheet in evidence["sheets"])
+                    completeness = ""
+                    if empty_children:
+                        noun = "child sheet has" if empty_children == 1 else "child sheets have"
+                        completeness = (f"{empty_children} declared {noun} no components in this export. "
+                                        "If that is unexpected, open the full project with all child schematic "
+                                        "files and export again. ")
                     self.reply_json(200, {
                         "native_topology": {
                             "scope": evidence["scope"], "source_sha256": evidence["source_sha256"],
@@ -475,7 +484,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
                             "cross_instance_net_count": cross,
                         },
                         "message": f"KiCad hierarchy inspected: {sheets} sheets, {cross} cross-sheet nets. "
-                                   "No DSP model was generated. The previous circuit remains active.",
+                                   f"{completeness}No DSP model was generated. The previous circuit remains active.",
                     })
                     return
                 digest = hashlib.sha256(data).hexdigest()

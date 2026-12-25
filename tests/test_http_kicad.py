@@ -12,6 +12,7 @@ import unittest
 from unittest.mock import patch
 
 from app import ConverterHandler
+from test_kicad_hierarchy import XML as HIERARCHY_XML
 from test_kicad_import import MALFORMED_RC_SCALARS, RC
 
 
@@ -37,6 +38,24 @@ class HttpKiCadTest(unittest.TestCase):
         self.assertEqual(response.status, status, data)
         self.assertEqual(response.getheader("Cache-Control"), "no-store")
         return data
+
+    def test_declared_empty_child_warns_without_replacing_the_circuit(self):
+        extra_sheet = b'<sheet name="/Unpopulated/" tstamps="/12345670/"/>'
+        with_empty_child = HIERARCHY_XML.replace(b"</design>", extra_sheet + b"</design>")
+        for mount in ("", "/circuit2vult"):
+            with self.subTest(mount=mount):
+                def report(data):
+                    value = json.loads(self.upload(data, 200, mount + "/circuit-graph"))
+                    self.assertEqual(set(value), {"native_topology", "message"})
+                    self.assertEqual(value["native_topology"]["source_sha256"], sha256(data).hexdigest())
+                    self.assertIn("No DSP model was generated", value["message"])
+                    return value
+
+                self.assertNotIn("no components", report(HIERARCHY_XML)["message"])
+                incomplete = report(with_empty_child)
+                self.assertEqual(incomplete["native_topology"]["sheets"], 4)
+                self.assertRegex(incomplete["message"], "1 declared child sheet.*no components")
+                self.assertIn("export again", incomplete["message"])
 
     def test_supported_upload_reports_same_bytes_and_loadable_graph(self):
         with patch("app.subprocess.run", side_effect=AssertionError("Do not invoke KiCad or helpers")):
