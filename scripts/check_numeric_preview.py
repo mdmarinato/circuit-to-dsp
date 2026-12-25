@@ -11,7 +11,7 @@ from scripts.check_factory_release import ROOT, check_source_identity, source_st
 # Use explicit reviewed inputs; discovering all tests would run media checks.
 MODULES = (
     "test_ardour_leveler_session", "test_bipolar_relaxation_reference",
-    "test_circuitjs", "test_circuitjs_bipolar_inspection", "test_circuitjs_bipolar_phase",
+    "test_circuitjs", "test_circuitjs_bipolar_inspection", "test_circuitjs_bipolar_phase", "test_circuitjs_ecl_tank",
     "test_circuitjs_relaxation_engine", "test_circuitjs_timer_feedback", "test_circuitjs_timer_inspection", "test_circuitjs_vco_wrap", "test_compressor_spacing",
     "test_factory_compressor_sampling", "test_factory_holdout_runner",
     "test_gate6_capture_inventory", "test_http_intake_formats", "test_http_kicad",

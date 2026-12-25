@@ -352,3 +352,28 @@ It uses no DSP or playback:
 CHROMIUM_PATH=/path/to/chromium node scripts/check_bipolar_circuitjs_browser.cjs \
   http://127.0.0.1:3000/ 'Knee Control DRC.asc' asc
 ```
+
+### CircuitJS ECL tank: sustained swing, not frequency alone
+
+The original [ECL oscillator](https://github.com/pfalstad/circuitjs1/blob/602b43ac2c3b17ca7afcd6a2649ead84bec6054f/ts/public/circuits/eclosc.txt)
+uses a 100 mH / 50 µF tank. The LC formula predicts 71.176 Hz.
+The pinned CircuitJS engine ran the unmodified drawing for 600 ms at
+its native 100 µs step: the wired tank/output node reached 1.194 V
+peak-to-peak after 400 ms, with a late frequency of 71.101 Hz measured
+at rising 0.3 V crossings. Halving the step gave 71.110 Hz. A real
+simulator reset shifted the first rising crossing from 10.974 ms to
+66.307 ms without changing the late frequency materially.
+
+Changing only the tank shunt from 4,474 Ω to 100 Ω left weak zero
+crossings near 71.148 Hz but only 1.846 mV peak-to-peak late in the
+trace, and no rising 0.3 V crossings. Frequency alone would not reject
+that control. Both resistor current probes are checked against the
+single exposed tank/output node, not against the common emitter.
+
+```sh
+python -m scripts.check_circuitjs_ecl_tank /path/to/pinned/circuitjs1 /path/to/eclosc.txt
+```
+
+These are numerical traces and an ideal frequency cross-check, not a
+transistor-level independent simulation, physical measurement, or DSP
+export. The upstream drawing is not redistributed.
