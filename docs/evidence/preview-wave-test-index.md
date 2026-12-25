@@ -67,3 +67,20 @@ is excluded from this lane, in addition to the existing drive WAV
 omission. The six remaining KiCad pin-audit methods stay selected.
 This is not a replacement for the full Factory, browser, DAW or release
 gate.
+
+## Local hierarchy viewer: close and reopen
+
+The local KiCad hierarchy dialog starts each open with a clear file
+selection and invalidates any earlier read. A queued close notification
+must not clear a new session. Before this fix, resolving a pending read
+after a same-task close/reopen repopulated the report and left the old
+file selected.
+
+The [browser check](../../scripts/check_kicad_hierarchy_browser.py)
+reproduces that order with a deferred file read, then verifies that a
+fresh valid file can still be opened. It also keeps the four existing
+invalid-report controls and checks keyboard focus on Escape. On the two
+HTTP mounts and the standalone document, the current circuit and its
+netlist text stay unchanged and the report never triggers a network
+request. This is a read-only Studio workflow, not a schematic
+conversion or a full browser qualification.

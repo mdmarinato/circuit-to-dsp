@@ -3186,12 +3186,21 @@ monotronEmulator.onclick=()=>{
     status.textContent=sheets.size+' sheets · '+report.components+' components · '+report.net_count+' nets · '+
       report.pin_contacts+' contacts · '+links.length+' cross-instance nets. Topology only; no signal or hardware validation.';
   }
-  $('#open-hierarchy-report').onclick=()=>{$('#library').close(); dialog.showModal();};
+  function resetReport(){
+    version++; input.value=''; status.textContent=''; results.hidden=true;
+    $('#hierarchy-sheets').replaceChildren(); $('#hierarchy-links').replaceChildren();
+  }
+  $('#open-hierarchy-report').onclick=()=>{
+    if(dialog.open)return;
+    // A queued close event can arrive after this new session starts.
+    resetReport();
+    $('#library').close();
+    dialog.showModal();
+  };
   $('#hierarchy-close').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{
     if(dialog.open)return;
-    version++; input.value=''; status.textContent=''; results.hidden=true;
-    $('#hierarchy-sheets').replaceChildren(); $('#hierarchy-links').replaceChildren();
+    resetReport();
     $('#pre').focus();
   });
   input.addEventListener('change',async ()=>{

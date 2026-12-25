@@ -43,13 +43,40 @@ async function check(browser, target, width) {
       assert.ok(await page.locator('#hierarchy-results').isHidden());
       assert.deepEqual(await circuit(), active);
     }
+    // Hold the actual file read so closing and reopening can be exercised
+    // before the asynchronous dialog close event has cleared the old state.
+    await page.evaluate(() => {
+      const originalText = File.prototype.text;
+      File.prototype.text = function () {
+        if (this.name !== 'pending.json') return originalText.call(this);
+        return new Promise(resolve => { window.finishHierarchyRead = resolve; });
+      };
+    });
+    await input.setInputFiles({
+      name:'pending.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(original)),
+    });
+    await page.waitForFunction(() => typeof window.finishHierarchyRead === 'function');
+    const reopened = await page.evaluate(async pending => {
+      document.querySelector('#hierarchy-close').click();
+      document.querySelector('#open-hierarchy-report').click();
+      window.finishHierarchyRead(pending);
+      await Promise.resolve();
+      return {
+        status:document.querySelector('#hierarchy-status').textContent,
+        hidden:document.querySelector('#hierarchy-results').hidden,
+        fileCount:document.querySelector('#hierarchy-file').files.length,
+      };
+    }, JSON.stringify(original));
+    assert.deepEqual(reopened, {status:'', hidden:true, fileCount:0});
+    await input.setInputFiles(fixture);
+    await page.locator('#hierarchy-status').getByText(/3 sheets · 2 components · 3 nets · 4 contacts/).waitFor();
     await page.keyboard.press('Escape');
     assert.ok(await dialog.isHidden());
     assert.equal(await page.evaluate(() => document.activeElement.id), 'pre');
     assert.deepEqual(await circuit(), active);
     assert.deepEqual(work, []);
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({target,width,files:5,local:true,activeCircuitUnchanged:true}));
+    console.log(JSON.stringify({target,width,files:7,closeReopenRace:true,local:true,activeCircuitUnchanged:true}));
   } finally { await page.close(); }
 }
 
