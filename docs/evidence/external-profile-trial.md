@@ -266,3 +266,31 @@ is not byte-identical to the dense trace where samples exist. Thus changing
 the linear solver alone does not rescue this batch, and sample-byte equality
 is not necessary to establish agreement about these observed boundaries.
 The analysis does not isolate the nonlinear convergence mechanism.
+
+### LTspice compressor file inventory (no simulation)
+
+```sh
+python -m scripts.inspect_ltspice_asc /path/to/compressor.asc
+```
+
+This separately inventories the unchanged DRC-Project Version 4 drawings
+named above. It records the original byte digest, symbol counts,
+explicit `Prefix X` attributes, embedded subcircuit declaration names
+and incidences of file-reference directives. UTF-8 is preferred; these
+three originals required the Windows-1252 fallback.
+
+| Original drawing | Symbols | Explicit X instances | X instances with at least one uniquely matching name |
+| --- | ---: | ---: | ---: |
+| RMS Based Compressor | 53 | 2 | 2 |
+| Alternative Design (DRC.asc) | 57 | 1 | 1 |
+| Knee Control | 200 | 32 | 10 |
+
+The other 22 explicit X instances in Knee Control reference the `star\ sign`
+symbol without a literal model attribute. No external file-reference
+directives were found in these three drawings. That does **not** mean a
+drawing is self-contained: symbol definitions and default model mappings
+may matter, and a matching declaration name does not establish pin order,
+parameter binding, support for the model, or even net connectivity. The tool
+does not open dependencies, emit a netlist, run a simulation, or change the
+Studio conversion gate. The original drawings and their embedded model
+bodies are not redistributed here.
