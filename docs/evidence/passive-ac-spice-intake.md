@@ -43,5 +43,29 @@ frequencies or a physical measurement.
 
 These cases informed the input grammar, all come from one source, and
 do not add to the blind holdout count. No independent synthesizer or
-compressor is qualified. The Node harness checked the actual Studio state
-logic with simulated responses; a real browser was not run.
+compressor is qualified. The Node harness checks the actual Studio state
+logic with simulated responses.
+
+## Browser round trip
+
+The **Component sources** disclosure preserves component references, original
+pin labels and value spelling, and says which source and sweep were not
+executed. That notice remains after the normal Vult status replaces the
+transient import message.
+
+Run Studio on loopback and point the opt-in checker at the pinned upstream
+`examples` directory. It checks each source digest before uploading.
+
+```sh
+python app.py --port 3000
+# From a second terminal; CHROMIUM_PATH can select a compatible local binary.
+node scripts/check_passive_ac_deck_browser.cjs http://127.0.0.1:3000/ /path/to/examples
+```
+
+Checked in real Chromium 143.0.7499.0 at `/` and `/circuit2vult/`:
+three uploads per mount downloaded both the evidence JSON and Vult. The
+downloaded Vult was byte-identical to the previously compiled HTTP results.
+The Sallen-Key and transient examples were refused on both mounts, left
+the last circuit active, and did not call conversion. No audio was played
+or recorded. This is a browser workflow check for the same five inputs,
+not a larger independent corpus or a hardware measurement.

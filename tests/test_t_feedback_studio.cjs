@@ -139,3 +139,38 @@ for (const mount of ['', '/circuit2vult']) {
     assert.equal(h.$('#save-graph').hidden, true);
   });
 }
+
+
+test('component sources preserve imported AC-deck labels and the non-executed test envelope', () => {
+  const nodes = new Map();
+  const element = () => ({
+    textContent: '', hidden: true, dataset: {}, children: [],
+    replaceChildren(...children) { this.children = children; },
+    removeAttribute() {},
+  });
+  const $ = id => {
+    if (!nodes.has(id)) nodes.set(id, element());
+    return nodes.get(id);
+  };
+  const context = vm.createContext({$, document:{createElement:element}});
+  vm.runInContext(production('function showGraphSources(', 'let routing ='), context);
+  const origin = {kind:'passive_spice_ac_test',line:4,reference:'r2',
+    pin_nets:{1:'IN',2:'Filter-Node'},value_label:'1.0E+4'};
+  const graph = {components:[{id:'r2',kind:'r',origin,pins:[{node:'in'},{node:'n1'}]}],
+    native_spice:{format:'passive_spice_ac_test',test_source:{line:2,reference:'VIN'},
+      ac_sweep:{line:5,points_per_decade:20,start_hz:10,stop_hz:100000}}};
+  context.showGraphSources(graph, null);
+  assert.equal($('#graph-envelope').hidden, false);
+  assert.equal($('#graph-envelope').textContent,
+    'Test source VIN (line 2) and AC sweep (line 5) were not run. Only the passive circuit was imported.');
+  assert.equal($('#graph-sources').children[0].textContent,
+    'r2 · SPICE AC deck · line 4 · pin 1 → IN · pin 2 → Filter-Node · SPICE value 1.0E+4');
+
+  context.showGraphSources({components:[{...graph.components[0],
+    origin:{...origin,kind:'kicad_spice'}}]}, null);
+  assert.equal($('#graph-envelope').hidden, true);
+  assert.equal($('#graph-envelope').textContent, '');
+  assert.match($('#graph-sources').children[0].textContent, /KiCad-style SPICE/);
+  context.showGraphSources(null, null);
+  assert.equal($('#graph-evidence').hidden, true);
+});

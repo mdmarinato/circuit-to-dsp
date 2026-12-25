@@ -420,7 +420,7 @@
 <output id="contact-state" aria-live="polite"></output>
 </fieldset>
 <div id="ctl"></div>
-<details id="graph-evidence" hidden><summary>Component sources</summary><ul id="graph-sources"></ul></details>
+<details id="graph-evidence" hidden><summary>Component sources</summary><p id="graph-envelope" hidden></p><ul id="graph-sources"></ul></details>
 </div></section>
 <aside id="inspector" class="card"><div class="panel-head"><h2>Inspector</h2>
 <div class="guide">
@@ -1013,12 +1013,21 @@ function showGraphSources(graph, preview){
     $('#source-image').removeAttribute('src');
   }
   $('#graph-evidence').hidden=!graph;
+  const envelope=$('#graph-envelope'), audit=graph?.native_spice;
+  const testDeck=audit?.format==='passive_spice_ac_test' && audit.test_source && audit.ac_sweep;
+  envelope.hidden=!testDeck;
+  envelope.textContent=testDeck
+    ? 'Test source '+audit.test_source.reference+' (line '+audit.test_source.line+
+      ') and AC sweep (line '+audit.ac_sweep.line+') were not run. Only the passive circuit was imported.'
+    : '';
   $('#graph-sources').replaceChildren(...(graph?.components||[]).map(component=>{
     const item=document.createElement('li');
     const name=component.id.toUpperCase(), origin=component.origin;
     item.dataset.c=name;
-    const native=origin.kind==='kicad'||origin.kind==='kicad_spice';
-    const source=origin.kind==='kicad_spice'?'KiCad-style SPICE · line '+origin.line:
+    const spiceLabel=origin.kind==='kicad_spice'?'KiCad-style SPICE':
+      origin.kind==='passive_spice_ac_test'?'SPICE AC deck':null;
+    const native=origin.kind==='kicad'||Boolean(spiceLabel);
+    const source=spiceLabel?spiceLabel+' · line '+origin.line:
       native?'KiCad XML':origin.kind==='pdf_vector'?('PDF page '+origin.page+' · vector trace')
       :(origin.kind==='pdf_annotation'?'Annotated PDF page '+origin.page
        :origin.kind==='test_fixture'?'Simulation test load'
@@ -1030,7 +1039,7 @@ function showGraphSources(graph, preview){
       const provenance=Object.entries(origin.pin_nets||{}).map(([number,net])=>'pin '+number+' → '+net);
       const strap=origin.rheostat;
       item.textContent=[origin.reference,source,...provenance,
-        ...(origin.value_label?[(origin.kind==='kicad_spice'?'SPICE value ':'KiCad value ')+origin.value_label]:[]),...(strap?[
+        ...(origin.value_label?[(spiceLabel?'SPICE value ':'KiCad value ')+origin.value_label]:[]),...(strap?[
         'Wiper '+strap.wiper_pin+' strapped to '+strap.strap_pin,
         'DSP control '+name+' · effective resistance, 1–100%'
       ]:[])].join(' · ');
