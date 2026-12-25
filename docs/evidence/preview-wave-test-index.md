@@ -113,3 +113,29 @@ binds the logs to a clean source before and after the run.
 The launcher fails on attempted media operations and does not run other
 Factory stages. It does not replace the Factory release checks or qualify
 a candidate for release or synchronization by itself.
+
+## Selected Factory software checks
+
+The clean `d11a049f1cd92368c9f91d5ee4211d941423f12c` source passed 12
+existing Factory stages run separately from the full launcher. The
+[Factory check list](../../scripts/check_factory_release.py) supplies
+the unchanged commands. Eight unittest discovery groups ran 31 tests,
+with no skips: attenuator topology, model and CLI; native leveler;
+compressor and leveler plugin source; raster; and signed feedback.
+The keyboard-startup check ran four mock-control tests; it did not
+start a real audio engine. The three C99 checks used in-memory
+electrical probes against ngspice without file rendering or audition.
+
+| Factory check | Observed comparison | Discriminating control |
+| --- | --- | --- |
+| Compressor | At 44.1/48/96 kHz, maximum output error 4.68 µV | Changing the release constant from 80 to 160 ms was detected |
+| Diode drive | 801 DC points, maximum error 0.183 µV; at least 5.06 dB alias reduction across six numerical probes | Reversed diode comparison differed by 1.44 V |
+| Two-reservoir leveler | At 44.1/48/96 kHz, maximum output error 0.879 µV and maximum gain error 2.92e-8 | Matched-start envelopes diverged by at least 1.74 dB at the three observed recovery times; the single-pole control missed the longer history |
+
+This run complements the three KiCad Chromium checks on the same tree.
+The full topology, mixed upload and Factory matrix stages were not run;
+those paths can generate or verify media even in a software-only run.
+Browser transport and local WAV checks were not run. Neither the
+separate software results nor the Chromium subset are an official
+Factory receipt, an external instrument conversion, or release
+qualification.
