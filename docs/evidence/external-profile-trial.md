@@ -255,3 +255,14 @@ incomplete trace and show sensitivity to both initialization and time step.
 They do not identify the exact failing device, certify a stable 5 V range,
 or demonstrate a physical circuit limit. Do not qualify a conversion by
 discarding the stop marker or substituting the refined deck for the original.
+
+The same five inputs can be assessed with `--compare-solvers`. At the
+pinned revision, automatic selection, forced dense, and forced sparse all
+agree on how many steps are reached and how many full rising transitions
+are observed, including after the first wrap. The original still stops at
+6,400 steps and the half-step variant still completes 16,384 steps with
+six rising crossings after the wrap in each mode. The forced sparse trace
+is not byte-identical to the dense trace where samples exist. Thus changing
+the linear solver alone does not rescue this batch, and sample-byte equality
+is not necessary to establish agreement about these observed boundaries.
+The analysis does not isolate the nonlinear convergence mechanism.

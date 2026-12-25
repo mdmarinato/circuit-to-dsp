@@ -16,6 +16,9 @@ STEP = 1 / 64_000
 STEPS = 8192
 WRAP_S = .1
 MARKER = "stop Convergence failed!"
+SOLVERS = {"auto": "0", "dense": "1", "sparse": "2"}
+BOUNDARY_FIELDS = ("status", "completed_steps", "rising_rail_crossings", "rising_crossings_after_first_wrap")
+
 
 
 def summarize(text, expected_count, step):
@@ -78,7 +81,24 @@ def check_matrix(cases):
         raise ValueError("High DC control no longer reproduces the startup failure.")
 
 
-def bench(root, source):
+def compare_solver_boundaries(matrices):
+    """Compare observed step counts and transitions, not solver roundoff bytes."""
+    if set(matrices) != set(SOLVERS):
+        raise ValueError("All three explicit solver modes are required.")
+    auto = matrices["auto"]
+    for mode, cases in matrices.items():
+        if set(cases) != set(auto):
+            raise ValueError(f"Solver case coverage differs for {mode}.")
+        for label, observed in cases.items():
+            expected = auto[label]
+            for field in ("source_sha256", "step_s", *BOUNDARY_FIELDS):
+                if observed[field] != expected[field]:
+                    raise ValueError(f"{mode}/{label} disagreed on {field}.")
+    return {"solvers": list(SOLVERS), "case_count": len(auto), "boundary_fields": list(BOUNDARY_FIELDS),
+            "mode_and_case_results_match": True}
+
+
+def bench(root, source, *, compare_solvers=False):
     env = {"PATH": os.environ.get("PATH", os.defpath)}
     exact_checkout(root, env)
     original = source.read_bytes()
@@ -92,23 +112,34 @@ def bench(root, source):
         "fixed_3v": (unique_edit(original, control, b"0 0 10 3 0 0 0.5"), 1),
         "fixed_4p9v": (unique_edit(original, control, b"0 0 10 4.9 0 0 0.5"), 1),
     }
-    cases = {}
+    matrices = {}
     with TemporaryDirectory(prefix="circuitjs-vco-wrap-") as directory:
-        for label, (raw, factor) in variants.items():
-            path = source if label == "original_ramp" else Path(directory) / (label + ".txt")
-            if path != source:
-                path.write_bytes(raw)
-            count, step = STEPS * factor, STEP / factor
-            cases[label] = {"source_sha256": sha256(raw).hexdigest(), "step_s": step,
-                            **summarize(run_engine(root, path, env, steps=count), count, step)}
-    check_matrix(cases)
-    return {"scope": "numerical simulator convergence diagnostic only, not a physical limit or DSP export",
-            "engine_sha": ENGINE_SHA, "cases": cases}
+        for mode in (SOLVERS if compare_solvers else ("auto",)):
+            cases = {}
+            engine_env = dict(env, SOLVER=SOLVERS[mode]) if compare_solvers else env
+            for label, (raw, factor) in variants.items():
+                path = source if label == "original_ramp" else Path(directory) / (label + ".txt")
+                if path != source:
+                    path.write_bytes(raw)
+                count, step = STEPS * factor, STEP / factor
+                cases[label] = {"source_sha256": sha256(raw).hexdigest(), "step_s": step,
+                                **summarize(run_engine(root, path, engine_env, steps=count), count, step)}
+            check_matrix(cases)
+            matrices[mode] = cases
+    receipt = {
+        "scope": "numerical simulator convergence diagnostic only, not a physical limit or DSP export",
+        "engine_sha": ENGINE_SHA, "cases": matrices["auto"],
+    }
+    if compare_solvers:
+        receipt["solver_comparison"] = compare_solver_boundaries(matrices)
+        receipt["forced_solver_cases"] = {k: v for k, v in matrices.items() if k != "auto"}
+    return receipt
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("pinned_circuitjs_checkout", type=Path)
     ap.add_argument("original", type=Path)
+    ap.add_argument("--compare-solvers", action="store_true")
     cli = ap.parse_args()
-    print(json.dumps(bench(cli.pinned_circuitjs_checkout.resolve(), cli.original.resolve()), indent=2))
+    print(json.dumps(bench(cli.pinned_circuitjs_checkout.resolve(), cli.original.resolve(), compare_solvers=cli.compare_solvers), indent=2))
