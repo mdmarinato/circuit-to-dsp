@@ -39,7 +39,7 @@ Q2 {"0 out" if pin_control else "out 0"} emit MOD
 """
 
 
-def simulate(resistance, step, *, stored=True, pin_control=False):
+def reference_trace(resistance, step, *, stored=True, pin_control=False):
     lib = load_spice()
     if lib.ngSpice_Init(*([None] * 7)):
         raise RuntimeError("Could not start ngspice.")
@@ -61,7 +61,12 @@ def simulate(resistance, step, *, stored=True, pin_control=False):
             trace = np.loadtxt(root / "probes.txt")
         finally:
             command("destroy all")
-    return {"deck_sha256": sha256(source.encode()).hexdigest(),
+    return trace, sha256(source.encode()).hexdigest()
+
+
+def simulate(resistance, step, *, stored=True, pin_control=False):
+    trace, source_hash = reference_trace(resistance, step, stored=stored, pin_control=pin_control)
+    return {"deck_sha256": source_hash,
             "tank_resistance_ohm": resistance, "max_step_s": step,
             "stored_lc_state": stored, "q2_collector_base_swapped": pin_control,
             **summarize(trace, step, stored)}

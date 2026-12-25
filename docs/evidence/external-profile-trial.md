@@ -417,3 +417,18 @@ At 48 kHz, a plain Euler step with the same devices and initial state
 must fail at least one comparison. A failed candidate stays experimental.
 This test does not qualify real-time execution, a plugin, an audio file,
 or a product export.
+
+The candidate resolves the shared-emitter KCL with a bounded Newton solve
+and advances the LC state with RK4. All six comparisons with the finer
+ngspice reference passed without shifting, scaling, or fitting: maximum
+tank and emitter differences were 27.81 µV and 26.72 µV, the inductor
+difference was 0.604 µA, and the largest rising-edge difference was
+0.105 µs. There were 42 rising crossings with saved state and 39 with
+zero storage in every grid. The reference refinement itself differed
+by at most 78.32 µV at the tank and 0.289 µs at a rising edge. Both Euler
+controls failed: up to 70.49 mV and 275 µs despite the same edge count.
+The results apply only to this circuit and these two startup conditions.
+
+```sh
+python -m scripts.check_ecl_fixed_step /path/to/pinned/circuitjs1 /path/to/eclosc.txt
+```
