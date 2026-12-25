@@ -131,3 +131,25 @@ python -m scripts.check_spicelite_uic /path/to/rc_discharge_uic.cir
 This bounded external reference does not import or generalize arbitrary
 transient decks, qualify a synth or compressor, generate DSP or audio,
 or establish physical behavior.
+
+### Generic Studio intake guard
+
+The generic netlist path previously dropped `.ic` just like an ignored
+directive: an otherwise recognizable RC graph could be exported with its
+declared initial voltage missing. Explicit `.ic` now stops that projection
+with a line number and a recommendation to use a SPICE simulator. This
+also protects the standalone intake and editor; a comment mentioning
+`.ic` is not a directive. Typed, independently validated import profiles
+remain separate.
+
+The authored RC control carrying `.ic` is refused by graph, convert,
+analyze, netlist and WDF on both mounts. The
+[browser regression](../../scripts/check_spice_initial_state_browser.py)
+exercises the original third-party transient deck, authored plain and
+Markdown inputs, and clean follow-up imports on both HTTP mounts and the
+standalone page. A refusal keeps the active circuit and its netlist text
+unchanged and issues no conversion request for the refused file.
+
+```sh
+python -m scripts.check_spice_initial_state_browser /path/to/rc_discharge_uic.cir
+```

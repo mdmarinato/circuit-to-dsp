@@ -158,6 +158,23 @@ class IntakeFormatsTests(TestCase):
                 self.assertIn("netlist", body)
                 self.assertNotIn("message", body)
 
+    def test_explicit_initial_state_is_not_silently_discarded(self):
+        clean = b"R1 in out 10k\nC1 out 0 100n\n"
+        state = clean + b" \t.Ic V(out)=5\n"
+        for mount in ("", "/circuit2vult"):
+            for route in ("/circuit-graph", "/convert", "/analyze", "/netlist", "/wdf"):
+                with self.subTest(mount=mount, route=route):
+                    status, body = self.post(mount + route, state, "text/plain")
+                    self.assertEqual(status, 422)
+                    self.assertIn("SPICE initial conditions (.ic) on line 3", body)
+            markdown = b"# Example\n\n```spice\n" + state + b"```\n"
+            status, body = self.post(mount + "/circuit-graph", markdown, "text/markdown")
+            self.assertEqual(status, 422)
+            self.assertIn("on line 6", body)
+            status, body = self.post(mount + "/circuit-graph", clean + b"* .ic V(out)=5\n", "text/plain")
+            self.assertEqual(status, 200)
+            self.assertIn("netlist", body)
+
     def test_real_pdf_survives_generic_mime_and_normal_pdf_type(self):
         for content_type in ("application/octet-stream", "application/pdf"):
             with self.subTest(content_type=content_type):

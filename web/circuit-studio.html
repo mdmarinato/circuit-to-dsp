@@ -773,7 +773,15 @@ function offlineFeedbackMessage(t){
     ? 'Offline Studio cannot verify imported ideal op-amp feedback. Open this circuit in the local Python app to check stability. The previous circuit remains active.'
     : '';
 }
+function initialConditionMessage(t){
+  const rows=t.split(/\r\n?|\n/);
+  const index=rows.findIndex(row=>/^\.ic(?:\s|$)/i.test(row.trimStart()));
+  return index<0?'':'SPICE initial conditions (.ic) on line '+(index+1)+
+    ' are unsupported. Use a SPICE simulator to preserve the initial state.';
+}
 function parse(t){
+  const initialCondition=initialConditionMessage(t);
+  if(initialCondition)throw Error(initialCondition);
   resetCircuit();
   const block=netlistBlock(t);
   if(!block&&/%PDF/.test(t.slice(0,8)))throw Error('No text netlist found');
@@ -2823,7 +2831,10 @@ async function openFile(file){
     const model=hostedStudio?await hostedGraph(file,type,request.signal):{netlist:await localNetlist(file,type)};
     if(version!==uploadVersion || request.signal.aborted)return;
     if(!hostedStudio){
-      const offlineMessage=offlineFeedbackMessage(model.netlist);
+      const initialCondition=initialConditionMessage(model.netlist);
+      const offlineMessage=initialCondition
+        ? initialCondition+' The previous circuit remains active.'
+        : offlineFeedbackMessage(model.netlist);
       if(offlineMessage){
         setImportState('unsupported',offlineMessage);
         return;
