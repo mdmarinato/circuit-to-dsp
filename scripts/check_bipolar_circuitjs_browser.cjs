@@ -4,11 +4,25 @@ const {createHash} = require('node:crypto');
 const fs = require('node:fs/promises');
 const {chromium} = require('playwright');
 
-const [url, file] = process.argv.slice(2);
+const [url, file, mode = "bipolar"] = process.argv.slice(2);
 assert.ok(url && file, 'Pass the local Studio URL and original CircuitJS drawing.');
 const origin = new URL(url);
 assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(origin.hostname), 'Loopback only.');
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
+const profiles = {
+  bipolar: {
+    filename:'relaxosc.txt', kind:'circuitjs_bipolar_inspection', download:'oscillator-inspection.json',
+    hash:'65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d',
+    before:'c 304 304 208 304', after:'c 208 304 304 304', status:/Stored capacitor: -1\.568 V/,
+  },
+  timer: {
+    filename:'555square.txt', kind:'circuitjs_timer_feedback_inspection', download:'555-inspection.json',
+    hash:'3b06c96614a7414c7c9fd572d4865f96f10f56d53e5e2c17b44ef9e1040e59da',
+    before:'112 64 0 1000000', after:'112 64 0 10000', status:/the DISCH pin is not connected/,
+  },
+};
+assert.ok(Object.hasOwn(profiles,mode),'Unknown CircuitJS inspection profile.');
+const profile=profiles[mode];
 
 async function check(browser, mount, original, altered) {
   const page = await browser.newPage({acceptDownloads:true});
@@ -32,7 +46,7 @@ async function check(browser, mount, original, altered) {
       new URL(r.url()).pathname === mount+'circuit-graph');
     const chooser = page.waitForEvent('filechooser');
     await page.locator('#convert-file').click();
-    await (await chooser).setFiles({name:'relaxosc.txt',mimeType:'text/plain',buffer});
+    await (await chooser).setFiles({name:profile.filename,mimeType:'text/plain',buffer});
     return await pending;
   }
   try {
@@ -44,16 +58,16 @@ async function check(browser, mount, original, altered) {
     const response = await upload(original);
     assert.equal(response.status(),200);
     const body = await response.json();
-    assert.equal(body.kind,'circuitjs_bipolar_inspection');
+    assert.equal(body.kind,profile.kind);
     const status = await page.locator('#import-status[data-state=inspected]').innerText();
-    assert.match(status,/Stored capacitor: -1\.568 V/);
-    assert.match(status,/No DSP export is available/);
+    assert.match(status,profile.status);
+    assert.match(status,/No (simulation or )?DSP export/);
     assert.equal(await net.inputValue(),prior);
     assert.equal(convertRequests,before);
     const trigger = page.waitForEvent('download');
     await page.locator('#save-graph').click();
     const download = await trigger;
-    assert.equal(download.suggestedFilename(),'oscillator-inspection.json');
+    assert.equal(download.suggestedFilename(),profile.download);
     const report = JSON.parse(await fs.readFile(await download.path(),'utf8'));
     assert.deepEqual(report,body.inspection);
     assert.equal(report.source_sha256,digest(original));
@@ -69,6 +83,7 @@ async function check(browser, mount, original, altered) {
     assert.deepEqual(errors,[]);
     return {mount, browser:browser.version(), source_sha256:report.source_sha256,
       saturation_limits_v:report.saturation_limits_v, saved_capacitor_v:report.timing_capacitor.saved_voltage_v,
+      timing_feedback:report.timer?.timing_feedback, discharge_pin_connected:report.timer?.discharge_pin_connected,
       negative_status:negative.status(), convert_requests_during_inspection:0, prior_circuit_retained:true};
   } finally {
     await page.close();
@@ -77,8 +92,8 @@ async function check(browser, mount, original, altered) {
 
 (async () => {
   const original = await fs.readFile(file);
-  assert.equal(digest(original),'65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d');
-  const altered = Buffer.from(original.toString().replace('c 304 304 208 304','c 208 304 304 304'));
+  assert.equal(digest(original),profile.hash);
+  const altered = Buffer.from(original.toString().replace(profile.before,profile.after));
   assert.notDeepEqual(altered,original);
   const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH || '/usr/bin/chromium',
     args:['--mute-audio']});

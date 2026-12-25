@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from scripts.check_circuitjs_relaxation_engine import ENGINE_SHA, exact_checkout, run_engine, unique_edit
 
-SOURCE_SHA256 = "3b06c96614a7414c7c9fd572d4865f96f10f56d53e5e2c17b44ef9e1040e59da"
+from circuit2vult.circuitjs_timer_feedback import DRAWING_PATH, DRAWING_SHA256 as SOURCE_SHA256
 STEP_S = 5e-6
 STEPS = 6000
 VCC = 10.
@@ -95,7 +95,7 @@ def bench(root, source):
     exact_checkout(root, env)
     original = source.read_bytes()
     if (sha256(original).hexdigest() != SOURCE_SHA256 or
-            (root / "ts/public/circuits/555square.txt").read_bytes() != original):
+            (root / DRAWING_PATH).read_bytes() != original):
         raise ValueError("Use the exact original 555 square drawing.")
     cases = {}
     with TemporaryDirectory(prefix="circuitjs-timer-feedback-") as tmp:

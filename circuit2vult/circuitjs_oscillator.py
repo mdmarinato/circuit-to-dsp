@@ -10,6 +10,8 @@ import struct
 import subprocess
 import wave
 
+from .circuitjs_timer_feedback import timer_feedback_inspection
+
 ROOT = Path(__file__).resolve().parents[1]
 RATE = 48_000
 DEMO_SECONDS = 2
@@ -407,6 +409,17 @@ def bipolar_inspection_report(raw, text=None):
     }
 
 
+def circuitjs_read_only_report(raw, text=None):
+    if text is None:
+        if not raw.removeprefix(b"\xef\xbb\xbf").startswith(b"$ "):
+            return None
+        try:
+            text = decode_circuitjs(raw, compressed=False)
+        except ValueError:
+            return None
+    return timer_feedback_inspection(raw, text) or bipolar_inspection_report(raw, text)
+
+
 def studio_circuitjs_import(raw, *, compressed):
     """Decode once and only use the matching typed circuit profile."""
     text = decode_circuitjs(raw, compressed=compressed)
@@ -416,7 +429,7 @@ def studio_circuitjs_import(raw, *, compressed):
     try:
         return parse_text_netlist(text), None
     except ValueError as passive_error:
-        report = bipolar_inspection_report(raw, text)
+        report = circuitjs_read_only_report(raw, text)
         if report is not None:
             return None, report
         try:

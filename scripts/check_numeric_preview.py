@@ -12,7 +12,7 @@ from scripts.check_factory_release import ROOT, check_source_identity, source_st
 MODULES = (
     "test_ardour_leveler_session", "test_bipolar_relaxation_reference",
     "test_circuitjs", "test_circuitjs_bipolar_inspection", "test_circuitjs_bipolar_phase",
-    "test_circuitjs_relaxation_engine", "test_circuitjs_timer_feedback", "test_compressor_spacing",
+    "test_circuitjs_relaxation_engine", "test_circuitjs_timer_feedback", "test_circuitjs_timer_inspection", "test_compressor_spacing",
     "test_factory_compressor_sampling", "test_factory_holdout_runner",
     "test_gate6_capture_inventory", "test_http_intake_formats", "test_http_kicad",
     "test_kicad_hierarchy", "test_kicad_spice_upload", "test_numeric_preview",

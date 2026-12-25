@@ -33,7 +33,7 @@ from circuit2vult.kicad_hierarchy import inspect_hierarchy
 from circuit2vult.kicad_leveler import kicad_leveler_artifacts
 from circuit2vult.kicad_timer_pair import timer_pair_kicad_artifacts
 from circuit2vult.memory_upload import leveler_artifacts, is_leveler_candidate
-from circuit2vult.circuitjs_oscillator import bipolar_inspection_report, studio_circuitjs_import
+from circuit2vult.circuitjs_oscillator import circuitjs_read_only_report, studio_circuitjs_import
 from circuit2vult import native_self_sensing_sw
 from circuit2vult.synth_upload import is_schmitt_candidate, synth_artifacts
 from circuit2vult.timer_pair import is_timer_pair
@@ -615,11 +615,11 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 })
                 return
             if text_input and not markdown and route in ("/circuit-graph", "/convert", "/analyze", "/netlist"):
-                bipolar = bipolar_inspection_report(data)
-                if bipolar is not None:
+                inspection = circuitjs_read_only_report(data)
+                if inspection is not None:
                     if route != "/circuit-graph":
-                        raise ValueError("This bipolar CircuitJS drawing is inspection only; no DSP export is available.")
-                    self.reply_json(200, bipolar)
+                        raise ValueError("This CircuitJS drawing is inspection only; no DSP export is available.")
+                    self.reply_json(200, inspection)
                     return
             if text_input and not markdown and is_passive_ac_test(data):
                 if route != "/circuit-graph":

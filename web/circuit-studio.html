@@ -2842,6 +2842,28 @@ async function openFile(file){
       setImportState('inspected',model.message);
       return;
     }
+    if(model?.kind==='circuitjs_timer_feedback_inspection'){
+      const report=model.inspection;
+      const sourceHash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      if(!['text/plain','application/vnd.circuitjs.text','application/vnd.circuitjs.ctz'].includes(type) ||
+         report?.scope!=='catalog_555_output_feedback_inspection_only' ||
+         report.source_sha256!==sourceHash ||
+         report.decoded_sha256!=='3b06c96614a7414c7c9fd572d4865f96f10f56d53e5e2c17b44ef9e1040e59da' ||
+         report.export_ready!==false || report.simulation_executed!==false ||
+         Object.keys(model).length!==3 || typeof model.message!=='string' ||
+         report.timer?.timing_feedback!=='OUT' || report.timer.discharge_pin_connected!==false ||
+         report.resistive_paths?.output_to_timing?.ohms!==10000 ||
+         report.resistive_paths?.supply_to_timing?.ohms!==1000000)
+        throw Error('The 555 inspection did not match the uploaded file.');
+      setImportState('inspected',model.message);
+      const save=$('#save-graph');
+      save.hidden=false;
+      save.textContent='Download 555 inspection';
+      save.onclick=()=>downloadBlob(new Blob([JSON.stringify(report,null,2)],
+        {type:'application/json'}),'555-inspection.json');
+      return;
+    }
     if(model?.kind==='circuitjs_bipolar_inspection'){
       const report=model.inspection;
       const sourceHash=await digest(await file.arrayBuffer());

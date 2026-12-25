@@ -152,6 +152,17 @@ original file and rejects a reversed timing capacitor:
 node scripts/check_bipolar_circuitjs_browser.cjs http://127.0.0.1:3000/ /path/to/relaxosc.txt
 ```
 
+The [original CircuitJS 555 feedback drawing](https://github.com/pfalstad/circuitjs1/blob/602b43ac2c3b17ca7afcd6a2649ead84bec6054f/ts/public/circuits/555square.txt)
+also has a read-only report for the exact catalog source. **Download 555
+inspection** identifies the OUT-to-timing resistor and the disconnected
+DISCH pin. The report does not infer the topology of edited 555 drawings,
+run a simulation or produce an export. The [separate timing bench](evidence/external-profile-trial.md#original-555-with-resistive-output-feedback)
+shows why conventional 555 timing is not appropriate here.
+
+```sh
+node scripts/check_bipolar_circuitjs_browser.cjs http://127.0.0.1:3000/ /path/to/555square.txt timer
+```
+
 ## External drawings
 
 The [external check](../scripts/check_external_drawings.py) reads only sample images from these pinned revisions. It tests the CGS26 lookup and the passive geometry detector. Images are reduced to fit 1800 × 1800 pixels. TIFF is read offline for this comparison.
