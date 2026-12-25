@@ -75,6 +75,7 @@ def inspect(path, frequency_hz):
     if rank != 3 or np.min(np.abs(phasors)) <= 1e-9:
         raise ValueError("Input or output fundamental is not measurable.")
     residual = np.sqrt(np.mean((channels - design @ coefficients) ** 2, axis=0))
+    relative_residual = 100 * residual / (np.abs(phasors) / math.sqrt(2))
     ratio = phasors[1] / phasors[0]
     return {
         "scope": "uncalibrated_capture_analysis_only",
@@ -89,6 +90,8 @@ def inspect(path, frequency_hz):
         "in_vpp": float(2 * abs(phasors[0])),
         "out_vpp": float(2 * abs(phasors[1])),
         "residual_rms_v": dict(zip(HEADER[1:], map(float, residual), strict=True)),
+        "residual_to_fundamental_rms_pct": dict(
+            zip(HEADER[1:], map(float, relative_residual), strict=True)),
     }
 
 

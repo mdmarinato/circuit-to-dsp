@@ -42,6 +42,25 @@ class Gate6ScopeCsvTests(unittest.TestCase):
         self.assertEqual(result["csv_sha256"], hashlib.sha256(self.path.read_bytes()).hexdigest())
         self.assertEqual(result["acceptance"], "not_assessed")
 
+    def test_relative_residual_distinguishes_wrong_frequency_from_correct_one(self):
+        t = self.data[:, 0]
+        a = 2 * np.pi * 1700 * t  # Wrong tone; leakage still yields a plausible gain.
+        self.save(np.column_stack((t, .4 * np.cos(a), .2 * np.cos(a))))
+        result = inspect(self.path, self.F)
+        self.assertAlmostEqual(result["gain_db"], -6.0205999133, places=8)
+        self.assertGreater(min(result["residual_to_fundamental_rms_pct"].values()), 500)
+        self.assertEqual(result["acceptance"], "not_assessed")
+
+    def test_relative_residual_is_independent_of_channel_scale_and_dc(self):
+        t = self.data[:, 0]
+        a = 2 * np.pi * self.F * t
+        tone = np.cos(a) + .1 * np.sin(2 * a)
+        self.save(np.column_stack((t, .1 * tone + .2, .4 * tone - .5)))
+        result = inspect(self.path, self.F)
+        for channel in ("in_v", "out_v"):
+            self.assertAlmostEqual(result["residual_to_fundamental_rms_pct"][channel],
+                                   10, delta=.02)
+
     def test_separate_loopback_preserves_raw_and_wraps_corrected_phase(self):
         loopback = self.path.with_name("loopback.csv")
         t = self.data[:, 0]

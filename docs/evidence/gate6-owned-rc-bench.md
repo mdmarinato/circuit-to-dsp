@@ -143,7 +143,13 @@ python -m scripts.inspect_gate6_scope_csv capture.csv --frequency-hz 1999.8
 ```
 
 The reader reports the normalized CSV hash, uncalibrated gain/phase,
-peak-to-peak amplitudes, and per-channel fit residuals. It rejects malformed
+peak-to-peak amplitudes, and per-channel fit residuals in volts RMS and as a
+percentage of the fitted fundamental's RMS (peak amplitude divided by √2).
+This percentage makes it easier to spot a poor fit at different drive levels:
+a wrong tone can yield a plausible gain from leakage while most of the signal
+lies outside the fit. The percentage can exceed 100%; it is not a clipping
+detector, THD measurement, frequency estimator, or acceptance limit.
+The reader rejects malformed
 rows, nonfinite data, missing/duplicate samples, short or undersampled
 captures, and undefined fundamentals. The explicit `not_assessed` result
 is not a pass. Inspect clipping and residuals with the raw capture and
