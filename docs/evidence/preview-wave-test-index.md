@@ -98,3 +98,18 @@ The test defers the header read, cancels via Enter, and releases the
 deferred read. It then checks the normal legacy-specific KiCad XML
 guidance and confirms that a valid netlist opens next. This test uses
 an authored signature, not a KiCad schematic conversion or a media test.
+
+## Selected numerical Factory browser checks
+
+Run `python -m scripts.check_numeric_factory_browser --out /path/to/new-folder`
+from a clean checkout with KiCad CLI, ngspice, the locked Vult compiler,
+Chromium and Playwright. Set `CHROMIUM_PATH` for a non-default Chromium.
+The launcher runs the existing KiCad units, explicit port binding, and
+KiCad SPICE checks serially on both HTTP mounts. These compare downloaded
+Vult kernels to independent ngspice results, exercise the milli/mega
+mutant, and verify refusal and upload recovery behavior. The receipt
+binds the logs to a clean source before and after the run.
+
+The launcher fails on attempted media operations and does not run other
+Factory stages. It does not replace the Factory release checks or qualify
+a candidate for release or synchronization by itself.
