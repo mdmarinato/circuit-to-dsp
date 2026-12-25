@@ -465,3 +465,19 @@ python -m scripts.check_ecl_native_lab /path/to/pinned/circuitjs1 /path/to/eclos
 The second command returns a nonzero exit when the timing gate fails
 even if the numerical cases pass. Its receipt reports each pass
 separately rather than pooling away per-pass deadline misses.
+
+A separate POSIX C host removed Python and ctypes from the measurement
+path and ran the same per-rate deadline gate. It still missed one block
+at 48 kHz and four at 96 kHz on both clocks; 44.1 kHz passed this
+measurement. The empty clock bracket had no misses. The four overdue
+96 kHz blocks each made 8,704 exponential calls, the per-block median
+and well below the measured maximum of 11,264. Counts came from a
+separate linker-instrumented build with the same sampled probe sequence;
+they were not timed or used as a substitute for full numerical parity.
+This rules out Python overhead and an unusually high exponential count
+as necessary explanations for those observed misses. It does not
+isolate the remaining latency source or clear the original gate.
+
+```sh
+python -m scripts.check_ecl_native_clock
+```
