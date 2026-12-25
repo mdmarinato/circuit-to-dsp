@@ -119,3 +119,23 @@ oscillation, and dropping stored state would alter the initial phase.
 This is a numerical ideal reference for a previously refused external
 file. Edge timing from the original simulation engine and product DSP
 export remain unverified; this adds no Factory positive.
+
+### Asymmetric ideal reference control
+
+The same offline command also checks a separately authored RC circuit
+with +12/−8 V limits, a 30 kΩ feedback resistor, 10 kΩ to ground,
+12 kΩ timing resistance and 500 nF timing capacitance. Its two
+half-cycle lengths differ; the ideal switching thresholds are −2 and
++3 V. The one-quarter divider is intentional: a 1:1 divider cannot
+detect swapping its two resistors.
+
+At the same two ngspice step sizes the authored case measured about
+0.925 ms to the first rising edge and 159.038 Hz steady state. The
+maximum fine-step period error was 23 ns. Swapping only the divider
+resistors changed the measured period by over 17 ms. This is an
+ideal-rail model discrimination check, not validation of a native
+source importer, a finite op-amp or a DSP export.
+
+```sh
+python -m unittest discover -s tests -p test_bipolar_relaxation_reference.py
+```
