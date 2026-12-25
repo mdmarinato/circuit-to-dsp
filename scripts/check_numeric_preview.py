@@ -1,5 +1,6 @@
 """Run a selected, serial numerical preview regression and emit a Git-bound receipt."""
 
+from contextlib import redirect_stdout
 import json
 import platform
 import sys
@@ -10,19 +11,22 @@ from scripts.check_factory_release import ROOT, check_source_identity, source_st
 
 # Use explicit reviewed inputs; discovering all tests would run media checks.
 MODULES = (
-    "test_ardour_leveler_session", "test_bipolar_relaxation_reference",
+    "test_ardour_leveler_session", "test_attenuator_cli", "test_attenuator_model", "test_bipolar_relaxation_reference",
     "test_circuitjs", "test_circuitjs_bipolar_inspection", "test_circuitjs_bipolar_phase", "test_circuitjs_ecl_tank",
     "test_circuitjs_relaxation_engine", "test_circuitjs_timer_feedback", "test_circuitjs_timer_inspection", "test_circuitjs_vco_wrap", "test_compressor_spacing",
-    "test_easyeda_schematic_headers", "test_easyeda_stack_headers", "test_ecl_fixed_step", "test_ecl_native_clock", "test_ecl_native_lab", "test_ecl_ngspice_reference", "test_f540_two_tone", "test_factory_compressor_sampling", "test_factory_holdout_runner",
-    "test_gate6_capture_inventory", "test_http_intake_formats", "test_http_kicad",
-    "test_kicad_hierarchy", "test_kicad_spice_upload", "test_ltspice_asc_inventory", "test_ltspice_asy_inventory", "test_ltspice_tl072_duplicate", "test_numeric_preview",
+    "test_easyeda_schematic_headers", "test_easyeda_stack_headers", "test_ecl_fixed_step", "test_ecl_native_clock", "test_ecl_native_lab", "test_ecl_ngspice_reference", "test_f540_two_tone", "test_factory_compressor_sampling", "test_factory_holdout_runner", "test_factory_release_receipt",
+    "test_gate6_capture_inventory", "test_gate6_scope_csv", "test_http_intake_formats", "test_http_kicad",
+    "test_kicad_hierarchy", "test_kicad_passive_boundary", "test_kicad_pins", "test_kicad_spice_upload", "test_ltspice_asc_inventory", "test_ltspice_asy_inventory", "test_ltspice_tl072_duplicate",
+    "test_native_finite_opamp", "test_native_loaded_follower", "test_numeric_preview",
     "test_pdf_field_compare", "test_release_preflight", "test_second_order_precision",
     "test_that4301_input_bias", "test_that4301_rms_reference", "test_that4301_vca_reference",
-    "test_timer_trigger_window",
+    "test_t_feedback_oracle", "test_t_feedback_product", "test_timer_trigger_window", "test_verify_factory_receipt",
 )
 OMITTED = {
     "test_http_kicad.HttpKiCadTest.test_native_annotated_drive_matches_spice_export":
         "Generates a WAV as part of native drive export.",
+    "test_kicad_pins.PinAuditTests.test_bundled_schematics":
+        "Mixed bundled schematic audit invokes WAV diagnostics for nonlinear fixtures.",
 }
 
 
@@ -70,7 +74,8 @@ def run():
     sys.path.insert(0, str(ROOT / "tests"))
     loader = unittest.TestLoader()
     try:
-        with patch("wave.Wave_write.__init__", side_effect=AssertionError("No WAV generation")), \
+        with patch("wave.open", side_effect=AssertionError("No WAV input or generation")), \
+             patch("wave.Wave_write.__init__", side_effect=AssertionError("No WAV generation")), \
              patch("wave.Wave_read.__init__", side_effect=AssertionError("No WAV input")):
             loaded = loader.loadTestsFromNames(MODULES)
             if loader.errors:
@@ -99,7 +104,14 @@ def run():
     return receipt
 
 
-if __name__ == "__main__":
-    receipt = run()
+def main():
+    # Selected tests may print diagnostics (including mocked child results).
+    # Keep stdout machine-readable for consumers of the JSON receipt.
+    with redirect_stdout(sys.stderr):
+        receipt = run()
     print(json.dumps(receipt, indent=2))
-    raise SystemExit(receipt["status"] != "passed")
+    return int(receipt["status"] != "passed")
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

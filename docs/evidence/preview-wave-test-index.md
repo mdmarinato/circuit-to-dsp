@@ -47,3 +47,23 @@ on both ngspice 42 and 44.2. On ngspice 42 the largest output refinement
 difference was 25.748 µV (75 µV limit). This is a correction to the
 qualification reference, not a claim of physical or rendered-audio
 validation. A fresh Factory/Chromium run is required for this candidate.
+
+## Expanded numerical preview selection
+
+Run `python -m scripts.check_numeric_preview` on the exact clean checkout
+with the project dependencies, KiCad CLI, locked Vult compiler and
+libngspice. The expanded selection includes native finite-op-amp and
+loaded-follower comparisons, explicit passive contacts, the resistor-T
+feedback handoff, attenuator selection and provenance, scope CSV
+controls, and release-receipt validation. The runner records each selected
+test and declared omission; a skip, dirty tree, or source change does
+not count as success. Standard output is reserved for the JSON receipt;
+test diagnostics go to standard error.
+
+The bundled KiCad pin-audit method is grouped with media diagnostics
+for some of its fixtures. A guarded selection probe rejected those WAV
+calls before the writer could open a file. That exact mixed test method
+is excluded from this lane, in addition to the existing drive WAV
+omission. The six remaining KiCad pin-audit methods stay selected.
+This is not a replacement for the full Factory, browser, DAW or release
+gate.
