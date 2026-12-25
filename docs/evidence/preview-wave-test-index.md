@@ -84,3 +84,17 @@ HTTP mounts and the standalone document, the current circuit and its
 netlist text stay unchanged and the report never triggers a network
 request. This is a read-only Studio workflow, not a schematic
 conversion or a full browser qualification.
+
+## Cancel legacy schematic preflight
+
+Studio reads up to 96 bytes of a `.sch` file before detecting an old
+KiCad signature. That asynchronous read now belongs to the same
+cancellable operation as the rest of the import. Cancel leaves the
+current circuit and editor unchanged and returns keyboard focus to
+Convert. A late header cannot update the UI or submit the file.
+
+Run `python -m scripts.check_legacy_intake_cancel` against Chromium.
+The test defers the header read, cancels via Enter, and releases the
+deferred read. It then checks the normal legacy-specific KiCad XML
+guidance and confirms that a valid netlist opens next. This test uses
+an authored signature, not a KiCad schematic conversion or a media test.

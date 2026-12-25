@@ -2801,26 +2801,12 @@ async function openFile(file){
     return;
   }
   let type;
-  try{
-    if(isLegacySchematicName(file)){
-      const head=await file.slice(0,96).text();
-      if(version!==uploadVersion)return;
-      if(/^EESchema Schematic File Version [0-9]{1,3}\r?(?:\n|$)/.test(head))
-        throw Error(legacyKiCadMessage);
-    }
-    type=uploadType(file);
-  }catch(error){
-    if(version===uploadVersion)
-      setImportState('unsupported',error.message+' The previous circuit remains active.');
-    return;
-  }
   function stopImportPlayback(){
     stopLive();
     if(playing)$('#play').click();
     referenceAudio.pause();
     stopComparison();
   }
-  if(hostedStudio && type!=='text/plain' && type!==ltspiceAscType)stopImportPlayback();
   const request=new AbortController();
   pendingUpload=request;
   pendingUploadFile=file;
@@ -2828,6 +2814,20 @@ async function openFile(file){
   $('#import-progress').hidden=false;
   setImportState('analyzing','Analyzing '+file.name+'…');
   try{
+    try{
+      if(isLegacySchematicName(file)){
+        const head=await file.slice(0,96).text();
+        if(version!==uploadVersion || request.signal.aborted)return;
+        if(/^EESchema Schematic File Version [0-9]{1,3}\r?(?:\n|$)/.test(head))
+          throw Error(legacyKiCadMessage);
+      }
+      type=uploadType(file);
+    }catch(error){
+      if(version===uploadVersion && !request.signal.aborted)
+        setImportState('unsupported',error.message+' The previous circuit remains active.');
+      return;
+    }
+    if(hostedStudio && type!=='text/plain' && type!==ltspiceAscType)stopImportPlayback();
     const model=hostedStudio?await hostedGraph(file,type,request.signal):{netlist:await localNetlist(file,type)};
     if(version!==uploadVersion || request.signal.aborted)return;
     if(!hostedStudio){
