@@ -60,3 +60,50 @@ native netlist from the source tool, pin the control-to-main interconnect
 and the component/model versions, then compare with an independent
 electrical reference. Gerber archives and a partially visible connector
 do not establish that evidence. This does not close Gate 7 or Gate 8.
+
+## Native PCB header evidence, not a netlist
+
+The [EasyEDA Std PCB format](https://docs.easyeda.com/en/DocumentFormat/3-EasyEDA-PCB-File-Format/)
+gives the pad's net, pad number and layout coordinates as explicit fields.
+The [offline checker](../../scripts/check_easyeda_stack_headers.py)
+reads the already-pinned PCB JSON members without opening EasyEDA's cloud
+editor or joining nets. It selects two specified 1×10 through-hole headers
+per board, requires ten unique numbered pads, and records exact pad net
+labels. It compares corresponding numbers using explicit aliases (including
+`AGND` to `GND`), not an automatically chosen rotation or polarity.
+These are design metadata names, not proof that analog grounds are joined
+in a built module.
+
+| Design | Control → main | Matched same-number pads | Reverse-order mismatches (nets / coordinates) |
+| --- | --- | --- | --- |
+| Tom Yum | J2 → H1, upper | 10/10 | 4/10 · 10/10 |
+| Tom Yum | J3 → H2, lower | 10/10 | 8/10 · 10/10 |
+| Kra Pao | J1 → J1, upper | 10/10 | 8/10 · 10/10 |
+| Kra Pao | J2 → J2, lower | 10/10 | 8/10 · 10/10 |
+
+The worst same-number coordinate delta was 0.001 native layout units
+(Kra Pao lower); the declared comparison limit is 0.002. This is
+comparison in the published files' apparent shared drawing frame, not a
+mechanical tolerance or a validated physical mating direction. Reversing
+the numbers disagrees on **both** supply pads for all four pairs. Tom Yum
+has +12 V declared at pin 1 of the upper pair but at pin 10 of the lower
+pair; a blanket pin-1 power assumption is invalid even for one module.
+In Kra Pao the footprint fields specify male on control and female on
+main, but both carry the same supplier-part field `C57369`. Do not
+treat that field as proof of the actual mating parts.
+
+To reproduce, extract the one `1-PCB_*.json` member from each pinned
+control/main archive. The Tom Yum downloads contain one nested ZIP layer.
+Supply the JSON files in control-then-main order:
+
+```sh
+python -m scripts.check_easyeda_stack_headers tom-yum control-pcb.json main-pcb.json
+# Repeat with the Kra Pao files and profile "kra-pao".
+```
+
+Next obtain a trusted schematic netlist from the source tool (see
+[EasyEDA export options](https://docs.easyeda.com/en/Schematic/Export-NetList/)),
+verify all schematic pins against these pad records, and independently
+confirm the physical assembly and signal/reference-load conditions. No
+copper or physical continuity, netlist import, simulator output, or DSP
+export was established by this check.
