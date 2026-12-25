@@ -294,3 +294,23 @@ parameter binding, support for the model, or even net connectivity. The tool
 does not open dependencies, emit a netlist, run a simulation, or change the
 Studio conversion gate. The original drawings and their embedded model
 bodies are not redistributed here.
+
+The same tool can compare explicit symbol definitions without searching
+an LTspice install or opening model libraries. Supply the symbol name
+exactly as printed in the report and the corresponding file explicitly:
+
+```sh
+python -m scripts.inspect_ltspice_asc "Knee Control DRC.asc" \
+  --symbol 'star\ sign' 'star sign.asy' --symbol TL072 TL072.asy
+```
+
+Eight symbol definitions from the same pinned commit were checked. The
+22 `star\ sign` placements use a symbol with no declared pins or model
+attributes; they are not 22 missing electrical models. The 27 TL072
+placements do use a five-pin symbol whose default references the separate
+`TL072.sub` file. That file was not read or executed. The available
+definitions match the declared port counts for THAT2181A (8), 4305RMS
+(6), 4305VCA (7), THAT2180A (7), VCA824 (11), and the pot and exppot
+(3 each). This checks ordered pin declarations and arity, not the actual
+drawing connectivity or model binding. Other symbol instances remain
+unexamined. No source assets were added to the repository.

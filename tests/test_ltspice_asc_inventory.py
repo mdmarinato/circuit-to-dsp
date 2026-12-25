@@ -23,7 +23,7 @@ class LtspiceInventoryTest(unittest.TestCase):
         self.assertEqual(r["symbol_counts"], {"library\\gain cell": 1})
         self.assertEqual(r["explicit_x_instances"][0]["unique_name_matches"], ["gaincell"])
         self.assertEqual(r["embedded_subcircuit_declarations"], [
-            {"name": "gaincell", "line": 7, "text_line": 1},
+            {"name": "gaincell", "line": 7, "text_line": 1, "declared_port_count": 2},
         ])
         self.assertEqual(r["external_file_reference_directives"], [
             {"directive": "include", "line": 7, "text_line": 2},

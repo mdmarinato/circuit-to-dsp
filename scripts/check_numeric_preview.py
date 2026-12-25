@@ -15,7 +15,7 @@ MODULES = (
     "test_circuitjs_relaxation_engine", "test_circuitjs_timer_feedback", "test_circuitjs_timer_inspection", "test_circuitjs_vco_wrap", "test_compressor_spacing",
     "test_factory_compressor_sampling", "test_factory_holdout_runner",
     "test_gate6_capture_inventory", "test_http_intake_formats", "test_http_kicad",
-    "test_kicad_hierarchy", "test_kicad_spice_upload", "test_ltspice_asc_inventory", "test_numeric_preview",
+    "test_kicad_hierarchy", "test_kicad_spice_upload", "test_ltspice_asc_inventory", "test_ltspice_asy_inventory", "test_numeric_preview",
     "test_pdf_field_compare", "test_release_preflight", "test_second_order_precision",
     "test_that4301_input_bias", "test_that4301_rms_reference", "test_that4301_vca_reference",
     "test_timer_trigger_window",

@@ -30,6 +30,15 @@ def _decode(raw):
     return text.replace("\r\n", "\n").split("\n"), encoding
 
 
+def _port_count(words):
+    ports = []
+    for word in words:
+        if word.lower() in {"params:", "param:"} or "=" in word:
+            break
+        ports.append(word)
+    return len(ports)
+
+
 def inventory(raw):
     lines, encoding = _decode(raw)
     if len(lines) > MAX_ROWS or len(lines) < 3 or lines[0] != "Version 4" or not SHEET.fullmatch(lines[1]):
@@ -76,7 +85,8 @@ def inventory(raw):
                     name = (match[2] or "").split()
                     if not name or not IDENTIFIER.fullmatch(name[0]):
                         raise ValueError(f"Malformed subcircuit declaration at drawing line {line_number}.")
-                    embedded.append({"name": name[0], "line": line_number, "text_line": ordinal})
+                    embedded.append({"name": name[0], "line": line_number, "text_line": ordinal,
+                                     "declared_port_count": _port_count(name[1:])})
         else:
             raise ValueError(f"Unsupported drawing record at line {line_number}.")
     if not instances:
