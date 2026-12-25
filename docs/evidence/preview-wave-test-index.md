@@ -2,6 +2,8 @@
 
 For the later exact CI run and reproducing the subsequent local checks,
 see [Night validation: results and reproduction](night-validation-2026-12-24.md).
+The [pinned OpenCV raster review](raster-review-opencv-2026-12-25.md)
+records the later image/review-only results on the 25 December checkout.
 
 This index describes an earlier Circuit2DSP preview wave. The public baseline
 when this handoff was prepared was `28009073faa299764e88d120adfb9c54a6f7fa8a`.
