@@ -107,3 +107,40 @@ verify all schematic pins against these pad records, and independently
 confirm the physical assembly and signal/reference-load conditions. No
 copper or physical continuity, netlist import, simulator output, or DSP
 export was established by this check.
+
+## Native schematic flags versus the declared PCB pads
+
+The [schematic header checker](../../scripts/check_easyeda_schematic_headers.py)
+uses the four exact `1-Schematic_*.json` archive members and the matching
+four PCB members. It uses the documented
+[EasyEDA Std schematic records](https://docs.easyeda.com/en/DocumentFormat/2-EasyEDA-Schematic-File-Format/index.html):
+the numbered `P` pin anchor inside the selected `LIB` symbol, consecutive
+`W` wire vertices, literal `J` junctions, and the anchored `F` port/ground
+flag. A wire crossing without a junction does not create a connection.
+The check stops at local named paths; it does not merge disconnected
+components by matching text or infer links between sheets or boards.
+The only spelling aliases in this comparison are `+12v` → `+12V` and
+`-12v` → `-12V`.
+
+| Design | Schematic flag matches its corresponding PCB pad | Flags lost when interior junctions are ignored |
+| --- | --- | --- |
+| Tom Yum | 40/40 | 12 (6 control, 6 main) |
+| Kra Pao | 40/40 | 16 (8 control, 8 main) |
+
+Pins on the ground branches show why comparing labels by proximity or
+following only wire endpoints would be incomplete. The unjoined control
+leaves those flags unresolved, not reassigned. A separate synthetic
+crossing control distinguishes an unmarked crossing from a conflicting
+join. No coordinate tolerances or photos are used in this comparison.
+
+```sh
+python -m scripts.check_easyeda_schematic_headers tom-yum \
+  control-sch.json main-sch.json control-pcb.json main-pcb.json
+```
+
+Repeat with `kra-pao` and its own archive members. An audited header is not
+a complete netlist. KiCad 10.0.8's direct `sch export netlist` command
+refused the untouched EasyEDA project JSON; the supported GUI import route
+was not evaluated. This is neither an official EasyEDA netlist export
+nor proof of physical assembly, PCB copper routing, models, simulation
+or DSP export.
