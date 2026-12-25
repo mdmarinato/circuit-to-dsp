@@ -377,3 +377,24 @@ python -m scripts.check_circuitjs_ecl_tank /path/to/pinned/circuitjs1 /path/to/e
 These are numerical traces and an ideal frequency cross-check, not a
 transistor-level independent simulation, physical measurement, or DSP
 export. The upstream drawing is not redistributed.
+
+An independent ngspice check wires the transistor contacts from the source
+drawing and uses a charge-free NPN model with the drawing engine's default
+IS, forward/reverse beta and disabled junction storage. Saved inductor
+current and capacitor voltage are applied explicitly using UIC. The
+zero-storage control is cross-compared with CircuitJS Reset; it is not a
+copy of that simulator's internal reset protocol.
+
+Across the native-step, refined-step and zero-storage/reset pairs, the
+largest differences were 0.0121 Hz in late frequency, 0.773 mV in late
+peak-to-peak swing, and 0.160 ms in the first rising 0.3 V crossing. The
+refined ngspice result is 71.113 Hz and 1.193 V peak-to-peak. Its damped
+tank was 1.842 mV peak-to-peak. Swapping Q2's collector and base left late
+zero crossings near 71.172 Hz but reduced the late swing to 0.186 V and
+removed the late 0.3 V crossings. This is cross-simulator evidence for
+these explicit models and conditions, not general transistor-model
+parity, a DSP export, or a hardware result.
+
+```sh
+python -m scripts.check_ecl_ngspice_reference /path/to/pinned/circuitjs1 /path/to/eclosc.txt
+```
