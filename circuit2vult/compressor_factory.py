@@ -12,10 +12,17 @@ from .schmitt_factory import MAX_BYTES, number, positive
 
 NODE = r"[a-z0-9_]+"
 VALUE = r"[a-z0-9.+-]+"
-RECTIFIER = rf"v=abs\(v\(({NODE})\)\)"
-CURRENT = rf"i=max\(v\(({NODE})\)-v\(({NODE})\),0\)/({VALUE})"
-GAIN = rf"v=exp\(-({VALUE})\*ln\(max\(1,v\(({NODE})\)/({VALUE})\)\)\)"
-OUTPUT = rf"v=v\(({NODE})\)\*v\(({NODE})\)"
+# Allow only horizontal separator spaces; ngspice requires functions to
+# touch their opening parentheses. Never join characters within a token.
+H = r"[ \t]*"
+V = rf"v\({H}({NODE}){H}\)"
+RECTIFIER = rf"v{H}={H}abs\({H}{V}{H}\)"
+CURRENT = rf"i{H}={H}max\({H}{V}{H}-{H}{V}{H},{H}0{H}\){H}/{H}({VALUE})"
+GAIN = (
+    rf"v{H}={H}exp\({H}-{H}({VALUE}){H}\*{H}ln\({H}"
+    rf"max\({H}1{H},{H}{V}{H}/{H}({VALUE}){H}\){H}\){H}\)"
+)
+OUTPUT = rf"v{H}={H}{V}{H}\*{H}{V}"
 COMPRESSOR_STATE_DECLARATION = "typedef struct { double env, a, r; } CompressorState;"
 
 
@@ -34,14 +41,17 @@ class Compressor:
 def compile_compressor(data: bytes) -> Compressor:
     if not 0 < len(data) <= MAX_BYTES:
         raise ValueError("Expected a circuit of at most 8 KiB.")
-    lines = [row.lower().strip() for row in data.decode("ascii").splitlines()[1:]
+    text = data.decode("ascii").replace("\r\n", "\n")
+    if any((ord(char) < 32 and char not in "\n\t") or ord(char) == 127 for char in text):
+        raise ValueError("Unsupported control character in the compressor deck.")
+    lines = [row.lower().strip() for row in text.split("\n")[1:]
              if row.strip() and not row.lstrip().startswith("*")]
     if len(lines) != 7 or lines.pop() != ".end":
         raise ValueError("Expected six supported components followed by .end.")
 
     components = {}
     for line in lines:
-        m = re.fullmatch(rf"([bc][a-z0-9_]+)\s+({NODE})\s+({NODE})\s+([^\s]+)",
+        m = re.fullmatch(rf"([bc][a-z0-9_]+)[ \t]+({NODE})[ \t]+({NODE})[ \t]+(.+)",
                          line, re.ASCII)
         if not m or m[1] in components:
             raise ValueError("Unknown directive or duplicate/malformed component.")

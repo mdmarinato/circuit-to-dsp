@@ -13,12 +13,13 @@ from .compressor_factory import compile_compressor, emit_compressor_c
 
 RATE = 48000
 SECONDS = 2
-_RECT = re.compile(rb"^[ \t]*b[a-z_0-9]+[ \t]+[^ \t\r\n]+[ \t]+0[ \t]+v=abs\(v\(",
+_RECT = re.compile(rb"^[ \t]*b[a-z_0-9]+[ \t]+[^ \t\r\n]+[ \t]+0[ \t]+v[ \t]*=[ \t]*abs\([ \t]*v\(",
                    re.IGNORECASE | re.MULTILINE)
+_GAIN = re.compile(rb"\bv[ \t]*=[ \t]*exp\(", re.IGNORECASE)
 
 
 def is_compressor_candidate(data):
-    return bool(_RECT.search(data)) and b"v=exp(" in data.lower()
+    return bool(_RECT.search(data) and _GAIN.search(data))
 
 
 def demo_input():

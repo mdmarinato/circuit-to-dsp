@@ -5,7 +5,10 @@ full-wave rectifier, separate charge/discharge currents, detector capacitor,
 hard-knee gain law, and multiplication by the original signed input. It
 checks net incidence, current directions, and exact supported mathematical
 forms rather than matching a filename. Reordering components or consistently
-renaming nodes does not change the generated model. Extra components,
+renaming nodes does not change the generated model. Spaces and tabs around
+assignments, operators and arguments also preserve the model, with function
+names still immediately followed by their opening parenthesis. The parser
+does not join split numeric or node tokens. Extra components,
 expressions, arbitrary SPICE commands and unsupported ranges are rejected.
 
 ```sh
@@ -112,3 +115,14 @@ python3 scripts/check_compressor_plugin.py --source recognized-compressor.cir   
 
 This is a local CLAP loader and Pedalboard VST3 result, not physical
 hardware, commercial-model parity or validation in a DAW.
+
+### Text formatting regression
+
+The authored spacing variant is checked against the compact reference
+without generating previews. At 48 kHz, a 2,400-sample held-input transition
+produced identical detector and output samples in independent ngspice runs,
+and both inputs produced identical C99. The two Studio graph routes both
+dispatch the literal original bytes to the compressor compiler. Split
+function names, a space before a function's opening parenthesis, split
+values, directives and other non-grammar constructs remain unsupported.
+The variant is not an external compressor qualification.
