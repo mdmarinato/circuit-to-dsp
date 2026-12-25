@@ -91,3 +91,36 @@ physical defect or of behavior under the manufacturer's AC test circuit.
 The [gain and detector conditions](https://www.thatcorp.com/datashts/4301data.pdf#page=2)
 must be matched separately. Do not qualify a shared-temperature
 RMS–VCA assembly from these two component probes alone.
+
+### AC-coupled follow-up: the simulator's operating point matters
+
+A follow-up used the detector input coupling shown in
+[Figure 2](https://www.thatcorp.com/datashts/4301data.pdf#page=4): a 47 µF
+coupling capacitor, 10 kΩ input resistor, 2 MΩ timing resistor and
+10 µF timing capacitor. The two independent branches received 1.0 and
+0.1 V peak at 1 kHz. A series zero-volt probe measured the actual input
+current. Each run allowed 4 s for charging and checked the late output
+against an earlier 50 ms averaging window.
+
+```sh
+python -m scripts.check_that4301_rms_input_bias /path/to/THATMacroModels-Rev05.zip
+python -m scripts.check_that4301_rms_input_bias /path/to/THATMacroModels-Rev05.zip --isolate-nodeset
+python -m unittest discover -s tests -p 'test_that4301*.py'
+```
+
+At 27 °C the unhinted run showed 5.984 mV/dB and a late peak input-pin
+magnitude below 18 mV. At 55 °C the unhinted model retained the intended
+input-current ratio but settled with the input near −15.5 V and the
+detector scale collapsed to 0.0972 mV/dB. Halving the maximum step from
+15 to 7.5 µs retained this result. An ngspice `.nodeset` hint at the
+RMS input, with or without a timing-capacitor hint, instead selected a
+near-ground solution and restored approximately 6.54 mV/dB. A
+timing-capacitor-only hint did not restore it. These hints steer the
+numerical initialization; they add no physical bias component and do
+not identify which operating point a real device would select.
+
+Checking the control-output scale alone is insufficient. The receipt
+separately records the actual current ratio, input voltage, settled
+output and scale. The unhinted 55 °C case remains a failed control,
+not a pass rescued by a preset. This is evidence about the original
+macromodel under this test, not whole-compressor validation.
