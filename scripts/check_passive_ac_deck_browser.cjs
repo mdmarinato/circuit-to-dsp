@@ -1,12 +1,13 @@
-/* Opt-in browser check using the five original Hopexist/spice-lite decks. */
+/* Opt-in browser check using original upstream passive AC decks. */
 const assert = require('node:assert/strict');
 const {createHash} = require('node:crypto');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const {launchFactoryBrowser} = require('./factory_browser.cjs');
 
-const [url, input] = process.argv.slice(2);
-assert.ok(url && input, 'Pass the loopback origin and a directory with the original five .cir files.');
+const [url, input, suite = 'spice-lite'] = process.argv.slice(2);
+assert.ok(url && input && ['spice-lite', 'tutorial'].includes(suite),
+  'Pass the loopback origin, source directory and optional tutorial suite.');
 const origin = new URL(url);
 assert.ok(['127.0.0.1', 'localhost', '[::1]'].includes(origin.hostname), 'Loopback only.');
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -16,9 +17,11 @@ const inputHashes = {
   rl_highpass:'29e7cbc622349bb99fc5ffd7a347449d2aff8234a6f75b5d558cd58dee8f502d',
   rlc_bandpass:'54091da7104d7750a0c1901886fc76f44e650768faeae46da9e4e151783a3dec',
   sallen_key_lp:'b5cadf7001a296627b6ad087f2615e217d980dfc315b4a90c5dae241d85678ab',
+  'spicesharp-ac':'9357299ada9c0b779d96c6410efb15e7816c5b122783012c70b62fb5e7b0cca1',
+  'spice-ts-native-ac':'164a263885d1006f22a1eb5f71ad825dfd9dd9f5d682d3f6a3d235b15c56a87f',
 };
-const accepted = ['rc_lowpass', 'rl_highpass', 'rlc_bandpass'];
-const refused = ['sallen_key_lp', 'rc_discharge_uic'];
+const accepted = suite === 'tutorial' ? ['spicesharp-ac'] : ['rc_lowpass', 'rl_highpass', 'rlc_bandpass'];
+const refused = suite === 'tutorial' ? ['spice-ts-native-ac'] : ['sallen_key_lp', 'rc_discharge_uic'];
 
 async function check(browser, mount) {
   const page = await browser.newPage({acceptDownloads:true});
@@ -70,7 +73,10 @@ async function check(browser, mount) {
       const disclosure = page.locator('#graph-evidence');
       if (!(await disclosure.evaluate(node => node.open))) await disclosure.locator('summary').click();
       const notice = await page.locator('#graph-envelope').innerText();
-      assert.match(notice, /source .+ \(line 2\) and AC sweep \(line \d+\) were not run/);
+      const {test_source:source, ac_sweep:sweep} = graphReply.graph.native_spice;
+      const expectedLines = suite === 'tutorial' ? [3, 7] : [2, sweep.line];
+      assert.deepEqual([source.line, sweep.line], expectedLines);
+      assert.equal(notice, `Test source ${source.reference} (line ${source.line}) and AC sweep (line ${sweep.line}) were not run. Only the passive circuit was imported.`);
       const rows = await page.locator('#graph-sources li').allTextContents();
       assert.equal(rows.length, graphReply.graph.components.length);
       for (const [index, {origin}] of graphReply.graph.components.entries()) {

@@ -123,8 +123,14 @@ def is_passive_ac_test(data):
     if not 0 < len(data) <= MAX_BYTES:
         return False
     lines = data.removeprefix(b"\xef\xbb\xbf").splitlines()
-    return (len(lines) >= 5 and re.match(rb"[A-Za-z][A-Za-z-]{1,40}[ \t]", lines[0]) is not None
-            and re.match(rb"[Vv][A-Za-z0-9_]{1,31}[ \t]+", lines[1]) is not None)
+    if len(lines) < 5 or not re.match(rb"[A-Za-z][A-Za-z-]{1,40}[ \t]", lines[0]):
+        return False
+    source = next((row for line in lines[1:]
+                   if (row := line.strip(b" \t")) and not row.startswith(b"*")), b"")
+    # A titled voltage source alone also describes valid synth decks. Only
+    # select this parser when the input actually declares an AC analysis.
+    return (re.match(rb"[Vv][A-Za-z0-9_]{1,31}[ \t]+", source) is not None
+            and any(re.match(rb"[ \t]*\.ac[ \t]+", line, re.I) for line in lines[1:]))
 
 
 def _sweep_frequency(value):
@@ -149,30 +155,38 @@ def read_passive_ac_test(data):
     if (len(lines) > MAX_LINES or any(len(line) > 512 for line in lines)
             or any(ord(char) < 32 and char not in "\n\t" or ord(char) == 127 for char in text)):
         raise ValueError("The passive AC test deck is too large or contains control characters.")
-    source = lines[1].split()
-    if (not source or not _AC_TEST_SOURCE.fullmatch(source[0])
-            or [token.lower() for token in source[1:]] != ["in", "0", "dc", "0", "ac", "1"]):
-        raise ValueError("The passive AC test requires one zero-bias unit AC source from IN to 0.")
     end = len(lines) - 1
     while end > 1 and not lines[end].strip():
         end -= 1
-    sweep = lines[end - 1].lower().split()
-    if (lines[end].strip().lower() != ".end" or len(sweep) != 5 or sweep[:2] != [".ac", "dec"]
+    active = [index for index in range(1, end)
+              if (row := lines[index].strip()) and not row.startswith("*")]
+    if len(active) < 3 or lines[end].strip().lower() != ".end":
+        raise ValueError("Use a passive AC sweep and a final .end.")
+    source_index, sweep_index = active[0], active[-1]
+    source = lines[source_index].split()
+    tokens = tuple(token.lower() for token in source[3:])
+    unit_sources = {("dc", "0", "ac", "1"), ("0", "ac", "1"), ("ac", "1")}
+    if (not _AC_TEST_SOURCE.fullmatch(source[0])
+            or [token.lower() for token in source[1:3]] != ["in", "0"]
+            or tokens not in unit_sources):
+        raise ValueError("The passive AC test requires one zero-bias unit AC source from IN to 0.")
+    sweep = lines[sweep_index].lower().split()
+    if (len(sweep) != 5 or sweep[:2] != [".ac", "dec"]
             or not re.fullmatch(r"[1-9][0-9]{0,2}", sweep[2])):
-        raise ValueError("Use one literal .ac dec sweep immediately before the final .end.")
+        raise ValueError("Use one literal .ac dec sweep as the last active line before .end.")
     start, stop = map(_sweep_frequency, sweep[3:])
     if stop <= start:
         raise ValueError("The passive AC sweep must end above its start frequency.")
     title = lines[0]
     lines[0] = TITLE
-    lines[1] = lines[end - 1] = ""
+    lines[source_index] = lines[sweep_index] = ""
     graph = read_kicad_style_spice("\n".join(lines).encode("ascii"))
     if graph["native_spice"]["ports"]["in"].lower() != "in" or graph["native_spice"]["ports"]["return"] != "0":
         raise ValueError("Use the same IN and 0 nodes in the passive network and test source.")
     graph["native_spice"].update(
         format="passive_spice_ac_test", source_sha256=sha256(data).hexdigest(), title=title,
-        test_source={"line": 2, "reference": source[0], "role": "unit_ac_input_not_executed"},
-        ac_sweep={"line": end, "points_per_decade": int(sweep[2]), "start_hz": start, "stop_hz": stop},
+        test_source={"line": source_index + 1, "reference": source[0], "role": "unit_ac_input_not_executed"},
+        ac_sweep={"line": sweep_index + 1, "points_per_decade": int(sweep[2]), "start_hz": start, "stop_hz": stop},
     )
     for component in graph["components"]:
         component["origin"]["kind"] = "passive_spice_ac_test"

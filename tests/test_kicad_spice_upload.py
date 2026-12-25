@@ -3,6 +3,7 @@
 from hashlib import sha256
 from http.client import HTTPConnection
 from http.server import HTTPServer
+from pathlib import Path
 import json
 from threading import Thread
 import unittest
@@ -13,6 +14,8 @@ from circuit2dsp.circuit_graph import parse_text_netlist, to_netlist
 from circuit2dsp.converter import analyze_netlist
 from circuit2dsp.kicad_spice import read_kicad_style_spice
 from circuit2vult.automatic import read_components
+from circuit2vult.schmitt_factory import compile_profile
+from circuit2vult.timer_pair import compile_timer_pair
 
 
 RC = b".title KiCad schematic\nC1 /OUT GND 100n\nR1 /IN /OUT 10k\n.end\n"
@@ -70,6 +73,50 @@ class KiCadStyleSpice(unittest.TestCase):
                     original.replace(b".end", b".end\nR3 in out 1k")
                 ):
                     self.upload(mount + "/circuit-graph", raw, 422)
+
+    def test_passive_ac_zero_bias_shorthands_and_inert_gaps(self):
+        for source in ("0 AC 1", "AC 1", "DC 0 AC 1"):
+            original = ("Tutorial passives\n\n* Source follows\n"
+                        f"V1 in 0 {source}\nR1 in out 10k\nC1 out 0 100n\n"
+                        "\n.ac dec 5 10m 1k\n\n* Probe annotation only\n\n.end\n").encode()
+            for mount in ("", "/circuit2vult"):
+                with self.subTest(mount=mount, source=source), patch(
+                    "app.subprocess.run", side_effect=AssertionError("no deck execution")
+                ):
+                    view = json.loads(self.upload(mount + "/circuit-graph", original))
+                    audit = view["graph"]["native_spice"]
+                    self.assertEqual(audit["source_sha256"], sha256(original).hexdigest())
+                    self.assertEqual(audit["test_source"]["line"], 4)
+                    self.assertEqual(audit["ac_sweep"]["line"], 8)
+                    self.assertEqual([part["origin"]["line"] for part in view["graph"]["components"]], [5, 6])
+                    self.assertIn(b"filter_sample", self.upload(mount + "/convert", view["netlist"].encode()))
+                    self.upload(mount + "/convert", original, 422)
+                    for before, after in (
+                        (b".end", b".op\n.end"),
+                        (b".end", b"R2 in out 100\n.end"),
+                        (b"* Source follows", b".include other.cir"),
+                        (b"AC 1", b"AC 1 45"),
+                        (b"AC 1", b"AC 1 SIN(0 1 1k)"),
+                        (b"AC 1", b"AC 2"),
+                    ):
+                        self.upload(mount + "/circuit-graph", original.replace(before, after), 422)
+
+    def test_powered_oscillators_still_reach_typed_compilers(self):
+        fixtures = Path(__file__).resolve().parents[1] / "fixtures" / "factory"
+        cases = (
+            ("schmitt-oscillator.cir", "synth_artifacts", lambda raw: compile_profile(raw).frequency_hz),
+            ("two-timer-oscillator.cir", "timer_pair_artifacts", lambda raw: 1 / compile_timer_pair(raw).period),
+        )
+        for name, branch, frequency in cases:
+            source = (fixtures / name).read_bytes()
+            for mount in ("", "/circuit2vult"):
+                # Verify product dispatch and typed electrical parameters without a media preview.
+                with self.subTest(name=name, mount=mount), patch(
+                    "app." + branch, side_effect=lambda raw: {"frequency_hz": frequency(raw)}
+                ) as typed:
+                    reply = json.loads(self.upload(mount + "/circuit-graph", source))
+                    typed.assert_called_once_with(source)
+                    self.assertAlmostEqual(reply["frequency_hz"], frequency(source))
 
     def test_preserves_exact_bytes_lines_and_shared_native_labels(self):
         data=b"\xef\xbb\xbf\r\n"+RLC.replace(b"\n",b"\r\n")

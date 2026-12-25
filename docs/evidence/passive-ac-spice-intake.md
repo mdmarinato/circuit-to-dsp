@@ -2,9 +2,11 @@
 
 Server-backed Studio can open a bounded subset of standalone AC test decks
 without requiring a manual rewrite. The supported order is an ASCII title,
-one `Vname IN 0 DC 0 AC 1` test source, literal supported R/C/L rows (with
-optional full-line asterisk comments), a literal `.ac dec` sweep, then
-`.end`. The passive graph still requires IN, OUT and reference 0. A tested
+one zero-bias unit AC source (`DC 0 AC 1`, `0 AC 1`, or `AC 1`),
+literal supported R/C/L rows, a literal `.ac dec` sweep, then `.end`.
+Blank lines and full-line asterisk comments may separate these records.
+A declared AC analysis is required to select this importer; a voltage
+source alone must not intercept typed oscillator decks. The passive graph still requires IN, OUT and reference 0. A tested
 input must use the same IN and 0 identities in both the source and network.
 Values retain the original labels, line numbers and source digest. The test
 source and sweep are separately recorded in the graph audit.
@@ -69,3 +71,34 @@ The Sallen-Key and transient examples were refused on both mounts, left
 the last circuit active, and did not call conversion. No audio was played
 or recorded. This is a browser workflow check for the same five inputs,
 not a larger independent corpus or a hardware measurement.
+
+## Tutorial shorthand and oscillator dispatch
+
+The exact fenced deck from the MIT-licensed
+[SpiceSharp AC tutorial at fdeaf60](https://github.com/SpiceSharp/SpiceSharp/blob/fdeaf604eae5e4bd80b8c44464e38842c2fdbcdf/articles/tutorials/acanalysis.md)
+was refused before this change. It now opens on both mounts without editing
+the deck. The evidence shows its original test-source line 3 and sweep
+line 7, and both Vult downloads match the HTTP artifacts. Eight compiled
+response samples at bilinear-mapped frequencies differed from a separately
+written ngspice RC reference by at most `1.14e-8 dB` and `2.73e-8°`;
+a +20% resistor control differed by `1.58 dB` and `5.19°`.
+This example informed the syntax change; it is not blind holdout credit.
+No submitted SPICE commands were executed.
+
+The exact MIT
+[spice-ts native-literal benchmark at f5c1191](https://github.com/mfiumara/spice-ts/blob/f5c11910d533d6e33ed145d188100194ea5aef8d/benchmarks/ac-native-literals/rc.cir)
+remains refused: it uses a linear sweep, native numeric literals and a
+`.print` command. In Chromium, it did not replace the last valid circuit
+or request conversion. The two authored oscillator controls (switch-based
+Schmitt and ideal two-timer) previously intercepted by the passive test
+heuristic now reach their typed compilers on both mounts. The tests
+intercept preview generation; this is dispatch and model validation,
+not a new external synth pass.
+
+```sh
+# After obtaining the exact pinned tutorial Markdown and benchmark:
+sed -n '/^AC example$/,/^\.END$/p' acanalysis.md > spicesharp-ac.cir
+python -m scripts.check_neospice_rc --profile spicesharp spicesharp-ac.cir
+# With both original files under /path/to/cases, naming the benchmark spice-ts-native-ac.cir:
+node scripts/check_passive_ac_deck_browser.cjs http://127.0.0.1:3000/ /path/to/cases tutorial
+```
