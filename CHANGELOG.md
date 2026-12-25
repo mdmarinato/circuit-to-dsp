@@ -15,6 +15,15 @@ See the [consolidated preview status](docs/preview-status.md) for exact
 revisions, local-package boundaries and remaining verification.
 
 
+## 0.10.0-rc.4 · Release candidate
+
+- Keep the active circuit when a legacy KiCad read is canceled. Warn when a declared child sheet has no exported components.
+- Inspect LTspice drawings as metadata without treating them as verified wiring.
+- Refuse unresolved SPICE model files, subcircuits, and explicit initial conditions in flat import rather than silently dropping them.
+- Report normalized fit residuals for loaded-RC bench captures without claiming calibration.
+
+See the [candidate notes](downloads/v0.10.0-rc.4/README.md).
+
 ## 0.10.0-rc.3 · 2026-12-24
 
 - Preserve the active Studio circuit when an import is refused, and group examples in the circuit atlas.
