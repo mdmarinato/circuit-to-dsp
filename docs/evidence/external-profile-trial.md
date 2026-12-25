@@ -481,3 +481,25 @@ isolate the remaining latency source or clear the original gate.
 ```sh
 python -m scripts.check_ecl_native_clock
 ```
+
+Factoring the shared-emitter exponent cut the median wrapped
+`exp`/`expm1` calls per 64-frame block from 8,704 to 3,904 at all
+three rates. The same-host paired clock run alternated which build ran
+first across rates. Median thread CPU time dropped from 101–103 µs to
+62–63 µs per block. All six numerical ngspice comparisons and the
+split/reset checks still passed. Direct baseline/candidate comparison
+over the six runs differed by less than 10 fV at either voltage node.
+
+The deadline gate still failed: the optimized build had zero misses at
+44.1 kHz, two elapsed-only misses at 48 kHz, and two misses on both
+clocks at 96 kHz. In particular, the slowest 96 kHz elapsed block was
+1.627 ms against 0.667 ms. Lower median cost does not make the tail
+safe. This remains a lab optimization, not a Studio export.
+
+```sh
+python -m scripts.check_ecl_native_clock --compare-baseline
+```
+
+The paired command requires the pinned baseline commit in the local
+Git history, verifies its source digest before compiling, and reports
+both builds separately under the existing timing gate.

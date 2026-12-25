@@ -33,9 +33,12 @@ static int emitter_voltage(double tank, double *output)
     double a = -1.5, b = .5;
     double emitter = fmax(tank, 0.) - .58;
     const double reverse = diode(tank) + diode(-tank);
+    /* exp((tank - emitter)/VT) + exp(-emitter/VT): tank is fixed
+       across Newton iterations. Reuse the sum for value and slope. */
+    const double forward_scale = 1e-13 * (exp(tank / .025865) + 1);
     for (unsigned i = 0; i < 24; ++i) {
-        const double vbe1 = tank - emitter, vbe2 = -emitter;
-        const double forward = diode(vbe1) + diode(vbe2);
+        const double junction = forward_scale * exp(-emitter / .025865);
+        const double forward = junction - 2e-13 + 1e-12 * (tank - 2 * emitter);
         const double residual = (emitter + 5.2) / 4700 + reverse - 1.01 * forward;
         if (fabs(residual) < 1e-13) {
             *output = emitter;
@@ -44,7 +47,7 @@ static int emitter_voltage(double tank, double *output)
         if (residual > 0) b = emitter;
         else a = emitter;
         const double derivative = 1. / 4700 + 1.01 *
-            ((1e-13 / .025865) * (exp(vbe1 / .025865) + exp(vbe2 / .025865)) + 2e-12);
+            (junction / .025865 + 2e-12);
         const double next = emitter - residual / derivative;
         emitter = a < next && next < b ? next : (a + b) / 2;
     }

@@ -1,7 +1,9 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from scripts.check_ecl_native_clock import parse, report
+from scripts.check_ecl_native_clock import parse, pinned_baseline, report
 
 
 class NativeClockTest(unittest.TestCase):
@@ -31,3 +33,11 @@ class NativeClockTest(unittest.TestCase):
         evidence = report(overdue, counter, overhead, 48000)
         self.assertFalse(evidence["passed"])
         self.assertEqual(evidence["runs"][0]["cpu_miss_math_calls"], [30])
+
+    def test_rejects_unpinned_baseline_before_building(self):
+        with TemporaryDirectory() as folder, patch(
+            "scripts.check_ecl_native_clock.subprocess.check_output", return_value=b"unverified C source"
+        ):
+            with self.assertRaisesRegex(ValueError, "pinned ECL baseline"):
+                pinned_baseline(Path(folder))
+            self.assertFalse(list(Path(folder).iterdir()))

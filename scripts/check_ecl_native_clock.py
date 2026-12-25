@@ -15,6 +15,8 @@ from scripts.check_ecl_native_lab import FLAGS, SOURCE_C, BLOCK, BLOCKS, PASSES,
 
 HOST = SOURCE_C.with_name("ecl_clock_host.c")
 NATIVE_FLAGS = tuple(flag for flag in FLAGS if flag != "-shared")
+BASELINE_REV = "786db7935e8eba15ea1b7cb8571373a5089dfc06"
+BASELINE_HASH = "63723120fe30e794e76a231357c17faa1afdd6f1e2e17b1cbf482c492fc61935"
 
 
 def parse(raw):
@@ -49,6 +51,8 @@ def report(timed, counter, empty, rate):
         total = [row[2] + row[3] for row in counts]
         slow = max(range(BLOCKS), key=lambda i: real[i][1])
         wall, cpu = (clock_summary([row[j] for row in real], deadline) for j in (0, 1))
+        for stats, index in ((wall, 0), (cpu, 1)):
+            stats["p50_us"] = float(np.median([row[index] for row in real]) / 1000)
         repeats.append({
             "wall": wall, "thread_cpu": cpu,
             "empty_wall": clock_summary([row[0] for row in overhead], deadline),
@@ -64,29 +68,58 @@ def report(timed, counter, empty, rate):
                           for row in repeats for stats in (row["wall"], row["thread_cpu"]))}
 
 
-def run():
+def build(folder, name, code):
+    plain, instrumented = (folder / f"{name}-{mode}" for mode in ("plain", "count"))
+    for program, extra in ((plain, ()), (instrumented, ("-DCOUNT_MATH", "-Wl,--wrap=exp,--wrap=expm1"))):
+        subprocess.run(["cc", *NATIVE_FLAGS, *extra, str(HOST), str(code), "-o", str(program), "-lm"],
+                       check=True, timeout=30)
+    return plain, instrumented
+
+
+def pinned_baseline(folder):
+    root = SOURCE_C.parents[2]
+    path = SOURCE_C.relative_to(root).as_posix()
+    raw = subprocess.check_output(["git", "-C", str(root), "show", f"{BASELINE_REV}:{path}"], timeout=15)
+    if sha256(raw).hexdigest() != BASELINE_HASH:
+        raise ValueError("The pinned ECL baseline does not match.")
+    target = folder / "baseline.c"
+    target.write_bytes(raw)
+    return target
+
+
+def run(*, compare_baseline=False):
+    rates, old_rates, order = {}, {}, {}
     with TemporaryDirectory(prefix="ecl-clock-") as directory:
-        plain, instrumented = (Path(directory) / name for name in ("plain", "count"))
-        for program, extra in ((plain, ()), (instrumented, ("-DCOUNT_MATH", "-Wl,--wrap=exp,--wrap=expm1"))):
-            subprocess.run(["cc", *NATIVE_FLAGS, *extra, str(HOST), str(SOURCE_C), "-o", str(program), "-lm"],
-                           check=True, timeout=30)
+        folder = Path(directory)
+        candidate = build(folder, "candidate", SOURCE_C)
+        baseline = build(folder, "baseline", pinned_baseline(folder)) if compare_baseline else None
 
         def read(binary, rate, mode):
             return parse(subprocess.check_output([str(binary), str(rate), mode], text=True, timeout=60))
 
-        rates = {str(rate): report(read(plain, rate, "kernel"), read(instrumented, rate, "kernel"),
-                                   read(plain, rate, "empty"), rate) for rate in RATES}
+        for index, rate in enumerate(RATES):
+            by_candidate = [("candidate", candidate, rates)]
+            if baseline:
+                by_candidate.insert(index % 2, ("baseline", baseline, old_rates))
+            order[str(rate)] = [name for name, _, _ in by_candidate]
+            for _, (plain, instrumented), target in by_candidate:
+                target[str(rate)] = report(read(plain, rate, "kernel"), read(instrumented, rate, "kernel"),
+                                           read(plain, rate, "empty"), rate)
     return {"scope": "standalone clocks without Python call overhead; no general real-time qualification",
             "kernel_sha256": sha256(SOURCE_C.read_bytes()).hexdigest(),
             "host_sha256": sha256(HOST.read_bytes()).hexdigest(),
             "compiler": subprocess.check_output(["cc", "--version"], text=True).splitlines()[0],
-            "platform": platform.platform(), "flags": NATIVE_FLAGS, "rates": rates,
+            "platform": platform.platform(), "flags": NATIVE_FLAGS, "rates": rates, "order": order,
+            "baseline": {"git_revision": BASELINE_REV, "kernel_sha256": BASELINE_HASH, "rates": old_rates}
+                        if compare_baseline else None,
             "passed": all(row["passed"] for row in rates.values())}
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    evidence = run()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--compare-baseline", action="store_true")
+    args = parser.parse_args()
+    evidence = run(compare_baseline=args.compare_baseline)
     print(json.dumps(evidence, indent=2))
     raise SystemExit(not evidence["passed"])
 
