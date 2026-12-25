@@ -81,17 +81,22 @@ def exact_checkout(root, env):
         raise ValueError("Original drawing digest does not match.")
 
 
-def trace(root, source, env, *, reset=False):
+def run_trace(root, source, env, *, steps=STEPS, reset=False):
     loader = root / "ts/node_modules/tsx/dist/loader.mjs"
     if not loader.is_file():
         raise ValueError("Install the pinned CircuitJS1 dependencies in ts/ and cxx/tools/ first.")
     e = dict(env, RESET="1") if reset else env
-    run = subprocess.run(["node", "--import", str(loader), "tools/simtrace.ts", str(source), str(STEPS)],
+    run = subprocess.run(["node", "--import", str(loader), "tools/simtrace.ts", str(source), str(steps)],
                          cwd=root / "cxx", env=e, text=True, capture_output=True,
                          check=True, timeout=30)
-    result = summary(parse_trace(run.stdout, STEPS))
+    return run.stdout, parse_trace(run.stdout, steps)
+
+
+def trace(root, source, env, *, reset=False):
+    raw_trace, samples = run_trace(root, source, env, reset=reset)
+    result = summary(samples)
     return {"source_sha256": sha256(source.read_bytes()).hexdigest(),
-            "trace_sha256": sha256(run.stdout.encode()).hexdigest(), "explicit_reset": reset, **result}
+            "trace_sha256": sha256(raw_trace.encode()).hexdigest(), "explicit_reset": reset, **result}
 
 
 def unique_edit(raw, old, new):

@@ -177,3 +177,36 @@ low state** is consistent with the capacitor-only control, not with
 resetting the whole engine. This shows why a model must declare which
 saved states it preserves. It does not make the Circuit2DSP exporter
 accept the original or prove hardware equivalence.
+
+### Bipolar relaxation: startup agreement does not establish phase agreement
+
+Run the numeric comparison against the same pinned CircuitJS checkout and
+original drawing listed above:
+
+```sh
+python -m scripts.check_circuitjs_bipolar_phase /path/to/circuitjs1 /path/to/relaxosc.txt
+python -m unittest discover -s tests -p 'test_circuitjs_bipolar_phase.py'
+```
+
+The simulator runs the original unchanged and three step-only diagnostic
+copies. Over 120 ms all four traces show 27 complete transitions across
+±10 V. The ideal RC model predicts ascending and descending transitions
+from the saved capacitor voltage; the comparator pairs these by ordinal
+and polarity. Error is the distance to the enclosing simulator interval,
+not distance to a guessed exact switching time.
+
+| Simulator step | First edge distance | Maximum distance | Above one 48 kHz frame |
+| ---: | ---: | ---: | ---: |
+| 15.625 µs (original) | 12.84 µs | 725.91 µs | 26 of 27 |
+| 7.8125 µs | 5.03 µs | 311.85 µs | 25 of 27 |
+| 3.90625 µs | 5.03 µs | 108.73 µs | 23 of 27 |
+| 1.953125 µs | 1.12 µs | 54.04 µs | 17 of 27 |
+
+Using zero instead of the declared capacitor voltage in the model on the
+unchanged trace makes the first error 413.21 µs. This is a counterfactual
+model initialization, **not** the engine's Reset command. Refinement reduces
+the error but does not establish equivalence to either the original file's
+chosen simulation step or the most refined trace. A model that passes only
+a startup or frequency check can still miss later transitions. The comparison
+is numerical only; it does not render audio, qualify an export, or test
+hardware. Studio remains inspection-only for this profile.
