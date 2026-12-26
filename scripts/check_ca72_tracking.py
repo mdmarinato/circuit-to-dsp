@@ -28,7 +28,7 @@ def run(root, module):
     rows = []
     for ref in tracking_points(root):
         obs = native(libraries, ref["kbd_volts"], poly, historical=True,
-                     historical_resistor=True, octaves=OCTAVES[ref["range"]])
+                     historical_resistor=True, publisher_hold=True, octaves=OCTAVES[ref["range"]])
         rows.append({**ref, **obs, "publisher_hz": ref["hz"],
                      "error_cents": cents(obs["hz"], ref["hz"]),
                      "current_relative_error": obs["i_exp_a"] / ref["i_exp"] - 1})

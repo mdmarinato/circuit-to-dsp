@@ -48,7 +48,7 @@ x1 sum pos sum ramp buf saw tri rect width vp vn m5 m4 mm_vco
 vhold hold 0 -2
 shold ramp hold hctl 0 swhold
 vhctl hctl 0 pwl(0 1 1u 1 1.001u 0)
-.model swhold sw(vt=0.5 vh=0 ron=1 roff=1e14)
+.model swhold sw(vt=0.5 vh=0 ron={hold_ron} roff=1e14)
 .end
 """
 KEYS = (12, 24, 36)
@@ -76,12 +76,14 @@ def frequency(trace, stop):
             "completed_s": float(t[-1])}
 
 
-def native(libraries, kbd, poly, *, historical=False, historical_resistor=False, octaves=2):
+def native(libraries, kbd, poly, *, historical=False, historical_resistor=False,
+           octaves=2, publisher_hold=False):
     # Instantiate only pinned declarative libraries; control commands are authored here.
     template = BENCH
     if historical:
         template = "\n".join(line for line in template.split("\n") if not line.startswith("+ pr1="))
-    deck = template.format(libraries=libraries, kbd=kbd, rng=-5 - octaves * .29889300906405364,
+    deck = template.format(hold_ron="1m" if publisher_hold else "1", libraries=libraries,
+                           kbd=kbd, rng=-5 - octaves * .29889300906405364,
                            external_kohm=51.1 if historical_resistor else 50.5)
     spice = ctypes.CDLL(str(LIBNGSPICE))
     messages = []
