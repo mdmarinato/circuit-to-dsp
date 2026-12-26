@@ -40,3 +40,21 @@ using the Studio result as simulation evidence. If a part or its library
 explicitly declares an exclusion in the uploaded XML, Studio leaves the
 previous circuit active and offers inspection only. It does not choose
 which parts to remove or silently model an excluded part.
+
+For supported literal passive circuits, compare the two exports without
+executing either input:
+
+```sh
+python -m scripts.check_kicad_passive_pair design.xml design.cir
+```
+
+The report pins both file hashes and separates missing parts, exact decimal
+value differences and changes to shared net contacts. The helper does not
+guess why a part is missing. It recognizes IN, OUT and GND by their labels
+and maps unique internal nets by their component incidence, so KiCad's
+SPICE spelling of an internal net can differ. For a two-terminal passive,
+reversing its terminal order does not change incidence. The exit codes are
+0 for a match, 1 for a mismatch or ambiguity, and 2 for an unsupported input.
+This narrow offline check accepts no model cards, analysis controls, or
+subcircuits; a match does not prove that the files came from the same source
+revision, that hardware matches, or that the conversion sounds the same.

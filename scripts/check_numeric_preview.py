@@ -16,7 +16,7 @@ MODULES = (
     "test_circuitjs_relaxation_engine", "test_circuitjs_timer_feedback", "test_circuitjs_timer_inspection", "test_circuitjs_vco_wrap", "test_compressor_retrigger", "test_compressor_spacing", "test_connected_node_diagnostics", "test_diode_bias_incremental", "test_diode_reverse_reference",
     "test_easyeda_schematic_headers", "test_easyeda_stack_headers", "test_ecl_fixed_step", "test_ecl_native_clock", "test_ecl_native_lab", "test_ecl_ngspice_reference", "test_exponent_wdf", "test_external_altium_vco_study", "test_f540_two_tone", "test_floating_mixed_diode", "test_factory_compressor_sampling", "test_factory_holdout_runner", "test_factory_release_receipt",
     "test_gate6_capture_inventory", "test_gate6_scope_csv", "test_http_intake_formats", "test_http_kicad",
-    "test_kicad_hierarchy", "test_kicad_passive_boundary", "test_kicad_pins", "test_kicad_spice_upload", "test_ltspice_asc_inventory", "test_ltspice_asy_inventory", "test_ltspice_tl072_duplicate",
+    "test_kicad_hierarchy", "test_kicad_passive_boundary", "test_kicad_passive_pair", "test_kicad_pins", "test_kicad_spice_upload", "test_ltspice_asc_inventory", "test_ltspice_asy_inventory", "test_ltspice_tl072_duplicate",
     "test_native_finite_opamp", "test_native_loaded_follower", "test_numeric_preview", "test_owned_bjt_static", "test_loaded_bjt_dc", "test_f540_bjt_reference", "test_owned_jfet_feedthrough",
     "test_pdf_field_compare", "test_release_preflight", "test_second_order_precision", "test_spicelite_uic", "test_spice_dependency_dispatch",
     "test_that4301_input_bias", "test_that4301_rms_reference", "test_that4301_vca_reference",
