@@ -85,3 +85,29 @@ native J on six previously unused voltages (±15, ±45 and ±75 mV) at each of
 the three qualified gate biases. All 18 comparisons and KCL checks meet the
 same limits as the DC bench. This does not export the separate capacitor
 transient or establish a physical, sound, compressor or Studio claim.
+
+## Moving gate: external capacitive feedthrough holdout
+
+Run `python -m scripts.check_owned_jfet_feedthrough`. Extend only the authored
+transient fixture above: apply both +60 mV and −60 mV fixed input biases and
+add 1 nF from the driven gate to OUT. Keep the 100 nF grounded load and zero
+intrinsic JFET capacitances. A slope term appears in the OUT KCL:
+`(Cload + Cbridge) dVout/dt = Iresidual + Cbridge dVgate/dt`.
+The RK4 grid splits at gate ramp boundaries; the separate native ngspice
+deck stamps a literal capacitor between gate and OUT. Compare 16 fixed
+probes per bias without fitting or aligning. Native step limits are 0.2 and
+0.1 µs; analytical steps are 0.05 and 0.025 µs.
+
+| Result | −60 mV bias | +60 mV bias |
+| --- | ---: | ---: |
+| Worst OUT error vs. ngspice | 0.024 µV | 0.077 µV |
+| Worst native step-refinement difference | 0.068 µV | 0.226 µV |
+| Worst consecutive probe-interval charge error | 0.0018 pC | 0.0091 pC |
+| Worst OUT error with the 1 nF bridge grounded | 10.136 mV | 10.185 mV |
+
+Limits match the earlier transient's 2 µV voltage and 2 pC charge
+bounds, with a 1 µV refinement ceiling. Grounding the bridge keeps total
+OUT capacitance at 101 nF but must differ by at least 5 mV, isolating
+feedthrough from constant loading. This check covers a declared **external**
+capacitor only; it neither models intrinsic JFET charge nor validates a
+compressor, an untouched external schematic, physical hardware or DSP export.
