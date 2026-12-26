@@ -77,11 +77,15 @@ def frequency(trace, stop):
 
 
 def native(libraries, kbd, poly, *, historical=False, historical_resistor=False,
-           octaves=2, publisher_hold=False):
+           octaves=2, publisher_hold=False, op_only=False, reset_hint=False):
     # Instantiate only pinned declarative libraries; control commands are authored here.
     template = BENCH
     if historical:
         template = "\n".join(line for line in template.split("\n") if not line.startswith("+ pr1="))
+    if reset_hint:
+        if not op_only:
+            raise ValueError("Reset hint is for DC diagnostics only.")
+        template = template.replace("\n.end\n", "\n.nodeset v(x1.rst)=-0.9\n.end\n")
     deck = template.format(hold_ron="1m" if publisher_hold else "1", libraries=libraries,
                            kbd=kbd, rng=-5 - octaves * .29889300906405364,
                            external_kohm=51.1 if historical_resistor else 50.5)
@@ -112,12 +116,23 @@ def native(libraries, kbd, poly, *, historical=False, historical_resistor=False,
             cmd(f"source {net}")
             cmd("set numdgt=16")
             cmd("op")
-            cmd(f"wrdata {op} i(v.x1.vexp)")
+            if op_only:
+                cmd("unset wr_singlescale")
+                cmd(f"wrdata {op} v(ramp) i(vhold) @q.x1.q10[ic] i(v.x1.vexp)")
+            else:
+                cmd(f"wrdata {op} i(v.x1.vexp)")
             if not op.is_file():
                 raise ValueError("Native operating point missing: " + "\n".join(messages[-20:]))
-            current = float(np.loadtxt(op)[-1])
+            values = np.loadtxt(op)
+            if op_only and (values.shape != (8,) or not np.isfinite(values).all()):
+                raise ValueError("Incomplete held operating point.")
+            current = float(values[-1])
             if not 1e-8 <= current <= .001:
                 raise ValueError(f"Timing current out of bounds: {current}")
+            if op_only:
+                return {"ramp_v": float(values[1]), "hold_a": float(values[3]),
+                        "q10_a": float(values[5]), "i_exp_a": current,
+                        "bench_sha256": sha256(deck.encode()).hexdigest()}
             estimated = 0.01e-6 * 3.9 / current
             stop, step = estimated * 10, estimated / 400
             cmd(f"tran {step:.17g} {stop:.17g} 0 {step:.17g}")
