@@ -95,6 +95,7 @@ class TextNetlistTests(unittest.TestCase):
         inactive = b"\n.If (0)\nR2 out 0 1k\n.endif"
         for data, markdown, directive, line in (
             (base + inactive, False, ".if", 3),
+            (base + inactive.replace(b".If (0)", b".If(0)"), False, ".if", 3),
             (b"# Circuit\n```spice\n" + base + inactive + b"\n```", True, ".if", 5),
             (b".if (0)\n.netlist\n" + base + b"\n.end\n.endif", True, ".if", 1),
             (base + b"\n\t.ELSEIF (1)\nR2 out 0 1k", False, ".elseif", 3),

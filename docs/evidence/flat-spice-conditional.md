@@ -23,7 +23,8 @@ R2 out 0 1k
 ```
 
 The native operating point is **1.0 V** with the false condition and
-**0.5 V** with the resistor unconditional. This agrees with the DC
+**0.5 V** with the resistor unconditional. ngspice also accepts the compact
+form `.if(0)`; the importer reports its opening line too. This agrees with the DC
 open capacitor and equal-resistor divider calculations. The Studio
 control uses the same R/C network with implicit input and checks refusal
 on five endpoints under each HTTP mount. Unconditional input and a
