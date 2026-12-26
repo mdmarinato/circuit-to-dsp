@@ -59,3 +59,41 @@ The inventory also sees three other library blocks, not necessarily instantiated
 in the VCO 1 bench. No declared instance in the supplied library set lacked
 its named model or subcircuit arity. This does not establish dynamic behavior
 or validate the generated top-level simulator deck.
+
+## Numerical R8 check: absolute pitch remains unverified
+
+An independently written local bench used the five unchanged pinned libraries,
+publisher Folkman1973 trims and three published keyboard voltages. Its startup
+switch holds the ramp until about 1 µs, using the publisher's documented
+fixture convention. This is not the publisher's generated deck. It omits no
+declared library parts and does not run the publisher's code. Only numeric
+voltage traces were used, with the first two full crossing intervals skipped.
+The gate is ≤1 cent peak absolute frequency error, with a separate input control
+for the conventional but incorrect 1 V/octave keyboard scale.
+
+| Key | Publisher, ngspice 47 | Local ngspice 44.2 | Absolute offset |
+|---|---:|---:|---:|
+| 12 | 174.638 Hz | 181.846 Hz | +70.014 cents |
+| 24 | 349.126 Hz | 363.534 Hz | +70.010 cents |
+| 36 | 697.947 Hz | 726.752 Hz | +70.015 cents |
+
+The local runs completed. Ramp swing was 3.986–3.991 Vpp and the held two-octave
+interval differed by only 0.00018 cents. The wrong keyboard scale changed the
+high point by −62.23 cents relative to the same local bench. The timing-current
+operating point was already about 4.13% higher than the published reference at
+all three keys. An additional 24–27 °C scan at key 12 varied frequency only
+from 181.822 to 181.894 Hz; this is not evidence of the offset's cause.
+No pitch correction or model fitting was applied. Resolve the operating-point
+difference on the same simulator version and, if available, the exact emitted
+bench before testing pulse duty or claiming a match. This is an actual
+electrical simulation, not Studio DSP, an independent measured instrument,
+or a complete synth.
+
+Run `python -m scripts.check_ca72_r8_reference LIBRARY_DIRECTORY SPICE2POLY_MODULE`.
+The directory also needs the pinned tracking JSON. The runner checks the
+local 44.2 shared library and the exact `spice2poly.cm` module from
+[Debian's amd64 ngspice package](https://packages.debian.org/trixie/amd64/ngspice/download).
+The module enables the original 741 polynomial sources; the bare shared
+library alone refused them. This check can use a privately extracted module
+without installing a system package. The expected diagnostic exit for the
+recorded inputs is **1** (absolute pitch failed).
