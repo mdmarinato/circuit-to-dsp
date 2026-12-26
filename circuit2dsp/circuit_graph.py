@@ -143,6 +143,25 @@ def normalize_literal(literal, kind):
     return literal
 
 
+def _refuse_model_file(directive, line):
+    if directive in {".inc", ".include", ".lib"}:
+        raise ValueError(f"SPICE model file directive ({directive}) on line {line} is unsupported. "
+                         "Use a supported self-contained model or inspect the original in a SPICE simulator.")
+
+
+def check_model_file_directives(data):
+    """Report unresolved dependencies before choosing a typed text profile."""
+    # Invalid UTF-8 still belongs to the selected parser's ordinary diagnostic.
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return
+    for number, row in enumerate(text.splitlines(), 1):
+        fields = row.split(None, 1)
+        if fields:
+            _refuse_model_file(fields[0].lower(), number)
+
+
 def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
     """Normalize connectivity, keeping PDF coordinates or text line provenance."""
     # Refuse unsupported state and dependencies before projection, even
@@ -155,9 +174,8 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
         if fields and fields[0] in {".subckt", ".ends"}:
             raise ValueError(f"SPICE hierarchy ({fields[0]}) on line {number} is unsupported. "
                              "Use a verified flat netlist or inspect the original in a SPICE simulator.")
-        if fields and fields[0] in {".inc", ".include", ".lib"}:
-            raise ValueError(f"SPICE model file directive ({fields[0]}) on line {number} is unsupported. "
-                             "Use a supported self-contained model or inspect the original in a SPICE simulator.")
+        if fields:
+            _refuse_model_file(fields[0], number)
     model_card = any(re.match(r"\.model\b", value.lstrip(), re.I)
                      for _, _, _, value in _lines(text))
     blocks = list(islice(netlist_blocks(text), 2))

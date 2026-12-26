@@ -75,7 +75,9 @@ class CompressorUpload(unittest.TestCase):
             with patch("app.subprocess.run",side_effect=AssertionError("No uploaded deck execution")):
                 status,body=self.post(broken)
             self.assertEqual(status,422)
-            self.assertIn(b"Unsupported compressor",body)
+            expected = (b"SPICE model file directive" if b".include " in broken
+                        else b"Unsupported compressor")
+            self.assertIn(expected, body)
             self.assertNotIn(b"c_source",body)
 
     @unittest.skipUnless(shutil.which("cc"),"C compiler required")

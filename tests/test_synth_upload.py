@@ -103,7 +103,9 @@ class HttpSynthUpload(unittest.TestCase):
                     "app.subprocess.run", side_effect=AssertionError("No uploaded deck execution")):
                 status, data = self.post(bad)
                 self.assertEqual(status, 422, data)
-                self.assertTrue(data.startswith(b"Unsupported Schmitt oscillator: "))
+                expected = (b"SPICE model file directive" if b".include " in bad
+                            else b"Unsupported Schmitt oscillator: ")
+                self.assertTrue(data.startswith(expected), data)
                 self.assertNotIn(b"c_source", data)
                 self.assertNotIn(b"wav_sha256", data)
 

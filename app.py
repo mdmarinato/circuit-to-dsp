@@ -38,7 +38,7 @@ from circuit2vult import native_self_sensing_sw
 from circuit2vult.synth_upload import is_schmitt_candidate, synth_artifacts
 from circuit2vult.timer_pair import is_timer_pair
 from circuit2vult.timer_pair_audio import timer_pair_artifacts
-from circuit2dsp.circuit_graph import missing_models, parse_netlist, to_netlist
+from circuit2dsp.circuit_graph import check_model_file_directives, missing_models, parse_netlist, to_netlist
 from circuit2dsp.kicad_spice import (is_kicad_style_spice, is_passive_ac_test,
                                    read_passive_ac_test, read_uploaded_netlist)
 from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_graph, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
@@ -646,6 +646,8 @@ class ConverterHandler(BaseHTTPRequestHandler):
                         raise ValueError("This CircuitJS drawing is inspection only; no DSP export is available.")
                     self.reply_json(200, inspection)
                     return
+            if route == "/circuit-graph" and text_input and not markdown:
+                check_model_file_directives(data)
             if text_input and not markdown and is_passive_ac_test(data):
                 if route != "/circuit-graph":
                     raise ValueError("Open the passive AC test deck in Studio before exporting DSP.")
