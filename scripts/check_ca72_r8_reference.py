@@ -12,6 +12,12 @@ import numpy as np
 
 from scripts.check_ca72_vco_dependencies import PIN, run as audit
 
+HISTORICAL_PIN = {
+    **PIN,
+    "board1-osc23.lib": "cf6240761edf18463edb617697363bd3354b64d55fd2e4fc3893970e802b6f0c",
+    "board1-vco.lib": "6bce3921410c494a57c118c363a91a81a1b570ccc987e1ca7d0d29604548f7a9",
+    "mm-devices.lib": "a9a5c3823b9a9fc6173c04917c15739607b3031429514c5aa9bf369f2e90ad9b",
+}
 LIBNGSPICE = Path("/usr/lib/x86_64-linux-gnu/libngspice.so.0.0.12")
 LIBNGSPICE_SHA = "8b24e526865425243ee57efa9dcbdde99e7220393eb77a1ab863e849a2e0d761"
 POLY_SHA = "3401deb0ee1cf58fac01f50d550b81b449374928e3117050a520d564072ed7f0"
@@ -34,7 +40,7 @@ r12 bend sum 150k
 r21 tune sum 560k
 r27 kbd sum 51.1k
 r32 mod sum 51.1k
-r38 ext sum 50.5k
+r38 ext sum {external_kohm}k
 r43 rng sum 15k
 x1 sum pos sum ramp buf saw tri rect width vp vn m5 m4 mm_vco
 + r11=183.6307140684044 a8=0.13517804581320114 tc20=0.0035
@@ -70,9 +76,13 @@ def frequency(trace, stop):
             "completed_s": float(t[-1])}
 
 
-def native(libraries, kbd, poly):
+def native(libraries, kbd, poly, *, historical=False, historical_resistor=False):
     # Instantiate only pinned declarative libraries; control commands are authored here.
-    deck = BENCH.format(libraries=libraries, kbd=kbd, rng=-5 - 2 * .29889300906405364)
+    template = BENCH
+    if historical:
+        template = "\n".join(line for line in template.split("\n") if not line.startswith("+ pr1="))
+    deck = template.format(libraries=libraries, kbd=kbd, rng=-5 - 2 * .29889300906405364,
+                           external_kohm=51.1 if historical_resistor else 50.5)
     spice = ctypes.CDLL(str(LIBNGSPICE))
     messages = []
     callback = ctypes.CFUNCTYPE(ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_void_p)
@@ -133,24 +143,36 @@ def comparison(results, mutant_hz):
     }
 
 
-def run(root, module):
+def simulator_module(module):
     poly = module.read_bytes()
     if (sha256(poly).hexdigest() != POLY_SHA
             or sha256(LIBNGSPICE.read_bytes()).hexdigest() != LIBNGSPICE_SHA):
         raise ValueError("Unverified simulator library or polynomial module.")
-    # Use the same in-memory bytes that passed a second exact hash check.
-    audit(root)
+    return poly
+
+
+def pinned_libraries(root, pins):
     parts = []
-    for name, digest in PIN.items():
+    for name, digest in pins.items():
         content = (root / name).read_bytes()
         if sha256(content).hexdigest() != digest:
             raise ValueError(f"Changed input: {name}")
         parts.append(content.decode("utf-8"))
-    libraries = "\n".join(parts)
+    return "\n".join(parts)
+
+
+def tracking(root):
     upstream = (root / "vco1-tracking.json").read_bytes()
     if sha256(upstream).hexdigest() != TRACKING:
         raise ValueError("Unexpected publisher reference.")
-    points = {p["key"]: p for p in json.loads(upstream)["points"] if p["range"] == "R8"}
+    return {p["key"]: p for p in json.loads(upstream)["points"] if p["range"] == "R8"}
+
+
+def run(root, module):
+    poly = simulator_module(module)
+    audit(root)
+    libraries = pinned_libraries(root, PIN)
+    points = tracking(root)
     results = {}
     for key in KEYS:
         ref = points[key]
@@ -166,11 +188,62 @@ def run(root, module):
             **comparison(results, mutant["hz"])}
 
 
+def revision_check(cases):
+    """Require version match and the effect in both resistor-swap directions."""
+    matched = ("historical", "current_with_legacy_r38")
+    mismatched = ("current", "historical_with_current_r38")
+    errors = {}
+    for case in (*matched, *mismatched):
+        rows = cases[case]
+        if set(rows) != set(KEYS):
+            return False
+        errors[case] = [row["error_cents"] for row in rows.values()]
+        if not all(math.isfinite(e) for e in errors[case]):
+            return False
+    return (all(abs(e) <= MAX_ERROR_CENTS for name in matched for e in errors[name])
+            and all(e > MIN_MUTANT_ERROR_CENTS for name in mismatched for e in errors[name]))
+
+
+def compare_revisions(root, old_root, module):
+    poly = simulator_module(module)
+    audit(root)
+    libraries = pinned_libraries(root, PIN)
+    old_libraries = pinned_libraries(old_root, HISTORICAL_PIN)
+    points = tracking(root)
+    if tracking(old_root) != points:
+        raise ValueError("Historical tracking data differs.")
+    cases = {}
+    for name, historical, historical_resistor in (
+        ("current", False, False),
+        ("current_with_legacy_r38", False, True),
+        ("historical", True, True),
+        ("historical_with_current_r38", True, False),
+    ):
+        rows = {}
+        for key in KEYS:
+            ref = points[key]
+            obs = native(old_libraries if historical else libraries, ref["kbd_volts"], poly,
+                         historical=historical, historical_resistor=historical_resistor)
+            rows[key] = {**obs, "publisher_hz": ref["hz"],
+                         "error_cents": cents(obs["hz"], ref["hz"]),
+                         "current_relative_error": obs["i_exp_a"] / ref["i_exp"] - 1}
+        cases[name] = rows
+    return {"scope": "historical simulator-reference replay only; no product export or hardware",
+            "historical_revision": "c00f165bb1a5b847a032f0a00267aadb0bd6d340",
+            "current_revision": "04f58b08d8c4029564e02a8b245419433e22a618",
+            "r38_change_revision": "43458188802d13a604bacb29572e21ec5b5a1e77",
+            "tracking_sha256": TRACKING, "ngspice_sha256": LIBNGSPICE_SHA,
+            "spice2poly_sha256": POLY_SHA, "acceptance_limit_cents": MAX_ERROR_CENTS,
+            "cases": cases, "passed": revision_check(cases)}
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("data", type=Path)
     parser.add_argument("module", type=Path)
+    parser.add_argument("--historical", type=Path, help="Pinned original reference-revision files.")
     args = parser.parse_args()
-    report = run(args.data, args.module)
+    report = (compare_revisions(args.data, args.historical, args.module)
+              if args.historical else run(args.data, args.module))
     print(json.dumps(report, indent=2, allow_nan=False))
     raise SystemExit(0 if report["passed"] else 1)

@@ -97,3 +97,38 @@ The module enables the original 741 polynomial sources; the bare shared
 library alone refused them. This check can use a privately extracted module
 without installing a system package. The expected diagnostic exit for the
 recorded inputs is **1** (absolute pitch failed).
+
+## Cause isolated: the tracking fixture predates the external-input resistor change
+
+The same tracking JSON blob (`ba565d3e0e7b7e0e823b5290924ba435b4089b63`)
+already existed in the
+[original reference revision](https://github.com/idlefoundry/ca-72/tree/c00f165bb1a5b847a032f0a00267aadb0bd6d340).
+Its bench used 51.1 kΩ for R38. A subsequent
+[external-input calibration change](https://github.com/idlefoundry/ca-72/commit/43458188802d13a604bacb29572e21ec5b5a1e77)
+set R38 to 50.5 kΩ but did not replace that JSON. Although the source is at 0 V,
+the summing node is not; R38 still affects the converter's operating point.
+
+The same 44.2 simulator tested all four combinations at the original three R8
+points, holding all other settings fixed within each revision. Peak absolute
+pitch error and peak relative timing-current error versus the recorded 47 data:
+
+| Libraries and bench revision | R38 | Pitch | Timing current |
+|---|---:|---:|---:|
+| Current | 50.5 kΩ | 70.01456 cents | 4.13545% |
+| Current, diagnostic swap | 51.1 kΩ | 0.00091 cents | <0.00000001% |
+| Original | 51.1 kΩ | 0.00023 cents | 0% |
+| Original, reverse diagnostic swap | 50.5 kΩ | 70.01467 cents | 4.13545% |
+
+The original bench matches the recorded values at these three points without
+retuning. The resistor swap explains the offset in both directions; it is not
+a recommended change to the current model. The published historical data
+must not certify the newer revision. This result is neither a product DSP
+conversion nor a physical measurement, and does not qualify Gate 8.
+
+To reproduce, place the five libraries and tracking JSON from each exact
+revision in separate folders. Run
+`python -m scripts.check_ca72_r8_reference CURRENT_DIR SPICE2POLY_MODULE --historical ORIGINAL_DIR`.
+This checks all input hashes before simulation and exits 0 only if both
+matched cases meet the existing one-cent bound and both mismatched cases
+expose the offset. The original invocation without `--historical` is still
+expected to exit 1. No upstream tool or media was run.
