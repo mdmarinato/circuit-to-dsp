@@ -126,3 +126,27 @@ dispatch the literal original bytes to the compressor compiler. Split
 function names, a space before a function's opening parenthesis, split
 values, directives and other non-grammar constructs remain unsupported.
 The variant is not an external compressor qualification.
+
+## Detector retrigger holdout
+
+Run `python -m scripts.check_compressor_retrigger` for an independent
+matched-ZOH ngspice comparison of the authored model at 44.1, 48 and 96 kHz.
+The test uses a new sequence of fixed voltage steps, not the earlier burst
+sequence. After the +0.92 V plateau, −0.09 V starts release. A new +0.36 V
+step occurs while the detector is still near 0.653 V, so it must keep
+releasing. Only the next strong step, −0.88 V, exceeds its residual voltage
+and restarts attack.
+
+The C99 detector agreed with the native reference within 0.046 µV;
+the largest OUT error was 3.848 µV. Native refinement was below 0.147 µV
+at OUT. Choosing attack from an input up-edge alone instead of the relation
+between rectified input and detector voltage missed by at least 165.77 mV
+during the medium plateau. The error bounds remained at 200 µV for the
+envelope and 300 µV for OUT, with native refinement bounds of 50/75 µV.
+Unequal block sizes and complete polarity reversal left the detector
+identical, with the expected reversal of OUT. No fitting or time shift.
+
+This is numeric evidence for one held-voltage sequence on the authored
+feed-forward model. It is not an external sidechain port, hardware
+qualification, audio audition, cross-DAW verification, or proof of a
+different compressor circuit.
