@@ -503,3 +503,29 @@ python -m scripts.check_ecl_native_clock --compare-baseline
 The paired command requires the pinned baseline commit in the local
 Git history, verifies its source digest before compiling, and reports
 both builds separately under the existing timing gate.
+
+### Discrete compressor: exact drawing and waveform output commands
+
+The [Bosco de Rauglaudre, Titouan Bocquet and Gavin Mac Aonghusa project](https://github.com/bosco-drg/Analog-Compressor-Pedal/tree/7faae433960eb6cc527425becd38e866b9630e2f)
+provides an LTspice drawing and a KiCad schematic. This audit read only
+those two files. No upstream assets or recordings are bundled here;
+the repository root did not show an explicit reuse license. These are
+two source documents, not two verified copies of an as-built circuit.
+
+- [LTspice drawing](https://github.com/bosco-drg/Analog-Compressor-Pedal/blob/7faae433960eb6cc527425becd38e866b9630e2f/LTSpice/Circuit_complet_avec_Adaptation.asc):
+  SHA-256 `8ab3baefd7459d31b1551e2914b302cc89b46dea6a97a5e5392f2fa339ea4e60`.
+  The exact file has 38 symbol placements and two active waveform
+  output directives. The Studio now calls them out without executing
+  them or showing their arguments. They are not model-file imports
+  and are counted separately. Export remains refused.
+- [KiCad schematic](https://github.com/bosco-drg/Analog-Compressor-Pedal/blob/7faae433960eb6cc527425becd38e866b9630e2f/pedaleGuitareComp/pedaleGuitareComp.kicad_sch):
+  SHA-256 `1d69b49c08b26c060100a1b3f6eea39e6ceeafb7a6c9eb4c36cff81f5078c9ce`.
+  KiCad 10.0.8 exported 42 components, 30 nets and 98 contacts.
+  Studio preserved the topology for review but refused DSP at D1,
+  without substituting a diode or projecting a partial design.
+
+Use `python -m scripts.inspect_ltspice_asc` with the pinned drawing for
+the static counts, or `node scripts/check_bipolar_circuitjs_browser.cjs
+<loopback-server> <pinned-drawing> asc-wave` for the browser upload.
+No media was retrieved or rendered, no model library was resolved, and
+this is not compressor fidelity or a Gate 8 pass.

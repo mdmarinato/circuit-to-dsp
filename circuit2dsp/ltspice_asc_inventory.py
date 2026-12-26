@@ -127,10 +127,12 @@ def inventory(raw):
 def studio_inspection(raw):
     """Expose a metadata summary without echoing paths, labels or model bodies."""
     drawing = inventory(raw)
+    wave_count = drawing["directive_counts"].get("wave", 0)
+    wave_notice = "Waveform output commands were not run. " if wave_count else ""
     return {
         "kind": "ltspice_asc_inspection",
         "message": ("LTspice drawing inspected. No simulation or DSP export. "
-                    "Wiring and model binding were not verified. The previous circuit remains active."),
+                    f"{wave_notice}Wiring and model binding were not verified. The previous circuit remains active."),
         "inspection": {
             "scope": "ltspice_asc_metadata_only",
             "source_sha256": drawing["source_sha256"],
@@ -139,6 +141,7 @@ def studio_inspection(raw):
             "explicit_x_instances": len(drawing["explicit_x_instances"]),
             "embedded_subcircuits": len(drawing["embedded_subcircuit_declarations"]),
             "file_reference_directives": len(drawing["external_file_reference_directives"]),
+            **({"wave_output_directives": wave_count} if wave_count else {}),
             **{key: drawing[key] for key in ("symbol_definitions_loaded", "model_libraries_loaded",
                                              "connectivity_verified", "simulation_executed", "export_ready")},
         },

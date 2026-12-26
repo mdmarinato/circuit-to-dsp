@@ -15,6 +15,13 @@ DRAWING = (
 ).encode("cp1252")
 
 
+WITH_WAVE = DRAWING + (
+    'TEXT 0 30 Left 2 !.WaVe "private path.wav" 16 44.1k V(out)\\n'
+    '.wave another-private.wav 16 44.1k V(in)\r\n'
+    'TEXT 0 50 Left 2 ;.wave not-active.wav 16 44.1k V(out)\r\n'
+).encode()
+
+
 class LtspiceInventoryTest(unittest.TestCase):
     def test_source_and_metadata_stay_separate_from_connectivity(self):
         r = inventory(DRAWING)
@@ -90,6 +97,16 @@ class LtspiceStudioTest(unittest.TestCase):
                             self.assertEqual(report["source_sha256"], sha256(DRAWING).hexdigest())
                             self.assertEqual(report["file_reference_directives"], 1)
                             self.assertEqual(report["embedded_subcircuits"], 1)
+                            self.assertNotIn("wave_output_directives", report)
+                            wave_status, wave_raw = post(mount + "/circuit-graph", WITH_WAVE)
+                            self.assertEqual(wave_status, 200, wave_raw)
+                            self.assertNotIn(b".wav", wave_raw.lower())
+                            self.assertNotIn(b"private", wave_raw.lower())
+                            wave_report = json.loads(wave_raw)
+                            self.assertIn("Waveform output commands were not run", wave_report["message"])
+                            self.assertEqual(wave_report["inspection"]["wave_output_directives"], 2)
+                            self.assertFalse(wave_report["inspection"]["simulation_executed"])
+                            self.assertFalse(wave_report["inspection"]["export_ready"])
                             for key in ("simulation_executed", "export_ready", "connectivity_verified",
                                         "symbol_definitions_loaded", "model_libraries_loaded"):
                                 self.assertIs(report[key], False)

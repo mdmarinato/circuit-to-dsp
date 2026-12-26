@@ -18,7 +18,13 @@ const profiles = {
   asc: {
     filename:'Knee Control DRC.asc', kind:'ltspice_asc_inspection', download:'ltspice-inspection.json',
     hash:'f8321c039790753958857ae36ac4951e9b553ffdd59649e384877a0e27ec6041',
-    before:'Version 4', after:'Version 9', status:/200 symbol placements/,
+    before:'Version 4', after:'Version 9', status:/200 symbol placements/, symbolCount:200,
+    mimeType:'application/octet-stream', requestMime:'application/vnd.ltspice.asc',
+  },
+  'asc-wave': {
+    filename:'Circuit_complet_avec_Adaptation.asc', kind:'ltspice_asc_inspection', download:'ltspice-inspection.json',
+    hash:'8ab3baefd7459d31b1551e2914b302cc89b46dea6a97a5e5392f2fa339ea4e60',
+    before:'Version 4', after:'Version 9', status:/38 symbol placements/, symbolCount:38, waveCount:2,
     mimeType:'application/octet-stream', requestMime:'application/vnd.ltspice.asc',
   },
   timer: {
@@ -80,9 +86,16 @@ async function check(browser, mount, original, altered) {
     assert.equal(report.source_sha256,digest(original));
     assert.equal(report.export_ready,false);
     assert.equal(report.simulation_executed,false);
-    if(mode==='asc'){
+    if(profile.symbolCount){
       assert.equal(report.encoding,'Windows-1252 fallback');
-      assert.equal(report.symbol_instances,200);
+      assert.equal(report.symbol_instances,profile.symbolCount);
+
+      if(profile.waveCount){
+        assert.equal(report.wave_output_directives,profile.waveCount);
+        assert.match(status,/Waveform output commands were not run/);
+        assert.doesNotMatch(status,/\.wav\b/i);
+        assert.doesNotMatch(JSON.stringify(report),/\.wav\b/i);
+      }
       assert.equal(report.connectivity_verified,false);
       assert.equal(report.model_libraries_loaded,false);
     }
@@ -92,7 +105,7 @@ async function check(browser, mount, original, altered) {
     assert.equal(await net.inputValue(),prior);
     assert.equal(convertRequests,before);
     assert.equal(await page.locator('#save-graph').isVisible(),false);
-    if(mode==='asc'){
+    if(profile.symbolCount){
       const endpoint=new URL(mount+'circuit-graph',origin).href;
       await page.route(endpoint,async route=>{
         const upstream=await route.fetch();
@@ -112,9 +125,9 @@ async function check(browser, mount, original, altered) {
     assert.deepEqual(errors,[]);
     return {mount, browser:browser.version(), source_sha256:report.source_sha256,
       saturation_limits_v:report.saturation_limits_v, saved_capacitor_v:report.timing_capacitor?.saved_voltage_v,
-      symbol_instances:report.symbol_instances,
+      symbol_instances:report.symbol_instances, wave_output_directives:report.wave_output_directives,
       timing_feedback:report.timer?.timing_feedback, discharge_pin_connected:report.timer?.discharge_pin_connected,
-      negative_status:negative.status(), wrong_digest_rejected:mode==='asc' || undefined,
+      negative_status:negative.status(), wrong_digest_rejected:!!profile.symbolCount || undefined,
       convert_requests_during_inspection:0, prior_circuit_retained:true};
   } finally {
     await page.close();
