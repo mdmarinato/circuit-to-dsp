@@ -1,11 +1,10 @@
 """Read a narrow, non-executable KiCad-style passive SPICE export."""
 
-from decimal import Decimal
 from hashlib import sha256
 import math
 import re
 
-from circuit2dsp.circuit_graph import SCALE, parse_netlist, parse_text_netlist
+from circuit2dsp.circuit_graph import SCALE, canonical_scientific_value, parse_netlist, parse_text_netlist
 
 
 TITLE = ".title KiCad schematic"
@@ -15,7 +14,6 @@ MAX_LINES = 256
 REF = re.compile(r"[RCLrcl][0-9]+")
 NODE = re.compile(r"/?[A-Za-z0-9_][A-Za-z0-9_/()+.\-]*")
 VALUE = re.compile(r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:meg|[gkmunp])?", re.I)
-SCIENTIFIC_VALUE = re.compile(r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)e[+-]?[0-9]{1,3}", re.I)
 PORTS = {"/in":"in", "in":"in", "/out":"out", "out":"out",
          "/gnd":"0", "gnd":"0", "0":"0"}
 
@@ -23,13 +21,10 @@ PORTS = {"/in":"in", "in":"in", "/out":"out", "out":"out",
 def _canonical_value(value, line):
     if VALUE.fullmatch(value):
         return value
-    if len(value) <= 32 and SCIENTIFIC_VALUE.fullmatch(value):
-        number = Decimal(value)
-        if number > 0 and -18 <= number.adjusted() <= 12:
-            # Only fixed-point literals reach the existing graph, preserving the
-            # original exponent spelling separately in the source audit.
-            fixed = format(number, "f")
-            return fixed.rstrip("0").rstrip(".") if "." in fixed else fixed
+    fixed = canonical_scientific_value(value)
+    if fixed is not None:
+        # Original spelling remains in the source audit.
+        return fixed
     raise ValueError(f"Use a literal SPICE value within the supported range on line {line}.")
 
 

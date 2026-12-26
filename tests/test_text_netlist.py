@@ -45,6 +45,30 @@ class TextNetlistTests(unittest.TestCase):
                          [{"kind": "pdf_text", "line": 13, "page": 2},
                           {"kind": "pdf_text", "line": 14, "page": 2}])
 
+    def test_bounded_scientific_literals_match_decimal_graph_and_dsp(self):
+        scientific = "R1 in out 1E+3\nC1 out 0 1e-8"
+        fixed = "R1 in out 1000\nC1 out 0 0.00000001"
+        for deck, markdown, line in (
+            (scientific, False, 1),
+            (f"# Circuit\n```spice\n{scientific}\n```", True, 3),
+            (f".netlist\n{scientific}\n.end", False, 2),
+        ):
+            with self.subTest(markdown=markdown, line=line):
+                built = analyze_netlist(deck.encode(), markdown=markdown)
+                reference = analyze_netlist(fixed.encode())
+                self.assertEqual(built["source"], reference["source"])
+                self.assertEqual(to_netlist(built["graph"]), to_netlist(reference["graph"]))
+                self.assertEqual(built["graph"]["components"][0]["origin"]["line"], line)
+        for value in ("1e-18", "1e12", ".5e+1", "1E+003"):
+            with self.subTest(value=value):
+                self.assertEqual(parse_netlist(f"R1 in out {value}")["components"][0]["value"], float(value))
+
+    def test_scientific_literals_do_not_accept_expressions_or_outsize_values(self):
+        for value in ("1e-19", "1e13", "1e999", "1e0001", "0e4", "-1e-8",
+                      "1e3meg", "{1e3}", "1e3*2", ("1" * 29) + "e-24"):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "finite and positive"):
+                parse_netlist(f"R1 in out {value}")
+
     def test_multiple_and_malformed_blocks_are_refused(self):
         valid = "```spice\n" + DECK + "\n```"
         raw = ".netlist\n" + DECK + "\n.end"
@@ -196,6 +220,30 @@ class TextNetlistTests(unittest.TestCase):
                                         text=True, input=line * 12000,
                                         capture_output=True, timeout=5, check=False)
                 self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_local_http_scientific_component_values_export_same_netlist(self):
+        server = HTTPServer(("127.0.0.1", 0), ConverterHandler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            for mount in ("", "/circuit2vult"):
+                for deck, mime, status in (
+                    ("R1 in out 1e3\nC1 out 0 1e-8", "text/plain", 200),
+                    ("```spice\nR1 in out 1e3\nC1 out 0 1e-8\n```", "text/markdown", 200),
+                    ("R1 in out 1e13\nC1 out 0 1e-8", "text/plain", 422),
+                ):
+                    with self.subTest(mount=mount, mime=mime, status=status):
+                        with closing(HTTPConnection("127.0.0.1", server.server_port, timeout=5)) as connection:
+                            connection.request("POST", mount + "/netlist", deck.encode(), {"Content-Type": mime})
+                            reply = connection.getresponse()
+                            body = reply.read()
+                            self.assertEqual(reply.status, status, body)
+                            if status == 200:
+                                self.assertEqual(body, b".netlist\nr1 in out 1000\nc1 out 0 0.00000001\n.end")
+        finally:
+            server.shutdown()
+            thread.join(5)
+            server.server_close()
 
     def test_local_http_markdown_rejects_then_accepts_next_request(self):
         server = HTTPServer(("127.0.0.1", 0), ConverterHandler)

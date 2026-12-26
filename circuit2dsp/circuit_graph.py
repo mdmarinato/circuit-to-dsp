@@ -1,6 +1,7 @@
 """Netlist connectivity and device identities, independent of model availability."""
 
 from dataclasses import dataclass
+from decimal import Decimal
 from itertools import islice
 import math
 import re
@@ -18,6 +19,7 @@ DEVICE_PINS = {
 }
 DESIGNATOR = re.compile(r"(vr|[rclodqjm])[a-z0-9_]+")
 NODE = re.compile(r"[a-z0-9_]+")
+SCIENTIFIC_VALUE = re.compile(r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)e[+-]?[0-9]{1,3}", re.I)
 
 
 @dataclass(frozen=True)
@@ -125,6 +127,16 @@ def parse_text_netlist(text, *, markdown=False):
     return parse_netlist(text)
 
 
+def canonical_scientific_value(literal):
+    """Normalize a bounded exponent literal without accepting expressions or trailing scale."""
+    if len(literal) <= 32 and SCIENTIFIC_VALUE.fullmatch(literal):
+        number = Decimal(literal)
+        if number > 0 and -18 <= number.adjusted() <= 12:
+            fixed = format(number, "f")
+            return fixed.rstrip("0").rstrip(".") if "." in fixed else fixed
+    return None
+
+
 def normalize_literal(literal, kind):
     """Convert engineering labels to unambiguous SPICE scale factors."""
     unit = {"r": "ohm", "vr": "ohm", "c": "f", "l": "h"}[kind]
@@ -229,6 +241,7 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
                 raise ValueError(f"Invalid model name on line {line_number}.")
         elif kind != "o":
             literal = normalize_literal(line.split()[3], kind)
+            literal = canonical_scientific_value(literal) or literal
             value = re.fullmatch(r"(\d+(?:\.\d*)?|\.\d+)(meg|[gkmunp]?)", literal)
             if value:
                 magnitude = float(value[1]) * SCALE[value[2]]
