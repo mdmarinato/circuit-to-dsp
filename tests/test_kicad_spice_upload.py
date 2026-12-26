@@ -74,6 +74,42 @@ class KiCadStyleSpice(unittest.TestCase):
                 ):
                     self.upload(mount + "/circuit-graph", raw, 422)
 
+    def test_passive_ac_source_position_does_not_change_the_export(self):
+        prefix = b"Owned reordered RC sweep\n"
+        parts = [b"R1 in out 1k", b"C1 out 0 100n"]
+        source = b"Vtest in 0 DC 0 AC 1"
+        sweep = b".ac lin 3 1k 3k"
+        for mount in ("", "/circuit2vult"):
+            baseline = None
+            for index in range(3):
+                rows = parts[:index] + [source] + parts[index:]
+                raw = prefix + b"\n".join(rows + [sweep, b".end"])
+                with self.subTest(mount=mount, index=index), patch(
+                    "app.subprocess.run", side_effect=AssertionError("Unexpected deck execution")
+                ):
+                    view = json.loads(self.upload(mount + "/circuit-graph", raw))
+                    audit = view["graph"]["native_spice"]
+                    self.assertEqual(audit["source_sha256"], sha256(raw).hexdigest())
+                    self.assertEqual(audit["test_source"]["line"], index + 2)
+                    self.assertEqual(audit["ac_sweep"]["line"], 5)
+                    self.assertEqual([p["origin"]["line"] for p in view["graph"]["components"]],
+                                     [i + 2 for i in range(3) if i != index])
+                    self.assertEqual(view["netlist"], ".netlist\nr1 in out 1k\nc1 out 0 100n\n.end")
+                    rendered = self.upload(mount + "/convert", view["netlist"].encode())
+                    self.assertIn(b"filter_sample", rendered)
+                    if baseline is not None:
+                        self.assertEqual(rendered, baseline)
+                    baseline = rendered
+                    self.upload(mount + "/convert", raw, 422)
+                    for altered in (
+                        raw.replace(b"DC 0", b"DC 1"),
+                        raw.replace(b"AC 1", b"AC 2"),
+                        raw.replace(b"Vtest in 0", b"Vtest out 0"),
+                        raw.replace(sweep, b"Vextra in 0 AC 1\n" + sweep),
+                        raw.replace(sweep, b".include unknown.lib\n" + sweep),
+                    ):
+                        self.upload(mount + "/circuit-graph", altered, 422)
+
     def test_linear_and_octave_ac_sweeps_are_audited_but_never_run(self):
         prefix = b"Owned RC sweep\nV1 in 0 AC 1\nR1 in out 1k\nC1 out 0 100n\n"
         for mount in ("", "/circuit2vult"):

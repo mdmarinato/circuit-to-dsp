@@ -81,11 +81,15 @@ async function smoke(browser,mount){
   }
   assert.equal(conversions.length,beforeNegatives,"negative imports must not attempt /convert");
   let baseline=null;
-  for(const [name,sweep,key,points,stop] of [
-   ["ac-linear",".ac lin 3 1e3 3e3","points",3,3000],
-   ["ac-octave",".ac oct 2 1e3 4k","points_per_octave",2,4000],
+  for(const [name,sweep,key,points,stop,sourceLine] of [
+   ["ac-linear",".ac lin 3 1e3 3e3","points",3,3000,2],
+   ["ac-octave",".ac oct 2 1e3 4k","points_per_octave",2,4000,2],
+   ["ac-source-middle",".ac lin 3 1e3 3e3","points",3,3000,3],
+   ["ac-source-last",".ac lin 3 1e3 3e3","points",3,3000,4],
   ]){
-   const bytes=Buffer.from("Owned passive sweep\nV1 in 0 AC 1\nR1 in out 1k\nC1 out 0 100n\n"+sweep+"\n.end\n");
+   const rows=["R1 in out 1k","C1 out 0 100n"];
+   rows.splice(sourceLine-2,0,"V1 in 0 AC 1");
+   const bytes=Buffer.from(["Owned passive sweep",...rows,sweep,".end",""].join("\n"));
    assert.equal(await upload(name,bytes),200,name);
    await page.locator("#import-status[data-state=recognized]").waitFor();
    await page.locator("#t1").click();
@@ -96,10 +100,12 @@ async function smoke(browser,mount){
    await envelope.waitFor();
    const provenance=await envelope.innerText();
    assert.match(provenance,/AC sweep .* were not run/i);
+   assert.ok(provenance.includes("V1 (line "+sourceLine+")"));
    const graphDownload=page.waitForEvent("download");
    await page.locator("#save-graph").click();
    const graph=JSON.parse(fs.readFileSync(await (await graphDownload).path(),"utf8"));
    assert.equal(graph.native_spice.source_sha256,sha(bytes));
+   assert.equal(graph.native_spice.test_source.line,sourceLine);
    assert.deepEqual(graph.native_spice.ac_sweep,{line:5,[key]:points,start_hz:1000,stop_hz:stop});
    const pending=page.waitForEvent("download");
    await page.locator("#export").click();

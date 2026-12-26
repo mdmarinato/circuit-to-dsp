@@ -15,6 +15,12 @@ are labeled as points per decade, points per octave, or total linear points.
 Frequency bounds may use a standalone exponent literal or a SPICE scale
 suffix, not embedded notation such as `1k5`.
 
+The single AC source can appear before, between, or after the passive
+component records, but must precede the final sweep. Studio keeps its
+original source line in the audit. Moving the source does not change the
+canonical component network or its Vult output. Extra sources, other
+active devices, and unrecognized commands remain outside this profile.
+
 Studio **does not execute** the uploaded source or sweep; neither is copied
 to the projected circuit. The upload route builds the passive graph, and
 ordinary export operates on that recognized graph. It is not a generic

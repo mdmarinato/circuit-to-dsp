@@ -110,6 +110,7 @@ def read_kicad_style_spice(data):
 
 
 _AC_TEST_SOURCE = re.compile(r"v[a-z0-9_]{1,31}", re.I)
+_AC_PASSIVE_PREFIX = re.compile(rb"[RCLrcl][0-9]+[ \t]")
 _AC_FREQUENCY = re.compile(r"([0-9]+(?:\.[0-9]*)?|\.[0-9]+)(meg|[gkmunp])?", re.I)
 _AC_COUNTS = {"dec": "points_per_decade", "oct": "points_per_octave", "lin": "points"}
 
@@ -122,9 +123,12 @@ def is_passive_ac_test(data):
     if len(lines) < 5 or not re.match(rb"[A-Za-z][A-Za-z-]{1,40}[ \t]", lines[0]):
         return False
     source = next((row for line in lines[1:]
-                   if (row := line.strip(b" \t")) and not row.startswith(b"*")), b"")
+                   if (row := line.strip(b" \t")) and not row.startswith(b"*")
+                   and not _AC_PASSIVE_PREFIX.match(row)), b"")
     # A titled voltage source alone also describes valid synth decks. Only
     # select this parser when the input actually declares an AC analysis.
+    # Passive cards may precede the test source, but another active card
+    # cannot be skipped to find it.
     return (re.match(rb"[Vv][A-Za-z0-9_]{1,31}[ \t]+", source) is not None
             and any(re.match(rb"[ \t]*\.ac[ \t]+", line, re.I) for line in lines[1:]))
 
@@ -159,7 +163,12 @@ def read_passive_ac_test(data):
               if (row := lines[index].strip()) and not row.startswith("*")]
     if len(active) < 3 or lines[end].strip().lower() != ".end":
         raise ValueError("Use a passive AC sweep and a final .end.")
-    source_index, sweep_index = active[0], active[-1]
+    sweep_index = active[-1]
+    sources = [index for index in active[:-1]
+               if _AC_TEST_SOURCE.fullmatch(lines[index].split()[0])]
+    if len(sources) != 1:
+        raise ValueError("The passive AC test requires exactly one voltage source.")
+    source_index, = sources
     source = lines[source_index].split()
     tokens = tuple(token.lower() for token in source[3:])
     unit_sources = {("dc", "0", "ac", "1"), ("0", "ac", "1"), ("ac", "1")}
