@@ -57,6 +57,28 @@ class HttpKiCadTest(unittest.TestCase):
                 self.assertRegex(incomplete["message"], "1 declared child sheet.*no components")
                 self.assertIn("export again", incomplete["message"])
 
+    def test_disconnected_kicad_counts_are_not_reported_as_connected(self):
+        drawing = ET.fromstring(RC)
+        nets = drawing.find("./nets")
+        contacts = nets.findall("net/node")
+        nets.clear()
+        for index, contact in enumerate(contacts, 1):
+            ET.SubElement(nets, "net", code=str(index), name=f"isolated_{index}").append(contact)
+        disconnected = ET.tostring(drawing)
+        for mount in ("", "/circuit2vult"):
+            route = mount + "/circuit-graph"
+            with self.subTest(mount=mount):
+                with patch("app.inspect_attenuator", side_effect=AssertionError("No model preflight")):
+                    result = json.loads(self.upload(disconnected, 200, route))
+                self.assertEqual(set(result), {"native_topology", "message"})
+                self.assertEqual(result["native_topology"]["nets"], len(contacts))
+                self.assertEqual(result["native_topology"]["source_sha256"], sha256(disconnected).hexdigest())
+                self.assertIn("No two pin contacts share a net", result["message"])
+                self.assertIn("previous circuit remains active", result["message"])
+                followup = json.loads(self.upload(RC, 200, route))
+                self.assertIn("graph", followup)
+                self.assertIn("r1 in out 10k", followup["netlist"])
+
     def test_supported_upload_reports_same_bytes_and_loadable_graph(self):
         with patch("app.subprocess.run", side_effect=AssertionError("Do not invoke KiCad or helpers")):
             result = json.loads(self.upload(RC, 200))

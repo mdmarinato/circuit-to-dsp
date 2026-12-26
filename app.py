@@ -493,6 +493,16 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 model_request = kicad_attenuator_request(self.headers, digest)
                 if model_request is not None and port_bindings is not None:
                     raise ValueError("Do not combine generic ports and attenuator model selection.")
+                if (model_request is None and port_bindings is None
+                        and topology["nets"] == topology["pin_contacts"]):
+                    self.reply_json(200, {
+                        "native_topology": topology,
+                        "message": "No two pin contacts share a net in this KiCad export. "
+                                   "Verify the schematic wiring and matching symbol libraries, "
+                                   "then export XML again. No DSP model was generated; "
+                                   "the previous circuit remains active.",
+                    })
+                    return
                 try:
                     attenuator = inspect_attenuator(data)
                 except ValueError as exc:
