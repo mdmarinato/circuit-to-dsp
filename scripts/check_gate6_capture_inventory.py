@@ -43,18 +43,20 @@ def fingerprint(path):
 
 def check_capture_samples(path, expected_digest):
     """Use the existing readers; never infer the actual excitation frequency."""
-    from scripts.inspect_gate6_scope_csv import read_scope_capture
+    from scripts.inspect_gate6_scope_csv import read_scope_capture, voltage_samples_sha256
     from scripts.inspect_gate6_scope_step import inspect_capture
 
     capture = read_scope_capture(path)
-    raw, t, _, _, span, rate = capture
+    raw, t, vin, vout, span, rate = capture
     if sha256(raw).hexdigest() != expected_digest:
         raise ValueError("capture changed since inventory; rerun on a fixed folder")
+    samples_digest = voltage_samples_sha256(vin, vout)
     if path.name.startswith("step-"):
         step = inspect_capture(capture)
         return {"status": "step_metrics_readable", "sample_rate_hz": rate,
                 "samples": len(t), "span_s": span,
-                "out_rise_time_10_90_s": step["out_rise_time_10_90_s"]}
+                "out_rise_time_10_90_s": step["out_rise_time_10_90_s"],
+                "voltage_samples_sha256": samples_digest}
     nominal = 100 if path.name == "no-load-100hz.csv" else int(path.name.split("-")[1][:-2])
     # If even the fastest permitted frequency cannot yield 20 cycles,
     # this capture is definitely short. The full AC fit requires the
@@ -64,7 +66,8 @@ def check_capture_samples(path, expected_digest):
     if rate < 200_000 * (1 - 1e-8):
         raise ValueError("AC capture requires at least 200 ksample/s")
     return {"status": "inspect_with_measured_frequency", "nominal_frequency_hz": nominal,
-            "samples": len(t), "sample_rate_hz": rate, "span_s": span}
+            "samples": len(t), "sample_rate_hz": rate, "span_s": span,
+            "voltage_samples_sha256": samples_digest}
 
 
 def inventory(directory, *, check_samples=False):
@@ -110,10 +113,16 @@ def inventory(directory, *, check_samples=False):
                 passed[name] = check_capture_samples(directory / name, entry["sha256"])
             except (OSError, ValueError, csv.Error) as exc:
                 samples_invalid[name] = str(exc)
+        by_samples = defaultdict(list)
+        for name, report in passed.items():
+            by_samples[report["voltage_samples_sha256"]].append(name)
+        duplicates_samples = [names for names in by_samples.values() if len(names) > 1]
         result["capture_preflight"] = {
             "scope": "sample_axis_and_step_shape_preflight_only",
             "checked": len(present),
-            "all_required_trials_readable": len(passed) == len(expected) and not duplicates,
+            "all_required_trials_readable": (len(passed) == len(expected)
+                                             and not duplicates and not duplicates_samples),
+            "duplicate_voltage_samples": duplicates_samples,
             "readable": passed,
             "invalid": samples_invalid,
         }

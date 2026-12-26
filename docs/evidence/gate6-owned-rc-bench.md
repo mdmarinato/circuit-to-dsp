@@ -124,6 +124,9 @@ allowed frequency band. It does not use the filename as a measured
 frequency or calculate gain and phase; even a readable capture may be
 too short at its actual frequency. The step trials also go through the
 existing rising-step parser, including the required pre/post time window.
+The preflight also reports exact repeated IN/OUT voltage pairs under
+`duplicate_voltage_samples`, even when their CSV formatting or timestamps
+differ. Matching voltage arrays do not count as independent evidence.
 Exit 1 means at least one required file or sample preflight failed.
 A successful preflight still says `acceptance: not_assessed`. It does
 not validate clipping, calibration, actual drive level, repeatability or
@@ -142,7 +145,8 @@ not the nominal dial value (within 0.5% of a declared sweep point):
 python -m scripts.inspect_gate6_scope_csv capture.csv --frequency-hz 1999.8
 ```
 
-The reader reports the normalized CSV hash, uncalibrated gain/phase,
+The reader reports the normalized CSV hash, ordered voltage-pair hash,
+uncalibrated gain/phase,
 peak-to-peak amplitudes, and per-channel fit residuals in volts RMS and as a
 percentage of the fitted fundamental's RMS (peak amplitude divided by √2).
 This percentage makes it easier to spot a poor fit at different drive levels:
@@ -162,8 +166,10 @@ python -m scripts.inspect_gate6_scope_csv capture.csv --frequency-hz 1999.8 --lo
 
 The tool preserves both raw reports and hashes, subtracts loopback gain in
 dB, and wraps the corrected phase into [−180°, 180°). Byte-identical
-inputs are refused. A different hash is not proof of independent
-acquisition; record the hardware settings and provenance. The command
+inputs and identical ordered voltage pairs are refused. The pair check
+canonicalizes signed zero and ignores timestamps; it does not detect
+resampling, truncation or rounded voltage copies. A different hash is
+not proof of independence; record hardware settings and provenance. The command
 does not verify equal settings, clipping or calibration uncertainty, nor
 score the physical gate. Compare only qualified captures against the locked
 as-built model.

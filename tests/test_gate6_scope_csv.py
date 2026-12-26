@@ -9,7 +9,7 @@ import unittest
 
 import numpy as np
 
-from scripts.inspect_gate6_scope_csv import inspect
+from scripts.inspect_gate6_scope_csv import compare_loopback, inspect
 
 
 class Gate6ScopeCsvTests(unittest.TestCase):
@@ -95,6 +95,24 @@ class Gate6ScopeCsvTests(unittest.TestCase):
                 self.assertEqual(run.returncode, 1)
                 self.assertEqual(run.stdout, "")
                 self.assertIn(message, run.stderr)
+
+    def test_loopback_rejects_copied_samples_with_reformatted_or_rebased_time(self):
+        self.data[10, 2] = -0.0
+        self.save()
+        loopback = self.path.with_name("loopback.csv")
+        text = self.path.read_text()
+        for rebase in (False, True):
+            with self.subTest(rebase=rebase):
+                lines = [text.splitlines()[0]]
+                for row in text.splitlines()[1:]:
+                    t, vin, vout = map(float, row.split(","))
+                    if rebase:
+                        t += 1
+                    lines.append(f"{t!r},{vin!r},{vout + 0.0!r}")
+                loopback.write_bytes(("\r\n".join(lines) + "\r\n").encode())
+                self.assertNotEqual(self.path.read_bytes(), loopback.read_bytes())
+                with self.assertRaisesRegex(ValueError, "identical voltage samples"):
+                    compare_loopback(self.path, loopback, self.F)
 
     def test_wrong_header_and_invalid_numbers(self):
         self.save(header="time_ms,in_v,out_v")

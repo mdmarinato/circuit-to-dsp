@@ -71,6 +71,36 @@ class CaptureInventoryTest(TestCase):
                 report = inventory(path, check_samples=True)
             self.assertIn("changed", report["capture_preflight"]["invalid"][short_ac])
 
+    def test_sample_preflight_flags_rebased_copies_not_different_trials(self):
+        from unittest.mock import patch
+        import numpy as np
+
+        with TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            a, b, c = capture_names()[:3]
+            t = np.arange(40002) / 200000
+            vin = .2 * np.cos(200 * np.pi * t)
+            vout = .5 * vin
+            vout[0] = -0.0
+            copy = vout + 0.0
+            changed = copy.copy()
+            changed[-1] += 0.00001
+            for name, axis, out in ((a, t, vout), (b, t + 2, copy), (c, t, changed)):
+                np.savetxt(directory / name, np.column_stack((axis, vin, out)),
+                           fmt="%.17g", delimiter=",", header="time_s,in_v,out_v", comments="")
+            # Focus this check on a complete subset of the three declared repeats.
+            with patch("scripts.check_gate6_capture_inventory.capture_names", return_value=(a, b, c)):
+                report = inventory(directory, check_samples=True)
+            self.assertTrue(report["required_trial_files_complete"])
+            self.assertEqual(report["duplicate_bytes"], [])
+            preflight = report["capture_preflight"]
+            self.assertEqual(preflight["duplicate_voltage_samples"], [[a, b]])
+            self.assertFalse(preflight["all_required_trials_readable"])
+            self.assertEqual(set(preflight["readable"]), {a, b, c})
+            self.assertNotEqual(preflight["readable"][a]["voltage_samples_sha256"],
+                                preflight["readable"][c]["voltage_samples_sha256"])
+            self.assertEqual(report["acceptance"], "not_assessed")
+
     def test_ac_preflight_uses_allowed_frequency_band_without_claiming_fit(self):
         from scripts.check_gate6_capture_inventory import check_capture_samples
         from unittest.mock import patch
@@ -78,7 +108,7 @@ class CaptureInventoryTest(TestCase):
         digest = sha256(raw).hexdigest()
         name = "ac-100hz-800mvpp-r2.csv"
         with patch("scripts.inspect_gate6_scope_csv.read_scope_capture",
-                   return_value=(raw, (1, 2, 3), None, None, .1995, 200000.0)):
+                   return_value=(raw, (1, 2, 3), (1, 2, 3), (2, 3, 4), .1995, 200000.0)):
             report = check_capture_samples(Path(name), digest)
         self.assertEqual(report["nominal_frequency_hz"], 100)
         self.assertEqual(report["status"], "inspect_with_measured_frequency")

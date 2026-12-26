@@ -55,6 +55,14 @@ def read_scope_capture(path):
     return raw, t, vin, vout, span, sample_rate
 
 
+def voltage_samples_sha256(vin, vout):
+    """Identify exact ordered channel pairs independently of timestamps and CSV formatting."""
+    # The reader already verifies finiteness. Normalize signed zero and byte order.
+    pairs = np.column_stack((vin, vout)) + 0.0
+    canonical = np.ascontiguousarray(pairs, dtype="<f8")
+    return sha256(memoryview(canonical).cast("B")).hexdigest()
+
+
 def inspect(path, frequency_hz):
     if not math.isfinite(frequency_hz) or not any(
         abs(frequency_hz - nominal) <= 0.005 * nominal for nominal in FREQUENCIES
@@ -81,6 +89,7 @@ def inspect(path, frequency_hz):
         "scope": "uncalibrated_capture_analysis_only",
         "acceptance": "not_assessed",
         "csv_sha256": sha256(raw).hexdigest(),
+        "voltage_samples_sha256": voltage_samples_sha256(vin, vout),
         "frequency_hz": frequency_hz,
         "sample_rate_hz": float(sample_rate),
         "samples": len(t),
@@ -101,6 +110,8 @@ def compare_loopback(path, loopback, frequency_hz):
     calibration = inspect(loopback, frequency_hz)
     if capture["csv_sha256"] == calibration["csv_sha256"]:
         raise ValueError("Capture and loopback must be distinct acquisitions.")
+    if capture["voltage_samples_sha256"] == calibration["voltage_samples_sha256"]:
+        raise ValueError("Capture and loopback contain identical voltage samples; use distinct acquisitions.")
     phase_difference = capture["phase_deg"] - calibration["phase_deg"]
     return {
         "scope": "same_frequency_loopback_correction_only",
