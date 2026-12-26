@@ -194,6 +194,9 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
         if terminal_line is not None:
             raise ValueError(f"Active SPICE content after .end on line {terminal_line} "
                              f"(first extra record on line {line_number}). Use one circuit deck.")
+        if fields[0] == ".temp":
+            raise ValueError(f"SPICE operating temperature (.temp) on line {line_number} is unsupported. "
+                             "Use a SPICE simulator to preserve the specified temperature.")
         if fields[0] == ".end":
             terminal_line = line_number
         if fields[0].startswith("."):

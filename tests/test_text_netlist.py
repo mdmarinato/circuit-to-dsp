@@ -90,6 +90,22 @@ class TextNetlistTests(unittest.TestCase):
                     self.assertNotIn("not-loaded.lib", str(refused.exception))
         self.assertEqual(analyze_netlist(bare + b"\n* .include is a comment")["source"], baseline)
 
+    def test_flat_deck_cannot_silently_drop_operating_temperature(self):
+        bare = b"R1 in out 10k\nD1 out 0 DSI"
+        baseline = analyze_netlist(bare)["source"]
+        self.assertIn("27 C", baseline)
+        self.assertEqual(analyze_netlist(bare + b"\n* .temp 80")["source"], baseline)
+        for data, markdown, line in (
+            (bare + b"\r\n\t.TeMp 80\r\n.end", False, 3),
+            (b".netlist\n" + bare + b"\n.temp 27\n.end", False, 4),
+            (b"# Circuit\n```spice\n" + bare + b"\n.temp 27 80\n```", True, 5),
+            (DECK.encode() + b"\n.temp 80", False, 3),
+        ):
+            with self.subTest(data=data), self.assertRaisesRegex(
+                ValueError, rf"temperature .* on line {line}\b"
+            ):
+                analyze_netlist(data, markdown=markdown)
+
     def test_flat_deck_rejects_active_records_after_end(self):
         controls = ("R2 out 0 1k", ".temp 27", ".end", "+ continuation")
         for line in controls:
@@ -122,14 +138,17 @@ class TextNetlistTests(unittest.TestCase):
             subckt = ".subckt filter in out\n" + DECK + "\n.ends filter\n.end"
             for mount in ("", "/circuit2vult"):
                 include = DECK + '\n.include "not-loaded.lib"'
+                thermal = "R1 in out 10k\nD1 out 0 DSI\n.temp 80\n.end"
                 post_end = DECK + "\n.end\nR2 out 0 1k"
                 for route in ("/circuit-graph", "/analyze", "/convert", "/netlist", "/wdf"):
                     for deck, diagnostic in ((subckt, b"hierarchy"), (include, b"model file"),
-                                             (post_end, b"after .end")):
+                                             (post_end, b"after .end"), (thermal, b"temperature")):
                         with self.subTest(mount=mount, route=route, diagnostic=diagnostic):
                             status, reply = post(mount + route, deck)
                             self.assertEqual(status, 422, reply)
                             self.assertIn(diagnostic, reply)
+                            if diagnostic == b"temperature":
+                                self.assertIn(b"(.temp) on line 3", reply)
                             self.assertNotIn(b"not-loaded.lib", reply)
                 status, reply = post(mount + "/circuit-graph", DECK)
                 self.assertEqual(status, 200, reply)
