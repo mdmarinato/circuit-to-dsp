@@ -1,4 +1,4 @@
-/* Real browser round-trip for exact KiCad CLI SPICE exports. */
+/* Real browser round-trip for KiCad SPICE exports and owned passive AC decks. */
 const assert=require("node:assert/strict");
 const {createHash}=require("node:crypto");
 const fs=require("node:fs");
@@ -80,6 +80,35 @@ async function smoke(browser,mount){
    results.rejected.push({name,status:response,message,input_sha256:sha(bytes)});
   }
   assert.equal(conversions.length,beforeNegatives,"negative imports must not attempt /convert");
+  let baseline=null;
+  for(const [name,sweep,key,points,stop] of [
+   ["ac-linear",".ac lin 3 1e3 3e3","points",3,3000],
+   ["ac-octave",".ac oct 2 1e3 4k","points_per_octave",2,4000],
+  ]){
+   const bytes=Buffer.from("Owned passive sweep\nV1 in 0 AC 1\nR1 in out 1k\nC1 out 0 100n\n"+sweep+"\n.end\n");
+   assert.equal(await upload(name,bytes),200,name);
+   await page.locator("#import-status[data-state=recognized]").waitFor();
+   await page.locator("#t1").click();
+   const disclosure=page.locator("#graph-evidence");
+   await disclosure.waitFor();
+   if(!(await disclosure.evaluate(el=>el.open)))await disclosure.locator("summary").click();
+   const envelope=page.locator("#graph-envelope");
+   await envelope.waitFor();
+   const provenance=await envelope.innerText();
+   assert.match(provenance,/AC sweep .* were not run/i);
+   const graphDownload=page.waitForEvent("download");
+   await page.locator("#save-graph").click();
+   const graph=JSON.parse(fs.readFileSync(await (await graphDownload).path(),"utf8"));
+   assert.equal(graph.native_spice.source_sha256,sha(bytes));
+   assert.deepEqual(graph.native_spice.ac_sweep,{line:5,[key]:points,start_hz:1000,stop_hz:stop});
+   const pending=page.waitForEvent("download");
+   await page.locator("#export").click();
+   const source=fs.readFileSync(await (await pending).path());
+   assert.match(source.toString(),/fun filter_sample/);
+   if(baseline)assert.deepEqual(source,baseline,"Changing a non-executed sweep must not change DSP");
+   baseline=source;
+   results.accepted.push({name,input_sha256:sha(bytes),vult_sha256:sha(source),provenance});
+  }
   assert.deepEqual(errors,[]);
   fs.writeFileSync(path.join(destination,"result.json"),JSON.stringify(results,null,2)+"\n");
   console.log(JSON.stringify(results,null,2));

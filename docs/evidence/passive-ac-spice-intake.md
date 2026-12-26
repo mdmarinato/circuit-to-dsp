@@ -3,13 +3,17 @@
 Server-backed Studio can open a bounded subset of standalone AC test decks
 without requiring a manual rewrite. The supported order is an ASCII title,
 one zero-bias unit AC source (`DC 0 AC 1`, `0 AC 1`, or `AC 1`),
-literal supported R/C/L rows, a literal `.ac dec` sweep, then `.end`.
+literal supported R/C/L rows, a literal `.ac dec`, `.ac oct`, or `.ac lin`
+sweep, then `.end`.
 Blank lines and full-line asterisk comments may separate these records.
 A declared AC analysis is required to select this importer; a voltage
 source alone must not intercept typed oscillator decks. The passive graph still requires IN, OUT and reference 0. A tested
 input must use the same IN and 0 identities in both the source and network.
 Values retain the original labels, line numbers and source digest. The test
-source and sweep are separately recorded in the graph audit.
+source and sweep are separately recorded in the graph audit. Sweep counts
+are labeled as points per decade, points per octave, or total linear points.
+Frequency bounds may use a standalone exponent literal or a SPICE scale
+suffix, not embedded notation such as `1k5`.
 
 Studio **does not execute** the uploaded source or sweep; neither is copied
 to the projected circuit. The upload route builds the passive graph, and
@@ -87,8 +91,8 @@ No submitted SPICE commands were executed.
 
 The exact MIT
 [spice-ts native-literal benchmark at f5c1191](https://github.com/mfiumara/spice-ts/blob/f5c11910d533d6e33ed145d188100194ea5aef8d/benchmarks/ac-native-literals/rc.cir)
-remains refused: it uses a linear sweep, native numeric literals and a
-`.print` command. In Chromium, it did not replace the last valid circuit
+remains refused: its embedded frequency literals and `.print` command
+are outside this profile, even though linear sweeps are now recognized. In Chromium, it did not replace the last valid circuit
 or request conversion. The two authored oscillator controls (switch-based
 Schmitt and ideal two-timer) previously intercepted by the passive test
 heuristic now reach their typed compilers on both mounts. The tests
@@ -168,3 +172,19 @@ name can match a built-in idealized model while the external library
 actually defines different parameters. The diagnostic shows the directive
 and line, without opening the target or printing its path. An explicit
 built-in model in a self-contained input is unchanged.
+
+
+## Linear and octave controls
+
+Owned ngspice decks with a 1 kΩ / 100 nF RC network gave 1/2/3 kHz
+for `.ac lin 3 1e3 3e3`, and five points from 1 to 4 kHz for
+`.ac oct 2 1e3 4e3`. The magnitude agreed with the RC equation
+within 2e-16 at all eight points. In the installed ngspice, the separate
+owned probe `.ac lin 3 1k5 3k5` used 1 and 3 kHz as endpoints rather
+than 1.5 and 3.5 kHz, illustrating why Studio refuses ambiguous spellings.
+
+The browser checks upload both owned decks at both mounts. The downloaded
+graph records the different sweep units and exactly matches each input hash;
+the exported Vult is byte-identical because the passive network is unchanged.
+This does not add support for running uploaded analyses or for external
+compressor and synthesizer inputs.

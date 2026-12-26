@@ -74,6 +74,32 @@ class KiCadStyleSpice(unittest.TestCase):
                 ):
                     self.upload(mount + "/circuit-graph", raw, 422)
 
+    def test_linear_and_octave_ac_sweeps_are_audited_but_never_run(self):
+        prefix = b"Owned RC sweep\nV1 in 0 AC 1\nR1 in out 1k\nC1 out 0 100n\n"
+        for mount in ("", "/circuit2vult"):
+            with patch("app.subprocess.run", side_effect=AssertionError("no deck execution")):
+                for sweep, key, points, stop in (
+                    (b".Ac LiN 3 1e3 3E+3", "points", 3, 3000.0),
+                    (b".ac oct 2 1e3 4k", "points_per_octave", 2, 4000.0),
+                ):
+                    with self.subTest(mount=mount, sweep=sweep):
+                        raw = prefix + sweep + b"\n.end"
+                        view = json.loads(self.upload(mount + "/circuit-graph", raw))
+                        audit = view["graph"]["native_spice"]
+                        self.assertEqual(audit["source_sha256"], sha256(raw).hexdigest())
+                        self.assertEqual(audit["ac_sweep"], {
+                            "line": 5, key: points, "start_hz": 1000.0, "stop_hz": stop,
+                        })
+                        self.assertEqual(view["netlist"], ".netlist\nr1 in out 1k\nc1 out 0 100n\n.end")
+                        self.assertIn(b"filter_sample", self.upload(mount + "/convert", view["netlist"].encode()))
+                        self.upload(mount + "/convert", raw, 422)
+                for sweep in (b".ac lin 3 1k5 3k5", b".ac lin 0 1k 3k",
+                              b".ac oct 1000 1k 3k", b".ac lin 3 1e-7 3k",
+                              b".ac lin 3 1k 1e10", b".ac lin 3 3k 1k",
+                              b".ac unknown 3 1k 3k", b".ac lin 3 1k 3k\n.print ac v(out)"):
+                    with self.subTest(mount=mount, rejected=sweep):
+                        self.upload(mount + "/circuit-graph", prefix + sweep + b"\n.end", 422)
+
     def test_passive_ac_zero_bias_shorthands_and_inert_gaps(self):
         for source in ("0 AC 1", "AC 1", "DC 0 AC 1"):
             original = ("Tutorial passives\n\n* Source follows\n"

@@ -111,6 +111,7 @@ def read_kicad_style_spice(data):
 
 _AC_TEST_SOURCE = re.compile(r"v[a-z0-9_]{1,31}", re.I)
 _AC_FREQUENCY = re.compile(r"([0-9]+(?:\.[0-9]*)?|\.[0-9]+)(meg|[gkmunp])?", re.I)
+_AC_COUNTS = {"dec": "points_per_decade", "oct": "points_per_octave", "lin": "points"}
 
 
 def is_passive_ac_test(data):
@@ -129,7 +130,8 @@ def is_passive_ac_test(data):
 
 
 def _sweep_frequency(value):
-    match = _AC_FREQUENCY.fullmatch(value)
+    literal = canonical_scientific_value(value) or value
+    match = _AC_FREQUENCY.fullmatch(literal)
     if not match or len(value) > 32:
         raise ValueError("Use bounded literal frequencies in the passive AC sweep.")
     frequency = float(match[1]) * SCALE[(match[2] or "").lower()]
@@ -166,9 +168,9 @@ def read_passive_ac_test(data):
             or tokens not in unit_sources):
         raise ValueError("The passive AC test requires one zero-bias unit AC source from IN to 0.")
     sweep = lines[sweep_index].lower().split()
-    if (len(sweep) != 5 or sweep[:2] != [".ac", "dec"]
+    if (len(sweep) != 5 or sweep[0] != ".ac" or sweep[1] not in _AC_COUNTS
             or not re.fullmatch(r"[1-9][0-9]{0,2}", sweep[2])):
-        raise ValueError("Use one literal .ac dec sweep as the last active line before .end.")
+        raise ValueError("Use one literal .ac dec, oct, or lin sweep as the last active line before .end.")
     start, stop = map(_sweep_frequency, sweep[3:])
     if stop <= start:
         raise ValueError("The passive AC sweep must end above its start frequency.")
@@ -181,7 +183,8 @@ def read_passive_ac_test(data):
     graph["native_spice"].update(
         format="passive_spice_ac_test", source_sha256=sha256(data).hexdigest(), title=title,
         test_source={"line": source_index + 1, "reference": source[0], "role": "unit_ac_input_not_executed"},
-        ac_sweep={"line": sweep_index + 1, "points_per_decade": int(sweep[2]), "start_hz": start, "stop_hz": stop},
+        ac_sweep={"line": sweep_index + 1, _AC_COUNTS[sweep[1]]: int(sweep[2]),
+                  "start_hz": start, "stop_hz": stop},
     )
     for component in graph["components"]:
         component["origin"]["kind"] = "passive_spice_ac_test"
