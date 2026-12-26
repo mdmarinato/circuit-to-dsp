@@ -51,6 +51,20 @@ class DependencyDispatchTest(unittest.TestCase):
                         self.assertNotIn(b"model-hidden.lib", payload)
                         typed.assert_not_called()
 
+    def test_conductance_option_refusal_and_clean_retry_on_both_mounts(self):
+        baseline = b"R1 in out 10k\nD1 out 0 DSI"
+        with patch("wave.open", side_effect=AssertionError("Unexpected media")):
+            for mount in ("", "/circuit2vult"):
+                for path in ("/circuit-graph", "/convert", "/analyze", "/netlist", "/wdf"):
+                    for name in (b"gmin", b"rshunt"):
+                        with self.subTest(mount=mount, path=path, name=name):
+                            deck = baseline + b"\n.opt reltol=1e-8\n+ " + name + b"=1m"
+                            status, body = self.post(mount + path, deck)
+                            self.assertEqual(status, 422, body)
+                            self.assertIn(b"conductance option (" + name + b") on line 4", body)
+                for path in ("/circuit-graph", "/netlist"):
+                    self.assertEqual(self.post(mount + path, baseline)[0], 200)
+
     def test_commented_dependency_keeps_numeric_typed_route_and_exact_bytes(self):
         data = DRIVE.replace(b".end", b"* .include is a comment\n.end")
         self.assertEqual(compile_drive(data), compile_drive(DRIVE))

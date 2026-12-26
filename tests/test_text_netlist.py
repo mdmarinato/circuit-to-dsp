@@ -245,6 +245,27 @@ class TextNetlistTests(unittest.TestCase):
                                         capture_output=True, timeout=5, check=False)
                 self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_explicit_spice_shunt_options_are_not_silently_removed(self):
+        bare = b"R1 in out 10k\nD1 out 0 DSI"
+        reference = analyze_netlist(bare)["source"]
+        for deck, markdown, name, line in (
+            (bare + b"\n.options rshunt=1k", False, "rshunt", 3),
+            (bare + b"\n.OpTiO reltol=1e-6,gMIN = 1m", False, "gmin", 3),
+            (b".netlist\n" + bare + b"\n.opt reltol=1e-6\n* comment\n+ rshunt=1k\n.end",
+             False, "rshunt", 6),
+            (b"# Circuit\n```spice\n" + bare + b"\n.option gmin=1e-3\n```",
+             True, "gmin", 5),
+            (DECK.encode() + b"\n.options rshunt=1k", False, "rshunt", 3),
+        ):
+            with self.subTest(deck=deck), self.assertRaisesRegex(
+                ValueError, rf"SPICE conductance option \({name}\) on line {line}\b"
+            ):
+                analyze_netlist(deck, markdown=markdown)
+        for row in (b"* .option rshunt=1k", b".option reltol=1e-7 ; rshunt=1k",
+                    b".opt reltol=1e-7 // gmin=1m", b".opt gminsteps=0", b".opt abstol=1e-9"):
+            with self.subTest(row=row):
+                self.assertEqual(analyze_netlist(bare + b"\n" + row)["source"], reference)
+
     def test_local_http_scientific_component_values_export_same_netlist(self):
         server = HTTPServer(("127.0.0.1", 0), ConverterHandler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)

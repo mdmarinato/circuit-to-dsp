@@ -21,6 +21,7 @@ DESIGNATOR = re.compile(r"(vr|[rclodqjm])[a-z0-9_]+")
 NODE = re.compile(r"[a-z0-9_]+")
 SCIENTIFIC_VALUE = re.compile(r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)e[+-]?[0-9]{1,3}", re.I)
 THERMAL_OPTION = re.compile(r"(?:^|[\s,])(temp|tnom)\s*=")
+CONDUCTANCE_OPTION = re.compile(r"(?:^|[\s,])(gmin|rshunt)\s*=")
 SPICE_INLINE_COMMENT = re.compile(r"[;$]|//")
 
 
@@ -197,6 +198,9 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
             if option := THERMAL_OPTION.search(active_options):
                 raise ValueError(f"SPICE temperature option ({option[1]}) on line {number} is unsupported. "
                                  "Use a SPICE simulator to preserve the specified temperature.")
+            if option := CONDUCTANCE_OPTION.search(active_options):
+                raise ValueError(f"SPICE conductance option ({option[1]}) on line {number} is unsupported. "
+                                 "Use a SPICE simulator to preserve the specified conductance.")
         if directive == ".ic":
             raise ValueError(f"SPICE initial conditions (.ic) on line {number} are unsupported. "
                              "Use a SPICE simulator to preserve the initial state.")
