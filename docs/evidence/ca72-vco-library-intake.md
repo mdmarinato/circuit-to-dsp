@@ -132,3 +132,33 @@ This checks all input hashes before simulation and exits 0 only if both
 matched cases meet the existing one-cent bound and both mismatched cases
 expose the offset. The original invocation without `--historical` is still
 expected to exit 1. No upstream tool or media was run.
+
+## Historical tracking grid and startup resistance
+
+Run `python -m scripts.check_ca72_tracking ORIGINAL_DIR SPICE2POLY_MODULE`
+with the same pinned original files and Debian 44.2 module as above. The
+[historical bench](https://github.com/idlefoundry/ca-72/blob/c00f165bb1a5b847a032f0a00267aadb0bd6d340/crates/ca72-lab/src/vco.rs)
+assigns Lo, R32, R16, R8, R4 and R2 taps 9, 4, 3, 2, 1 and 0 octaves
+below R2. Each has 15 keys from 0 through 42 in steps of three. The
+13-position VCO connection is sum, pos, sum (trim), ramp, buf, saw,
+tri, rect, width, vp, vn, m5, m4. The historical R38 is 51.1 kΩ.
+
+The grid requires every pitch within 1 cent and every held operating
+current within 0.1% of the publisher's simulated value. Both thresholds
+were fixed before the sweep. The original three-key local reconstruction
+used a 1 Ω startup switch. The historical source specifies 1 mΩ.
+The grid uses that published value and retains the failure (exit 1).
+
+| Startup resistance | Pitch passes | Peak error (cents) | Current passes | Peak relative error |
+|---|---:|---:|---:|---:|
+| 1 Ω diagnostic (7858505) | 90/90 | 0.001743 | 89/90 | 0.45057% |
+| 1 mΩ published (a3b93af) | 90/90 | 0.006385 | 2/90 | 0.47727% |
+
+At R16 key 18 the published switch resolves the current mismatch but
+introduces discrepancies elsewhere. A separate Debian ngspice 47
+spot check reproduced the 44.2 relative current errors at R16 key 18,
+R8 key 12 and R2 key 42. The cause remains open. Do not choose a
+different switch per key. As a negative control, connecting R4 key 21
+to the R8 tap in the 1 Ω reconstruction missed by −1199.974 cents.
+These are electrical simulations. They establish neither conversion
+nor waveform fidelity, physical tracking, or export.
