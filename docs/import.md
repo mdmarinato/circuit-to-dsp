@@ -56,6 +56,8 @@ D2 0 out DSI
 
 For netlists containing an unknown diode model, bipolar transistor (`Q`), JFET (`J`) or four-terminal MOSFET (`M`), the hosted Studio offers **Download recognized graph**. Supply the device ID, ordered nodes and a model name, for example `D1 out 0 1N4148`. The graph retains pin roles, model names and source locations. Device behavior and model cards are outside the simulation scope, so these uploads cannot be auditioned or exported as Vult.
 
+Flat netlist import also refuses `.if`, `.elseif`, `.else`, and `.endif` with the original line number. Resolve the desired variant in a SPICE simulator and export a flat netlist. Otherwise an inactive branch could change the exported circuit. See the [conditional-load control](evidence/flat-spice-conditional.md).
+
 Flat netlist import does not simulate an explicit `.temp` directive, including a temperature sweep. It reports the directive's line instead of substituting the built-in static diode model's nominal 27 °C. Use the original deck in a SPICE simulator when temperature matters. See the [numeric diode control](evidence/flat-spice-temperature.md).
 
 ## Reviewed RC netlist

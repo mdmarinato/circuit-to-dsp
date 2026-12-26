@@ -90,7 +90,24 @@ class TextNetlistTests(unittest.TestCase):
                     self.assertNotIn("not-loaded.lib", str(refused.exception))
         self.assertEqual(analyze_netlist(bare + b"\n* .include is a comment")["source"], baseline)
 
-    def test_flat_deck_cannot_silently_drop_operating_temperature(self):
+    def test_flat_deck_cannot_flatten_conditional_topology(self):
+        base = DECK.encode()
+        inactive = b"\n.If (0)\nR2 out 0 1k\n.endif"
+        for data, markdown, directive, line in (
+            (base + inactive, False, ".if", 3),
+            (b"# Circuit\n```spice\n" + base + inactive + b"\n```", True, ".if", 5),
+            (b".if (0)\n.netlist\n" + base + b"\n.end\n.endif", True, ".if", 1),
+            (base + b"\n\t.ELSEIF (1)\nR2 out 0 1k", False, ".elseif", 3),
+            (base + b"\n.else\nR2 out 0 1k", False, ".else", 3),
+            (base + b"\n.endif", False, ".endif", 3),
+        ):
+            with self.subTest(data=data), self.assertRaisesRegex(
+                ValueError, rf"conditional topology .*{directive[1:]}.* on line {line}\b"
+            ):
+                analyze_netlist(data, markdown=markdown)
+        comment = base + b"\n* .if (0) is just a comment"
+        self.assertEqual(analyze_netlist(comment)["source"], analyze_netlist(base)["source"])
+
         bare = b"R1 in out 10k\nD1 out 0 DSI"
         baseline = analyze_netlist(bare)["source"]
         self.assertIn("27 C", baseline)
@@ -139,10 +156,12 @@ class TextNetlistTests(unittest.TestCase):
             for mount in ("", "/circuit2vult"):
                 include = DECK + '\n.include "not-loaded.lib"'
                 thermal = "R1 in out 10k\nD1 out 0 DSI\n.temp 80\n.end"
+                conditional = DECK + "\n.if (0)\nR2 out 0 1k\n.endif\n.end"
                 post_end = DECK + "\n.end\nR2 out 0 1k"
                 for route in ("/circuit-graph", "/analyze", "/convert", "/netlist", "/wdf"):
                     for deck, diagnostic in ((subckt, b"hierarchy"), (include, b"model file"),
-                                             (post_end, b"after .end"), (thermal, b"temperature")):
+                                             (post_end, b"after .end"), (thermal, b"temperature"),
+                                             (conditional, b"conditional topology")):
                         with self.subTest(mount=mount, route=route, diagnostic=diagnostic):
                             status, reply = post(mount + route, deck)
                             self.assertEqual(status, 422, reply)

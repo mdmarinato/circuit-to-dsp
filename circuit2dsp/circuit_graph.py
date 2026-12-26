@@ -171,6 +171,9 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
         if fields and fields[0] == ".ic":
             raise ValueError(f"SPICE initial conditions (.ic) on line {number} are unsupported. "
                              "Use a SPICE simulator to preserve the initial state.")
+        if fields and fields[0] in {".if", ".elseif", ".else", ".endif"}:
+            raise ValueError(f"SPICE conditional topology ({fields[0]}) on line {number} is unsupported. "
+                             "Resolve the intended variant in a SPICE simulator before importing.")
         if fields and fields[0] in {".subckt", ".ends"}:
             raise ValueError(f"SPICE hierarchy ({fields[0]}) on line {number} is unsupported. "
                              "Use a verified flat netlist or inspect the original in a SPICE simulator.")
