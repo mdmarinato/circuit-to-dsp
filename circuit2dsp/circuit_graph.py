@@ -168,9 +168,17 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
         text = blocks[0].body(text)
     components = []
     known = set()
+    terminal_line = None
     for line_number, line in enumerate(text.splitlines(), first_line):
         fields = line.lower().split()
-        if not fields or fields[0].startswith(("*", ".")):
+        if not fields or fields[0].startswith("*"):
+            continue
+        if terminal_line is not None:
+            raise ValueError(f"Active SPICE content after .end on line {terminal_line} "
+                             f"(first extra record on line {line_number}). Use one circuit deck.")
+        if fields[0] == ".end":
+            terminal_line = line_number
+        if fields[0].startswith("."):
             continue
         match = DESIGNATOR.fullmatch(fields[0])
         if not match:

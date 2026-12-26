@@ -90,6 +90,23 @@ class TextNetlistTests(unittest.TestCase):
                     self.assertNotIn("not-loaded.lib", str(refused.exception))
         self.assertEqual(analyze_netlist(bare + b"\n* .include is a comment")["source"], baseline)
 
+    def test_flat_deck_rejects_active_records_after_end(self):
+        controls = ("R2 out 0 1k", ".temp 27", ".end", "+ continuation")
+        for line in controls:
+            with self.subTest(line=line), self.assertRaisesRegex(
+                ValueError, r"after \.end on line 3.*line 5"
+            ):
+                parse_text_netlist(DECK + "\r\n \t.EnD \r\n* comment\r\n" + line)
+        with self.assertRaisesRegex(ValueError, r"after \.end on line 5.*line 6"):
+            parse_text_netlist("# Test\n```spice\n" + DECK + "\n.end\nR2 out 0 1k\n```",
+                               markdown=True)
+
+    def test_flat_deck_allows_comments_after_end_and_keeps_provenance(self):
+        text = DECK + "\n.end\n* R2 out 0 1k is only a note\n\t"
+        graph = parse_text_netlist(text)
+        self.assertEqual(to_netlist(graph), to_netlist(parse_netlist(DECK)))
+        self.assertEqual([part["origin"]["line"] for part in graph["components"]], [1, 2])
+
     def test_local_http_unsupported_dependencies_refused_before_flat_export(self):
         server = HTTPServer(("127.0.0.1", 0), ConverterHandler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -105,8 +122,10 @@ class TextNetlistTests(unittest.TestCase):
             subckt = ".subckt filter in out\n" + DECK + "\n.ends filter\n.end"
             for mount in ("", "/circuit2vult"):
                 include = DECK + '\n.include "not-loaded.lib"'
+                post_end = DECK + "\n.end\nR2 out 0 1k"
                 for route in ("/circuit-graph", "/analyze", "/convert", "/netlist", "/wdf"):
-                    for deck, diagnostic in ((subckt, b"hierarchy"), (include, b"model file")):
+                    for deck, diagnostic in ((subckt, b"hierarchy"), (include, b"model file"),
+                                             (post_end, b"after .end")):
                         with self.subTest(mount=mount, route=route, diagnostic=diagnostic):
                             status, reply = post(mount + route, deck)
                             self.assertEqual(status, 422, reply)
