@@ -110,7 +110,6 @@ def native(libraries, kbd, poly, *, historical=False, historical_resistor=False,
             module.write_bytes(poly)
             cmd(f"codemodel {module}")
             cmd(f"source {net}")
-            cmd("set wr_singlescale")
             cmd("set numdgt=16")
             cmd("op")
             cmd(f"wrdata {op} i(v.x1.vexp)")
@@ -126,6 +125,7 @@ def native(libraries, kbd, poly, *, historical=False, historical_resistor=False,
             report = frequency(np.loadtxt(trace), stop)
         finally:
             cmd("destroy all")
+            cmd("unset numdgt")
     return {**report, "i_exp_a": current, "bench_sha256": sha256(deck.encode()).hexdigest()}
 
 

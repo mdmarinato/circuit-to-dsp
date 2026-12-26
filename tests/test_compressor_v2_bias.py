@@ -16,3 +16,12 @@ class CompressorV2BiasTests(unittest.TestCase):
         for load, _, _ in VARIANTS.values():
             self.assertLess(node(UPPER, LOWER, load), node(UPPER, LOWER, float("inf")))
             self.assertGreater(node(LOWER, UPPER, load) - node(UPPER, LOWER, load), 3)
+
+    def test_bias_does_not_change_subsequent_multivector_output(self):
+        from scripts.spice_decks import diode_traces
+
+        run()
+        net = ".netlist\nR1 in out 10k\nD1 out 0 DSI\n.end"
+        _, _, audio = diode_traces(net, [0., .1, 0.], 48000)
+        self.assertEqual(len(audio), 3)
+        self.assertGreater(audio[1], 0.)

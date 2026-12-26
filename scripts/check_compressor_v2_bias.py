@@ -43,7 +43,6 @@ def native(upper, lower, load):
                                       lower=lower, load=load))
         try:
             cmd(f"source {source}")
-            cmd("set wr_singlescale")
             cmd("set numdgt=16")
             cmd("op")
             cmd(f"wrdata {result} v(bias)")
@@ -53,6 +52,7 @@ def native(upper, lower, load):
             return value, sha256(source.read_bytes()).hexdigest()
         finally:
             cmd("destroy all")
+            cmd("unset numdgt")
 
 
 def variant(load, measured, rounding):
