@@ -2,7 +2,10 @@
 
 [Studio](https://circuit2dsp.mdmarinato.dpdns.org/) · [Install and verify](docs/install.md) · [Roadmap](docs/roadmap.md)
 
-## Unreleased
+## 0.10.0
+
+- Isolate ngspice output settings across compressor and oscillator probes.
+- Document historical CA-72 pitch tracking and the remaining timing-current discrepancy. See the [release notes](downloads/v0.10.0/README.md).
 
 - Group the existing Studio library into an accessible, responsive circuit atlas without adding a second catalog or a new loading path.
 
