@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from circuit2dsp.connectivity import require_driven_graph, require_ports
 from circuit2dsp.diodes import diode_lines, diode_port, ladder_lines
 
 
@@ -29,8 +30,7 @@ def passive_source(graph, *, opamp=None):
     nodes = sorted(set(graph["nodes"]) - {"in", "0"})
     if len(graph["components"]) > 32 or len(nodes) > 12:
         raise ValueError("Passive export supports at most 32 parts and 12 unknown voltages.")
-    if not {"in", "out", "0"} <= set(graph["nodes"]):
-        raise ValueError("Connect IN, OUT and ground.")
+    require_ports(graph["nodes"])
     port = diode_port(parts)
     names = ["in", *nodes, "0"]
     incidence = np.zeros((len(names), len(parts)))
@@ -67,15 +67,7 @@ def passive_source(graph, *, opamp=None):
         for terminal in (minus,plus):
             edges[out].append(terminal)
             edges[terminal].append(out)
-    seen, pending = set(), ["in"]
-    while pending:
-        name = pending.pop()
-        if name not in seen:
-            seen.add(name)
-            if name != "0":
-                pending.extend(edges[name])
-    if seen != set(names) or any(len(edges[name]) < 2 for name in nodes):
-        raise ValueError("Remove isolated branches and open terminals before export.")
+    require_driven_graph(edges)
     poles = list(constraints) if opamp else []
     if opamp and (not poles or port):
         raise ValueError("A finite amplifier requires a linear negative-feedback network.")
