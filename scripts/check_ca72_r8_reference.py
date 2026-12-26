@@ -76,12 +76,12 @@ def frequency(trace, stop):
             "completed_s": float(t[-1])}
 
 
-def native(libraries, kbd, poly, *, historical=False, historical_resistor=False):
+def native(libraries, kbd, poly, *, historical=False, historical_resistor=False, octaves=2):
     # Instantiate only pinned declarative libraries; control commands are authored here.
     template = BENCH
     if historical:
         template = "\n".join(line for line in template.split("\n") if not line.startswith("+ pr1="))
-    deck = template.format(libraries=libraries, kbd=kbd, rng=-5 - 2 * .29889300906405364,
+    deck = template.format(libraries=libraries, kbd=kbd, rng=-5 - octaves * .29889300906405364,
                            external_kohm=51.1 if historical_resistor else 50.5)
     spice = ctypes.CDLL(str(LIBNGSPICE))
     messages = []
@@ -161,11 +161,15 @@ def pinned_libraries(root, pins):
     return "\n".join(parts)
 
 
-def tracking(root):
+def tracking_points(root):
     upstream = (root / "vco1-tracking.json").read_bytes()
     if sha256(upstream).hexdigest() != TRACKING:
         raise ValueError("Unexpected publisher reference.")
-    return {p["key"]: p for p in json.loads(upstream)["points"] if p["range"] == "R8"}
+    return json.loads(upstream)["points"]
+
+
+def tracking(root):
+    return {p["key"]: p for p in tracking_points(root) if p["range"] == "R8"}
 
 
 def run(root, module):
