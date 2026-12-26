@@ -14,7 +14,7 @@ MODULES = (
     "test_ardour_leveler_session", "test_attenuator_cli", "test_attenuator_model", "test_bipolar_relaxation_reference",
     "test_circuitjs", "test_circuitjs_bipolar_inspection", "test_circuitjs_bipolar_phase", "test_circuitjs_ecl_tank",
     "test_circuitjs_relaxation_engine", "test_circuitjs_timer_feedback", "test_circuitjs_timer_inspection", "test_circuitjs_vco_wrap", "test_compressor_retrigger", "test_compressor_spacing",
-    "test_easyeda_schematic_headers", "test_easyeda_stack_headers", "test_ecl_fixed_step", "test_ecl_native_clock", "test_ecl_native_lab", "test_ecl_ngspice_reference", "test_external_altium_vco_study", "test_f540_two_tone", "test_factory_compressor_sampling", "test_factory_holdout_runner", "test_factory_release_receipt",
+    "test_easyeda_schematic_headers", "test_easyeda_stack_headers", "test_ecl_fixed_step", "test_ecl_native_clock", "test_ecl_native_lab", "test_ecl_ngspice_reference", "test_exponent_wdf", "test_external_altium_vco_study", "test_f540_two_tone", "test_factory_compressor_sampling", "test_factory_holdout_runner", "test_factory_release_receipt",
     "test_gate6_capture_inventory", "test_gate6_scope_csv", "test_http_intake_formats", "test_http_kicad",
     "test_kicad_hierarchy", "test_kicad_passive_boundary", "test_kicad_pins", "test_kicad_spice_upload", "test_ltspice_asc_inventory", "test_ltspice_asy_inventory", "test_ltspice_tl072_duplicate",
     "test_native_finite_opamp", "test_native_loaded_follower", "test_numeric_preview", "test_owned_jfet_feedthrough",

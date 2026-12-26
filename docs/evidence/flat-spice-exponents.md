@@ -31,3 +31,20 @@ checks that decimal and exponent forms have identical Vult source and
 exported netlist, that Markdown line provenance is preserved, and that
 out-of-range literals do not export. This is not a broad SPICE importer
 or physical measurement.
+
+## Compiled WDF control
+
+A separate owned loaded RLC uses a different exponent per component
+(560 Ω, 68 mH, 22 nF, and a 2.2 kΩ output load). Decimal and exponent
+versions export byte-identical WDF Vult and C++ source. A compiled C++17
+probe compares five complex frequency-domain points against the independently
+derived loaded-divider response with the bilinear frequency mapping, at
+48, 96, 192, and 384 kHz. Across all 20 points the largest absolute
+complex error was 1.04e-15. Changing only the capacitance exponent
+(22 nF to 22 pF) differs by at least 0.609 in the worst point at each rate.
+This is a numerical check of the WDF core, not DAW, hardware or listening
+evidence.
+
+```sh
+python -m unittest discover -s tests -p test_exponent_wdf.py
+```
