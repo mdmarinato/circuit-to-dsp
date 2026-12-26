@@ -2611,6 +2611,7 @@ function showNativeTopology(topology,bindings,markers){
   const summary=$('#import-native-topology');
   const roles=bindings?' · Input '+bindings.in+' · Output '+bindings.out+' · Return '+bindings.return:'';
   summary.textContent='KiCad XML · '+components+' components · '+nets+' nets · '+pin_contacts+' pin contacts'+roles;
+  summary.textContent+=' · Simulation exclusions may be absent from KiCad XML. Verify the intended circuit variant against the SPICE export.';
   if(markers?.length)summary.textContent+=' · Explicit unloaded markers: '+markers.join('; ')+
     '. This model does not include an attached cable, probe or load. No hardware measurement.';
   summary.hidden=false;

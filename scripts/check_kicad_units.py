@@ -72,6 +72,23 @@ if __name__=="__main__":
                     (("mega","1M","1Meg","100p"),("milli","1m","1m","100u"),
                      ("embedded","2M2","2.2Meg","100p"))}
         fixture(source,root,"mismatched-unit","2uF")
+        # For one owned schematic, official XML retains an excluded C1 but
+        # official SPICE omits it. Never infer the absent flag from XML.
+        c1=b'(lib_id "Fixture:C") (at 144.78 93.98 0) (unit 1)'
+        assert source.count(c1)==1
+        variant=source.replace(c1,c1+b' (exclude_from_sim yes)')
+        path=root/"exclude-c1.kicad_sch"
+        path.write_bytes(variant)
+        xml=export_xml(variant)
+        native_spice=root/"exclude-c1.cir"
+        subprocess.run(["kicad-cli","sch","export","netlist","--format","spice","-o",native_spice,path],
+                       check=True,capture_output=True,timeout=30)
+        assert b'<comp ref="C1">' in xml and b'exclude_from_sim' not in xml
+        assert not any(re.match(r"^C1\s",line) for line in native_spice.read_text().splitlines())
+        # Separate explicit-declaration mutation exercises metadata when present.
+        assert xml.count(b"<value>100n</value>")==1
+        (root/"excluded-explicit.xml").write_bytes(xml.replace(
+            b"<value>100n</value>",b'<value>100n</value><property name="exclude_from_sim"/>'))
         wrong=legacy_mutant(references["mega"])
         server_thread=Thread(target=server.serve_forever,daemon=True)
         server_thread.start()

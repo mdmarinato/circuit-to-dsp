@@ -199,6 +199,31 @@ class HttpKiCadTest(unittest.TestCase):
                     self.assertIn("previous circuit remains active", result["message"])
                     self.assertEqual(set(result), {"native_topology", "message", "native_diagnostic"})
 
+    def test_explicit_simulation_exclusion_does_not_project_or_replace_circuit(self):
+        resistor = b"<value>10k</value>"
+        flags = (
+            RC.replace(resistor, resistor + b'<property name="exclude_from_sim"/>'),
+            RC.replace(resistor, resistor + b'<fields><field name="Exclude_From_Sim">yes</field></fields>'),
+            RC.replace(resistor, resistor + b'<property name="exclude_from_sim" value="false">yes</property>'),
+            RC.replace(b"</components>", b'</components><libparts><libpart part="R">'
+                       b'<property name="exclude_from_sim" value="true"/></libpart></libparts>'),
+        )
+        for mount in ("", "/circuit2vult"):
+            route = mount + "/circuit-graph"
+            with patch("app.analyze_graph", side_effect=AssertionError("No projection for excluded parts")):
+                for data in flags:
+                    with self.subTest(mount=mount, data=data):
+                        body = json.loads(self.upload(data, 200, route))
+                        self.assertEqual(set(body), {"native_topology", "message", "native_diagnostic"})
+                        self.assertEqual(body["native_topology"]["source_sha256"], sha256(data).hexdigest())
+                        issue = body["native_diagnostic"]
+                        self.assertEqual((issue["code"], issue["reference"]), ("simulation_exclusion", "R1"))
+                        self.assertIn("previous circuit remains active", body["message"])
+            plain = json.loads(self.upload(RC, 200, route))
+            for no in (b"no", b"false", b"0"):
+                native = RC.replace(resistor, resistor + b'<property name="exclude_from_sim" value="' + no + b'"/>')
+                self.assertEqual(json.loads(self.upload(native, 200, route))["netlist"], plain["netlist"])
+
     def test_reports_exact_stock_passive_placeholder_labels_without_projection(self):
         stock = (RC.replace(b'part="C"', b'lib="Device" part="C"')
                  .replace(b'part="R"', b'lib="Device" part="R"')

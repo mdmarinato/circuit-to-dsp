@@ -398,6 +398,23 @@ def passive_boundary(part, symbol, library, literal):
     return role, name
 
 
+def check_simulation_exclusion(ref, objects):
+    """An explicit exclusion is not permission to select a circuit variant."""
+    declared = [field for obj in objects
+                for field in (*obj.findall("fields/field"), *obj.findall("property"))
+                if field.get("name", "").strip().lower() == "exclude_from_sim"]
+    for field in declared:
+        values = [value.strip().lower() for value in (field.get("value"), field.text)
+                  if value is not None]
+        if len(field) or not values or any(x not in {"no", "false", "0"} for x in values):
+            raise KiCadConversionBlocked(
+                "simulation_exclusion", f"{ref} declares a simulation exclusion in the KiCad XML.",
+                "Verify the intended circuit variant in KiCad and export its matching netlist. "
+                "This XML is available for inspection only; no part was omitted or modeled.",
+                reference=ref,
+            )
+
+
 def reject_boundary_overrides(root):
     for obj in (*root.findall("components/comp"), *root.findall("libparts/libpart")):
         for field in (*obj.findall("fields/field"), *obj.findall("property")):
@@ -473,6 +490,7 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
                 reference=ref_hint,
             )
         literal = (values[0].text or "").strip() if values else ""
+        check_simulation_exclusion(ref_hint, (part, *library_parts.get(library_symbol, ())))
         if ref in parts or ref in boundaries:
             raise ValueError(f"Unsupported or duplicate KiCad reference: {ref}.")
         if (part.find(f"fields/field[@name='{BOUNDARY_FIELD}']") is not None

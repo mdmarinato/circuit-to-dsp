@@ -28,3 +28,15 @@ bilinear frequency mapping. The regression also changes the reference
 resistor by a factor of ten to confirm the comparator detects loading
 or behavior changes of that scale. This is a numerical verification of
 the stated ideal reference, not a bench measurement.
+
+## Simulation versus wiring exports
+
+The KiCad XML wiring export can list a component whose **Exclude from
+simulation** flag is set. In the checked KiCad 10.0.8 RC fixture, the
+capacitor still appears with both terminals in XML while the SPICE export
+from the same source omits it. An ordinary XML import cannot recover that
+missing flag. Check the intended variant against the SPICE export before
+using the Studio result as simulation evidence. If a part or its library
+explicitly declares an exclusion in the uploaded XML, Studio leaves the
+previous circuit active and offers inspection only. It does not choose
+which parts to remove or silently model an excluded part.
