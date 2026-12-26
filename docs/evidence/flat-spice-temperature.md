@@ -39,3 +39,25 @@ DSP export; the same upload without it retains the nominal model. The
 regression also checks a full-line comment, a multi-temperature record,
 Markdown, and both HTTP mounts. This is not temperature-aware DSP, a claim
 about all SPICE options, or a new conversion profile.
+
+## Temperature inside an option card
+
+The prior boundary also missed `TEMP` and `TNOM` on an option card.
+The generic importer emitted the same 27 °C diode code even when ngspice
+changed the operating temperature or the model's nominal temperature.
+
+In the authored deck above, remove both explicit temperature settings
+(`.options tnom=27 reltol=1e-9` and `.temp 27`) and compare at 0.7 V.
+The installed ngspice gave these operating-point results:
+
+| Option (one change at a time) | OUT (V) |
+| --- | ---: |
+| None | 0.441461620 |
+| `.options temp=80` | 0.320266174 |
+| `.options tnom=80` | 0.596889608 |
+
+Studio now points to the actual option line, including when continued
+with `+`. It recognizes the ngspice `.opt` prefix, including `.option` and
+`.options`, and preserves ordinary inputs and options mentioned only in
+full-line or inline comments. The numerical control does not demonstrate
+temperature-aware DSP or qualify a physical diode.

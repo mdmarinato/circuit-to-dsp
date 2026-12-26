@@ -65,7 +65,7 @@ without changing component line numbers.
 
 Flat netlist import also refuses `.if`, `.elseif`, `.else`, and `.endif` with the original line number. Resolve the desired variant in a SPICE simulator and export a flat netlist. Otherwise an inactive branch could change the exported circuit. See the [conditional-load control](evidence/flat-spice-conditional.md).
 
-Flat netlist import does not simulate an explicit `.temp` directive, including a temperature sweep. It reports the directive's line instead of substituting the built-in static diode model's nominal 27 °C. Use the original deck in a SPICE simulator when temperature matters. See the [numeric diode control](evidence/flat-spice-temperature.md).
+Flat netlist import does not simulate an explicit `.temp` directive (including a temperature sweep) or a SPICE `TEMP`/`TNOM` option. It reports the directive's line instead of substituting the built-in static diode model's nominal 27 °C. Use the original deck in a SPICE simulator when temperature matters. See the [numeric diode control](evidence/flat-spice-temperature.md).
 
 ## Reviewed RC netlist
 

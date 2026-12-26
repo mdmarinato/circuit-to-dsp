@@ -148,6 +148,28 @@ class TextNetlistTests(unittest.TestCase):
             ):
                 analyze_netlist(data, markdown=markdown)
 
+    def test_flat_deck_cannot_drop_temperature_options_or_continuations(self):
+        bare = b"R1 in out 10k\nD1 out 0 DSI"
+        baseline = analyze_netlist(bare)["source"]
+        for row, option, line in (
+            (b".options TEMP=80", "temp", 3),
+            (b".OpTiOn tnom = 80", "tnom", 3),
+            (b".opt reltol=1e-9,tnom=80", "tnom", 3),
+            (b".optio tnom=80", "tnom", 3),
+            (b".options reltol=1e-9\n* explanatory comment\n+ tnom=80", "tnom", 5),
+        ):
+            for markdown, prefix, suffix in ((False, b"", b""), (True, b"```spice\n", b"\n```")):
+                data = prefix + bare + b"\n" + row + suffix
+                with self.subTest(row=row, markdown=markdown), self.assertRaisesRegex(
+                    ValueError, rf"temperature option \({option}\) on line {line + int(markdown)}\b"
+                ):
+                    analyze_netlist(data, markdown=markdown)
+        for row in (b".options reltol=1e-9 ; tnom=80", b".options reltol=1e-9 $ temp=80",
+                    b".options reltol=1e-9 // tnom=80", b"* .option tnom=80",
+                    b".options nottemp=80"):
+            with self.subTest(row=row):
+                self.assertEqual(analyze_netlist(bare + b"\n" + row)["source"], baseline)
+
     def test_flat_deck_rejects_active_records_after_end(self):
         controls = ("R2 out 0 1k", ".temp 27", ".end", "+ continuation")
         for line in controls:
@@ -181,12 +203,14 @@ class TextNetlistTests(unittest.TestCase):
             for mount in ("", "/circuit2vult"):
                 include = DECK + '\n.include "not-loaded.lib"'
                 thermal = "R1 in out 10k\nD1 out 0 DSI\n.temp 80\n.end"
+                option = "R1 in out 10k\nD1 out 0 DSI\n.OPT TNOM=80\n.end"
                 conditional = DECK + "\n.if (0)\nR2 out 0 1k\n.endif\n.end"
                 post_end = DECK + "\n.end\nR2 out 0 1k"
                 for route in ("/circuit-graph", "/analyze", "/convert", "/netlist", "/wdf"):
                     for deck, diagnostic in ((subckt, b"hierarchy"), (include, b"model file"),
                                              (post_end, b"after .end"), (thermal, b"temperature"),
-                                             (conditional, b"conditional topology")):
+                                             (conditional, b"conditional topology"),
+                                             (option, b"temperature option")):
                         with self.subTest(mount=mount, route=route, diagnostic=diagnostic):
                             status, reply = post(mount + route, deck)
                             self.assertEqual(status, 422, reply)

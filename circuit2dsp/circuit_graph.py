@@ -20,6 +20,8 @@ DEVICE_PINS = {
 DESIGNATOR = re.compile(r"(vr|[rclodqjm])[a-z0-9_]+")
 NODE = re.compile(r"[a-z0-9_]+")
 SCIENTIFIC_VALUE = re.compile(r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)e[+-]?[0-9]{1,3}", re.I)
+THERMAL_OPTION = re.compile(r"(?:^|[\s,])(temp|tnom)\s*=")
+SPICE_INLINE_COMMENT = re.compile(r"[;$]|//")
 
 
 @dataclass(frozen=True)
@@ -178,21 +180,34 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
     """Normalize connectivity, keeping PDF coordinates or text line provenance."""
     # Refuse unsupported state and dependencies before projection, even
     # outside a selected .netlist block. Never resolve an external file.
+    options_continuation = False
     for number, row in enumerate(text.splitlines(), first_line):
         fields = row.lower().split(None, 1)
-        if fields and fields[0] == ".ic":
+        if not fields or fields[0].startswith("*"):
+            continue
+        directive = fields[0]
+        if not directive.startswith("+"):
+            # ngspice recognizes the .opt prefix, including .option/.options.
+            options_continuation = directive.startswith(".opt")
+            option_text = fields[1] if len(fields) > 1 else ""
+        else:
+            option_text = row.lstrip()[1:].lower()
+        if options_continuation:
+            active_options = SPICE_INLINE_COMMENT.split(option_text, maxsplit=1)[0]
+            if option := THERMAL_OPTION.search(active_options):
+                raise ValueError(f"SPICE temperature option ({option[1]}) on line {number} is unsupported. "
+                                 "Use a SPICE simulator to preserve the specified temperature.")
+        if directive == ".ic":
             raise ValueError(f"SPICE initial conditions (.ic) on line {number} are unsupported. "
                              "Use a SPICE simulator to preserve the initial state.")
-        directive = fields[0] if fields else ""
         conditional = directive.split("(", 1)[0]
         if conditional in {".if", ".elseif", ".else", ".endif"}:
             raise ValueError(f"SPICE conditional topology ({conditional}) on line {number} is unsupported. "
                              "Resolve the intended variant in a SPICE simulator before importing.")
-        if fields and fields[0] in {".subckt", ".ends"}:
-            raise ValueError(f"SPICE hierarchy ({fields[0]}) on line {number} is unsupported. "
+        if directive in {".subckt", ".ends"}:
+            raise ValueError(f"SPICE hierarchy ({directive}) on line {number} is unsupported. "
                              "Use a verified flat netlist or inspect the original in a SPICE simulator.")
-        if fields:
-            _refuse_model_file(fields[0], number)
+        _refuse_model_file(directive, number)
     model_card = any(re.match(r"\.model\b", value.lstrip(), re.I)
                      for _, _, _, value in _lines(text))
     blocks = list(islice(netlist_blocks(text), 2))
