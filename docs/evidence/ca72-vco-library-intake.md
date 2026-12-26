@@ -36,3 +36,26 @@ The next numerical step requires the exact simulator-ready bench and model
 dependencies, verified independently without discarding startup,
 temperature or model behaviour. Current result: intake refusal only, not a
 Gate 8 positive, a conversion, or hardware validation.
+
+## Static dependency audit
+
+The publisher's
+[bench header](https://github.com/idlefoundry/ca-72/blob/04f58b08d8c4029564e02a8b245419433e22a618/crates/ca72-lab/src/bench.rs)
+names five libraries. Place their pinned originals in one directory and run
+`python -m scripts.check_ca72_vco_dependencies LIBRARY_DIRECTORY`. The audit
+pins every file hash, reads declarations only, and checks listed primitive
+model bindings and subcircuit arity. It does not evaluate values or SPICE
+commands, resolve file paths from the inputs, generate a netlist, or run the
+bench. The five libraries are not redistributed.
+
+The VCO definition contains 13 ports and 72 component/instance records,
+including 14 BJTs, two JFETs and two powered 741 instances. Three explicit
+CA3046 substrate contacts share the declared `sub` node. Thirteen rows are
+parameterized and R20 applies the given temperature coefficient. The reference
+rails use a third 741 when the separately declared reference block is
+instantiated. The 741 declares two polynomial controlled sources and local
+diode/BJT models; it is not equivalent to a static ideal three-pin amplifier.
+The inventory also sees three other library blocks, not necessarily instantiated
+in the VCO 1 bench. No declared instance in the supplied library set lacked
+its named model or subcircuit arity. This does not establish dynamic behavior
+or validate the generated top-level simulator deck.
