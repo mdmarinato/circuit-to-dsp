@@ -194,6 +194,8 @@ class HttpKiCadTest(unittest.TestCase):
                     self.assertEqual(result["native_topology"]["source_sha256"], sha256(xml).hexdigest())
                     self.assertIn(visible, result["message"])
                     self.assertIn(issue["next_step"], result["message"])
+                    self.assertEqual("No two pin contacts share a net" in result["message"],
+                                     code in {"missing_pin_contact", "open_internal_net"})
                     self.assertIn("previous circuit remains active", result["message"])
                     self.assertEqual(set(result), {"native_topology", "message", "native_diagnostic"})
 

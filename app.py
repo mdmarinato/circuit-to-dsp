@@ -241,6 +241,43 @@ class ConverterHandler(BaseHTTPRequestHandler):
         else:
             self.reply_json(200, result)
 
+    def reply_kicad_blocked(self, data, topology, exc, *, disconnected=False):
+        result = {
+            "native_topology": topology,
+            "message": "KiCad topology read. The previous circuit remains active. "
+                       + str(exc),
+        }
+        if isinstance(exc, KiCadConversionBlocked):
+            timer_issue = physical_timer_pair_diagnostic(data, exc)
+            if timer_issue is None:
+                issue = exc.diagnostic
+                result["message"] += " " + issue["next_step"]
+                evidence = placeholder_value_evidence(data, exc)
+                if evidence:
+                    issue = {**issue, **evidence}
+                    examples = ", ".join(f"{part['reference']}={part['literal']}"
+                                         for part in evidence["placeholder_values"])
+                    supplemental = evidence["placeholder_value_count"] - len(evidence["placeholder_values"])
+                    result["message"] += f" Bare stock labels in this XML: {examples}"
+                    result["message"] += f" and {supplemental} more." if supplemental else "."
+                    result["message"] += (
+                        " Verify these values in the source schematic or BOM. "
+                        "Other component models may still block conversion."
+                    )
+                result["native_diagnostic"] = issue
+            else:
+                result["native_diagnostic"] = timer_issue
+                result["message"] = (
+                    "KiCad topology read. The previous circuit remains active. "
+                    f"{timer_issue['detail']} {timer_issue['next_step']} "
+                    f"First projection error: {exc}"
+                )
+        if disconnected:
+            result["message"] += (" No two pin contacts share a net in this KiCad export. Verify the schematic "
+                                  "wiring and matching symbol libraries, then export XML again. "
+                                  "No DSP model was generated.")
+        self.reply_json(200, result)
+
     def reply_graph(self, graph, pdf=None, pages=None, *, native_topology=None, precision_error=None):
         payload = {"graph": graph, "netlist": to_netlist(graph), "pages": pages or []}
         if native_topology is not None:
@@ -495,13 +532,15 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     raise ValueError("Do not combine generic ports and attenuator model selection.")
                 if (model_request is None and port_bindings is None
                         and topology["nets"] == topology["pin_contacts"]):
-                    self.reply_json(200, {
-                        "native_topology": topology,
-                        "message": "No two pin contacts share a net in this KiCad export. "
-                                   "Verify the schematic wiring and matching symbol libraries, "
-                                   "then export XML again. No DSP model was generated; "
-                                   "the previous circuit remains active.",
-                    })
+                    # Retain any more precise diagnostic from the pure reader.
+                    # Do not try typed models or project a graph on this path.
+                    try:
+                        read_kicad(data)
+                    except ValueError as exc:
+                        self.reply_kicad_blocked(data, topology, exc, disconnected=True)
+                    else:
+                        self.reply_kicad_blocked(data, topology, ValueError("Open KiCad circuit."),
+                                                 disconnected=True)
                     return
                 try:
                     attenuator = inspect_attenuator(data)
@@ -574,37 +613,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     })
                     return
                 except ValueError as exc:
-                    result = {
-                        "native_topology": topology,
-                        "message": "KiCad topology read. The previous circuit remains active. "
-                                   + str(exc),
-                    }
-                    if isinstance(exc, KiCadConversionBlocked):
-                        timer_issue = physical_timer_pair_diagnostic(data, exc)
-                        if timer_issue is None:
-                            issue = exc.diagnostic
-                            result["message"] += " " + issue["next_step"]
-                            evidence = placeholder_value_evidence(data, exc)
-                            if evidence:
-                                issue = {**issue, **evidence}
-                                examples = ", ".join(f"{part['reference']}={part['literal']}"
-                                                     for part in evidence["placeholder_values"])
-                                supplemental = evidence["placeholder_value_count"] - len(evidence["placeholder_values"])
-                                result["message"] += f" Bare stock labels in this XML: {examples}"
-                                result["message"] += f" and {supplemental} more." if supplemental else "."
-                                result["message"] += (
-                                    " Verify these values in the source schematic or BOM. "
-                                    "Other component models may still block conversion."
-                                )
-                            result["native_diagnostic"] = issue
-                        else:
-                            result["native_diagnostic"] = timer_issue
-                            result["message"] = (
-                                "KiCad topology read. The previous circuit remains active. "
-                                f"{timer_issue['detail']} {timer_issue['next_step']} "
-                                f"First projection error: {exc}"
-                            )
-                    self.reply_json(200, result)
+                    self.reply_kicad_blocked(data, topology, exc)
                 else:
                     self.reply_graph(graph, native_topology=topology)
                 return
