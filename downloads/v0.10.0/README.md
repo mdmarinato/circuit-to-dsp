@@ -15,3 +15,10 @@ establishes complete conversion of an external instrument. Calibrated
 hardware comparisons and broader DAW testing remain open.
 
 [Install and verify](../../docs/install.md) · [Change history](../../CHANGELOG.md)
+
+[Controls](../../docs/controls.md) · [Build](../../docs/build.md)
+
+[ZIP](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0/circuit2dsp-0.10.0.zip) ·
+[tar.gz](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0/circuit2dsp-0.10.0.tar.gz) ·
+[SHA-256](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0/SHA256SUMS.txt) ·
+[Standalone Monotron reference](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0/poc-00.html)
