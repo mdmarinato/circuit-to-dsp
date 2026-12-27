@@ -19,6 +19,7 @@ from circuit2dsp import bmc011
 from circuit2dsp.wdf import studio_wdf
 from circuit2dsp.second_order import SecondOrderPrecisionError, second_order_model
 from circuit2dsp.bmc011_scan import read_scan as read_bmc011_scan
+from circuit2dsp import stock
 from circuit2dsp.circuit_catalog import listed_examples, studio_records
 from circuit2vult.triage import page_summary
 from circuit2vult.compressor_upload import compressor_artifacts, is_compressor_candidate
@@ -148,7 +149,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/circuit-studio.html").read_bytes())
             return
         asset = self.route.partition("?")[0]
-        if asset in ("/studio.css", "/live.js", "/live-kernels.js", "/audit.js", "/music.js", "/drawing-editor.js", "/music-worklet.js", "/performance.js", "/dsp-core.js", "/library.js", "/inspection.js", "/ac-review.js", "/instruments.js", "/comparison.js", "/compressor-wav.js", "/drive-wav-client.js", "/drive-wav-worker.js", "/schmitt-keys.js"):
+        if asset in ("/studio.css", "/stock.js", "/live.js", "/live-kernels.js", "/audit.js", "/music.js", "/drawing-editor.js", "/music-worklet.js", "/performance.js", "/dsp-core.js", "/library.js", "/inspection.js", "/ac-review.js", "/instruments.js", "/comparison.js", "/compressor-wav.js", "/drive-wav-client.js", "/drive-wav-worker.js", "/schmitt-keys.js"):
             mime = "text/css" if asset.endswith(".css") else "text/javascript"
             self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
             return
@@ -430,17 +431,25 @@ class ConverterHandler(BaseHTTPRequestHandler):
         route, _, query = self.route.partition("?")
         if (query and route != "/schematic-review") or route not in (
             "/convert", "/analyze", "/wdf", "/netlist", "/circuit-graph", "/raster-export", "/raster-proposal",
-            "/scan-terminals", "/schematic-review", "/schematic-ac"
+            "/scan-terminals", "/schematic-review", "/schematic-ac", "/stock", "/stock-photo"
         ):
             self.send_error(404)
             return
         try:
             size = int(self.headers.get("Content-Length", "0"))
             limit = 10 * 1024 * 1024 + (65536 if route == "/schematic-ac" else 0)
+            if route == "/stock" and size > 65536:
+                raise ValueError("Use a list up to 64 KB.")
             if not 0 < size <= limit:
                 self.reply(413, "text/plain", "Upload a file of up to 10 MB.".encode())
                 return
             data = self.rfile.read(size)
+            if route == "/stock":
+                self.reply_json(200, stock.plan(data.decode("utf-8")))
+                return
+            if route == "/stock-photo":
+                self.reply_json(200, {"draft": stock.read_photo(data)})
+                return
             if route in ("/circuit-graph", "/convert", "/analyze", "/netlist") and is_legacy_kicad_schematic(data):
                 self.reply_json(415, {"message": LEGACY_SCHEMATIC_MESSAGE})
                 return

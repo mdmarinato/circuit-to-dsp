@@ -618,11 +618,28 @@
 </details>
 <p id="import-privacy"></p>
 <div class="library-footer"><div class="actions">
+<button id="stock-open" hidden aria-haspopup="dialog" aria-controls="stock-dialog">Parts planner</button>
 <button id="import-library">Import circuit</button>
 <button id="open-hierarchy-report" type="button" aria-haspopup="dialog" aria-controls="hierarchy-dialog">Inspect KiCad report</button>
 <button id="build-divider" type="button" aria-haspopup="dialog" aria-controls="divider-dialog">Build fixed divider</button>
 </div>
 <small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.10.0" target="_blank" rel="noopener">Circuit2DSP 0.10.0</a> by mdmarinato</small></div>
+</dialog>
+<dialog id="stock-dialog" aria-labelledby="stock-title">
+  <div class="panel-head"><h2 id="stock-title">Parts planner</h2><button id="stock-close">Close</button></div>
+  <p>Compare your parts with one circuit at a time. Matches cover model values only. Check ratings, packages and wiring before building.</p>
+  <label for="stock-list">Type · value · quantity</label>
+  <textarea id="stock-list" rows="5" spellcheck="false" placeholder="R 10k 2&#10;C 100n 1&#10;L 100mH 1"></textarea>
+  <small>R resistor · C capacitor · L inductor · VR potentiometer · IC chip · D diode. Use meg for mega.</small>
+  <p><label>Append a list or photo <input type="file" id="stock-file" accept=".csv,.txt,image/jpeg,image/png"></label></p>
+  <small>CSV or TXT stays in this tab until comparison. Photos of printed lists go to the Studio server for text recognition. Review every row before sending the list.</small>
+  <div class="actions">
+    <button id="stock-compare">Compare stock</button>
+    <button id="stock-example">Try example</button>
+    <button id="stock-save">Download TXT</button>
+  </div>
+  <p id="stock-status" role="status"></p>
+  <div id="stock-results"></div>
 </dialog>
 <dialog id="hierarchy-dialog" aria-labelledby="hierarchy-title" aria-describedby="hierarchy-hint">
   <div class="panel-head"><h2 id="hierarchy-title">KiCad hierarchy report</h2><button id="hierarchy-close" type="button">Close</button></div>
@@ -3344,6 +3361,7 @@ document.addEventListener('drop',event=>{
   dropHint.hidden=true;
   if(!event.dataTransfer.types.includes('Files'))return;
   event.preventDefault();
+  if($('#stock-dialog').open)return;
   if($('#library').open)$('#library').close();
   if(event.dataTransfer.files.length!==1){
     $('#msg').textContent='Drop one file at a time.';
@@ -3365,6 +3383,7 @@ const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+
 <script src="live.js?v=0.10.0"></script>
 <script src="audit.js?v=0.10.0"></script>
 <script src="instruments.js?v=0.10.0"></script>
+<script src="stock.js?v=1"></script>
 <script src="ac-review.js?v=0.10.0"></script>
 <script src="drawing-editor.js?v=0.10.0"></script>
 <script src="inspection.js?v=0.10.0"></script>

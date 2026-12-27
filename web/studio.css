@@ -618,3 +618,12 @@ header #pre { width:clamp(190px,24vw,360px); flex:1; max-width:390px; margin-rig
 #hierarchy-dialog input { max-width:100% }
 #hierarchy-dialog li { margin-block:.35rem }
 #hierarchy-dialog li:focus { outline:2px solid var(--focus); outline-offset:3px }
+
+#stock-list { height: 8rem; resize: vertical }
+#stock-file { max-width: 100% }
+#stock-dialog .actions { margin-top: 1rem; flex-wrap: wrap }
+#stock-compare { border-color: var(--a) }
+#stock-results article { padding: .9rem 0; border-top: 1px solid var(--line) }
+#stock-results h4 { margin: 0 0 .4rem }
+#stock-results p { margin: .45rem 0 }
+#stock-results strong { color: var(--a) }
