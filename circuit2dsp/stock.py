@@ -16,11 +16,6 @@ def part_key(kind, value):
         return kind, value.upper()
     if kind not in {"r", "c", "l", "vr"} or len(value) > 24:
         raise ValueError("Use R, C, L, VR, IC or D and a short value.")
-    if kind in {"r", "vr"}:
-        if re.fullmatch(r"[0-9]+[Rr]", value):
-            value = value[:-1]
-        elif re.fullmatch(r"[Rr][0-9]+", value):
-            value = "0." + value[1:]
     if value.endswith("M"):
         raise ValueError("Use meg for mega or m for milli.")
     token = normalize_literal(value, kind)

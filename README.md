@@ -14,6 +14,8 @@ Turn electronic schematics and netlists into playable audio DSP. Explore a circu
 
 Open **Circuit library → Filters → RC low-pass**, press **Listen**, and move the R1 slider. For private designs, [run Studio locally](docs/install.md#run-locally); online conversion sends the submitted design to the server.
 
+**Development checkout** · Open **Circuit library → Parts planner** to [compare parts with circuit models](docs/stock.md). Drop a CSV into the running Studio, or review one close-up at a time. This feature is ahead of the 0.10.0 download.
+
 ## Workflow
 
 1. Import a schematic or netlist.

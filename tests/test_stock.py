@@ -28,6 +28,9 @@ class StockTests(unittest.TestCase):
             ("c", Decimal("1e-7")): 4,
         })
 
+    def test_resistor_values_match_the_netlist_grammar(self):
+        self.assertEqual(inventory("R R47 1\nVR 47R 2"), inventory("R 0.47 1\nVR 47 2"))
+
     def test_invalid_row_rejects_the_entire_list(self):
         for row in ("R 4,7", "R 1M 1", "C 4R7 1", "R 0 1", "R 10k", "R 10k -1", "R 10k 0",
                     "L 1m 2.5", "R 10k 1000000", "C 0,1u 2", "R 10k 2 extra"):

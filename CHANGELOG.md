@@ -4,6 +4,8 @@
 
 ## Unreleased
 
+- Compare a reviewed parts list with library models. Import CSV or text, read printed lists, and review individual component photos before counting them. See the [Parts planner](docs/stock.md) for limitations and private evaluation.
+- Read leading and trailing resistor decimal markers and skip incompatible captions when inspecting nearby parts.
 - Harden KiCad XML parsing and bound input scanning for timer and leveler uploads. Refresh Python dependencies with `python -m pip install -r requirements.txt` before running Studio from source. Published 0.10.0 downloads predate these changes.
 
 ## 0.10.0
