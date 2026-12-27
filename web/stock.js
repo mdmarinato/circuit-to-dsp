@@ -10,6 +10,8 @@
 
   function reset(message = '') {
     results.replaceChildren();
+    $('#stock-output-title').textContent = 'Circuit matches';
+    list.removeAttribute('aria-invalid');
     status.textContent = message;
     example.disabled = Boolean(list.value.trim());
     save.disabled = compare.disabled = !example.disabled;
@@ -39,6 +41,15 @@
       await task();
     } catch (error) {
       reset(error.message);
+      const line = /^Line (\d+):/.exec(error.message);
+      if (line) {
+        const lines = list.value.split('\n');
+        const index = Number(line[1]) - 1;
+        const offset = lines.slice(0,index).join('\n').length + (index ? 1 : 0);
+        list.setAttribute('aria-invalid','true');
+        list.focus();
+        list.setSelectionRange(offset, offset + lines[index].length);
+      }
     } finally {
       list.readOnly = file.disabled = false;
       example.disabled = Boolean(list.value.trim());
@@ -68,11 +79,11 @@
       if (!photo && !/\.(csv|txt)$/i.test(source.name)) throw Error('Choose TXT, CSV, JPEG or PNG.');
       if (source.size > (photo ? 10485760 : 65536)) throw Error('Use text up to 64 KB or a photo up to 10 MB.');
       const draft = photo ? (await request('/stock-photo', source)).draft : await source.text();
-      const rows = draft.trim().replace(/^type,value,qty\r?\n/i, '');
+      const rows = draft.trim().replace(/^type[ \t]*[,;][ \t]*value[ \t]*[,;][ \t]*qty(?:\r?\n|$)/i, '');
       const combined = [list.value.trim(), rows].filter(Boolean).join('\n');
       if (!rows || new Blob([combined]).size > 65536) throw Error('Use a nonempty list up to 64 KB in total.');
       if (/\.csv$/i.test(source.name)) {
-        const entries = rows.split(/\r?\n/).filter(row => row.trim()).map(row => row.split(',').map(s => s.trim()));
+        const entries = rows.split(/\r?\n/).filter(row => row.trim()).map(row => row.split(row.includes(';') ? ';' : ',').map(s => s.trim()));
         if (entries.length && entries.every(([kind,value,qty,...rest]) =>
           !rest.length && /^(R|VR|C|L|IC|D)$/i.test(kind) && value && /^[1-9][0-9]{0,5}$/.test(qty))) {
           const count = entries.reduce((sum, entry) => sum + Number(entry[2]), 0);
@@ -110,21 +121,38 @@
       if (group !== previous) add(results, 'h3', group);
       previous = group;
       const card = add(results, 'article', '');
-      add(card, 'h4', item.name + ' · ' + item.category);
-      if (row.note) add(card, 'p', row.note);
-      if (row.parts.length) {
-        add(card, 'p', row.parts.map(p => p.name + ' × ' + p.need).join(' · '));
-        const short = row.parts.filter(p => p.short).map(p => p.name + ' × ' + p.short);
-        if (short.length) add(card, 'strong', 'Need ' + short.join(' · '));
-      }
-      add(add(card, 'p', ''), 'button', item.mode === 'simulation' ? 'Open simulation' : 'Open reference').onclick = () => {
+      const label = add(card, 'h4', item.name);
+      label.prepend(circuitMark(item.category));
+      const open = add(card, 'button', item.mode === 'simulation' ? 'Open simulation' : 'Open reference');
+      open.setAttribute('aria-label', open.textContent + ' · ' + item.name);
+      open.onclick = () => {
         dialog.close();
         $('#library').close();
         openEntry(item);
       };
+      if (row.note) add(card, 'p', row.note);
+      if (row.parts.length) {
+        const detail = add(card, 'details', '');
+        const total = row.parts.reduce((n,p) => n + p.need, 0);
+        add(detail, 'summary', (total - row.missing) + ' of ' + total + ' listed parts' +
+          (row.missing ? ' · ' + row.missing + ' missing' : ' in stock'));
+        detail.classList.toggle('short', Boolean(row.missing));
+        const table = add(detail, 'table', '');
+        const header = table.insertRow();
+        for (const name of ['Part','Need','Have','Short']) add(header, 'th', name);
+        for (const part of row.parts) {
+          const tr = table.insertRow();
+          for (const value of [part.name, part.need, part.have, part.short]) add(tr, 'td', value);
+          tr.classList.toggle('short', Boolean(part.short));
+        }
+      }
     }
     const matches = rows.filter(row => !row.note && !row.missing).length;
-    status.textContent = matches + ' complete model matches · ' + rows.length + ' library entries';
+    const heading = $('#stock-output-title');
+    heading.textContent = matches + ' complete model matches · ' + rows.length + ' library entries';
+    status.textContent = '';
+    $('#stock-output').scrollTop = 0;
+    heading.focus();
   });
   const mode = $('#part-mode'), input = $('#part-file'), canvas = $('#part-image');
   const preview = $('#part-preview'), message = $('#part-message'), choices = $('#part-choices');
@@ -174,6 +202,14 @@
     }
   };
   mode.onchange = () => clearReadings();
+  $('#part-crop').onclick = () => {
+    const x = Math.floor(canvas.width / 10), y = Math.floor(canvas.height / 10);
+    const crop = ctx.getImageData(x, y, canvas.width - 2*x, canvas.height - 2*y);
+    canvas.width = crop.width;
+    canvas.height = crop.height;
+    ctx.putImageData(crop, 0, 0);
+    clearReadings();
+  };
   $('#part-reset').onclick = () => display(original);
   $('#part-rotate').onclick = () => {
     const copy = document.createElement('canvas');
