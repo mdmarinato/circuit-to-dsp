@@ -19,6 +19,17 @@ DECK = "R1 in out 1k\nC1 out 0 10n"
 
 
 class TextNetlistTests(unittest.TestCase):
+    def test_resistor_decimal_marker_at_either_end(self):
+        for token, fixed in [("47R", "47"), ("R47", "0.47"), ("r047", "0.047")]:
+            graph = parse_netlist(DECK.replace("1k", token))
+            self.assertEqual(to_netlist(graph), to_netlist(parse_netlist(DECK.replace("1k", fixed))))
+        for token in ("R", "0R", "R0", "R4R7", "47RR"):
+            with self.assertRaises(ValueError):
+                parse_netlist(DECK.replace("1k", token))
+        for token in ("47R", "R47", "4R7"):
+            with self.assertRaises(ValueError):
+                parse_netlist(DECK.replace("10n", token))
+
     def test_valid_markdown_fences_keep_line_numbers(self):
         for label in ("spice", "NETLIST", "cir", "net"):
             for fence in ("```", "~~~~"):

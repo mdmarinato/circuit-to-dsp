@@ -121,8 +121,19 @@ class InspectionTests(TestCase):
         self.assertEqual(parts[3]["value_si"], 4700)
         self.assertEqual([r["label"] for r in rails], ["VCC", "GND"])
 
+    def test_resistor_caption_near_capacitor(self):
+        parts, _ = labels([
+            {"text": token, "box": [0, y, 18, y + 8]}
+            for token, y in [("C1", 0), ("4R7", 9), ("R47", 20)]
+        ])
+        capacitor, resistor = parts
+        self.assertNotIn("value_si", capacitor)
+        self.assertEqual(resistor["id"], "R47")
+        self.assertEqual(resistor["value_si"], 4.7)
+
     def test_unit_context(self):
         for text, kind, expected in [
+            ("47R", "resistor", 47),
             ("4R7", "resistor", 4.7),
             ("2M2", "resistor", 2.2e6),
             ("0,47µF", "capacitor", 0.47e-6),

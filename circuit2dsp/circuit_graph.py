@@ -147,6 +147,11 @@ def normalize_literal(literal, kind):
         # Bare M retains its SPICE milli meaning. MΩ and 2M2 denote megaohms.
         literal = re.sub(r"M(?=Ω$|(?i:ohm)$|[0-9])", "meg", literal)
     literal = literal.lower().replace("ω", "ohm").replace("µ", "u").replace("μ", "u").removesuffix(unit)
+    if kind in {"r", "vr"}:
+        if re.fullmatch(r"[0-9]+r", literal):
+            return literal[:-1]
+        if re.fullmatch(r"r[0-9]+", literal):
+            return "0." + literal[1:]
     embedded = re.fullmatch(r"([0-9]+)(meg|[rkmunp])([0-9]+)", literal)
     if embedded:
         suffix = embedded[2]
