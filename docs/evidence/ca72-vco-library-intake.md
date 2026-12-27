@@ -162,3 +162,41 @@ different switch per key. As a negative control, connecting R4 key 21
 to the R8 tap in the 1 Ω reconstruction missed by −1199.974 cents.
 These are electrical simulations. They establish neither conversion
 nor waveform fidelity, physical tracking, or export.
+
+## Held operating point and Q10 reset conduction
+
+Run `python -m scripts.check_ca72_hold ORIGINAL_DIR SPICE2POLY_MODULE`
+with the pinned historical inputs and Debian 44.2 binaries above. The
+report covers 270 DC solves. Exit 1 is the expected mismatch. The command
+requires every original point to satisfy both the clamp and current checks.
+Diagnostic cases cannot replace any original point.
+
+The local bench observes the capacitor node, the hold source current,
+the Q10 reset transistor collector current and the VEXP timing probe.
+It checks the switch drop within 10 nV and the signed sum of the three
+currents within 1 nA (peak residual below 13 pA). A held point requires
+less than 1 mV deviation from −2 V and less than 1 µA absolute Q10 current.
+A rise above 100 mV with Q10 sourcing more than 100 mA identifies the
+other observed state. Intermediate states stop the diagnostic. These
+thresholds separate the simulated states and are not hardware ratings.
+
+| Fixture | Held | Current within 0.1% | Both |
+|---|---:|---:|---:|
+| Historical 1 mΩ | 90 | 2 | 2 |
+| Diagnostic 1 Ω | 1 | 89 | 1 |
+| Diagnostic 1 Ω with reset node hint | 17 | 75 | 2 |
+
+At R8 key 12 the historical clamp gives −2.000000007 V and 6.97436 µA.
+The 1 Ω case matches 7.00711 µA but the ramp rises to −1.685377 V and
+Q10 sources 314.63 mA into the node. Across the 89 conducting points
+Q10 sources 301.95–314.63 mA. This explains why the apparent improvement
+in current agreement cannot certify the hold condition.
+
+A uniform `.nodeset v(x1.rst)=-0.9` initial solver hint changes 16 of
+the 90 states at fixed 1 Ω. R16 key 18 becomes held and matches current,
+while 15 other keys lose current agreement. This hint is restricted to
+DC diagnostics. No per-key tuning or change to transient startup was made.
+The publisher's tracking JSON lacks the held ramp and Q10 readings.
+Obtain those readings and the emitted deck to identify its operating
+point. The observed branch sensitivity does not establish which state
+the publisher used. No Studio conversion or physical measurement is claimed.
