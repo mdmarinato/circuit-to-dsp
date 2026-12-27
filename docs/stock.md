@@ -53,3 +53,21 @@ Photo reading sends the image to the Studio server. Comparison sends the edited 
 Check the missing quantities and any notes before buying parts. The [BMC011](bmc011.md) list includes all three cells and excludes the test probe. Power and connectors need separate checks. The relaxation oscillator uses a 100 kΩ potentiometer set to 99.5 kΩ in series with a 1 kΩ resistor. Check both op-amp channels and the 5 V supply separately. The Monotron Delay entry covers one modeled branch, including its load. References without a parts list cannot establish a match.
 
 A match covers nominal values and quantities. Verify tolerances, ratings, packages, power and wiring against the original schematic before building. Opening a simulation uses the library model and provides no hardware measurements.
+
+## Check the reader against private photos
+
+Keep a UTF-8 manifest and its cropped photos together outside the checkout. Use relative paths. Set the label independently from the reader, using a verified part number or a meter where appropriate. Leave both final fields empty for a negative control that should produce no reading.
+
+```csv
+path,mode,kind,value
+bands.jpg,bands,R,10k
+chip.png,chip,IC,TL074
+diode.png,chip,D,1N4148
+resistor.jpg,smd,R,4.7k
+capacitor.jpg,capacitor,C,100n
+blank.png,bands,,
+```
+
+Run `python3 scripts/check_stock_photos.py /path/to/labels.csv` locally. This evaluation manifest is separate from the three-column inventory import. The command reports aggregate counts overall and by mode. A unique matching value counts as correct. Multiple distinct readings count as ambiguous even if one matches. A positive label without a reading counts as an abstention. A suggestion on a negative control counts as a false positive. An unreadable file or unavailable OCR stops evaluation.
+
+Keep photos of the same physical part in one set. Reserve a separate set of parts and lighting conditions for the final check. Compare revisions on the same held-out photos and inspect wrong readings separately from abstentions. Synthetic tests alone cannot estimate real-world accuracy.
