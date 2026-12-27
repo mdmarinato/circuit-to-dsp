@@ -2,9 +2,8 @@
 
 from hashlib import sha256
 import re
-from xml.etree import ElementTree
 
-from .kicad import inspect_kicad_xml
+from .kicad import inspect_kicad_xml, parse_kicad_xml
 from .timer_pair import ASTABLE, ONESHOT
 from .timer_pair_audio import timer_pair_artifacts
 
@@ -44,7 +43,7 @@ def timer_pair_kicad_artifacts(data, *, topology=None):
     """Return None for normal XML; fail closed on malformed annotated circuits."""
     if topology is None:
         topology = inspect_kicad_xml(data)
-    root = ElementTree.fromstring(data.decode("utf-8-sig"))
+    root = parse_kicad_xml(data)
     parts = root.findall("components/comp")
     if not any(any(annotations(part, FIELD)) for part in parts):
         return None

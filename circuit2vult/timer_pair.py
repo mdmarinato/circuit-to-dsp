@@ -11,13 +11,18 @@ import re
 from .schmitt_factory import MAX_BYTES, positive
 
 ASTABLE, ONESHOT = "c2d_astable", "c2d_oneshot"
-MODEL_LINE = re.compile(rb"^[ \t]*x[^\s]+[^\r\n]*[ \t]c2d_(?:astable|oneshot)(?:[ \t]*;[^\r\n]*)?[ \t]*\r?$",
-                        re.IGNORECASE | re.MULTILINE)
 NODE = re.compile(r"[a-z0-9_]+", re.ASCII)
 
 
 def is_timer_pair(data):
-    return MODEL_LINE.search(data) is not None
+    for line in data.splitlines():
+        statement = line.partition(b";")[0].strip()
+        if statement[:1].lower() != b"x":
+            continue
+        fields = statement.rsplit(None, 1)
+        if len(fields) == 2 and len(fields[0]) > 1 and fields[1].lower() in (b"c2d_astable", b"c2d_oneshot"):
+            return True
+    return False
 
 
 def trigger_division(period, width):

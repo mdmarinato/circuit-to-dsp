@@ -6,7 +6,8 @@ import math
 import re
 import subprocess
 from tempfile import TemporaryDirectory
-from xml.etree import ElementTree
+
+from defusedxml import ElementTree
 
 from circuit2dsp.circuit_graph import SCALE, parse_netlist
 from circuit2dsp.diodes import MODELS
@@ -156,7 +157,7 @@ def parse_kicad_xml(data):
     if re.search(r"<!\s*(?:DOCTYPE|ENTITY)\b", text, re.IGNORECASE):
         raise ValueError("KiCad XML must not contain DTD or entity declarations.")
     try:
-        root = ElementTree.fromstring(text)
+        root = ElementTree.fromstring(text, forbid_dtd=True)
     except ElementTree.ParseError as exc:
         raise ValueError("Invalid KiCad XML netlist.") from exc
     return root

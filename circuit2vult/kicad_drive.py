@@ -2,11 +2,10 @@
 
 import hashlib
 import re
-from xml.etree import ElementTree
 
 from circuit2dsp.circuit_graph import component_statement
 from .drive_upload import drive_artifacts
-from .kicad import inspect_kicad_xml, read_kicad
+from .kicad import inspect_kicad_xml, parse_kicad_xml, read_kicad
 
 FIELDS = {"C2DSP_IS", "C2DSP_N"}
 
@@ -15,7 +14,7 @@ def drive_kicad_artifacts(data, *, topology=None):
     """Return None for ordinary KiCad XML, and fail closed on marked circuits."""
     if topology is None:
         topology = inspect_kicad_xml(data)
-    root = ElementTree.fromstring(data.decode("utf-8-sig"))
+    root = parse_kicad_xml(data)
     parts = root.findall("components/comp")
     if not any(x.get("name") in FIELDS for p in parts
                for x in (*p.findall("fields/field"), *p.findall("property"))):

@@ -2,6 +2,10 @@
 
 [Studio](https://circuit2dsp.mdmarinato.dpdns.org/) · [Install and verify](docs/install.md) · [Roadmap](docs/roadmap.md)
 
+## Unreleased
+
+- Harden KiCad XML parsing and bound input scanning for timer and leveler uploads. Refresh Python dependencies with `python -m pip install -r requirements.txt` before running Studio from source. Published 0.10.0 downloads predate these changes.
+
 ## 0.10.0
 
 - Isolate ngspice output settings across compressor and oscillator probes.

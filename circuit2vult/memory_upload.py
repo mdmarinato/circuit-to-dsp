@@ -10,11 +10,20 @@ from .compressor_upload import RATE, wav_pcm16
 from .memory_factory import compile_leveler, emit_leveler_c
 
 SECONDS=4
-_SIGNATURE=re.compile(rb"^[ \t]*b[a-z0-9_]+[ \t]+[^\r\n]+[ \t]v=exp\(-[^\r\n]+\*v\([^\r\n]+\)-[^\r\n]+\*v\(",re.I|re.M)
+_SOURCE = re.compile(rb"b[a-z0-9_]+", re.I)
 
 
 def is_leveler_candidate(data):
-    return bool(_SIGNATURE.search(data))
+    for line in data.splitlines():
+        fields = line.split(None, 3)
+        if len(fields) != 4 or not _SOURCE.fullmatch(fields[0]):
+            continue
+        gain = fields[3].lower()
+        if gain.startswith(b"v=exp(-"):
+            _, sep, rest = gain.partition(b"*v(")
+            if sep and b"*v(" in rest.partition(b")-")[2]:
+                return True
+    return False
 
 
 def demo():
