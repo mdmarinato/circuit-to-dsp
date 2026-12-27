@@ -86,19 +86,39 @@ def plan(text):
     return sorted(results, key=lambda r: (not r["parts"], bool(r["note"]), r["missing"]))
 
 
-def read_photo(data):
-    """Return untrusted draft text only. Never count OCR output automatically."""
+def _photo(data):
     from PIL import Image, ImageOps
     try:
         with Image.open(BytesIO(data), formats=("JPEG", "PNG")) as image:
             if image.width * image.height > 16_000_000:
                 raise ValueError("Use a photo up to 16 megapixels.")
-            image = ImageOps.exif_transpose(image).convert("L")
+            image = ImageOps.exif_transpose(image).convert("RGB")
             image.thumbnail((2200, 2200))
-            buffer = BytesIO()
-            image.save(buffer, "PNG")
+            return image
     except (OSError, Image.DecompressionBombError) as exc:
         raise ValueError("Use a readable JPEG or PNG.") from exc
+
+
+def identify_part(data, mode):
+    """One crop, one user-selected interpretation. Never infer quantities."""
+    if mode not in {"bands", "chip", "smd", "capacitor"}:
+        raise ValueError("Select a component type.")
+    image = _photo(data)
+    if mode == "bands":
+        from circuit2dsp.stock_bands import read_bands
+        candidates = read_bands(image)
+    else:
+        from circuit2dsp.stock_markings import read_markings
+        candidates = read_markings(image, mode)
+    for candidate in candidates:
+        part_key(candidate["kind"], candidate["value"])
+    return candidates
+
+
+def read_photo(data):
+    """Return untrusted draft text only. Never count OCR output automatically."""
+    buffer = BytesIO()
+    _photo(data).convert("L").save(buffer, "PNG")
     try:
         result = subprocess.run(["tesseract", "stdin", "stdout", "--psm", "6"],
                                 input=buffer.getvalue(), capture_output=True, timeout=10, check=True)

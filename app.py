@@ -431,7 +431,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
         route, _, query = self.route.partition("?")
         if (query and route != "/schematic-review") or route not in (
             "/convert", "/analyze", "/wdf", "/netlist", "/circuit-graph", "/raster-export", "/raster-proposal",
-            "/scan-terminals", "/schematic-review", "/schematic-ac", "/stock", "/stock-photo"
+            "/scan-terminals", "/schematic-review", "/schematic-ac", "/stock", "/stock-photo", "/stock-part"
         ):
             self.send_error(404)
             return
@@ -446,6 +446,10 @@ class ConverterHandler(BaseHTTPRequestHandler):
             data = self.rfile.read(size)
             if route == "/stock":
                 self.reply_json(200, stock.plan(data.decode("utf-8")))
+                return
+            if route == "/stock-part":
+                mode = self.headers.get("X-Part-Type", "")
+                self.reply_json(200, stock.identify_part(data, mode))
                 return
             if route == "/stock-photo":
                 self.reply_json(200, {"draft": stock.read_photo(data)})

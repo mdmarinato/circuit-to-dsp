@@ -27,8 +27,8 @@
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   };
 
-  async function request(path, body) {
-    const response = await fetch(mount + path, {method:'POST', body});
+  async function request(path, body, headers) {
+    const response = await fetch(mount + path, {method:'POST', body, headers});
     if (!response.ok) throw Error(await response.text());
     return response.json();
   }
@@ -93,5 +93,124 @@
     const matches = rows.filter(row => !row.note && !row.missing).length;
     status.textContent = matches + ' complete model matches · ' + rows.length + ' library entries';
   });
+  const mode = $('#part-mode'), input = $('#part-file'), canvas = $('#part-image');
+  const preview = $('#part-preview'), message = $('#part-message'), choices = $('#part-choices');
+  const ctx = canvas.getContext('2d');
+  let original, start, snapshot, revision = 0;
+
+  function clearReadings(text = '') {
+    revision++;
+    choices.replaceChildren();
+    message.textContent = text;
+    $('#part-read').disabled = false;
+  }
+  function display(source, rotate = false) {
+    clearReadings();
+    canvas.width = rotate ? source.height : source.width;
+    canvas.height = rotate ? source.width : source.height;
+    if (rotate) {
+      ctx.translate(canvas.width, 0);
+      ctx.rotate(Math.PI / 2);
+    }
+    ctx.drawImage(source, 0, 0);
+    ctx.resetTransform();
+    preview.hidden = false;
+  }
+  input.onchange = async () => {
+    const [photo] = input.files;
+    input.value = '';
+    if (!photo) return;
+    clearReadings();
+    preview.hidden = true;
+    original?.close();
+    original = null;
+    const current = revision;
+    try {
+      if (!['image/jpeg','image/png'].includes(photo.type) || photo.size > 10485760)
+        throw Error('Choose a JPEG or PNG up to 10 MB.');
+      const bitmap = await createImageBitmap(photo);
+      if (current !== revision) return bitmap.close();
+      if (bitmap.width * bitmap.height > 16000000) {
+        bitmap.close();
+        throw Error('Use a photo up to 16 megapixels.');
+      }
+      original = bitmap;
+      display(original);
+    } catch (error) {
+      if (current === revision) clearReadings(error.message);
+    }
+  };
+  mode.onchange = () => clearReadings();
+  $('#part-reset').onclick = () => display(original);
+  $('#part-rotate').onclick = () => {
+    const copy = document.createElement('canvas');
+    copy.width = canvas.width;
+    copy.height = canvas.height;
+    copy.getContext('2d').drawImage(canvas, 0, 0);
+    display(copy, true);
+  };
+  function point(event) {
+    const box = canvas.getBoundingClientRect();
+    return [Math.round(canvas.width * Math.min(1, Math.max(0, (event.clientX-box.left)/box.width))),
+      Math.round(canvas.height * Math.min(1, Math.max(0, (event.clientY-box.top)/box.height)))];
+  }
+  function selection(event) {
+    const [x,y] = point(event);
+    return [Math.min(x,start[0]), Math.min(y,start[1]), Math.abs(x-start[0]), Math.abs(y-start[1])];
+  }
+  canvas.onpointerdown = event => {
+    if (!event.isPrimary) return;
+    canvas.setPointerCapture(event.pointerId);
+    start = point(event);
+    snapshot = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  };
+  canvas.onpointermove = event => {
+    if (!start || !event.isPrimary) return;
+    ctx.putImageData(snapshot, 0, 0);
+    ctx.strokeStyle = '#00e7ac';
+    ctx.lineWidth = 2 * canvas.width / canvas.clientWidth;
+    ctx.strokeRect(...selection(event));
+  };
+  canvas.onpointerup = canvas.onpointercancel = event => {
+    if (!start || !event.isPrimary) return;
+    const [x,y,w,h] = selection(event);
+    if (event.type === 'pointerup' && w >= 24 && h >= 16) {
+      clearReadings();
+      canvas.width = w;
+      canvas.height = h;
+      ctx.putImageData(snapshot, -x, -y);
+    } else ctx.putImageData(snapshot, 0, 0);
+    start = snapshot = null;
+  };
+  $('#part-read').onclick = async () => {
+    clearReadings('Reading the selected area…');
+    const current = revision, type = mode.value;
+    $('#part-read').disabled = true;
+    try {
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+      if (revision !== current) return;
+      if (!blob || blob.size > 10485760) throw Error('Crop closer and try again.');
+      const rows = await request('/stock-part', blob, {'X-Part-Type':type});
+      if (revision !== current) return;
+      message.textContent = rows.length ? 'Check the marking and direction. Choose one reading to append one part.'
+        : 'No clear reading. Adjust the crop, check the selected type or enter the value manually.';
+      for (const row of rows) {
+        const line = [row.kind, row.value, 1].join(' ');
+        add(choices, 'p', row.evidence);
+        add(choices, 'button', 'Use reading · ' + line).onclick = () => {
+          if (list.readOnly || revision !== current) return;
+          list.value = [list.value.trim(), line].filter(Boolean).join('\n');
+          reset();
+          clearReadings('Added one part. Check the editable list below.');
+          list.focus();
+          list.setSelectionRange(list.value.length, list.value.length);
+        };
+      }
+    } catch (error) {
+      if (revision === current) clearReadings(error.message);
+    } finally {
+      if (revision === current) $('#part-read').disabled = false;
+    }
+  };
   reset();
 })();

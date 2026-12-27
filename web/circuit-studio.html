@@ -628,6 +628,30 @@
 <dialog id="stock-dialog" aria-labelledby="stock-title">
   <div class="panel-head"><h2 id="stock-title">Parts planner</h2><button id="stock-close">Close</button></div>
   <p>Compare your parts with one circuit at a time. Matches cover model values only. Check ratings, packages and wiring before building.</p>
+  <details id="part-reader">
+    <summary>Identify a part</summary>
+    <p>Photograph one part in even light. Align the body or lettering horizontally. Only the displayed crop goes to the Studio server when you choose Read part.</p>
+    <label>Part type
+      <select id="part-mode">
+        <option value="bands">Resistor bands</option>
+        <option value="chip">IC or diode</option>
+        <option value="smd">SMD resistor</option>
+        <option value="capacitor">Capacitor</option>
+      </select>
+    </label>
+    <p><label>Close-up <input type="file" id="part-file" accept="image/jpeg,image/png"></label></p>
+    <div id="part-preview" hidden>
+      <small>Drag across the image to crop. Keep all bands or the entire marking in view.</small>
+      <canvas id="part-image" aria-label="Selected component photo"></canvas>
+      <div class="actions">
+        <button id="part-rotate">Rotate 90°</button>
+        <button id="part-reset">Reset photo</button>
+        <button id="part-read">Read part</button>
+      </div>
+    </div>
+    <p id="part-message" role="status"></p>
+    <div id="part-choices"></div>
+  </details>
   <label for="stock-list">Type · value · quantity</label>
   <textarea id="stock-list" rows="5" spellcheck="false" placeholder="R 10k 2&#10;C 100n 1&#10;L 100mH 1"></textarea>
   <small>R resistor · C capacitor · L inductor · VR potentiometer · IC chip · D diode. Use meg for mega.</small>
@@ -3383,7 +3407,7 @@ const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+
 <script src="live.js?v=0.10.0"></script>
 <script src="audit.js?v=0.10.0"></script>
 <script src="instruments.js?v=0.10.0"></script>
-<script src="stock.js?v=1"></script>
+<script src="stock.js?v=2"></script>
 <script src="ac-review.js?v=0.10.0"></script>
 <script src="drawing-editor.js?v=0.10.0"></script>
 <script src="inspection.js?v=0.10.0"></script>

@@ -627,3 +627,9 @@ header #pre { width:clamp(190px,24vw,360px); flex:1; max-width:390px; margin-rig
 #stock-results h4 { margin: 0 0 .4rem }
 #stock-results p { margin: .45rem 0 }
 #stock-results strong { color: var(--a) }
+#part-reader { margin: 1rem 0; padding: .8rem; border: 1px solid var(--line); border-radius: 8px }
+#part-reader summary { cursor: pointer; font-weight: 600 }
+#part-file, #part-mode { max-width: 100% }
+#part-image { display: block; max-width: 100%; max-height: 36vh; margin: .6rem auto; touch-action: none; cursor: crosshair }
+#part-read { border-color: var(--a) }
+#part-choices p { overflow-wrap: anywhere }
