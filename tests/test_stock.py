@@ -2,16 +2,24 @@
 
 from decimal import Decimal
 from io import BytesIO
+from pathlib import Path
 import shutil
 import unittest
 from unittest.mock import patch
 
 from PIL import Image, ImageDraw, ImageFont
 
-from circuit2dsp.stock import inventory, plan, read_photo
+from circuit2dsp.stock import identify_part, inventory, plan, read_photo
 
 
 class StockTests(unittest.TestCase):
+    def test_portable_skill_example(self):
+        skill = Path(__file__).resolve().parents[1] / "skills/circuit2dsp-stock/SKILL.md"
+        csv = skill.read_text().split("```csv\n", 1)[1].split("```", 1)[0]
+        self.assertEqual(inventory(csv).total(), 7)
+        matches = {r["id"] for r in plan(csv) if not r["missing"] and not r["note"]}
+        self.assertEqual(matches, {"rc-low-pass", "rc-high-pass"})
+
     def test_equivalent_values_add_only_within_a_type(self):
         counts = inventory("\ufeffType,Value,Qty\r\nR,4k7,2\r\nr;4700;3\ntype,value,qty\nVR 4.7k 1\nC 0.1µF 3\nC 100n 1")
         self.assertEqual(counts, {
@@ -73,6 +81,12 @@ class PhotoTests(unittest.TestCase):
     def test_printed_jpeg_returns_reviewable_text(self):
         draft = read_photo(self.printed_list())
         self.assertEqual("".join(draft.split()), "R10k2C100n3")
+
+    def test_part_photo_requires_known_mode_and_valid_image(self):
+        with self.assertRaisesRegex(ValueError, "component type"):
+            identify_part(self.printed_list(), "auto")
+        with self.assertRaisesRegex(ValueError, "JPEG or PNG"):
+            identify_part(b"unreadable", "bands")
 
     def test_invalid_photo_and_unavailable_ocr(self):
         with patch("circuit2dsp.stock.subprocess.run", side_effect=FileNotFoundError) as run:

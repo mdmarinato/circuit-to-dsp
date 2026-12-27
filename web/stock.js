@@ -45,20 +45,53 @@
       save.disabled = compare.disabled = !example.disabled;
     }
   }
+  const imports = $('#stock-imports');
+  $('#stock-clear').onclick = () => {
+    if (list.readOnly) return;
+    list.value = '';
+    imports.replaceChildren();
+    reset();
+  };
+  window.openStockCSV = source => {
+    if (!dialog.open) dialog.showModal();
+    return appendFile(source);
+  };
   file.onchange = () => {
     const [source] = file.files;
     file.value = '';
-    if (!source) return;
-    run('Reading list…', async () => {
+    if (source) appendFile(source);
+  };
+  function appendFile(source) {
+    if (list.readOnly) return;
+    return run('Reading list…', async () => {
       const photo = ['image/jpeg','image/png'].includes(source.type);
       if (!photo && !/\.(csv|txt)$/i.test(source.name)) throw Error('Choose TXT, CSV, JPEG or PNG.');
       if (source.size > (photo ? 10485760 : 65536)) throw Error('Use text up to 64 KB or a photo up to 10 MB.');
       const draft = photo ? (await request('/stock-photo', source)).draft : await source.text();
       const rows = draft.trim().replace(/^type,value,qty\r?\n/i, '');
-      list.value = [list.value.trim(), rows].filter(Boolean).join('\n');
+      const combined = [list.value.trim(), rows].filter(Boolean).join('\n');
+      if (!rows || new Blob([combined]).size > 65536) throw Error('Use a nonempty list up to 64 KB in total.');
+      if (/\.csv$/i.test(source.name)) {
+        const entries = rows.split(/\r?\n/).filter(row => row.trim()).map(row => row.split(',').map(s => s.trim()));
+        if (entries.length && entries.every(([kind,value,qty,...rest]) =>
+          !rest.length && /^(R|VR|C|L|IC|D)$/i.test(kind) && value && /^[1-9][0-9]{0,5}$/.test(qty))) {
+          const count = entries.reduce((sum, entry) => sum + Number(entry[2]), 0);
+          const card = add(imports, 'details', '');
+          card.open = true;
+          add(card, 'summary', source.name + ' · ' + count + ' parts at import');
+          const table = add(card, 'table', '');
+          const header = table.insertRow();
+          for (const name of ['Type','Value','Qty']) add(header, 'th', name);
+          for (const fields of entries) {
+            const tr = table.insertRow();
+            for (const field of fields) add(tr, 'td', field);
+          }
+        } else add(imports, 'p', source.name + ' · Check the imported rows below.');
+      } else add(imports, 'p', source.name);
+      list.value = combined;
       reset('Review the appended rows, especially units and quantities. Repeated entries add up.');
     });
-  };
+  }
 
   function add(parent, tag, text) {
     const node = document.createElement(tag);

@@ -633,3 +633,7 @@ header #pre { width:clamp(190px,24vw,360px); flex:1; max-width:390px; margin-rig
 #part-image { display: block; max-width: 100%; max-height: 36vh; margin: .6rem auto; touch-action: none; cursor: crosshair }
 #part-read { border-color: var(--a) }
 #part-choices p { overflow-wrap: anywhere }
+#stock-imports { overflow-wrap: anywhere }
+#stock-imports details { margin-bottom: 1rem; max-height: 14rem; overflow: auto }
+#stock-imports table { width: 100%; text-align: left; table-layout: fixed }
+#stock-imports td { padding: .3rem; border-top: 1px solid var(--line) }

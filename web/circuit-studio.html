@@ -14,7 +14,7 @@
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
 <button id="convert-file" title="Choose a file or drop one anywhere in Studio" type="button" aria-label="Convert circuit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span>Convert<span class="wide-label"> circuit</span></span></button>
-<input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.lib,.md,.markdown,.xml,.ctz,.circuitjs,.asc" hidden>
+<input id="file" type="file" accept=".csv,.pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.lib,.md,.markdown,.xml,.ctz,.circuitjs,.asc" hidden>
 <button id="jump-audit" aria-controls="inspector"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M3 5l1 1 2-2M3 11l1 1 2-2M3 17l1 1 2-2"/></svg>Audit</button>
 <button id="play" aria-pressed="false">Listen</button>
 <button id="perform" aria-expanded="false" aria-controls="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-9v14m5-16v18m5-15v12m4-8v4"/></svg>Play music</button>
@@ -628,6 +628,7 @@
 <dialog id="stock-dialog" aria-labelledby="stock-title">
   <div class="panel-head"><h2 id="stock-title">Parts planner</h2><button id="stock-close">Close</button></div>
   <p>Compare your parts with one circuit at a time. Matches cover model values only. Check ratings, packages and wiring before building.</p>
+  <p><a href="stock-skill.md" download="SKILL.md">Download photo inventory skill</a> · Attach it with your photos in a vision chat. Drop the resulting CSV here.</p>
   <details id="part-reader">
     <summary>Identify a part</summary>
     <p>Photograph one part in even light. Align the body or lettering horizontally. Only the displayed crop goes to the Studio server when you choose Read part.</p>
@@ -652,6 +653,7 @@
     <p id="part-message" role="status"></p>
     <div id="part-choices"></div>
   </details>
+  <div id="stock-imports"></div>
   <label for="stock-list">Type · value · quantity</label>
   <textarea id="stock-list" rows="5" spellcheck="false" placeholder="R 10k 2&#10;C 100n 1&#10;L 100mH 1"></textarea>
   <small>R resistor · C capacitor · L inductor · VR potentiometer · IC chip · D diode. Use meg for mega.</small>
@@ -661,6 +663,7 @@
     <button id="stock-compare">Compare stock</button>
     <button id="stock-example">Try example</button>
     <button id="stock-save">Download TXT</button>
+    <button id="stock-clear">Clear list</button>
   </div>
   <p id="stock-status" role="status"></p>
   <div id="stock-results"></div>
@@ -2830,6 +2833,7 @@ $('#cancel-upload').onclick=()=>{
   $('#convert-file').focus();
 };
 async function openFile(file){
+  if(file && window.openStockCSV && /\.csv$/i.test(file.name))return window.openStockCSV(file);
   if(file && !isLTspiceName(file) && !isDipTraceSchematic(file) && !isLegacySchematicName(file) && window.music?.accept(file))return;
   if(!file)return;
   cancelPendingUpload();
@@ -3385,7 +3389,11 @@ document.addEventListener('drop',event=>{
   dropHint.hidden=true;
   if(!event.dataTransfer.types.includes('Files'))return;
   event.preventDefault();
-  if($('#stock-dialog').open)return;
+  if($('#stock-dialog').open){
+    const files=event.dataTransfer.files;
+    if(files.length===1 && /\.csv$/i.test(files[0].name))window.openStockCSV(files[0]);
+    return;
+  }
   if($('#library').open)$('#library').close();
   if(event.dataTransfer.files.length!==1){
     $('#msg').textContent='Drop one file at a time.';
@@ -3407,7 +3415,7 @@ const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+
 <script src="live.js?v=0.10.0"></script>
 <script src="audit.js?v=0.10.0"></script>
 <script src="instruments.js?v=0.10.0"></script>
-<script src="stock.js?v=2"></script>
+<script src="stock.js?v=3"></script>
 <script src="ac-review.js?v=0.10.0"></script>
 <script src="drawing-editor.js?v=0.10.0"></script>
 <script src="inspection.js?v=0.10.0"></script>

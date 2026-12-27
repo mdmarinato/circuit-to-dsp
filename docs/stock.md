@@ -12,6 +12,12 @@ C,0.1uF,1
 
 Both the RC low-pass and RC high-pass models use one 10 kΩ resistor and one 100 nF capacitor. Open either result to try its simulation. Studio checks each circuit independently, so building both at once would require a second set of parts.
 
+## Import a photo inventory from a vision assistant
+
+Download the [portable skill](../skills/circuit2dsp-stock/SKILL.md) in Parts planner. Install it in a compatible assistant or paste the Markdown instructions into a vision chat with your photos. Check the provider's privacy settings before sharing images. Ask for `parts.csv`. If the assistant only returns text, copy the CSV block without the fences.
+
+Drop the CSV onto server-backed Studio or select it from the file picker. The planner shows the filename, quantities and table as imported. Review the editable list before comparison. The preview stays in the browser until comparison. Use **Clear list** before importing a replacement to avoid counting the same parts twice. No inventory database is required.
+
 ## Enter or photograph a list
 
 Use one row per part value. Separate fields with spaces, commas or semicolons. The header is optional.
@@ -26,7 +32,7 @@ For a printed list, upload a cropped PNG or JPEG up to 10 MB and 16 megapixels. 
 
 1. Open **Identify a part** in **Parts planner**. Choose the mode that matches the part. The same printed code can mean different things on different components.
 2. Photograph one part on a plain background in diffuse daylight. Keep the body horizontal, with all bands or the full marking in focus. Avoid glare and colored light. Choose a JPEG or PNG up to 10 MB and 16 megapixels.
-3. Check the preview and select **Read part**. Compare the suggestions with the original part using the checks below. If the marking is unclear, retake the photo or enter a verified value manually.
+3. Drag to crop the preview or rotate it in 90° steps. Only the displayed crop is sent when you select **Read part**. Compare the suggestions with the original part using the checks below. If the marking is unclear, retake the photo or enter a verified value manually.
 4. Select **Use reading** to append one editable row. Check the type, value and quantity before choosing **Compare stock**. The planner cannot count a pile of components.
 
 | Mode | What to check |
