@@ -135,6 +135,34 @@ Save one of these original [CircuitJS examples](https://github.com/sharpie7/circ
 
 All three matched the expected component values, pin connections and generated Vult. This measures text import separately from image recognition.
 
+The original [bipolar relaxation drawing](https://github.com/pfalstad/circuitjs1/blob/602b43ac2c3b17ca7afcd6a2649ead84bec6054f/ts/public/circuits/relaxosc.txt)
+is supported for **inspection only** on the hosted Studio or local Python
+service. Open the original text file and choose **Download oscillator
+inspection** to see the literal output limits, timing and feedback component
+values, source line numbers, and stored amplifier and capacitor voltages.
+The file is not simulated or reset, the previous circuit remains active,
+and the inspection cannot export DSP. The separate
+[original-engine comparison](evidence/external-profile-trial.md#original-circuitjs-engine-retaining-state-is-not-the-same-as-reset)
+explains why saved startup state is significant.
+
+With the local Python service running, the optional browser check uses the
+original file and rejects a reversed timing capacitor:
+
+```sh
+node scripts/check_bipolar_circuitjs_browser.cjs http://127.0.0.1:3000/ /path/to/relaxosc.txt
+```
+
+The [original CircuitJS 555 feedback drawing](https://github.com/pfalstad/circuitjs1/blob/602b43ac2c3b17ca7afcd6a2649ead84bec6054f/ts/public/circuits/555square.txt)
+also has a read-only report for the exact catalog source. **Download 555
+inspection** identifies the OUT-to-timing resistor and the disconnected
+DISCH pin. The report does not infer the topology of edited 555 drawings,
+run a simulation or produce an export. The [separate timing bench](evidence/external-profile-trial.md#original-555-with-resistive-output-feedback)
+shows why conventional 555 timing is not appropriate here.
+
+```sh
+node scripts/check_bipolar_circuitjs_browser.cjs http://127.0.0.1:3000/ /path/to/555square.txt timer
+```
+
 ## External drawings
 
 The [external check](../scripts/check_external_drawings.py) reads only sample images from these pinned revisions. It tests the CGS26 lookup and the passive geometry detector. Images are reduced to fit 1800 × 1800 pixels. TIFF is read offline for this comparison.

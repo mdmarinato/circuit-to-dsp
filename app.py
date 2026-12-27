@@ -1,5 +1,5 @@
 import argparse
-from urllib.parse import parse_qs, unquote
+from urllib.parse import parse_qs, unquote, unquote_to_bytes
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 import base64
@@ -7,6 +7,7 @@ import hashlib
 from io import BytesIO
 import json
 from mimetypes import guess_type
+import re
 import subprocess
 import sys
 import tempfile
@@ -16,16 +17,92 @@ from PIL import Image, UnidentifiedImageError
 
 from circuit2dsp import bmc011
 from circuit2dsp.wdf import studio_wdf
+from circuit2dsp.second_order import SecondOrderPrecisionError, second_order_model
 from circuit2dsp.bmc011_scan import read_scan as read_bmc011_scan
 from circuit2dsp.circuit_catalog import listed_examples, studio_records
 from circuit2vult.triage import page_summary
-from circuit2dsp.circuit_graph import missing_models, parse_netlist, parse_text_netlist, to_netlist
+from circuit2vult.compressor_upload import compressor_artifacts, is_compressor_candidate
+from circuit2vult.drive_upload import drive_artifacts, is_drive_candidate
+from circuit2vult.kicad import (LEGACY_SCHEMATIC_MESSAGE, KiCadConversionBlocked, KiCadHierarchyRequired, KiCadPortsRequired,
+                              inspect_kicad_xml, is_legacy_kicad_schematic,
+                              physical_timer_pair_diagnostic, placeholder_value_evidence, read_kicad)
+from circuit2vult.kicad_attenuator import inspect_attenuator, project_attenuator
+from circuit2vult.kicad_drive import drive_kicad_artifacts
+from circuit2vult.kicad_compressor import kicad_compressor_artifacts
+from circuit2vult.kicad_hierarchy import inspect_hierarchy
+from circuit2vult.kicad_leveler import kicad_leveler_artifacts
+from circuit2vult.kicad_timer_pair import timer_pair_kicad_artifacts
+from circuit2vult.memory_upload import leveler_artifacts, is_leveler_candidate
+from circuit2vult.circuitjs_oscillator import circuitjs_read_only_report, studio_circuitjs_import
+from circuit2vult import native_self_sensing_sw
+from circuit2vult.synth_upload import is_schmitt_candidate, synth_artifacts
+from circuit2vult.timer_pair import is_timer_pair
+from circuit2vult.timer_pair_audio import timer_pair_artifacts
+from circuit2dsp.circuit_graph import check_model_file_directives, missing_models, parse_netlist, to_netlist
+from circuit2dsp.kicad_spice import (is_kicad_style_spice, is_passive_ac_test,
+                                   read_passive_ac_test, read_uploaded_netlist)
 from circuit2dsp.converter import MONOTRON, ROOT, PdfImportError, analyze, analyze_graph, analyze_netlist, pdf_preview, read_pdf_circuit, studio_netlist
 from circuit2dsp.monotron_audit import FIXTURE as MONOTRON_FIXTURE, audit_monotron
 from circuit2dsp.scan_terminals import find_opamp_terminals
 from circuit2dsp.board_reference import identify
 from circuit2dsp.inspection import inspect_drawing
+from circuit2dsp.ltspice_asc_inventory import studio_inspection
 from scripts.review_raster_rc import open_scan_image, propose_scan, review_image, review as review_raster
+
+
+def kicad_port_request(headers, digest):
+    values = headers.get_all("X-KiCad-Ports", [])
+    if not values:
+        return None
+    if (len(values) != 1 or len(values[0]) > 4096 or not values[0].isascii()
+            or re.search(r"%(?![0-9A-Fa-f]{2})", values[0])):
+        raise ValueError("Invalid KiCad port selection header.")
+
+    def unique_object(pairs):
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise ValueError("Duplicate KiCad port selection fields.")
+        return fields
+
+    try:
+        fields = json.loads(unquote_to_bytes(values[0]).decode("utf-8"), object_pairs_hook=unique_object)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError("Invalid KiCad port selection header.") from exc
+    if (not isinstance(fields, dict) or set(fields) != {"source_sha256", "in", "out", "return"}
+            or not all(isinstance(value, str) and len(value) <= 128 for value in fields.values())):
+        raise ValueError("Supply the source digest and three exact KiCad net names.")
+    if fields.pop("source_sha256") != digest:
+        raise ValueError("The KiCad file changed; reopen it before choosing ports.")
+    return fields
+
+
+def kicad_attenuator_request(headers, digest):
+    values = headers.get_all("X-KiCad-Attenuator", [])
+    if not values:
+        return None
+    if (len(values) != 1 or len(values[0]) > 1024 or not values[0].isascii()
+            or re.search(r"%(?![0-9A-Fa-f]{2})", values[0])):
+        raise ValueError("Invalid attenuator model selection.")
+
+    def unique_object(pairs):
+        fields = dict(pairs)
+        if len(fields) != len(pairs):
+            raise ValueError("Duplicate attenuator selection fields.")
+        return fields
+
+    try:
+        fields = json.loads(unquote_to_bytes(values[0]).decode("utf-8"), object_pairs_hook=unique_object)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError("Invalid attenuator model selection.") from exc
+    if (not isinstance(fields, dict) or set(fields) != {"source_sha256", "input_jack", "load_ohms"}
+            or not isinstance(fields["input_jack"], str)
+            or not re.fullmatch(r"J[1-9][0-9]{0,3}", fields["input_jack"])
+            or type(fields["load_ohms"]) is not int
+            or not 1000 <= fields["load_ohms"] <= 100_000_000):
+        raise ValueError("Supply the source digest, exact input jack and a whole-number output load.")
+    if fields["source_sha256"] != digest:
+        raise ValueError("The KiCad file changed; reopen it before applying the attenuator model.")
+    return fields
 
 
 class ConverterHandler(BaseHTTPRequestHandler):
@@ -71,7 +148,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/circuit-studio.html").read_bytes())
             return
         asset = self.route.partition("?")[0]
-        if asset in ("/studio.css", "/live.js", "/live-kernels.js", "/audit.js", "/music.js", "/drawing-editor.js", "/music-worklet.js", "/performance.js", "/dsp-core.js", "/library.js", "/inspection.js", "/ac-review.js", "/instruments.js", "/comparison.js"):
+        if asset in ("/studio.css", "/live.js", "/live-kernels.js", "/audit.js", "/music.js", "/drawing-editor.js", "/music-worklet.js", "/performance.js", "/dsp-core.js", "/library.js", "/inspection.js", "/ac-review.js", "/instruments.js", "/comparison.js", "/compressor-wav.js", "/drive-wav-client.js", "/drive-wav-worker.js", "/schmitt-keys.js"):
             mime = "text/css" if asset.endswith(".css") else "text/javascript"
             self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
             return
@@ -117,6 +194,14 @@ class ConverterHandler(BaseHTTPRequestHandler):
         if self.route == "/references/poc-00":
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/monotron.html").read_bytes())
             return
+        if self.route in ("/references/poc-01", "/references/poc-01.css", "/references/poc-01.js"):
+            file, mime = {
+                "/references/poc-01": ("poc-01.html", "text/html"),
+                "/references/poc-01.css": ("poc-01.css", "text/css"),
+                "/references/poc-01.js": ("poc-01.js", "text/javascript"),
+            }[self.route]
+            self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / "references" / file).read_bytes())
+            return
         if self.route in self.oscillator_reference:
             asset = ROOT / "web" / self.route.lstrip("/")
             self.reply(200, self.oscillator_reference[self.route], asset.read_bytes())
@@ -156,14 +241,74 @@ class ConverterHandler(BaseHTTPRequestHandler):
         else:
             self.reply_json(200, result)
 
-    def reply_graph(self, graph, pdf=None, pages=None):
+    def reply_kicad_blocked(self, data, topology, exc, *, disconnected=False):
+        result = {
+            "native_topology": topology,
+            "message": "KiCad topology read. The previous circuit remains active. "
+                       + str(exc),
+        }
+        if isinstance(exc, KiCadConversionBlocked):
+            timer_issue = physical_timer_pair_diagnostic(data, exc)
+            if timer_issue is None:
+                issue = exc.diagnostic
+                result["message"] += " " + issue["next_step"]
+                evidence = placeholder_value_evidence(data, exc)
+                if evidence:
+                    issue = {**issue, **evidence}
+                    examples = ", ".join(f"{part['reference']}={part['literal']}"
+                                         for part in evidence["placeholder_values"])
+                    supplemental = evidence["placeholder_value_count"] - len(evidence["placeholder_values"])
+                    result["message"] += f" Bare stock labels in this XML: {examples}"
+                    result["message"] += f" and {supplemental} more." if supplemental else "."
+                    result["message"] += (
+                        " Verify these values in the source schematic or BOM. "
+                        "Other component models may still block conversion."
+                    )
+                result["native_diagnostic"] = issue
+            else:
+                result["native_diagnostic"] = timer_issue
+                result["message"] = (
+                    "KiCad topology read. The previous circuit remains active. "
+                    f"{timer_issue['detail']} {timer_issue['next_step']} "
+                    f"First projection error: {exc}"
+                )
+        if disconnected:
+            result["message"] += (" No two pin contacts share a net in this KiCad export. Verify the schematic "
+                                  "wiring and matching symbol libraries, then export XML again. "
+                                  "No DSP model was generated.")
+        self.reply_json(200, result)
+
+    def reply_graph(self, graph, pdf=None, pages=None, *, native_topology=None, precision_error=None):
         payload = {"graph": graph, "netlist": to_netlist(graph), "pages": pages or []}
+        if native_topology is not None:
+            payload["native_topology"] = native_topology
         reason = missing_models(graph)
-        if not reason and any(part["kind"] == "d" for part in graph["components"]):
+        parts = graph["components"]
+        # Avoid running the general passive solver on an arbitrary sized
+        # graph just to check the specific three-component biquad.
+        small_rlc = len(parts) == 3 and {part["kind"] for part in parts} == {"r", "l", "c"}
+        # Native KiCad feedback has already been checked during graph projection.
+        needs_model_check = any(
+            part["kind"] == "d" or (part["kind"] == "o" and native_topology is None)
+            for part in parts
+        )
+        if not reason and precision_error is None and (needs_model_check or small_rlc):
             try:
-                analyze_graph(graph, None)
+                if small_rlc:
+                    second_order_model(graph)
+                else:
+                    analyze_graph(graph, None)
+            except SecondOrderPrecisionError as exc:
+                precision_error = exc
             except ValueError as exc:
-                reason = str(exc)
+                if needs_model_check:
+                    reason = str(exc)
+        if precision_error is not None:
+            reason = str(precision_error)
+            payload.pop("netlist")
+            payload["diagnostic"] = {
+                "code": "second_order_target_precision", "stage": "export_stability",
+            }
         if reason:
             payload["message"] = reason + " The previous circuit remains active. Download the recognized graph for inspection."
         origin = graph["components"][0]["origin"]
@@ -296,9 +441,20 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 self.reply(413, "text/plain", "Upload a file of up to 10 MB.".encode())
                 return
             data = self.rfile.read(size)
+            if route in ("/circuit-graph", "/convert", "/analyze", "/netlist") and is_legacy_kicad_schematic(data):
+                self.reply_json(415, {"message": LEGACY_SCHEMATIC_MESSAGE})
+                return
+            mime = self.headers.get_content_type()
+            if mime == "application/vnd.ltspice.asc":
+                if route != "/circuit-graph":
+                    raise ValueError("LTspice .asc drawings are inspection only, not DSP or netlist inputs.")
+                self.reply_json(200, studio_inspection(data))
+                return
             if route == "/wdf":
                 if len(data) > 8192:
                     raise ValueError("Use a fixed passive netlist up to 8 KB.")
+                if is_kicad_style_spice(data) or is_passive_ac_test(data):
+                    raise ValueError("Import the passive SPICE file into Studio before exporting WDF.")
                 self.reply_json(200, studio_wdf(parse_netlist(data.decode("utf-8"))))
                 return
             if route == "/schematic-ac":
@@ -320,8 +476,150 @@ class ConverterHandler(BaseHTTPRequestHandler):
             if self.route == "/scan-terminals":
                 self.reply_scan_terminals(data)
                 return
-            mime = self.headers.get_content_type()
-            pdf_input = data.startswith(b"%PDF")
+            if mime in {"application/vnd.circuitjs.ctz", "application/vnd.circuitjs.text"}:
+                if route != "/circuit-graph":
+                    raise ValueError("Open the CircuitJS drawing in Studio before exporting DSP.")
+                passive_graph, artifacts = studio_circuitjs_import(
+                    data, compressed=mime == "application/vnd.circuitjs.ctz")
+                if passive_graph is not None:
+                    self.reply_graph(passive_graph)
+                else:
+                    self.reply_json(200, artifacts)
+                return
+            is_native = mime == "application/vnd.kicad.netlist+xml"
+            if is_native and route != "/circuit-graph":
+                raise ValueError("Open the KiCad XML netlist in Studio (/circuit-graph) before exporting DSP.")
+            if self.headers.get_all("X-KiCad-Attenuator") and not is_native:
+                raise ValueError("Attenuator model selection requires the original native KiCad XML.")
+            if is_native:
+                try:
+                    topology = inspect_kicad_xml(data)
+                except KiCadHierarchyRequired as exc:
+                    if any(self.headers.get_all(name) for name in
+                           ("X-KiCad-Ports", "X-KiCad-Attenuator")):
+                        raise ValueError("Hierarchical KiCad XML supports inspection only, not model selection.") from exc
+                    try:
+                        evidence = inspect_hierarchy(data)
+                    except ValueError as issue:
+                        raise ValueError(f"{exc} Hierarchy inspection refused: {issue}") from issue
+                    sheets = len(evidence["sheets"])
+                    cross = sum(net["cross_instance"] for net in evidence["nets"])
+                    populated = {part["sheet_id"] for part in evidence["component_instances"]}
+                    empty_children = sum(sheet["id"] != "/" and sheet["id"] not in populated
+                                         for sheet in evidence["sheets"])
+                    completeness = ""
+                    if empty_children:
+                        noun = "child sheet has" if empty_children == 1 else "child sheets have"
+                        completeness = (f"{empty_children} declared {noun} no components in this export. "
+                                        "If that is unexpected, open the full project with all child schematic "
+                                        "files and export again. ")
+                    self.reply_json(200, {
+                        "native_topology": {
+                            "scope": evidence["scope"], "source_sha256": evidence["source_sha256"],
+                            "sheets": sheets, "components": evidence["components"],
+                            "nets": evidence["net_count"], "pin_contacts": evidence["pin_contacts"],
+                            "cross_instance_net_count": cross,
+                        },
+                        "message": f"KiCad hierarchy inspected: {sheets} sheets, {cross} cross-sheet nets. "
+                                   f"{completeness}No DSP model was generated. The previous circuit remains active.",
+                    })
+                    return
+                digest = hashlib.sha256(data).hexdigest()
+                topology["source_sha256"] = digest
+                port_bindings = kicad_port_request(self.headers, digest)
+                model_request = kicad_attenuator_request(self.headers, digest)
+                if model_request is not None and port_bindings is not None:
+                    raise ValueError("Do not combine generic ports and attenuator model selection.")
+                if (model_request is None and port_bindings is None
+                        and topology["nets"] == topology["pin_contacts"]):
+                    # Retain any more precise diagnostic from the pure reader.
+                    # Do not try typed models or project a graph on this path.
+                    try:
+                        read_kicad(data)
+                    except ValueError as exc:
+                        self.reply_kicad_blocked(data, topology, exc, disconnected=True)
+                    else:
+                        self.reply_kicad_blocked(data, topology, ValueError("Open KiCad circuit."),
+                                                 disconnected=True)
+                    return
+                try:
+                    attenuator = inspect_attenuator(data)
+                except ValueError as exc:
+                    if model_request is not None:
+                        raise ValueError(f"Unsupported two-jack attenuator: {exc}") from exc
+                    self.reply_json(200, {
+                        "native_topology": topology,
+                        "message": "KiCad topology read. The previous circuit remains active. "
+                                   f"Unsupported two-jack attenuator: {exc}",
+                    })
+                    return
+                if model_request is not None:
+                    if attenuator is None:
+                        raise ValueError("The uploaded circuit is not a verified two-jack attenuator.")
+                    graph, model = project_attenuator(attenuator, model_request["input_jack"],
+                                                      model_request["load_ohms"])
+                    netlist = to_netlist(graph)
+                    source = analyze_graph(graph, digest)["source"]
+                    model["netlist_sha256"] = hashlib.sha256(netlist.encode()).hexdigest()
+                    model["vult_sha256"] = hashlib.sha256(source.encode()).hexdigest()
+                    self.reply_json(200, {"graph": graph, "netlist": netlist, "vult": source, "pages": [],
+                                          "native_topology": topology, "native_attenuator": attenuator,
+                                          "attenuator_model": model})
+                    return
+                if attenuator is not None:
+                    self.reply_json(200, {
+                        "native_topology": topology,
+                        "native_attenuator": attenuator,
+                        "message": "Two-jack attenuator topology verified. "
+                                   "An input direction and output load are required for a model. "
+                                   "No audio model was generated; the previous circuit remains active.",
+                    })
+                    return
+                try:
+                    compressor = kicad_compressor_artifacts(data, topology=topology, manual_ports=port_bindings is not None)
+                except ValueError as exc:
+                    raise ValueError(f"Unsupported KiCad compressor: {exc}") from exc
+                if compressor is not None:
+                    self.reply_json(200, compressor)
+                    return
+                try:
+                    leveler = kicad_leveler_artifacts(data, topology=topology, manual_ports=port_bindings is not None)
+                except ValueError as exc:
+                    raise ValueError(f"Unsupported KiCad leveler: {exc}") from exc
+                if leveler is not None:
+                    self.reply_json(200, leveler)
+                    return
+                try:
+                    pair = None if port_bindings is not None else timer_pair_kicad_artifacts(data, topology=topology)
+                except ValueError as exc:
+                    raise ValueError(f"Unsupported KiCad two-timer oscillator: {exc}") from exc
+                if pair is not None:
+                    self.reply_json(200, pair)
+                    return
+                try:
+                    generated = None if port_bindings is not None else drive_kicad_artifacts(data, topology=topology)
+                    if generated is not None:
+                        self.reply_json(200, generated)
+                        return
+                    graph = read_kicad(data, port_bindings=port_bindings)
+                    analyze_graph(graph, digest)
+                except SecondOrderPrecisionError as exc:
+                    self.reply_graph(graph, native_topology=topology, precision_error=exc)
+                    return
+                except KiCadPortsRequired as exc:
+                    self.reply_json(200, {
+                        "native_topology": topology,
+                        "port_binding_required": {"nets": exc.choices, "suggested": exc.suggested},
+                    })
+                    return
+                except ValueError as exc:
+                    self.reply_kicad_blocked(data, topology, exc)
+                else:
+                    self.reply_graph(graph, native_topology=topology)
+                return
+            # A raw CAD file is not a PDF just because its MIME is unknown.
+            # PDF readers may accept a file header after a short preamble.
+            pdf_input = b"%PDF-" in data[:1024]
             image_suffix = None if pdf_input else {"image/png": ".png", "image/jpeg": ".jpg", "image/gif": ".gif"}.get(mime)
             if self.route == "/circuit-graph" and image_suffix in (".png", ".jpg"):
                 netlist = read_bmc011_scan(data)
@@ -330,8 +628,94 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     return
             markdown = mime in ("text/markdown", "text/x-markdown")
             text_input = not pdf_input and (mime == "text/plain" or markdown)
+            if route in ("/circuit-graph", "/convert", "/analyze", "/netlist") and not (
+                pdf_input or image_suffix or text_input
+            ):
+                self.reply_json(415, {"message": (
+                    "Unsupported circuit file format. For a native CAD schematic, export or print it to PDF "
+                    "or supply a supported SPICE netlist. KiCad users can also export a KiCad XML netlist."
+                )})
+                return
+            if (route in ("/circuit-graph", "/convert", "/netlist", "/analyze") and text_input
+                    and not markdown and native_self_sensing_sw.is_candidate(data)):
+                if route != "/circuit-graph":
+                    raise ValueError("A native self-sensing switch is inspection-only; no DSP export is available.")
+                report = native_self_sensing_sw.inspect(data)
+                self.reply_json(200, {
+                    "kind": "native_self_sensing_switch_inspection",
+                    "native_switch_inspection": report,
+                    "message": ("Self-sensing switch inspected. Timings are ideal estimates; "
+                                "no simulation or DSP export was run. The previous circuit remains active.")
+                })
+                return
+            if text_input and not markdown and route in ("/circuit-graph", "/convert", "/analyze", "/netlist"):
+                inspection = circuitjs_read_only_report(data)
+                if inspection is not None:
+                    if route != "/circuit-graph":
+                        raise ValueError("This CircuitJS drawing is inspection only; no DSP export is available.")
+                    self.reply_json(200, inspection)
+                    return
+            if route == "/circuit-graph" and text_input and not markdown:
+                check_model_file_directives(data)
+            if text_input and not markdown and is_passive_ac_test(data):
+                if route != "/circuit-graph":
+                    raise ValueError("Open the passive AC test deck in Studio before exporting DSP.")
+                graph = read_passive_ac_test(data)
+                try:
+                    analyze_graph(graph, graph["native_spice"]["source_sha256"])
+                except SecondOrderPrecisionError as exc:
+                    self.reply_graph(graph, precision_error=exc)
+                else:
+                    self.reply_graph(graph)
+                return
+            # A qualified behavioral leveler can have the same KiCad title as
+            # the passive grammar. Only the typed leveler compiler may accept it.
+            if route == "/circuit-graph" and text_input and not markdown and is_leveler_candidate(data):
+                try:
+                    result = leveler_artifacts(data)
+                except ValueError as exc:
+                    raise ValueError(f"Unsupported two-reservoir leveler: {exc}") from exc
+                self.reply_json(200, result)
+                return
+            if route == "/circuit-graph" and text_input and not markdown and is_kicad_style_spice(data):
+                graph = read_uploaded_netlist(data)
+                try:
+                    analyze_graph(graph, graph["native_spice"]["source_sha256"])
+                except SecondOrderPrecisionError as exc:
+                    self.reply_graph(graph, precision_error=exc)
+                else:
+                    self.reply_graph(graph)
+                return
+            if route == "/circuit-graph" and text_input and not markdown and is_compressor_candidate(data):
+                try:
+                    result = compressor_artifacts(data)
+                except ValueError as exc:
+                    raise ValueError(f"Unsupported compressor: {exc}") from exc
+                self.reply_json(200, result)
+                return
+            if route == "/circuit-graph" and text_input and not markdown and is_timer_pair(data):
+                try:
+                    result = timer_pair_artifacts(data)
+                except ValueError as exc:
+                    raise ValueError(f"Unsupported two-timer oscillator: {exc}") from exc
+                self.reply_json(200, result)
+                return
+            if route == "/circuit-graph" and text_input and not markdown and is_schmitt_candidate(data):
+                try:
+                    result = synth_artifacts(data)
+                except ValueError as exc:
+                    raise ValueError(f"Unsupported Schmitt oscillator: {exc}") from exc
+                self.reply_json(200, result)
+                return
+            if route == "/circuit-graph" and text_input and not markdown and is_drive_candidate(data):
+                try:
+                    result = drive_artifacts(data)
+                except ValueError as exc:
+                    raise ValueError(f"Unsupported diode drive: {exc}") from exc
+                self.reply_json(200, result)
+                return
             if text_input and self.route in ("/circuit-graph", "/netlist"):
-                graph = parse_text_netlist(data.decode("utf-8-sig"), markdown=markdown)
+                graph = read_uploaded_netlist(data, markdown=markdown)
                 if self.route == "/netlist":
                     self.reply(200, "text/plain; charset=utf-8", to_netlist(graph).encode())
                 else:
@@ -425,6 +809,13 @@ class ConverterHandler(BaseHTTPRequestHandler):
                     return
                 name, code = result["filename"], result["source"]
             self.reply(200, "text/plain; charset=utf-8", code.encode(), name)
+        except SecondOrderPrecisionError as exc:
+            if self.headers.get("Accept") == "application/json":
+                self.reply_json(422, {"message": str(exc), "diagnostic": {
+                    "code": "second_order_target_precision", "stage": "export_stability",
+                }})
+            else:
+                self.reply(422, "text/plain; charset=utf-8", str(exc).encode())
         except ValueError as exc:
             self.reply(422, "text/plain; charset=utf-8", str(exc).encode())
         except subprocess.SubprocessError:

@@ -1,0 +1,7 @@
+.netlist
+* Original linear 100k potentiometer at 25%, 1k series source, 33k output load
+R1 in top 1000
+R2 top out 75000
+R3 out 0 25000
+R4 out 0 33000
+.end

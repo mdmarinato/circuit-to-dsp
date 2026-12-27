@@ -1,6 +1,7 @@
 """Netlist connectivity and device identities, independent of model availability."""
 
 from dataclasses import dataclass
+from decimal import Decimal
 from itertools import islice
 import math
 import re
@@ -18,6 +19,10 @@ DEVICE_PINS = {
 }
 DESIGNATOR = re.compile(r"(vr|[rclodqjm])[a-z0-9_]+")
 NODE = re.compile(r"[a-z0-9_]+")
+SCIENTIFIC_VALUE = re.compile(r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)e[+-]?[0-9]{1,3}", re.I)
+THERMAL_OPTION = re.compile(r"(?:^|[\s,])(temp|tnom)\s*=")
+CONDUCTANCE_OPTION = re.compile(r"(?:^|[\s,])(gmin|rshunt)\s*=")
+SPICE_INLINE_COMMENT = re.compile(r"[;$]|//")
 
 
 @dataclass(frozen=True)
@@ -125,6 +130,16 @@ def parse_text_netlist(text, *, markdown=False):
     return parse_netlist(text)
 
 
+def canonical_scientific_value(literal):
+    """Normalize a bounded exponent literal without accepting expressions or trailing scale."""
+    if len(literal) <= 32 and SCIENTIFIC_VALUE.fullmatch(literal):
+        number = Decimal(literal)
+        if number > 0 and -18 <= number.adjusted() <= 12:
+            fixed = format(number, "f")
+            return fixed.rstrip("0").rstrip(".") if "." in fixed else fixed
+    return None
+
+
 def normalize_literal(literal, kind):
     """Convert engineering labels to unambiguous SPICE scale factors."""
     unit = {"r": "ohm", "vr": "ohm", "c": "f", "l": "h"}[kind]
@@ -143,8 +158,60 @@ def normalize_literal(literal, kind):
     return literal
 
 
+def _refuse_model_file(directive, line):
+    if directive in {".inc", ".include", ".lib"}:
+        raise ValueError(f"SPICE model file directive ({directive}) on line {line} is unsupported. "
+                         "Use a supported self-contained model or inspect the original in a SPICE simulator.")
+
+
+def check_model_file_directives(data):
+    """Report unresolved dependencies before choosing a typed text profile."""
+    # Invalid UTF-8 still belongs to the selected parser's ordinary diagnostic.
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return
+    for number, row in enumerate(text.splitlines(), 1):
+        fields = row.split(None, 1)
+        if fields:
+            _refuse_model_file(fields[0].lower(), number)
+
+
 def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
     """Normalize connectivity, keeping PDF coordinates or text line provenance."""
+    # Refuse unsupported state and dependencies before projection, even
+    # outside a selected .netlist block. Never resolve an external file.
+    options_continuation = False
+    for number, row in enumerate(text.splitlines(), first_line):
+        fields = row.lower().split(None, 1)
+        if not fields or fields[0].startswith("*"):
+            continue
+        directive = fields[0]
+        if not directive.startswith("+"):
+            # ngspice recognizes the .opt prefix, including .option/.options.
+            options_continuation = directive.startswith(".opt")
+            option_text = fields[1] if len(fields) > 1 else ""
+        else:
+            option_text = row.lstrip()[1:].lower()
+        if options_continuation:
+            active_options = SPICE_INLINE_COMMENT.split(option_text, maxsplit=1)[0]
+            if option := THERMAL_OPTION.search(active_options):
+                raise ValueError(f"SPICE temperature option ({option[1]}) on line {number} is unsupported. "
+                                 "Use a SPICE simulator to preserve the specified temperature.")
+            if option := CONDUCTANCE_OPTION.search(active_options):
+                raise ValueError(f"SPICE conductance option ({option[1]}) on line {number} is unsupported. "
+                                 "Use a SPICE simulator to preserve the specified conductance.")
+        if directive == ".ic":
+            raise ValueError(f"SPICE initial conditions (.ic) on line {number} are unsupported. "
+                             "Use a SPICE simulator to preserve the initial state.")
+        conditional = directive.split("(", 1)[0]
+        if conditional in {".if", ".elseif", ".else", ".endif"}:
+            raise ValueError(f"SPICE conditional topology ({conditional}) on line {number} is unsupported. "
+                             "Resolve the intended variant in a SPICE simulator before importing.")
+        if directive in {".subckt", ".ends"}:
+            raise ValueError(f"SPICE hierarchy ({directive}) on line {number} is unsupported. "
+                             "Use a verified flat netlist or inspect the original in a SPICE simulator.")
+        _refuse_model_file(directive, number)
     model_card = any(re.match(r"\.model\b", value.lstrip(), re.I)
                      for _, _, _, value in _lines(text))
     blocks = list(islice(netlist_blocks(text), 2))
@@ -155,9 +222,20 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
         text = blocks[0].body(text)
     components = []
     known = set()
+    terminal_line = None
     for line_number, line in enumerate(text.splitlines(), first_line):
         fields = line.lower().split()
-        if not fields or fields[0].startswith(("*", ".")):
+        if not fields or fields[0].startswith("*"):
+            continue
+        if terminal_line is not None:
+            raise ValueError(f"Active SPICE content after .end on line {terminal_line} "
+                             f"(first extra record on line {line_number}). Use one circuit deck.")
+        if fields[0] == ".temp":
+            raise ValueError(f"SPICE operating temperature (.temp) on line {line_number} is unsupported. "
+                             "Use a SPICE simulator to preserve the specified temperature.")
+        if fields[0] == ".end":
+            terminal_line = line_number
+        if fields[0].startswith("."):
             continue
         match = DESIGNATOR.fullmatch(fields[0])
         if not match:
@@ -182,6 +260,7 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
                 raise ValueError(f"Invalid model name on line {line_number}.")
         elif kind != "o":
             literal = normalize_literal(line.split()[3], kind)
+            literal = canonical_scientific_value(literal) or literal
             value = re.fullmatch(r"(\d+(?:\.\d*)?|\.\d+)(meg|[gkmunp]?)", literal)
             if value:
                 magnitude = float(value[1]) * SCALE[value[2]]

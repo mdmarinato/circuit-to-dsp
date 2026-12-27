@@ -24,6 +24,7 @@ async function toggleLive() {
   const session = liveSession;
   if (!session) return;
   const request = ++liveRequest;
+  pauseGeneratedSynth();
   referenceAudio.pause();
   stopComparison();
   try {

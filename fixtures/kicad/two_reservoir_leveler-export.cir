@@ -1,0 +1,9 @@
+.title KiCad schematic
+B1 rect 0 v=abs(v(in))
+R2 rect fast 35k
+C3 fast 0 1u
+R4 rect slow 650k
+C5 slow 0 1u
+B6 gain 0 v=exp(-1.8*v(fast)-0.85*v(slow))
+B7 out 0 v=v(in)*v(gain)
+.end

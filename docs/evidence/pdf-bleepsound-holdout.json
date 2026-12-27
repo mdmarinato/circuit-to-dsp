@@ -1,0 +1,40 @@
+{
+  "bleepsound": {
+    "clean": {
+      "compared_rows": 254,
+      "counts": {
+        "ambiguous": 0,
+        "matched": 242,
+        "mismatch": 0,
+        "missing": 12
+      },
+      "missing_sheets": [],
+      "pages": {
+        "/": 1,
+        "/Octave switch/": 2,
+        "/Power/": 4,
+        "/Wave Converter/": 3
+      },
+      "pdf_sha256": "295590098f0b305ded1a8e1cef189a3af4952210d8d78c70680e427dcb3eac1b",
+      "xml_sha256": "1ee4c4fd29dfd52ba8de001842a59d2f12510a0eab42fe144a28b6324b8f595c"
+    },
+    "no_popups": {
+      "compared_rows": 254,
+      "counts": {
+        "ambiguous": 0,
+        "matched": 0,
+        "mismatch": 0,
+        "missing": 254
+      },
+      "missing_sheets": [],
+      "pages": {
+        "/": 1,
+        "/Octave switch/": 2,
+        "/Power/": 4,
+        "/Wave Converter/": 3
+      },
+      "pdf_sha256": "8a3ac7eab697bc03b42a5d961bc9146aa865319efea53af9072a2a7dae725a5d",
+      "xml_sha256": "1ee4c4fd29dfd52ba8de001842a59d2f12510a0eab42fe144a28b6324b8f595c"
+    }
+  }
+}

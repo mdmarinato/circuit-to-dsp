@@ -3,8 +3,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="author" content="mdmarinato">
 <meta name="description" content="Explore circuit models, compare audio and measurements, and export Vult or C++ wave digital filters.">
-<title>Circuit2DSP 0.9.1 · Live circuit to sound</title>
-<link rel="stylesheet" href="studio.css?v=0.9.1"></head><body>
+<title>Circuit2DSP 0.10.0 · Live circuit to sound</title>
+<link rel="stylesheet" href="studio.css?v=0.10.0"></head><body>
 <a class="skip" href="#circuit-workspace">Skip to circuit</a>
 <nav class="project-links" aria-label="Project links">
     <a href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/install.md">Setup</a>
@@ -14,7 +14,7 @@
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
 <button id="convert-file" title="Choose a file or drop one anywhere in Studio" type="button" aria-label="Convert circuit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span>Convert<span class="wide-label"> circuit</span></span></button>
-<input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.md,.markdown" hidden>
+<input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.lib,.md,.markdown,.xml,.ctz,.circuitjs,.asc" hidden>
 <button id="jump-audit" aria-controls="inspector"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M3 5l1 1 2-2M3 11l1 1 2-2M3 17l1 1 2-2"/></svg>Audit</button>
 <button id="play" aria-pressed="false">Listen</button>
 <button id="perform" aria-expanded="false" aria-controls="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-9v14m5-16v18m5-15v12m4-8v4"/></svg>Play music</button>
@@ -159,8 +159,26 @@
 <section id="import-status" aria-label="Import status">
   <h2 id="import-title" tabindex="-1" hidden></h2>
   <p id="import-file" hidden></p>
+  <p id="import-native-topology" hidden></p>
   <progress id="import-progress" aria-label="Analyzing circuit" hidden></progress>
   <p id="msg" role="status"></p>
+  <fieldset id="kicad-ports" hidden>
+    <legend>Signal ports from the KiCad file</legend>
+    <label>Input <select id="kicad-in"></select></label>
+    <label>Output <select id="kicad-out"></select></label>
+    <label>Return (ground) <select id="kicad-return"></select></label>
+    <button id="apply-kicad-ports" type="button" disabled>Apply ports</button>
+    <button id="cancel-kicad-ports" type="button">Cancel port selection</button>
+  </fieldset>
+  <fieldset id="attenuator-model" hidden>
+    <legend>Set the attenuator measurement conditions</legend>
+    <p>Choose the input jack, then enter the receiving device’s input impedance as the output load.</p>
+    <label>Input jack <select id="attenuator-input"></select></label>
+    <p id="attenuator-output"></p>
+    <label>Output load (Ω) <input id="attenuator-load" type="number" min="1000"
+      max="100000000" step="1" inputmode="numeric" placeholder="e.g. 100000"></label>
+    <button id="apply-attenuator" type="button" disabled>Apply and generate DSP</button>
+  </fieldset>
   <div class="import-actions">
     <button id="audition-import" type="button" aria-pressed="false" hidden>Listen to circuit</button>
     <button id="save-graph" type="button" hidden>Download recognized graph</button>
@@ -172,14 +190,72 @@
     <button id="pick-another-file" type="button" hidden>Choose another file</button>
   </div>
 </section>
+<section id="generated-synth" class="card" aria-labelledby="generated-synth-title" hidden>
+  <h2 id="generated-synth-title">Generated Schmitt oscillator</h2>
+  <p id="generated-synth-summary"></p>
+  <div id="generated-dynamics-input" hidden>
+    <label for="generated-input-wav">Try your own WAV</label>
+    <input id="generated-input-wav" type="file" accept=".wav,audio/wav" aria-describedby="generated-input-hint">
+    <button type="button" id="generated-demo">Use test signal</button>
+    <button type="button" id="generated-cancel-wav" hidden>Cancel WAV processing</button>
+    <progress id="generated-wav-progress" max="100" value="0" aria-label="WAV processing progress" hidden></progress>
+    <p id="generated-input-hint">Mono or stereo PCM16, 48 kHz, up to 30 s. Stereo uses independent channels (not linked). Your audio stays in this browser.</p>
+    <p id="generated-input-status" role="status"></p>
+  </div>
+  <div id="generated-ab" role="group" aria-label="Compare generated audio" hidden>
+    <p>Compare at the same position. Original levels are preserved.</p>
+    <button id="generated-ab-dry" type="button" aria-pressed="true">Dry</button>
+    <button id="generated-ab-wet" type="button" aria-pressed="false">Processed</button>
+    <button id="generated-ab-play" type="button">Play comparison</button>
+    <p id="generated-ab-status" role="status"></p>
+  </div>
+  <div id="generated-dry" hidden>
+    <p id="generated-dry-label">Dry test signal</p>
+    <audio id="generated-dry-audio" controls preload="metadata" aria-label="Dry compressor test signal"></audio>
+    <a id="generated-dry-wav" download="compressor-dry.wav">Download dry WAV</a>
+  </div>
+  <p id="generated-wet-label" hidden>Processed test signal</p>
+  <audio id="generated-synth-audio" controls preload="metadata" aria-label="Generated audio preview"></audio>
+  <div class="import-actions">
+    <a id="generated-synth-wav" download="schmitt-preview.wav">Download WAV</a>
+    <a id="generated-synth-c" download="schmitt-audio.c">Download C99</a>
+    <a id="generated-bridge-netlist" download="recognized-drive.cir" hidden>Download recognized SPICE netlist</a>
+    <a id="generated-circuitjs-vult" download="circuitjs-oscillator.vult" hidden>Download Vult</a>
+    <a id="generated-voice-c" download="schmitt-instrument.c" hidden>Download playable C99</a>
+    <a id="generated-synth-record" download="schmitt-conversion.json">Download conversion record</a>
+  </div>
+  <p id="generated-audio-scope"></p>
+  <details id="generated-plugin-build" hidden>
+    <summary>Build a plugin locally</summary>
+    <p id="generated-plugin-scope"></p>
+    <p><a id="generated-plugin-circuit">Download original circuit (.cir)</a></p>
+    <p>Place the downloaded circuit in the Circuit2DSP checkout. Use the pinned DPF revision below
+      and point <code>/path/to/DPF</code> at its local checkout.</p>
+    <pre><code id="generated-plugin-command"></code></pre>
+    <dl>
+      <dt>DPF revision</dt><dd><code id="generated-plugin-dpf">4238e1c7f0351bbe488d79f0899c540543ac7583</code></dd>
+      <dt>Circuit SHA-256</dt><dd><code id="generated-plugin-source-sha"></code></dd>
+      <dt>Generated C99 SHA-256</dt><dd><code id="generated-plugin-c-sha"></code></dd>
+    </dl>
+    <p>The browser does not compile or install the plugin.</p>
+  </details>
+  <div id="generated-keys" hidden>
+    <h3 id="generated-keys-title">Play the generated oscillator</h3>
+    <p id="generated-keys-hint">Focus the keys, then hold A W S E D F T G Y H U J K, or click a key. One note at a time.</p>
+    <label>Octave <select><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+    <button type="button" data-keys-stop>Stop keyboard</button>
+    <div tabindex="0" data-keys role="group" aria-label="Schmitt keyboard" aria-describedby="generated-keys-hint"></div>
+    <p data-keys-status role="status"></p>
+  </div>
+</section>
 <section id="drawing-inspection" class="card" hidden aria-labelledby="inspection-title">
   <div class="inspection-bar">
     <h2 id="inspection-title" tabindex="-1">Schematic inspection</h2>
 <div class="guide">
-  <button type="button" data-guide aria-label="Wire inspection help" aria-expanded="false" aria-controls="guide-wires">?</button>
-  <div id="guide-wires" class="guide-card" role="group" aria-label="Trace the connections" hidden>
-    <strong>Trace the connections</strong>
-    <p>Select a part to find it on the page. Check crossings, gaps and polarity against the drawing. A candidate wire group still needs confirmation before it can be used for export.</p>
+  <button type="button" data-guide aria-label="Inspection overlay help" aria-expanded="false" aria-controls="guide-wires">?</button>
+  <div id="guide-wires" class="guide-card" role="group" aria-label="Read the overlay" hidden>
+    <strong>Read the overlay</strong>
+    <p>Select a candidate to locate it. Check the markings against the original schematic before treating them as electrical connections.</p>
     <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/recognition.md">Review a drawing ↗</a>
   </div>
 </div>
@@ -189,14 +265,15 @@
   </div>
   <p id="inspection-summary" role="status"></p>
   <div id="inspection-body" hidden>
+    <p id="inspection-next"></p>
     <div>
       <div class="inspection-bar">
         <button type="button" id="inspection-fit">Fit page</button>
-        <label><input type="checkbox" checked id="inspection-wires"> Wire groups</label>
-        <label><input type="checkbox" checked id="inspection-marks"> Junctions and gaps</label>
+        <label><input type="checkbox" checked id="inspection-wires"> <span id="inspection-groups-label">Candidate groups</span></label>
+        <label><input type="checkbox" checked id="inspection-marks"> <span id="inspection-marks-label">Overlay markers</span></label>
       </div>
-      <svg id="inspection-map" role="img" aria-label="Drawing with detected components and tentative connections"></svg>
-      <p>Blue lines show wire groups. Green dots mark junctions, blue rings mark crossings and red rings flag possible breaks. Gold squares mark port and supply candidates.</p>
+      <svg id="inspection-map" role="img" aria-label="Inspection overlay" aria-describedby="inspection-legend"></svg>
+      <p id="inspection-legend"></p>
       <p id="inspection-detail" role="status"></p>
     </div>
     <div>
@@ -343,7 +420,7 @@
 <output id="contact-state" aria-live="polite"></output>
 </fieldset>
 <div id="ctl"></div>
-<details id="graph-evidence" hidden><summary>Component sources</summary><ul id="graph-sources"></ul></details>
+<details id="graph-evidence" hidden><summary>Component sources</summary><p id="graph-envelope" hidden></p><ul id="graph-sources"></ul></details>
 </div></section>
 <aside id="inspector" class="card"><div class="panel-head"><h2>Inspector</h2>
 <div class="guide">
@@ -540,10 +617,50 @@
 <p>Use Import circuit to review a saved schematic. Panel photos show the hardware. Wiring needs a schematic or netlist.</p>
 </details>
 <p id="import-privacy"></p>
-<div class="library-footer"><button id="import-library">Import circuit</button>
-<small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.9.1" target="_blank" rel="noopener">Circuit2DSP 0.9.1</a> by mdmarinato</small></div>
+<div class="library-footer"><div class="actions">
+<button id="import-library">Import circuit</button>
+<button id="open-hierarchy-report" type="button" aria-haspopup="dialog" aria-controls="hierarchy-dialog">Inspect KiCad report</button>
+<button id="build-divider" type="button" aria-haspopup="dialog" aria-controls="divider-dialog">Build fixed divider</button>
+</div>
+<small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.10.0" target="_blank" rel="noopener">Circuit2DSP 0.10.0</a> by mdmarinato</small></div>
 </dialog>
-<script src="library.js?v=0.9.1"></script>
+<dialog id="hierarchy-dialog" aria-labelledby="hierarchy-title" aria-describedby="hierarchy-hint">
+  <div class="panel-head"><h2 id="hierarchy-title">KiCad hierarchy report</h2><button id="hierarchy-close" type="button">Close</button></div>
+  <p id="hierarchy-hint">View a local, topology-only JSON report. Nothing is uploaded, converted or loaded into the active circuit.</p>
+  <details><summary>How to create a report</summary><p>Export a populated KiCad version E XML netlist, then run:</p>
+  <code>python -m circuit2vult.kicad_hierarchy export.xml &gt; hierarchy.json</code></details>
+  <p><label for="hierarchy-file">Choose report JSON (up to 2 MiB)</label><br>
+  <input id="hierarchy-file" type="file" accept=".json,application/json" autofocus></p>
+  <p id="hierarchy-status" role="status"></p>
+  <section id="hierarchy-results" hidden aria-label="Declared hierarchy">
+    <h3>Sheet instances</h3><ul id="hierarchy-sheets"></ul>
+    <h3>Nets across instances</h3><ul id="hierarchy-links"></ul>
+  </section>
+</dialog>
+<dialog id="divider-dialog" aria-labelledby="divider-title" aria-describedby="divider-hint">
+  <div class="panel-head"><h2 id="divider-title">Fixed loaded divider</h2><button id="divider-close" type="button">Close</button></div>
+  <p id="divider-hint">Build an original linear potentiometer with a source and load. Choose one position measured from ground. This is a fixed passive circuit, not a live knob or a hardware reconstruction.</p>
+  <form id="divider-form" novalidate>
+    <div id="divider-fields">
+      <label>Position from ground (%) <input id="divider-position" inputmode="decimal" maxlength="15" value="25" autofocus></label>
+      <label>Source resistance (Ω) <input id="divider-source" inputmode="decimal" maxlength="15" value="1000"></label>
+      <label>Track resistance (Ω) <input id="divider-track" inputmode="decimal" maxlength="15" value="100000"></label>
+      <label>Load resistance (Ω) <input id="divider-load" inputmode="decimal" maxlength="15" value="33000"></label>
+    </div>
+    <p>Use plain decimals with up to six decimal places. Enter 1 to 10,000,000 Ω for each resistance.</p>
+    <div class="actions">
+      <button type="submit">Preview netlist</button>
+      <button id="divider-download" type="button" disabled>Download .cir</button>
+      <button id="divider-apply" type="button" disabled>Open in Studio</button>
+    </div>
+    <p id="divider-status" role="status"></p>
+    <pre id="divider-preview" role="region" aria-label="Fixed divider netlist" hidden></pre>
+  </form>
+</dialog>
+<script src="library.js?v=0.10.0"></script>
+<script src="compressor-wav.js?v=0.10.0"></script>
+<script src="drive-wav-client.js?v=0.10.0"></script>
+<script src="schmitt-keys.js"></script>
 <script>
 // Contextual guides support pointer preview, touch, keyboard and links.
 document.querySelectorAll('.guide').forEach(guide=>{
@@ -648,9 +765,25 @@ function finishCircuit(){
   probe=NI.out||N;
   x=new Float64Array(N+1+C.filter(c=>c.k==='O').length);
 }
+function netlistBlock(t){return /\.netlist([\s\S]*?)\.end/i.exec(t)}
+function offlineFeedbackMessage(t){
+  if(hostedStudio)return '';
+  const body=netlistBlock(t)?.[1]??t;
+  return body.split('\n').some(row=>/^O[A-Z0-9_]+\s/i.test(row.trim()))
+    ? 'Offline Studio cannot verify imported ideal op-amp feedback. Open this circuit in the local Python app to check stability. The previous circuit remains active.'
+    : '';
+}
+function initialConditionMessage(t){
+  const rows=t.split(/\r\n?|\n/);
+  const index=rows.findIndex(row=>/^\.ic(?:\s|$)/i.test(row.trimStart()));
+  return index<0?'':'SPICE initial conditions (.ic) on line '+(index+1)+
+    ' are unsupported. Use a SPICE simulator to preserve the initial state.';
+}
 function parse(t){
+  const initialCondition=initialConditionMessage(t);
+  if(initialCondition)throw Error(initialCondition);
   resetCircuit();
-  const block=/\.netlist([\s\S]*?)\.end/i.exec(t);
+  const block=netlistBlock(t);
   if(!block&&/%PDF/.test(t.slice(0,8)))throw Error('No text netlist found');
   if(/^\s*\.model\b/im.test(t) && /^\s*d\w+\s/im.test(t))throw Error('Custom diode model cards are unsupported.');
   for(const row of (block?block[1]:t).split('\n')){
@@ -800,6 +933,7 @@ function gen(options){
   h+=L(cs.join(' '),`KCL ${nm(i)}: ${t.join(' + ')} = ${r.join(' ')||'0'}  <i>→</i> <b class="v" data-v="${i}">0</b>`)}
  h+='\n'+L('',`fun process(u) { solve KCL (${M}×${M}) ; return ${nm(probe)}; }`);C.forEach(c=>{if(c.k=='C')h+=L(c.n,`ih_${c.n} = 2·geq_${c.n}·Δv − ih_${c.n};`);if(c.k=='L')h+=L(c.n,`ih_${c.n} = 2·geq_${c.n}·Δv + ih_${c.n};`)});
  $('#code').innerHTML=h}
+let fixedAttenuatorValues=false;
 function controls(){
   const parts=C.filter(c=>c.k!=='O' && c.k!=='D').sort((a,b)=>Number(isPot(b))-Number(isPot(a)) || a.n.localeCompare(b.n));
   $('#ctl').replaceChildren(...parts.map(c=>{
@@ -839,7 +973,12 @@ function controls(){
       invalidateVult();
     };
     presets.onchange=()=>{ slider.value=presets.value; slider.oninput(); };
-    box.querySelector('button').onclick=()=>{ slider.value=slider.defaultValue; slider.oninput(); };
+    const reset=box.querySelector('button');
+    reset.onclick=()=>{ slider.value=slider.defaultValue; slider.oninput(); };
+    if(fixedAttenuatorValues){
+      for(const input of [slider,presets,reset])input.disabled=true;
+      box.title='Change the verified model using the attenuator form, or edit the netlist to make a new circuit.';
+    }
     refresh();
     return box;
   }));
@@ -882,17 +1021,38 @@ function showGraphSources(graph, preview){
     $('#source-image').removeAttribute('src');
   }
   $('#graph-evidence').hidden=!graph;
+  const envelope=$('#graph-envelope'), audit=graph?.native_spice;
+  const testDeck=audit?.format==='passive_spice_ac_test' && audit.test_source && audit.ac_sweep;
+  envelope.hidden=!testDeck;
+  envelope.textContent=testDeck
+    ? 'Test source '+audit.test_source.reference+' (line '+audit.test_source.line+
+      ') and AC sweep (line '+audit.ac_sweep.line+') were not run. Only the passive circuit was imported.'
+    : '';
   $('#graph-sources').replaceChildren(...(graph?.components||[]).map(component=>{
     const item=document.createElement('li');
     const name=component.id.toUpperCase(), origin=component.origin;
     item.dataset.c=name;
-    const source=origin.kind==='pdf_vector'?('PDF page '+origin.page+' · vector trace')
+    const spiceLabel=origin.kind==='kicad_spice'?'KiCad-style SPICE':
+      origin.kind==='passive_spice_ac_test'?'SPICE AC deck':null;
+    const native=origin.kind==='kicad'||Boolean(spiceLabel);
+    const source=spiceLabel?spiceLabel+' · line '+origin.line:
+      native?'KiCad XML':origin.kind==='pdf_vector'?('PDF page '+origin.page+' · vector trace')
       :(origin.kind==='pdf_annotation'?'Annotated PDF page '+origin.page
        :origin.kind==='test_fixture'?'Simulation test load'
        :origin.page?'PDF page '+origin.page+' · line '+origin.line:'Netlist line '+origin.line);
     const pins=component.pins.map(pin=>(component.kind==='o'?opAmpPinLabels[pin.role]+' = ':'')
       +pin.node.toUpperCase()+(pin.point?' ('+pin.point.join(', ')+' pt)':''));
     const pinList=pins.join(component.kind==='o'?' · ':' → ');
+    if(native){
+      const provenance=Object.entries(origin.pin_nets||{}).map(([number,net])=>'pin '+number+' → '+net);
+      const strap=origin.rheostat;
+      item.textContent=[origin.reference,source,...provenance,
+        ...(origin.value_label?[(spiceLabel?'SPICE value ':'KiCad value ')+origin.value_label]:[]),...(strap?[
+        'Wiper '+strap.wiper_pin+' strapped to '+strap.strap_pin,
+        'DSP control '+name+' · effective resistance, 1–100%'
+      ]:[])].join(' · ');
+      return item;
+    }
     if(preview && origin.page===preview.page && component.pins.some(pin=>pin.point)){
       const button=document.createElement('button');
       button.type='button';
@@ -941,7 +1101,12 @@ function changeContacts(state){
     $('#pick-another-file').hidden=false;
   }
 }
-function load(t,graph,preview,title="Edited netlist",contacts=null){
+function load(t,graph,preview,title="Edited netlist",contacts=null,retainAttenuator=false){
+  if(!retainAttenuator && attenuatorChoice){
+    clearAttenuatorChoice();
+    cancelPendingUpload();
+  }
+  interruptPortBinding();
   window.music?.stopForChange();
   routing=contacts;
   $('#switches').hidden=!contacts;
@@ -969,6 +1134,7 @@ function load(t,graph,preview,title="Edited netlist",contacts=null){
     return false;
   }
   circuitReady=true;
+  fixedAttenuatorValues=retainAttenuator;
   $('#current').textContent=title;
   const monotron=title==='Monotron · R71 / C21';
   if(!monotron)$('#audit-panel').hidden=true;
@@ -1020,7 +1186,18 @@ $('#svg').addEventListener('keydown',event=>{
 });
 const hl=n=>{document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));n.forEach(a=>a&&document.querySelectorAll(`[data-c~="${a}"]`).forEach(e=>e.classList.add('hl')))};
 document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-c]');hl(t?t.dataset.c.split(' '):[])});
-$('#net').addEventListener('input',()=>{cancelPendingUpload();clearImportState();uploadVersion++;load($('#net').value)});
+$('#net').addEventListener('input',()=>{
+  const text=$('#net').value;
+  cancelPendingUpload();
+  uploadVersion++;
+  const offlineMessage=offlineFeedbackMessage(text);
+  if(offlineMessage){
+    $('#msg').textContent=offlineMessage;
+    return;
+  }
+  clearImportState();
+  load(text);
+});
 $('#freq').oninput=()=>$('#fo').textContent=Math.round(40*Math.pow(100,+$('#freq').value))+' Hz';$('#freq').oninput();
 let vultRevision=0, vultTimer, downloadableVult='';
 function setVultDownload(source=''){
@@ -1145,6 +1322,7 @@ function stopProbeListening(){
   return true;
 }
 $('#play').onclick=async()=>{
+ pauseGeneratedSynth();
  window.music?.stop();
  if(!referenceResult.hidden){
    return toggleLive();
@@ -1279,21 +1457,35 @@ if(hostedStudio){
   $('#audit').onclick=showAudit;
   $('#audit-open').onchange=showAudit;
 }
+const kicadXmlType='application/vnd.kicad.netlist+xml';
+const isLTspiceName=file=>/\.asc$/i.test(file.name);
+const ltspiceAscType='application/vnd.ltspice.asc';
+const isDipTraceSchematic=file=>/\.dch$/i.test(file.name);
+const isLegacySchematicName=file=>/\.sch$/i.test(file.name);
+const legacyKiCadMessage='This is a legacy KiCad schematic (.sch), not a netlist. Open it with a compatible KiCad version and matching symbol libraries, verify the connections, then export non-empty KiCad XML. If the source cannot be opened reliably, request a current XML netlist from its author.';
 function uploadType(file){
   const extension=file.name.toLowerCase().split('.').pop();
+  if(isDipTraceSchematic(file))throw Error('DipTrace .dch schematics are not supported directly. Export or print the schematic to PDF, or use a compatible SPICE netlist (.cir).');
+  if(isLTspiceName(file))return ltspiceAscType;
+  if(extension==='xml')return kicadXmlType;
+  if(extension==='ctz')return 'application/vnd.circuitjs.ctz';
+  if(extension==='circuitjs')return 'application/vnd.circuitjs.text';
   if(extension==='pdf')return 'application/pdf';
   if(extension==='png')return 'image/png';
   if(extension==='jpg'||extension==='jpeg')return 'image/jpeg';
   if(extension==='gif')return 'image/gif';
   if(extension==='md'||extension==='markdown')return 'text/markdown';
-  if(['netlist','txt','cir','net','sp','spice'].includes(extension))return 'text/plain';
-  if(['application/pdf','image/png','image/jpeg','image/gif','text/plain','text/markdown'].includes(file.type))
+  if(['netlist','txt','cir','net','sp','spice','lib'].includes(extension))return 'text/plain';
+  if([kicadXmlType,'application/pdf','image/png','image/jpeg','image/gif','text/plain','text/markdown'].includes(file.type))
     return file.type;
-  throw Error('Choose a PDF, PNG, JPEG, still GIF or netlist text file.');
+  throw Error('Choose a PDF, PNG, JPEG, still GIF, KiCad XML, LTspice ASC or netlist text file.');
 }
-async function hostedGraph(file,type,signal){
+async function hostedGraph(file,type,signal,ports,attenuator){
+  const headers={'Content-Type':type,'X-Circuit-Preview':'1','X-PDF-Intake':'1'};
+  if(ports)headers['X-KiCad-Ports']=encodeURIComponent(JSON.stringify(ports));
+  if(attenuator)headers['X-KiCad-Attenuator']=encodeURIComponent(JSON.stringify(attenuator));
   const response=await fetch(mount+'/circuit-graph',{method:'POST',body:file,signal,
-    headers:{'Content-Type':type,'X-Circuit-Preview':'1','X-PDF-Intake':'1'}});
+    headers});
   if(response.ok)return response.json();
   if(response.status===409)return null;
   if(response.headers.get('Content-Type')?.startsWith('application/json'))return response.json();
@@ -1413,15 +1605,19 @@ function showProposalError(error){
   clearProposal();
   $('#proposal-message').textContent=error.message;
 }
-function showReadingCrop(box,size,deskew){
+function showReadingCrop(box,size,deskew,rotation=0){
   const [left,top,right,bottom]=box;
-  const canvas=$('#proposal-crop'), scale=Math.min(5,280/(right-left));
-  canvas.width=Math.ceil((right-left)*scale);
-  canvas.height=Math.ceil((bottom-top)*scale);
+  const canvas=$('#proposal-crop'), width=right-left, height=bottom-top;
+  const scale=Math.min(5,280/Math.max(width,height)), quarter=rotation===90||rotation===270;
+  canvas.width=Math.ceil((quarter?height:width)*scale);
+  canvas.height=Math.ceil((quarter?width:height)*scale);
+  canvas.setAttribute('aria-label',quarter?'Magnified OCR crop, rotated to read':'Magnified OCR crop');
   const context=canvas.getContext('2d');
   context.imageSmoothingEnabled=false;
+  context.translate(canvas.width/2,canvas.height/2);
+  if(quarter)context.rotate(-rotation*Math.PI/180);
   context.scale(scale,scale);
-  context.translate(-left,-top);
+  context.translate(-width/2-left,-height/2-top);
   if(deskew){
     const [x,y]=deskew.center;
     context.translate(x,y);
@@ -1430,6 +1626,12 @@ function showReadingCrop(box,size,deskew){
   }
   context.drawImage(reviewImage,0,0,...size);
   canvas.hidden=false;
+}
+
+function validReadingCrop(reading,size){
+  const box=reading.box;
+  return Array.isArray(box) && box.length===4 && box.every(Number.isInteger) &&
+    box[0]>=0 && box[1]>=0 && box[2]<=size[0] && box[3]<=size[1] && box[0]<box[2] && box[1]<box[3];
 }
 
 function showFieldReadings(part,name,size,deskew){
@@ -1441,18 +1643,17 @@ function showFieldReadings(part,name,size,deskew){
     const crops=new Map();
     for(const reading of readings){
       const box=reading.box;
-      if(!Array.isArray(box)||box.length!==4||!box.every(Number.isInteger)
-          ||box[0]<0||box[1]<0||box[2]>size[0]||box[3]>size[1]
-          ||box[0]>=box[2]||box[1]>=box[3])continue;
-      const key=box.join(',');
-      if(!crops.has(key))crops.set(key,{box,text:new Set()});
+      if(!validReadingCrop(reading,size))continue;
+      const rotation=[90,270].includes(reading.rotation)?reading.rotation:0;
+      const key=box.join(',')+':'+rotation;
+      if(!crops.has(key))crops.set(key,{box,rotation,text:new Set()});
       if(reading.raw)crops.get(key).text.add(reading.raw);
     }
-    for(const {box,text} of crops.values()){
+    for(const {box,rotation,text} of crops.values()){
       const button=document.createElement('button');
       button.type='button';
-      button.textContent='Inspect crop · '+([...text].join(' / ')||'No text read');
-      button.onclick=()=>showReadingCrop(box,size,deskew);
+      button.textContent='Inspect crop'+(rotation?' rotated':'')+' · '+([...text].join(' / ')||'No text read');
+      button.onclick=()=>showReadingCrop(box,size,deskew,rotation);
       details.append(button);
     }
     if(details.children.length>1){
@@ -1532,12 +1733,19 @@ function renderProposal(report){
             proposalConfirm.checked=false;
             updateProposalExport(true);
           });
-          if(field==='value' && !part.value){
-            const tokens=new Set((components[index].fields?.value?.readings||[]).map(item=>item.candidate).filter(Boolean));
+          const readings=(components[index].fields?.[field]?.readings||[]).filter(item=>validReadingCrop(item,size));
+          if(!part[field]){
+            const reading=readings.findLast(item=>item.raw && item.rotation && item.candidate) ||
+              readings.findLast(item=>item.raw && item.rotation) ||
+              readings.findLast(item=>item.candidate || item.raw) || readings.at(-1);
+            input.placeholder=field==='value'?'Read value from drawing':'Read reference from drawing';
+            if(reading)input.addEventListener('focus',()=>showReadingCrop(reading.box,size,deskew,reading.rotation));
+            const tokens=new Set(readings.map(item=>item.candidate).filter(Boolean));
             if(tokens.size>1){
               const hint=document.createElement('small');
-              hint.id='value-hint-'+index;
-              hint.textContent='Conflicting readings: '+[...tokens].slice(0,5).join(' / ')+'. Check the decimal point and unit in the scan.';
+              hint.id='ocr-hint-'+field+'-'+index;
+              hint.textContent='Conflicting readings: '+[...tokens].slice(0,5).join(' / ')+
+                (field==='value'?'. Check the decimal point and unit in the scan.':'. Read the reference from the drawing.');
               input.setAttribute('aria-describedby',hint.id);
               $('#proposal-fields').append(hint);
             }
@@ -1621,11 +1829,12 @@ function nextProposalField(){
 }
 function updateProposalExport(announce=false){
   const next=nextProposalField();
+  const missing=$('#proposal-fields').querySelectorAll('input:invalid').length;
   $('#proposal-next-field').hidden=!next;
   proposalExport.disabled=!proposalConfirm.checked || !!next;
   if(announce){
     $('#proposal-message').textContent=next
-      ? 'Review the highlighted routes. Enter a valid '+next.labels[0].textContent.trim()+'.'
+      ? 'Review the highlighted routes. Enter a valid '+next.labels[0].textContent.trim()+'. Fields left: '+missing+'.'
       : proposalConfirm.checked
       ? 'Ready to load the reviewed circuit and export Vult.'
       : 'Review the highlighted routes before exporting.';
@@ -1650,6 +1859,7 @@ proposalExport.onclick=async()=>{
     const {netlist,source}=await response.json();
     if(version!==proposalVersion)return;
     if(!load(netlist,null,null,proposalSource.file.name+" · reviewed"))return;
+    clearGeneratedSynth();
     showOriginalSource(null,proposalSource.file);
     selectTab('t3');
     $('#vult').textContent=source;
@@ -1707,7 +1917,7 @@ async function pdfNetlist(file){
 }
 const referenceResult=$('#reference-result');
 const referenceAudio=$('#reference-result audio');
-referenceAudio.addEventListener('play',()=>{stopLive();window.music?.stop();});
+referenceAudio.addEventListener('play',()=>{pauseGeneratedSynth();stopLive();window.music?.stop();});
 let referenceAudioUrl;
 function clearReferenceResult(){
   window.music?.stopForChange();
@@ -1814,6 +2024,7 @@ function showReferenceResult(model, uploaded=false){
   activateReference(model.title,model.designer,library.find(item=>item.id==='bmc011'),status);
 }
 function activateReference(title,designer,item,scope){
+  interruptPortBinding();
   invalidateVult();
   const oscillator=item.mode==='player';
   $('#live-circuit').hidden=true;
@@ -1914,8 +2125,11 @@ function showOriginalSource(item,upload){
   };
 }
 async function localNetlist(file,type){
+  if(type===kicadXmlType)throw Error('KiCad XML requires the server-backed Studio or local Python app.');
   if(type==='application/pdf')return pdfNetlist(file);
   if(type.startsWith('image/'))throw Error('Image review requires the hosted Studio or the local Python app.');
+  if(type===ltspiceAscType)throw Error('LTspice .asc inspection requires the hosted Studio or the local Python app.');
+  if(type.startsWith('application/vnd.circuitjs.'))throw Error('CircuitJS generation requires the hosted Studio or the local Python app.');
   const text=(await file.text()).replace(/\r\n?/g,'\n');
   if(type!=='text/markdown')return text;
   const fence=/^ {0,3}(`{3,}|~{3,})[ \t]*([\w-]*)[^\n]*\n([\s\S]*?)^ {0,3}\1[`~]*[ \t]*$/gm;
@@ -1927,25 +2141,422 @@ async function localNetlist(file,type){
   if(explicit.test(text))return text;
   throw Error('Markdown needs one spice or netlist code block, or a .netlist … .end block.');
 }
-let uploadVersion=0, pendingUpload, pendingUploadFile, activeFile, interruptedFile;
+const generatedSynthAudio=$('#generated-synth-audio');
+const generatedDryAudio=$('#generated-dry-audio');
+let synthUrls=[], currentWavCircuit, wavInputVersion=0;
+const wavInput=$('#generated-input-wav');
+const wavStatus=$('#generated-input-status');
+const wavCancel=$('#generated-cancel-wav');
+const wavProgress=$('#generated-wav-progress');
+const localDrive=driveWavClient.create(()=>new Worker('drive-wav-worker.js?v=0.10.0'));
+function finishWavUI(){
+  wavProgress.hidden=wavCancel.hidden=true;
+}
+function cancelLocalWav(){
+  const version=++wavInputVersion;
+  localDrive.cancel();
+  finishWavUI();
+  return version;
+}
+const digest=async data=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),
+  byte=>byte.toString(16).padStart(2,'0')).join('');
+const generatedAB=$('#generated-ab');
+const generatedABPlay=$('#generated-ab-play');
+const generatedABStatus=$('#generated-ab-status');
+const generatedABDry=$('#generated-ab-dry');
+const generatedABWet=$('#generated-ab-wet');
+let generatedABSide=generatedDryAudio, generatedABPending;
+function updateGeneratedAB(){
+  generatedABDry.setAttribute('aria-pressed',String(generatedABSide===generatedDryAudio));
+  generatedABWet.setAttribute('aria-pressed',String(generatedABSide===generatedSynthAudio));
+  generatedABPlay.textContent=generatedABPending || !generatedABSide.paused ?
+    'Pause comparison' : 'Play comparison';
+}
+function pauseGeneratedAudio(){
+  generatedABPending=undefined;
+  generatedSynthAudio.pause();
+  generatedDryAudio.pause();
+  updateGeneratedAB();
+}
+function stopOtherStudioPlayers(){
+  generatedKeys.stop();
+  stopProbeListening();
+  stopLive();
+  stopComparison();
+  referenceAudio.pause();
+  window.music?.stop();
+}
+async function playGeneratedAB(){
+  const audio=generatedABSide, request={audio};
+  generatedABStatus.textContent='';
+  generatedABPending=request;
+  updateGeneratedAB();
+  try {
+    stopOtherStudioPlayers();
+    if(audio.error){
+      // An asynchronous media failure can leave the element unusable even
+      // though the verified, downloadable bytes are still available.
+      const time=audio.currentTime<audio.duration?audio.currentTime:0;
+      audio.src=$(audio===generatedDryAudio?'#generated-dry-wav':'#generated-synth-wav').href;
+      audio.load();
+      audio.currentTime=time;
+    }
+    await audio.play();
+  }catch(_){
+    if(generatedABPending===request){
+      audio.pause();
+      generatedABStatus.textContent='Could not start playback. Press Play comparison to retry.';
+    }
+  }finally{
+    if(generatedABPending===request){
+      generatedABPending=undefined;
+      updateGeneratedAB();
+    }
+  }
+}
+function selectGeneratedAB(audio){
+  if(generatedAB.hidden || generatedABSide===audio)return;
+  const old=generatedABSide, playing=generatedABPending || (!old.paused && !old.ended);
+  const time=old.currentTime;
+  pauseGeneratedAudio();
+  generatedABSide=audio;
+  generatedABStatus.textContent='';
+  // With metadata still loading, currentTime sets the initial playback
+  // position. Never use percentages, switch sources, or touch WAV bytes.
+  audio.currentTime=Number.isFinite(audio.duration)?Math.min(time,audio.duration):time;
+  updateGeneratedAB();
+  if(playing)void playGeneratedAB();
+}
+generatedABDry.addEventListener('click',()=>selectGeneratedAB(generatedDryAudio));
+generatedABWet.addEventListener('click',()=>selectGeneratedAB(generatedSynthAudio));
+generatedABPlay.addEventListener('keydown',event=>{
+  // Holding Enter repeats native button clicks; a transport gesture
+  // must toggle once rather than repeatedly stopping other playback.
+  if(event.repeat && (event.key==='Enter' || event.key===' '))event.preventDefault();
+});
+generatedABPlay.addEventListener('click',()=>{
+  if(generatedAB.hidden)return;
+  if(generatedABPending || !generatedABSide.paused)pauseGeneratedAudio();
+  else void playGeneratedAB();
+});
+const generatedKeys=schmittKeys.mount($('#generated-keys'),()=>{
+  pauseGeneratedAudio();
+  stopProbeListening();
+  stopLive();
+  stopComparison();
+  referenceAudio.pause();
+  window.music?.stop();
+});
+function pauseGeneratedSynth(){pauseGeneratedAudio();generatedKeys.stop();}
+for(const audio of [generatedSynthAudio,generatedDryAudio]){
+  audio.addEventListener('error',()=>{
+    // Ignore stale errors after a source swap, and errors on the other
+    // side of an active comparison. Never stop other Studio players here.
+    if(generatedAB.hidden || generatedABSide!==audio || !audio.error)return;
+    generatedABPending=undefined;
+    audio.pause();
+    generatedABStatus.textContent='Playback failed. Press Play comparison to retry or download the WAV.';
+    updateGeneratedAB();
+  });
+  audio.addEventListener('play',()=>{
+    // Media events are queued. Ignore a play already canceled by a rapid
+    // switch, and let native controls select the element they started.
+    if(audio.paused)return;
+    const requested=generatedABPending?.audio===audio;
+    if(!generatedAB.hidden){
+      if(!requested)generatedABPending=undefined;
+      generatedABSide=audio;
+      generatedABStatus.textContent='';
+      updateGeneratedAB();
+    }
+    (audio===generatedDryAudio?generatedSynthAudio:generatedDryAudio).pause();
+    // Custom comparison play already stopped other players synchronously.
+    // Its queued play event must not cancel a reference started afterward.
+    if(!requested)stopOtherStudioPlayers();
+  });
+  for(const event of ['pause','ended'])
+    audio.addEventListener(event,()=>{
+      if(generatedABSide!==audio)return;
+      // 'paused' is also true while a mocked/deferred play settles; a
+      // queued pause from an earlier switch must not cancel a new request.
+      updateGeneratedAB();
+    });
+}
+const pluginBuild=$('#generated-plugin-build');
+const pluginCircuit=$('#generated-plugin-circuit');
+const pluginSourceSha=$('#generated-plugin-source-sha');
+function releaseGeneratedMedia(){
+  generatedAB.hidden=true;
+  generatedABSide=generatedDryAudio;
+  generatedABStatus.textContent='';
+  pauseGeneratedSynth();
+  pluginBuild.hidden=true;
+  pluginBuild.open=false;
+  pluginCircuit.removeAttribute('href');
+  pluginCircuit.removeAttribute('download');
+  pluginSourceSha.textContent='';
+  $('#generated-plugin-c-sha').textContent='';
+  $('#generated-plugin-command').textContent='';
+  $('#generated-plugin-scope').textContent='';
+  if(!synthUrls.length)return;
+  for(const audio of [generatedSynthAudio,generatedDryAudio]){
+    audio.removeAttribute('src');
+    audio.load();
+  }
+  for(const selector of ['#generated-synth-wav','#generated-synth-c','#generated-voice-c','#generated-circuitjs-vult','#generated-bridge-netlist','#generated-synth-record','#generated-dry-wav'])
+    $(selector).removeAttribute('href');
+  for(const url of synthUrls)URL.revokeObjectURL(url);
+  synthUrls=[];
+}
+function clearGeneratedSynth(){
+  cancelLocalWav();
+  currentWavCircuit=undefined;
+  wavInput.value='';
+  wavStatus.textContent='';
+  $('#generated-synth').hidden=true;
+  generatedKeys.set(null);
+  releaseGeneratedMedia();
+}
+async function generatedSynthBytes(model,file){
+  const decode=encoded=>Uint8Array.from(atob(encoded),ch=>ch.charCodeAt(0));
+  const bytes=decode(model.wav);
+  const paired=['generated_compressor','generated_drive','generated_leveler'].includes(model.kind);
+  const dryBytes=paired?decode(model.dry_wav):null;
+  const source=new TextEncoder().encode(model.c_source);
+  const keyboard=['generated_schmitt','generated_circuitjs_schmitt'].includes(model.kind)?
+    decode(model.keyboard_fourier_f32le):null;
+  const voice=keyboard?new TextEncoder().encode(model.voice_c_source):null;
+  const circuitjsVult=model.kind==='generated_circuitjs_schmitt'?new TextEncoder().encode(model.vult_source):null;
+  const translated=model.source_format==='kicad_xml'?new TextEncoder().encode(model.translated_netlist):null;
+  if(!globalThis.crypto?.subtle)throw Error('Use HTTPS or local Studio to verify generated files.');
+  const input=await file.arrayBuffer();
+  const [inputHash,cHash,wavHash,dryHash,keyboardHash,voiceHash,translatedHash,circuitjsHash]=await Promise.all([
+    digest(input),digest(source),digest(bytes),
+    dryBytes?digest(dryBytes):null,keyboard?digest(keyboard):null,voice?digest(voice):null,translated?digest(translated):null,circuitjsVult?digest(circuitjsVult):null
+  ]);
+  if(inputHash!==model.source_sha256 || cHash!==model.c_sha256 || wavHash!==model.wav_sha256 ||
+      (dryBytes && dryHash!==model.dry_wav_sha256) ||
+      (keyboard && keyboardHash!==model.keyboard_sha256) ||
+      (voice && voiceHash!==model.voice_c_sha256) ||
+      (translated && translatedHash!==model.translated_netlist_sha256) ||
+      (circuitjsVult && circuitjsHash!==model.vult_sha256))
+    throw Error('Generated audio files did not match their conversion record.');
+  const isNativeDynamics=['generated_leveler','generated_compressor'].includes(model.kind) &&
+    model.source_format==='kicad_xml';
+  const pluginInput=isNativeDynamics?translated:
+    ['generated_schmitt','generated_leveler','generated_compressor','generated_circuitjs_schmitt'].includes(model.kind)?input:null;
+  return {bytes,source,dryBytes,voice,translated,pluginInput,circuitjsVult,
+    partials:keyboard?schmittKeys.readPartials(keyboard):null};
+}
+function showGeneratedSynth(model,{bytes,source,dryBytes,partials,voice,translated,pluginInput,circuitjsVult},userWav=false){
+  const isNativeLeveler=model.kind==='generated_leveler' && model.source_format==='kicad_xml';
+  const isNativeCompressor=model.kind==='generated_compressor' && model.source_format==='kicad_xml';
+  const pluginHash=(isNativeLeveler||isNativeCompressor)?model.translated_netlist_sha256:model.source_sha256;
+  const keepPluginOpen=pluginBuild.open && pluginSourceSha.textContent===pluginHash;
+  releaseGeneratedMedia();
+  const isCompressor=model.kind==='generated_compressor';
+  const isDrive=model.kind==='generated_drive';
+  const isLeveler=model.kind==='generated_leveler';
+  const isTimerPair=model.kind==='generated_timer_pair';
+  const isCircuitJS=model.kind==='generated_circuitjs_schmitt';
+  const paired=isCompressor||isDrive||isLeveler;
+  const record={...model};
+  delete record.wav;
+  delete record.dry_wav;
+  delete record.keyboard_fourier_f32le;
+  delete record.voice_c_source;
+  delete record.translated_netlist;
+  $('#generated-keys-title').textContent=isCircuitJS?'Play buffered Audio 2':'Play the generated oscillator';
+  generatedKeys.set(partials);
+  delete record.c_source;
+  delete record.vult_source;
+  synthUrls=[
+    URL.createObjectURL(new Blob([bytes],{type:'audio/wav'})),
+    URL.createObjectURL(new Blob([source],{type:'text/plain'})),
+    URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}))
+  ];
+  $('#generated-dynamics-input').hidden=!paired;
+  if(paired)
+    $('#generated-input-hint').textContent='Mono or stereo PCM16, '+
+      (isDrive?'48 kHz':'44.1, 48, or 96 kHz')+
+      ', up to 30 s. Stereo uses independent channels (not linked). Your audio stays in this browser.';
+  $('#generated-demo').disabled=!userWav;
+  $('#generated-dry-label').textContent=userWav?'Dry · your WAV':'Dry test signal';
+  $('#generated-wet-label').textContent=userWav?'Processed · your WAV':'Processed test signal';
+  generatedDryAudio.setAttribute('aria-label',userWav?'Dry user audio':'Dry test signal');
+  $('#generated-dry').hidden=$('#generated-wet-label').hidden=!paired;
+  if(paired){
+    const dry=URL.createObjectURL(new Blob([dryBytes],{type:'audio/wav'}));
+    synthUrls.push(dry);
+    generatedDryAudio.src=$('#generated-dry-wav').href=dry;
+  }
+  generatedSynthAudio.src=$('#generated-synth-wav').href=synthUrls[0];
+  generatedAB.hidden=!paired;
+  updateGeneratedAB();
+  generatedSynthAudio.setAttribute('aria-label',paired?(userWav?'Processed user audio':'Processed test signal'):'Generated oscillator preview');
+  $('#generated-synth-c').href=synthUrls[1];
+  $('#generated-synth-c').textContent=paired || isCircuitJS?'Download C99':'Download fixed-pitch C99';
+  $('#generated-voice-c').hidden=!voice;
+  $('#generated-bridge-netlist').hidden=!translated;
+  if(translated){
+    const url=URL.createObjectURL(new Blob([translated],{type:'text/plain'}));
+    synthUrls.push(url);
+    $('#generated-bridge-netlist').href=url;
+    $('#generated-bridge-netlist').download=isTimerPair?'recognized-two-timer.cir':
+      isNativeLeveler?'recognized-leveler.cir':isNativeCompressor?'recognized-compressor.cir':'recognized-drive.cir';
+    $('#generated-bridge-netlist').textContent=isTimerPair?
+      'Download recognized timer netlist':'Download recognized SPICE netlist';
+  }
+  $('#generated-circuitjs-vult').hidden=!circuitjsVult;
+  if(circuitjsVult){
+    const url=URL.createObjectURL(new Blob([circuitjsVult],{type:'text/plain'}));
+    synthUrls.push(url);
+    $('#generated-circuitjs-vult').href=url;
+  }
+  if(voice){
+    const url=URL.createObjectURL(new Blob([voice],{type:'text/plain'}));
+    synthUrls.push(url);
+    $('#generated-voice-c').href=url;
+  }
+  if(pluginInput){
+    const url=URL.createObjectURL(new Blob([pluginInput],{type:'text/plain'}));
+    synthUrls.push(url);
+    const filename=isLeveler?(isNativeLeveler?'recognized-leveler.cir':'two-reservoir-leveler.cir'):
+      isCompressor?(isNativeCompressor?'recognized-compressor.cir':'feedforward-compressor.cir'):isCircuitJS?
+      (model.source_format==='circuitjs_ctz'?'circuitjs-oscillator.ctz':'circuitjs-oscillator.circuitjs'):'schmitt.cir';
+    const mode=isLeveler?'--leveler':isCompressor?'--compressor':'--schmitt';
+    pluginCircuit.href=url;
+    pluginCircuit.download=filename;
+    pluginCircuit.textContent=isNativeLeveler?'Download recognized leveler circuit (.cir)':
+      isNativeCompressor?'Download recognized compressor circuit (.cir)':
+      isCircuitJS?'Download original CircuitJS source':'Download original circuit (.cir)';
+    pluginSourceSha.textContent=pluginHash;
+    $('#generated-plugin-c-sha').textContent=(isLeveler||isCompressor)?model.c_sha256:model.voice_c_sha256;
+    $('#generated-plugin-command').textContent='python3 scripts/build_plugin.py '+mode+
+      ' --dpf /path/to/DPF --output build/plugins '+filename;
+    $('#generated-plugin-scope').textContent=(isLeveler||isCompressor)?
+      'Mono VST3 or CLAP '+(isCompressor?'compressor':'leveler')+'. Processing at 48 kHz; other rates pass through. Tested in Linux plugin test hosts.':
+      (isCircuitJS?'Buffered Audio 2. ':'')+
+      'Mono CLAP instrument, MIDI notes 48–96 at 44.1–96 kHz. No audio input. Tested in a Linux plugin test host.';
+    pluginBuild.hidden=false;
+    pluginBuild.open=keepPluginOpen;
+  }
+  $('#generated-synth-record').href=synthUrls[2];
+  const stem=isCompressor?'compressor':isDrive?'diode-drive':isLeveler?'two-reservoir-leveler':isTimerPair?'two-timer':isCircuitJS?'circuitjs-oscillator':'schmitt';
+  $('#generated-dry-wav').download=stem+(userWav?'-user-dry.wav':'-dry.wav');
+  $('#generated-synth-wav').download=stem+(userWav?'-user-wet.wav':paired?'-wet.wav':'-preview.wav');
+  $('#generated-synth-c').download=stem+'-audio.c';
+  $('#generated-synth-record').download=stem+(userWav?'-user-conversion.json':'-conversion.json');
+  $('#generated-synth-title').textContent=model.title;
+  const params=isCompressor?
+    model.attack_ms.toFixed(1)+' ms attack · '+model.release_ms.toFixed(1)+' ms release · '+model.ratio.toFixed(2)+':1':
+    isDrive?(model.resistance_ohms/1000).toPrecision(3)+' kΩ · opposed diode pair':
+    isLeveler?model.fast_ms.toFixed(1)+' / '+model.slow_ms.toFixed(1)+' ms · fast / slow exposure':
+    isTimerPair?model.frequency_hz.toFixed(2)+' Hz · '+model.clock_hz.toFixed(2)+' Hz clock · ÷'+model.trigger_division:
+    model.frequency_hz.toFixed(2)+' Hz';
+  $('#generated-synth-summary').textContent=params+' · '+(model.sample_rate_hz/1000)+' kHz · '+model.duration_s+' s';
+  $('#generated-audio-scope').textContent=isCompressor?
+    ('Generic compressor on '+(userWav?'your WAV':'a built-in test signal')+'. '+
+      (isNativeCompressor?'Matched 15 contacts, including input, output and return, in the exported KiCad XML only. The original schematic was not checked. ':'')+
+      'This preview is not an optical hardware model. The separate plugin builds locally. The previous circuit remains available.'):
+    isDrive?('Antiparallel diode drive on '+(userWav?'your WAV':'a built-in test signal')+'. Includes alias reduction, not a measured pedal or DAW plugin.'):
+    isLeveler?('Original two-reservoir leveler on '+(userWav?'your WAV':'a built-in test signal')+'. '+
+      (isNativeLeveler?'Matched 17 contacts, including input, output and return, in the exported KiCad XML only. The original schematic was not checked. ':'')+
+      'This preview is not a measured optical device.'):
+    isTimerPair?((model.native_topology?'Mapped '+model.native_topology.pin_contacts+' KiCad pin contacts. ':'')+
+      'Fixed-pitch preview from an idealized timer pair. No physical 556 model, keyboard or plugin.'):
+    isCircuitJS?('Ideal steady state, not the original startup. WAV left: Audio Out. Right: buffered Audio 2. '+
+      'The keyboard transposes Audio 2, not the electrical circuit. '+
+      (model.reference==='catalog_nominal_settings'?'Catalog model at the saved settings.':
+       'Modified timing; the catalog trace does not validate this variant.')) :
+    'The preview WAV and fixed-pitch C99 are unchanged. Playable C99 transposes the same modeled cycle as the Studio keyboard. It does not retune the electrical circuit. Build the separate CLAP instrument locally below.';
+  if(userWav && model.channels===2)
+    $('#generated-audio-scope').textContent+=' Stereo WAV: independent left/right processing (dual mono, no linked gain). C99 stays mono; this does not add stereo plugin support.';
+  $('#generated-synth').hidden=false;
+}
+wavInput.addEventListener('change',async()=>{
+  const file=wavInput.files?.[0], previous=currentWavCircuit;
+  wavInput.value='';
+  if(!file || !previous)return;
+  const version=cancelLocalWav();
+  const isDrive=previous.model.kind==='generated_drive';
+  $('#generated-demo').disabled=false;
+  if(isDrive){
+    wavProgress.value=0;
+    wavProgress.hidden=wavCancel.hidden=false;
+  }
+  wavStatus.textContent='Processing locally…';
+  try{
+    if(file.size>generatedDynamicsWav.maxBytesFor(previous.model))throw Error('Choose a PCM16 WAV up to 30 seconds.');
+    let dry=await file.arrayBuffer();
+    if(version!==wavInputVersion)return;
+    const result=isDrive?await localDrive.run(dry,previous.model,percent=>{
+      if(version===wavInputVersion)wavProgress.value=percent;
+    }):generatedDynamicsWav.render(dry,previous.model);
+    if(version!==wavInputVersion)return;
+    if(isDrive)dry=result.dry;
+    const {wet,duration,channels,rate}=result;
+    const [dryHash,wetHash]=await Promise.all([digest(dry),digest(wet)]);
+    if(version!==wavInputVersion)return;
+    const scope=isDrive?'static_antiparallel_shockley_local_wav':previous.model.kind==='generated_leveler'?
+      'two_reservoir_leveler_local_wav':'generic_compressor_local_wav';
+    showGeneratedSynth({...previous.model,scope,
+      duration_s:duration,sample_rate_hz:rate,channels,audio_processing:channels===2?'dual_mono':'mono',dry_wav_sha256:dryHash,wav_sha256:wetHash},
+      {...previous.artifacts,bytes:wet,dryBytes:dry},true);
+    wavStatus.textContent='Ready · '+file.name+' · processed in this browser.';
+  }catch(error){
+    if(version===wavInputVersion)
+      wavStatus.textContent=error.message+' The previous audio pair is still available.';
+  }finally{
+    if(version===wavInputVersion)finishWavUI();
+  }
+});
+wavCancel.addEventListener('click',()=>{
+  cancelLocalWav();
+  wavStatus.textContent='WAV processing canceled. The previous audio pair is still available.';
+  wavInput.focus();
+});
+$('#generated-demo').addEventListener('click',()=>{
+  if(!currentWavCircuit)return;
+  cancelLocalWav();
+  showGeneratedSynth(currentWavCircuit.model,currentWavCircuit.artifacts);
+  wavStatus.textContent='Test signal restored.';
+});
+let uploadVersion=0, pendingUpload, pendingUploadFile, activeFile, interruptedFile, portBinding;
+const portRoles=['in','out','return'];
+const portPanel=$('#kicad-ports');
+const applyPorts=$('#apply-kicad-ports');
 const importTitles={
   analyzing:'Analyzing file',
   recognized:'Circuit recognized',
   module:'Reference opened',
+  synth:'Oscillator generated',
+  compressor:'Compressor generated',
+  drive:'Diode drive generated',
+  leveler:'Two-reservoir leveler generated',
   review:'Needs your review',
+  inspected:'Circuit inspected',
+  port_binding:'Choose the circuit ports',
   unsupported:'Circuit could not be converted',
   failed:'Could not open this file',
   canceled:'Upload canceled'
 };
-function clearImportState(){
+function clearImportState(preserveGenerated=false){
+  clearPortBinding();
+  clearAttenuatorChoice();
+  if(!preserveGenerated)clearGeneratedSynth();
   schematicInspection.reset();
   $('#save-graph').hidden=true;
   $('#save-graph').onclick=null;
+  $('#save-graph').textContent='Download recognized graph';
   activeFile=interruptedFile=undefined;
   $('#import-status').removeAttribute('data-state');
   $('#audition-import').hidden=$('#check-import').hidden=true;
   $('#import-title').hidden=true;
   $('#import-file').hidden=true;
+  $('#import-native-topology').hidden=true;
+  $('#import-native-topology').textContent='';
+  $('#import-title').removeAttribute('aria-describedby');
   $('#retry-upload').hidden=$('#pick-another-file').hidden=true;
 }
 function setImportState(state,message){
@@ -1980,31 +2591,222 @@ function cancelPendingUpload(){
   $('#cancel-upload').hidden=true;
   $('#import-progress').hidden=true;
 }
-$('#cancel-upload').onclick=()=>{
+
+function clearPortBinding(){
+  portBinding=undefined;
+  portPanel.hidden=true;
+  portPanel.disabled=false;
+  for(const role of portRoles)$('#kicad-'+role).replaceChildren();
+  applyPorts.disabled=true;
+}
+function interruptPortBinding(){
+  if(!portBinding)return;
+  clearPortBinding();
+  ++uploadVersion;
   cancelPendingUpload();
-  setImportState('canceled','Upload canceled.');
+  if(activeFile)setImportState('canceled','Port selection interrupted by a circuit change.');
+}
+function showNativeTopology(topology,bindings,markers){
+  const {components,nets,pin_contacts}=topology;
+  const summary=$('#import-native-topology');
+  const roles=bindings?' · Input '+bindings.in+' · Output '+bindings.out+' · Return '+bindings.return:'';
+  summary.textContent='KiCad XML · '+components+' components · '+nets+' nets · '+pin_contacts+' pin contacts'+roles;
+  summary.textContent+=' · Simulation exclusions may be absent from KiCad XML. Verify the intended circuit variant against the SPICE export.';
+  if(markers?.length)summary.textContent+=' · Explicit unloaded markers: '+markers.join('; ')+
+    '. This model does not include an attached cable, probe or load. No hardware measurement.';
+  summary.hidden=false;
+  $('#import-title').setAttribute('aria-describedby',summary.id);
+}
+function selectedPorts(){
+  return Object.fromEntries(portRoles.map(role=>[role,$('#kicad-'+role).value]));
+}
+function updatePortButton(){
+  const values=Object.values(selectedPorts());
+  applyPorts.disabled=!portBinding || values.some(value=>!value) || new Set(values).size!==3;
+}
+for(const role of portRoles)$('#kicad-'+role).addEventListener('change',updatePortButton);
+function offerPortBinding(file,model,sourceHash,version){
+  const {nets,suggested}=model.port_binding_required;
+  if(!Array.isArray(nets) || nets.length<3 || nets.length>64 || new Set(nets).size!==nets.length ||
+     nets.some(name=>typeof name!=='string'||!name.length||name.length>128))
+    throw Error('Studio could not read the KiCad port choices.');
+  portBinding={file,sourceHash,version};
+  for(const role of portRoles){
+    const select=$('#kicad-'+role);
+    select.replaceChildren(new Option('Choose a net',''),...nets.map(net=>new Option(net,net)));
+    if(nets.includes(suggested?.[role]))select.value=suggested[role];
+  }
+  portPanel.hidden=false;
+  updatePortButton();
+  showNativeTopology(model.native_topology);
+  setImportState('port_binding','Choose three distinct nets. Your previous circuit stays loaded until Studio can convert this file.');
+}
+$('#cancel-kicad-ports').onclick=()=>{
+  interruptPortBinding();
+  setImportState('canceled','Port selection canceled. The previous circuit is still loaded.');
+  $('#convert-file').focus();
+};
+applyPorts.onclick=async()=>{
+  const choice=portBinding;
+  if(!choice || choice.version!==uploadVersion || applyPorts.disabled || portPanel.disabled)return;
+  const bindings=selectedPorts();
+  const request=new AbortController();
+  pendingUpload=request;
+  pendingUploadFile=choice.file;
+  portPanel.disabled=true;
+  $('#cancel-upload').hidden=false;
+  $('#import-progress').hidden=false;
+  setImportState('analyzing','Checking the selected KiCad ports…');
+  try{
+    const model=await hostedGraph(choice.file,kicadXmlType,request.signal,{source_sha256:choice.sourceHash,...bindings});
+    if(portBinding!==choice || choice.version!==uploadVersion || request.signal.aborted)return;
+    if(!model?.netlist || !model.graph){
+      setImportState('port_binding',model?.message||'Studio could not convert this choice. Check the selected nets.');
+      return;
+    }
+    const evidence=model.graph.native_ports;
+    if(evidence?.source_sha256!==choice.sourceHash || portRoles.some(role=>evidence.bindings?.[role]!==bindings[role]))
+      throw Error('The KiCad result did not match the confirmed file and ports.');
+    clearPortBinding();
+    clearReferenceResult();
+    $('#audit-panel').hidden=true;
+    showNativeTopology(model.native_topology,bindings);
+    if(loadImportedGraph(choice.file,model)){
+      $('#save-graph').hidden=false;
+      $('#save-graph').onclick=()=>downloadBlob(new Blob([JSON.stringify(model.graph,null,2)],
+        {type:'application/json'}),'recognized-graph.json');
+    }
+  }catch(error){
+    if(portBinding===choice && choice.version===uploadVersion && !request.signal.aborted)
+      setImportState('port_binding',error.message);
+  }finally{
+    if(pendingUpload===request){
+      cancelPendingUpload();
+      portPanel.disabled=false;
+      updatePortButton();
+    }
+  }
+};
+let attenuatorChoice;
+const attenuatorPanel=$('#attenuator-model');
+const attenuatorInput=$('#attenuator-input');
+const attenuatorLoad=$('#attenuator-load');
+const applyAttenuator=$('#apply-attenuator');
+function clearAttenuatorChoice(){
+  attenuatorChoice=undefined;
+  attenuatorPanel.hidden=true;
+  attenuatorPanel.disabled=false;
+  attenuatorInput.replaceChildren();
+  attenuatorLoad.value='';
+  $('#attenuator-output').textContent='';
+  applyAttenuator.disabled=true;
+}
+function attenuatorSelection(choice){
+  const input=choice?.options.find(option=>option.jack===attenuatorInput.value);
+  const output=input && choice.options.find(option=>option.jack!==input.jack);
+  const load=attenuatorLoad.valueAsNumber;
+  return {input,output,load,valid:!!output && Number.isInteger(load) && load>=1000 && load<=100000000};
+}
+function updateAttenuatorChoice(){
+  const {output,valid}=attenuatorSelection(attenuatorChoice);
+  $('#attenuator-output').textContent=output?'Output jack: '+output.jack:'Choose an input to see the output jack.';
+  applyAttenuator.disabled=!valid || attenuatorPanel.disabled;
+}
+attenuatorInput.onchange=attenuatorLoad.oninput=updateAttenuatorChoice;
+function offerAttenuatorChoice(file,evidence,hash,version){
+  const options=evidence.tip_options;
+  if(!Array.isArray(options) || options.length!==2 || options[0].jack===options[1].jack ||
+     !options.every(option=>/^J[1-9][0-9]{0,3}$/.test(option?.jack) && typeof option.net==='string'))
+    throw Error('The attenuator did not supply two distinct jack choices.');
+  attenuatorChoice={file,evidence,hash,version,options};
+  attenuatorInput.replaceChildren(new Option('Choose input…',''),
+    ...options.map(option=>new Option(option.jack+' · '+option.net,option.jack)));
+  attenuatorLoad.value='';
+  attenuatorPanel.hidden=false;
+  updateAttenuatorChoice();
+}
+applyAttenuator.onclick=async()=>{
+  const choice=attenuatorChoice;
+  const {input,output,load:ohms,valid}=attenuatorSelection(choice);
+  if(!choice || !valid || applyAttenuator.disabled || choice.version!==uploadVersion)return;
+  cancelPendingUpload();
+  const request=new AbortController();
+  pendingUpload=request;
+  pendingUploadFile=choice.file;
+  const current=()=>attenuatorChoice===choice && choice.version===uploadVersion && !request.signal.aborted;
+  attenuatorPanel.disabled=true;
+  updateAttenuatorChoice();
+  $('#cancel-upload').hidden=false;
+  $('#import-progress').hidden=false;
+  setImportState('analyzing','Generating the attenuator model…');
+  try{
+    const result=await hostedGraph(choice.file,kicadXmlType,request.signal,null,
+      {source_sha256:choice.hash,input_jack:input.jack,load_ohms:ohms});
+    if(!current())return;
+    const model=result?.attenuator_model;
+    if(!model || !result.graph || typeof result.netlist!=='string' || typeof result.vult!=='string' ||
+       model.source_sha256!==choice.hash || result.native_topology?.source_sha256!==choice.hash ||
+       model.input_jack!==input.jack || model.output_jack!==output.jack ||
+       model.input_net!==input.net || model.output_net!==output.net ||
+       model.return_net!==choice.evidence.return_net || model.load_ohms!==ohms ||
+       !Number.isFinite(model.gain_db) ||
+       JSON.stringify(result.native_attenuator)!==JSON.stringify(choice.evidence))
+      throw Error('The generated model did not match the selected circuit, direction and load.');
+    const encode=new TextEncoder();
+    const [netHash,vultHash]=await Promise.all([digest(encode.encode(result.netlist)),digest(encode.encode(result.vult))]);
+    if(!current())return;
+    if(netHash!==model.netlist_sha256 || vultHash!==model.vult_sha256)
+      throw Error('The attenuator files did not match the model record.');
+    clearReferenceResult();
+    if(!loadImportedGraph(choice.file,result,true))return;
+    showNativeTopology(result.native_topology,{in:model.input_net,out:model.output_net,return:model.return_net});
+    setImportState('recognized',model.input_jack+' → '+model.output_jack+' · '+ohms+' Ω output load · '+
+      model.gain_db.toFixed(2)+' dB. Ready to listen. Vult export available.');
+    const record={model,topology:choice.evidence};
+    const save=$('#save-graph');
+    save.hidden=false;
+    save.textContent='Download applied model record';
+    save.onclick=()=>downloadBlob(new Blob([JSON.stringify(record,null,2)],
+      {type:'application/json'}),'attenuator-model.json');
+  }catch(error){
+    if(current())setImportState('review',error.message+' The previous circuit remains active.');
+  }finally{
+    if(pendingUpload===request){
+      cancelPendingUpload();
+      attenuatorPanel.disabled=false;
+      updateAttenuatorChoice();
+    }
+  }
+};
+$('#cancel-upload').onclick=()=>{
+  clearPortBinding();
+  cancelPendingUpload();
+  if(attenuatorChoice){
+    attenuatorPanel.disabled=false;
+    updateAttenuatorChoice();
+  }
+  setImportState('canceled','Upload canceled. The previous circuit remains active.');
   $('#convert-file').focus();
 };
 async function openFile(file){
-  if(file && window.music?.accept(file))return;
+  if(file && !isLTspiceName(file) && !isDipTraceSchematic(file) && !isLegacySchematicName(file) && window.music?.accept(file))return;
   if(!file)return;
-  stopLive();
-  if(playing)$('#play').click();
-  referenceAudio.pause();
-  stopComparison();
   cancelPendingUpload();
   const version=++uploadVersion;
-  clearImportState();
+  // The generated preview remains playable until a new source is committed.
+  clearImportState(true);
   activeFile={name:file.name,size:file.size};
   showPdfIntake();
   if(file.size>10*1024*1024){
     setImportState('failed','File too large. Choose a file of up to 10 MB.');
     return;
   }
-  if(file.type && !file.type.startsWith('text/') &&
-     !/\.(pdf|txt|cir|net|sp|spice|netlist|md|markdown|png|gif|jpe?g)$/i.test(file.name)){
-    setImportState('failed','Choose a PDF, PNG, JPEG, still GIF, Markdown or text netlist.');
-    return;
+  let type;
+  function stopImportPlayback(){
+    stopLive();
+    if(playing)$('#play').click();
+    referenceAudio.pause();
+    stopComparison();
   }
   const request=new AbortController();
   pendingUpload=request;
@@ -2013,13 +2815,221 @@ async function openFile(file){
   $('#import-progress').hidden=false;
   setImportState('analyzing','Analyzing '+file.name+'…');
   try{
-    const type=uploadType(file);
+    try{
+      if(isLegacySchematicName(file)){
+        const head=await file.slice(0,96).text();
+        if(version!==uploadVersion || request.signal.aborted)return;
+        if(/^EESchema Schematic File Version [0-9]{1,3}\r?(?:\n|$)/.test(head))
+          throw Error(legacyKiCadMessage);
+      }
+      type=uploadType(file);
+    }catch(error){
+      if(version===uploadVersion && !request.signal.aborted)
+        setImportState('unsupported',error.message+' The previous circuit remains active.');
+      return;
+    }
+    if(hostedStudio && type!=='text/plain' && type!==ltspiceAscType)stopImportPlayback();
     const model=hostedStudio?await hostedGraph(file,type,request.signal):{netlist:await localNetlist(file,type)};
     if(version!==uploadVersion || request.signal.aborted)return;
+    if(!hostedStudio){
+      const initialCondition=initialConditionMessage(model.netlist);
+      const offlineMessage=initialCondition
+        ? initialCondition+' The previous circuit remains active.'
+        : offlineFeedbackMessage(model.netlist);
+      if(offlineMessage){
+        setImportState('unsupported',offlineMessage);
+        return;
+      }
+      stopImportPlayback();
+    }
+    if(model?.native_topology?.scope==='hierarchical_topology_only'){
+      const topology=model.native_topology;
+      const sourceHash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      const counts=[topology.sheets,topology.components,topology.nets,topology.pin_contacts,
+        topology.cross_instance_net_count];
+      if(type!==kicadXmlType || sourceHash!==topology.source_sha256 ||
+         Object.keys(model).length!==2 || typeof model.message!=='string' ||
+         counts.some(count=>!Number.isSafeInteger(count)||count<0) ||
+         topology.sheets<2 || topology.components<1 || topology.nets<1 ||
+         topology.pin_contacts<topology.nets || topology.cross_instance_net_count>topology.nets)
+        throw Error('The KiCad hierarchy inspection did not match the uploaded file.');
+      showNativeTopology(topology);
+      setImportState('inspected',model.message);
+      return;
+    }
+    if(type===ltspiceAscType){
+      if(model?.kind!=='ltspice_asc_inspection')
+        throw Error((typeof model?.message==='string'?model.message:'Could not inspect this LTspice drawing.')+
+          ' The previous circuit remains active.');
+      const report=model.inspection;
+      const sourceHash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      const counts=[report?.symbol_instances,report?.explicit_x_instances,
+        report?.embedded_subcircuits,report?.file_reference_directives];
+      if(report?.scope!=='ltspice_asc_metadata_only' || report.source_sha256!==sourceHash ||
+         Object.keys(model).length!==3 || typeof model.message!=='string' ||
+         [report.connectivity_verified,report.model_libraries_loaded,report.symbol_definitions_loaded,
+           report.simulation_executed,
+           report.export_ready].some(value=>value!==false) ||
+         counts.some(count=>!Number.isSafeInteger(count)||count<0) || counts[0]<1 || counts[1]>counts[0])
+        throw Error('The LTspice inspection did not match the uploaded file.');
+      setImportState('inspected',model.message+' '+counts[0]+' symbol placements; '+counts[2]+
+        ' embedded subcircuit declarations.');
+      const save=$('#save-graph');
+      save.hidden=false;
+      save.textContent='Download LTspice inspection';
+      save.onclick=()=>downloadBlob(new Blob([JSON.stringify(report,null,2)],
+        {type:'application/json'}),'ltspice-inspection.json');
+      return;
+    }
+    if(model?.kind==='circuitjs_timer_feedback_inspection'){
+      const report=model.inspection;
+      const sourceHash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      if(!['text/plain','application/vnd.circuitjs.text','application/vnd.circuitjs.ctz'].includes(type) ||
+         report?.scope!=='catalog_555_output_feedback_inspection_only' ||
+         report.source_sha256!==sourceHash ||
+         report.decoded_sha256!=='3b06c96614a7414c7c9fd572d4865f96f10f56d53e5e2c17b44ef9e1040e59da' ||
+         report.export_ready!==false || report.simulation_executed!==false ||
+         Object.keys(model).length!==3 || typeof model.message!=='string' ||
+         report.timer?.timing_feedback!=='OUT' || report.timer.discharge_pin_connected!==false ||
+         report.resistive_paths?.output_to_timing?.ohms!==10000 ||
+         report.resistive_paths?.supply_to_timing?.ohms!==1000000)
+        throw Error('The 555 inspection did not match the uploaded file.');
+      setImportState('inspected',model.message);
+      const save=$('#save-graph');
+      save.hidden=false;
+      save.textContent='Download 555 inspection';
+      save.onclick=()=>downloadBlob(new Blob([JSON.stringify(report,null,2)],
+        {type:'application/json'}),'555-inspection.json');
+      return;
+    }
+    if(model?.kind==='circuitjs_bipolar_inspection'){
+      const report=model.inspection;
+      const sourceHash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      const limits=report?.saturation_limits_v;
+      const saved=report?.timing_capacitor?.saved_voltage_v;
+      if(!['text/plain','application/vnd.circuitjs.text','application/vnd.circuitjs.ctz'].includes(type) ||
+         report?.scope!=='bipolar_relaxation_inspection_only' || report.source_sha256!==sourceHash ||
+         report.export_ready!==false || report.simulation_executed!==false ||
+         Object.keys(model).length!==3 || typeof model.message!=='string' ||
+         !Array.isArray(limits) || limits.length!==2 || !limits.every(Number.isFinite) ||
+         limits[0]>=0 || limits[1]<=0 || !Number.isFinite(saved))
+        throw Error('The bipolar oscillator inspection did not match the uploaded file.');
+      setImportState('inspected',model.message+
+        ' Output limits: '+limits[0]+' V / '+limits[1]+' V. Stored capacitor: '+saved.toFixed(3)+' V.');
+      const save=$('#save-graph');
+      save.hidden=false;
+      save.textContent='Download oscillator inspection';
+      save.onclick=()=>downloadBlob(new Blob([JSON.stringify(report,null,2)],
+        {type:'application/json'}),'oscillator-inspection.json');
+      return;
+    }
+    if(model?.kind==='native_self_sensing_switch_inspection'){
+      const report=model.native_switch_inspection;
+      const sourceHash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      if(type!=='text/plain' || report?.scope!=='native_self_sensing_switch_inspection_only' ||
+         sourceHash!==report.source_sha256 || report.transient?.executed!==false)
+        throw Error('The switch inspection did not match the uploaded file.');
+      const hz=report.ideal_analytical_timing?.frequency_hz;
+      if(!Number.isFinite(hz) || hz<=0)throw Error('The switch inspection has invalid timing evidence.');
+      setImportState('inspected',model.message+' Ideal steady frequency: '+hz.toFixed(2)+' Hz.');
+      const save=$('#save-graph');
+      save.hidden=false;
+      save.textContent='Download switch inspection';
+      save.onclick=()=>downloadBlob(new Blob([JSON.stringify(report,null,2)],
+        {type:'application/json'}),'switch-inspection.json');
+      return;
+    }
+    if(hostedStudio && type==='text/plain')stopImportPlayback();
+    if(model?.port_binding_required && model.native_topology){
+      const sourceHash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      if(sourceHash!==model.native_topology.source_sha256)throw Error('The KiCad port choices did not match the uploaded file.');
+      offerPortBinding(file,model,sourceHash,version);
+      return;
+    }
+    if(['generated_schmitt','generated_compressor','generated_drive','generated_leveler','generated_timer_pair','generated_circuitjs_schmitt'].includes(model?.kind)){
+      const artifacts=await generatedSynthBytes(model,file);
+      if(version!==uploadVersion || request.signal.aborted)return;
+      clearGeneratedSynth();
+      if(['generated_compressor','generated_leveler','generated_drive'].includes(model.kind))
+        currentWavCircuit=Object.freeze({model:Object.freeze(model),artifacts:Object.freeze(artifacts)});
+      if(model.kind==='generated_drive'){
+        // Preload the local decoder and DSP worker while the circuit is opened.
+        // Keep the demonstration usable even if this browser blocks workers.
+        try { localDrive.warm(); } catch (_) {}
+      }
+      showGeneratedSynth(model,artifacts);
+      if(model.kind==='generated_compressor')
+        setImportState('compressor',model.source_format==='kicad_xml'?
+          'KiCad compressor contacts and behavioral fields recognized. Hear the test signal or choose your own WAV below.':
+          'Feed-forward topology recognized. Compare the dry and processed test signals below.');
+      else if(model.kind==='generated_drive')
+        setImportState('drive',model.source_format==='kicad_xml'?
+          'KiCad connections and literal diode model recognized. Compare the signals below or download the recognized netlist.':
+          'Opposed diode pair recognized. Compare the dry and processed test signals below.');
+      else if(model.kind==='generated_leveler')
+        setImportState('leveler',model.source_format==='kicad_xml'?
+          'KiCad leveler contacts and behavioral fields recognized. Hear the test signal or choose your own WAV below.':
+          'Two exposure paths recognized. Hear the test signal or choose your own WAV below.');
+      else if(model.kind==='generated_circuitjs_schmitt')
+        setImportState('synth','CircuitJS oscillator recognized. Play Audio 2 on the keyboard, hear the stereo preview or download DSP.');
+      else if(model.kind==='generated_timer_pair')
+        setImportState('synth',model.source_format==='kicad_xml'?
+          'KiCad two-timer topology recognized. Listen below or download the recognized netlist.':
+          'Two-timer topology recognized. Listen below or download the generated files.');
+      else
+        setImportState('synth','Schmitt topology recognized. Listen below or download the generated files.');
+      return;
+    }
+    if(model?.native_attenuator && model.native_topology){
+      const evidence=model.native_attenuator;
+      const hash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      if(hash!==evidence.source_sha256 || hash!==model.native_topology.source_sha256)
+        throw Error('The attenuator evidence did not match the uploaded file.');
+      showNativeTopology(model.native_topology);
+      setImportState('review',model.message);
+      offerAttenuatorChoice(file,evidence,hash,version);
+      const save=$('#save-graph');
+      save.hidden=false;
+      save.textContent='Download attenuator pin evidence';
+      save.onclick=()=>downloadBlob(new Blob([JSON.stringify(evidence,null,2)],
+        {type:'application/json'}),'attenuator-pin-evidence.json');
+      return;
+    }
+    const nativeMarkers=model?.graph?.native_passive_boundaries;
+    if(nativeMarkers!==undefined){
+      const topology=model.native_topology, ports=model.graph.native_ports;
+      const hash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      const knownRoles={in:'IN',out:'OUT',return:'GND'};
+      const entries=nativeMarkers && !Array.isArray(nativeMarkers) && typeof nativeMarkers==='object' ?
+        Object.entries(nativeMarkers):[];
+      if(type!==kicadXmlType || !model.netlist || hash!==topology?.source_sha256 || hash!==ports?.source_sha256 ||
+        !entries.length || entries.some(([role,marker])=>
+          !Object.hasOwn(knownRoles,role) || marker?.assumption!=='unloaded' || marker.pin!=='1' ||
+          typeof marker.reference!=='string' || !marker.reference || typeof marker.net!=='string' ||
+          !marker.net || marker.net!==ports.bindings?.[role]))
+        throw Error('The KiCad boundary evidence did not match the uploaded file.');
+      showNativeTopology(topology,undefined,entries.map(([role,marker])=>
+        knownRoles[role]+' '+marker.reference+' pin '+marker.pin+' → '+marker.net));
+    }else if(model?.native_topology){
+      showNativeTopology(model.native_topology);
+      if(!model.netlist){
+        setImportState('unsupported',model.message);
+        return;
+      }
+    }
     $('#audit-panel').hidden=true;
     if(model===null){
       showPdfIntake();
       openCatalogModel(library.find(i=>i.id==='monotron-delay'),'Matched the Korg schematic · behavioral model.');
+      clearGeneratedSynth();
       showOriginalSource(null,file);
       setImportState('module','Monotron Delay loaded. Inspect the source branch for pin evidence.');
       return;
@@ -2029,12 +3039,14 @@ async function openFile(file){
     if(model.kind==='catalog_reference' && model.id==='cgs26'){
       const detail=model.match==='exact'?'Matched a published CGS26 image.':'Possible CGS26 photo match. Check the source before use.';
       openCatalogModel(library.find(i=>i.id===model.id),detail+' Hidden tracks are unverified.');
+      clearGeneratedSynth();
       showOriginalSource(null,file);
       setImportState('module',detail+' Loaded the ideal analog logic reference.');
       return;
     }
     if(model.kind==='verified_reference'){
       showReferenceResult(model,true);
+      clearGeneratedSynth();
       showOriginalSource(null,file);
       setImportState('module','Opened '+model.title+'.');
       return;
@@ -2048,13 +3060,19 @@ async function openFile(file){
       setImportState(model.review?.image_size?'review':'unsupported',model.review?.image_size ? model.message+' Open Manual review to continue.' : model.message);
       return;
     }
-    selectTab('t1');
-    if(load(model.netlist,model.graph,model.preview,file.name)){
-      showOriginalSource(null,file);
-      setImportState('recognized',C.length+' components · Probe '+nm(probe)+'. '+
-        (hostedStudio?'Generating Vult…':'Browser simulation ready.'));
-      if(hostedStudio)$('#t3').click();
-    }else setImportState('unsupported',$('#msg').textContent);
+    if(model.graph?.native_spice?.format==='passive_spice_ac_test'){
+      const hash=await digest(await file.arrayBuffer());
+      if(version!==uploadVersion || request.signal.aborted)return;
+      if(type!=='text/plain' || hash!==model.graph.native_spice.source_sha256)
+        throw Error('The passive AC evidence did not match the uploaded file.');
+    }
+    if(loadImportedGraph(file,model) && (model.graph?.native_spice || nativeMarkers)){
+      const save=$('#save-graph');
+      save.hidden=false;
+      if(nativeMarkers)save.textContent='Download KiCad boundary evidence';
+      save.onclick=()=>downloadBlob(new Blob([JSON.stringify(model.graph,null,2)],
+        {type:'application/json'}),'recognized-graph.json');
+    }
   }catch(error){
     if(version===uploadVersion && !request.signal.aborted){
       setImportState('failed',error instanceof TypeError
@@ -2064,10 +3082,29 @@ async function openFile(file){
   }finally{
     if(pendingUpload===request){
       cancelPendingUpload();
-      if(hostedStudio && version===uploadVersion && /^(application\/pdf|image\/(jpeg|png|gif))$/.test(uploadType(file)))
+      if(hostedStudio && version===uploadVersion && /^(application\/pdf|image\/(jpeg|png|gif))$/.test(type))
         schematicInspection.offer(file);
     }
   }
+}
+function loadImportedGraph(file,model,appliedAttenuator=false){
+  selectTab('t1');
+  if(load(model.netlist,model.graph,model.preview,file.name,null,appliedAttenuator)){
+    clearGeneratedSynth();
+    showOriginalSource(null,file);
+    const testNote=model.graph?.native_spice?.format==='passive_spice_ac_test'
+      ? 'Passive components only. The test source and sweep were not run. ' : '';
+    setImportState('recognized',C.length+' components · Probe '+nm(probe)+'. '+
+      testNote+(hostedStudio?'Generating Vult…':'Browser simulation ready.'));
+    if(appliedAttenuator){
+      selectTab('t3');
+      $('#vult').textContent=model.vult;
+      setVultDownload(model.vult);
+    }else if(hostedStudio)$('#t3').click();
+    return true;
+  }
+  setImportState('unsupported',$('#msg').textContent);
+  return false;
 }
 $('#instrument-mode').onclick=()=>openEntry(library.find(i=>i.mode==='instrument'));
 function openMonotronBranch(){
@@ -2082,6 +3119,207 @@ monotronEmulator.onclick=()=>{
   stopLive();
   if(playing)$('#play').click();
   stopComparison();
+};
+// Strict local viewer for the CLI report; never uses the circuit import or graph loader.
+(() => {
+  const dialog=$('#hierarchy-dialog'), input=$('#hierarchy-file'), status=$('#hierarchy-status');
+  const results=$('#hierarchy-results'), limit=2*1024*1024;
+  let version=0;
+  const fields=(row,keys)=>row && typeof row==='object' && !Array.isArray(row) &&
+    Object.keys(row).length===keys.length && keys.every(key=>Object.hasOwn(row,key));
+  const token=value=>typeof value==='string' && value.length>0 && value.length<=512 &&
+    value===value.trim() && !/[\p{C}]/u.test(value);
+  const array=(value,max)=>Array.isArray(value) && value.length>0 && value.length<=max;
+  const sheetId=/^\/(?:(?:[0-9a-f]{8}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\/)*$/i;
+  function readReport(report){
+    const require=condition=>{if(!condition)throw Error('Choose a populated topology-only JSON report from the KiCad hierarchy inspector.');};
+    require(fields(report,['scope','source_sha256','sheets','components','component_instances','net_count','pin_contacts','nets','repeated_net_name_groups']) &&
+      report.scope==='hierarchical_topology_only' && typeof report.source_sha256==='string' && /^[a-f0-9]{64}$/.test(report.source_sha256) &&
+      array(report.sheets,256) && report.sheets.length>=2 && array(report.component_instances,10000) && array(report.nets,10000));
+    const sheets=new Map(), ids=new Set(), refs=new Map(), codes=new Set(), contacts=new Set(), names=new Map(), links=[];
+    for(const row of report.sheets){
+      require(fields(row,['id','display_name']) && token(row.id) && sheetId.test(row.id) && token(row.display_name) && !ids.has(row.id.toLowerCase()));
+      ids.add(row.id.toLowerCase());
+      sheets.set(row.id,{name:row.display_name,count:0,index:sheets.size});
+    }
+    require(sheets.get('/')?.name==='/');
+    for(const id of sheets.keys())require(id==='/' || sheets.has(id.slice(0,id.lastIndexOf('/',id.length-2)+1)));
+    const refAliases=new Set();
+    for(const row of report.component_instances){
+      require(fields(row,['ref','sheet_id']) && token(row.ref) && !refAliases.has(row.ref.toLowerCase()) && sheets.has(row.sheet_id));
+      refAliases.add(row.ref.toLowerCase());
+      refs.set(row.ref,row.sheet_id);
+      sheets.get(row.sheet_id).count++;
+    }
+    for(const net of report.nets){
+      require(fields(net,['code','name','cross_instance','contacts']) &&
+        typeof net.code==='string' && /^[1-9][0-9]{0,9}$/.test(net.code) && !codes.has(net.code) &&
+        token(net.name) && array(net.contacts,20000));
+      codes.add(net.code);
+      names.set(net.name,(names.get(net.name)||0)+1);
+      const instances=new Set();
+      for(const row of net.contacts){
+        require(fields(row,['ref','pin','sheet_id']) && token(row.pin) && refs.get(row.ref)===row.sheet_id && sheets.has(row.sheet_id));
+        const key=JSON.stringify([row.ref,row.pin]);
+        require(!contacts.has(key) && contacts.size<20000);
+        contacts.add(key);
+        instances.add(row.sheet_id);
+      }
+      require(net.cross_instance===(instances.size>1));
+      if(net.cross_instance)links.push({code:net.code,name:net.name,instances});
+    }
+    require(report.components===refs.size && report.net_count===codes.size &&
+      report.pin_contacts===contacts.size && report.repeated_net_name_groups===[...names.values()].filter(n=>n>1).length);
+    return {sheets,links};
+  }
+  const item=parent=>parent.appendChild(document.createElement('li'));
+  function showReport(report){
+    const {sheets,links}=readReport(report), summary=$('#hierarchy-sheets'), nets=$('#hierarchy-links');
+    summary.replaceChildren(); nets.replaceChildren();
+    for(const [id,sheet] of sheets){
+      const row=item(summary); row.id='hierarchy-sheet-'+sheet.index; row.tabIndex=-1;
+      row.textContent=sheet.name+' · '+id+' · '+sheet.count+' components';
+    }
+    for(const net of links.slice(0,100)){
+      const row=item(nets);
+      row.textContent=net.name+' (net '+net.code+') · ';
+      [...net.instances].forEach((id,index)=>{
+        if(index)row.append(' · ');
+        const sheet=sheets.get(id), link=document.createElement('a');
+        link.textContent=sheet.name+' ['+(sheet.index+1)+']';
+        link.href='#hierarchy-sheet-'+sheet.index;
+        link.onclick=event=>{event.preventDefault(); $(link.getAttribute('href')).focus();};
+        row.append(link);
+      });
+    }
+    if(!links.length)item(nets).textContent='None declared.';
+    if(links.length>100)item(nets).textContent='First 100 links shown; the local JSON has the full list.';
+    results.hidden=false;
+    status.textContent=sheets.size+' sheets · '+report.components+' components · '+report.net_count+' nets · '+
+      report.pin_contacts+' contacts · '+links.length+' cross-instance nets. Topology only; no signal or hardware validation.';
+  }
+  function resetReport(){
+    version++; input.value=''; status.textContent=''; results.hidden=true;
+    $('#hierarchy-sheets').replaceChildren(); $('#hierarchy-links').replaceChildren();
+  }
+  $('#open-hierarchy-report').onclick=()=>{
+    if(dialog.open)return;
+    // A queued close event can arrive after this new session starts.
+    resetReport();
+    $('#library').close();
+    dialog.showModal();
+  };
+  $('#hierarchy-close').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{
+    if(dialog.open)return;
+    resetReport();
+    $('#pre').focus();
+  });
+  input.addEventListener('change',async ()=>{
+    const file=input.files[0];
+    if(!file)return;
+    const request=++version;
+    results.hidden=true;
+    status.textContent='Reading report locally…';
+    try{
+      if(!file.size || file.size>limit)throw Error('Choose a JSON report between 1 byte and 2 MiB.');
+      const text=await file.text();
+      if(request!==version || !dialog.open)return;
+      showReport(JSON.parse(text));
+    }catch(error){
+      if(request===version && dialog.open)status.textContent=error instanceof SyntaxError ?
+        'Invalid JSON. Use the report saved by the KiCad hierarchy inspector.' : error.message;
+    }
+  });
+})();
+// The Studio form emits the same fixed circuit and decimal bounds as
+// scripts/generate_loaded_pot.py. Integer decimal arithmetic prevents an
+// endpoint from turning into a tiny resistor due to floating-point rounding.
+const dividerDialog=$('#divider-dialog');
+const dividerForm=$('#divider-form');
+const dividerStatus=$('#divider-status');
+const dividerPreview=$('#divider-preview');
+const dividerDownload=$('#divider-download');
+const dividerApply=$('#divider-apply');
+const dividerInputs=['position','source','track','load'].map(name=>$('#divider-'+name));
+let dividerDraft;
+function clearDividerPreview(){
+  dividerDraft=undefined;
+  dividerPreview.textContent='';
+  dividerPreview.hidden=true;
+  dividerDownload.disabled=dividerApply.disabled=true;
+  dividerStatus.textContent='';
+  dividerInputs.forEach(input=>input.removeAttribute('aria-invalid'));
+}
+function dividerLiteral(value,places){
+  const padded=value.toString().padStart(places+1,'0');
+  const fraction=padded.slice(-places).replace(/0+$/,'');
+  return padded.slice(0,-places)+(fraction?'.'+fraction:'');
+}
+function previewDivider(){
+  clearDividerPreview();
+  const micro=1_000_000n, segmentScale=100n*micro*micro;
+  let invalid;
+  function read(input){
+    invalid=input;
+    if(!/^[0-9]{1,8}(?:\.[0-9]{1,6})?$/.test(input.value))
+      throw Error('Use a plain decimal with up to six decimal places.');
+    const [whole,fraction='']=input.value.split('.');
+    return BigInt(whole)*micro+BigInt(fraction.padEnd(6,'0'));
+  }
+  try{
+    const [position,source,track,load]=dividerInputs.map((input,i)=>{
+      const value=read(input);
+      if(i===0){
+        if(value>100n*micro)throw Error('Position must be between 0 and 100 percent.');
+        if(value===0n)throw Error('At 0% the wiper is ground: silent, without a distinct Studio output.');
+      }else if(value<micro || value>10_000_000n*micro){
+        throw Error('Enter a resistance from 1 to 10,000,000 ohms.');
+      }
+      return value;
+    });
+    const lower=track*position, upper=track*100n*micro-lower;
+    invalid=dividerInputs[0];
+    if(lower<segmentScale || (upper>0n && upper<segmentScale))
+      throw Error('A nonzero track segment must be at least 1 ohm. Choose another position or track resistance.');
+    const [p,rs,rtrack,rl]=[position,source,track,load].map(value=>dividerLiteral(value,6));
+    const rows=['.netlist','* Fixed linear potentiometer; position measured from ground',
+      '* position_percent='+p+' source_ohms='+rs+' track_ohms='+rtrack+' load_ohms='+rl,
+      '* in is before source resistance; out is the wiper; 0 is return'];
+    if(upper===0n){
+      rows.push('R1 in out '+rs,'R2 out 0 '+rtrack,'R3 out 0 '+rl);
+    }else{
+      rows.push('R1 in top '+rs,'R2 top out '+dividerLiteral(upper,14),
+        'R3 out 0 '+dividerLiteral(lower,14),'R4 out 0 '+rl);
+    }
+    dividerDraft=rows.concat('.end','').join('\n');
+    dividerPreview.textContent=dividerDraft;
+    dividerPreview.hidden=false;
+    dividerDownload.disabled=dividerApply.disabled=false;
+    dividerStatus.textContent='Preview ready. The current circuit has not changed.';
+  }catch(error){
+    dividerStatus.textContent=error.message+' The current circuit has not changed.';
+    invalid.setAttribute('aria-invalid','true');
+    invalid.focus();
+  }
+}
+$('#build-divider').onclick=()=>dividerDialog.showModal();
+$('#divider-close').onclick=()=>dividerDialog.close();
+dividerForm.addEventListener('input',clearDividerPreview);
+dividerForm.addEventListener('submit',event=>{
+  event.preventDefault();
+  previewDivider();
+});
+dividerDownload.onclick=()=>{
+  if(dividerDraft)downloadBlob(new Blob([dividerDraft],{type:'text/plain'}),'fixed-loaded-divider.cir');
+};
+dividerApply.onclick=()=>{
+  if(!dividerDraft)return;
+  const file=new File([dividerDraft],'fixed-loaded-divider.cir',{type:'text/plain'});
+  dividerDialog.close();
+  $('#library').close();
+  $('#pre').focus();
+  void openFile(file);
 };
 $('#convert-file').onclick=()=>$('#file').click();
 const dropHint=$('#drop-hint');
@@ -2121,17 +3359,17 @@ $('#file').onchange=e=>{
 addEventListener('dragover',e=>{e.preventDefault();document.body.id='drop'});addEventListener('dragleave',()=>document.body.id='');addEventListener('drop',e=>{e.preventDefault();document.body.id=''});
 const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+path;
 </script>
-<script src="live-kernels.js?v=0.9.1"></script>
-<script src="dsp-core.js?v=0.9.1"></script>
-<script src="performance.js?v=0.9.1"></script>
-<script src="live.js?v=0.9.1"></script>
-<script src="audit.js?v=0.9.1"></script>
-<script src="instruments.js?v=0.9.1"></script>
-<script src="ac-review.js?v=0.9.1"></script>
-<script src="drawing-editor.js?v=0.9.1"></script>
-<script src="inspection.js?v=0.9.1"></script>
-<script src="comparison.js?v=0.9.1"></script>
-<script src="music.js?v=0.9.1"></script>
+<script src="live-kernels.js?v=0.10.0"></script>
+<script src="dsp-core.js?v=0.10.0"></script>
+<script src="performance.js?v=0.10.0"></script>
+<script src="live.js?v=0.10.0"></script>
+<script src="audit.js?v=0.10.0"></script>
+<script src="instruments.js?v=0.10.0"></script>
+<script src="ac-review.js?v=0.10.0"></script>
+<script src="drawing-editor.js?v=0.10.0"></script>
+<script src="inspection.js?v=0.10.0"></script>
+<script src="comparison.js?v=0.10.0"></script>
+<script src="music.js?v=0.10.0"></script>
 <script>
 $('#public-deck').href=hostedStudio?mount+'/studio/sources/differential-drive/differential_drive.sp':'../examples/differential_drive.sp';
 openEntry(library.find(item=>item.id==="rc-low-pass"));

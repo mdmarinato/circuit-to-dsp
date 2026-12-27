@@ -75,6 +75,9 @@ class DiodeTests(TestCase):
                 self.assertEqual(result.teste, "tran")
                 report = result.detalhes
                 self.assertNotIn("dc_points", report)
+                self.assertEqual(report["input_reconstruction"], "linear_pwl")
+                self.assertEqual(report["reference_origin"], "ngspice_same_normalized_netlist")
+                self.assertEqual(report["zoh_validation"], "not_run")
                 self.assertEqual(set(report["runs"]), {"sine_burst", "bipolar_ramp"})
                 self.assertEqual(report["samples_per_run"] - report["release_start_sample"], 96)
                 for row in report["runs"].values():
@@ -158,3 +161,20 @@ class DiodeTests(TestCase):
         mismatch = compare_filter("wrong polarity", net, wrong)
         self.assertFalse(mismatch.passou)
         self.assertGreater(mismatch.max_diff, 0.05)
+
+
+class SpiceScaleTests(TestCase):
+    def test_probes_require_per_vector_scales_after_single_scale_export(self):
+        from circuit2dsp.spice_runtime import load_spice
+        from scripts.spice_decks import diode_traces
+
+        spice = load_spice()
+        spice.ngSpice_Init(*([None] * 7))
+        self.assertEqual(spice.ngSpice_Command(b"set wr_singlescale"), 0)
+        try:
+            net = ".netlist\nR1 in out 10k\nD1 out 0 DSI\n.end"
+            _, _, audio = diode_traces(net, [0., .1, 0.], 48000)
+            self.assertEqual(len(audio), 3)
+            self.assertGreater(audio[1], 0.)
+        finally:
+            spice.ngSpice_Command(b"unset wr_singlescale")

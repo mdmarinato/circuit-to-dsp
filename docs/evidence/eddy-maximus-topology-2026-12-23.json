@@ -1,0 +1,16 @@
+{
+  "scope": "hierarchical_topology_only",
+  "source_sha256": "8ab99e8cedb08ed57993c9f6f7485b1fe70bd124cc3586b71736690bec8bf85e",
+  "components": 114,
+  "net_count": 89,
+  "pin_contacts": 366,
+  "repeated_net_name_groups": 0,
+  "source_revision": "5c6b168b16b86b67bf1f9d189a9a20048e8ccf2e",
+  "kicad_cli": "10.0.8",
+  "sheet_count": 4,
+  "cross_instance_net_count": 21,
+  "default_conversion_intake_status": {
+    "/": 422,
+    "/circuit2vult": 422
+  }
+}

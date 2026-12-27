@@ -4,6 +4,58 @@
 
 ## Unreleased
 
+- Harden KiCad XML parsing and bound input scanning for timer and leveler uploads. Refresh Python dependencies with `python -m pip install -r requirements.txt` before running Studio from source. Published 0.10.0 downloads predate these changes.
+
+## 0.10.0
+
+- Isolate ngspice output settings across compressor and oscillator probes.
+- Document historical CA-72 pitch tracking and the remaining timing-current discrepancy. See the [release notes](downloads/v0.10.0/README.md).
+
+- Group the existing Studio library into an accessible, responsive circuit atlas without adding a second catalog or a new loading path.
+
+- Qualify original Studio synth, dynamics and active-filter workflows with pinned Linux plugin hosts.
+- Extend native KiCad and bounded SPICE intake, with explicit port and load assumptions and inspection-only diagnostics when evidence is incomplete.
+- Keep the active circuit safe during unsuccessful uploads, A/B playback recovery and unverified offline feedback imports.
+- Add a fixed loaded-divider builder and replayable checks for candidate artifacts.
+
+See the [consolidated preview status](docs/preview-status.md) for exact
+revisions, local-package boundaries and remaining verification.
+
+
+## 0.10.0-rc.4 · Release candidate
+
+- Keep the active circuit when a legacy KiCad read is canceled. Warn when a declared child sheet has no exported components.
+- Inspect LTspice drawings as metadata without treating them as verified wiring.
+- Refuse unresolved SPICE model files, subcircuits, and explicit initial conditions in flat import rather than silently dropping them.
+- Report normalized fit residuals for loaded-RC bench captures without claiming calibration.
+
+See the [candidate notes](downloads/v0.10.0-rc.4/README.md).
+
+## 0.10.0-rc.3 · 2026-12-24
+
+- Preserve the active Studio circuit when an import is refused, and group examples in the circuit atlas.
+- Support the explicitly bounded inverting resistive T-feedback network and keep unsupported feedback inspection-only.
+- Add locally reproducible loaded-RC bench tooling, independent PDF field checks, and a VST3 teardown probe.
+
+See the [preview notes](downloads/v0.10.0-rc.3/README.md) and
+[local test index](docs/evidence/local-integration-2026-12-24.md).
+
+## 0.10.0-rc.2 · 2026-12-23
+
+- Install KiCad 10 for native schematic verification on GitHub Actions.
+- Add a topology-only KiCad pilot for a supported two-jack passive attenuator.
+
+See the [preview notes](downloads/v0.10.0-rc.2/README.md).
+
+## 0.10.0-rc.1 · 2026-12-23
+
+- Audition and export supported oscillator, compressor, diode-drive and leveler profiles from the circuit factory.
+- Build a Schmitt MIDI CLAP or a native leveler effect from the verified circuit downloaded in Studio.
+- Expand native KiCad import and signed raster inspection without treating visual candidates as verified connections.
+- Preserve generated audio and its source when a replacement upload does not complete.
+
+See the [preview notes](downloads/v0.10.0-rc.1/README.md).
+
 ## 0.9.1 · 2026-12-23
 
 - Export the selected BMC011 listening probe as Vult. LFO A/B/C and IN have distinct compiler-compatible filenames; the default OUT export is unchanged.

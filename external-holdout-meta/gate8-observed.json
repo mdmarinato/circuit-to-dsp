@@ -1,0 +1,62 @@
+{
+  "freeze_sha256": "ed340c8fabda6150c4bff5b0368696c81ed37d4f9dc4f411d99647de878fc115",
+  "head": "0247823a9a83bf2583f7d5f087488169997df702",
+  "checks": [
+    {
+      "case": "dune-relaxation",
+      "mount": "",
+      "path": "/circuit-graph",
+      "status": 422,
+      "reason": "Unsupported Schmitt oscillator: Expected one voltage-controlled SW model."
+    },
+    {
+      "case": "dune-relaxation",
+      "mount": "",
+      "path": "/convert",
+      "status": 422,
+      "reason": "Invalid netlist component on line 1."
+    },
+    {
+      "case": "dune-relaxation",
+      "mount": "/circuit2vult",
+      "path": "/circuit-graph",
+      "status": 422,
+      "reason": "Unsupported Schmitt oscillator: Expected one voltage-controlled SW model."
+    },
+    {
+      "case": "dune-relaxation",
+      "mount": "/circuit2vult",
+      "path": "/convert",
+      "status": 422,
+      "reason": "Invalid netlist component on line 1."
+    },
+    {
+      "case": "ngspice-rs-switch-tran",
+      "mount": "",
+      "path": "/circuit-graph",
+      "status": 422,
+      "reason": "Unsupported Schmitt oscillator: Unexpected directive, component or duplicate identity."
+    },
+    {
+      "case": "ngspice-rs-switch-tran",
+      "mount": "",
+      "path": "/convert",
+      "status": 422,
+      "reason": "Invalid netlist component on line 1."
+    },
+    {
+      "case": "ngspice-rs-switch-tran",
+      "mount": "/circuit2vult",
+      "path": "/circuit-graph",
+      "status": 422,
+      "reason": "Unsupported Schmitt oscillator: Unexpected directive, component or duplicate identity."
+    },
+    {
+      "case": "ngspice-rs-switch-tran",
+      "mount": "/circuit2vult",
+      "path": "/convert",
+      "status": 422,
+      "reason": "Invalid netlist component on line 1."
+    }
+  ]
+}

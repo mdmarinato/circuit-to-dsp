@@ -44,6 +44,8 @@ def ac_responses(variants, frequencies, *, probes=None, opamp=None):
         if spice.ngSpice_Command(text.encode()):
             raise RuntimeError(f"ngspice command failed: {text}")
 
+    # ngspice keeps wrdata settings across repeated ngSpice_Init calls.
+    command("unset wr_singlescale")
     responses = {}
     with tempfile.TemporaryDirectory() as tmp:
         circuit = Path(tmp) / "branch.cir"
@@ -149,6 +151,7 @@ def diode_probes(netlist, stimulus, sample_rate, probes, *, sweep=True):
         path = Path(tmp) / "diodes.cir"
         path.write_text("\n".join([*lines, ".end", ""]))
         command(f"source {path}")
+        command("unset wr_singlescale")
         command("set numdgt=16")
 
         def measure(analysis, name):

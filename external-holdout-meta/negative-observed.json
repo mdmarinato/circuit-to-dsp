@@ -1,0 +1,627 @@
+{
+  "preview_head": "fcafd037cf8d3b11f841ff58095abe9162c2af29",
+  "frozen_manifest_commit": "d51204221d6af9cf11fc7208612e49d1d20adc73",
+  "frozen_manifest_sha256": "ab0f541f30a800977ce8578740fa49ea0f474b43bd37e82d12d68fe93a3692ef",
+  "scope": "Two local HTTP mounts; unchanged sources verified before intake; no browser, model-equivalence, or runtime/physical-plugin claim.",
+  "observed_at": "2026-12-24T02:36:44.358386+00:00",
+  "rows": [
+    {
+      "id": "cjs-555-square",
+      "group": "synth",
+      "mount": "/",
+      "pinned_original_sha256": "3b06c96614a7414c7c9fd572d4865f96f10f56d53e5e2c17b44ef9e1040e59da",
+      "preparation": "original CircuitJS file unchanged",
+      "checked_payload_sha256": "3b06c96614a7414c7c9fd572d4865f96f10f56d53e5e2c17b44ef9e1040e59da",
+      "request_mime": "text/plain",
+      "graph": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "403960594dd61e976953388be337e19f6e3ce19c859b5fb756c674a99d479197",
+        "message": "Use zero initial conditions in the CircuitJS drawing.",
+        "artifact_fields_present": [],
+        "stage": "CircuitJS typed saved-state gate; recognized text format, stopped before active model"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "403960594dd61e976953388be337e19f6e3ce19c859b5fb756c674a99d479197",
+        "message": "Use zero initial conditions in the CircuitJS drawing.",
+        "stage": "CircuitJS typed saved-state gate; recognized text format, stopped before active model"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "cjs-phase-shift",
+      "group": "synth",
+      "mount": "/",
+      "pinned_original_sha256": "039d999e885158e1cae7875cdaa20606db5a8c0470961ecc3f92cd279fb1bcc2",
+      "preparation": "original CircuitJS file unchanged",
+      "checked_payload_sha256": "039d999e885158e1cae7875cdaa20606db5a8c0470961ecc3f92cd279fb1bcc2",
+      "request_mime": "text/plain",
+      "graph": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "403960594dd61e976953388be337e19f6e3ce19c859b5fb756c674a99d479197",
+        "message": "Use zero initial conditions in the CircuitJS drawing.",
+        "artifact_fields_present": [],
+        "stage": "CircuitJS typed saved-state gate; recognized text format, stopped before active model"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "403960594dd61e976953388be337e19f6e3ce19c859b5fb756c674a99d479197",
+        "message": "Use zero initial conditions in the CircuitJS drawing.",
+        "stage": "CircuitJS typed saved-state gate; recognized text format, stopped before active model"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "kcai-ne555",
+      "group": "synth",
+      "mount": "/",
+      "pinned_original_sha256": "01cd7f898273ca25288bbc6eaa917b3551229be8ee6ac83aa2b512b788b7c897",
+      "preparation": "official KiCad XML export of digest-verified unchanged source",
+      "checked_payload_sha256": "48583c80dbdc75a9e13e05a966bc290f0944e2e3154e034050ad75dfc91a4c36",
+      "request_mime": "application/vnd.kicad.netlist+xml",
+      "graph": {
+        "http": 200,
+        "mime": "application/json",
+        "sha256": "e70b0a3060ff8ae0f53068adbb652b031a5bb6596882564dbfbaa272cbacbdb3",
+        "message": "KiCad topology read. The previous circuit remains active. D1 requires an explicit diode model compatible with its KiCad symbol. Check the declared diode model for D1 against the design documentation; do not substitute a different diode to force conversion.",
+        "artifact_fields_present": [],
+        "native_topology": {
+          "components": 7,
+          "nets": 7,
+          "pin_contacts": 20,
+          "source_sha256": "48583c80dbdc75a9e13e05a966bc290f0944e2e3154e034050ad75dfc91a4c36"
+        },
+        "payload_bound": true,
+        "stage": "native topology-only; model/topology gate blocked",
+        "detail_stage": "missing compatible diode model"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "222c550d3fd47c607cb9395613aed27e2083f8df489f03cf2ca35119b9ab07be",
+        "message": "Open the KiCad XML netlist in Studio (/circuit-graph) before exporting DSP.",
+        "stage": "native XML endpoint contract (not model validation)"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "bearhug-jfet",
+      "group": "compressor",
+      "mount": "/",
+      "pinned_original_sha256": "d5d5eb1134a355045399980aa52d2603bf2e506b02160e69ffa5a0c6900b3763",
+      "preparation": "official KiCad XML export of digest-verified unchanged source",
+      "checked_payload_sha256": "107950ca76849f872c3c622f7974c7cf29fb8a0a5135faeb28832d8448eb33c9",
+      "request_mime": "application/vnd.kicad.netlist+xml",
+      "graph": {
+        "http": 200,
+        "mime": "application/json",
+        "sha256": "730429e824d23634bd416920ca0f98af01588b1fc8bc953177296bcc28bbb096",
+        "message": "KiCad topology read. The previous circuit remains active. Unsupported KiCad symbol for C2. Confirm the symbol and its model in KiCad. If it has no supported equivalent, use the XML for inspection only.",
+        "artifact_fields_present": [],
+        "native_topology": {
+          "components": 37,
+          "nets": 21,
+          "pin_contacts": 81,
+          "source_sha256": "107950ca76849f872c3c622f7974c7cf29fb8a0a5135faeb28832d8448eb33c9"
+        },
+        "payload_bound": true,
+        "stage": "native topology-only; model/topology gate blocked",
+        "detail_stage": "unsupported symbol or reference"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "222c550d3fd47c607cb9395613aed27e2083f8df489f03cf2ca35119b9ab07be",
+        "message": "Open the KiCad XML netlist in Studio (/circuit-graph) before exporting DSP.",
+        "stage": "native XML endpoint contract (not model validation)"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "dynacomp-ota",
+      "group": "compressor",
+      "mount": "/",
+      "pinned_original_sha256": "2e1e47aa483beac4e06717bef8f09b91530b28386aa1e68c0c0d2e04e6113a74",
+      "preparation": "official KiCad XML export of digest-verified unchanged source",
+      "checked_payload_sha256": "2bc7cfced2aa6af11b35ab127255f228f25cd0575d8eff0575d1520ebaa2ac82",
+      "request_mime": "application/vnd.kicad.netlist+xml",
+      "graph": {
+        "http": 200,
+        "mime": "application/json",
+        "sha256": "cdf79418c2e149f79b65d1c4ceff09027958929c603fb80849da43127af8405d",
+        "message": "KiCad topology read. The previous circuit remains active. Unsupported KiCad symbol for C4. Confirm the symbol and its model in KiCad. If it has no supported equivalent, use the XML for inspection only.",
+        "artifact_fields_present": [],
+        "native_topology": {
+          "components": 39,
+          "nets": 25,
+          "pin_contacts": 94,
+          "source_sha256": "2bc7cfced2aa6af11b35ab127255f228f25cd0575d8eff0575d1520ebaa2ac82"
+        },
+        "payload_bound": true,
+        "stage": "native topology-only; model/topology gate blocked",
+        "detail_stage": "unsupported symbol or reference"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "222c550d3fd47c607cb9395613aed27e2083f8df489f03cf2ca35119b9ab07be",
+        "message": "Open the KiCad XML netlist in Studio (/circuit-graph) before exporting DSP.",
+        "stage": "native XML endpoint contract (not model validation)"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "engineers-thumb-ota",
+      "group": "compressor",
+      "mount": "/",
+      "pinned_original_sha256": "e0073655f73f519e29103a95b119ff4453728931bb6e6ad24078246796a8d5e8",
+      "preparation": "official KiCad XML export of digest-verified unchanged source",
+      "checked_payload_sha256": "652e3725283877d0b4c3b691ccf293fd5943cea6304e78499ebd4b398b144fbb",
+      "request_mime": "application/vnd.kicad.netlist+xml",
+      "graph": {
+        "http": 200,
+        "mime": "application/json",
+        "sha256": "8b5b6dc5368a8f9cc88bc842801b660e04fa649109a75f914b9ccba75cc9282f",
+        "message": "KiCad topology read. The previous circuit remains active. Unsupported KiCad symbol for C1. Confirm the symbol and its model in KiCad. If it has no supported equivalent, use the XML for inspection only.",
+        "artifact_fields_present": [],
+        "native_topology": {
+          "components": 34,
+          "nets": 28,
+          "pin_contacts": 102,
+          "source_sha256": "652e3725283877d0b4c3b691ccf293fd5943cea6304e78499ebd4b398b144fbb"
+        },
+        "payload_bound": true,
+        "stage": "native topology-only; model/topology gate blocked",
+        "detail_stage": "unsupported symbol or reference"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "222c550d3fd47c607cb9395613aed27e2083f8df489f03cf2ca35119b9ab07be",
+        "message": "Open the KiCad XML netlist in Studio (/circuit-graph) before exporting DSP.",
+        "stage": "native XML endpoint contract (not model validation)"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "cjs-vcvs-lpf",
+      "group": "FX",
+      "mount": "/",
+      "pinned_original_sha256": "50b7e91eb675dc3465577a060e35b0d3a2eb2c3d1f98cf3068fec1403e901983",
+      "preparation": "original CircuitJS file unchanged",
+      "checked_payload_sha256": "50b7e91eb675dc3465577a060e35b0d3a2eb2c3d1f98cf3068fec1403e901983",
+      "request_mime": "text/plain",
+      "graph": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "403960594dd61e976953388be337e19f6e3ce19c859b5fb756c674a99d479197",
+        "message": "Use zero initial conditions in the CircuitJS drawing.",
+        "artifact_fields_present": [],
+        "stage": "CircuitJS typed saved-state gate; recognized text format, stopped before active model"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "403960594dd61e976953388be337e19f6e3ce19c859b5fb756c674a99d479197",
+        "message": "Use zero initial conditions in the CircuitJS drawing.",
+        "stage": "CircuitJS typed saved-state gate; recognized text format, stopped before active model"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "cjs-switched-filter",
+      "group": "FX",
+      "mount": "/",
+      "pinned_original_sha256": "cc1a56841c39a9cd0fec2b80263878a7e5e61b3402ea2ffc9baf739874bb3936",
+      "preparation": "original CircuitJS file unchanged",
+      "checked_payload_sha256": "cc1a56841c39a9cd0fec2b80263878a7e5e61b3402ea2ffc9baf739874bb3936",
+      "request_mime": "text/plain",
+      "graph": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "b8107823fe03da9f73d3a03796fe842c97ec97d87ae71818d3ba2578ed52ccea",
+        "message": "Unsupported CircuitJS element on line 2.",
+        "artifact_fields_present": [],
+        "stage": "CircuitJS typed element/topology grammar blocked; recognized text format"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "b8107823fe03da9f73d3a03796fe842c97ec97d87ae71818d3ba2578ed52ccea",
+        "message": "Unsupported CircuitJS element on line 2.",
+        "stage": "CircuitJS typed element/topology grammar blocked"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "kcai-single-pin-port",
+      "group": "FX",
+      "mount": "/",
+      "pinned_original_sha256": "2ab57f1730c91064670f7b7ba45f78b54a7f43642175951646e3501bf943ab63",
+      "preparation": "official KiCad XML export of digest-verified unchanged source",
+      "checked_payload_sha256": "6fe35fe8341931435b68d4d3d0fdeea2eff92003c83ffda6e46d813da5cb2222",
+      "request_mime": "application/vnd.kicad.netlist+xml",
+      "graph": {
+        "http": 200,
+        "mime": "application/json",
+        "sha256": "4c5c685fbbd1e05769e60075e35d4b06c6498763d8bbfe5faebd21c7b84d3e96",
+        "message": "KiCad topology read. The previous circuit remains active. Unsupported KiCad component reference: J1. Check whether the part has a matching supported model. Keep its designator and connections unchanged if no verified model exists.",
+        "artifact_fields_present": [],
+        "native_topology": {
+          "components": 4,
+          "nets": 3,
+          "pin_contacts": 6,
+          "source_sha256": "6fe35fe8341931435b68d4d3d0fdeea2eff92003c83ffda6e46d813da5cb2222"
+        },
+        "payload_bound": true,
+        "stage": "native topology-only; model/topology gate blocked",
+        "detail_stage": "unsupported symbol or reference"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "222c550d3fd47c607cb9395613aed27e2083f8df489f03cf2ca35119b9ab07be",
+        "message": "Open the KiCad XML netlist in Studio (/circuit-graph) before exporting DSP.",
+        "stage": "native XML endpoint contract (not model validation)"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "kcai-loaded-probe-boundary",
+      "group": "FX",
+      "mount": "/",
+      "pinned_original_sha256": "431f97806cfea2810fb6b78370137d9a8f321011854a6c31dc341199f4de15f1",
+      "preparation": "official KiCad XML export of digest-verified unchanged source",
+      "checked_payload_sha256": "16d35deeea08f675d9211e024a56245e9cc22aa0eb74e2a81a4fb96c5884edf9",
+      "request_mime": "application/vnd.kicad.netlist+xml",
+      "graph": {
+        "http": 200,
+        "mime": "application/json",
+        "sha256": "e21010a6e575bd6fd41987acbf14aca72208380ef702b5681f05ca8cd3427a9e",
+        "message": "KiCad topology read. The previous circuit remains active. Unsupported KiCad component reference: TP1. Check whether the part has a matching supported model. Keep its designator and connections unchanged if no verified model exists.",
+        "artifact_fields_present": [],
+        "native_topology": {
+          "components": 4,
+          "nets": 3,
+          "pin_contacts": 6,
+          "source_sha256": "16d35deeea08f675d9211e024a56245e9cc22aa0eb74e2a81a4fb96c5884edf9"
+        },
+        "payload_bound": true,
+        "stage": "native topology-only; model/topology gate blocked",
+        "detail_stage": "unsupported symbol or reference"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "222c550d3fd47c607cb9395613aed27e2083f8df489f03cf2ca35119b9ab07be",
+        "message": "Open the KiCad XML netlist in Studio (/circuit-graph) before exporting DSP.",
+        "stage": "native XML endpoint contract (not model validation)"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "cjs-555-square",
+      "group": "synth",
+      "mount": "/circuit2vult",
+      "pinned_original_sha256": "3b06c96614a7414c7c9fd572d4865f96f10f56d53e5e2c17b44ef9e1040e59da",
+      "preparation": "original CircuitJS file unchanged",
+      "checked_payload_sha256": "3b06c96614a7414c7c9fd572d4865f96f10f56d53e5e2c17b44ef9e1040e59da",
+      "request_mime": "text/plain",
+      "graph": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "403960594dd61e976953388be337e19f6e3ce19c859b5fb756c674a99d479197",
+        "message": "Use zero initial conditions in the CircuitJS drawing.",
+        "artifact_fields_present": [],
+        "stage": "CircuitJS typed saved-state gate; recognized text format, stopped before active model"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "403960594dd61e976953388be337e19f6e3ce19c859b5fb756c674a99d479197",
+        "message": "Use zero initial conditions in the CircuitJS drawing.",
+        "stage": "CircuitJS typed saved-state gate; recognized text format, stopped before active model"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "cjs-phase-shift",
+      "group": "synth",
+      "mount": "/circuit2vult",
+      "pinned_original_sha256": "039d999e885158e1cae7875cdaa20606db5a8c0470961ecc3f92cd279fb1bcc2",
+      "preparation": "original CircuitJS file unchanged",
+      "checked_payload_sha256": "039d999e885158e1cae7875cdaa20606db5a8c0470961ecc3f92cd279fb1bcc2",
+      "request_mime": "text/plain",
+      "graph": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "403960594dd61e976953388be337e19f6e3ce19c859b5fb756c674a99d479197",
+        "message": "Use zero initial conditions in the CircuitJS drawing.",
+        "artifact_fields_present": [],
+        "stage": "CircuitJS typed saved-state gate; recognized text format, stopped before active model"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "403960594dd61e976953388be337e19f6e3ce19c859b5fb756c674a99d479197",
+        "message": "Use zero initial conditions in the CircuitJS drawing.",
+        "stage": "CircuitJS typed saved-state gate; recognized text format, stopped before active model"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "kcai-ne555",
+      "group": "synth",
+      "mount": "/circuit2vult",
+      "pinned_original_sha256": "01cd7f898273ca25288bbc6eaa917b3551229be8ee6ac83aa2b512b788b7c897",
+      "preparation": "official KiCad XML export of digest-verified unchanged source",
+      "checked_payload_sha256": "48583c80dbdc75a9e13e05a966bc290f0944e2e3154e034050ad75dfc91a4c36",
+      "request_mime": "application/vnd.kicad.netlist+xml",
+      "graph": {
+        "http": 200,
+        "mime": "application/json",
+        "sha256": "e70b0a3060ff8ae0f53068adbb652b031a5bb6596882564dbfbaa272cbacbdb3",
+        "message": "KiCad topology read. The previous circuit remains active. D1 requires an explicit diode model compatible with its KiCad symbol. Check the declared diode model for D1 against the design documentation; do not substitute a different diode to force conversion.",
+        "artifact_fields_present": [],
+        "native_topology": {
+          "components": 7,
+          "nets": 7,
+          "pin_contacts": 20,
+          "source_sha256": "48583c80dbdc75a9e13e05a966bc290f0944e2e3154e034050ad75dfc91a4c36"
+        },
+        "payload_bound": true,
+        "stage": "native topology-only; model/topology gate blocked",
+        "detail_stage": "missing compatible diode model"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "222c550d3fd47c607cb9395613aed27e2083f8df489f03cf2ca35119b9ab07be",
+        "message": "Open the KiCad XML netlist in Studio (/circuit-graph) before exporting DSP.",
+        "stage": "native XML endpoint contract (not model validation)"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "bearhug-jfet",
+      "group": "compressor",
+      "mount": "/circuit2vult",
+      "pinned_original_sha256": "d5d5eb1134a355045399980aa52d2603bf2e506b02160e69ffa5a0c6900b3763",
+      "preparation": "official KiCad XML export of digest-verified unchanged source",
+      "checked_payload_sha256": "107950ca76849f872c3c622f7974c7cf29fb8a0a5135faeb28832d8448eb33c9",
+      "request_mime": "application/vnd.kicad.netlist+xml",
+      "graph": {
+        "http": 200,
+        "mime": "application/json",
+        "sha256": "730429e824d23634bd416920ca0f98af01588b1fc8bc953177296bcc28bbb096",
+        "message": "KiCad topology read. The previous circuit remains active. Unsupported KiCad symbol for C2. Confirm the symbol and its model in KiCad. If it has no supported equivalent, use the XML for inspection only.",
+        "artifact_fields_present": [],
+        "native_topology": {
+          "components": 37,
+          "nets": 21,
+          "pin_contacts": 81,
+          "source_sha256": "107950ca76849f872c3c622f7974c7cf29fb8a0a5135faeb28832d8448eb33c9"
+        },
+        "payload_bound": true,
+        "stage": "native topology-only; model/topology gate blocked",
+        "detail_stage": "unsupported symbol or reference"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "222c550d3fd47c607cb9395613aed27e2083f8df489f03cf2ca35119b9ab07be",
+        "message": "Open the KiCad XML netlist in Studio (/circuit-graph) before exporting DSP.",
+        "stage": "native XML endpoint contract (not model validation)"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "dynacomp-ota",
+      "group": "compressor",
+      "mount": "/circuit2vult",
+      "pinned_original_sha256": "2e1e47aa483beac4e06717bef8f09b91530b28386aa1e68c0c0d2e04e6113a74",
+      "preparation": "official KiCad XML export of digest-verified unchanged source",
+      "checked_payload_sha256": "2bc7cfced2aa6af11b35ab127255f228f25cd0575d8eff0575d1520ebaa2ac82",
+      "request_mime": "application/vnd.kicad.netlist+xml",
+      "graph": {
+        "http": 200,
+        "mime": "application/json",
+        "sha256": "cdf79418c2e149f79b65d1c4ceff09027958929c603fb80849da43127af8405d",
+        "message": "KiCad topology read. The previous circuit remains active. Unsupported KiCad symbol for C4. Confirm the symbol and its model in KiCad. If it has no supported equivalent, use the XML for inspection only.",
+        "artifact_fields_present": [],
+        "native_topology": {
+          "components": 39,
+          "nets": 25,
+          "pin_contacts": 94,
+          "source_sha256": "2bc7cfced2aa6af11b35ab127255f228f25cd0575d8eff0575d1520ebaa2ac82"
+        },
+        "payload_bound": true,
+        "stage": "native topology-only; model/topology gate blocked",
+        "detail_stage": "unsupported symbol or reference"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "222c550d3fd47c607cb9395613aed27e2083f8df489f03cf2ca35119b9ab07be",
+        "message": "Open the KiCad XML netlist in Studio (/circuit-graph) before exporting DSP.",
+        "stage": "native XML endpoint contract (not model validation)"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "engineers-thumb-ota",
+      "group": "compressor",
+      "mount": "/circuit2vult",
+      "pinned_original_sha256": "e0073655f73f519e29103a95b119ff4453728931bb6e6ad24078246796a8d5e8",
+      "preparation": "official KiCad XML export of digest-verified unchanged source",
+      "checked_payload_sha256": "652e3725283877d0b4c3b691ccf293fd5943cea6304e78499ebd4b398b144fbb",
+      "request_mime": "application/vnd.kicad.netlist+xml",
+      "graph": {
+        "http": 200,
+        "mime": "application/json",
+        "sha256": "8b5b6dc5368a8f9cc88bc842801b660e04fa649109a75f914b9ccba75cc9282f",
+        "message": "KiCad topology read. The previous circuit remains active. Unsupported KiCad symbol for C1. Confirm the symbol and its model in KiCad. If it has no supported equivalent, use the XML for inspection only.",
+        "artifact_fields_present": [],
+        "native_topology": {
+          "components": 34,
+          "nets": 28,
+          "pin_contacts": 102,
+          "source_sha256": "652e3725283877d0b4c3b691ccf293fd5943cea6304e78499ebd4b398b144fbb"
+        },
+        "payload_bound": true,
+        "stage": "native topology-only; model/topology gate blocked",
+        "detail_stage": "unsupported symbol or reference"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "222c550d3fd47c607cb9395613aed27e2083f8df489f03cf2ca35119b9ab07be",
+        "message": "Open the KiCad XML netlist in Studio (/circuit-graph) before exporting DSP.",
+        "stage": "native XML endpoint contract (not model validation)"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "cjs-vcvs-lpf",
+      "group": "FX",
+      "mount": "/circuit2vult",
+      "pinned_original_sha256": "50b7e91eb675dc3465577a060e35b0d3a2eb2c3d1f98cf3068fec1403e901983",
+      "preparation": "original CircuitJS file unchanged",
+      "checked_payload_sha256": "50b7e91eb675dc3465577a060e35b0d3a2eb2c3d1f98cf3068fec1403e901983",
+      "request_mime": "text/plain",
+      "graph": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "403960594dd61e976953388be337e19f6e3ce19c859b5fb756c674a99d479197",
+        "message": "Use zero initial conditions in the CircuitJS drawing.",
+        "artifact_fields_present": [],
+        "stage": "CircuitJS typed saved-state gate; recognized text format, stopped before active model"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "403960594dd61e976953388be337e19f6e3ce19c859b5fb756c674a99d479197",
+        "message": "Use zero initial conditions in the CircuitJS drawing.",
+        "stage": "CircuitJS typed saved-state gate; recognized text format, stopped before active model"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "cjs-switched-filter",
+      "group": "FX",
+      "mount": "/circuit2vult",
+      "pinned_original_sha256": "cc1a56841c39a9cd0fec2b80263878a7e5e61b3402ea2ffc9baf739874bb3936",
+      "preparation": "original CircuitJS file unchanged",
+      "checked_payload_sha256": "cc1a56841c39a9cd0fec2b80263878a7e5e61b3402ea2ffc9baf739874bb3936",
+      "request_mime": "text/plain",
+      "graph": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "b8107823fe03da9f73d3a03796fe842c97ec97d87ae71818d3ba2578ed52ccea",
+        "message": "Unsupported CircuitJS element on line 2.",
+        "artifact_fields_present": [],
+        "stage": "CircuitJS typed element/topology grammar blocked; recognized text format"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "b8107823fe03da9f73d3a03796fe842c97ec97d87ae71818d3ba2578ed52ccea",
+        "message": "Unsupported CircuitJS element on line 2.",
+        "stage": "CircuitJS typed element/topology grammar blocked"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "kcai-single-pin-port",
+      "group": "FX",
+      "mount": "/circuit2vult",
+      "pinned_original_sha256": "2ab57f1730c91064670f7b7ba45f78b54a7f43642175951646e3501bf943ab63",
+      "preparation": "official KiCad XML export of digest-verified unchanged source",
+      "checked_payload_sha256": "6fe35fe8341931435b68d4d3d0fdeea2eff92003c83ffda6e46d813da5cb2222",
+      "request_mime": "application/vnd.kicad.netlist+xml",
+      "graph": {
+        "http": 200,
+        "mime": "application/json",
+        "sha256": "4c5c685fbbd1e05769e60075e35d4b06c6498763d8bbfe5faebd21c7b84d3e96",
+        "message": "KiCad topology read. The previous circuit remains active. Unsupported KiCad component reference: J1. Check whether the part has a matching supported model. Keep its designator and connections unchanged if no verified model exists.",
+        "artifact_fields_present": [],
+        "native_topology": {
+          "components": 4,
+          "nets": 3,
+          "pin_contacts": 6,
+          "source_sha256": "6fe35fe8341931435b68d4d3d0fdeea2eff92003c83ffda6e46d813da5cb2222"
+        },
+        "payload_bound": true,
+        "stage": "native topology-only; model/topology gate blocked",
+        "detail_stage": "unsupported symbol or reference"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "222c550d3fd47c607cb9395613aed27e2083f8df489f03cf2ca35119b9ab07be",
+        "message": "Open the KiCad XML netlist in Studio (/circuit-graph) before exporting DSP.",
+        "stage": "native XML endpoint contract (not model validation)"
+      },
+      "outcome": "blocked"
+    },
+    {
+      "id": "kcai-loaded-probe-boundary",
+      "group": "FX",
+      "mount": "/circuit2vult",
+      "pinned_original_sha256": "431f97806cfea2810fb6b78370137d9a8f321011854a6c31dc341199f4de15f1",
+      "preparation": "official KiCad XML export of digest-verified unchanged source",
+      "checked_payload_sha256": "16d35deeea08f675d9211e024a56245e9cc22aa0eb74e2a81a4fb96c5884edf9",
+      "request_mime": "application/vnd.kicad.netlist+xml",
+      "graph": {
+        "http": 200,
+        "mime": "application/json",
+        "sha256": "e21010a6e575bd6fd41987acbf14aca72208380ef702b5681f05ca8cd3427a9e",
+        "message": "KiCad topology read. The previous circuit remains active. Unsupported KiCad component reference: TP1. Check whether the part has a matching supported model. Keep its designator and connections unchanged if no verified model exists.",
+        "artifact_fields_present": [],
+        "native_topology": {
+          "components": 4,
+          "nets": 3,
+          "pin_contacts": 6,
+          "source_sha256": "16d35deeea08f675d9211e024a56245e9cc22aa0eb74e2a81a4fb96c5884edf9"
+        },
+        "payload_bound": true,
+        "stage": "native topology-only; model/topology gate blocked",
+        "detail_stage": "unsupported symbol or reference"
+      },
+      "direct_convert": {
+        "http": 422,
+        "mime": "text/plain",
+        "sha256": "222c550d3fd47c607cb9395613aed27e2083f8df489f03cf2ca35119b9ab07be",
+        "message": "Open the KiCad XML netlist in Studio (/circuit-graph) before exporting DSP.",
+        "stage": "native XML endpoint contract (not model validation)"
+      },
+      "outcome": "blocked"
+    }
+  ],
+  "summary": {
+    "unique_inputs": 10,
+    "native_requests": 40,
+    "mounts": [
+      "/",
+      "/circuit2vult"
+    ],
+    "row_verdicts": {
+      "blocked": 20
+    },
+    "graph_stages": {
+      "CircuitJS typed saved-state gate; recognized text format, stopped before active model": 6,
+      "native topology-only; model/topology gate blocked": 12,
+      "CircuitJS typed element/topology grammar blocked; recognized text format": 2
+    },
+    "direct_convert_stages": {
+      "CircuitJS typed saved-state gate; recognized text format, stopped before active model": 6,
+      "native XML endpoint contract (not model validation)": 12,
+      "CircuitJS typed element/topology grammar blocked": 2
+    },
+    "limitations": "Native KiCad /convert rejects raw XML by endpoint contract by design; its graph response is the relevant model gate. Several cases were stopped earlier than the proposed device family identified in source. No direct evidence of a specific OTA or timer model being recognized or evaluated. The 10 inputs are pre-registered unsupported controls, not general precision/recall."
+  }
+}

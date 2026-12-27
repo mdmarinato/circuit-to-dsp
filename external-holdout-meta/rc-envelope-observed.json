@@ -1,0 +1,32 @@
+{
+  "scope": "exploratory input-envelope diagnostics, not held-out qualification",
+  "frozen": "rc-envelope-freeze.json",
+  "preview_head": "6e11b216f6493afe4f3b14e96d87b4a3cd5eaef3",
+  "preview_tree": "b01bfc5acbebd2583584dd172a0d79a3db826918",
+  "environment": "Local loopback HTTP backend; no browser, external deployment, physical bench, or audio",
+  "request_content_type": "text/plain",
+  "cases": [
+    {
+      "id": "ascurraj-rc-low-pass",
+      "input_sha256": "3dea23e62dfb3fe68de95a391ed4ce1858c3bbef7f145dfb00b7680b68869909",
+      "responses": {"/circuit-graph": 422, "/convert": 422, "/circuit2vult/circuit-graph": 422, "/circuit2vult/convert": 422},
+      "response_body_all_routes": "Invalid netlist component on line 1.",
+      "stage": "The first line is a human SPICE title. Later independent-source and directive handling was not exercised.",
+      "attachment_all_routes": false,
+      "c2d_numeric_comparison_run": false
+    },
+    {
+      "id": "fang-rc-filter",
+      "input_sha256": "774a5a77f7c2db481baa117cff56e0f94ffbfd796ce751cd77d19b281298b180",
+      "responses": {"/circuit-graph": 422, "/convert": 422, "/circuit2vult/circuit-graph": 422, "/circuit2vult/convert": 422},
+      "response_body_all_routes": "Invalid netlist component on line 1.",
+      "stage": "The first line is a version-E S-expression export opener. No XML inspection or topology projection was reached.",
+      "attachment_all_routes": false,
+      "c2d_numeric_comparison_run": false
+    }
+  ],
+  "requests": 8,
+  "added_positive_cases": 0,
+  "added_negative_cases": 0,
+  "raw_assets_included": false
+}

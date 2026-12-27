@@ -2,7 +2,7 @@
 
 [Circuit2DSP](../README.md) · [Documentation](README.md)
 
-Choose a category in **Circuit library**, then select a circuit. All 15 entries open in the same bench with **Overview** selected in the Inspector. **Listen** and **Export Vult** follow the selection. Switching circuits stops the previous audio. Open **Validation** to check which evidence applies to the active circuit.
+Open **Circuit library** to browse the circuit atlas. Search or filter by category, then select a labelled circuit bubble to open its existing workspace. A check mark identifies the current circuit. The short label describes the model or reference available; it is not a hardware-validation badge. The atlas does not start audio or add another catalog. Press Enter on the single search result to open it; Escape closes the library. All 15 entries open in the same bench with **Overview** selected in the Inspector. **Listen** and **Export Vult** follow the selection. Switching circuits stops the previous audio. Open **Validation** to check which evidence applies to the active circuit.
 
 | Category | Circuits | What to check |
 | --- | --- | --- |
@@ -73,6 +73,21 @@ Use a slider for continuous changes, the preset selector for repeatable values a
 **RC ladder with potentiometer** models a 22 kΩ potentiometer wired as a two-terminal variable resistor. Select 50% for 11 kΩ. **Run validation** compares the browser solver and compiled Vult at that position. Reset VR1 to 100% to restore the nominal ngspice comparison. The minimum is 1% (220 Ω) to avoid a zero-resistance branch.
 
 In local Vult exports, `process(x)` uses the selected position. Call `filter_sample(x, setting)` to vary the resistance while retaining capacitor state. The two-stage model supports one variable series or load resistor. The model does not simulate a three-terminal divider.
+
+### Build a fixed loaded divider
+
+Open **Circuit library → Build fixed divider**. Enter the linear position
+from ground, source resistance, track resistance and load. **Preview netlist**
+shows the original resistor network without changing the active circuit.
+**Download .cir** saves those exact bytes; **Open in Studio** loads them through
+the normal importer and does not start playback.
+
+The defaults are 25%, 1 kΩ source, 100 kΩ track and 33 kΩ load. At 100%,
+the wiper joins the top of the track. At 0%, the wiper is ground, so Studio
+refuses to export a separate OUT. Neither endpoint introduces a fake
+resistance. This is a fixed model with ideal resistors, not a physical-device
+measurement or a live three-terminal potentiometer. To choose a different
+position, build another snapshot rather than editing a single track resistor.
 
 ### Switch the signal path
 

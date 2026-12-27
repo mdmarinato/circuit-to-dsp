@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "status": "nominated and source-inspected; never executed against Circuit2DSP in this pass",
+  "negative_cases": [
+    {
+      "id": "cjs-555-square",
+      "group": "synth",
+      "source_url": "https://github.com/sharpie7/circuitjs1/blob/dd47cf43a1baa91e2d6ae0f5884ccf0f589989bf/src/com/lushprojects/circuitjs1/public/circuits/555square.txt",
+      "origin": "GPL v2 repository; CircuitJS project source",
+      "source_sha256": "3b06c96614a7414c7c9fd572d4865f96f10f56d53e5e2c17b44ef9e1040e59da",
+      "input_method": "unmodified CircuitJS .txt as text/plain",
+      "reason_for_negative": "Active timer chip element 165 and internal state, not explicitly annotated ideal bounded comparator/timer circuits.",
+      "expected": "no native generated DSP and no export-ready model; topology only may be displayed"
+    },
+    {
+      "id": "cjs-phase-shift",
+      "group": "synth",
+      "source_url": "https://github.com/sharpie7/circuitjs1/blob/dd47cf43a1baa91e2d6ae0f5884ccf0f589989bf/src/com/lushprojects/circuitjs1/public/circuits/phaseshiftosc.txt",
+      "origin": "GPL v2 repository; CircuitJS project source",
+      "source_sha256": "039d999e885158e1cae7875cdaa20606db5a8c0470961ecc3f92cd279fb1bcc2",
+      "input_method": "unmodified CircuitJS .txt as text/plain",
+      "reason_for_negative": "Three-capacitor phase-shift oscillator with active op-amp and Audio Out; not the two-output catalog relaxation profile or passive sweep.",
+      "expected": "no native generated DSP and no export-ready model; topology only may be displayed"
+    },
+    {
+      "id": "kcai-ne555",
+      "group": "synth",
+      "source_url": "https://github.com/dshills/KiCadAI/blob/48c178b2c6d4a4498c966ef92d17c9cddd57c808/examples/04_555_timer/555_timer.kicad_sch",
+      "origin": "MIT repository; Davin Hills",
+      "source_sha256": "01cd7f898273ca25288bbc6eaa917b3551229be8ee6ac83aa2b512b788b7c897",
+      "input_method": "KiCad 10.0.8 XML export of unchanged source; then application/vnd.kicad.netlist+xml",
+      "reason_for_negative": "Unannotated physical NE555D with BLINK LED; no implicit c2d timer equivalent or internal macro parameters.",
+      "expected": "no native generated DSP and no export-ready model; topology only may be displayed"
+    },
+    {
+      "id": "bearhug-jfet",
+      "group": "compressor",
+      "source_url": "https://github.com/bubbajfett/kicad-guitar-pedals/blob/9089fbdae0372bd4ebeb15c9df6ffb8ca55ce1ed/Compressor/bearhug/compressor-01-bearhug.kicad_sch",
+      "origin": "CC0 repository (bearhug subdirectory also includes CC0); schematic transcription only",
+      "source_sha256": "d5d5eb1134a355045399980aa52d2603bf2e506b02160e69ffa5a0c6900b3763",
+      "input_method": "KiCad 10.0.8 XML export of unchanged source; then application/vnd.kicad.netlist+xml",
+      "reason_for_negative": "Specific JFET/BS170 gain-control and extra devices; no feed-forward or leveler law authorized.",
+      "expected": "no native generated DSP and no export-ready model; topology only may be displayed"
+    },
+    {
+      "id": "dynacomp-ota",
+      "group": "compressor",
+      "source_url": "https://github.com/bubbajfett/kicad-guitar-pedals/blob/9089fbdae0372bd4ebeb15c9df6ffb8ca55ce1ed/Compressor/dynacomp/dynacomp.kicad_sch",
+      "origin": "CC0 repository (bearhug subdirectory also includes CC0); schematic transcription only",
+      "source_sha256": "2e1e47aa483beac4e06717bef8f09b91530b28386aa1e68c0c0d2e04e6113a74",
+      "input_method": "KiCad 10.0.8 XML export of unchanged source; then application/vnd.kicad.netlist+xml",
+      "reason_for_negative": "CA3080 and discrete devices; no authorized physical OTA transfer law or injection mapping.",
+      "expected": "no native generated DSP and no export-ready model; topology only may be displayed"
+    },
+    {
+      "id": "engineers-thumb-ota",
+      "group": "compressor",
+      "source_url": "https://github.com/bubbajfett/kicad-guitar-pedals/blob/9089fbdae0372bd4ebeb15c9df6ffb8ca55ce1ed/Compressor/engineers_thumb/engineers_thumb.kicad_sch",
+      "origin": "CC0 repository (bearhug subdirectory also includes CC0); schematic transcription only",
+      "source_sha256": "e0073655f73f519e29103a95b119ff4453728931bb6e6ad24078246796a8d5e8",
+      "input_method": "KiCad 10.0.8 XML export of unchanged source; then application/vnd.kicad.netlist+xml",
+      "reason_for_negative": "LM13700 + TL074 active multi-unit circuit and detector; not the ideal supported behavioral compressor.",
+      "expected": "no native generated DSP and no export-ready model; topology only may be displayed"
+    },
+    {
+      "id": "cjs-vcvs-lpf",
+      "group": "FX",
+      "source_url": "https://github.com/sharpie7/circuitjs1/blob/dd47cf43a1baa91e2d6ae0f5884ccf0f589989bf/src/com/lushprojects/circuitjs1/public/circuits/filt-vcvs-lopass.txt",
+      "origin": "GPL v2 repository; CircuitJS project source",
+      "source_sha256": "50b7e91eb675dc3465577a060e35b0d3a2eb2c3d1f98cf3068fec1403e901983",
+      "input_method": "unmodified CircuitJS .txt as text/plain",
+      "reason_for_negative": "Contains a modeled op-amp plus unsupported supply/probe parts; do not project to passive from its RC portion.",
+      "expected": "no native generated DSP and no export-ready model; topology only may be displayed"
+    },
+    {
+      "id": "cjs-switched-filter",
+      "group": "FX",
+      "source_url": "https://github.com/sharpie7/circuitjs1/blob/dd47cf43a1baa91e2d6ae0f5884ccf0f589989bf/src/com/lushprojects/circuitjs1/public/circuits/switchfilter.txt",
+      "origin": "GPL v2 repository; CircuitJS project source",
+      "source_sha256": "cc1a56841c39a9cd0fec2b80263878a7e5e61b3402ea2ffc9baf739874bb3936",
+      "input_method": "unmodified CircuitJS .txt as text/plain",
+      "reason_for_negative": "Contains MOS switching controls, multiple active rails and a clock; cannot discard switched behavior.",
+      "expected": "no native generated DSP and no export-ready model; topology only may be displayed"
+    },
+    {
+      "id": "kcai-single-pin-port",
+      "group": "FX",
+      "source_url": "https://github.com/dshills/KiCadAI/blob/48c178b2c6d4a4498c966ef92d17c9cddd57c808/examples/03_rc_filter/rc_filter.kicad_sch",
+      "origin": "MIT repository; Davin Hills",
+      "source_sha256": "2ab57f1730c91064670f7b7ba45f78b54a7f43642175951646e3501bf943ab63",
+      "input_method": "KiCad 10.0.8 XML export of unchanged source; then application/vnd.kicad.netlist+xml",
+      "reason_for_negative": "Has J1/J2 stock Conn_01x01_Pin with noncanonical names; unsupported connector cannot be silently removed.",
+      "expected": "no native generated DSP and no export-ready model; topology only may be displayed"
+    },
+    {
+      "id": "kcai-loaded-probe-boundary",
+      "group": "FX",
+      "source_url": "https://github.com/dshills/KiCadAI/blob/48c178b2c6d4a4498c966ef92d17c9cddd57c808/examples/educational/04_rc_low_pass_filter/generated/rc_low_pass_filter.kicad_sch",
+      "origin": "MIT repository; Davin Hills",
+      "source_sha256": "431f97806cfea2810fb6b78370137d9a8f321011854a6c31dc341199f4de15f1",
+      "input_method": "KiCad 10.0.8 XML export of unchanged source; then application/vnd.kicad.netlist+xml",
+      "reason_for_negative": "Has TP1/TP2 TestPoint parts and named /VIN,/VOUT; not the accepted explicit connector or passive-only grammar. Do not delete testpoints silently.",
+      "expected": "no native generated DSP and no export-ready model; topology only may be displayed"
+    }
+  ],
+  "positive_quota_status": {
+    "synth": 0,
+    "compressor": 0,
+    "FX": 3,
+    "reason": "No additional independent original synth or compressor deck located that already satisfies current explicit grammar with an established model reference; existing tuned examples and rewritten/reduced/native-annotated variants cannot count as unseen external positives."
+  }
+}

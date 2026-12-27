@@ -3,13 +3,14 @@
   "author": "mdmarinato",
   "private": true,
   "dependencies": {
+    "lz-string": "1.5.0",
     "vult": "0.4.15"
   },
   "devDependencies": {
     "axe-core": "4.10.3",
     "playwright": "1.62.1"
   },
-  "version": "0.9.1",
+  "version": "0.10.0",
   "license": "MIT",
   "description": "Inspect schematics, compare circuit responses and export Vult DSP.",
   "homepage": "https://circuit2dsp.mdmarinato.dpdns.org/",

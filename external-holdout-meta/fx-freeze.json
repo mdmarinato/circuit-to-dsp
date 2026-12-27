@@ -1,0 +1,276 @@
+{
+  "schema_version": 1,
+  "preview_head": "fcafd037cf8d3b11f841ff58095abe9162c2af29",
+  "input_contract": "Original unmodified UTF-8 CircuitJS plain text via text/plain (not dedicated .circuitjs oscillator MIME). All three are from one upstream publisher, not independent author strata.",
+  "rights_note": "CircuitJS repository GPL v2 per upstream and existing Circuit2DSP documentation. Do not distribute circuit text or generated derivative outputs; retain URLs, checksums and outcomes only.",
+  "oracle": {
+    "source_impedance_ohm": 0,
+    "output_loading": "infinite impedance",
+    "sampling_rate_hz": 48000,
+    "frequency_map": "analog angular w = 2Fs*tan(pi*f/Fs)",
+    "gain_tolerance_db": 0.001,
+    "phase_tolerance_deg": 0.01,
+    "known_tuned_excluded": [
+      "filt-lopass.txt",
+      "filt-hipass.txt",
+      "bandpass.txt"
+    ]
+  },
+  "cases": [
+    {
+      "id": "filt-hipass-l",
+      "profile": "FX",
+      "topology": "lr-high-pass",
+      "source_url": "https://github.com/sharpie7/circuitjs1/blob/dd47cf43a1baa91e2d6ae0f5884ccf0f589989bf/src/com/lushprojects/circuitjs1/public/circuits/filt-hipass-l.txt",
+      "source_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+      "expect": {
+        "graph_status": 200,
+        "convert_status": 200,
+        "ports": {
+          "in": [
+            240,
+            160
+          ],
+          "out": [
+            400,
+            160
+          ],
+          "return": [
+            400,
+            288
+          ]
+        },
+        "branches": [
+          [
+            "R",
+            "in",
+            "out",
+            187
+          ],
+          [
+            "L",
+            "out",
+            "return",
+            0.06545
+          ]
+        ],
+        "analog_characteristic_hz": 454.7284088339867,
+        "expected_digital_characteristic_hz": 454.5942184019381,
+        "analytical_response": [
+          {
+            "hz": 20,
+            "gain_db": -27.1428299426546,
+            "phase_deg": 87.48162161172917
+          },
+          {
+            "hz": 39.5,
+            "gain_db": -21.255727453112428,
+            "phase_deg": 85.03545066732075
+          },
+          {
+            "hz": 40,
+            "gain_db": -21.147297589102784,
+            "phase_deg": 84.9729280066947
+          },
+          {
+            "hz": 57,
+            "gain_db": -18.10521296972501,
+            "phase_deg": 82.85523225195867
+          },
+          {
+            "hz": 85,
+            "gain_db": -14.715732011796575,
+            "phase_deg": 79.41208058530674
+          },
+          {
+            "hz": 455,
+            "gain_db": -3.0064245109471748,
+            "phase_deg": 44.974424518118205
+          },
+          {
+            "hz": 2000,
+            "gain_db": -0.21646094572774655,
+            "phase_deg": 12.738401460814591
+          },
+          {
+            "hz": 12000,
+            "gain_db": -0.0038451517563558206,
+            "phase_deg": 1.704728319007268
+          }
+        ]
+      }
+    },
+    {
+      "id": "filt-lopass-l",
+      "profile": "FX",
+      "topology": "lr-low-pass",
+      "source_url": "https://github.com/sharpie7/circuitjs1/blob/dd47cf43a1baa91e2d6ae0f5884ccf0f589989bf/src/com/lushprojects/circuitjs1/public/circuits/filt-lopass-l.txt",
+      "source_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+      "expect": {
+        "graph_status": 200,
+        "convert_status": 200,
+        "ports": {
+          "in": [
+            240,
+            160
+          ],
+          "out": [
+            400,
+            160
+          ],
+          "return": [
+            400,
+            288
+          ]
+        },
+        "branches": [
+          [
+            "L",
+            "in",
+            "out",
+            0.06545
+          ],
+          [
+            "R",
+            "out",
+            "return",
+            35
+          ]
+        ],
+        "analog_characteristic_hz": 85.10959523630767,
+        "expected_digital_characteristic_hz": 85.10871495089374,
+        "analytical_response": [
+          {
+            "hz": 20,
+            "gain_db": -0.23343382112769123,
+            "phase_deg": -13.22407688912561
+          },
+          {
+            "hz": 39.5,
+            "gain_db": -0.8471805828681862,
+            "phase_deg": -24.896415990227496
+          },
+          {
+            "hz": 40,
+            "gain_db": -0.8667452136545755,
+            "phase_deg": -25.17274243216244
+          },
+          {
+            "hz": 57,
+            "gain_db": -1.6092910261901507,
+            "phase_deg": -33.811321039723566
+          },
+          {
+            "hz": 85,
+            "gain_db": -3.004752314983941,
+            "phase_deg": -44.96338203073473
+          },
+          {
+            "hz": 455,
+            "gain_db": -14.712497063465973,
+            "phase_deg": -79.40809097299251
+          },
+          {
+            "hz": 2000,
+            "gain_db": -27.478606891641743,
+            "phase_deg": -87.57717679557057
+          },
+          {
+            "hz": 12000,
+            "gain_db": -45.082391548695185,
+            "phase_deg": -89.68084231893415
+          }
+        ]
+      }
+    },
+    {
+      "id": "notch",
+      "profile": "FX",
+      "topology": "series-lc-shunt-notch",
+      "source_url": "https://github.com/sharpie7/circuitjs1/blob/dd47cf43a1baa91e2d6ae0f5884ccf0f589989bf/src/com/lushprojects/circuitjs1/public/circuits/notch.txt",
+      "source_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+      "expect": {
+        "graph_status": 200,
+        "convert_status": 200,
+        "ports": {
+          "in": [
+            256,
+            128
+          ],
+          "out": [
+            368,
+            128
+          ],
+          "return": [
+            368,
+            320
+          ]
+        },
+        "branches": [
+          [
+            "R",
+            "in",
+            "out",
+            100
+          ],
+          [
+            "L",
+            "out",
+            "middle",
+            0.5
+          ],
+          [
+            "C",
+            "middle",
+            "return",
+            3.17e-05
+          ]
+        ],
+        "analog_characteristic_hz": 39.976567198272654,
+        "expected_digital_characteristic_hz": 39.976475973933255,
+        "analytical_response": [
+          {
+            "hz": 20,
+            "gain_db": -1.0799960763296217,
+            "phase_deg": -27.98379977892843
+          },
+          {
+            "hz": 39.5,
+            "gain_db": -30.427231136690803,
+            "phase_deg": -88.27485065223952
+          },
+          {
+            "hz": 40,
+            "gain_db": -56.608674054578884,
+            "phase_deg": 89.91533789005871
+          },
+          {
+            "hz": 57,
+            "gain_db": -3.4396805228693585,
+            "phase_deg": 47.70086016202009
+          },
+          {
+            "hz": 85,
+            "gain_db": -0.9032895106702825,
+            "phase_deg": 25.679812486532118
+          },
+          {
+            "hz": 455,
+            "gain_db": -0.02152065847535403,
+            "phase_deg": 4.0316135937032245
+          },
+          {
+            "hz": 2000,
+            "gain_db": -0.0010882592228035977,
+            "phase_deg": 0.9069588565699681
+          },
+          {
+            "hz": 12000,
+            "gain_db": -1.8849804066765388e-05,
+            "phase_deg": 0.11936685179207489
+          }
+        ]
+      }
+    }
+  ]
+}

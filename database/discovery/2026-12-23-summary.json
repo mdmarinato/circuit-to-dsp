@@ -1,0 +1,103 @@
+{
+  "observed_date": "2026-12-23",
+  "scope": {
+    "depth": 2,
+    "html_page_budget_per_index": 32,
+    "note": "Archive of link and Git tree metadata only. HTML inventory can be bounded by depth, page budget, scope and robots. Do not count URL or format variants as independent designs."
+  },
+  "snapshot_sha256": "5b587c7bfa5af1e9cbe80a7704507db42c673181942e6c5954a2809cf4caf8ac",
+  "sources": [
+    {
+      "id": "barton",
+      "mode": "public_html_link_index",
+      "root": "https://www.bartonmusicalcircuits.com/synthstuff.html#master",
+      "linked_examples": 124,
+      "asset_links_or_tree_items": 103,
+      "html_pages_read": 32,
+      "unvisited_queued_links": 93,
+      "failures": 0
+    },
+    {
+      "id": "haraldswerk",
+      "mode": "public_html_link_index",
+      "root": "https://haraldswerk.de/index.html",
+      "linked_examples": 235,
+      "asset_links_or_tree_items": 374,
+      "html_pages_read": 32,
+      "unvisited_queued_links": 203,
+      "failures": 0
+    },
+    {
+      "id": "catgirl-synth",
+      "mode": "public_html_link_index",
+      "root": "https://sdiy.info/wiki/CatGirl_Synth",
+      "linked_examples": 151,
+      "asset_links_or_tree_items": 289,
+      "html_pages_read": 32,
+      "unvisited_queued_links": 118,
+      "failures": 0,
+      "secondary_index": {
+        "id": "catgirl-synth",
+        "mode": "public_html_link_index",
+        "root": "https://www.elby-designs.com/webtek/cgs/cgs.htm",
+        "linked_examples": 145,
+        "asset_links_or_tree_items": 160,
+        "html_pages_read": 32,
+        "unvisited_queued_links": 113,
+        "failures": 0
+      }
+    },
+    {
+      "id": "super-synthesis",
+      "mode": "github_tree_metadata",
+      "root": "https://github.com/supersynthesis/eurorack",
+      "linked_examples": 0,
+      "asset_links_or_tree_items": 139,
+      "html_pages_read": 0,
+      "failures": 0,
+      "git_revision": "95bfdeef4712208439dd99124231f5c0bdf0751f",
+      "truncated_github_tree": false
+    },
+    {
+      "id": "mfos-alien-screamer",
+      "mode": "public_html_link_index",
+      "root": "https://musicfromouterspace.com/index.php?MAINTAB=SYNTHDIY&PROJARG=ALIENSCREAMER/ALIENSCREAMER.php&VPW=1670&VPH=790",
+      "linked_examples": 0,
+      "asset_links_or_tree_items": 4,
+      "html_pages_read": 1,
+      "unvisited_queued_links": 0,
+      "failures": 0
+    },
+    {
+      "id": "eddy-bergman",
+      "mode": "public_html_link_index",
+      "root": "https://www.eddybergman.com/",
+      "linked_examples": 338,
+      "asset_links_or_tree_items": 986,
+      "html_pages_read": 31,
+      "unvisited_queued_links": 305,
+      "failures": 1
+    },
+    {
+      "id": "bent-wavefield",
+      "mode": "github_tree_metadata",
+      "root": "https://github.com/wenbakefield/bent-wavefield",
+      "linked_examples": 0,
+      "asset_links_or_tree_items": 15,
+      "html_pages_read": 0,
+      "failures": 0,
+      "git_revision": "d500381fbee2cdaac9698c79c65a488d2021faf1",
+      "truncated_github_tree": false
+    },
+    {
+      "id": "thomas-henry-vco-1",
+      "mode": "public_html_link_index",
+      "root": "https://www.birthofasynth.com/Thomas_Henry/Pages/VCO-1.html",
+      "linked_examples": 2,
+      "asset_links_or_tree_items": 30,
+      "html_pages_read": 2,
+      "unvisited_queued_links": 0,
+      "failures": 0
+    }
+  ]
+}

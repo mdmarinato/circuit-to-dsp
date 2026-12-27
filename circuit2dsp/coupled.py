@@ -2,6 +2,7 @@
 
 import numpy as np
 
+from circuit2dsp.connectivity import require_driven_graph, require_ports
 from circuit2dsp.diodes import MODELS, THERMAL_V
 
 
@@ -13,8 +14,7 @@ def _partition(graph):
     """Keep every unknown diode terminal. Eliminate the other nodes together."""
     parts = graph["components"]
     nodes = set(graph["nodes"])
-    if not {"in", "0", "out"} <= nodes:
-        raise ValueError("Connect IN, OUT and ground.")
+    require_ports(nodes)
     if len(parts) > 32 or len(nodes) > 14:
         raise ValueError("Use at most 32 parts and 12 unknown voltages.")
     adjacent = {node: [] for node in nodes}
@@ -36,16 +36,8 @@ def _partition(graph):
             terminals.update((a, b))
     if not ports:
         raise ValueError("The coupled solver requires at least one diode.")
-    seen, pending = set(), ["in"]
-    while pending:
-        node = pending.pop()
-        if node not in seen:
-            seen.add(node)
-            if node != "0":
-                pending.extend(adjacent[node])
+    require_driven_graph(adjacent)
     unknown = nodes - {"0", "in"}
-    if seen != nodes or any(len(adjacent[node]) < 2 for node in unknown):
-        raise ValueError("Remove isolated branches and open terminals.")
     return sorted(unknown & terminals), sorted(unknown - terminals), ports
 
 

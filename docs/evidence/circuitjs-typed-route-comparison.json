@@ -1,0 +1,527 @@
+{
+  "schema": 1,
+  "upstream_commit": "dd47cf43a1baa91e2d6ae0f5884ccf0f589989bf",
+  "scope": "known passive source routing and unsupported oscillator refusal, not new qualification",
+  "old": {
+    "tested_commit": "d5865d4dfeaa397ebf55c5ad6d5518bffef6e251",
+    "rows": [
+      {
+        "case": "filt-hipass-l",
+        "mount": "/",
+        "kind": "plain",
+        "status": 200,
+        "source_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "request_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "graph_sha256": "004ab3b9dcf05de30664556fdefa5717dc0a3cc959d73f55cc491b534a747997",
+        "vult_sha256": "98ea30383d6361d2a4f3c6deae821ee5089600b955f038fa141f8708d7262419",
+        "convert_status": 200
+      },
+      {
+        "case": "filt-hipass-l",
+        "mount": "/",
+        "kind": "typed",
+        "status": 422,
+        "source_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "request_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "message": "Unsupported CircuitJS element or settings on row 2.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "filt-hipass-l",
+        "mount": "/",
+        "kind": "ctz",
+        "status": 422,
+        "source_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "request_sha256": "cf746c2a65f0ba8967d54846096b958b7786f9982ab4b5fa6774dfd965dba832",
+        "message": "Unsupported CircuitJS element or settings on row 2.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "filt-hipass-l",
+        "mount": "/circuit2vult",
+        "kind": "plain",
+        "status": 200,
+        "source_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "request_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "graph_sha256": "004ab3b9dcf05de30664556fdefa5717dc0a3cc959d73f55cc491b534a747997",
+        "vult_sha256": "98ea30383d6361d2a4f3c6deae821ee5089600b955f038fa141f8708d7262419",
+        "convert_status": 200
+      },
+      {
+        "case": "filt-hipass-l",
+        "mount": "/circuit2vult",
+        "kind": "typed",
+        "status": 422,
+        "source_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "request_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "message": "Unsupported CircuitJS element or settings on row 2.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "filt-hipass-l",
+        "mount": "/circuit2vult",
+        "kind": "ctz",
+        "status": 422,
+        "source_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "request_sha256": "cf746c2a65f0ba8967d54846096b958b7786f9982ab4b5fa6774dfd965dba832",
+        "message": "Unsupported CircuitJS element or settings on row 2.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "filt-lopass-l",
+        "mount": "/",
+        "kind": "plain",
+        "status": 200,
+        "source_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "request_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "graph_sha256": "7631c93c4996d7e83bc9dd80465b717291bc5c07275bbf78c2dfdd4639ff6980",
+        "vult_sha256": "d48ac6a32ae47775a827832e4d5c9634a8b4a051870789c12c3d6e156d7e3031",
+        "convert_status": 200
+      },
+      {
+        "case": "filt-lopass-l",
+        "mount": "/",
+        "kind": "typed",
+        "status": 422,
+        "source_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "request_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "message": "Unsupported CircuitJS element or settings on row 3.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "filt-lopass-l",
+        "mount": "/",
+        "kind": "ctz",
+        "status": 422,
+        "source_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "request_sha256": "fb4b575d63e258a9b24d15b0384a717948d1fb2bea325ccd706467c20c8d0773",
+        "message": "Unsupported CircuitJS element or settings on row 3.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "filt-lopass-l",
+        "mount": "/circuit2vult",
+        "kind": "plain",
+        "status": 200,
+        "source_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "request_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "graph_sha256": "7631c93c4996d7e83bc9dd80465b717291bc5c07275bbf78c2dfdd4639ff6980",
+        "vult_sha256": "d48ac6a32ae47775a827832e4d5c9634a8b4a051870789c12c3d6e156d7e3031",
+        "convert_status": 200
+      },
+      {
+        "case": "filt-lopass-l",
+        "mount": "/circuit2vult",
+        "kind": "typed",
+        "status": 422,
+        "source_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "request_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "message": "Unsupported CircuitJS element or settings on row 3.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "filt-lopass-l",
+        "mount": "/circuit2vult",
+        "kind": "ctz",
+        "status": 422,
+        "source_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "request_sha256": "fb4b575d63e258a9b24d15b0384a717948d1fb2bea325ccd706467c20c8d0773",
+        "message": "Unsupported CircuitJS element or settings on row 3.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "notch",
+        "mount": "/",
+        "kind": "plain",
+        "status": 200,
+        "source_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "request_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "graph_sha256": "857342657635de74ee9e3c4e7a568e73ba27643eff1d6bfc38857098d1315290",
+        "vult_sha256": "7bd5a8a53fda176412f5a197710ba7dd38e0e82e5ed175b534ea0f2c9d71fcad",
+        "convert_status": 200
+      },
+      {
+        "case": "notch",
+        "mount": "/",
+        "kind": "typed",
+        "status": 422,
+        "source_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "request_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "message": "Unsupported CircuitJS element or settings on row 2.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "notch",
+        "mount": "/",
+        "kind": "ctz",
+        "status": 422,
+        "source_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "request_sha256": "1b03a2c46b3f7c68dfc2c5104096d27217419d486acc36c8e7a8bb9f98537199",
+        "message": "Unsupported CircuitJS element or settings on row 2.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "notch",
+        "mount": "/circuit2vult",
+        "kind": "plain",
+        "status": 200,
+        "source_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "request_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "graph_sha256": "857342657635de74ee9e3c4e7a568e73ba27643eff1d6bfc38857098d1315290",
+        "vult_sha256": "7bd5a8a53fda176412f5a197710ba7dd38e0e82e5ed175b534ea0f2c9d71fcad",
+        "convert_status": 200
+      },
+      {
+        "case": "notch",
+        "mount": "/circuit2vult",
+        "kind": "typed",
+        "status": 422,
+        "source_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "request_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "message": "Unsupported CircuitJS element or settings on row 2.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "notch",
+        "mount": "/circuit2vult",
+        "kind": "ctz",
+        "status": 422,
+        "source_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "request_sha256": "1b03a2c46b3f7c68dfc2c5104096d27217419d486acc36c8e7a8bb9f98537199",
+        "message": "Unsupported CircuitJS element or settings on row 2.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "relaxosc",
+        "mount": "/",
+        "kind": "plain",
+        "status": 422,
+        "source_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "request_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "message": "Unsupported CircuitJS element on line 2."
+      },
+      {
+        "case": "relaxosc",
+        "mount": "/",
+        "kind": "typed",
+        "status": 422,
+        "source_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "request_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "message": "Unsupported CircuitJS element or settings on row 2.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "relaxosc",
+        "mount": "/",
+        "kind": "ctz",
+        "status": 422,
+        "source_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "request_sha256": "e5963246d10a957974e7bd81f79cc715a43ee1b5a58fecbe5f91a1d6d528bedd",
+        "message": "Unsupported CircuitJS element or settings on row 2.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "relaxosc",
+        "mount": "/circuit2vult",
+        "kind": "plain",
+        "status": 422,
+        "source_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "request_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "message": "Unsupported CircuitJS element on line 2."
+      },
+      {
+        "case": "relaxosc",
+        "mount": "/circuit2vult",
+        "kind": "typed",
+        "status": 422,
+        "source_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "request_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "message": "Unsupported CircuitJS element or settings on row 2.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "relaxosc",
+        "mount": "/circuit2vult",
+        "kind": "ctz",
+        "status": 422,
+        "source_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "request_sha256": "e5963246d10a957974e7bd81f79cc715a43ee1b5a58fecbe5f91a1d6d528bedd",
+        "message": "Unsupported CircuitJS element or settings on row 2.",
+        "direct_convert_status": 422
+      }
+    ]
+  },
+  "new": {
+    "tested_commit": "55ed9162cda1f0dd8f1f7005a11c3f608c81f335",
+    "rows": [
+      {
+        "case": "filt-hipass-l",
+        "mount": "/",
+        "kind": "plain",
+        "status": 200,
+        "source_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "request_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "graph_sha256": "004ab3b9dcf05de30664556fdefa5717dc0a3cc959d73f55cc491b534a747997",
+        "vult_sha256": "98ea30383d6361d2a4f3c6deae821ee5089600b955f038fa141f8708d7262419",
+        "convert_status": 200
+      },
+      {
+        "case": "filt-hipass-l",
+        "mount": "/",
+        "kind": "typed",
+        "status": 200,
+        "source_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "request_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "graph_sha256": "004ab3b9dcf05de30664556fdefa5717dc0a3cc959d73f55cc491b534a747997",
+        "vult_sha256": "98ea30383d6361d2a4f3c6deae821ee5089600b955f038fa141f8708d7262419",
+        "convert_status": 200,
+        "direct_convert_status": 422
+      },
+      {
+        "case": "filt-hipass-l",
+        "mount": "/",
+        "kind": "ctz",
+        "status": 200,
+        "source_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "request_sha256": "cf746c2a65f0ba8967d54846096b958b7786f9982ab4b5fa6774dfd965dba832",
+        "graph_sha256": "004ab3b9dcf05de30664556fdefa5717dc0a3cc959d73f55cc491b534a747997",
+        "vult_sha256": "98ea30383d6361d2a4f3c6deae821ee5089600b955f038fa141f8708d7262419",
+        "convert_status": 200,
+        "direct_convert_status": 422
+      },
+      {
+        "case": "filt-hipass-l",
+        "mount": "/circuit2vult",
+        "kind": "plain",
+        "status": 200,
+        "source_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "request_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "graph_sha256": "004ab3b9dcf05de30664556fdefa5717dc0a3cc959d73f55cc491b534a747997",
+        "vult_sha256": "98ea30383d6361d2a4f3c6deae821ee5089600b955f038fa141f8708d7262419",
+        "convert_status": 200
+      },
+      {
+        "case": "filt-hipass-l",
+        "mount": "/circuit2vult",
+        "kind": "typed",
+        "status": 200,
+        "source_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "request_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "graph_sha256": "004ab3b9dcf05de30664556fdefa5717dc0a3cc959d73f55cc491b534a747997",
+        "vult_sha256": "98ea30383d6361d2a4f3c6deae821ee5089600b955f038fa141f8708d7262419",
+        "convert_status": 200,
+        "direct_convert_status": 422
+      },
+      {
+        "case": "filt-hipass-l",
+        "mount": "/circuit2vult",
+        "kind": "ctz",
+        "status": 200,
+        "source_sha256": "70ac7e63638201ef328adedac642f499c90bd9eddb2ca4b7595a6e528f11fbc6",
+        "request_sha256": "cf746c2a65f0ba8967d54846096b958b7786f9982ab4b5fa6774dfd965dba832",
+        "graph_sha256": "004ab3b9dcf05de30664556fdefa5717dc0a3cc959d73f55cc491b534a747997",
+        "vult_sha256": "98ea30383d6361d2a4f3c6deae821ee5089600b955f038fa141f8708d7262419",
+        "convert_status": 200,
+        "direct_convert_status": 422
+      },
+      {
+        "case": "filt-lopass-l",
+        "mount": "/",
+        "kind": "plain",
+        "status": 200,
+        "source_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "request_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "graph_sha256": "7631c93c4996d7e83bc9dd80465b717291bc5c07275bbf78c2dfdd4639ff6980",
+        "vult_sha256": "d48ac6a32ae47775a827832e4d5c9634a8b4a051870789c12c3d6e156d7e3031",
+        "convert_status": 200
+      },
+      {
+        "case": "filt-lopass-l",
+        "mount": "/",
+        "kind": "typed",
+        "status": 200,
+        "source_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "request_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "graph_sha256": "7631c93c4996d7e83bc9dd80465b717291bc5c07275bbf78c2dfdd4639ff6980",
+        "vult_sha256": "d48ac6a32ae47775a827832e4d5c9634a8b4a051870789c12c3d6e156d7e3031",
+        "convert_status": 200,
+        "direct_convert_status": 422
+      },
+      {
+        "case": "filt-lopass-l",
+        "mount": "/",
+        "kind": "ctz",
+        "status": 200,
+        "source_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "request_sha256": "fb4b575d63e258a9b24d15b0384a717948d1fb2bea325ccd706467c20c8d0773",
+        "graph_sha256": "7631c93c4996d7e83bc9dd80465b717291bc5c07275bbf78c2dfdd4639ff6980",
+        "vult_sha256": "d48ac6a32ae47775a827832e4d5c9634a8b4a051870789c12c3d6e156d7e3031",
+        "convert_status": 200,
+        "direct_convert_status": 422
+      },
+      {
+        "case": "filt-lopass-l",
+        "mount": "/circuit2vult",
+        "kind": "plain",
+        "status": 200,
+        "source_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "request_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "graph_sha256": "7631c93c4996d7e83bc9dd80465b717291bc5c07275bbf78c2dfdd4639ff6980",
+        "vult_sha256": "d48ac6a32ae47775a827832e4d5c9634a8b4a051870789c12c3d6e156d7e3031",
+        "convert_status": 200
+      },
+      {
+        "case": "filt-lopass-l",
+        "mount": "/circuit2vult",
+        "kind": "typed",
+        "status": 200,
+        "source_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "request_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "graph_sha256": "7631c93c4996d7e83bc9dd80465b717291bc5c07275bbf78c2dfdd4639ff6980",
+        "vult_sha256": "d48ac6a32ae47775a827832e4d5c9634a8b4a051870789c12c3d6e156d7e3031",
+        "convert_status": 200,
+        "direct_convert_status": 422
+      },
+      {
+        "case": "filt-lopass-l",
+        "mount": "/circuit2vult",
+        "kind": "ctz",
+        "status": 200,
+        "source_sha256": "857b4ecc680ed43d937effa0c8b17cb99c702305cc7093f66fa9775533304910",
+        "request_sha256": "fb4b575d63e258a9b24d15b0384a717948d1fb2bea325ccd706467c20c8d0773",
+        "graph_sha256": "7631c93c4996d7e83bc9dd80465b717291bc5c07275bbf78c2dfdd4639ff6980",
+        "vult_sha256": "d48ac6a32ae47775a827832e4d5c9634a8b4a051870789c12c3d6e156d7e3031",
+        "convert_status": 200,
+        "direct_convert_status": 422
+      },
+      {
+        "case": "notch",
+        "mount": "/",
+        "kind": "plain",
+        "status": 200,
+        "source_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "request_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "graph_sha256": "857342657635de74ee9e3c4e7a568e73ba27643eff1d6bfc38857098d1315290",
+        "vult_sha256": "7bd5a8a53fda176412f5a197710ba7dd38e0e82e5ed175b534ea0f2c9d71fcad",
+        "convert_status": 200
+      },
+      {
+        "case": "notch",
+        "mount": "/",
+        "kind": "typed",
+        "status": 200,
+        "source_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "request_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "graph_sha256": "857342657635de74ee9e3c4e7a568e73ba27643eff1d6bfc38857098d1315290",
+        "vult_sha256": "7bd5a8a53fda176412f5a197710ba7dd38e0e82e5ed175b534ea0f2c9d71fcad",
+        "convert_status": 200,
+        "direct_convert_status": 422
+      },
+      {
+        "case": "notch",
+        "mount": "/",
+        "kind": "ctz",
+        "status": 200,
+        "source_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "request_sha256": "1b03a2c46b3f7c68dfc2c5104096d27217419d486acc36c8e7a8bb9f98537199",
+        "graph_sha256": "857342657635de74ee9e3c4e7a568e73ba27643eff1d6bfc38857098d1315290",
+        "vult_sha256": "7bd5a8a53fda176412f5a197710ba7dd38e0e82e5ed175b534ea0f2c9d71fcad",
+        "convert_status": 200,
+        "direct_convert_status": 422
+      },
+      {
+        "case": "notch",
+        "mount": "/circuit2vult",
+        "kind": "plain",
+        "status": 200,
+        "source_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "request_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "graph_sha256": "857342657635de74ee9e3c4e7a568e73ba27643eff1d6bfc38857098d1315290",
+        "vult_sha256": "7bd5a8a53fda176412f5a197710ba7dd38e0e82e5ed175b534ea0f2c9d71fcad",
+        "convert_status": 200
+      },
+      {
+        "case": "notch",
+        "mount": "/circuit2vult",
+        "kind": "typed",
+        "status": 200,
+        "source_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "request_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "graph_sha256": "857342657635de74ee9e3c4e7a568e73ba27643eff1d6bfc38857098d1315290",
+        "vult_sha256": "7bd5a8a53fda176412f5a197710ba7dd38e0e82e5ed175b534ea0f2c9d71fcad",
+        "convert_status": 200,
+        "direct_convert_status": 422
+      },
+      {
+        "case": "notch",
+        "mount": "/circuit2vult",
+        "kind": "ctz",
+        "status": 200,
+        "source_sha256": "eea753bc0d7bea9c74a7019f3a31fa72acb421b8f7b0260bc91e3a3efc00b22d",
+        "request_sha256": "1b03a2c46b3f7c68dfc2c5104096d27217419d486acc36c8e7a8bb9f98537199",
+        "graph_sha256": "857342657635de74ee9e3c4e7a568e73ba27643eff1d6bfc38857098d1315290",
+        "vult_sha256": "7bd5a8a53fda176412f5a197710ba7dd38e0e82e5ed175b534ea0f2c9d71fcad",
+        "convert_status": 200,
+        "direct_convert_status": 422
+      },
+      {
+        "case": "relaxosc",
+        "mount": "/",
+        "kind": "plain",
+        "status": 422,
+        "source_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "request_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "message": "Unsupported CircuitJS element on line 2."
+      },
+      {
+        "case": "relaxosc",
+        "mount": "/",
+        "kind": "typed",
+        "status": 422,
+        "source_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "request_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "message": "Unsupported CircuitJS element or settings on row 2.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "relaxosc",
+        "mount": "/",
+        "kind": "ctz",
+        "status": 422,
+        "source_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "request_sha256": "e5963246d10a957974e7bd81f79cc715a43ee1b5a58fecbe5f91a1d6d528bedd",
+        "message": "Unsupported CircuitJS element or settings on row 2.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "relaxosc",
+        "mount": "/circuit2vult",
+        "kind": "plain",
+        "status": 422,
+        "source_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "request_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "message": "Unsupported CircuitJS element on line 2."
+      },
+      {
+        "case": "relaxosc",
+        "mount": "/circuit2vult",
+        "kind": "typed",
+        "status": 422,
+        "source_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "request_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "message": "Unsupported CircuitJS element or settings on row 2.",
+        "direct_convert_status": 422
+      },
+      {
+        "case": "relaxosc",
+        "mount": "/circuit2vult",
+        "kind": "ctz",
+        "status": 422,
+        "source_sha256": "65227fec8af312c46f41e5838d7cbba6091e577e259393628a3994eccc6a400d",
+        "request_sha256": "e5963246d10a957974e7bd81f79cc715a43ee1b5a58fecbe5f91a1d6d528bedd",
+        "message": "Unsupported CircuitJS element or settings on row 2.",
+        "direct_convert_status": 422
+      }
+    ]
+  }
+}

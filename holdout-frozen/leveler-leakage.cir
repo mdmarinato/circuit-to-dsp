@@ -1,0 +1,10 @@
+Dual-memory gain reduction with independent time constants
+R2 mag deep 390k
+Rleak deep 0 4.7meg
+C1 quick 0 680n
+Btap out 0 V=v(input)*v(control)
+Bweight control 0 V=exp(-1.45*v(quick)-0.52*v(deep))
+R1 mag quick 27k
+Bdetect mag 0 V=abs(v(input))
+C2 deep 0 1.2u
+.end

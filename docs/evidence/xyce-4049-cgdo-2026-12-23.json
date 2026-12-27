@@ -1,0 +1,78 @@
+{
+  "scope": "synthetic single-factor perturbations; offline numeric results, not physical data",
+  "source_revision": "480cd7ace5a50ca242fcfa73a3ca3a54c008ff40",
+  "input_sha256": {
+    "4049osc.cir": "17213048661e53c9922a071ebb1aa9f55f672e77ed91cf696cbc4588be973923",
+    "4049osc.cir.prn": "ae0b5e030d1d6de78c00e620758b3694ba5f1ecd97b906e441c98aed042fd3a1"
+  },
+  "simulator": "ngspice-44.2 shared library",
+  "factor": "PMOS and NMOS CGDO only (F per m of effective width)",
+  "probe": "V(8), rising/falling 2.5 V after 100 \u00b5s; terminate at 500 \u00b5s",
+  "nominal_cross_engine_errors": {
+    "frequency_error_fraction": 1.4977741401356326e-05,
+    "duty_error_fraction": 1.4710509688153905e-06,
+    "output_extent_error_v": 0.00018384139315408277
+  },
+  "cases": {
+    "nominal": {
+      "cgdo_p_f_per_m": 1.82e-07,
+      "cgdo_n_f_per_m": 1.3e-07,
+      "uic": {
+        "samples": 10113,
+        "steady_rises": 2,
+        "steady_min_v": -0.12225194650684612,
+        "steady_max_v": 5.099724925677935,
+        "frequency_hz": 5076.4671942116065,
+        "duty": 0.5448927303763352,
+        "adapted_deck_sha256": "81a15aaa1d45d336c5a33379a8e3fd20b52ce755f5d50dc42241247ac8cf2030"
+      },
+      "op": {
+        "samples": 10008,
+        "steady_rises": 0,
+        "steady_min_v": 2.100025084084024,
+        "steady_max_v": 2.1000250998235996,
+        "adapted_deck_sha256": "4484d592f683ba18520b613b0354eb7f7322c688e525918ecd648fdb49d6653e"
+      }
+    },
+    "cgdo_zero": {
+      "cgdo_p_f_per_m": 0.0,
+      "cgdo_n_f_per_m": 0.0,
+      "uic": {
+        "samples": 10084,
+        "steady_rises": 3,
+        "steady_min_v": -0.027191864948120426,
+        "steady_max_v": 5.034438396965534,
+        "frequency_hz": 6233.083835209936,
+        "duty": 0.5508508584289741,
+        "adapted_deck_sha256": "b7242c799e9fa90739579de076fb166cea62d102d41037c6f866ed1ac708e891"
+      },
+      "op": {
+        "samples": 10008,
+        "steady_rises": 0,
+        "steady_min_v": 2.100025084035676,
+        "steady_max_v": 2.1000250998108787,
+        "adapted_deck_sha256": "0260372f767c44e7e0eb88332f7cbbc799313987b113c953bbcdd5fe52db41a8"
+      }
+    },
+    "cgdo_double": {
+      "cgdo_p_f_per_m": 3.64e-07,
+      "cgdo_n_f_per_m": 2.6e-07,
+      "uic": {
+        "samples": 10117,
+        "steady_rises": 2,
+        "steady_min_v": -0.15830668463804765,
+        "steady_max_v": 5.123828352577496,
+        "frequency_hz": 4401.337064377147,
+        "duty": 0.5419023263797065,
+        "adapted_deck_sha256": "eb08533f4c7dc95a2c3ed152ce0f45cab69b8f1e1e079de5cbf7634f7c96ef07"
+      },
+      "op": {
+        "samples": 10008,
+        "steady_rises": 0,
+        "steady_min_v": 2.100025084093187,
+        "steady_max_v": 2.100025099824269,
+        "adapted_deck_sha256": "4fb8498be036aec1d2acb11d960572f06f7c9a0f974a8e3f3ae3aeae8619635b"
+      }
+    }
+  }
+}

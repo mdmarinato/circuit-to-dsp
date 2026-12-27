@@ -24,6 +24,26 @@ RC = b"""<export>
 </nets></export>"""
 
 
+DUPLICATE_RC_VALUES = tuple(
+    RC.replace(b"<value>10k</value>", payload)
+    for payload in (
+        b"<value>10k</value><value>100k</value>",
+        b"<value>100k</value><value>10k</value>",
+        b"<value>10k</value><value>10k</value>",
+    )
+)
+
+MALFORMED_RC_SCALARS = (
+    *((xml, "ambiguous_value", "more than one direct KiCad value") for xml in DUPLICATE_RC_VALUES),
+    (RC.replace(b"<value>10k</value>", b"<value>10k<other/>100k</value>"),
+     "invalid_value", "nested markup in its KiCad value"),
+    *((RC.replace(b'<libsource part="R"/>', sources),
+       "ambiguous_libsource", "more than one direct KiCad library source")
+      for sources in (b'<libsource part="R"/><libsource part="C"/>',
+                      b'<libsource part="C"/><libsource part="R"/>',
+                      b'<libsource part="R"/><libsource part="R"/>')),
+)
+
 BRIDGE = b"""<export>
 <design><sheet number="1" name="/"/></design>
 <components>
@@ -77,6 +97,16 @@ class KiCadImportTests(unittest.TestCase):
         ):
             with self.subTest(xml=invalid), self.assertRaises(ValueError):
                 read_kicad(invalid)
+
+    def test_malformed_native_scalars_never_write_cli_artifacts(self):
+        xml = self.work / "duplicate-value.xml"
+        out = self.work / "output"
+        for invalid, code, message in MALFORMED_RC_SCALARS:
+            with self.subTest(code=code, xml=invalid):
+                xml.write_bytes(invalid)
+                with self.assertRaisesRegex(ValueError, "R1 has " + message):
+                    convert(xml, out)
+                self.assertFalse(out.exists())
 
     def test_schottky_bridge_compares_polarity_before_export(self):
         xml = self.work / "bridge.xml"
@@ -142,11 +172,14 @@ class KiCadImportTests(unittest.TestCase):
         for broken in (
             xml.replace(b'pinfunction="-_2"', b'pinfunction="+_2"'),
             xml.replace(b'pinfunction="-_2"', b'pinfunction="-_3"'),
-            xml.replace(b'name="-" type="input"', b'name="+" type="input"'),
         ):
             self.assertNotEqual(broken, xml)
             with self.subTest(xml=broken), self.assertRaisesRegex(ValueError, r"ideal amplifier pin: O1\.2"):
                 read_kicad(broken)
+        wrong_declaration = xml.replace(b'name="-" type="input"', b'name="+" type="input"')
+        self.assertNotEqual(wrong_declaration, xml)
+        with self.assertRaisesRegex(ValueError, "three-pin ideal amplifier"):
+            read_kicad(wrong_declaration)
 
     @unittest.skipUnless(shutil.which("kicad-cli"), "requires KiCad CLI")
     def test_native_antiparallel_clipper(self):

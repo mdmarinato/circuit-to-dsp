@@ -13,13 +13,14 @@ import tempfile
 
 import pdfplumber
 
-from circuit2dsp.circuit_graph import netlist_blocks, component_statement, missing_models, parse_netlist, parse_text_netlist, to_netlist
+from circuit2dsp.circuit_graph import netlist_blocks, component_statement, missing_models, parse_netlist, to_netlist
+from circuit2dsp.kicad_spice import read_uploaded_netlist
 from circuit2vult.triage import summarize_page
 from circuit2dsp.passive import passive_source
 from circuit2dsp.monotron_symbols import MONOTRON
 from circuit2dsp.parallel_rc import parallel_rc_source
 from circuit2dsp.rc_ladder import ladder_source
-from circuit2dsp.second_order import second_order_model
+from circuit2dsp.second_order import SecondOrderPrecisionError, second_order_model
 from circuit2dsp.vector_kicad import trace_kicad
 from circuit2dsp.vector_rc import trace_vector_rc
 
@@ -124,7 +125,7 @@ def analyze(pdf):
 
 
 def analyze_netlist(data, *, markdown=False, setting=1.0):
-    graph = parse_text_netlist(data.decode("utf-8-sig"), markdown=markdown)
+    graph = read_uploaded_netlist(data, markdown=markdown)
     return analyze_graph(graph, hashlib.sha256(data).hexdigest(), setting=setting)
 
 
@@ -152,6 +153,9 @@ def analyze_graph(graph, digest, *, setting=1.0):
                     evidence=evidence, control=None, source=source, graph=graph)
     try:
         return specialized_model(graph, digest, setting)
+    except SecondOrderPrecisionError:
+        # A different realization must not bypass the recognized precision gate.
+        raise
     except ValueError as original:
         if any(p["kind"] == "o" for p in graph["components"]):
             try:
@@ -210,7 +214,10 @@ def specialized_model(graph, digest, setting):
         magnitude = component["value"]
         parts[key] = ({a, b}, magnitude)
         origin = component["origin"]
-        location = f'Page {origin["page"]}' if "page" in origin else f'Netlist line {origin["line"]}'
+        if origin["kind"] == "kicad":
+            location = f'KiCad XML {origin["reference"]}'
+        else:
+            location = f'Page {origin["page"]}' if "page" in origin else f'Netlist line {origin["line"]}'
         unit = "ohms" if key == "r" else "F"
         evidence.append(f"{location} · {component_statement(component).upper()} → "
                         f"{key.upper()} between {a} and {b} ({magnitude:g} {unit}).")

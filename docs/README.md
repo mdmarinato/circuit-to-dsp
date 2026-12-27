@@ -2,16 +2,20 @@
 
 ## Use Studio
 
-[Try the audio controls](install.md#try-the-audio-controls) · [What changed in 0.9.1](../downloads/v0.9.1/README.md)
+[Try the audio controls](install.md#try-the-audio-controls) · [What changed in 0.10.0](../downloads/v0.10.0/README.md)
 
 - [Install and verify](install.md) covers the packaged source, checksums and local setup.
 - [Controls](controls.md) explains the circuit library, listening probe, switches and potentiometer.
+- [Playable proofs of concept](proof-of-concepts.md) tracks the Monotron reference and the proposed follow-ons.
 - [Play music](controls.md#play-music) explains recording, audio files, line input and MIDI.
 - [Build a plugin](plugins.md) takes an exported Vult file into a 48 kHz music session.
 - [Import a schematic](import.md) includes sample drawings, netlists and a scan review walkthrough.
+- [Input and test matrix](input-matrix.md) maps formats to examples, sources, checks and applications.
 - [Measure and compare](validation.md) explains the reference data, listening tests and exported reports.
 
 ## Check the evidence
+
+- [Consolidated preview status](preview-status.md) covers synchronized updates, their evidence, and remaining qualification.
 
 - [KiCad pin audit](kicad-audit.md) compares numbered pins and values across two export formats.
 - [Symbolic verification](symbolic.md) derives the analog response of nine passive filters and checks compiled Vult.
@@ -35,4 +39,4 @@
 - [Security and privacy](../.github/SECURITY.md) covers uploads and responsible reporting.
 - [Licenses and credits](licenses.md) identifies third-party dependencies and their terms.
 
-[Changelog](../CHANGELOG.md) · [Release 0.9.1](../downloads/v0.9.1/README.md) · [Circuit2DSP home](../README.md)
+[Changelog](../CHANGELOG.md) · [Release 0.10.0](../downloads/v0.10.0/README.md) · [Circuit2DSP home](../README.md)

@@ -1,0 +1,47 @@
+{
+  "scope": "owned_causal_drive_2x_laboratory_only",
+  "status": "matched",
+  "source_sha256": "3fd4718cd4980aa90e8b7cc3d50d065a2dad399994e32fd44ae66eaf456a8073",
+  "fir_coefficient_sha256": "39214f17c122cc258de845ce1ec71e8addee9d65d5f239688603e13e4ed68b34",
+  "warmup_frames": 1536,
+  "tolerances_v": {
+    "steady_max": 2e-09,
+    "negative_separation_min": 0.001
+  },
+  "checks": {
+    "stream_equivalence": true,
+    "fragmentation_and_reset": true,
+    "omit_warmup_detected": true,
+    "omit_reset_detected": true
+  },
+  "runs": [
+    {
+      "hz": 12843.75,
+      "steady_alignment_error_v": 1.917466185830108e-12,
+      "without_warmup_error_v": 0.6018043835440628,
+      "without_reset_silence_contamination_v": 0.6032365180123335,
+      "fragmentation_bit_exact": true,
+      "reset_signal_bit_exact": true,
+      "reset_silence_exact": true
+    },
+    {
+      "hz": 18656.25,
+      "steady_alignment_error_v": 4.478972748245269e-12,
+      "without_warmup_error_v": 0.5985710533340123,
+      "without_reset_silence_contamination_v": 0.5829974230725884,
+      "fragmentation_bit_exact": true,
+      "reset_signal_bit_exact": true,
+      "reset_silence_exact": true
+    },
+    {
+      "hz": 21843.75,
+      "steady_alignment_error_v": 4.614086890342151e-13,
+      "without_warmup_error_v": 0.5626359126913216,
+      "without_reset_silence_contamination_v": 0.5486926434653845,
+      "fragmentation_bit_exact": true,
+      "reset_signal_bit_exact": true,
+      "reset_silence_exact": true
+    }
+  ],
+  "timing": null
+}

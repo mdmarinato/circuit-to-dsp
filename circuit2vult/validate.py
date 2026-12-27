@@ -15,7 +15,7 @@ from collections import defaultdict
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from circuit2dsp.circuit_graph import to_netlist
 from circuit2dsp.converter import analyze_netlist
-from scripts.report_rc_fidelity import (IMPLEMENTATION_LIMITS, SAMPLES, digest, errors, impulse, render_filter,
+from scripts.report_rc_fidelity import (IMPLEMENTATION_LIMITS, SAMPLES, digest, errors, render_filter,
                                         within_implementation_limits)
 from scripts.spice_decks import ac_responses, diode_traces
 
@@ -364,6 +364,9 @@ def compare_reactive_diodes(name, deck, source):
         passou=all(r["passed"] for r in runs.values()),
         detalhes={"model": "diode_network", "temperature_c": 27, "sample_rate_hz": rate,
                   "stimulus": "IN to OUT, zero state per run, 1 V peak PWL at 48 kHz, no alignment or gain fit",
+                  "input_reconstruction": "linear_pwl",
+                  "reference_origin": "ngspice_same_normalized_netlist",
+                  "zoh_validation": "not_run",
                   "samples_per_run": len(inputs["sine_burst"]), "release_start_sample": 384,
                   "limits": TRANSIENT_LIMITS, "runs": runs, "netlist_sha256": digest(deck.encode()),
                   "source_sha256": digest(source.encode()), "kernel_sha256": kernel_hash})
@@ -379,6 +382,29 @@ def check_netlist(netlist):
             lines.pop(0)
     if any(line.startswith(".") for line in lines):
         raise ValueError("Supply one component netlist without SPICE control directives.")
+
+
+MAX_AC_IMPULSE_SAMPLES = 8 * SAMPLES
+AC_IMPULSE_TAIL_WINDOW = 256
+AC_IMPULSE_TAIL_LIMIT = 1e-12
+
+
+def measured_ac_impulse(source):
+    """Extend the impulse only as needed; keep the finite tail gate."""
+    frames = SAMPLES
+    while frames <= MAX_AC_IMPULSE_SAMPLES:
+        stimulus = np.zeros(frames)
+        stimulus[0] = 1.0
+        values, kernel_hash = render_filter(source, stimulus)
+        # A single sample can be quiet at a zero crossing while the
+        # surrounding response still rings.
+        peak = float(np.max(np.abs(values[-AC_IMPULSE_TAIL_WINDOW:])))
+        if peak <= AC_IMPULSE_TAIL_LIMIT:
+            return values, kernel_hash, peak
+        frames *= 2
+    raise ValueError(
+        f"Vult impulse still has a measurable tail after {MAX_AC_IMPULSE_SAMPLES} frames."
+    )
 
 
 def compare_filter(name, netlist, source=None, sample_rate=48000, *, opamp=None):
@@ -402,11 +428,16 @@ def compare_filter(name, netlist, source=None, sample_rate=48000, *, opamp=None)
             if any(c["kind"] == "c" for c in model["graph"]["components"]):
                 return compare_reactive_diodes(name, deck, source)
             return compare_diodes(name, deck, source)
-        samples, kernel_hash = impulse(source)
+        samples, kernel_hash, tail_peak = measured_ac_impulse(source)
         hz = np.geomspace(20, 20000, 64)
         analog = sample_rate / np.pi * np.tan(np.pi * hz / sample_rate)
         response = ac_responses({name: deck}, analog, opamp=opamp)[name]
-        measured = np.exp(-2j * np.pi * hz[:, None] * np.arange(SAMPLES) / sample_rate) @ samples
+        # Bound the temporary transform matrix even for the extended capture.
+        times = np.arange(len(samples)) / sample_rate
+        measured = np.concatenate([
+            np.exp(-2j * np.pi * band[:, None] * times) @ samples
+            for band in np.array_split(hz, 8)
+        ])
         if not np.isfinite(response).all() or min(np.abs(response)) < 1e-12:
             raise ValueError("No reliable AC reference at one or more frequencies.")
         if min(np.abs(measured)) < 1e-12:
@@ -422,7 +453,10 @@ def compare_filter(name, netlist, source=None, sample_rate=48000, *, opamp=None)
         passou=within_implementation_limits(metrics),
         detalhes={"model": "dominant_pole" if opamp else model["kind"],
                   **({"opamp": {**asdict(opamp), "pole_hz": opamp.pole_hz}} if opamp else {}),
-                  "sample_rate_hz": sample_rate, "samples": SAMPLES,
+                  "sample_rate_hz": sample_rate, "samples": len(samples),
+                  "impulse_tail": {"window_samples": AC_IMPULSE_TAIL_WINDOW,
+                                   "peak_abs": tail_peak, "limit_abs": AC_IMPULSE_TAIL_LIMIT,
+                                   "max_samples": MAX_AC_IMPULSE_SAMPLES},
                   "stimulus": "Unit impulse vs bilinear-mapped AC 1, IN to OUT, zero state, setting 1",
                   "limits": IMPLEMENTATION_LIMITS, "errors": metrics, "netlist_sha256": digest(deck.encode()),
                   "source_sha256": digest(source.encode()), "kernel_sha256": kernel_hash,

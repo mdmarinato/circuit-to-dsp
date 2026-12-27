@@ -27,6 +27,23 @@ Five reviewed models have separate checks. BMC011 and the differential drive use
 
 Open `build/verified-netlists.json` locally or download `verification-reports` from CI for source hashes, errors and evidence. An empty suite, a missing verification path or a failed check stops the build.
 
+### Selected numerical preview regression
+
+From a clean checkout, run:
+
+```sh
+python -m scripts.check_numeric_preview > /tmp/circuit2dsp-numeric-preview.json
+```
+
+This [serial runner](../scripts/check_numeric_preview.py) uses a small explicit
+list of numerical, source-inspection, and host-orchestration unit tests. It
+reports its exact starting and ending Git identity, test IDs, omissions and
+skips. The Python lane rejects WAV reads and writes, and treats a missing
+test, a changed checkout, or a skipped selected case as an incomplete check.
+It does not run a real DAW, render audio, exercise the browser, or replace
+`make verify` or `make factory-check`. A passing receipt is not sufficient to
+synchronize a proposed release candidate.
+
 ### Other checks
 
 Run `python scripts/compare_coupled.py fixtures/solver/floating_bridge.cir --out build/bridge-probes.json` to [check a three-port diode network](solver-study.md#offline-coupled-solver). This offline diagnostic checks each node before attempting any real-time implementation. It writes a new JSON report and leaves Studio and the Vult export gates unchanged.

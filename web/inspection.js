@@ -5,6 +5,9 @@ const schematicInspection = (() => {
   const map = $('#inspection-map'), filter = $('#inspection-filter');
   let file, pending, report, selected;
   let requestedPage=1;
+  const rasterMode=data=>!['vector','KiCad'].includes(data.mode);
+  const nativeNext='Then choose a verified KiCad XML or supported SPICE netlist with Import circuit.';
+  const imageNext='For a board photo, get the matching schematic or netlist; hidden traces are not visible.';
 
   function close() {
     acReview.invalidate();
@@ -43,6 +46,12 @@ const schematicInspection = (() => {
       markInk(shape,{fill:'none','vector-effect':'non-scaling-stroke',...attrs},map);
     }
     if ($('#inspection-wires').checked) {
+      const feedback=report.feedback_evidence;
+      if(feedback?.status==='return_path_only'){
+        mark('polyline',{points:feedback.path.map(point=>point.join(',')).join(' '),
+          stroke:feedback.return_input==='inverting'?'#087d5b':'#b32b19','stroke-width':3,
+          'stroke-dasharray':'5 2','data-feedback-witness':'true'});
+      }
       for (const {line:[x1,y1,x2,y2],net} of report.wires) {
         const on = active.has(net);
         mark('line',{x1,y1,x2,y2,stroke:on?'#b73707':'#1265b0','stroke-width':on?3:1,
@@ -95,7 +104,7 @@ const schematicInspection = (() => {
           selected.polarity_hint && 'Check '+selected.polarity_hint.mark+' at '+selected.polarity_hint.first,
           selected.pins?.length?'Pin groups '+selected.pins.map(p=>(p.role?p.role+' · ':'')+(p.net||'unresolved')).join(' / '):'Pins unresolved']
           .filter(Boolean).join(' · ')
-      : 'Choose a row to magnify the symbol or label. Verify all readings and wire groups before use.';
+      : 'Choose a row to magnify the symbol or label. Check candidates against the original source before use.';
   }
   function list() {
     const items = $('#inspection-items');
@@ -129,12 +138,17 @@ const schematicInspection = (() => {
     save.hidden=$('#inspection-body').hidden=true;
     filter.value='';
     const message=$('#inspection-summary');
-    message.textContent='Reading components and wire paths…';
+    message.textContent='Reading inspection candidates…';
+    let sourceType, rejected=false;
     try {
+      sourceType=uploadType(file);
       const response=await fetch(mount+'/schematic-review?page='+number,{
-        method:'POST',body:file,signal:request.signal,headers:{'Content-Type':uploadType(file)}
+        method:'POST',body:file,signal:request.signal,headers:{'Content-Type':sourceType}
       });
-      if (!response.ok) throw Error(await response.text());
+      if (!response.ok) {
+        rejected=response.status===422;
+        throw Error(await response.text());
+      }
       const data=await response.json();
       if (pending!==request) return;
       report=data;
@@ -154,16 +168,43 @@ const schematicInspection = (() => {
       page.replaceChildren(...Array.from({length:data.pages},(_,i)=>new Option(i+1,i+1)));
       page.value=data.page;
       $('#inspection-pages').hidden=data.pages===1;
-      message.textContent=data.mode+' · '+data.components.length+' component candidates · '+
-        new Set(data.wires.map(w=>w.net)).size+' wire groups · '+data.possible_gaps.length+
-        ' possible breaks. Review only. The simulation is unchanged.';
-      $('#inspection-ports').textContent='Port and supply labels · '+
+      const geometry=sourceType.startsWith('image/') || rasterMode(data);
+      const groups=geometry?'Geometry groups':'Candidate wire groups';
+      $('#inspection-groups-label').textContent=groups;
+      $('#inspection-marks-label').textContent=geometry?'Overlay markers':'Candidate junctions and gaps';
+      map.setAttribute('aria-label',geometry?'Image with detected shape candidates':'Schematic with candidate connections');
+      $('#inspection-legend').textContent=geometry ?
+        'Lines and rings show detected shapes, not electrical connections.' :
+        'Lines show candidate wires. Green dots, blue rings and red rings mark possible joins, crossings and gaps.';
+      if(data.ports.length)$('#inspection-legend').textContent+=' Gold squares flag possible port or supply labels.';
+      message.textContent=(geometry?'Image-based candidates':data.mode)+' · '+data.components.length+
+        ' component candidates · '+new Set(data.wires.map(w=>w.net)).size+' '+groups.toLowerCase()+
+        ' · '+data.possible_gaps.length+' detected gap candidates. '+
+        (data.possible_gaps.length===0?'No detected gaps does not verify continuity. ':'')+
+        'Review only. The simulation is unchanged.';
+      if(data.feedback_evidence?.status==='return_path_only'){
+        const negative=data.feedback_evidence.return_input==='inverting';
+        message.textContent+=' Visible output return to '+(negative?'− (inverting)':
+          '+ (non-inverting)')+' input. '+(negative?'Remaining wiring and values unverified.':
+          'Do not use this as a negative-feedback circuit.');
+      }
+      $('#inspection-ports').textContent='Port and supply label candidates · '+
         ([...new Set(data.ports.map(p=>p.label))].join(', ')||'none detected');
+      const needsConnections='Confirm pin-to-net connections, component values and IN, OUT and ground in the original source.';
+      $('#inspection-next').textContent=sourceType.startsWith('image/') ?
+        'A picture cannot confirm circuit connectivity. '+imageNext+' '+needsConnections+' '+nativeNext :
+        data.mode==='passive scan' && !$('#open-manual-review').hidden ?
+        'If every connection and value is legible, use Open Manual review below the uploaded file to confirm the supported passive drawing. Otherwise, confirm the source first. '+nativeNext :
+        'The candidates alone are not an exportable circuit. '+needsConnections+' '+nativeNext;
       save.hidden=$('#inspection-body').hidden=false;
       list();
       draw();
     } catch(error) {
-      if (request===pending) message.textContent='Inspection failed. '+error.message;
+      if (request===pending) {
+        message.textContent='Inspection failed. '+error.message;
+        if (rejected) message.textContent+=' '+(sourceType.startsWith('image/') ? imageNext :
+          'If a clearer drawing is unavailable, confirm connections in the original source.')+' '+nativeNext;
+      }
     } finally {
       if (request===pending) pending=null;
     }

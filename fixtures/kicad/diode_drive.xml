@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<export version="E">
+  <design>
+    <source>diode_drive.kicad_sch</source>
+    <tool>Eeschema 10.0.8</tool>
+    <sheet number="1" name="/" tstamps="/">
+      <title_block>
+        <title/>
+        <company/>
+        <rev/>
+        <date/>
+        <source>diode_drive.kicad_sch</source>
+        <comment number="1" value=""/>
+        <comment number="2" value=""/>
+        <comment number="3" value=""/>
+        <comment number="4" value=""/>
+        <comment number="5" value=""/>
+        <comment number="6" value=""/>
+        <comment number="7" value=""/>
+        <comment number="8" value=""/>
+        <comment number="9" value=""/>
+      </title_block>
+    </sheet>
+  </design>
+  <components>
+    <comp ref="D1">
+      <value>DNOM</value>
+      <fields>
+        <field name="C2DSP_IS">2n</field>
+        <field name="C2DSP_N">1.8</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Fixture" part="D" description=""/>
+      <property name="C2DSP_IS" value="2n"/>
+      <property name="C2DSP_N" value="1.8"/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="fixtures/kicad/diode_drive.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>f598f34a-8b91-4776-beb4-4eaa58c43bf5</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="D2">
+      <value>DNOM</value>
+      <fields>
+        <field name="C2DSP_IS">2n</field>
+        <field name="C2DSP_N">1.8</field>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Fixture" part="D" description=""/>
+      <property name="C2DSP_IS" value="2n"/>
+      <property name="C2DSP_N" value="1.8"/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="fixtures/kicad/diode_drive.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>619aaf56-b204-4ad5-8270-cebe47ee040a</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+    <comp ref="R1">
+      <value>4k7</value>
+      <fields>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <libsource lib="Fixture" part="R" description=""/>
+      <property name="Sheetname" value="Root"/>
+      <property name="Sheetfile" value="fixtures/kicad/diode_drive.kicad_sch"/>
+      <sheetpath names="/" tstamps="/"/>
+      <tstamps>dab0c14c-80e3-45cc-a85c-c1c0b1dfdf7f</tstamps>
+      <units>
+        <unit name="A">
+          <pins>
+            <pin num="1"/>
+            <pin num="2"/>
+          </pins>
+        </unit>
+      </units>
+    </comp>
+  </components>
+  <libparts>
+    <libpart lib="Fixture" part="D">
+      <fields>
+        <field name="Reference"/>
+        <field name="Value"/>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="K" type="passive"/>
+        <pin num="2" name="A" type="passive"/>
+      </pins>
+    </libpart>
+    <libpart lib="Fixture" part="R">
+      <fields>
+        <field name="Reference"/>
+        <field name="Value"/>
+        <field name="Footprint"/>
+        <field name="Datasheet"/>
+        <field name="Description"/>
+      </fields>
+      <pins>
+        <pin num="1" name="" type="passive"/>
+        <pin num="2" name="" type="passive"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <libraries/>
+  <nets>
+    <net code="1" name="/GND" class="Default">
+      <node ref="D1" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="D2" pin="2" pinfunction="A_2" pintype="passive"/>
+    </net>
+    <net code="2" name="/OUT" class="Default">
+      <node ref="D1" pin="2" pinfunction="A_2" pintype="passive"/>
+      <node ref="D2" pin="1" pinfunction="K_1" pintype="passive"/>
+      <node ref="R1" pin="2" pintype="passive"/>
+    </net>
+    <net code="3" name="IN" class="Default">
+      <node ref="R1" pin="1" pintype="passive"/>
+    </net>
+  </nets>
+</export>

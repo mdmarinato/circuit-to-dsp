@@ -4,6 +4,8 @@
 
 Barton Musical Circuits is the primary source for the Circuit2DSP conversion catalog. Pick individual modules from its master list, in any order, and create a record only when work starts. Other sources and the Monotron are secondary references. [Machine-readable catalog](../database/schematic-sources.json) · [Real-file intake checks](#real-file-intake-checks)
 
+See the [external research and test bank](source-test-bank.md) for verified case records and prototype gates.
+
 Start with native schematics when available. Link PDFs, photos and verified transcriptions to the same design and revision. For each collected item, record the source URL, source revision or archive date, SHA-256, format, author, reuse terms and the evidence for those terms. Keep an OCR transcript tied to its input image and record whether a person verified it.
 
 Entries marked `unreviewed` are links for consultation. Collection for republication or training requires an item-level rights review. Keep independently verified circuits and their derived renderings together when assigning training and evaluation splits.

@@ -1,0 +1,27 @@
+{
+  "scope": "owned_loaded_finite_inverting_amplifier_numeric_only",
+  "cli_status": "passed",
+  "kernel_sha256": "a31513eecd9d11b24070f0a807072c620613ef3720a0b18785ecef14dfc33a70",
+  "sample_rate_hz": 48000,
+  "bilinear_mapped_points": 64,
+  "loaded_dc_gain": -2.1680292208640584,
+  "compiled_vs_ngspice": {
+    "max_gain_db": 2.560922018741763e-08,
+    "rms_gain_db": 1.1073970639705084e-08,
+    "max_phase_deg": 2.300549547917837e-07,
+    "rms_phase_deg": 4.1034314773279475e-08
+  },
+  "analytic_vs_ngspice": {
+    "max_gain_db": 2.560410346589518e-08,
+    "rms_gain_db": 1.1071209919785663e-08,
+    "max_phase_deg": 2.3010030756110467e-07,
+    "rms_phase_deg": 4.103730132353002e-08
+  },
+  "ideal_vs_ngspice": {
+    "max_gain_db": 1.5374168774629027,
+    "rms_gain_db": 0.22046267305900114,
+    "max_phase_deg": 33.090221636072044,
+    "rms_phase_deg": 6.332910253211849
+  },
+  "hardware": "not_run"
+}

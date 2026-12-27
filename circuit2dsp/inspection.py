@@ -18,6 +18,7 @@ def inspect_drawing(data, number=1):
     digest = sha256(data).hexdigest()
     pages = 1
     report = None
+    feedback_image = None
     if data.startswith(b"%PDF"):
         with pdfplumber.open(BytesIO(data)) as pdf:
             pages = len(pdf.pages)
@@ -40,20 +41,36 @@ def inspect_drawing(data, number=1):
         with Image.open(BytesIO(data), formats=["PNG", "JPEG", "GIF"]) as src:
             if src.width * src.height > 20_000_000 or getattr(src, "n_frames", 1) != 1:
                 raise ValueError("Use one still image of up to 20 megapixels.")
+            if max(src.size) <= 2100:
+                rgba = ImageOps.exif_transpose(src).convert("RGBA")
+                feedback_image = Image.new("RGB", rgba.size, "white")
+                feedback_image.paste(rgba, mask=rgba.getchannel("A"))
             src.thumbnail((1200, 1200), Image.Resampling.LANCZOS)
             rgba = ImageOps.exif_transpose(src).convert("RGBA")
             image = Image.new("RGB", rgba.size, "white")
             image.paste(rgba, mask=rgba.getchannel("A"))
     if report is None:
+        from circuit2dsp.active_feedback import audit_feedback
         from circuit2dsp.inspection_raster import passive_evidence, raster_report
 
         if min(image.size) < 24:
             raise ValueError("Use a larger image of the circuit.")
+        feedback_image = feedback_image or image
+        feedback_size = feedback_image.size
+        feedback = audit_feedback(feedback_image)
         report = passive_evidence(image)
         if report is None:
             image.thumbnail((1200, 1200))
             report = raster_report(image)
         report["bounds"] = [0, 0, *image.size]
+        if feedback is not None:
+            def point(original):
+                return [round(p*new/old,3) for p,new,old in zip(original,image.size,feedback_size)]
+            feedback["path"] = [point(p) for p in feedback["path"]]
+            feedback["contacts"] = {role:point(p) for role,p in feedback["contacts"].items()}
+            rect = feedback["symbol_bounds"]
+            feedback["symbol_bounds"] = point(rect[:2])+point(rect[2:])
+            report["feedback_evidence"] = feedback
     assign_ports(report)
     if anchors := ac_anchor_hints(report):
         report["ac_anchor_hints"] = anchors

@@ -1,10 +1,11 @@
 """Exercise the pin audit even when KiCad is absent."""
 
+from copy import deepcopy
 import shutil
 import unittest
 
 from circuit2dsp.circuit_graph import parse_netlist
-from scripts.check_kicad_pins import ROOT, audit, compare, read_orcad
+from scripts.check_kicad_pins import ROOT, audit, compare, compare_behavioral, read_orcad
 
 
 ORCAD = """( { EESchema Netlist Version 1.1 created today }
@@ -64,10 +65,59 @@ class PinAuditTests(unittest.TestCase):
             with self.subTest(broken=broken), self.assertRaises(ValueError):
                 read_orcad(broken)
 
+    def test_behavioral_orcad_reader_requires_declared_numbered_contacts(self):
+        text = ORCAD.replace("R1", "B1").replace(
+            "D1 DSI\n  ( 1 /GND )\n  ( 2 /OUT )", "TP1 out\n  ( 1 /GND )"
+        )
+        reference = read_orcad(text, behavioral=True)
+        self.assertEqual(reference["B1"][1], {"1": "IN", "2": "/A"})
+        self.assertEqual(reference["TP1"][1], {"1": "/GND"})
+        for invalid in (
+            text.replace("TP1", "X1"),
+            text.replace("  ( 1 /GND )", "  ( 2 /GND )"),
+            text.replace("  ( 1 /GND )", "  ( 1 /GND )\n  ( 2 /OUT )"),
+            text.replace("  ( 2 /A )\n", ""),
+        ):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                read_orcad(invalid, behavioral=True)
+        with self.assertRaises(ValueError):
+            read_orcad(text)  # The generic passive reader still rejects this family.
+
+    def test_behavioral_audit_detects_pin_reversal_and_port_swap(self):
+        reference = {
+            "B1": ("Signed_output", {"1": "out", "2": "0"}),
+            "TP1": ("in", {"1": "in"}),
+            "TP2": ("out", {"1": "out"}),
+            "TP3": ("0", {"1": "0"}),
+        }
+        model = {
+            "native_pin_nets": {ref: dict(pins) for ref, (_, pins) in reference.items()},
+            "native_ports": {
+                net: {"reference": ref, "pin": "1", "role": role}
+                for net, ref, role in (("in", "TP1", "input"), ("out", "TP2", "output"),
+                                       ("0", "TP3", "return"))
+            },
+            "translated_netlist": "Projected behavioral model\nb1 out 0 v=v(in)\n.end\n",
+        }
+        compare_behavioral(model, reference, 5)
+        wrong_projection = {**model, "translated_netlist":
+                            model["translated_netlist"].replace("b1 out 0", "b1 0 out")}
+        with self.assertRaisesRegex(ValueError, "Translated behavioral"):
+            compare_behavioral(wrong_projection, reference, 5)
+        wrong_native = deepcopy(model)
+        wrong_native["native_pin_nets"]["B1"] = {"1": "0", "2": "out"}
+        with self.assertRaisesRegex(ValueError, "Native behavioral"):
+            compare_behavioral(wrong_native, reference, 5)
+        wrong_port = deepcopy(model)
+        wrong_port["native_ports"]["in"]["reference"] = "TP2"
+        with self.assertRaisesRegex(ValueError, "Behavioral port TP1"):
+            compare_behavioral(wrong_port, reference, 5)
+
     @unittest.skipUnless(shutil.which("kicad-cli"), "requires KiCad CLI")
     def test_bundled_schematics(self):
         paths = sorted((ROOT / "fixtures/kicad").glob("*.kicad_sch"))
-        self.assertTrue({"series_rlc_joined", "sallen_key_swapped", "rc"} <= {p.stem for p in paths})
+        self.assertTrue({"series_rlc_joined", "sallen_key_swapped", "rc",
+                         "feedforward_compressor", "two_reservoir_leveler"} <= {p.stem for p in paths})
         for path in paths:
             with self.subTest(path=path):
                 audit(path)

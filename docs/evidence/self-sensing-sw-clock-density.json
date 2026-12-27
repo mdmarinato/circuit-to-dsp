@@ -1,0 +1,470 @@
+{
+  "source_sha256": "a39f88eb62cd9e994acba310c56000217e0713633c7169535df76cd210271aef",
+  "host": {
+    "cpu_models": [
+      "AMD EPYC 9V74 80-Core Processor"
+    ],
+    "architecture": "x86_64",
+    "kernel_release": "6.18.64",
+    "allowed_logical_cpus": 9,
+    "cpu_affinity_pinned_by_harness": false,
+    "representative_cpu_frequency_khz": {
+      "base": null,
+      "reported_max": null
+    },
+    "representative_cpu_governor": null,
+    "monotonic_clock_resolution_s": 1e-09,
+    "thread_cpu_clock_resolution_s": 1e-09
+  },
+  "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+  "compile_profile": "-O2, same process, same binary, same steady reset/warmup",
+  "clocks": [
+    "CLOCK_MONOTONIC",
+    "CLOCK_THREAD_CPUTIME_ID"
+  ],
+  "rate_hz": 96000,
+  "block_frames": 64,
+  "group_calls": 16,
+  "repeat_groups": 750,
+  "warmup_blocks": 512,
+  "single_block_budget_us": 666.6666666666666,
+  "sixteen_block_budget_us": 10666.666666666666,
+  "bit_exact_output_comparison": "passed every group and warmup block",
+  "repeat_results": [
+    {
+      "within_group_per_call_sum": {
+        "wall": {
+          "p50_us": 331.97950000000003,
+          "p95_us": 383.1267999999999,
+          "p99_us": 486.65811999999977,
+          "p99_9_us": 2017.2687550004525,
+          "max_us": 5782.121,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 329.639,
+          "p95_us": 380.4747499999999,
+          "p99_us": 467.26752999999997,
+          "p99_9_us": 696.9675070000067,
+          "max_us": 751.837,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 5311.6,
+        "wall_p99_below_half_budget": true
+      },
+      "once_per_group": {
+        "wall": {
+          "p50_us": 328.054,
+          "p95_us": 371.04355,
+          "p99_us": 475.2860799999999,
+          "p99_9_us": 1751.1772340003208,
+          "max_us": 4421.163,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 327.798,
+          "p95_us": 370.25755,
+          "p99_us": 441.4968499999998,
+          "p99_9_us": 696.1684570000064,
+          "max_us": 749.877,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 4038.1319999999996,
+        "wall_p99_below_half_budget": true
+      },
+      "individual_overruns_observed_in_per_call_arm": {
+        "wall": 1,
+        "thread_cpu": 0
+      },
+      "per_call_arm_single_block_max_us": {
+        "wall": 5409.84,
+        "thread_cpu": 276.372
+      },
+      "groups_reaching_a_single_block_budget": {
+        "per_call_wall": 3,
+        "per_call_thread_cpu": 2,
+        "batch_wall": 4,
+        "batch_thread_cpu": 2
+      }
+    },
+    {
+      "within_group_per_call_sum": {
+        "wall": {
+          "p50_us": 344.593,
+          "p95_us": 456.15509999999995,
+          "p99_us": 667.28061,
+          "p99_9_us": 981.3844630000409,
+          "max_us": 1322.339,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 341.9705,
+          "p95_us": 450.5648,
+          "p99_us": 664.0573400000001,
+          "p99_9_us": 977.1568130000412,
+          "max_us": 1319.497,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 160.05400000000003,
+        "wall_p99_below_half_budget": true
+      },
+      "once_per_group": {
+        "wall": {
+          "p50_us": 340.52750000000003,
+          "p95_us": 467.0491499999999,
+          "p99_us": 686.01308,
+          "p99_9_us": 1654.1006400000263,
+          "max_us": 1873.288,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 340.212,
+          "p95_us": 459.9321499999999,
+          "p99_us": 678.1052199999999,
+          "p99_9_us": 1653.2251350000263,
+          "max_us": 1871.847,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 335.63,
+        "wall_p99_below_half_budget": true
+      },
+      "individual_overruns_observed_in_per_call_arm": {
+        "wall": 1,
+        "thread_cpu": 1
+      },
+      "per_call_arm_single_block_max_us": {
+        "wall": 1004.131,
+        "thread_cpu": 1003.654
+      },
+      "groups_reaching_a_single_block_budget": {
+        "per_call_wall": 9,
+        "per_call_thread_cpu": 7,
+        "batch_wall": 10,
+        "batch_thread_cpu": 9
+      }
+    },
+    {
+      "within_group_per_call_sum": {
+        "wall": {
+          "p50_us": 332.20000000000005,
+          "p95_us": 383.57404999999994,
+          "p99_us": 430.70092,
+          "p99_9_us": 572.7260030000067,
+          "max_us": 628.716,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 329.79650000000004,
+          "p95_us": 381.0395,
+          "p99_us": 427.58987,
+          "p99_9_us": 569.8895950000067,
+          "max_us": 625.574,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 20.846000000000004,
+        "wall_p99_below_half_budget": true
+      },
+      "once_per_group": {
+        "wall": {
+          "p50_us": 330.212,
+          "p95_us": 369.58405,
+          "p99_us": 432.6330699999998,
+          "p99_9_us": 779.4475040000852,
+          "max_us": 1488.379,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 329.771,
+          "p95_us": 369.18604999999997,
+          "p99_us": 432.1427599999998,
+          "p99_9_us": 778.8125890000852,
+          "max_us": 1487.995,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 15.899999999999977,
+        "wall_p99_below_half_budget": true
+      },
+      "individual_overruns_observed_in_per_call_arm": {
+        "wall": 0,
+        "thread_cpu": 0
+      },
+      "per_call_arm_single_block_max_us": {
+        "wall": 315.875,
+        "thread_cpu": 314.929
+      },
+      "groups_reaching_a_single_block_budget": {
+        "per_call_wall": 0,
+        "per_call_thread_cpu": 0,
+        "batch_wall": 1,
+        "batch_thread_cpu": 1
+      }
+    },
+    {
+      "within_group_per_call_sum": {
+        "wall": {
+          "p50_us": 340.97749999999996,
+          "p95_us": 406.00744999999995,
+          "p99_us": 485.6666499999999,
+          "p99_9_us": 663.7844180000095,
+          "max_us": 743.117,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 338.543,
+          "p95_us": 402.38759999999996,
+          "p99_us": 473.78270999999995,
+          "p99_9_us": 660.7703970000096,
+          "max_us": 739.9,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 134.41699999999997,
+        "wall_p99_below_half_budget": true
+      },
+      "once_per_group": {
+        "wall": {
+          "p50_us": 328.1535,
+          "p95_us": 392.61154999999997,
+          "p99_us": 459.18053999999995,
+          "p99_9_us": 623.4473910000048,
+          "max_us": 663.999,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 327.913,
+          "p95_us": 391.5655,
+          "p99_us": 455.81494999999995,
+          "p99_9_us": 553.7052310000066,
+          "max_us": 609.117,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 163.935,
+        "wall_p99_below_half_budget": true
+      },
+      "individual_overruns_observed_in_per_call_arm": {
+        "wall": 0,
+        "thread_cpu": 0
+      },
+      "per_call_arm_single_block_max_us": {
+        "wall": 327.343,
+        "thread_cpu": 326.646
+      },
+      "groups_reaching_a_single_block_budget": {
+        "per_call_wall": 1,
+        "per_call_thread_cpu": 1,
+        "batch_wall": 0,
+        "batch_thread_cpu": 0
+      }
+    },
+    {
+      "within_group_per_call_sum": {
+        "wall": {
+          "p50_us": 342.3755,
+          "p95_us": 457.17935,
+          "p99_us": 664.1944799999998,
+          "p99_9_us": 1935.163609000247,
+          "max_us": 3991.812,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 339.8325,
+          "p95_us": 453.54245,
+          "p99_us": 620.5695699999998,
+          "p99_9_us": 1234.8087870000008,
+          "max_us": 1242.701,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 3417.014,
+        "wall_p99_below_half_budget": true
+      },
+      "once_per_group": {
+        "wall": {
+          "p50_us": 338.1735,
+          "p95_us": 441.75164999999987,
+          "p99_us": 673.6363199999984,
+          "p99_9_us": 2477.4462070000027,
+          "max_us": 2500.633,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 337.858,
+          "p95_us": 435.99254999999994,
+          "p99_us": 673.0168899999983,
+          "p99_9_us": 2476.5429520000025,
+          "max_us": 2498.228,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 83.73400000000004,
+        "wall_p99_below_half_budget": true
+      },
+      "individual_overruns_observed_in_per_call_arm": {
+        "wall": 2,
+        "thread_cpu": 1
+      },
+      "per_call_arm_single_block_max_us": {
+        "wall": 3510.887,
+        "thread_cpu": 920.961
+      },
+      "groups_reaching_a_single_block_budget": {
+        "per_call_wall": 8,
+        "per_call_thread_cpu": 6,
+        "batch_wall": 8,
+        "batch_thread_cpu": 8
+      }
+    },
+    {
+      "within_group_per_call_sum": {
+        "wall": {
+          "p50_us": 330.7075,
+          "p95_us": 367.20599999999996,
+          "p99_us": 443.99602999999996,
+          "p99_9_us": 507.9780540000021,
+          "max_us": 525.62,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 328.09900000000005,
+          "p95_us": 364.71049999999997,
+          "p99_us": 441.3055,
+          "p99_9_us": 504.88073200000207,
+          "max_us": 521.907,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 15.298000000000002,
+        "wall_p99_below_half_budget": true
+      },
+      "once_per_group": {
+        "wall": {
+          "p50_us": 328.21900000000005,
+          "p95_us": 357.96155,
+          "p99_us": 424.00131,
+          "p99_9_us": 670.3930990000148,
+          "max_us": 793.865,
+          "over_budget": 0
+        },
+        "thread_cpu": {
+          "p50_us": 328.00300000000004,
+          "p95_us": 357.592,
+          "p99_us": 423.4714,
+          "p99_9_us": 669.4658750000148,
+          "max_us": 792.77,
+          "over_budget": 0
+        },
+        "over_budget_wall_only": 0,
+        "over_budget_cpu_only": 0,
+        "over_budget_both": 0,
+        "max_wall_minus_thread_cpu_us": 8.398000000000025,
+        "wall_p99_below_half_budget": true
+      },
+      "individual_overruns_observed_in_per_call_arm": {
+        "wall": 0,
+        "thread_cpu": 0
+      },
+      "per_call_arm_single_block_max_us": {
+        "wall": 163.947,
+        "thread_cpu": 163.534
+      },
+      "groups_reaching_a_single_block_budget": {
+        "per_call_wall": 0,
+        "per_call_thread_cpu": 0,
+        "batch_wall": 1,
+        "batch_thread_cpu": 1
+      }
+    }
+  ],
+  "pooled": {
+    "within_group_per_call_sum": {
+      "wall": {
+        "p50_us": 339.89099999999996,
+        "p95_us": 411.94210000000004,
+        "p99_us": 555.9033000000013,
+        "p99_9_us": 1187.7779330000194,
+        "max_us": 5782.121,
+        "over_budget": 0
+      },
+      "thread_cpu": {
+        "p50_us": 336.12649999999996,
+        "p95_us": 407.28565000000003,
+        "p99_us": 546.5829400000005,
+        "p99_9_us": 952.0914570000365,
+        "max_us": 1319.497,
+        "over_budget": 0
+      },
+      "over_budget_wall_only": 0,
+      "over_budget_cpu_only": 0,
+      "over_budget_both": 0,
+      "max_wall_minus_thread_cpu_us": 5311.6,
+      "wall_p99_below_half_budget": true
+    },
+    "once_per_group": {
+      "wall": {
+        "p50_us": 336.301,
+        "p95_us": 404.20505,
+        "p99_us": 569.6810200000003,
+        "p99_9_us": 1862.2635930000044,
+        "max_us": 4421.163,
+        "over_budget": 0
+      },
+      "thread_cpu": {
+        "p50_us": 335.99,
+        "p95_us": 400.7950000000001,
+        "p99_us": 550.6544300000005,
+        "p99_9_us": 1715.293122000055,
+        "max_us": 2498.228,
+        "over_budget": 0
+      },
+      "over_budget_wall_only": 0,
+      "over_budget_cpu_only": 0,
+      "over_budget_both": 0,
+      "max_wall_minus_thread_cpu_us": 4038.1319999999996,
+      "wall_p99_below_half_budget": true
+    },
+    "individual_overruns_observed_in_per_call_arm": {
+      "wall": 4,
+      "thread_cpu": 2
+    },
+    "per_call_arm_single_block_max_us": {
+      "wall": 5409.84,
+      "thread_cpu": 1003.654
+    },
+    "groups_reaching_a_single_block_budget": {
+      "per_call_wall": 21,
+      "per_call_thread_cpu": 16,
+      "batch_wall": 24,
+      "batch_thread_cpu": 21
+    }
+  },
+  "scope": "clock-density differentiation only; not a deadline qualification"
+}

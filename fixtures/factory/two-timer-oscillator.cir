@@ -1,0 +1,10 @@
+Original ideal two-timer oscillator, no physical 556 macromodel
+V1 vcc 0 5
+RA vcc discharge 10k
+RB discharge timing 22k
+CA timing 0 100n
+RP vcc pulse_timing 50k
+CP pulse_timing 0 100n
+Xclock vcc timing discharge clock vcc 0 C2D_ASTABLE
+Xpulse vcc pulse_timing clock out vcc 0 C2D_ONESHOT
+.end

@@ -1,0 +1,8 @@
+Original feed-forward audio compressor reference (not an optical hardware recreation)
+Brect rect 0 V=abs(v(in))
+Bcharge 0 env I=max(v(rect)-v(env),0)/10000
+Bdischarge env 0 I=max(v(env)-v(rect),0)/80000
+Cdet env 0 1u
+Bgain gain 0 V=exp(-0.75*ln(max(1,v(env)/0.25)))
+Bout out 0 V=v(in)*v(gain)
+.end

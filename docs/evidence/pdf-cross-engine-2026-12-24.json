@@ -1,0 +1,110 @@
+{
+  "complex_hierarchy": {
+    "clean": {
+      "compared_rows": 136,
+      "counts": {
+        "ambiguous": 0,
+        "matched": 132,
+        "mismatch": 0,
+        "missing": 4
+      },
+      "missing_sheets": [],
+      "pages": {
+        "/": 1,
+        "/ampli_ht_horizontal/": 3,
+        "/ampli_ht_vertical/": 2
+      },
+      "pdf_sha256": "008f6c018da46210b6041f238521f5d440171d809395fc6fb54af05d95ccea4c",
+      "xml_sha256": "f83068348325a3909a0d5fcf063efcd77bed3694d491fd9fd0584af824f3f6d0"
+    },
+    "no_middle": {
+      "compared_rows": 136,
+      "counts": {
+        "ambiguous": 0,
+        "matched": 76,
+        "mismatch": 0,
+        "missing": 60
+      },
+      "missing_sheets": [
+        "/ampli_ht_vertical/"
+      ],
+      "pages": {
+        "/": 1,
+        "/ampli_ht_horizontal/": 2
+      },
+      "pdf_sha256": "47d34ecb4ef0dfb4aa293e084c63cb473679ea76a93ee5fdfd96608308c0a57a",
+      "xml_sha256": "f83068348325a3909a0d5fcf063efcd77bed3694d491fd9fd0584af824f3f6d0"
+    },
+    "no_popups": {
+      "compared_rows": 136,
+      "counts": {
+        "ambiguous": 0,
+        "matched": 0,
+        "mismatch": 0,
+        "missing": 136
+      },
+      "missing_sheets": [],
+      "pages": {
+        "/": 1,
+        "/ampli_ht_horizontal/": 3,
+        "/ampli_ht_vertical/": 2
+      },
+      "pdf_sha256": "53d5a75d98bed1ff9aa3d312d09c0819470d3505423a60f5f645323553355bc5",
+      "xml_sha256": "f83068348325a3909a0d5fcf063efcd77bed3694d491fd9fd0584af824f3f6d0"
+    }
+  },
+  "flat_hierarchy": {
+    "clean": {
+      "compared_rows": 128,
+      "counts": {
+        "ambiguous": 0,
+        "matched": 126,
+        "mismatch": 0,
+        "missing": 2
+      },
+      "missing_sheets": [],
+      "pages": {
+        "/": 1,
+        "/pic_programmer/": 2,
+        "/sockets/": 3
+      },
+      "pdf_sha256": "d8326da675f22bc3afeeb91fdca1f2b4e561186edde1fc558771c357a98579a0",
+      "xml_sha256": "0e36508b22f9063098f67a09ad75bbba315037e05055877c4d1232bf08a1753d"
+    },
+    "no_middle": {
+      "compared_rows": 128,
+      "counts": {
+        "ambiguous": 0,
+        "matched": 16,
+        "mismatch": 0,
+        "missing": 112
+      },
+      "missing_sheets": [
+        "/pic_programmer/"
+      ],
+      "pages": {
+        "/": 1,
+        "/sockets/": 2
+      },
+      "pdf_sha256": "03956e4b5ad8e58d0def60c3defb356b1e0c9d39be07124220e1fbb7d94da29e",
+      "xml_sha256": "0e36508b22f9063098f67a09ad75bbba315037e05055877c4d1232bf08a1753d"
+    },
+    "no_popups": {
+      "compared_rows": 128,
+      "counts": {
+        "ambiguous": 0,
+        "matched": 0,
+        "mismatch": 0,
+        "missing": 128
+      },
+      "missing_sheets": [],
+      "pages": {
+        "/": 1,
+        "/pic_programmer/": 2,
+        "/sockets/": 3
+      },
+      "pdf_sha256": "bb67892872fc0708edde4cfc88a18899c656c16681a4bdd6fa97703601bb169f",
+      "xml_sha256": "0e36508b22f9063098f67a09ad75bbba315037e05055877c4d1232bf08a1753d"
+    }
+  }
+}

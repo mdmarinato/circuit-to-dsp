@@ -1,0 +1,8 @@
+Six element envelope slew with a quarter-power knee
+Btail output 0 V=v(magnitude)*v(multiplier)
+Bdamp storage 0 I=max(v(storage)-v(magnitude),0)/39000
+Cstore storage 0 2.2u
+Bcurve multiplier 0 V=exp(-0.6*ln(max(1,v(storage)/0.18)))
+Bcharge 0 storage I=max(v(magnitude)-v(storage),0)/6800
+Bpeak magnitude 0 V=abs(v(dry))
+.end

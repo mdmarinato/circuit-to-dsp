@@ -12,7 +12,7 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from circuit2dsp.converter import ROOT, analyze_netlist
-from circuit2vult.automatic import compare_graphs, convert, read_components
+from circuit2vult.automatic import compare_graphs, convert, read_components, read_graph
 from scripts.review_raster_rc import review_image
 
 CLI = ROOT / "circuit2vult/circuit2vult.py"
@@ -285,6 +285,29 @@ class AutomaticConversionTests(unittest.TestCase):
             report = convert(EXAMPLES / "vector_rc.pdf", self.out)
         self.assertEqual(report["status"], "failed")
         self.assertFalse(self.out.exists())
+
+    def test_scan_recognizes_the_exact_file_bytes_measured_by_hash(self):
+        image=self.work/"selected.JPG"
+        payload=b"original selected bytes"
+        image.write_bytes(payload)
+        allocated=[]
+        def recognize(source, evidence):
+            allocated.append(source)
+            image.write_bytes(b"concurrent adjustment")
+            self.assertEqual(source.suffix,".JPG")
+            self.assertEqual(sha256(source.read_bytes()).hexdigest(),evidence["pdf_sha256"])
+            self.assertEqual(source.read_bytes(),payload)
+            return {"draft_review":{"components":[
+                {"id":"R1","value":"10k","pins":[{"net":"IN"},{"net":"OUT"}]},
+                {"id":"C1","value":"100n","pins":[{"net":"OUT"},{"net":"GND"}]},
+            ]}}
+        with patch("circuit2vult.automatic.propose_scan",side_effect=recognize):
+            graph,kind=read_graph(image,payload,sha256(payload).hexdigest())
+        self.assertEqual(kind,"scan")
+        self.assertEqual(len(graph["components"]),2)
+        self.assertEqual(len(allocated),1)
+        self.assertNotEqual(image,allocated[0])
+        self.assertFalse(allocated[0].exists())
 
     def test_missing_opencv_explains_how_to_enable_scan_recognition(self):
         source = ROOT / "fixtures/raster/high_pass_scan.pdf"

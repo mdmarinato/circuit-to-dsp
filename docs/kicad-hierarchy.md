@@ -1,0 +1,47 @@
+# Inspect hierarchical KiCad connectivity
+
+Use the separate inspector on **populated version-E KiCad XML**. It prints
+the declared topology as JSON without flattening the circuit, producing a
+converter netlist, inferring electrical port roles, or generating DSP.
+
+```sh
+python -m circuit2vult.kicad_hierarchy /path/to/export.xml
+```
+
+Sheet instances retain their opaque ID paths even when the display names are
+the same. Each component must resolve to exactly one declared instance.
+KiCad net contacts use a global reference and a pin number; repeated
+references, missing active pin declarations and unbound/duplicate contacts
+are refused rather than guessed. Literal net codes remain distinct even
+when names repeat. A net marked `cross_instance` has contacts in more than one
+sheet instance; that does not identify whether the source used a global label,
+a hierarchical port or another wiring mechanism.
+
+A fresh KiCad 10.0.8 export of the [pinned Eddy Bergman VCO Maximus project](https://github.com/eddybergman-rgb/VCO-MAXIMUS/tree/5c6b168b16b86b67bf1f9d189a9a20048e8ccf2e)
+gave **four sheets, 114 components, 89 nets, 366 contacts and 21
+cross-instance nets** in the local inspector. Both default HTTP mounts still
+refused conversion intake. The [aggregate receipt](evidence/eddy-maximus-topology-2026-12-23.json)
+contains only counts and provenance; original assets are not redistributed.
+These are reported connections, not functional, hardware or signal validation.
+
+The [empty POLY555 export](poly555-intake.md) is still refused. The
+server-backed Studio now accepts a populated, validated hierarchy for
+**inspection only** and leaves the previous circuit active. An upload shows
+counts but does not bind ports, flatten the circuit, or generate DSP. For
+more detail, use the separate local report below. It includes original
+reference and net labels: inspect it before sharing.
+
+A stock `Mechanical:MountingHole` with an explicit empty pin declaration
+and a matching pinless library definition can appear in the component
+count, but no net may refer to it. This does not exempt arbitrary custom
+symbols or a mounting-hole pad from the numbered-pin checks. See the
+[side-by-side instrument checks](evidence/native-instrument-intake.md).
+
+To view the same report without reading JSON in an editor, save the CLI
+output to a file and open **Circuit library → Inspect KiCad report** in
+Studio. The viewer reads the file locally, lists sheet instances, and links
+each cross-instance net to its sheets. It can open offline with the rest
+of the standalone Studio. The 2 MiB viewer limit is separate from the CLI
+input limit. The viewer checks report consistency but does not authenticate
+the source digest or verify that the pictured hardware follows the report.
+Closing it leaves the current circuit untouched.

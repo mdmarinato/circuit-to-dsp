@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Authored minimal diagnostic fixture, not an operable timer circuit. -->
+<export>
+  <design><sheet number="1" name="/"/></design>
+  <components>
+    <comp ref="C1"><value>100n</value><libsource lib="Device" part="C_Polarized_US"/></comp>
+    <comp ref="U4"><value>LM555xN</value><libsource lib="Timer" part="LM555xN"/></comp>
+    <comp ref="U8"><value>LM555xN</value><libsource lib="Timer" part="LM555xN"/></comp>
+  </components>
+  <libparts>
+    <libpart lib="Timer" part="LM555xN">
+      <pins>
+        <pin num="1" name="GND" type="power_in"/>
+        <pin num="2" name="TR" type="input"/>
+        <pin num="3" name="Q" type="output"/>
+        <pin num="4" name="R" type="input"/>
+        <pin num="5" name="CV" type="input"/>
+        <pin num="6" name="THR" type="input"/>
+        <pin num="7" name="DIS" type="input"/>
+        <pin num="8" name="VCC" type="power_in"/>
+      </pins>
+    </libpart>
+  </libparts>
+  <nets>
+    <net name="/Q-TR">
+      <node ref="U4" pin="3" pinfunction="Q_3" pintype="output"/>
+      <node ref="U8" pin="2" pinfunction="TR_2" pintype="input"/>
+    </net>
+    <net name="/TIMING"><node ref="C1" pin="1" pintype="passive"/></net>
+    <net name="GND"><node ref="C1" pin="2" pintype="passive"/></net>
+  </nets>
+</export>

@@ -1,0 +1,61 @@
+{
+  "scope": "Diagnostic only; no connectivity or DSP",
+  "source_sha256": "c89144863f77482201de2af62c05250ff684a3b5d042e8ee10b9a651568d4428",
+  "variants": {
+    "clean": {
+      "independent_fields": {
+        "matched": 134,
+        "missing": 2
+      },
+      "independent_paths": {
+        "/": 1
+      },
+      "pdf_sha256": "5349dd844bbff8459fd625a9ed89bc47d3e4edb24d102f2138ed60bb433fa9fd",
+      "product": {
+        "connectivity_verified": false,
+        "counts": {
+          "ambiguous": 0,
+          "matched": 0,
+          "mismatch": 0,
+          "missing": 136
+        },
+        "export_ready": false,
+        "sheet_paths_seen": [],
+        "sheet_problems": [
+          {
+            "page": 1,
+            "reason": "missing_or_ambiguous_sheet"
+          }
+        ]
+      },
+      "xml_sha256": "b232f7ec58235415a604cad63b40c144f0f2d3cc5aab82ff016eeace1e8d43df"
+    },
+    "no_popups": {
+      "independent_fields": {
+        "missing": 136
+      },
+      "independent_paths": {
+        "/": 1
+      },
+      "pdf_sha256": "421add7a87b7282f5c5fd829b198807e9e80f6665f4c9f4d6836e7ff45e41d24",
+      "product": {
+        "connectivity_verified": false,
+        "counts": {
+          "ambiguous": 0,
+          "matched": 0,
+          "mismatch": 0,
+          "missing": 136
+        },
+        "export_ready": false,
+        "sheet_paths_seen": [],
+        "sheet_problems": [
+          {
+            "page": 1,
+            "reason": "missing_or_ambiguous_sheet"
+          }
+        ]
+      },
+      "xml_sha256": "b232f7ec58235415a604cad63b40c144f0f2d3cc5aab82ff016eeace1e8d43df"
+    }
+  }
+}

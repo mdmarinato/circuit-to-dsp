@@ -1,0 +1,34 @@
+{
+  "europi": {
+    "clean": {
+      "compared_rows": 182,
+      "counts": {
+        "ambiguous": 0,
+        "matched": 176,
+        "mismatch": 0,
+        "missing": 6
+      },
+      "missing_sheets": [],
+      "pages": {
+        "/": 1
+      },
+      "pdf_sha256": "debfe68164dad74aae119c9a4a9e0579edf4328db89b7f2ec535c99453a0195c",
+      "xml_sha256": "fca660061b003964d8a11d08e13986666bc962c02be1f15ee7a78d8e59aac64e"
+    },
+    "no_popups": {
+      "compared_rows": 182,
+      "counts": {
+        "ambiguous": 0,
+        "matched": 0,
+        "mismatch": 0,
+        "missing": 182
+      },
+      "missing_sheets": [],
+      "pages": {
+        "/": 1
+      },
+      "pdf_sha256": "9f60b89447819f447303576f81c66a3f6d25c5c0c13ee671bac2b4114781157a",
+      "xml_sha256": "fca660061b003964d8a11d08e13986666bc962c02be1f15ee7a78d8e59aac64e"
+    }
+  }
+}

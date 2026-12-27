@@ -1,0 +1,1 @@
+{"url":"https://raw.githubusercontent.com/fdamador/kronspice/713b66021dfbca32ce029eff2da0cd6f3b0fc31a/examples/switch_relaxation/relax.cir","sha256":"680365d2c4eb8ffe3003a4f062f0edcb4812971a49b173dfe0885de81f347eb4","expected_graph_status":422,"expected_download":false,"why":"unflattened authored deck contains two parameterized instances, not a single resolvable cell"}

@@ -1,0 +1,133 @@
+{
+  "scope": "owned_static_drive_offline_2x_numeric_experiment",
+  "reused_probes_not_holdout": true,
+  "rates_hz": [
+    48000,
+    96000,
+    3072000
+  ],
+  "interpolation_and_decimation": {
+    "taps_each": 255,
+    "kaiser_beta": 8.6,
+    "cutoff_hz": 24000.0,
+    "normalized_dc": 0.9999999999999999,
+    "coefficient_encoding": "IEEE binary64 big-endian",
+    "coefficient_sha256": "39214f17c122cc258de845ce1ec71e8addee9d65d5f239688603e13e4ed68b34",
+    "combined_fir_group_delay_host_frames": 127.0,
+    "estimated_fir_products_per_host_direct_after_zero_skipping": 510,
+    "adaa_evaluations_per_host": 2,
+    "runtime_benchmarked": false
+  },
+  "generated_c_sha256": "2cd9b828141c33d806158d39c901944aba7e100ba3845a51cbdacc399b95b8b8",
+  "runs": [
+    {
+      "hz": 12843.75,
+      "bin": 137,
+      "folded_bins": [
+        101,
+        173,
+        65,
+        209
+      ],
+      "fir_nominal_gain_db_one_pass": 8.841120924335658e-06,
+      "fir_image_gain_db_one_pass": -117.5374919123012,
+      "models": {
+        "no_adaa": {
+          "folded_dbc": -12.70139967680035,
+          "fundamental_loss_db": -1.4649943918022844e-05,
+          "folded_relative_reduction_db": 0.0,
+          "folded_absolute_reduction_db": 0.0
+        },
+        "adaa_1x": {
+          "folded_dbc": -30.843610588913872,
+          "fundamental_loss_db": 1.8255765636363122,
+          "folded_relative_reduction_db": 18.142210912113523,
+          "folded_absolute_reduction_db": 19.96780212569375
+        },
+        "adaa_2x": {
+          "folded_dbc": -56.91473585456991,
+          "fundamental_loss_db": 0.3771973064082209,
+          "folded_relative_reduction_db": 44.21333617776956,
+          "folded_absolute_reduction_db": 44.590548134121704
+        }
+      },
+      "gates": {
+        "folded_relative_reduction": true,
+        "fundamental_retention": true
+      }
+    },
+    {
+      "hz": 18656.25,
+      "bin": 199,
+      "folded_bins": [
+        85,
+        29,
+        143,
+        255
+      ],
+      "fir_nominal_gain_db_one_pass": -4.101663566456607e-05,
+      "fir_image_gain_db_one_pass": -103.0142491664894,
+      "models": {
+        "no_adaa": {
+          "folded_dbc": -12.7013996768003,
+          "fundamental_loss_db": -1.464994390066501e-05,
+          "folded_relative_reduction_db": 0.0,
+          "folded_absolute_reduction_db": 0.0
+        },
+        "adaa_1x": {
+          "folded_dbc": -14.454474037201084,
+          "fundamental_loss_db": 5.8081050876212705,
+          "folded_relative_reduction_db": 1.7530743604007846,
+          "folded_absolute_reduction_db": 7.561194097965954
+        },
+        "adaa_2x": {
+          "folded_dbc": -40.84722458718525,
+          "fundamental_loss_db": 0.8497214575419976,
+          "folded_relative_reduction_db": 28.145824910384952,
+          "folded_absolute_reduction_db": 28.99556101787085
+        }
+      },
+      "gates": {
+        "folded_relative_reduction": true,
+        "fundamental_retention": true
+      }
+    },
+    {
+      "hz": 21843.75,
+      "bin": 233,
+      "folded_bins": [
+        187,
+        141,
+        95,
+        49
+      ],
+      "fir_nominal_gain_db_one_pass": 0.00020517172386822402,
+      "fir_image_gain_db_one_pass": -93.44224256916223,
+      "models": {
+        "no_adaa": {
+          "folded_dbc": -12.701399676800511,
+          "fundamental_loss_db": -1.4649943881378525e-05,
+          "folded_relative_reduction_db": 0.0,
+          "folded_absolute_reduction_db": 0.0
+        },
+        "adaa_1x": {
+          "folded_dbc": -12.093693822798324,
+          "fundamental_loss_db": 12.945347948373179,
+          "folded_relative_reduction_db": -0.6077058540021874,
+          "folded_absolute_reduction_db": 12.33765674431487
+        },
+        "adaa_2x": {
+          "folded_dbc": -32.91765016290749,
+          "fundamental_loss_db": 1.2236398342915422,
+          "folded_relative_reduction_db": 20.21625048610698,
+          "folded_absolute_reduction_db": 21.439904970342404
+        }
+      },
+      "gates": {
+        "folded_relative_reduction": true,
+        "fundamental_retention": true
+      }
+    }
+  ],
+  "status": "matched"
+}

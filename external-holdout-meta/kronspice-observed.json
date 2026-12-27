@@ -1,0 +1,37 @@
+{
+  "freeze_sha256": "f748bd8e105695b960c85c0af8708c2eb07db09b033e6a02f28c3e88064c3e08",
+  "head": "48b404c57bf1ef63169af4f868c8cf55d0a04350",
+  "input_bytes": 577,
+  "license": "GPL-3.0-only OR LicenseRef-kronspice-Commercial",
+  "license_url": "https://github.com/fdamador/kronspice/blob/713b66021dfbca32ce029eff2da0cd6f3b0fc31a/LICENSE",
+  "checks": [
+    {
+      "mount": "",
+      "path": "/circuit-graph",
+      "status": 422,
+      "content_disposition": null,
+      "reason": "Expected exactly four components, one model, one transient card, and .end."
+    },
+    {
+      "mount": "",
+      "path": "/convert",
+      "status": 422,
+      "content_disposition": null,
+      "reason": "A native self-sensing switch is inspection-only; no DSP export is available."
+    },
+    {
+      "mount": "/circuit2vult",
+      "path": "/circuit-graph",
+      "status": 422,
+      "content_disposition": null,
+      "reason": "Expected exactly four components, one model, one transient card, and .end."
+    },
+    {
+      "mount": "/circuit2vult",
+      "path": "/convert",
+      "status": 422,
+      "content_disposition": null,
+      "reason": "A native self-sensing switch is inspection-only; no DSP export is available."
+    }
+  ]
+}

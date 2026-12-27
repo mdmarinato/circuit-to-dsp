@@ -1,0 +1,6 @@
+Unpowered symmetrical clamp with 6.8 k input ballast
+Dreturn out 0 JUNCTION
+Rlimit out in 6.8k
+.model JUNCTION D(N=1.55 IS=12n)
+Dforward out 0 JUNCTION
+.end

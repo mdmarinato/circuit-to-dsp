@@ -1,0 +1,6 @@
+Original static antiparallel drive stage at nominal 27 C
+Rfeed in out 4.7k
+Dhi out 0 DNOM
+Dlo 0 out DNOM
+.model DNOM D(IS=2n N=1.8)
+.end

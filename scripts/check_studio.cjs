@@ -513,7 +513,10 @@ async function main() {
       mimeType: "application/zip",
       buffer: Buffer.from("not a circuit"),
     });
-    await page.getByRole("status").filter({hasText: "Choose a PDF, PNG, JPEG, still GIF, Markdown or text netlist."}).waitFor();
+    await page.locator('#import-status[data-state="unsupported"]').waitFor();
+    const unsupportedFile = page.getByRole("status").filter({hasText: /Choose a PDF,.*KiCad XML, LTspice ASC or netlist text file/});
+    await unsupportedFile.waitFor();
+    assert.match(await page.locator("#msg").textContent(), /previous circuit remains active/i);
     await page.getByRole("button", {name: "Choose another file"}).waitFor();
     assert.equal(await page.locator("#net").inputValue(), originalNetlist);
     await page.click("#pre");
@@ -1044,6 +1047,13 @@ async function main() {
     await page.waitForFunction(()=>validation!==null);
     assert.deepEqual(await page.evaluate(()=>[validation.fidelity,validation.dc_points?.length]),["Passed",0]);
     assert.match(await page.innerText("#scope-note"),/Transient ramp/);
+    const rampGate = page.locator("#gates summary").filter({hasText:"Ramp agreement"});
+    assert.match(await rampGate.innerText(), /Ramp agreement\s*Passed/);
+    await rampGate.focus();
+    await page.keyboard.press("Enter");
+    assert.equal(await rampGate.locator("..").evaluate(el => el.open), true);
+    assert.match(await rampGate.locator("..").innerText(), /201-sample ramp from rest at 48 kHz.*browser vs compiled Vult only.*SPICE, zero-order hold \(ZOH\) and hardware not tested/);
+    assert.equal(await page.locator("#gates summary").filter({hasText:"Fidelity"}).count(), 0);
     const textCircuit = "R1 in out 10k\nC1 out 0 100n\n";
     for (const [name, data] of [
       ["example.txt", textCircuit],
@@ -1200,6 +1210,47 @@ async function main() {
     await page.locator("#graph-sources").getByText("PDF page 2 · line 3").waitFor({ state: "attached" });
     assert.deepEqual(await page.locator("#pdf-pages li").allTextContents(),
       ["Page 1 · Text only · selectable text", "Page 2 · Text only · selectable text"]);
+
+    const activeInspectionCircuit = () => page.evaluate(() => [
+      document.querySelector("#current").textContent, document.querySelector("#net").value,
+    ]);
+    const beforeInspection = await activeInspectionCircuit();
+    const inspectionConversions = [];
+    const onInspectionRequest = request => {
+      if (request.method() === "POST" && new URL(request.url()).pathname.endsWith("/convert"))
+        inspectionConversions.push(request.url());
+    };
+    page.on("request", onInspectionRequest);
+    try {
+      for (const [file, guidance] of [
+        ["fixtures/raster/and_gate.png", /For a board photo.*hidden traces/],
+        ["fixtures/raster/high_pass_scan.pdf", /use Open Manual review/],
+      ]) {
+        await page.locator("#file").setInputFiles(file);
+        await page.locator("#inspect-upload").click();
+        await page.locator("#inspection-next").getByText(guidance).waitFor();
+        assert.match(await page.locator("#inspection-next").textContent(), /verified KiCad XML or supported SPICE/);
+        const summary = await page.locator("#inspection-summary").textContent();
+        assert.match(summary, /Image-based candidates.*geometry groups.*detected gap candidates/);
+        assert.doesNotMatch(summary, /wire groups/);
+        if (/ · 0 detected gap candidates/.test(summary))
+          assert.match(summary, /No detected gaps does not verify continuity/);
+        assert.equal(await page.locator("#inspection-groups-label").textContent(), "Geometry groups");
+        const marks = page.getByRole("checkbox", {name:"Overlay markers", exact:true});
+        assert.ok(await marks.isChecked());
+        await marks.press("Space");
+        assert.ok(!(await marks.isChecked()));
+        await marks.press("Space");
+        await page.getByRole("img", {name:"Image with detected shape candidates", exact:true}).waitFor();
+        assert.match(await page.locator("#inspection-legend").textContent(), /not electrical connections/);
+        assert.deepEqual(await activeInspectionCircuit(), beforeInspection);
+        await page.locator("#close-inspection").press("Enter");
+        assert.equal(await page.evaluate(() => document.activeElement.id), "inspect-upload");
+      }
+      assert.deepEqual(inspectionConversions, []);
+    } finally {
+      page.off("request", onInspectionRequest);
+    }
 
     await page.locator("#file").setInputFiles({
       name: "mixed.pdf", mimeType: "application/pdf", buffer: Buffer.from(mixed_pdf, "base64"),

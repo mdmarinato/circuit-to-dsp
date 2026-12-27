@@ -1,0 +1,494 @@
+{
+  "target_sha": "9a140d2448d3c9bb0002d266bb0c35828f846aaa",
+  "super_synthesis_sha": "95bfdeef4712208439dd99124231f5c0bdf0751f",
+  "python": "3.12.16",
+  "pymupdf": "1.26.6",
+  "pillow": "13.0.0",
+  "visual": [
+    {
+      "id": "BMC055",
+      "family": "Sallen-Key VCF",
+      "manual_source": "https://www.bartonmusicalcircuits.com/skvcf/documentation.pdf",
+      "schematic_page": 2,
+      "physical_photo_xref": 35,
+      "photo_source": "https://www.bartonmusicalcircuits.com/skvcf/documentation.pdf",
+      "provenance_limit": "Embedded populated board, manual page 6, xref 35. Same manual; silkscreen revision not independently verified.",
+      "manual_sha256": "06828a851f0f6fe94585e790524c90373ffc9e717598b239562d9a19a5bf7e0f",
+      "photo_dimensions": [
+        1000,
+        839
+      ],
+      "schematic_pdf": {
+        "sha256": "f16e4aab1be2d0be21b3c2ca041b87d36964b7757b3f10f9c42159877d6c5e60",
+        "bytes": 1570743,
+        "intake": {
+          "http": 422,
+          "pages": [
+            {
+              "kind": "raster",
+              "vector_objects": 0,
+              "image_objects": 1
+            }
+          ],
+          "message": "Image-based schematic content needs review. Upload a supported vector PDF or provide a verified text netlist."
+        },
+        "review": {
+          "http": 200,
+          "status": "needs_review"
+        },
+        "convert": {
+          "http": 422,
+          "message": "Image-based schematic content needs review. Upload a supported vector PDF or provide a verified text netlist."
+        }
+      },
+      "board_photo": {
+        "sha256": "0489b6638d114ae469d705180da5985d8c70adcb4ff11aee4e24e9939d08c88d",
+        "bytes": 671363,
+        "intake": {
+          "http": 422,
+          "pages": [
+            {
+              "kind": "raster",
+              "vector_objects": 0,
+              "image_objects": 1
+            }
+          ],
+          "message": "Image-based schematic content needs review. For a board photo, use the schematic or a verified netlist."
+        },
+        "review": {
+          "http": 422,
+          "message": "Crop the image to one clearly visible circuit."
+        },
+        "convert": {
+          "http": 422,
+          "message": "Image-based schematic content needs review. For a board photo, use the schematic or a verified netlist."
+        }
+      },
+      "schematic_pdf_1100": {
+        "sha256": "3a011de87e9f5b53138f3041a6cfb8b09a6005117243ed29ba3cf9b5f44c449a",
+        "bytes": 106860,
+        "intake": {
+          "http": 422,
+          "pages": [
+            {
+              "kind": "raster",
+              "vector_objects": 0,
+              "image_objects": 1
+            }
+          ],
+          "message": "Image-based schematic content needs review. Upload a supported vector PDF or provide a verified text netlist."
+        },
+        "review": {
+          "http": 200,
+          "status": "needs_review"
+        },
+        "convert": {
+          "http": 422,
+          "message": "Image-based schematic content needs review. Upload a supported vector PDF or provide a verified text netlist."
+        }
+      },
+      "board_photo_1100": {
+        "sha256": "30cea495aba9abb4e695e74c7c028fab90b68691a595d5e7390f05948879fa8c",
+        "bytes": 1377682,
+        "intake": {
+          "http": 422,
+          "pages": [
+            {
+              "kind": "raster",
+              "vector_objects": 0,
+              "image_objects": 1
+            }
+          ],
+          "message": "Image-based schematic content needs review. For a board photo, use the schematic or a verified netlist."
+        },
+        "review": {
+          "http": 200,
+          "status": "needs_review"
+        },
+        "convert": {
+          "http": 422,
+          "message": "Image-based schematic content needs review. For a board photo, use the schematic or a verified netlist."
+        }
+      }
+    },
+    {
+      "id": "BMC108",
+      "family": "MIDI to CV",
+      "manual_source": "https://www.bartonmusicalcircuits.com/midi2cv/documentation.pdf",
+      "schematic_page": 4,
+      "physical_photo_xref": 38,
+      "photo_source": "https://www.bartonmusicalcircuits.com/midi2cv/documentation.pdf",
+      "provenance_limit": "Embedded wired board, manual page 7, xref 38. Firmware is required to reproduce behavior.",
+      "manual_sha256": "b4705c2da290f9a8e364a0516e82da7bc700198490a1ea4f9dc263f6280d5025",
+      "photo_dimensions": [
+        1706,
+        988
+      ],
+      "schematic_pdf": {
+        "sha256": "dff0d39c1697f71020395fdf556b9ab3f2d300f85351972a5e6db7b8f842cd68",
+        "bytes": 1527734,
+        "intake": {
+          "http": 422,
+          "pages": [
+            {
+              "kind": "raster",
+              "vector_objects": 0,
+              "image_objects": 1
+            }
+          ],
+          "message": "Image-based schematic content needs review. Upload a supported vector PDF or provide a verified text netlist."
+        },
+        "review": {
+          "http": 200,
+          "status": "needs_review"
+        },
+        "convert": {
+          "http": 422,
+          "message": "Image-based schematic content needs review. Upload a supported vector PDF or provide a verified text netlist."
+        }
+      },
+      "board_photo": {
+        "sha256": "1645144b1d9692d1af567bf330e26d2082b07764a9b86bf54f1c82723711586f",
+        "bytes": 519029,
+        "intake": {
+          "http": 422,
+          "pages": [
+            {
+              "kind": "raster",
+              "vector_objects": 0,
+              "image_objects": 1
+            }
+          ],
+          "message": "Image-based schematic content needs review. For a board photo, use the schematic or a verified netlist."
+        },
+        "review": {
+          "http": 422,
+          "message": "Crop the image to one clearly visible circuit."
+        },
+        "convert": {
+          "http": 422,
+          "message": "Image-based schematic content needs review. For a board photo, use the schematic or a verified netlist."
+        }
+      },
+      "schematic_pdf_1100": {
+        "sha256": "74db4c3200e1d5f1ad8b2965b4a9f737aadfb843e0eab35b8398aa4134d9950a",
+        "bytes": 67102,
+        "intake": {
+          "http": 422,
+          "pages": [
+            {
+              "kind": "raster",
+              "vector_objects": 0,
+              "image_objects": 1
+            }
+          ],
+          "message": "Image-based schematic content needs review. Upload a supported vector PDF or provide a verified text netlist."
+        },
+        "review": {
+          "http": 200,
+          "status": "needs_review"
+        },
+        "convert": {
+          "http": 422,
+          "message": "Image-based schematic content needs review. Upload a supported vector PDF or provide a verified text netlist."
+        }
+      },
+      "board_photo_1100": {
+        "sha256": "9fa979c14c2cc0c78387feaaf713f201e0c9701b9040e3ee099a18502a685068",
+        "bytes": 1169575,
+        "intake": {
+          "http": 422,
+          "pages": [
+            {
+              "kind": "raster",
+              "vector_objects": 0,
+              "image_objects": 1
+            }
+          ],
+          "message": "Image-based schematic content needs review. For a board photo, use the schematic or a verified netlist."
+        },
+        "review": {
+          "http": 422,
+          "message": "Crop the image to one clearly visible circuit."
+        },
+        "convert": {
+          "http": 422,
+          "message": "Image-based schematic content needs review. For a board photo, use the schematic or a verified netlist."
+        }
+      }
+    },
+    {
+      "id": "MFOS-alien-screamer",
+      "family": "Noise-box synth",
+      "manual_source": "https://musicfromouterspace.com/analogsynth_new/ALIENSCREAMER/pdf/alienscreamer_schem.pdf",
+      "schematic_page": 1,
+      "physical_photo_xref": null,
+      "photo_source": "https://musicfromouterspace.com/analogsynth_new/ALIENSCREAMER/images/pcbmount1.jpg",
+      "provenance_limit": "Author's bare PCB bolted to the faceplate (pcbmount1.jpg); no independently verified fabrication revision.",
+      "manual_sha256": "eb11440ccf2df0b64460e00e31101fd2ad0ec5a6758a646d506f40c271a0f588",
+      "photo_dimensions": [
+        600,
+        386
+      ],
+      "schematic_pdf": {
+        "sha256": "73eeed7ef54276a8d96e264e36fa934f504cc45f255f9396b4361fd1e7487df9",
+        "bytes": 13093,
+        "intake": {
+          "http": 422,
+          "pages": [
+            {
+              "kind": "vector",
+              "vector_objects": 725,
+              "image_objects": 0
+            }
+          ],
+          "message": "Vector RC drawing: unsupported diagonal or zero-length wire."
+        },
+        "review": {
+          "http": 200,
+          "status": "needs_review"
+        },
+        "convert": {
+          "http": 422,
+          "message": "Vector RC drawing: unsupported diagonal or zero-length wire."
+        }
+      },
+      "board_photo": {
+        "sha256": "5d3b5e957c8e9ede177546649b71ed0a11826de34d5bf186fa3c6ad80c293092",
+        "bytes": 41995,
+        "intake": {
+          "http": 422,
+          "pages": [
+            {
+              "kind": "raster",
+              "vector_objects": 0,
+              "image_objects": 1
+            }
+          ],
+          "message": "Image-based schematic content needs review. For a board photo, use the schematic or a verified netlist."
+        },
+        "review": {
+          "http": 200,
+          "status": "needs_review"
+        },
+        "convert": {
+          "http": 422,
+          "message": "Image-based schematic content needs review. For a board photo, use the schematic or a verified netlist."
+        }
+      },
+      "schematic_pdf_1100": {
+        "sha256": "3994470c33b21dd6d4acd08fc223f0887bfdabafe315d623f1a7b4abbbd5b207",
+        "bytes": 115163,
+        "intake": {
+          "http": 422,
+          "pages": [
+            {
+              "kind": "raster",
+              "vector_objects": 0,
+              "image_objects": 1
+            }
+          ],
+          "message": "Image-based schematic content needs review. Upload a supported vector PDF or provide a verified text netlist."
+        },
+        "review": {
+          "http": 200,
+          "status": "needs_review"
+        },
+        "convert": {
+          "http": 422,
+          "message": "Image-based schematic content needs review. Upload a supported vector PDF or provide a verified text netlist."
+        }
+      },
+      "board_photo_1100": {
+        "sha256": "29c9829508c7d6855f03002d6d327212c5adfa5084be68effc68add5dfa1e2b3",
+        "bytes": 317721,
+        "intake": {
+          "http": 422,
+          "pages": [
+            {
+              "kind": "raster",
+              "vector_objects": 0,
+              "image_objects": 1
+            }
+          ],
+          "message": "Image-based schematic content needs review. For a board photo, use the schematic or a verified netlist."
+        },
+        "review": {
+          "http": 200,
+          "status": "needs_review"
+        },
+        "convert": {
+          "http": 422,
+          "message": "Image-based schematic content needs review. For a board photo, use the schematic or a verified netlist."
+        }
+      }
+    }
+  ],
+  "native_vs_pdf": [
+    {
+      "module": "EG",
+      "diptrace_file": "Production Modules/EG/diptrace/EG_REV1.dch",
+      "native_diptrace": {
+        "sha256": "c13ee655efd25f7785c7c6c15039fa9a749ebc39bf1109efcbc9a9139ac4e1d8",
+        "bytes": 1029503,
+        "intake": {
+          "http": 422,
+          "message": "The PDF is invalid, encrypted, or unreadable."
+        },
+        "convert": {
+          "http": 422,
+          "message": "The PDF is invalid, encrypted, or unreadable."
+        }
+      },
+      "author_pdf": {
+        "sha256": "c3b38ccdc8a0e9f9eeb71ad76203246c7ab4402f6a0ecaa809e282ec409e78f1",
+        "bytes": 133928,
+        "intake": {
+          "http": 422,
+          "pages": [
+            {
+              "kind": "vector",
+              "vector_objects": 2283,
+              "image_objects": 0
+            },
+            {
+              "kind": "vector",
+              "vector_objects": 935,
+              "image_objects": 0
+            }
+          ],
+          "message": "Use a supported vector drawing or one selectable .netlist block."
+        },
+        "review": {
+          "http": 200,
+          "status": "needs_review"
+        },
+        "convert": {
+          "http": 422,
+          "message": "Unrecognized schematic. Use a supported vector drawing or include one selectable .netlist block."
+        }
+      }
+    },
+    {
+      "module": "TVCA",
+      "diptrace_file": "Production Modules/TVCA/diptrace/TVCA_REV3.dch",
+      "native_diptrace": {
+        "sha256": "c9bb68424240358bba38f712b8cf1ce39d360c38919023106315969794f2f0aa",
+        "bytes": 324297,
+        "intake": {
+          "http": 422,
+          "message": "The PDF is invalid, encrypted, or unreadable."
+        },
+        "convert": {
+          "http": 422,
+          "message": "The PDF is invalid, encrypted, or unreadable."
+        }
+      },
+      "author_pdf": {
+        "sha256": "bc87d634c89e7e83ce04dba770b48e4a417a1a4487d070c863b82629ae444fc6",
+        "bytes": 94623,
+        "intake": {
+          "http": 422,
+          "pages": [
+            {
+              "kind": "vector",
+              "vector_objects": 1315,
+              "image_objects": 0
+            }
+          ],
+          "message": "Vector RC drawing: unsupported diagonal or zero-length wire."
+        },
+        "review": {
+          "http": 200,
+          "status": "needs_review"
+        },
+        "convert": {
+          "http": 422,
+          "message": "Vector RC drawing: unsupported diagonal or zero-length wire."
+        }
+      }
+    },
+    {
+      "module": "2OPFM",
+      "diptrace_file": "Production Modules/2OPFM/diptrace/2OPFM_REV5.dch",
+      "native_diptrace": {
+        "sha256": "9bf5eb0d00a60b0246358d72ff44a737fff5048e0d50e9dd82f0f0cdd0130e2e",
+        "bytes": 598758,
+        "intake": {
+          "http": 422,
+          "message": "The PDF is invalid, encrypted, or unreadable."
+        },
+        "convert": {
+          "http": 422,
+          "message": "The PDF is invalid, encrypted, or unreadable."
+        }
+      },
+      "author_pdf": {
+        "sha256": "1f18e4302ca8268317972c86465e599358bd12c15f2bdc1116d6143993a1c4ec",
+        "bytes": 727688,
+        "intake": {
+          "http": 422,
+          "pages": [
+            {
+              "kind": "vector",
+              "vector_objects": 6102,
+              "image_objects": 0
+            },
+            {
+              "kind": "vector",
+              "vector_objects": 6846,
+              "image_objects": 0
+            }
+          ],
+          "message": "Use a supported vector drawing or one selectable .netlist block."
+        },
+        "review": {
+          "http": 200,
+          "status": "needs_review"
+        },
+        "convert": {
+          "http": 422,
+          "message": "Unrecognized schematic. Use a supported vector drawing or include one selectable .netlist block."
+        }
+      }
+    }
+  ],
+  "synthetic_pdf_control": {
+    "sha256": "951e3ab954aed81552011356733335120484a5387abbe5782357dbc433e8e68a",
+    "bytes": 7814,
+    "intake": {
+      "http": 200,
+      "pages": [
+        {
+          "kind": "vector",
+          "vector_objects": 192,
+          "image_objects": 0
+        }
+      ],
+      "graph_parts": 2
+    },
+    "review": {
+      "http": 200,
+      "status": "needs_review"
+    },
+    "convert": {
+      "http": 200,
+      "sha256": "3aa57486aafd3690c2fc8b6a9ba6e1d2b4afc40918acd277a8cc7ee6d64ec4be",
+      "bytes": 528
+    }
+  },
+  "native_xml_control": {
+    "intake": {
+      "http": 200,
+      "kind": "generated_drive",
+      "native_topology": {
+        "components": 3,
+        "nets": 3,
+        "pin_contacts": 6,
+        "source_sha256": "d524e4b3500f06e491b3a5ee87a0dc82844763f9ceee0d7a9815ca7abba29322"
+      },
+      "c_sha256": "2cd9b828141c33d806158d39c901944aba7e100ba3845a51cbdacc399b95b8b8"
+    },
+    "sha256": "d524e4b3500f06e491b3a5ee87a0dc82844763f9ceee0d7a9815ca7abba29322"
+  }
+}

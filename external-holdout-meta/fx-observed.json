@@ -1,0 +1,161 @@
+{
+  "preview_head": "fcafd037cf8d3b11f841ff58095abe9162c2af29",
+  "frozen_manifest_sha256": "9013c9e297f719577750a2116707315d6a6d806f44d433a8c3f24455f7c99e50",
+  "observed_at": "2026-12-24T02:34:03.705298+00:00",
+  "rows": [
+    {
+      "id": "filt-hipass-l",
+      "mount": "/",
+      "graph_status": 200,
+      "convert_status": 200,
+      "mime_type": "text/plain; charset=utf-8",
+      "graph_kinds": {
+        "r": 1,
+        "l": 1
+      },
+      "expected_graph_kinds": {
+        "r": 1,
+        "l": 1
+      },
+      "pin_value_match": true,
+      "vult_source_sha256": "98ea30383d6361d2a4f3c6deae821ee5089600b955f038fa141f8708d7262419",
+      "compiled_js_sha256": "3e113c30277111844fba60e1eb91db7d6e8437314ae7290cf4f97956c0563ed7",
+      "sample_8191_tail": 9.292070996686006e-214,
+      "impulse_samples": 65536,
+      "max_tail_last_512": 0.0,
+      "max_gain_error_db": 1.4281908988778014e-11,
+      "max_phase_error_deg": 4.718003765447065e-11,
+      "frequency_spots": 8,
+      "scope": "passed"
+    },
+    {
+      "id": "filt-lopass-l",
+      "mount": "/",
+      "graph_status": 200,
+      "convert_status": 200,
+      "mime_type": "text/plain; charset=utf-8",
+      "graph_kinds": {
+        "r": 1,
+        "l": 1
+      },
+      "expected_graph_kinds": {
+        "l": 1,
+        "r": 1
+      },
+      "pin_value_match": true,
+      "vult_source_sha256": "d48ac6a32ae47775a827832e4d5c9634a8b4a051870789c12c3d6e156d7e3031",
+      "compiled_js_sha256": "218216552b0a1527594aa17e4dcf5d9ab677be333babff3b7f588b85bbb79f5b",
+      "sample_8191_tail": 2.601440401109493e-42,
+      "impulse_samples": 65536,
+      "max_tail_last_512": 2.70255e-317,
+      "max_gain_error_db": 2.441946089781766e-10,
+      "max_phase_error_deg": 8.615756996732671e-10,
+      "frequency_spots": 8,
+      "scope": "passed"
+    },
+    {
+      "id": "notch",
+      "mount": "/",
+      "graph_status": 200,
+      "convert_status": 200,
+      "mime_type": "text/plain; charset=utf-8",
+      "graph_kinds": {
+        "l": 1,
+        "c": 1,
+        "r": 1
+      },
+      "expected_graph_kinds": {
+        "r": 1,
+        "l": 1,
+        "c": 1
+      },
+      "pin_value_match": true,
+      "vult_source_sha256": "7bd5a8a53fda176412f5a197710ba7dd38e0e82e5ed175b534ea0f2c9d71fcad",
+      "compiled_js_sha256": "094bf9efbf9ffc8f0dc12d7d342dd7f08362fbe2a311746fd6566e90ef2c00e0",
+      "sample_8191_tail": 7.811396272528182e-11,
+      "impulse_samples": 65536,
+      "max_tail_last_512": 3.6372269132647715e-62,
+      "max_gain_error_db": 2.340900806530044e-08,
+      "max_phase_error_deg": 6.424634648283245e-06,
+      "frequency_spots": 8,
+      "scope": "passed"
+    },
+    {
+      "id": "filt-hipass-l",
+      "mount": "/circuit2vult",
+      "graph_status": 200,
+      "convert_status": 200,
+      "mime_type": "text/plain; charset=utf-8",
+      "graph_kinds": {
+        "r": 1,
+        "l": 1
+      },
+      "expected_graph_kinds": {
+        "r": 1,
+        "l": 1
+      },
+      "pin_value_match": true,
+      "vult_source_sha256": "98ea30383d6361d2a4f3c6deae821ee5089600b955f038fa141f8708d7262419",
+      "compiled_js_sha256": "3e113c30277111844fba60e1eb91db7d6e8437314ae7290cf4f97956c0563ed7",
+      "sample_8191_tail": 9.292070996686006e-214,
+      "impulse_samples": 65536,
+      "max_tail_last_512": 0.0,
+      "max_gain_error_db": 1.4281908988778014e-11,
+      "max_phase_error_deg": 4.718003765447065e-11,
+      "frequency_spots": 8,
+      "scope": "passed"
+    },
+    {
+      "id": "filt-lopass-l",
+      "mount": "/circuit2vult",
+      "graph_status": 200,
+      "convert_status": 200,
+      "mime_type": "text/plain; charset=utf-8",
+      "graph_kinds": {
+        "r": 1,
+        "l": 1
+      },
+      "expected_graph_kinds": {
+        "l": 1,
+        "r": 1
+      },
+      "pin_value_match": true,
+      "vult_source_sha256": "d48ac6a32ae47775a827832e4d5c9634a8b4a051870789c12c3d6e156d7e3031",
+      "compiled_js_sha256": "218216552b0a1527594aa17e4dcf5d9ab677be333babff3b7f588b85bbb79f5b",
+      "sample_8191_tail": 2.601440401109493e-42,
+      "impulse_samples": 65536,
+      "max_tail_last_512": 2.70255e-317,
+      "max_gain_error_db": 2.441946089781766e-10,
+      "max_phase_error_deg": 8.615756996732671e-10,
+      "frequency_spots": 8,
+      "scope": "passed"
+    },
+    {
+      "id": "notch",
+      "mount": "/circuit2vult",
+      "graph_status": 200,
+      "convert_status": 200,
+      "mime_type": "text/plain; charset=utf-8",
+      "graph_kinds": {
+        "l": 1,
+        "c": 1,
+        "r": 1
+      },
+      "expected_graph_kinds": {
+        "r": 1,
+        "l": 1,
+        "c": 1
+      },
+      "pin_value_match": true,
+      "vult_source_sha256": "7bd5a8a53fda176412f5a197710ba7dd38e0e82e5ed175b534ea0f2c9d71fcad",
+      "compiled_js_sha256": "094bf9efbf9ffc8f0dc12d7d342dd7f08362fbe2a311746fd6566e90ef2c00e0",
+      "sample_8191_tail": 7.811396272528182e-11,
+      "impulse_samples": 65536,
+      "max_tail_last_512": 3.6372269132647715e-62,
+      "max_gain_error_db": 2.340900806530044e-08,
+      "max_phase_error_deg": 6.424634648283245e-06,
+      "frequency_spots": 8,
+      "scope": "passed"
+    }
+  ]
+}
