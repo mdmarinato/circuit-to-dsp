@@ -1,6 +1,6 @@
 # Circuit2DSP
 
-**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download 0.10.0](https://github.com/mdmarinato/circuit-to-dsp/releases/tag/v0.10.0)** · [ZIP](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0/circuit2dsp-0.10.0.zip) · [Source archive](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0/circuit2dsp-0.10.0.tar.gz) · [Release notes](https://github.com/mdmarinato/circuit-to-dsp/releases/tag/v0.10.0) · [Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0/SHA256SUMS.txt)
+**[Open Studio](https://circuit2dsp.mdmarinato.dpdns.org/)** · **[Download 0.10.1](https://github.com/mdmarinato/circuit-to-dsp/releases/tag/v0.10.1)** · [ZIP](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.1/circuit2dsp-0.10.1.zip) · [Source archive](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.1/circuit2dsp-0.10.1.tar.gz) · [Release notes](https://github.com/mdmarinato/circuit-to-dsp/releases/tag/v0.10.1) · [Install and verify](docs/install.md) · [SHA-256](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.1/SHA256SUMS.txt)
 
 [![Checks](https://github.com/mdmarinato/circuit-to-dsp/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/mdmarinato/circuit-to-dsp/actions/workflows/check.yml)
 [![Latest release](https://img.shields.io/github/v/release/mdmarinato/circuit-to-dsp?label=version)](https://github.com/mdmarinato/circuit-to-dsp/releases/latest)
@@ -14,7 +14,7 @@ Turn electronic schematics and netlists into playable audio DSP. Explore a circu
 
 Open **Circuit library → Filters → RC low-pass**, press **Listen**, and move the R1 slider. For private designs, [run Studio locally](docs/install.md#run-locally); online conversion sends the submitted design to the server.
 
-**Development checkout** · Open **Circuit library → Parts planner** to [compare parts with circuit models](docs/stock.md). Drop a CSV into the running Studio, or review one close-up at a time. This feature is ahead of the 0.10.0 download.
+**Parts planner** · Open **Circuit library → Parts planner** to [compare parts with circuit models](docs/stock.md). Drop a CSV into the running Studio, or review one close-up at a time.
 
 ## Workflow
 

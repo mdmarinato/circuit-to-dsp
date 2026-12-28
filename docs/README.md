@@ -2,7 +2,7 @@
 
 ## Use Studio
 
-[Try the audio controls](install.md#try-the-audio-controls) · [What changed in 0.10.0](../downloads/v0.10.0/README.md)
+[Try the audio controls](install.md#try-the-audio-controls) · [What changed in 0.10.1](../downloads/v0.10.1/README.md)
 
 - [Install and verify](install.md) covers the packaged source, checksums and local setup.
 - [Parts planner](stock.md) compares a temporary inventory with circuit requirements in the development checkout.
@@ -40,4 +40,4 @@
 - [Security and privacy](../.github/SECURITY.md) covers uploads and responsible reporting.
 - [Licenses and credits](licenses.md) identifies third-party dependencies and their terms.
 
-[Changelog](../CHANGELOG.md) · [Release 0.10.0](../downloads/v0.10.0/README.md) · [Circuit2DSP home](../README.md)
+[Changelog](../CHANGELOG.md) · [Release 0.10.1](../downloads/v0.10.1/README.md) · [Circuit2DSP home](../README.md)

@@ -2,7 +2,7 @@
 
 [Studio](https://circuit2dsp.mdmarinato.dpdns.org/) · [Install and verify](docs/install.md) · [Roadmap](docs/roadmap.md)
 
-## Unreleased
+## 0.10.1
 
 - Compare a reviewed parts list with library models. Import CSV or text, read printed lists, and review individual component photos before counting them. See the [Parts planner](docs/stock.md) for limitations and private evaluation.
 - Read leading and trailing resistor decimal markers and skip incompatible captions when inspecting nearby parts.
