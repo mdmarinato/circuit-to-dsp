@@ -90,6 +90,8 @@ Keep the report with the export. The component netlist alone does not encode the
 
 ### Native KiCad input and reference checks
 
+To reproduce the full CI pin checks, run `kicad-cli version` and confirm the output starts with `10.` before running `make verify`. KiCad 9.0.2 can import individual schematics but produced pin validation errors on the timer pair fixture during local verification.
+
 The local CLI accepts a trusted, self-contained single-sheet `.kicad_sch` file with `kicad-cli` on PATH (tested with KiCad 9.0.2). You can also use a KiCad XML netlist exported with `kicad-cli sch export netlist --format kicadxml -o circuit.xml circuit.kicad_sch`. Reading that XML needs no local KiCad installation.
 
 ```sh
