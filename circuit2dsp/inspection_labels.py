@@ -41,7 +41,11 @@ def value_si(text, kind):
     token = text.replace(",", ".")
     if re.fullmatch(r"\d+(?:\.\d+)?M", token):
         return None  # Schematic shorthand and SPICE disagree about M.
-    token = normalize_literal(token, UNITS[kind])
+    try:
+        token = normalize_literal(token, UNITS[kind])
+    except ValueError:
+        # A nearby caption can belong to another component type.
+        return None
     match = re.fullmatch(r"(\d+(?:\.\d+)?|\.\d+)(meg|[gkmunp]?)", token)
     if match:
         value = float(match[1]) * SCALE[match[2]]
