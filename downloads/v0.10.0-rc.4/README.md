@@ -20,7 +20,4 @@ model in this candidate.
 [Studio controls](../../docs/controls.md) ·
 [Deployment and rollback](../../docs/deployment.md#update-an-existing-vps)
 
-[ZIP](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0-rc.4/circuit2dsp-0.10.0-rc.4.zip) ·
-[tar.gz](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0-rc.4/circuit2dsp-0.10.0-rc.4.tar.gz) ·
-[SHA-256](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0-rc.4/SHA256SUMS.txt) ·
-[Standalone Monotron reference](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0-rc.4/poc-00.html)
+The original RC.4 packages are unavailable. See the [source at the candidate documentation commit](https://github.com/mdmarinato/circuit-to-dsp/tree/cb85496dc244e81e81900cfe97236763f550cc11) or use the [current packages and checksums](../README.md).
