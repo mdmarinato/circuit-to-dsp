@@ -1,6 +1,6 @@
 /* Same-origin code loaded before choosing a WAV. This worker never sends audio over HTTP. */
 'use strict';
-importScripts('compressor-wav.js?v=0.10.0');
+importScripts('compressor-wav.js?v=0.10.1');
 
 let active;
 self.onmessage = ({data}) => {
