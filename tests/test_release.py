@@ -17,11 +17,10 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(version, lock["packages"][""]["version"])
         repo = "https://github.com/mdmarinato/circuit-to-dsp"
         release_url = f"{repo}/releases/tag/v{version}"
-        # The published Studio is unchanged and can keep its historical redirect.
-        studio_release_url = f"https://github.com/mdmarinato/circuit2dsp/releases/tag/v{version}"
         studio = (ROOT / "web/circuit-studio.html").read_text()
         self.assertIn(f'<title>Circuit2DSP {version} ', studio)
-        self.assertIn(f'href="{studio_release_url}"', studio)
+        self.assertIn(f'href="{release_url}"', studio)
+        self.assertIn(f'src="stock.js?v={version}"', studio)
         for page in ("workbench.html", "lab.html.in", "monotron.html"):
             text = (ROOT / "web" / page).read_text()
             self.assertIn(f"Circuit2DSP {version}", text)

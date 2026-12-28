@@ -5,6 +5,7 @@
 [Try the audio controls](install.md#try-the-audio-controls) · [What changed in 0.10.0](../downloads/v0.10.0/README.md)
 
 - [Install and verify](install.md) covers the packaged source, checksums and local setup.
+- [Parts planner](stock.md) compares a temporary inventory with circuit requirements in the development checkout.
 - [Controls](controls.md) explains the circuit library, listening probe, switches and potentiometer.
 - [Playable proofs of concept](proof-of-concepts.md) tracks the Monotron reference and the proposed follow-ons.
 - [Play music](controls.md#play-music) explains recording, audio files, line input and MIDI.

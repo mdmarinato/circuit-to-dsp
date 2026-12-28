@@ -43,6 +43,7 @@ function renderLibrary() {
     if (!results.length) continue;
     const section = document.createElement('section');
     section.className = 'circuit-cluster';
+    section.dataset.group = group;
     const heading = document.createElement('h3');
     heading.textContent = group;
     const grid = document.createElement('div');

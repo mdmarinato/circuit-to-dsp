@@ -1,5 +1,15 @@
 {
   "schema_version": 1,
+  "stock": {
+    "source": "fixtures/barton/bmc011-pins.cir",
+    "note": "Three cells. Check ±12 V power, connectors and packaging separately.",
+    "parts": [
+      ["IC", "TL072", 1], ["IC", "TL074", 3], ["D", "1N4148", 3], ["VR", "1meg", 3],
+      ["R", "10", 2], ["R", "220", 3], ["R", "1k", 1], ["R", "10k", 3],
+      ["R", "47k", 4], ["R", "100k", 13], ["R", "120k", 3], ["R", "220k", 1], ["R", "330k", 9],
+      ["C", "10n", 8], ["C", "100n", 3], ["C", "10u", 2]
+    ]
+  },
   "studio": {"category": "Wave shaping", "mode": "module"},
   "id": "bmc011",
   "name": "BMC011 Wave Animator",

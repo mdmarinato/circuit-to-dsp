@@ -141,6 +141,60 @@ async function check(browser, width) {
     await page.locator('#import-status[data-state=recognized]').waitFor();
     assert.equal(await page.locator('#current').innerText(), 'atlas-import-check.cir');
     assert.equal(await page.locator('#play').getAttribute('aria-pressed'), 'false');
+    if (!offline) {
+      await openLibrary();
+      await page.click('#stock-open');
+      const draft = page.locator('#stock-list');
+      await page.click('#part-reader summary');
+      const photo = await page.evaluate(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 360;
+        canvas.height = 132;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#e8c995';
+        ctx.fillRect(0,0,360,132);
+        ['#804020','black','orange','#c6a133'].forEach((color,i) => {
+          ctx.fillStyle = color;
+          ctx.fillRect(65 + i*50,0,16,132);
+        });
+        return canvas.toDataURL().split(',')[1];
+      });
+      await page.locator('#part-file').setInputFiles({
+        name:'resistor.png', mimeType:'image/png', buffer:Buffer.from(photo,'base64'),
+      });
+      await page.click('#part-read');
+      const use = page.getByRole('button', {name:'Use reading · R 10000 1'});
+      await use.waitFor();
+      assert.equal(await draft.inputValue(), '', 'readings require confirmation');
+      await use.click();
+      assert.equal(await draft.inputValue(), 'R 10000 1');
+      await page.click('#stock-clear');
+      await page.click('#part-reader summary');
+      const beforeImport = network.length;
+      await page.locator('#stock-file').setInputFiles({
+        name: 'parts.csv', mimeType: 'text/csv',
+        buffer: Buffer.from('type,value,qty\nR,10k,1\nC,100n,1\n'),
+      });
+      await page.locator('#stock-imports td').first().waitFor();
+      assert.equal(network.length, beforeImport, 'CSV preview stays local');
+      await draft.fill('R 10k 1\nC 100n -1');
+      await page.click('#stock-compare');
+      await page.locator('#stock-list[aria-invalid=true]').waitFor();
+      assert.equal(await draft.evaluate(el => el.value.slice(el.selectionStart,el.selectionEnd)), 'C 100n -1');
+      await draft.fill('R 10k 1\nC 100n 1');
+      await page.click('#stock-compare');
+      await page.locator('#stock-results article').first().waitFor();
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'stock-output-title');
+      assert.match(await page.innerText('#stock-output-title'), /^2 complete/);
+      await page.locator('#stock-results summary').first().click();
+      const issues = await page.evaluate(async () => (await axe.run('#stock-dialog', {
+        runOnly: {type:'tag', values:['wcag2a','wcag2aa','wcag21aa','wcag22aa']},
+      })).violations.map(v => [v.id, v.nodes.map(n => n.target)]));
+      assert.deepEqual(issues, [], 'Parts planner accessibility');
+      assert.ok(await page.locator('#stock-dialog').evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      await page.getByRole('button', {name:'Open simulation · RC high-pass'}).click();
+      assert.equal(await page.innerText('#current'), 'RC high-pass');
+    }
     assert.deepEqual(errors, []);
     console.log(JSON.stringify({
       route: address.protocol === 'file:' ? 'file://' : address.pathname,

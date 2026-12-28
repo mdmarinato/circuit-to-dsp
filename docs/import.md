@@ -111,3 +111,5 @@ where supported.
 The [two-reservoir leveler](factory-leveler.md) is a distinct native dynamics
 profile with history-dependent recovery. It creates paired audition WAVs
 and C99 from its explicit SPICE topology or the [supported native KiCad XML fixture family](factory-leveler.md#local-kicad-schematic-qualification).
+
+[Compare your parts inventory with Studio circuits](stock.md).

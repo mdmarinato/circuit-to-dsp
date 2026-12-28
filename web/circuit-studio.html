@@ -7,14 +7,14 @@
 <link rel="stylesheet" href="studio.css?v=0.10.0"></head><body>
 <a class="skip" href="#circuit-workspace">Skip to circuit</a>
 <nav class="project-links" aria-label="Project links">
-    <a href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/install.md">Setup</a>
-    <a href="https://github.com/mdmarinato/circuit2dsp/releases/latest">Downloads</a>
-    <a href="https://github.com/mdmarinato/circuit2dsp">Source</a>
+    <a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/install.md">Setup</a>
+    <a href="https://github.com/mdmarinato/circuit-to-dsp/releases/latest">Downloads</a>
+    <a href="https://github.com/mdmarinato/circuit-to-dsp">Source</a>
   </nav>
 <header><h1><span class="mark" aria-hidden="true">∿</span>Circuit<span>2DSP</span></h1>
 <button id="pre" aria-haspopup="dialog" aria-controls="library"><span>Circuit library</span> <b id="current"></b> ▾</button>
 <button id="convert-file" title="Choose a file or drop one anywhere in Studio" type="button" aria-label="Convert circuit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></svg><span>Convert<span class="wide-label"> circuit</span></span></button>
-<input id="file" type="file" accept=".pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.lib,.md,.markdown,.xml,.ctz,.circuitjs,.asc" hidden>
+<input id="file" type="file" accept=".csv,.pdf,.png,.jpg,.jpeg,.gif,.netlist,.txt,.cir,.net,.sp,.spice,.lib,.md,.markdown,.xml,.ctz,.circuitjs,.asc" hidden>
 <button id="jump-audit" aria-controls="inspector"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M3 5l1 1 2-2M3 11l1 1 2-2M3 17l1 1 2-2"/></svg>Audit</button>
 <button id="play" aria-pressed="false">Listen</button>
 <button id="perform" aria-expanded="false" aria-controls="music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4m4-9v14m5-16v18m5-15v12m4-8v4"/></svg>Play music</button>
@@ -27,9 +27,9 @@
   <div id="guide-start" class="guide-card" role="group" aria-label="Convert a circuit" hidden>
     <strong>Convert a circuit</strong>
     <p>Pick a library circuit or drop a schematic or netlist. If a drawing needs review, check the highlighted wires before listening. Use Audit to inspect the parts and Validation to check OUT.</p>
-    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/import.md">Import guide ↗</a>
+    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/import.md">Import guide ↗</a>
     <p>Vult is editable DSP source. Choose WDF for a wave digital filter in Vult or C++17. Use fixed passive components and a series or parallel circuit.</p>
-    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/build.md#automatic-conversion">Vult and WDF exports ↗</a>
+    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/build.md#automatic-conversion">Vult and WDF exports ↗</a>
   </div>
 </div>
 </header>
@@ -43,7 +43,7 @@
     <button id="wdf-vult">Vult · 48 kHz <small>Circuit.vult</small></button>
     <button id="wdf-cpp">C++17 · native + oversampled <small>Circuit.hpp</small></button>
   </div>
-  <p>For a verified C++ bundle, use the <a href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/engine-study.md#circuit2wdf-in-practice" target="_blank" rel="noopener">local CLI ↗</a>.</p>
+  <p>For a verified C++ bundle, use the <a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/engine-study.md#circuit2wdf-in-practice" target="_blank" rel="noopener">local CLI ↗</a>.</p>
 </dialog>
 <section id="music" class="card" aria-labelledby="music-title" hidden>
   <div class="panel-head">
@@ -54,7 +54,7 @@
   <div id="guide-music" class="guide-card" role="group" aria-label="Hear the signal path" hidden>
     <strong>Hear the signal path</strong>
     <p>Start the groove or choose a local file. A follows your selected probe. B uses a second circuit at its output. Choose Through circuit to process the drums too. Hear original bypasses processing. Use headphones with a live input.</p>
-    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/controls.md#play-music">Audio controls ↗</a>
+    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/controls.md#play-music">Audio controls ↗</a>
   </div>
 </div>
     <button type="button" id="music-close" aria-label="Close music and stop audio">Close</button>
@@ -153,7 +153,7 @@
     </div>
     <p>Mix presets stay in this browser and exclude audio and circuit files. MIDI CC 1 controls wet mix, 7 monitor and 74 drive.</p>
   </details>
-  <p class="music-notes">48 kHz processing · Local audio only · Record up to 2 minutes before monitor gain. <a href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/plugins.md" target="_blank" rel="noopener">Build a plugin from Vult</a></p>
+  <p class="music-notes">48 kHz processing · Local audio only · Record up to 2 minutes before monitor gain. <a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/plugins.md" target="_blank" rel="noopener">Build a plugin from Vult</a></p>
 </section>
 <div id="drop-hint" hidden>Drop one schematic or netlist to open it in Studio</div>
 <section id="import-status" aria-label="Import status">
@@ -256,7 +256,7 @@
   <div id="guide-wires" class="guide-card" role="group" aria-label="Read the overlay" hidden>
     <strong>Read the overlay</strong>
     <p>Select a candidate to locate it. Check the markings against the original schematic before treating them as electrical connections.</p>
-    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/recognition.md">Review a drawing ↗</a>
+    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/recognition.md">Review a drawing ↗</a>
   </div>
 </div>
     <label id="inspection-pages" hidden>Page <select id="inspection-page"></select></label>
@@ -355,7 +355,7 @@
   <div id="guide-probe" class="guide-card" role="group" aria-label="Explore the circuit" hidden>
     <strong>Explore the circuit</strong>
     <p>Choose a node or use Listening probe. The gray waveform is the input. Mint shows the probe. Listen plays a test signal and Play music routes audio through the circuit. Adjust a part to hear its effect.</p>
-    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/controls.md">Circuit controls ↗</a>
+    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/controls.md">Circuit controls ↗</a>
   </div>
 </div>
 </div>
@@ -428,7 +428,7 @@
   <div id="guide-inspection" class="guide-card" role="group" aria-label="Check the model" hidden>
     <strong>Check the model</strong>
     <p>Compare component values and connections with the drawing. Use Validation to see which checks are available for this circuit. Agreement between simulations alone cannot establish hardware accuracy.</p>
-    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/validation.md">Validation methods ↗</a>
+    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/validation.md">Validation methods ↗</a>
   </div>
 </div>
 </div>
@@ -550,7 +550,7 @@
   <div id="guide-tests" class="guide-card" role="group" aria-label="Compare two signals" hidden>
     <strong>Compare two signals</strong>
     <p>Capture a run before changing a part, then capture another with the same probe and input. Select both in Test history to compare. Export results before reloading the page.</p>
-    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit2dsp/blob/main/docs/validation.md">Measurement guide ↗</a>
+    <a target="_blank" rel="noopener" href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/validation.md">Measurement guide ↗</a>
   </div>
 </div>
 <button id="capture" disabled>Capture run</button>
@@ -601,7 +601,8 @@
 </div>
 </section>
 <dialog id="library" aria-labelledby="library-title">
-<div class="panel-head"><h2 id="library-title">Circuit library</h2><button id="dismiss" aria-label="Close library">×</button></div>
+<div class="panel-head"><h2 id="library-title">Circuit library</h2><button id="stock-open" hidden aria-haspopup="dialog" aria-controls="stock-dialog">Parts planner</button>
+<button id="dismiss" aria-label="Close library">×</button></div>
 <input type="search" id="search" placeholder="Search circuits, categories or designers" aria-label="Search circuits" autofocus>
 <p id="library-search-status" class="sr" role="status"></p>
 <div class="actions" id="categories"></div><div id="entries"></div>
@@ -622,7 +623,79 @@
 <button id="open-hierarchy-report" type="button" aria-haspopup="dialog" aria-controls="hierarchy-dialog">Inspect KiCad report</button>
 <button id="build-divider" type="button" aria-haspopup="dialog" aria-controls="divider-dialog">Build fixed divider</button>
 </div>
-<small><a href="https://github.com/mdmarinato/circuit2dsp/releases/tag/v0.10.0" target="_blank" rel="noopener">Circuit2DSP 0.10.0</a> by mdmarinato</small></div>
+<small><a href="https://github.com/mdmarinato/circuit-to-dsp/releases/tag/v0.10.0" target="_blank" rel="noopener">Circuit2DSP 0.10.0</a> by mdmarinato</small></div>
+</dialog>
+<dialog id="stock-dialog" aria-labelledby="stock-title">
+  <div class="panel-head"><h2 id="stock-title">Parts planner</h2><button id="stock-close">Close</button></div>
+  <div class="planner-grid">
+  <section aria-labelledby="stock-input-title">
+    <h3 id="stock-input-title">Your inventory</h3>
+    <label class="stock-upload">
+      <strong>Drop a CSV or choose a file</strong>
+      <small>CSV, TXT or a photo of a printed list</small>
+      <input type="file" id="stock-file" accept=".csv,.txt,image/jpeg,image/png">
+    </label>
+  <details id="part-reader">
+    <summary>Identify a part</summary>
+    <p>Photograph one part in even light. Align the body or lettering horizontally. Only the displayed crop goes to the Studio server when you choose Read part.</p>
+    <label>Part type
+      <select id="part-mode">
+        <option value="bands">Resistor bands</option>
+        <option value="chip">IC or diode</option>
+        <option value="smd">SMD resistor</option>
+        <option value="capacitor">Capacitor</option>
+      </select>
+    </label>
+    <p><label>Close-up <input type="file" id="part-file" accept="image/jpeg,image/png"></label></p>
+    <div id="part-preview" hidden>
+      <small>Drag across the image to crop. Keep all bands or the entire marking in view.</small>
+      <canvas id="part-image" role="img" aria-label="Selected component photo"></canvas>
+      <div class="actions">
+        <button id="part-crop">Crop center</button>
+        <button id="part-rotate">Rotate 90°</button>
+        <button id="part-reset">Reset photo</button>
+        <button id="part-read">Read part</button>
+      </div>
+    </div>
+    <p id="part-message" role="status"></p>
+    <div id="part-choices"></div>
+  </details>
+    <details class="stock-help">
+      <summary>Make a CSV with a vision assistant</summary>
+      <p><a href="stock-skill.md" download="SKILL.md">Download photo inventory skill</a>. Attach it with your photos in a vision chat. Review the counts and drop the CSV here.</p>
+    </details>
+    <div id="stock-imports"></div>
+    <div class="panel-head">
+      <label for="stock-list">Type · value · quantity</label>
+      <button id="stock-example">Try example</button>
+    </div>
+    <textarea id="stock-list" aria-describedby="stock-status" rows="5" spellcheck="false" placeholder="R 10k 2&#10;C 100n 1&#10;L 100mH 1"></textarea>
+    <small>R resistor · C capacitor · L inductor · VR potentiometer · IC chip · D diode. Use meg for mega.</small>
+    <div class="actions">
+      <button id="stock-compare">Compare stock</button>
+      <button id="stock-save">Download TXT</button>
+      <button id="stock-clear">Clear list</button>
+    </div>
+    <p id="stock-status" role="status"></p>
+    <small>Photos go to the Studio server for recognition. Lists stay in this tab until comparison. No inventory is saved.</small>
+  </section>
+  <section id="stock-output" aria-labelledby="stock-output-title">
+    <h3 id="stock-output-title" tabindex="-1">Circuit matches</h3>
+    <div id="stock-results"></div>
+    <div id="stock-intro">
+      <svg viewBox="0 0 340 148" aria-hidden="true" fill="none" stroke-width="2">
+        <path stroke="#829d8b" d="M34 65H93M165 65H300M233 65V99M233 107V128M219 128H247M224 133H242M229 138H237"/>
+        <path stroke="var(--part-R)" d="M93 65l6 -12 12 24 12 -24 12 24 12 -24 12 24 6 -12"/>
+        <path stroke="var(--part-C)" stroke-width="3" d="M213 99H253M213 107H253"/>
+        <g fill="var(--a)"><circle cx="34" cy="65" r="4"/><circle cx="233" cy="65" r="4"/><circle cx="300" cy="65" r="4"/></g>
+        <g font-family="monospace" font-size="13" fill="var(--dim)"><text x="25" y="47">IN</text><text x="289" y="47">OUT</text><text x="105" y="36" fill="var(--part-R)">R 10k</text><text x="145" y="108" fill="var(--part-C)">C 100n</text></g>
+      </svg>
+      <h4>Two parts, two filters</h4>
+      <p>One 10 kΩ resistor and one 100 nF capacitor can make the RC low-pass shown above or a high-pass filter. Try the example to explore both.</p>
+    </div>
+    <small>Each circuit is checked separately. Verify ratings, packages and wiring before building.</small>
+  </section>
+  </div>
 </dialog>
 <dialog id="hierarchy-dialog" aria-labelledby="hierarchy-title" aria-describedby="hierarchy-hint">
   <div class="panel-head"><h2 id="hierarchy-title">KiCad hierarchy report</h2><button id="hierarchy-close" type="button">Close</button></div>
@@ -2789,6 +2862,7 @@ $('#cancel-upload').onclick=()=>{
   $('#convert-file').focus();
 };
 async function openFile(file){
+  if(file && window.openStockCSV && /\.csv$/i.test(file.name))return window.openStockCSV(file);
   if(file && !isLTspiceName(file) && !isDipTraceSchematic(file) && !isLegacySchematicName(file) && window.music?.accept(file))return;
   if(!file)return;
   cancelPendingUpload();
@@ -3344,6 +3418,12 @@ document.addEventListener('drop',event=>{
   dropHint.hidden=true;
   if(!event.dataTransfer.types.includes('Files'))return;
   event.preventDefault();
+  if($('#stock-dialog').open){
+    const files=event.dataTransfer.files;
+    if(files.length===1 && /\.(csv|txt)$/i.test(files[0].name))window.openStockCSV(files[0]);
+    else $('#stock-status').textContent='Drop one CSV or TXT file. Use the photo picker for images.';
+    return;
+  }
   if($('#library').open)$('#library').close();
   if(event.dataTransfer.files.length!==1){
     $('#msg').textContent='Drop one file at a time.';
@@ -3357,7 +3437,7 @@ $('#file').onchange=e=>{
   openFile(file);
 };
 addEventListener('dragover',e=>{e.preventDefault();document.body.id='drop'});addEventListener('dragleave',()=>document.body.id='');addEventListener('drop',e=>{e.preventDefault();document.body.id=''});
-const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+path;
+const repoDocument=path=>'https://github.com/mdmarinato/circuit-to-dsp/blob/main/'+path;
 </script>
 <script src="live-kernels.js?v=0.10.0"></script>
 <script src="dsp-core.js?v=0.10.0"></script>
@@ -3365,6 +3445,7 @@ const repoDocument=path=>'https://github.com/mdmarinato/circuit2dsp/blob/main/'+
 <script src="live.js?v=0.10.0"></script>
 <script src="audit.js?v=0.10.0"></script>
 <script src="instruments.js?v=0.10.0"></script>
+<script src="stock.js?v=0.10.0"></script>
 <script src="ac-review.js?v=0.10.0"></script>
 <script src="drawing-editor.js?v=0.10.0"></script>
 <script src="inspection.js?v=0.10.0"></script>

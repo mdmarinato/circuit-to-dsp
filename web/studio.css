@@ -618,3 +618,85 @@ header #pre { width:clamp(190px,24vw,360px); flex:1; max-width:390px; margin-rig
 #hierarchy-dialog input { max-width:100% }
 #hierarchy-dialog li { margin-block:.35rem }
 #hierarchy-dialog li:focus { outline:2px solid var(--focus); outline-offset:3px }
+
+#stock-list { height: 8rem; resize: vertical }
+#stock-file { max-width: 100% }
+#stock-dialog .actions { margin-top: 1rem; flex-wrap: wrap }
+#stock-compare { border-color: var(--a) }
+#stock-results article { padding: .9rem 0; border-top: 1px solid var(--line) }
+#part-file, #part-mode { max-width: 100% }
+#part-image { display: block; max-width: 100%; max-height: 36vh; margin: .6rem auto; touch-action: none; cursor: crosshair }
+#part-read { border-color: var(--a) }
+#part-choices p { overflow-wrap: anywhere }
+#stock-imports { overflow-wrap: anywhere }
+#stock-imports details { margin-bottom: 1rem; max-height: 14rem; overflow: auto }
+#stock-imports table { width: 100%; text-align: left; table-layout: fixed }
+#stock-imports td { padding: .3rem; border-top: 1px solid var(--line) }
+
+/* Studio instruments share component colors with the circuit diagram. */
+#bench > .panel-head h2, #inspector > .panel-head h2 { letter-spacing: -.035em; font-size: 20px }
+#stage { background-size: 16px 16px, auto; box-shadow: inset 0 0 32px #0003 }
+.metrics dd, #overview dd { font-variant-numeric: tabular-nums }
+#inspector .tabs button:not(.on) { background: var(--surface); border: 1px solid var(--line) }
+#inspector .tabs button:hover { color: var(--ink); border-color: var(--a) }
+#library .circuit-bubble { border-radius: 9px; background: var(--surface) }
+#library .circuit-bubble:hover:enabled, #library .circuit-bubble[aria-current=true] { background: #123321 }
+#library .circuit-cluster { --group: var(--part-C) }
+#library .circuit-cluster[data-group="Oscillators"] { --group: var(--part-R) }
+#library .circuit-cluster[data-group="Effects"] { --group: var(--part-L) }
+#library .circuit-cluster[data-group="Wave shaping"] { --group: var(--part-D) }
+#library .circuit-mark, #library .circuit-cluster h3 { color: var(--group) }
+#library .circuit-mark { background: color-mix(in srgb,var(--group) 10%,var(--surface)); border-radius: 6px }
+#stock-open { color: var(--a); border-color: #398256 }
+#stock-dialog { width: min(990px, 96vw); padding: 0; max-height: 92dvh }
+#stock-dialog > .panel-head { padding: 14px 20px; border-bottom: 1px solid var(--line) }
+.planner-grid { display: grid; grid-template-columns: 46% 54%; font-size: 14px }
+.planner-grid > section { min-width: 0; padding: 20px; max-height: calc(92dvh - 76px); overflow: auto }
+.planner-grid h3 { font-size: 17px; margin-bottom: 14px }
+#stock-dialog small, #stock-results p, #stock-intro p { color: var(--dim); font-size: 13px }
+.stock-upload { display: grid; gap: 4px; padding: 14px; background: var(--surface); border: 1px dashed #538268; border-radius: 8px }
+.stock-upload input { width: 100%; margin-top: 6px; min-width: 0 }
+.stock-upload input::file-selector-button, #part-file::file-selector-button { border: 1px solid var(--line); background: #23362a; color: var(--ink); border-radius: 5px; padding: 7px 10px; cursor: pointer }
+#stock-dialog summary { cursor: pointer; font-weight: 550 }
+#stock-dialog summary:hover { text-decoration: underline }
+#part-reader, .stock-help { padding: 10px 0; border: 0; border-bottom: 1px solid var(--line); margin: 0; border-radius: 0 }
+.stock-help { margin-bottom: 16px }
+#stock-list { margin: 8px 0; font-size: 14px; line-height: 1.5 }
+#stock-list[aria-invalid] { border-color: var(--bad) }
+#stock-list[aria-invalid] ~ #stock-status { color: var(--bad) }
+#stock-example, #stock-clear { background: transparent; border-color: transparent; padding: 6px; color: var(--dim) }
+#stock-example:enabled { color: var(--a) }
+#stock-compare:enabled, #part-read:enabled { background: var(--a); color: #032611 }
+#stock-status { color: var(--part-C) }
+#stock-output { background: var(--surface); border-left: 1px solid var(--line); scroll-padding: 16px }
+#stock-output-title:focus { outline-offset: 3px }
+#stock-intro { margin: 28px 0 }
+#stock-intro svg { width: 100%; padding: 20px; background: radial-gradient(#24332a 1px,transparent 1px) center/16px 16px; border: 1px solid var(--line); border-radius: 10px }
+#stock-intro h4 { font-size: 18px; margin: 20px 0 0 }
+#stock-results:not(:empty) + #stock-intro { display: none }
+#stock-results h3 { color: var(--dim); margin: 20px 0 8px; font: 600 13px/1.45 system-ui }
+#stock-results article { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 6px 12px }
+#stock-results h4 { display: flex; align-items: center; gap: 8px; margin: 0; overflow-wrap: anywhere }
+#stock-results svg { stroke: var(--part-C); fill: none; width: 20px; flex: none; stroke-width: 1.8 }
+#stock-results :is(details,p) { grid-column: 1/-1; margin: 0 }
+#stock-results details { font-size: 13px; color: var(--a) }
+#stock-results .short summary, #stock-results .short td:last-child { color: var(--warning) }
+#stock-results table { width: 100%; color: var(--ink); text-align: right; font: 13px/1.65 monospace }
+#stock-results :is(th,td):first-child { text-align: left }
+#stock-results td { border-top: 1px solid var(--line) }
+@media(max-width:800px) {
+  .planner-grid { display: block }
+  .planner-grid > section { max-height: none; padding: 16px; overflow: visible }
+  #stock-output { border: 0; border-top: 1px solid var(--line) }
+  #stock-intro svg { max-height: 180px }
+  #stock-dialog :is(button,summary), #stock-open { min-height: 44px }
+  #stock-dialog summary { padding-block: 12px }
+  #part-reader, .stock-help { padding: 0 }
+  #stock-dialog .actions { gap: 6px }
+  #stock-open { padding: 6px 8px }
+}
+@media(max-width:480px) {
+  #stock-results article { display: flex; flex-direction: column; align-items: stretch }
+  #stock-results button { order: 1 }
+  #library-title { font-size: 16px }
+}
