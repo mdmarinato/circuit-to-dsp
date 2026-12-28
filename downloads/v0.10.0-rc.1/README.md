@@ -1,9 +1,8 @@
 # Circuit2DSP 0.10.0-rc.1
 
-This is a prerelease for evaluating the circuit factory locally, not a
-replacement for the stable 0.9.1 release or an update to the public Studio.
+This archived candidate covered local circuit factory evaluation. The original packaged assets are unavailable.
 
-[ZIP](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0-rc.1/circuit2dsp-0.10.0-rc.1.zip) · [tar.gz](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0-rc.1/circuit2dsp-0.10.0-rc.1.tar.gz) · [SHA-256](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0-rc.1/SHA256SUMS.txt) · [Standalone Monotron reference](https://github.com/mdmarinato/circuit-to-dsp/releases/download/v0.10.0-rc.1/poc-00.html)
+[Source at the RC.1 tag](https://github.com/mdmarinato/circuit-to-dsp/tree/v0.10.0-rc.1) · [Current packages and checksums](../README.md)
 
 ## What's new
 
@@ -15,7 +14,7 @@ replacement for the stable 0.9.1 release or an update to the public Studio.
 
 ## Try the preview
 
-1. Check the source archive against `SHA256SUMS.txt`.
+1. Check out the preserved `v0.10.0-rc.1` tag to follow these historical steps.
 2. Run the application locally using the [build guide](https://github.com/mdmarinato/circuit-to-dsp/blob/v0.10.0-rc.1/docs/build.md). Try `fixtures/factory/schmitt-oscillator.cir` and `fixtures/factory/two-reservoir-leveler.cir`.
 3. In the generated preview, use **Build a plugin locally**, then follow the [plugin guide](https://github.com/mdmarinato/circuit-to-dsp/blob/v0.10.0-rc.1/docs/plugins.md). No native plugin binaries are bundled.
 
