@@ -50,7 +50,11 @@ git show "$revision:package-lock.json" | node -e '
     if (parseInt(process.versions.node) < 22 || require("./node_modules/vult/package.json").version !== expected)
         throw new Error("Use Node.js 22 or later and Vult " + expected);
 '
-.venv/bin/python -c 'import cv2, numpy, pdfplumber'
+# Read the helper and manifest from the reviewed target, not the old checkout.
+# Fail before changing HEAD or restarting; do not mutate the live environment.
+git show "$revision:scripts/check_vps_requirements.py" | .venv/bin/python - "$revision"
+.venv/bin/python -m pip check
+.venv/bin/python -c 'import cv2, numpy, pdfplumber; from defusedxml import ElementTree'
 if [[ $mode == --dry-run ]]; then
     printf 'Preflight passed for %s. Current revision is %s. No restart requested.\n' "$revision" "$previous_revision"
     exit 0
