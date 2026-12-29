@@ -6,7 +6,7 @@ The Studio page can run from a static host for the built-in examples and text ne
 
 ## Update an existing VPS
 
-Run as the service checkout owner on the configured Linux VPS. The checkout must be clean. Use a reviewed full commit ID and the exact branch or tag that points to it. This works from an older checkout. The first pass fetches the ref, verifies the revision, locks the checkout for preflight and checks Node 22+, Vult, Python imports and English Tesseract. It does not switch files or restart the service.
+Run as the service checkout owner on the configured Linux VPS. The checkout must be clean. Use a reviewed full commit ID and the exact branch or tag that points to it. This works from an older checkout. The first pass fetches the ref, verifies the revision, locks the checkout for preflight and checks Node 22+, Vult, the target revision’s pinned Python requirements (including nested requirements files), installed dependency compatibility, runtime imports and English Tesseract. It does not switch files or restart the service.
 
 ```bash
 (
@@ -23,7 +23,7 @@ Run as the service checkout owner on the configured Linux VPS. The checkout must
 )
 ```
 
-Set `mode=--public` to apply the same pinned update and run public checks. A checkout already at that commit is checked without restarting. A failed local check after switching restores the previous revision and restarts it if a restart was attempted. A failed proxy check leaves the healthy origin running. Inspect the loopback service and proxy before retrying. The update reuses installed dependencies. Keep WDF compilation, benchmarks and optional comparison readers on the development machine.
+Set `mode=--public` to apply the same pinned update and run public checks. A checkout already at that commit is checked without restarting. A failed local check after switching restores the previous revision and restarts it if a restart was attempted. A failed proxy check leaves the healthy origin running. Inspect the loopback service and proxy before retrying. The update reuses installed dependencies; it does not install packages or change the virtual environment automatically. If preflight reports a missing or incompatible Python package, install the reported pin in the service checkout’s `.venv` (for example `.venv/bin/python -m pip install defusedxml==0.7.1` for the 0.10.1 XML parser), then repeat the dry-run. Do not force the deployment or downgrade the active environment blindly. Keep WDF compilation, benchmarks and optional comparison readers on the development machine.
 
 ## Deploy under the freeforge domain
 
