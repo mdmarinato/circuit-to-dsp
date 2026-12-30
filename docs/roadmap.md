@@ -114,6 +114,10 @@ holdouts, identifying the remaining high-Q native limitation.
 The [explicit signed correction CLI](evidence/sallen-signed-cli-2026-12-30.md)
 prevents unqualified publication per input, while retaining the
 ordinary source and every existing MNA gate.
+A [high-Q two-word comparison](evidence/sallen-two-word-2026-12-30.md)
+recovers the four signed falsifiers with different explicit
+forms, but neither form qualifies the full high-Q population;
+no alternative is silently substituted.
 
 ### Research-informed qualification
 
