@@ -209,6 +209,10 @@ A [temporal graph conservation study](evidence/mna-time-conservation-2026-12-30.
 checks all paired trapezoidal branch relations across six passive RC/RLC
 fixtures, detects twelve polarity controls, and verifies all 90 recorded
 full sample traces without overriding individual tail refusals.
+An [active full-sample temporal conservation study](evidence/mna-active-time-conservation-2026-12-30.md)
+extends the separate diagnostic to E/O source relations and 52
+original scalar observations, retaining 49/52 native waveform
+qualification despite all six graph-coherence checks passing.
 The [signed correction bundle verifier](evidence/sallen-signed-receipt-integrity-2026-12-30.md)
 checks exact input/source/netlist and receipt identities, with an
 optional independent local software remeasurement; no authenticity

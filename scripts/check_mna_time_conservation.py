@@ -44,7 +44,7 @@ def _metrics(residual,limit):
     return active.metrics(residual,limit)
 
 
-def check_relations(case,u,probes):
+def check_relations(case,u,probes,*,allow_active=False):
     """Independent graph relation reconstruction. Inputs are complete sample vectors."""
     u=np.asarray(u,dtype=float)
     nodes=sorted({n for p in case.parts for n in p.nodes if n!="0"})
@@ -71,7 +71,7 @@ def check_relations(case,u,probes):
         kcl={n:zeros.copy() for n in nodes};scale={n:zeros.copy() for n in nodes};bud={n:zeros.copy() for n in nodes}
         relations={}
         for part in case.parts:
-            a,b=part.nodes[:2]
+            a,b=(part.nodes[0],"0") if part.kind=="O" and allow_active else part.nodes[:2]
             va,vb_value=voltage(a,target),voltage(b,target)
             drop=va-vb_value
             error=vb(a,target)+vb(b,target)
@@ -95,14 +95,26 @@ def check_relations(case,u,probes):
                 relation=paired(drop)-2*audit.FS*part.value*difference(current)
                 rel_scale=paired(abs(va)+abs(vb_value))+2*audit.FS*part.value*paired(abs(current))
                 rel_budget=paired(error)+2*audit.FS*part.value*paired(bound(label,target))
-            elif part.kind=="V":
+            elif part.kind=="V" or allow_active and part.kind in ("E","O"):
                 label="voltage_branch:"+part.name
                 i=paired(probes[label][target])
                 budget=paired(bound(label,target))
-                relation=drop-u
-                rel_scale=abs(drop)+abs(u)
-                rel_budget=error
-            else:raise ValueError("Temporal study accepts passive RLC and VIN only.")
+                if part.kind=="V":
+                    relation=drop-u
+                    rel_scale=abs(drop)+abs(u)
+                    rel_budget=error
+                elif part.kind=="E":
+                    cp,cn=part.nodes[2:]
+                    control=voltage(cp,target)-voltage(cn,target)
+                    relation=drop-part.value*control
+                    rel_scale=abs(drop)+abs(part.value)*(abs(voltage(cp,target))+abs(voltage(cn,target)))
+                    rel_budget=error+abs(part.value)*(vb(cp,target)+vb(cn,target))
+                else:
+                    _,minus,plus=part.nodes
+                    relation=voltage(plus,target)-voltage(minus,target)
+                    rel_scale=abs(voltage(plus,target))+abs(voltage(minus,target))
+                    rel_budget=vb(plus,target)+vb(minus,target)
+            else:raise ValueError("Temporal study accepts passive RLC and VIN only unless active mode is explicit.")
             for node,sign in ((a,1),(b,-1)):
                 if node in kcl:
                     kcl[node]+=sign*i;scale[node]+=abs(i);bud[node]+=budget
@@ -121,7 +133,7 @@ def check_relations(case,u,probes):
     return results
 
 
-def measure(case,model,*,retain=None):
+def measure(case,model,*,retain=None,allow_active=False):
     u=series_nonimpulse_stimulus()
     full,diagnostics=nonimpulse.full_reference(model,u)
     def node(index):return full[:,index-1] if index else np.zeros(len(u))
@@ -133,7 +145,7 @@ def measure(case,model,*,retain=None):
     for label,name,kind,ref in targets:
         current=kind in ("inductor","voltage_branch")
         unit="A/V" if current else "V/V"
-        kernel=reduce_independent_storage(model,name,probe=kind)
+        kernel=reduce_independent_storage(model,name,probe=kind,equilibrate=allow_active)
         if model.inductor_branches:
             kernel,_=balance_lc_kernel(model,kernel)
         source=two_word_source(kernel,ordered=True)
@@ -149,14 +161,27 @@ def measure(case,model,*,retain=None):
         compact[label]={"source_sha256":sha256(source.encode()).hexdigest(),"js_identity":js_id,"native_identity":native_id,
                         "unit":unit,"js_reference":ref_w,"native_waveform":native_w,"js_passed":js_ok,"native_passed":cpp_ok,
                         "reference_terminal":float(ref[-1]),"js_terminal":float(js[-1]),"native_terminal":float(native[-1])}
-    relations=check_relations(case,u,raw)
+    relations=check_relations(case,u,raw,allow_active=allow_active)
     # Each negative control flips the polarity of one *independently*
     # measured branch without changing the graph or reference.
     controls={}
-    for label in ("voltage_branch:VIN",next(k for k in raw if k.startswith("capacitor:"))):
+    labels=["voltage_branch:VIN",next(k for k in raw if k.startswith("capacitor:"))]
+    controlled=next((part for part in case.parts if part.kind in ("E","O")),None) if allow_active else None
+    if controlled is not None:
+        labels.append("voltage_branch:"+controlled.name)
+    for label in labels:
         changed={k:dict(p) for k,p in raw.items()}
         changed[label]["js"]=-changed[label]["js"]
-        controls[label]=not check_relations(case,u,changed)["js"]["passed"]
+        controls[label]=not check_relations(case,u,changed,allow_active=allow_active)["js"]["passed"]
+    if controlled is not None:
+        # A change in a separately observed voltage must break the actual
+        # controlled-source constitutive relation, not just another node.
+        label="node:"+(controlled.nodes[2] if controlled.kind=="O" else controlled.nodes[0])
+        changed={k:dict(p) for k,p in raw.items()}
+        changed[label]["js"]=-changed[label]["js"]
+        relation="voltage_branch:"+controlled.name
+        controls["constraint:"+relation+":"+label]=not check_relations(
+            case,u,changed,allow_active=True)["js"]["constitutive"][relation]["passed"]
     complete=all(r["passed"] for r in relations.values()) and all(p["js_passed"] and p["native_passed"] for p in compact.values()) and all(controls.values())
     if retain is not None:
         retain.append((case.name,raw))
