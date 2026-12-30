@@ -141,6 +141,9 @@ no alternative is silently substituted.
 The [ordered two-word follow-up](evidence/sallen-ordered-pair-2026-12-30.md)
 recovers all 15 previous failures with explicit binary operation boundaries:
 28/28 attempts pass the unchanged research gates. Existing CLI sources remain unchanged.
+A [new prospective ordered holdout](evidence/sallen-ordered-holdout-2026-12-30.md)
+adds 20/20 eligible passes and four original guarded attempts,
+including signed-transition and asymmetric-resistance cases.
 An [experimental voltage-branch current probe](evidence/experimental-mna-voltage-branch-current-2026-12-30.md)
 recovers independent and controlled algebraic branch currents
 with oriented metadata and direct ngspice comparison; a wider
