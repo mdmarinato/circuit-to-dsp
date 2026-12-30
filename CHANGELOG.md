@@ -2,6 +2,22 @@
 
 [Studio](https://circuit2dsp.mdmarinato.dpdns.org/) · [Install and verify](docs/install.md) · [Roadmap](docs/roadmap.md)
 
+## Unreleased · consolidation
+
+- Add bounded opt-in MNA cross-audits, explicit series-RLC candidate
+  and Sallen-Key precision correction profiles, with independent
+  references, verified bundle identities and fail-closed publication.
+  Ordinary output selection and existing qualification bounds remain intact.
+- Expand time-domain, native/JS precision and graph conservation evidence
+  with separate references, full-sample witnesses and explicit refused cases.
+- Protect KiCad and SPICE/Markdown intake against dropped pin identities,
+  model overrides, dependencies, conditional/hierarchical records, implicit
+  options and initial states; keep standalone preview aligned with hosted guards.
+- Add an authored browser refusal/recovery check to the Studio CI runner.
+
+See the [consolidation and next qualification gates](docs/evidence/consolidation-2026-12-30.md)
+for the evidence matrix and release limits. The package version is unchanged.
+
 ## 0.10.1
 
 - Compare a reviewed parts list with library models. Import CSV or text, read printed lists, and review individual component photos before counting them. See the [Parts planner](docs/stock.md) for limitations and private evaluation.

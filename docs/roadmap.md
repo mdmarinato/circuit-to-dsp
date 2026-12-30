@@ -12,6 +12,12 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
+The [consolidation and prioritized qualification gates](evidence/consolidation-2026-12-30.md)
+summarize the current evidence across graph recognition, explicit exports,
+software fidelity, Studio, host and release boundaries. The next product
+milestone is one complete, independently measured drawing-to-DSP
+workflow rather than promotion of any incomplete research population.
+
 The [Parts planner](stock.md) compares nominal values and quantities independently of circuit recognition. The next evaluation needs labeled photos of distinct parts under varied lighting, including unreadable controls. Record wrong suggestions and false positives separately from ambiguous results. A match does not establish physical equivalence.
 
 The [0.9.0 integration PR](https://github.com/mdmarinato/circuit2dsp/pull/84) starts at main `05c34fe` and collects [#78](https://github.com/mdmarinato/circuit2dsp/pull/78) through [#83](https://github.com/mdmarinato/circuit2dsp/pull/83). See the [release archive](../downloads/README.md) for packaged builds. Use the PR for commit history, verification and handoff.
