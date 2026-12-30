@@ -147,6 +147,9 @@ including signed-transition and asymmetric-resistance cases.
 A [tail diagnostic](evidence/sallen-tail-diagnostic-2026-12-30.md)
 confirms the two extreme original refusals against independent long
 reference traces; the existing measurable-tail limit is preserved.
+A [research report verifier](evidence/sallen-ordered-study-receipt-2026-12-30.md)
+binds both ordered populations, sources, gates and controls; it does
+not replace the existing product receipt verifier.
 An [experimental voltage-branch current probe](evidence/experimental-mna-voltage-branch-current-2026-12-30.md)
 recovers independent and controlled algebraic branch currents
 with oriented metadata and direct ngspice comparison; a wider
