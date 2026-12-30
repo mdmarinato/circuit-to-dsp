@@ -189,3 +189,61 @@ fun noteOn(note:int, velocity:int, channel:int) {{}}
 fun noteOff(note:int, channel:int) {{}}
 fun controlChange(control:int, value:int, channel:int) {{}}
 """
+
+
+def experimental_sallen_key_signed_delta_source(graph):
+    """Choose an observable recurrence by the sign of the pole trace.
+
+    q>=1 has nonnegative trace and uses the existing positive-delta
+    realization. For q<1 the trace is negative: evolve e=y-x and
+    w=e[n]+e[n-1] with alternating delta updates. The high-frequency
+    complement avoids cancellation between nearly equal unit
+    feedforward and feedback terms. This is not the default source.
+    """
+    linear,quadratic=sallen_key_terms(graph)
+    p,q=linear*96_000,quadratic*96_000**2
+    d=1+p+q
+    if not math.isfinite(d) or min(p,q)<=0:
+        raise SecondOrderPrecisionError("Invalid signed delta low-pass coefficients.")
+    if q>=1:
+        return experimental_sallen_key_delta_source(graph)
+    _guard_target_stability((2-2*q)/d,(1-p+q)/d)
+    k,r=4*q/d,2*p/d
+    k_low,k_high=_target_bounds(k)
+    r_low,r_high=_target_bounds(r)
+    # For A=[[k-1,r-1],[k,r-1]], trace=k+r-2, det=1-r.
+    # The same Jury inequalities apply to k and r.
+    if not (k_low>0 and r_low>0 and r_high<2 and 4-k_high-2*r_high>0):
+        raise SecondOrderPrecisionError("Alternating delta low-pass target stability is not guaranteed.")
+    # E=H-1 has numerator -p*(1-z^-2)-q*(1-z^-1)^2, over d.
+    # For an update around -old the previous rounding residual is
+    # added (not subtracted), because the prior state changes sign.
+    return f"""// Experimental alternating complementary Sallen-Key, 48000 Hz.
+fun filter_sample(x:real, setting:real) : real {{
+  mem e;
+  mem w;
+  mem x1;
+  mem x2;
+  mem c_w;
+  mem c_e;
+  val drive = -({p/d:.16e}) * (x - x2) - ({q/d:.16e}) * (x - 2.0*x1 + x2);
+  val inc_w = drive + ({k:.16e}) * e + ({r:.16e}) * w;
+  val adj_w = inc_w + c_w;
+  val nw = -w + adj_w;
+  val nc_w = (nw + w) - adj_w;
+  val adj_e = nw + c_e;
+  val ne = -e + adj_e;
+  val nc_e = (ne + e) - adj_e;
+  c_w = nc_w;
+  c_e = nc_e;
+  e = ne;
+  w = nw;
+  x2 = x1;
+  x1 = x;
+  return x + ne;
+}}
+fun process(x:real) : real {{ return filter_sample(x, 1.0); }}
+fun noteOn(note:int, velocity:int, channel:int) {{}}
+fun noteOff(note:int, channel:int) {{}}
+fun controlChange(control:int, value:int, channel:int) {{}}
+"""

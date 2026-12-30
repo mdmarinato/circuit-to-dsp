@@ -108,6 +108,9 @@ A [preregistered long-duration migration study](evidence/sallen-product-migratio
 retains 18 value/order cases and three negative controls; near-Nyquist
 float32 failures leave the prospective migration at 15/18 without
 changing the ordinary export.
+The [signed complementary recurrence](evidence/sallen-signed-migration-2026-12-30.md)
+recovers all 18 prior cases but passes only 6/10 prospective
+holdouts, identifying the remaining high-Q native limitation.
 
 ### Research-informed qualification
 

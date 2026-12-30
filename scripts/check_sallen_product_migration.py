@@ -171,7 +171,7 @@ def baseline(data,graph):
         return (out/"Circuit.vult").read_text(),{"status":"passed"}
 
 
-def evaluate(case,*,reverse=False):
+def evaluate(case,*,reverse=False,source_factory=None):
     name=case.name+("-reversed" if reverse else "")
     data=deck(case,reverse=reverse)
     row={"name":name,"input_sha256":sha256(data).hexdigest(),"values":list(case.literals)}
@@ -181,13 +181,15 @@ def evaluate(case,*,reverse=False):
     if old is None:
         return {**row,"status":"original_guarded","candidate_passed":False}
     try:
-        return qualify_candidate(case,data,graph,old,row)
+        if source_factory is None:
+            return qualify_candidate(case,data,graph,old,row)
+        return qualify_candidate(case,data,graph,old,row,source_factory=source_factory)
     except (ValueError,OSError,RuntimeError,subprocess.SubprocessError,UnverifiedBlock) as exc:
         return {**row,"status":"blocked","reason":str(exc),"candidate_passed":False}
 
 
-def qualify_candidate(case,data,graph,old,row):
-    source=experimental_sallen_key_delta_source(graph)
+def qualify_candidate(case,data,graph,old,row,*,source_factory=experimental_sallen_key_delta_source):
+    source=source_factory(graph)
     gate=compare_filter(row["name"],data.decode(),source)
     values=migration_stimulus()
     reference=decimal_reference(case,values)
@@ -271,7 +273,10 @@ def run():
         except (ValueError,OSError,RuntimeError,subprocess.SubprocessError,UnverifiedBlock) as exc:
             rows.append({"name":case.name+("-reversed" if reverse else ""),
                          "status":"blocked","reason":str(exc),"candidate_passed":False})
-    guard=controls()
+    return summarize(rows,controls(),scope="offline preregistered numerical migration study; default untouched")
+
+
+def summarize(rows,guard,*,scope):
     # A guarded original does not qualify the candidate, but does not
     # widen the existing scope. Unknown errors and zero eligible cases
     # cannot yield a passing migration study.
@@ -280,7 +285,7 @@ def run():
     complete=(bool(eligible) and qualified==len(eligible)
               and all(r["status"] in ("passed","original_guarded") for r in rows)
               and all(r["status"]=="guarded" for r in guard))
-    return {"scope":"offline preregistered numerical migration study; default untouched",
+    return {"scope":scope,
             "status":"passed" if complete else "incomplete","population":len(rows),
             "eligible":len(eligible),"qualified":qualified,"cases":rows,"controls":guard,
             "limits":{"js_v":JS_LIMIT,"native_v":NATIVE_LIMIT},
