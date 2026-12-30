@@ -38,7 +38,10 @@ responses. This is an offline prototype check, not an OTA device model
 or a new supported automatic export profile. The [controlled-source
 checkpoint](evidence/experimental-mna-controlled-2026-12-30.md) adds
 independent current and differential voltage-controlled voltage stamps,
-with separate source-column and branch-current ordering checks.
+with separate source-column and branch-current ordering checks. The
+[one-state kernel checkpoint](evidence/experimental-mna-kernel-2026-12-30.md)
+eliminates algebraic variables for a deliberately bounded topology and
+compares actual compiled Vult JavaScript and C++ with independent references.
 
 ### Research-informed qualification
 
