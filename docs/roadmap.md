@@ -42,6 +42,10 @@ with separate source-column and branch-current ordering checks. The
 [one-state kernel checkpoint](evidence/experimental-mna-kernel-2026-12-30.md)
 eliminates algebraic variables for a deliberately bounded topology and
 compares actual compiled Vult JavaScript and C++ with independent references.
+The [coupled two-state checkpoint](evidence/experimental-mna-two-state-2026-12-30.md)
+adds two independent grounded states, internal probe comparisons and a
+target-rounding stability gate; the capacitor-swap control demonstrates
+why checking only the output can miss an internal error.
 
 ### Research-informed qualification
 
