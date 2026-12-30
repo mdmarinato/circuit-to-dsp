@@ -72,11 +72,14 @@ def checked_model(data):
     return graph,model
 
 
-def analytic(case,values):
+def analytic(case,values,probe="out"):
     k=2*FS
     a=(case.r1*case.r2*case.c1*case.c2*k*k*np.array([1.,-2.,1.])
        +(case.r1+case.r2)*case.c2*k*np.array([1.,0.,-1.])+np.array([1.,2.,1.]))
-    b=np.array([1.,2.,1.])/a[0]
+    one=np.array([1.,2.,1.])
+    difference=case.r2*case.c2*k*np.array([1.,0.,-1.])
+    numerator={"out":one,"b":one,"a":one+difference,"c1":difference,"c2":one}[probe]
+    b=numerator/a[0]
     a=a/a[0]
     x=np.pad(values,(2,0));y=np.zeros(len(x))
     for i in range(2,len(y)):

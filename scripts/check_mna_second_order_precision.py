@@ -25,29 +25,47 @@ CASES=("series_rlc","series_rlc_band_pass","series_rlc_high_pass")
 NUMBER=r"([-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?)f"
 
 
-def coefficients(cpp):
+def direct_form_literals(cpp):
     """Extract the actual emitted literals; reject any changed realization."""
     y=re.search(r"^   y = \(_ctx\.state_1 \+ \("+NUMBER+r" \* x\)\);$",cpp,re.M)
     n1=re.search(r"^   next_1 = \(_ctx\.state_2(?: \+ \("+NUMBER+
                  r" \* x\))? \+ \("+NUMBER+r" \* y\)\);$",cpp,re.M)
     n2=re.search(r"^   next_2 = \(\("+NUMBER+r" \* y\) \+ \("+NUMBER+
                  r" \* x\)\);$",cpp,re.M)
+    reordered=False
+    if n1 is None:
+        n1=re.search(r"^   next_1 = \(_ctx\.state_2 \+ \("+NUMBER+
+                     r" \* y\) \+ \("+NUMBER+r" \* x\)\);$",cpp,re.M)
+        reordered=True
     if not(y and n1 and n2):
         raise ValueError("Unrecognized generated direct-form arithmetic; attribution not verified.")
+    b1,f1=(n1.group(2),n1.group(1)) if reordered else (n1.group(1),n1.group(2))
     return tuple(float(v) if v is not None else 0. for v in
-                 (y.group(1),n1.group(1),n2.group(2),n1.group(2),n2.group(1)))
+                 (y.group(1),b1,n2.group(2),f1,n2.group(1))),reordered
 
 
-def emulate(literals,stimulus,*,native_arithmetic):
-    """Actual emitted float32 literals, with optional per-operation rounding."""
+def coefficients(cpp):
+    literals,reordered=direct_form_literals(cpp)
+    if reordered:
+        raise ValueError("Unrecognized generated direct-form arithmetic; attribution not verified.")
+    return literals
+
+
+def emulate(literals,stimulus,*,native_arithmetic,literal_float32=True,feedback_first=False):
+    """Emitted literals, with optional float32 literal and operation rounding."""
     dtype=np.float32 if native_arithmetic else float
-    b0,b1,b2,feedback1,feedback2=(dtype(np.float32(v)) for v in literals)
+    if native_arithmetic and not literal_float32:
+        raise ValueError("Native float arithmetic requires float32 literals.")
+    b0,b1,b2,feedback1,feedback2=(dtype(np.float32(v) if literal_float32 else v) for v in literals)
     s1=s2=dtype(0.)
     audio=[]
     for sample in stimulus:
         x=dtype(sample)
         y=dtype(s1+dtype(b0*x))
-        n1=dtype(dtype(s2+dtype(b1*x))+dtype(feedback1*y))
+        if feedback_first:
+            n1=dtype(dtype(s2+dtype(feedback1*y))+dtype(b1*x))
+        else:
+            n1=dtype(dtype(s2+dtype(b1*x))+dtype(feedback1*y))
         n2=dtype(dtype(feedback2*y)+dtype(b2*x))
         s1,s2=n1,n2
         audio.append(float(y))

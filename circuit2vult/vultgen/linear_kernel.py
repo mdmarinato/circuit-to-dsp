@@ -152,12 +152,70 @@ fun controlChange(control:int, value:int, channel:int) {{}}
 """
 
 
+    def compensated_source(self):
+        """Separate experimental delta update with compensated state additions.
+
+        The exact linear update is unchanged. The rounded delta matrix
+        must pass the stability guard as well as the ordinary matrix.
+        The compensation is a floating-point algorithm, not a proof of
+        arbitrary-duration native accuracy.
+        """
+        a=np.asarray(self.transition,dtype=float)
+        _guard_two_state_target(a)
+        delta=a-np.eye(2)
+        _guard_delta_target(delta)
+        if not _coefficients_ok([*delta.ravel(),*self.drive,*self.observe,self.direct]):
+            raise ValueError("Compensated state coefficients exceed experimental bounds.")
+        b,c,d=self.drive,self.observe,self.direct
+        return f"""// Experimental compensated two-state MNA, 48000 Hz.
+fun filter_sample(x:real, setting:real) : real {{
+  mem cap_0;
+  mem cap_1;
+  mem corr_0;
+  mem corr_1;
+  mem previous_input;
+  val sum_input = x + previous_input;
+  val delta_0 = ({delta[0,0]:.16e}) * cap_0 + ({delta[0,1]:.16e}) * cap_1 + ({b[0]:.16e}) * sum_input;
+  val delta_1 = ({delta[1,0]:.16e}) * cap_0 + ({delta[1,1]:.16e}) * cap_1 + ({b[1]:.16e}) * sum_input;
+  val adjust_0 = delta_0 - corr_0;
+  val adjust_1 = delta_1 - corr_1;
+  val next_0 = cap_0 + adjust_0;
+  val next_1 = cap_1 + adjust_1;
+  val next_corr_0 = (next_0 - cap_0) - adjust_0;
+  val next_corr_1 = (next_1 - cap_1) - adjust_1;
+  val y = ({c[0]:.16e}) * next_0 + ({c[1]:.16e}) * next_1 + ({d:.16e}) * x;
+  cap_0 = next_0;
+  cap_1 = next_1;
+  corr_0 = next_corr_0;
+  corr_1 = next_corr_1;
+  previous_input = x;
+  return y;
+}}
+fun process(x:real) : real {{ return filter_sample(x, 1.0); }}
+fun noteOn(note:int, velocity:int, channel:int) {{}}
+fun noteOff(note:int, channel:int) {{}}
+fun controlChange(control:int, value:int, channel:int) {{}}
+"""
+
+
 def _guard_two_state_target(a):
     """Exact interval Jury guard for the entire rounded 2 by 2 coefficient box."""
     if a.shape != (2, 2) or not _coefficients_ok(a.ravel()):
         raise ValueError("Invalid two-state transition coefficients.")
     a00, a01, a10, a11 = (_target_bounds(float(v)) for v in a.ravel())
+    _guard_jury_rectangle(a00,a01,a10,a11)
 
+
+def _guard_delta_target(delta):
+    if delta.shape!=(2,2) or not _coefficients_ok(delta.ravel()):
+        raise ValueError("Invalid compensated transition coefficients.")
+    d00,d01,d10,d11=(_target_bounds(float(v)) for v in delta.ravel())
+    # The effective rounded transition is I + delta; retain exact
+    # interval arithmetic rather than round the sum to a target float.
+    _guard_jury_rectangle(tuple(v+1 for v in d00),d01,d10,tuple(v+1 for v in d11))
+
+
+def _guard_jury_rectangle(a00,a01,a10,a11):
     def product(x, y):
         values = [left * right for left in x for right in y]
         return min(values), max(values)

@@ -96,6 +96,10 @@ qualifies the nominal Sallen-Key example without changing CLI scope.
 The [varied ideal Sallen-Key study](evidence/experimental-mna-sallen-key-qualification-2026-12-30.md)
 finds one of five cases meets the full product/candidate native gate;
 four candidate non-impulse checks pass but the slow corner remains unqualified.
+The [compensated delta-state precision study](evidence/experimental-mna-sallen-compensated-2026-12-30.md)
+qualifies five independent candidates and all 25 non-impulse probes,
+while isolating the remaining original-product decimal coefficient
+error; original JS equivalence remains incomplete (4/5).
 
 ### Research-informed qualification
 
