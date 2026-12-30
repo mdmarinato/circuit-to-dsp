@@ -57,15 +57,73 @@ def _node_output(model, output, node_count):
     return out
 
 
-def _eliminate_algebraic(g, b, states, observation):
+def _equilibrated_algebraic_solve(matrix,rhs):
+    """Explicit experimental power-of-two row/column equilibration.
+
+    Solve R*A*D*z=R*rhs, x=D*z. Retain the existing scaled
+    condition bound and check backward residual in the original
+    equations. Do not silently change the ordinary reduction.
+    """
+    if (matrix.ndim!=2 or matrix.shape[0]!=matrix.shape[1] or not len(matrix)
+            or rhs.ndim!=2 or rhs.shape[0]!=len(matrix)
+            or not np.isfinite(matrix).all() or not np.isfinite(rhs).all()):
+        raise ValueError("Invalid algebraic equilibration input.")
+
+    def exponents(maxima):
+        if np.any(maxima<=0) or not np.isfinite(maxima).all():
+            raise ValueError("Algebraic equilibration cannot scale a zero or invalid row/column.")
+        exps=-np.rint(np.log2(maxima))
+        if np.any(abs(exps)>40):
+            raise ValueError("Algebraic equilibration scale exceeds experimental bounds.")
+        return exps.astype(int)
+
+    rows=exponents(np.max(abs(matrix),axis=1))
+    scaled=np.ldexp(matrix,rows[:,None])
+    columns=exponents(np.max(abs(scaled),axis=0))
+    scaled=np.ldexp(scaled,columns[None,:])
+    if not np.isfinite(scaled).all():
+        raise ValueError("Nonfinite equilibrated algebraic block.")
+    raw_condition=float(np.linalg.cond(matrix))
+    condition=float(np.linalg.cond(scaled))
+    if not math.isfinite(condition) or condition>1e10:
+        raise ValueError("Equilibrated algebraic block is ill-conditioned or singular.")
+    scaled_rhs=np.ldexp(rhs,rows[:,None])
+    if not np.isfinite(scaled_rhs).all():
+        raise ValueError("Nonfinite scaled algebraic right-hand side.")
+    result=np.ldexp(np.linalg.solve(scaled,scaled_rhs),columns[:,None])
+    residual=abs(matrix@result-rhs)
+    denominator=abs(matrix)@abs(result)+abs(rhs)
+    if not all(np.isfinite(v).all() for v in (result,residual,denominator)):
+        raise ValueError("Nonfinite algebraic backward residual.")
+    normalized=np.divide(residual,denominator,out=np.where(residual==0,0.,np.inf),where=denominator>0)
+    worst=float(np.max(normalized))
+    bound=64*np.finfo(float).eps
+    if not math.isfinite(worst) or worst>bound:
+        raise ValueError("Equilibrated solve failed original-equation backward residual.")
+    return result,{"method":"power-of-two row-column equilibration",
+                   "raw_condition":raw_condition if math.isfinite(raw_condition) else None,
+                   "scaled_condition":condition,"condition_limit":1e10,
+                   "row_exponents":rows.tolist(),"column_exponents":columns.tolist(),
+                   "scale_exponent_limit":40,"componentwise_backward_error":worst,
+                   "backward_error_limit":bound}
+
+
+def _eliminate_algebraic(g, b, states, observation, *, equilibrate=False, diagnostics=None):
     algebraic = [i for i in range(g.shape[0]) if i not in states]
     gaa = g[np.ix_(algebraic, algebraic)]
     try:
         # xa = E * xd + F * input; reject dependent capacitor constraints.
-        if np.linalg.cond(gaa) > 1e10:
-            raise ValueError("Algebraic MNA block is ill-conditioned or singular.")
-        e = np.linalg.solve(gaa, -g[np.ix_(algebraic, states)])
-        f = np.linalg.solve(gaa, b[algebraic, 0])
+        if equilibrate:
+            rhs=np.column_stack((-g[np.ix_(algebraic,states)],b[algebraic,0]))
+            solved,evidence=_equilibrated_algebraic_solve(gaa,rhs)
+            e,f=solved[:,:-1],solved[:,-1]
+            if diagnostics is not None:
+                diagnostics.update(evidence)
+        else:
+            if np.linalg.cond(gaa) > 1e10:
+                raise ValueError("Algebraic MNA block is ill-conditioned or singular.")
+            e = np.linalg.solve(gaa, -g[np.ix_(algebraic, states)])
+            f = np.linalg.solve(gaa, b[algebraic, 0])
     except np.linalg.LinAlgError as exc:
         raise ValueError("Cannot eliminate algebraic MNA variables.") from exc
     gda = g[np.ix_(states, algebraic)]
@@ -266,13 +324,14 @@ def reduce_independent_capacitors(model, output, *, probe="node"):
     return reduce_independent_storage(model, output, probe=probe)
 
 
-def reduce_independent_storage(model, output, *, probe="node"):
+def reduce_independent_storage(model, output, *, probe="node", equilibrate=False, diagnostics=None):
     """Reduce up to two independent capacitor voltages/inductor currents.
 
     Inductor currents are already oriented branch coordinates in MNA.
     Capacitor voltage drops are exact incidence coordinates. The
     congruence transform preserves KCL and the original storage matrix.
     This remains an explicit experimental API, not an import profile.
+    Equilibration is separately opt-in; the default guard is unchanged.
     """
     n, node_count = _check_model(model)
     capacitors, inductors = model.capacitor_branches, model.inductor_branches
@@ -362,7 +421,8 @@ def reduce_independent_storage(model, output, *, probe="node"):
     else:
         raise ValueError("Probe must be node, capacitor voltage, inductor current or voltage branch current.")
     effective = _eliminate_algebraic(transformed_g, transformed_b,
-                                     np.arange(count), observation)
+                                     np.arange(count), observation,
+                                     equilibrate=equilibrate,diagnostics=diagnostics)
     return (_one_kernel if count == 1 else _two_kernel)(storage, *effective)
 
 

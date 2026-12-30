@@ -178,7 +178,7 @@ def conservation(case,probes):
     return report
 
 
-def evaluate(case):
+def evaluate(case,*,equilibrate=False):
     model=build(case)
     deck=reference_deck(case)
     mapped=audit.FS/np.pi*np.tan(np.pi*audit.HZ/audit.FS)
@@ -202,7 +202,8 @@ def evaluate(case):
     probes={}
     pairs=lambda x:[[float(v.real),float(v.imag)] for v in x]
     for label,name,kind,ref,current in targets:
-        kernel=audit.reduce_independent_storage(model,name,probe=kind)
+        diagnostics={}
+        kernel=audit.reduce_independent_storage(model,name,probe=kind,equilibrate=equilibrate,diagnostics=diagnostics)
         source=kernel.source()
         js,js_hash=audit.render_filter(source,u)
         cpp,identity=audit.render_native(source,u)
@@ -217,7 +218,8 @@ def evaluate(case):
                        "source_sha256":sha256(source.encode()).hexdigest(),"js_sha256":js_hash,"native_identity":identity,
                        "js_peak_error":float(np.max(abs(js_freq-ref))),"native_peak_error":float(np.max(abs(cpp_freq-ref))),
                        "native_waveform_delta":native_error,"native_waveform_limit":limit,"float32_output_floor":floor,
-                       "js_passed":bool(js_ok),"native_passed":bool(native_ok)}
+                       "js_passed":bool(js_ok),"native_passed":bool(native_ok),
+                       **({"algebraic_equilibration":diagnostics} if equilibrate else {})}
     relations=conservation(case,probes)
     complete=all(v["js_passed"] and v["native_passed"] for v in probes.values()) and all(r["passed"] for r in relations.values())
     return {"name":case.name,"status":"passed" if complete else "incomplete","netlist":deck,
