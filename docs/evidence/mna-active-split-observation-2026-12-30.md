@@ -84,3 +84,34 @@ the authenticity of an outside report. Remeasurement independently
 regenerates the exact study locally; it never executes supplied
 source. The normal scalar output, all its refusals and product
 scope remain unchanged.
+
+## Complete split-observation trace artifact
+
+The optional `--trace-file` records the five actual finite vectors
+(JS scalar, native scalar, native high, native low, independent
+reference) for all fourteen attempts. The fixed order is target
+then impulse/nonimpulse, with 8192/4096 little-endian float64 samples
+respectively. This is 70 traces and 3,440,640 bytes. The artifact
+is created only at a new path and the report binds its format,
+exact byte length and SHA-256.
+
+Full-trace verification regenerates the original source and
+independent full-MNA reference, checks every native sample is
+binary32 representable, and re-derives **all** compact peak,
+sample, decision and trace witnesses from the supplied vectors,
+including the pair sum and scalar round-trip, without compiling
+supplied code. A separate complete remeasurement reproduced the
+entire report and all 3,440,640 artifact bytes exactly. Apart
+from the artifact metadata, the report is identical to the
+checkpoint 79 compact evidence. All 14 earlier scalar matches,
+6 scalar and 14 external pair qualifications remain unchanged.
+
+    python -m scripts.check_mna_active_split_observation --trace-file split.f64le > split.json
+    python -m scripts.verify_mna_active_split_observation split.json --trace-file split.f64le --prior-impulse active-ordered.json --prior-nonimpulse active-nonimpulse.json --remeasure
+
+Eight focused tests passed, including incomplete/reordered
+payload, declared-but-missing artifact, modified reference,
+modified native binary32 values and altered complete trace
+evidence even with an updated artifact hash. Compact-only
+reports remain explicitly supported without the artifact.
+No normal scalar output or product path is changed.

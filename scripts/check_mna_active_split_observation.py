@@ -1,6 +1,8 @@
 """External reconstruction of two native observation words; no scalar gate change."""
+import argparse
 from hashlib import sha256
 import json
+from pathlib import Path
 import subprocess
 
 import numpy as np
@@ -25,12 +27,17 @@ TARGETS = (
 )
 RETURN = "  return a5_r_s + a5_r_e;\n"
 HEADER = "// Experimental ordered two-word MNA state and observation, scalar output, 48000 Hz."
+TRACE_WORDS=("js","scalar","high","low","reference")
+TRACE_FORMAT="target order, impulse then nonimpulse, js/scalar/high/low/reference, float64 little-endian, 8192/4096 samples"
 
 
 def inputs():
     impulse = np.zeros(audit.SAMPLES)
     impulse[0] = 1.
-    return {"impulse": impulse, "nonimpulse": series_nonimpulse_stimulus()}
+    nonimpulse_input=series_nonimpulse_stimulus()
+    if len(impulse)!=8192 or len(nonimpulse_input)!=4096:
+        raise ValueError("Original split observation stimulus length changed.")
+    return {"impulse": impulse, "nonimpulse": nonimpulse_input}
 
 
 def observation_sources(kernel):
@@ -92,7 +99,7 @@ def metrics(js, scalar, high, low, reference, *, current):
     }
 
 
-def evaluate(case, name, kind, expected, signal_name, u, *, full=None):
+def evaluate(case, name, kind, expected, signal_name, u, *, full=None, retain=None):
     model = active.build(case)
     if full is None:
         full = nonimpulse.full_reference(model, u)
@@ -108,6 +115,9 @@ def evaluate(case, name, kind, expected, signal_name, u, *, full=None):
     native = {word: native_trace(source, u) for word, source in sources.items()}
     result = metrics(js, native["scalar"][0], native["high"][0], native["low"][0], reference,
                      current=kind == "voltage_branch")
+    if retain is not None:
+        retain.append((case.name,kind+":"+name,signal_name,{"js":js,"scalar":native["scalar"][0],
+                       "high":native["high"][0],"low":native["low"][0],"reference":reference}))
     matches = result["scalar_passed"] is expected
     status = "measured" if matches and result["roundtrip_exact"] else "failed"
     return {"case":case.name, "probe":kind+":"+name, "signal":signal_name, "status":status,
@@ -119,7 +129,7 @@ def evaluate(case, name, kind, expected, signal_name, u, *, full=None):
             "scalar_classification_matched":matches, **result}
 
 
-def run():
+def run(*,retain=None):
     cases = {case.name:case for case in active.POPULATION}
     signals = inputs()
     rows,cache = [],{}
@@ -131,7 +141,7 @@ def run():
                 key=(case_name,signal_name)
                 if key not in cache:
                     cache[key]=nonimpulse.full_reference(active.build(case),u)
-                rows.append(evaluate(case,name,kind,expected,signal_name,u,full=cache[key]))
+                rows.append(evaluate(case,name,kind,expected,signal_name,u,full=cache[key],retain=retain))
             except (ValueError,OSError,RuntimeError,KeyError,TypeError,
                     subprocess.SubprocessError,np.linalg.LinAlgError) as exc:
                 rows.append({"case":case_name,"probe":kind+":"+name,"signal":signal_name,
@@ -143,8 +153,38 @@ def run():
             "cases":rows}
 
 
+def trace_payload(retained):
+    """Encode the fixed attempts and five traces; reject partial or re-ordered data."""
+    expected=[(case,kind+":"+name,signal) for case,name,kind,*_ in TARGETS
+              for signal in ("impulse","nonimpulse")]
+    if len(retained)!=len(expected):
+        raise ValueError("Cannot emit a partial split observation trace file.")
+    lengths={name:len(u) for name,u in inputs().items()}
+    chunks=[]
+    for identity,row in zip(expected,retained,strict=True):
+        case,probe,signal,traces=row
+        if (case,probe,signal)!=identity or set(traces)!=set(TRACE_WORDS):
+            raise ValueError("Split trace attempt or channel identity differs.")
+        for word in TRACE_WORDS:
+            values=np.asarray(traces[word],dtype="<f8")
+            if values.shape!=(lengths[signal],) or not np.isfinite(values).all():
+                raise ValueError("Invalid split observation trace shape or value.")
+            chunks.append(values.tobytes())
+    return b"".join(chunks)
+
+
 def main():
-    report=run()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--trace-file",type=Path,help="Optional new complete split trace file")
+    args=parser.parse_args()
+    retained=[] if args.trace_file else None
+    report=run(retain=retained)
+    if retained is not None:
+        payload=trace_payload(retained)
+        with args.trace_file.open("xb") as stream:
+            stream.write(payload)
+        report.update(trace_format=TRACE_FORMAT,trace_payload_bytes=len(payload),
+                      trace_payload_sha256=sha256(payload).hexdigest())
     print(json.dumps(report,indent=2,allow_nan=False))
     raise SystemExit(0 if report["status"]=="measured" else 1)
 

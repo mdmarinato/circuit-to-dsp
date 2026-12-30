@@ -18,6 +18,8 @@ from scripts.verify_sallen_signed_receipt import read_regular, unique_object, in
 
 SCOPE = "external pair observation diagnostic; unchanged native scalar waveform gate and product"
 SCHEMA = "split-observation-v2"
+TRACE_BYTES=len(study.TARGETS)*sum(len(u) for u in study.inputs().values())*len(study.TRACE_WORDS)*8
+TRACE_KEYS={"trace_format","trace_payload_bytes","trace_payload_sha256"}
 PEAKS = {
     "scalar_waveform": ("js", "scalar"),
     "float32_floor": ("js", "nearest"),
@@ -91,11 +93,22 @@ def verify_samples(row, reference, *, unit, limit, atol):
     return expected
 
 
-def verify(report, *, remeasure=False, priors=None):
+def verify(report, *, remeasure=False, priors=None, payload=None):
     require(type(report) is dict and report.get("scope")==SCOPE and report.get("witness_schema")==SCHEMA
             and type(report.get("population")) is int and report["population"]==14
             and type(report.get("cases")) is list and len(report["cases"])==14,
             "Split fixed scope, schema or population differs.")
+    if payload is None:
+        require(not (TRACE_KEYS & set(report)),"A declared split trace artifact requires its complete file.")
+        values=None
+    else:
+        require(TRACE_KEYS <= set(report) and report["trace_format"]==study.TRACE_FORMAT
+                and type(report["trace_payload_bytes"]) is int
+                and report["trace_payload_bytes"]==len(payload)==TRACE_BYTES
+                and report["trace_payload_sha256"]==digest(payload),"Split trace artifact identity or length differs.")
+        values=np.frombuffer(payload,dtype="<f8")
+        require(np.isfinite(values).all(),"Nonfinite split trace samples.")
+    offset=0
     cases={case.name:case for case in active.POPULATION}
     signals=study.inputs()
     flags=[];cache={}
@@ -130,23 +143,46 @@ def verify(report, *, remeasure=False, priors=None):
             for identity in identities.values():
                 native_identity(identity)
             decision=verify_samples(row,reference,unit=unit,limit=limit,atol=atol)
+            if values is not None:
+                size=len(u)*len(study.TRACE_WORDS)
+                js,scalar,high,low,recorded=values[offset:offset+size].reshape(len(study.TRACE_WORDS),len(u))
+                offset+=size
+                require(waveform_sha(reference)==waveform_sha(recorded),"Split complete reference trace differs.")
+                for trace in (scalar,high,low):
+                    require(abs(trace).max()<=np.finfo(np.float32).max
+                            and waveform_sha(trace)==waveform_sha(trace.astype(np.float32).astype(float)),
+                            "Split complete native trace contains non-binary32 values.")
+                measured=study.metrics(js,scalar,high,low,reference,current=current)
+                require(all(row.get(key)==value for key,value in measured.items()),
+                        "Split complete trace witness or decision differs.")
             matched=decision["scalar_passed"] is expected
             status="measured" if matched and decision["roundtrip_exact"] else "failed"
             require(row.get("scalar_classification_matched") is matched and row.get("status")==status,
                     "Split scalar expectation or row status differs.")
             flags.append(decision)
+    require(values is None or offset==len(values),"Split trace artifact denominator differs.")
     status="measured" if all(row["status"]=="measured" for row in report["cases"]) else "incomplete"
     require(report.get("status")==status,"Split diagnostic summary differs.")
     prior_matches=compare_priors(report,*priors) if priors is not None else 0
     if remeasure:
-        require(study.run()==report,"Remeasured split observation differs.")
+        retained=[] if payload is not None else None
+        fresh=study.run(retain=retained)
+        if retained is not None:
+            generated=study.trace_payload(retained)
+            fresh.update(trace_format=study.TRACE_FORMAT,trace_payload_bytes=len(generated),
+                         trace_payload_sha256=digest(generated))
+            require(generated==payload,"Remeasured split trace bytes differ.")
+        require(fresh==report,"Remeasured split observation differs.")
     return {"verified":True,"status":status,"population":14,
             "scalar_qualified":sum(x["scalar_passed"] for x in flags),
             "external_pair_qualified":sum(x["pair_passed"] for x in flags),
             "roundtrip_exact":sum(x["roundtrip_exact"] for x in flags),
             "low_sign_detected":sum(x["low_sign_detected"] for x in flags),
             "prior_scalar_matches":prior_matches,"remeasured":remeasure,
-            "scope":"compact witness/source reconciliation, not authentication or full trace proof"}
+            "traces_verified":len(study.TARGETS)*2*len(study.TRACE_WORDS) if values is not None else 0,
+            "trace_bytes":TRACE_BYTES if values is not None else 0,
+            "scope":("complete recorded split traces and source reconciliation, not external authenticity"
+                     if values is not None else "compact witness/source reconciliation, not authentication or full trace proof")}
 
 
 def compare_priors(report, impulse, nonimpulse_report):
@@ -178,6 +214,7 @@ def compare_priors(report, impulse, nonimpulse_report):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report",type=Path)
+    parser.add_argument("--trace-file",type=Path)
     parser.add_argument("--prior-impulse",type=Path)
     parser.add_argument("--prior-nonimpulse",type=Path)
     parser.add_argument("--remeasure",action="store_true")
@@ -187,7 +224,8 @@ def main():
         def read(path):
             return json.loads(read_regular(path,1024*1024),object_pairs_hook=unique_object,parse_constant=invalid_constant)
         priors=(read(args.prior_impulse),read(args.prior_nonimpulse)) if args.prior_impulse is not None else None
-        print(json.dumps(verify(read(args.report),remeasure=args.remeasure,priors=priors),allow_nan=False))
+        payload=read_regular(args.trace_file,TRACE_BYTES) if args.trace_file is not None else None
+        print(json.dumps(verify(read(args.report),remeasure=args.remeasure,priors=priors,payload=payload),allow_nan=False))
     except (ValueError,TypeError,KeyError,OSError,OverflowError,np.linalg.LinAlgError) as exc:
         parser.exit(1,f"Invalid split observation receipt: {exc}\n")
 

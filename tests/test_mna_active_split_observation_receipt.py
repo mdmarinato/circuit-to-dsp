@@ -1,5 +1,6 @@
 """Compact split witnesses reconcile sample arithmetic and preserve refusals."""
 from copy import deepcopy
+from hashlib import sha256
 from pathlib import Path
 import shutil
 import unittest
@@ -8,7 +9,7 @@ import numpy as np
 
 from scripts import check_mna_active_conservation as active
 from scripts import check_mna_active_split_observation as study
-from scripts.verify_mna_active_split_observation import verify, compare_priors
+from scripts.verify_mna_active_split_observation import verify, compare_priors, TRACE_BYTES
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -20,7 +21,12 @@ ROOT=Path(__file__).resolve().parents[1]
 class SplitObservationReceiptTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.report=study.run()
+        cls.retained=[]
+        cls.report=study.run(retain=cls.retained)
+        cls.payload=study.trace_payload(cls.retained)
+        cls.full=deepcopy(cls.report)
+        cls.full.update(trace_format=study.TRACE_FORMAT,trace_payload_bytes=len(cls.payload),
+                        trace_payload_sha256=sha256(cls.payload).hexdigest())
 
     def test_reconcile_measured_population_without_promoting_scalar_refusals(self):
         result=verify(self.report)
@@ -53,6 +59,38 @@ class SplitObservationReceiptTests(unittest.TestCase):
         report=deepcopy(self.report);report["cases"].pop()
         with self.assertRaises(ValueError):
             verify(report)
+
+    def test_complete_split_traces_reconcile_every_observation(self):
+        result=verify(self.full,payload=self.payload)
+        self.assertEqual(result["traces_verified"],70)
+        self.assertEqual(result["trace_bytes"],TRACE_BYTES)
+        self.assertEqual(result["scalar_qualified"],6)
+        self.assertEqual(result["external_pair_qualified"],14)
+        self.assertEqual(result["roundtrip_exact"],14)
+        with self.assertRaisesRegex(ValueError,"requires its complete file"):
+            verify(self.full)
+        with self.assertRaisesRegex(ValueError,"artifact identity"):
+            verify(self.report,payload=self.payload)
+        with self.assertRaisesRegex(ValueError,"partial"):
+            study.trace_payload(self.retained[:-1])
+        changed=list(self.retained)
+        first=changed[0];changed[0]=("wrong",*first[1:])
+        with self.assertRaisesRegex(ValueError,"identity"):
+            study.trace_payload(changed)
+
+    def test_changed_complete_trace_refused_even_with_updated_artifact_hash(self):
+        samples=len(study.inputs()["impulse"])
+        for index,value,reason in ((0,.123,"complete trace witness"),
+                                   (2*samples,1e-50,"non-binary32"),
+                                   (4*samples,.123,"complete reference")):
+            values=np.frombuffer(self.payload,dtype="<f8").copy()
+            values[index]=value
+            altered=values.tobytes()
+            report=deepcopy(self.full);report["trace_payload_sha256"]=sha256(altered).hexdigest()
+            with self.subTest(index=index),self.assertRaisesRegex(ValueError,reason):
+                verify(report,payload=altered)
+        with self.assertRaisesRegex(ValueError,"artifact identity or length"):
+            verify(self.full,payload=self.payload[:-8])
 
     def test_optional_recorded_scalar_comparison_detects_changed_prior_witness(self):
         priors={}
