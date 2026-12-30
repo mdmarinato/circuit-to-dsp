@@ -179,7 +179,9 @@ def conservation(case,probes):
     return report
 
 
-def evaluate(case,*,equilibrate=False):
+def evaluate(case,*,equilibrate=False,two_word=False):
+    if two_word and not equilibrate:
+        raise ValueError("Two-word active experiment requires explicit equilibration.")
     model=build(case)
     deck=reference_deck(case)
     mapped=audit.FS/np.pi*np.tan(np.pi*audit.HZ/audit.FS)
@@ -205,7 +207,11 @@ def evaluate(case,*,equilibrate=False):
     for label,name,kind,ref,current in targets:
         diagnostics={}
         kernel=audit.reduce_independent_storage(model,name,probe=kind,equilibrate=equilibrate,diagnostics=diagnostics)
-        source=kernel.source()
+        if two_word:
+            from circuit2vult.vultgen.linear_two_word import two_word_source
+            source=two_word_source(kernel)
+        else:
+            source=kernel.source()
         js,js_hash=audit.render_filter(source,u)
         cpp_decimal,identity=audit.render_native(source,u)
         # Ten significant decimal digits round-trip a binary32 host sample.

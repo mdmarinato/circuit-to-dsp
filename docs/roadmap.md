@@ -153,6 +153,9 @@ but only two of six cases passed every native criterion.
 The [active receipt verifier](evidence/mna-active-witness-2026-12-30.md)
 reconciles the same denominator and independently checks the nearest
 binary32 witnesses, keeping incomplete receipt evidence incomplete.
+The [two-word state candidate](evidence/mna-active-two-word-2026-12-30.md)
+improved native conservation to five of six cases, but recovered no
+individual native refusals; compiler expression ordering needs review.
 The [signed correction bundle verifier](evidence/sallen-signed-receipt-integrity-2026-12-30.md)
 checks exact input/source/netlist and receipt identities, with an
 optional independent local software remeasurement; no authenticity
