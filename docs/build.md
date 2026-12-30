@@ -52,6 +52,18 @@ Run `make fidelity-report` for electrical measurements only. The default output 
 
 The CI runs the same `make verify` command. It checks the tracked lab in memory and writes the scan report to `build/degraded-scans.json` by default. Set `SCAN_REPORT` to use a different path.
 
+In restricted build environments with a read-only home directory,
+KiCad and Fontconfig may fail before evaluating a fixture. Run
+`make PYTHON=.venv/bin/python unit-tests-isolated` (or
+`verify-isolated` for the full target). This invokes the identical
+Make checks with private temporary writable XDG cache, config,
+data and state directories, preserves the selected Python and
+propagates the original exit code. It does not skip any checks or
+change repository or user KiCad settings. Use this only for the
+self-contained fixture tests, not for schematics requiring personal
+library configuration.
+
+
 To intentionally regenerate the lab, run `python scripts/build_lab.py --compiler node_modules/.bin/vultc`. The lab build regenerates the tracked `web/monotron.html` using the locked Vult compiler. It links to the official reference PDF and embeds the exact compiler input and generated JavaScript. Playback requires only the HTML and a browser.
 
 ## Automatic conversion
