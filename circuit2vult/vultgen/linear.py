@@ -130,6 +130,18 @@ class LinearCircuitToVult:
             gm
         ))
     
+    def add_ideal_opamp_constraint(self, name: str, n_out: str, n_inv: str, n_ninv: str):
+        """Exact linear null-input constraint; output current remains an unknown.
+
+        The model imposes V(+) = V(-) with no input current or finite
+        rails. It is an explicit ideal-feedback model, not an inferred
+        physical amplifier or a finite-gain approximation.
+        """
+        out,inv,noninv=(self.get_node_idx(n) for n in (n_out,n_inv,n_ninv))
+        if out==0 or inv==noninv:
+            raise ValueError("Ideal constraint requires non-ground output and distinct inputs.")
+        self.components.append(LinearComponent(name,"O",[out,inv,noninv],0.))
+
     def add_opamp_ideal(self, name: str, n_out: str, n_inv: str, n_ninv: str, 
                         vcc: str, vee: str):
         """Approximate an ideal op-amp with a high finite voltage gain."""
@@ -137,11 +149,11 @@ class LinearCircuitToVult:
         # The linear model assumes unlimited supply rails.
     
     def build_mna(self) -> MNASystem:
-        """Assemble the experimental R/L/C/V/I/G/E matrices.
+        """Assemble the experimental R/L/C/V/I/G/E/O matrices.
 
         Independent voltage sources precede independent current sources
         in the columns of B. Voltage-defined branch currents (independent
-        V, then controlled E) precede inductor branch currents after
+        V, then controlled E or O) precede inductor branch currents after
         node voltages. Currents are positive from the first terminal to
         the second. Independent
         source values are supplied by the caller as u, not baked into B.
@@ -149,7 +161,7 @@ class LinearCircuitToVult:
         """
         n_nodes = len(self.node_names) - 1  # Exclude ground.
         current_sources = [part.nome for part in self.components if part.tipo == "I"]
-        controlled_sources = [part.nome for part in self.components if part.tipo == "E"]
+        controlled_sources = [part.nome for part in self.components if part.tipo in {"E","O"}]
         voltage_sources = self.v_source_names + controlled_sources
         input_sources = self.v_source_names + current_sources
         inductors = [part for part in self.components if part.tipo == "L"]
@@ -220,6 +232,16 @@ class LinearCircuitToVult:
                     for node, sign in zip(comp.nos[2:], (-1, 1)):
                         if node != 0:
                             G[row, node - 1] += sign * comp.valor
+
+            elif comp.tipo == "O":
+                out,inv,noninv=comp.nos
+                row=n_nodes+vsrc_to_idx[comp.nome]
+                G[out-1,row]+=1.  # Output branch current leaves OUT.
+                # Exact nullator input constraint, no input KCL current.
+                if noninv:
+                    G[row,noninv-1]+=1.
+                if inv:
+                    G[row,inv-1]-=1.
 
             elif comp.tipo == "I":
                 # Positive current flowing from n1 into n2 is a sink at n1.
