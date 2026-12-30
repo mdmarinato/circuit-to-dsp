@@ -39,7 +39,48 @@ class _ScaledPairSource(_PairSource):
                 self.val(f"scale_{index}_lo",f"{low} * ({scale:.16e})"))
 
 
-def two_word_source(kernel):
+class _OrderedScaledPairSource(_ScaledPairSource):
+    """Explicit binary operation boundaries, tested in emitted native code."""
+    def twosum(self,prefix,a,b):
+        total=self.val(prefix+"s",f"{a} + ({b})")
+        recovered=self.val(prefix+"b",f"{total} - ({a})")
+        a_tail=self.val(prefix+"at",f"{total} - {recovered}")
+        a_error=self.val(prefix+"ae",f"({a}) - {a_tail}")
+        b_error=self.val(prefix+"be",f"({b}) - {recovered}")
+        return total,self.val(prefix+"e",f"{a_error} + {b_error}")
+
+    def product(self,index,coefficient,value_hi,value_lo):
+        from circuit2dsp.sallen_precision import split_coefficient
+        prefix=f"p{index}_"
+        high,low=split_coefficient(coefficient)
+        c=self.val(prefix+"c",f"({high:.16e})")
+        l=self.val(prefix+"l",f"({low:.16e})")
+        t=self.val(prefix+"t",f"({value_hi}) * 4097.0")
+        t_sub=self.val(prefix+"ts",f"{t} - ({value_hi})")
+        ah=self.val(prefix+"ah",f"{t} - {t_sub}")
+        al=self.val(prefix+"al",f"({value_hi}) - {ah}")
+        prod=self.val(prefix+"prod",f"{c} * ({value_hi})")
+        ph=self.val(prefix+"ph",f"{c} * {ah}")
+        e0=self.val(prefix+"e0",f"{ph} - {prod}")
+        pl=self.val(prefix+"pl",f"{c} * {al}")
+        e1=self.val(prefix+"e1",f"{e0} + {pl}")
+        lh=self.val(prefix+"lh",f"{l} * ({value_hi})")
+        e2=self.val(prefix+"e2",f"{e1} + {lh}")
+        hl=self.val(prefix+"hl",f"{c} * ({value_lo})")
+        e3=self.val(prefix+"e3",f"{e2} + {hl}")
+        ll=self.val(prefix+"ll",f"{l} * ({value_lo})")
+        err=self.val(prefix+"err",f"{e3} + {ll}")
+        return self.twosum(prefix,prod,err)
+
+    def add(self,index,a,b):
+        prefix=f"a{index}_"
+        high,error=self.twosum(prefix+"h_",a[0],b[0])
+        ll=self.val(prefix+"ll",f"({a[1]}) + ({b[1]})")
+        low=self.val(prefix+"low",f"{ll} + {error}")
+        return self.twosum(prefix+"r_",high,low)
+
+
+def two_word_source(kernel,*,ordered=False):
     """Keep the scalar output; pairs are internal numerical state only."""
     if not isinstance(kernel,TwoStateKernel):
         raise ValueError("Pair MNA experiment requires exactly two states.")
@@ -49,7 +90,7 @@ def two_word_source(kernel):
     if len(b)!=2 or len(c)!=2 or not _coefficients_ok([*a.ravel(),*b,*c,d]):
         raise ValueError("Pair MNA coefficients exceed original bounds.")
     _guard_jury_rectangle(*(pair_bounds(float(value)) for value in a.ravel()))
-    builder=_ScaledPairSource()
+    builder=_OrderedScaledPairSource() if ordered else _ScaledPairSource()
     inputs=(("state0h","state0l"),("state1h","state1l"),builder.twosum("input_","x","previous_input"))
     states=[]
     for i in range(2):
@@ -61,5 +102,5 @@ def two_word_source(kernel):
     updates=[f"  {name} = {value};" for name,value in zip(mem[:4],(*states[0],*states[1]),strict=True)]
     updates.append("  previous_input = x;")
     source=builder.finish(mem,updates,y,"two-state")
-    return source.replace("// Experimental high-Q two-word Sallen-Key two-state, 48000 Hz.",
-                          "// Experimental two-word MNA state and observation, scalar output, 48000 Hz.",1)
+    header="// Experimental ordered two-word MNA state and observation, scalar output, 48000 Hz." if ordered else "// Experimental two-word MNA state and observation, scalar output, 48000 Hz."
+    return source.replace("// Experimental high-Q two-word Sallen-Key two-state, 48000 Hz.",header,1)

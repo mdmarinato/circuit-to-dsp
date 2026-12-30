@@ -156,6 +156,10 @@ binary32 witnesses, keeping incomplete receipt evidence incomplete.
 The [two-word state candidate](evidence/mna-active-two-word-2026-12-30.md)
 improved native conservation to five of six cases, but recovered no
 individual native refusals; compiler expression ordering needs review.
+The separate [ordered pair candidate](evidence/mna-active-ordered-pair-2026-12-30.md)
+retains binary operation boundaries and recovers the three representable
+refusals: 47/52 native probes, all six conservation checks. Five scalar
+output floors remain too large; no active product scope expansion.
 The [signed correction bundle verifier](evidence/sallen-signed-receipt-integrity-2026-12-30.md)
 checks exact input/source/netlist and receipt identities, with an
 optional independent local software remeasurement; no authenticity

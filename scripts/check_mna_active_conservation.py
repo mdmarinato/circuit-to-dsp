@@ -179,7 +179,9 @@ def conservation(case,probes):
     return report
 
 
-def evaluate(case,*,equilibrate=False,two_word=False):
+def evaluate(case,*,equilibrate=False,two_word=False,ordered=False):
+    if ordered and not two_word:
+        raise ValueError("Ordered pair source requires explicit two-word mode.")
     if two_word and not equilibrate:
         raise ValueError("Two-word active experiment requires explicit equilibration.")
     model=build(case)
@@ -209,7 +211,7 @@ def evaluate(case,*,equilibrate=False,two_word=False):
         kernel=audit.reduce_independent_storage(model,name,probe=kind,equilibrate=equilibrate,diagnostics=diagnostics)
         if two_word:
             from circuit2vult.vultgen.linear_two_word import two_word_source
-            source=two_word_source(kernel)
+            source=two_word_source(kernel,ordered=ordered)
         else:
             source=kernel.source()
         js,js_hash=audit.render_filter(source,u)
