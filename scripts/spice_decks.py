@@ -55,6 +55,11 @@ def ac_responses(variants, frequencies, *, probes=None, opamp=None, current_prob
 
     # ngspice keeps wrdata settings across repeated ngSpice_Init calls.
     command("unset wr_singlescale")
+    # Use explicit near-binary64 decimal precision: the default
+    # wrdata precision can lose enough voltage digits to corrupt
+    # high-frequency constitutive/KCL residuals. ngspice retains
+    # settings between calls, so set this on every AC run.
+    command("set numdgt=16")
     responses = {}
     with tempfile.TemporaryDirectory() as tmp:
         circuit = Path(tmp) / "branch.cir"
