@@ -27,17 +27,28 @@ class CapacitorBranch:
     farads: float
 
 
+@dataclass(frozen=True)
+class InductorBranch:
+    """An oriented inductor with an explicit branch-current unknown."""
+    name: str
+    positive: int
+    negative: int
+    henries: float
+    row: int
+
+
 @dataclass
 class MNASystem:
     """MNA system C dx/dt + G x = B u, with node voltages then source currents."""
     G: np.ndarray  # Conductance matrix
-    C: np.ndarray  # Capacitance matrix
+    C: np.ndarray  # Storage matrix: capacitance and inductance
     B: np.ndarray  # Independent voltage/current input matrix
     node_map: Dict[str, int]  # Node indices by name
     voltage_sources: List[str]  # Ordered voltage-defined branch-current names
     capacitor_nodes: List[int]  # Nodes with capacitors to ground
     input_sources: List[str] = field(default_factory=list)  # Ordered columns of B
     capacitor_branches: List[CapacitorBranch] = field(default_factory=list)
+    inductor_branches: List[InductorBranch] = field(default_factory=list)
 
 
 class LinearCircuitToVult:
@@ -79,6 +90,15 @@ class LinearCircuitToVult:
         elif idx2 == 0 and idx1 != 0:
             self.state_vars.append(f"mem_{name}")
     
+    def add_inductor(self, name: str, n1: str, n2: str, value: float):
+        """Add a positive finite inductance and an oriented current state."""
+        if not np.isfinite(value) or value <= 0 or n1 == n2:
+            raise ValueError("Inductance requires distinct terminals and a positive finite value.")
+        idx1, idx2 = self.get_node_idx(n1), self.get_node_idx(n2)
+        if idx1 == idx2:
+            raise ValueError("Inductance requires distinct terminals.")
+        self.components.append(LinearComponent(name, 'L', [idx1, idx2], value))
+
     def add_vsource(self, name: str, n1: str, n2: str, value: float = 0):
         """Add an independent voltage source."""
         idx1, idx2 = self.get_node_idx(n1), self.get_node_idx(n2)
@@ -117,12 +137,13 @@ class LinearCircuitToVult:
         # The linear model assumes unlimited supply rails.
     
     def build_mna(self) -> MNASystem:
-        """Assemble the experimental R/C/V/I/G/E matrices.
+        """Assemble the experimental R/L/C/V/I/G/E matrices.
 
         Independent voltage sources precede independent current sources
         in the columns of B. Voltage-defined branch currents (independent
-        V, then controlled E) are additional unknowns after node voltages,
-        positive from the first output terminal to the second. Independent
+        V, then controlled E) precede inductor branch currents after
+        node voltages. Currents are positive from the first terminal to
+        the second. Independent
         source values are supplied by the caller as u, not baked into B.
         Unsupported stamps must not silently disappear from the circuit.
         """
@@ -131,12 +152,13 @@ class LinearCircuitToVult:
         controlled_sources = [part.nome for part in self.components if part.tipo == "E"]
         voltage_sources = self.v_source_names + controlled_sources
         input_sources = self.v_source_names + current_sources
-        source_names = voltage_sources + current_sources
+        inductors = [part for part in self.components if part.tipo == "L"]
+        source_names = voltage_sources + current_sources + [part.nome for part in inductors]
         if len({name.casefold() for name in source_names}) != len(source_names):
             raise ValueError("Source names must be unique.")
 
         # One unknown per non-ground node and voltage-defined branch.
-        N = n_nodes + len(voltage_sources)
+        N = n_nodes + len(voltage_sources) + len(inductors)
         G = np.zeros((N, N))
         C = np.zeros((N, N))
         B = np.zeros((N, len(input_sources)))
@@ -144,6 +166,10 @@ class LinearCircuitToVult:
         # Separate branch-current rows from independent stimulus columns.
         vsrc_to_idx = {name: i for i, name in enumerate(voltage_sources)}
         input_to_idx = {name: i for i, name in enumerate(input_sources)}
+        inductor_branches = [InductorBranch(part.nome, *part.nos, part.valor,
+                                            n_nodes + len(voltage_sources) + i)
+                             for i, part in enumerate(inductors)]
+        inductor_rows = {branch.name: branch.row for branch in inductor_branches}
 
         for comp in self.components:
             if comp.tipo == 'R':
@@ -172,6 +198,14 @@ class LinearCircuitToVult:
                 elif n2 != 0:
                     C[n2-1, n2-1] += c
             
+            elif comp.tipo == "L":
+                row = inductor_rows[comp.nome]
+                for node, sign in zip(comp.nos, (1, -1)):
+                    if node:
+                        G[node-1, row] += sign  # KCL: positive current leaves n1.
+                        G[row, node-1] -= sign  # L di/dt = V(n1) - V(n2).
+                C[row, row] = comp.valor
+
             elif comp.tipo in {"V", "E"}:
                 n1, n2 = comp.nos[:2]
                 row = n_nodes + vsrc_to_idx[comp.nome]
@@ -213,7 +247,7 @@ class LinearCircuitToVult:
         capacitor_branches = [CapacitorBranch(part.nome, *part.nos, part.valor)
                               for part in self.components if part.tipo == "C"]
         return MNASystem(G, C, B, self.node_to_idx.copy(), voltage_sources,
-                         self.state_vars.copy(), input_sources, capacitor_branches)
+                         self.state_vars.copy(), input_sources, capacitor_branches, inductor_branches)
     
     def discretize_trapezoidal(self, mna: MNASystem) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Return A, A_prev, B_disc where A x[n] = A_prev x[n-1] + B_disc (u[n]+u[n-1])."""

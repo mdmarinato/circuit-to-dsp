@@ -47,7 +47,7 @@ def _check_model(model):
             or len(model.input_sources) != 1
             or model.input_sources[0] not in model.voltage_sources):
         raise ValueError("Require finite MNA matrices and one independent voltage input.")
-    return n, n-len(model.voltage_sources)
+    return n, n-len(model.voltage_sources)-len(model.inductor_branches)
 
 
 def _node_output(model, output, node_count):
@@ -79,6 +79,8 @@ def _eliminate_algebraic(g, b, states, observation):
 def _eliminate(model, output, count):
     """Eliminate the grounded-state algebraic block, preserving a node probe."""
     n, node_count = _check_model(model)
+    if model.inductor_branches:
+        raise ValueError("The grounded capacitor API does not accept inductors.")
     out = _node_output(model, output, node_count)
     diagonal = np.diag(model.C)
     states = np.flatnonzero(diagonal)
@@ -106,7 +108,7 @@ def reduce_one_grounded_capacitor(model, output):
 def _one_kernel(cap, g, b, observe, direct):
     geff, beff = float(g[0, 0]), float(b[0])
     if not math.isfinite(geff) or geff <= 0 or not math.isfinite(beff):
-        raise ValueError("Reduced capacitor requires positive finite damping.")
+        raise ValueError("Reduced storage state requires positive finite damping.")
     factor = float(cap[0] * SAMPLE_RATE)
     denominator = factor + geff / 2
     if not math.isfinite(denominator) or denominator <= 0:
@@ -177,7 +179,7 @@ def _two_kernel(cap, g, b, observe, direct):
     try:
         damping = np.linalg.eigvals(g / cap[:, None])
         if not np.isfinite(damping).all() or np.any(damping.real <= 0):
-            raise ValueError("Reduced capacitors require positive finite damping.")
+            raise ValueError("Reduced storage states require positive finite damping.")
         lhs = np.diag(cap * SAMPLE_RATE) + g / 2
         if not np.isfinite(lhs).all() or np.linalg.cond(lhs) > 1e10:
             raise ValueError("Ill-conditioned two-state trapezoidal solve.")
@@ -201,49 +203,83 @@ def reduce_independent_capacitors(model, output, *, probe="node"):
     dependent voltage constraints fail closed. Node or capacitor voltage
     probes are reconstructed; this remains an experimental API.
     """
+    if model.inductor_branches:
+        raise ValueError("The capacitor-only API does not accept inductors.")
+    return reduce_independent_storage(model, output, probe=probe)
+
+
+def reduce_independent_storage(model, output, *, probe="node"):
+    """Reduce up to two independent capacitor voltages/inductor currents.
+
+    Inductor currents are already oriented branch coordinates in MNA.
+    Capacitor voltage drops are exact incidence coordinates. The
+    congruence transform preserves KCL and the original storage matrix.
+    This remains an explicit experimental API, not an import profile.
+    """
     n, node_count = _check_model(model)
-    branches = model.capacitor_branches
-    count = len(branches)
-    if count not in (1, 2) or len({b.name.casefold() for b in branches}) != count:
-        raise ValueError("Require one or two uniquely named capacitor branches.")
-    incidence = np.zeros((n, count))
-    capacitance = np.array([b.farads for b in branches], dtype=float)
-    if not np.isfinite(capacitance).all() or np.any(capacitance <= 0):
-        raise ValueError("Require positive finite capacitances.")
-    for j, branch in enumerate(branches):
+    capacitors, inductors = model.capacitor_branches, model.inductor_branches
+    cap_count = len(capacitors)
+    count = cap_count + len(inductors)
+    names = [b.name.casefold() for b in (*capacitors, *inductors)]
+    if count not in (1, 2) or len(set(names)) != count:
+        raise ValueError("Require one or two uniquely named storage branches.")
+    incidence = np.zeros((n, cap_count))
+    capacitance = np.array([b.farads for b in capacitors], dtype=float)
+    inductance = np.array([b.henries for b in inductors], dtype=float)
+    storage = np.concatenate((capacitance, inductance))
+    if not np.isfinite(storage).all() or np.any(storage <= 0):
+        raise ValueError("Require positive finite storage values.")
+    for j, branch in enumerate(capacitors):
         if (branch.positive == branch.negative or
                 not (0 <= branch.positive <= node_count and 0 <= branch.negative <= node_count)):
             raise ValueError("Invalid capacitor branch terminals.")
         for node, sign in ((branch.positive, 1), (branch.negative, -1)):
             if node:
                 incidence[node-1, j] += sign
-    if not np.array_equal((incidence * capacitance) @ incidence.T, model.C):
-        raise ValueError("Capacitor branch evidence does not match the MNA capacitance matrix.")
+    expected_matrix = (incidence * capacitance) @ incidence.T
+    first_inductor = node_count + len(model.voltage_sources)
+    current_rows = [branch.row for branch in inductors]
+    if current_rows != list(range(first_inductor, n)):
+        raise ValueError("Invalid oriented inductor branch rows.")
+    for j, branch in enumerate(inductors):
+        if (branch.positive == branch.negative or
+                not (0 <= branch.positive <= node_count and 0 <= branch.negative <= node_count)):
+            raise ValueError("Invalid inductor branch terminals.")
+        # Verify the recorded orientation against the actual MNA stamp.
+        expected = np.zeros(n)
+        for node, sign in ((branch.positive, 1), (branch.negative, -1)):
+            if node:
+                expected[node-1] += sign
+        if (not np.array_equal(model.G[:, branch.row], expected)
+                or not np.array_equal(model.G[branch.row, :], -expected)):
+            raise ValueError("Inductor orientation evidence does not match the MNA stamp.")
+        expected_matrix[branch.row, branch.row] = inductance[j]
+    if not np.array_equal(expected_matrix, model.C):
+        raise ValueError("Storage branch evidence does not match the MNA storage matrix.")
 
-    # Incidence minors of an independent branch set are unimodular.
-    # Complete the state rows with unit rows for unpivoted voltages and
-    # all branch-current unknowns. Never derive states from approximate
-    # eigendecomposition or silently combine redundant capacitors.
-    pivot = next((indices for indices in combinations(range(node_count), count)
-                  if abs(round(np.linalg.det(incidence[list(indices)]))) == 1), None)
+    # Incidence minors of an independent capacitor branch set are unimodular.
+    pivot = next((indices for indices in combinations(range(node_count), cap_count)
+                  if abs(round(np.linalg.det(incidence[list(indices)]))) == 1), None) if cap_count else ()
     if pivot is None:
         raise ValueError("Capacitor branch voltages are dependent or redundant.")
-    remainder = [i for i in range(n) if i not in pivot]
-    transform = np.vstack((incidence.T, np.eye(n)[remainder]))
+    remainder = [i for i in range(n) if i not in (*pivot, *current_rows)]
+    oriented = np.vstack((incidence.T, np.eye(n)[current_rows]))
+    transform = np.vstack((oriented, np.eye(n)[remainder]))
     inverse = np.linalg.solve(transform, np.eye(n))
-    if not np.array_equal(incidence.T @ inverse, np.eye(n)[:count]):
-        raise ValueError("Cannot preserve exact capacitor branch coordinates.")
+    if not np.array_equal(oriented @ inverse, np.eye(n)[:count]):
+        raise ValueError("Cannot preserve exact storage branch coordinates.")
     transformed_g = inverse.T @ model.G @ inverse
     transformed_b = inverse.T @ model.B
     if probe == "node":
         observation = inverse[_node_output(model, output, node_count)]
-    elif probe == "capacitor":
+    elif probe in {"capacitor", "inductor"}:
+        branches = capacitors if probe == "capacitor" else inductors
         index = next((i for i, branch in enumerate(branches) if branch.name == output), None)
         if index is None:
-            raise ValueError("Unknown capacitor voltage probe.")
-        observation = np.eye(n)[index]
+            raise ValueError(f"Unknown {probe} branch probe.")
+        observation = np.eye(n)[index + (cap_count if probe == "inductor" else 0)]
     else:
-        raise ValueError("Probe must be node or capacitor voltage.")
+        raise ValueError("Probe must be node, capacitor voltage or inductor current.")
     effective = _eliminate_algebraic(transformed_g, transformed_b,
                                      np.arange(count), observation)
-    return (_one_kernel if count == 1 else _two_kernel)(capacitance, *effective)
+    return (_one_kernel if count == 1 else _two_kernel)(storage, *effective)

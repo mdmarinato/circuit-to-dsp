@@ -61,6 +61,10 @@ exclusions; it requires complete probe coverage before passing. An
 [opt-in checked CLI receipt](evidence/experimental-mna-cli-receipt-2026-12-30.md)
 now requires that audit before publication when explicitly requested,
 without replacing the existing export gate or changing the default source.
+An [experimental inductor-current reduction](evidence/experimental-mna-inductor-states-2026-12-30.md)
+retains oriented ideal L current states and cross-checks five existing
+RL/RLC examples. The opt-in gate remains R/C-only pending separate
+mixed-state corpus qualification.
 
 ### Research-informed qualification
 
