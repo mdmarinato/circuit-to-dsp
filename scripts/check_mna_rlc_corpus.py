@@ -1,5 +1,6 @@
 """Frozen inductive example population, separate from the fixed R/C audit."""
 
+import argparse
 from hashlib import sha256
 import json
 import math
@@ -66,7 +67,7 @@ def receipt_matches(case, result):
     return True
 
 
-def run(root=ROOT, manifest=None, source_bytes=None):
+def run(root=ROOT, manifest=None, source_bytes=None, *, native_float=False):
     manifest = json.loads(MANIFEST.read_text()) if manifest is None else manifest
     source_bytes = rc.MANIFEST.read_bytes() if source_bytes is None else source_bytes
     verified = population(root, manifest, source_bytes)
@@ -83,11 +84,11 @@ def run(root=ROOT, manifest=None, source_bytes=None):
                 row.update(status="failed",reason="inductive scope accepted an excluded example")
         else:
             try:
-                result = audit.run_rlc(data)
+                result = audit.run_native(data,rlc=True) if native_float else audit.run_rlc(data)
                 row["audit"] = result
                 status = result.get("status")
                 if status == "passed":
-                    if receipt_matches(case,result):
+                    if receipt_matches(case,result) and (not native_float or rc.native_receipt_passed(result)):
                         row["status"] = "passed"
                     else:
                         row.update(status="failed",reason="identity, probe coverage or units mismatch")
@@ -102,12 +103,16 @@ def run(root=ROOT, manifest=None, source_bytes=None):
     eligible = sum(case["eligibility"]=="eligible" for case,_ in verified)
     passed = counts["passed"]==eligible and counts["out_of_scope"]==len(verified)-eligible
     return {"scope":SCOPE,"status":"passed" if passed else "incomplete",
-            "population":len(verified),"eligible":eligible,"counts":counts,"cases":rows}
+            "population":len(verified),"eligible":eligible,"counts":counts,"cases":rows,
+            "native_float32_requested":native_float}
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native",action="store_true",help="Require standalone native float32 receipts in addition to JS")
+    args = parser.parse_args()
     try:
-        result=run()
+        result=run(native_float=args.native)
     except (ValueError,OSError,KeyError,TypeError) as exc:
         result={"scope":SCOPE,"status":"blocked","reason":str(exc)}
     print(json.dumps(result,indent=2,allow_nan=False))

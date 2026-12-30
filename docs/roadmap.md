@@ -73,6 +73,10 @@ current units and original terminal orientation. The [explicit inductive CLI
 receipt](evidence/experimental-mna-rlc-cli-receipt-2026-12-30.md)
 adds a separate opt-in publication gate for those bounded R/L/C text
 graphs while retaining the original R/C and default export paths.
+The optional [native float32 corpus cross-audit](evidence/experimental-mna-native-corpus-2026-12-30.md)
+checks all 30 experimental probes and identifies two existing RLC
+product realizations that miss the stricter sample-level criterion;
+that qualification remains incomplete.
 
 ### Research-informed qualification
 

@@ -1,5 +1,6 @@
 """Reproduce the frozen, bounded MNA audit over the repository examples."""
 
+import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -49,7 +50,14 @@ def population(root, manifest):
     return verified
 
 
-def run(root=ROOT, manifest=None):
+def native_receipt_passed(result):
+    probes = [*result.get("probes",{}).values(), result.get("product",{})]
+    return bool(result.get("native_float32_limits")) and all(
+        probe.get("native_float32",{}).get("passed") is True for probe in probes
+    )
+
+
+def run(root=ROOT, manifest=None, *, native_float=False):
     manifest = json.loads(MANIFEST.read_text()) if manifest is None else manifest
     verified = population(root, manifest)
     rows = []
@@ -66,7 +74,7 @@ def run(root=ROOT, manifest=None):
                 row.update(status="failed", reason="scope gate accepted an excluded example")
         else:
             try:
-                result = audit.run(data)
+                result = audit.run_native(data) if native_float else audit.run(data)
                 row["audit"] = result
                 status = result.get("status")
                 if status == "passed":
@@ -74,7 +82,8 @@ def run(root=ROOT, manifest=None):
                     if (result.get("input_sha256") != case["sha256"]
                             or set(probes) != set(case["probes"])
                             or not all(probe.get("passed") is True for probe in probes.values())
-                            or result.get("product", {}).get("passed") is not True):
+                            or result.get("product", {}).get("passed") is not True
+                            or (native_float and not native_receipt_passed(result))):
                         row.update(status="failed", reason="audit receipt identity or probe coverage mismatch")
                     else:
                         row["status"] = "passed"
@@ -92,12 +101,15 @@ def run(root=ROOT, manifest=None):
         counts["passed"] == expected_eligible and counts["out_of_scope"] == expected_excluded
         and not counts["failed"] and not counts["blocked"]
     ) else "incomplete", "population": len(verified), "eligible": expected_eligible,
-        "counts": counts, "cases": rows}
+        "counts": counts, "cases": rows, "native_float32_requested": native_float}
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--native",action="store_true",help="Require standalone native float32 receipts in addition to JS")
+    args = parser.parse_args()
     try:
-        result = run()
+        result = run(native_float=args.native)
     except (ValueError, OSError, KeyError, TypeError) as exc:
         result = {"scope": SCOPE, "status": "blocked", "reason": str(exc)}
     print(json.dumps(result, indent=2, allow_nan=False))

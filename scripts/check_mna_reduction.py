@@ -16,6 +16,7 @@ from circuit2vult.vultgen.linear import LinearCircuitToVult
 from circuit2vult.vultgen.linear_kernel import (reduce_independent_capacitors,
                                                reduce_independent_storage)
 from scripts.report_rc_fidelity import render_filter
+from scripts.check_mna_native_render import render_native
 from scripts.spice_decks import ac_responses
 
 FS = 48000
@@ -25,6 +26,9 @@ ATOL, RTOL = 2e-8, 1e-7
 SCOPE = "offline R/C graph implementation cross-audit; not extraction, hardware or DAW evidence"
 RLC_SCOPE = "offline ideal R/L/C graph implementation cross-audit; not extraction, hardware or DAW evidence"
 CURRENT_ATOL = 2e-10
+NATIVE_VOLTAGE_ATOL, NATIVE_CURRENT_ATOL = 2e-6, 2e-8
+NATIVE_RTOL = 1e-6
+NATIVE_WAVEFORM_V, NATIVE_WAVEFORM_A = 1e-7, 1e-9
 
 
 def checked_model(data):
@@ -84,7 +88,12 @@ def run_rlc(data):
     return _run(data, rlc=True)
 
 
-def _run(data, *, rlc):
+def run_native(data, *, rlc=False):
+    """Explicit standalone JS and compiled native C++ probe audit."""
+    return _run(data, rlc=rlc, native_float=True)
+
+
+def _run(data, *, rlc, native_float=False):
     graph, model = checked_rlc_model(data) if rlc else checked_model(data)
     scope = RLC_SCOPE if rlc else SCOPE
     deck = to_netlist(graph)
@@ -99,7 +108,7 @@ def _run(data, *, rlc):
             raise ValueError("Checked CLI graph or source identity differs from the audit input.")
         product = (out/"Circuit.vult").read_text()
 
-    return _compare_product(data, graph, model, product, rlc=rlc)
+    return _compare_product(data, graph, model, product, rlc=rlc, native_float=native_float)
 
 
 def compare_checked_product(data, graph, product, *, rlc=False):
@@ -115,7 +124,7 @@ def compare_checked_product(data, graph, product, *, rlc=False):
     return _compare_product(data, audited_graph, model, product, rlc=rlc)
 
 
-def _compare_product(data, graph, model, product, *, rlc=False):
+def _compare_product(data, graph, model, product, *, rlc=False, native_float=False):
     deck = to_netlist(graph)
     nodes = [n for n in graph["nodes"] if n != "0"]
     currents = [branch.name for branch in model.inductor_branches] if rlc else []
@@ -132,46 +141,62 @@ def _compare_product(data, graph, model, product, *, rlc=False):
     native_current = {name: raw[:,len(nodes)+i] for i,name in enumerate(currents)}
     native["0"] = np.zeros(len(HZ), dtype=complex)
 
-    def render(source):
-        audio, digest = render_filter(source, stimulus)
-        if abs(audio[-1]) > 1e-10:
+    def render(source, reference, *, current=False):
+        audio,digest=render_filter(source,stimulus)
+        if abs(audio[-1])>1e-10:
             raise ValueError("Unsettled impulse; the fixed analysis window is incomplete.")
-        return audio, digest
+        measurement={**compare(basis@audio,reference,current=current),"compiled_js_sha256":digest}
+        cpp=None
+        if native_float:
+            cpp,identity=render_native(source,stimulus)
+            if abs(cpp[-1])>1e-8:
+                raise ValueError("Unsettled native float32 impulse.")
+            actual=basis@cpp
+            if not np.isfinite(actual).all():
+                raise ValueError("Nonfinite native probe response.")
+            key="peak_abs_error_a_per_v" if current else "peak_abs_error_v_per_v"
+            waveform=float(np.max(abs(cpp-audio)))
+            limit=NATIVE_WAVEFORM_A if current else NATIVE_WAVEFORM_V
+            native_ok=bool(np.allclose(actual,reference,
+                                       atol=NATIVE_CURRENT_ATOL if current else NATIVE_VOLTAGE_ATOL,
+                                       rtol=NATIVE_RTOL)) and waveform<=limit
+            measurement["native_float32"]={**identity,key:float(np.max(abs(actual-reference))),
+                                           "waveform_delta_a_per_v" if current else "waveform_delta_v":waveform,
+                                           "passed":native_ok}
+            measurement["passed"]=measurement["passed"] and native_ok
+        return audio,cpp,measurement
 
     probes = {}
-    output_audio = None
+    output_audio = output_cpp = None
     for name in nodes:
         if name == "in":
             continue
         kernel = reducer(model, name)
-        audio, digest = render(kernel.source())
-        probes[f"node:{name}"] = {**compare(basis@audio, native[name]), "compiled_js_sha256": digest}
+        audio,cpp,measurement=render(kernel.source(),native[name])
+        probes[f"node:{name}"] = measurement
         if name == "out":
-            output_audio = audio
+            output_audio,output_cpp=audio,cpp
+    names = {model.node_map[name]: name for name in graph["nodes"]}
     for branch in model.capacitor_branches:
         kernel = reducer(model, branch.name, probe="capacitor")
-        audio, digest = render(kernel.source())
-        # The original node map may contain a ground alias. Use actual
-        # graph nodes (including canonical ground) for reference labels.
-        names = {model.node_map[name]: name for name in graph["nodes"]}
-        positive, negative = names[branch.positive], names[branch.negative]
-        expected = native[positive]-native[negative]
+        positive,negative=names[branch.positive],names[branch.negative]
+        _,_,measurement=render(kernel.source(),native[positive]-native[negative])
         probes[f"capacitor:{branch.name}"] = {
-            **compare(basis@audio, expected), "compiled_js_sha256": digest,
-            "positive": positive, "negative": negative,
+            **measurement,"positive":positive,"negative":negative,
         }
     for branch in model.inductor_branches if rlc else ():
         kernel = reducer(model, branch.name, probe="inductor")
-        audio, digest = render(kernel.source())
-        names = {model.node_map[name]: name for name in graph["nodes"]}
+        _,_,measurement=render(kernel.source(),native_current[branch.name],current=True)
         probes[f"inductor:{branch.name}"] = {
-            **compare(basis@audio, native_current[branch.name], current=True),
-            "compiled_js_sha256": digest, "positive": names[branch.positive],
-            "negative": names[branch.negative],
+            **measurement,"positive":names[branch.positive],"negative":names[branch.negative],
         }
-    product_audio, product_js = render(product)
-    product_match = compare(basis@product_audio, native["out"])
-    waveform_error = float(np.max(abs(product_audio-output_audio)))
+    product_audio,product_cpp,product_match=render(product,native["out"])
+    waveform_error=float(np.max(abs(product_audio-output_audio)))
+    product_match["waveform_delta_v"]=waveform_error
+    if native_float:
+        native_delta=float(np.max(abs(product_cpp-output_cpp)))
+        product_match["native_product_delta_v"]=native_delta
+        product_match["passed"]=product_match["passed"] and native_delta<=NATIVE_WAVEFORM_V
     passed = (all(p["passed"] for p in probes.values()) and product_match["passed"]
               and waveform_error <= 1e-10)
     return {
@@ -183,8 +208,11 @@ def _compare_product(data, graph, model, product, *, rlc=False):
                    **({"absolute_a_per_v": CURRENT_ATOL} if rlc else {})},
         "probes": probes,
         "product_source_sha256": sha256(product.encode()).hexdigest(),
-        "product": {**product_match, "compiled_js_sha256": product_js,
-                    "waveform_delta_v": waveform_error},
+        "product": product_match,
+        **({"native_float32_limits":{
+            "absolute_v_per_v":NATIVE_VOLTAGE_ATOL,"absolute_a_per_v":NATIVE_CURRENT_ATOL,
+            "relative":NATIVE_RTOL,"waveform_abs_v":NATIVE_WAVEFORM_V,
+            "waveform_abs_a_per_v":NATIVE_WAVEFORM_A}} if native_float else {}),
     }
 
 
@@ -193,10 +221,13 @@ def main():
     parser.add_argument("netlist", type=Path, help="Read-only bounded R/C text netlist (R/L/C with --rlc).")
     parser.add_argument("--rlc", action="store_true",
                         help="Explicit standalone bounded inductive R/L/C audit (not the product export gate)")
+    parser.add_argument("--native",action="store_true",
+                        help="Also compile and check all probes in a standalone native float32 host")
     args = parser.parse_args()
     try:
         with args.netlist.open("rb") as source:
-            report = (run_rlc if args.rlc else run)(source.read(65537))
+            data=source.read(65537)
+        report=run_native(data,rlc=args.rlc) if args.native else (run_rlc if args.rlc else run)(data)
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
         report = {"scope": RLC_SCOPE if args.rlc else SCOPE, "status": "blocked", "reason": str(exc)}
     print(json.dumps(report, indent=2, allow_nan=False))
