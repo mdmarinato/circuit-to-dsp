@@ -52,3 +52,21 @@ test('comments and noninitial directives do not trigger this guard', async () =>
     assert.equal(await context.localNetlist({text:async () => text}, 'text/plain'), text);
   }
 });
+
+test('editor and raw Markdown refuse conditional records before projection', async () => {
+  const fence = '\x60\x60\x60';
+  const block = fence + 'spice\n' + base + '\n' + fence;
+  for (const [card, name] of [
+    ['.if (0)', 'if'], ['.if,(0)', 'if'], ['.if"(0)', 'if'],
+    ['.elseif,(1)', 'elseif'], ['.else,', 'else'], ['.endif;', 'endif'],
+  ]) {
+    const diagnostic = new RegExp('conditional topology \\(\\.' + name + '\\) on line 3');
+    assert.throws(() => context.parse(base + '\n' + card), diagnostic);
+    await assert.rejects(context.localNetlist({text:async () => base + '\n' + card}, 'text/plain'),
+      diagnostic);
+    await assert.rejects(context.localNetlist({text:async () => block + '\n' + card}, 'text/markdown'),
+      /conditional topology .* on line 5/);
+  }
+  const comment = base + '\n* .if,(0) is a comment';
+  assert.equal(await context.localNetlist({text:async () => comment}, 'text/plain'), comment);
+});

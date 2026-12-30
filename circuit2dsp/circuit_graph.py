@@ -33,6 +33,7 @@ SPICE_INLINE_COMMENT = re.compile(r"[;$]|//")
 SPICE_END = re.compile(r'^\s*\.end(?:$|[\s;,()*/+\-"])', re.I)
 # ngspice also accepts attached punctuation on initial-condition cards.
 SPICE_INITIAL = re.compile(r'^\s*\.ic(?:$|[\s;,()*/+\-"])', re.I)
+SPICE_CONDITIONAL = re.compile(r'^\s*(\.(?:if|elseif|else|endif))(?:$|[\s;,()*/+\-"])', re.I)
 
 
 def is_spice_end_record(value):
@@ -133,7 +134,7 @@ def _outside_circuit_record(value):
     if not fields:
         return False
     first=fields[0].lower()
-    if is_spice_end_record(value) or SPICE_INITIAL.match(value):
+    if is_spice_end_record(value) or SPICE_INITIAL.match(value) or SPICE_CONDITIONAL.match(value):
         return True
     if re.fullmatch(r"\.[a-z][a-z0-9_]*",first) or first.startswith(".") and "(" in first:
         return True
@@ -301,9 +302,8 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None, allow_s
         if SPICE_INITIAL.match(row):
             raise ValueError(f"SPICE initial conditions (.ic) on line {number} are unsupported. "
                              "Use a SPICE simulator to preserve the initial state.")
-        conditional = directive.split("(", 1)[0]
-        if conditional in {".if", ".elseif", ".else", ".endif"}:
-            raise ValueError(f"SPICE conditional topology ({conditional}) on line {number} is unsupported. "
+        if conditional := SPICE_CONDITIONAL.match(row):
+            raise ValueError(f"SPICE conditional topology ({conditional[1].lower()}) on line {number} is unsupported. "
                              "Resolve the intended variant in a SPICE simulator before importing.")
         if directive in {".subckt", ".ends"}:
             raise ValueError(f"SPICE hierarchy ({directive}) on line {number} is unsupported. "

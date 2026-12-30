@@ -852,9 +852,18 @@ function initialConditionMessage(t){
   return index<0?'':'SPICE initial conditions (.ic) on line '+(index+1)+
     ' are unsupported. Use a SPICE simulator to preserve the initial state.';
 }
+function conditionalTopologyMessage(t){
+  const rows=t.split(/\r\n?|\n/);
+  for(let i=0;i<rows.length;i++){
+    const match=/^(\.(?:if|elseif|else|endif))(?:$|[\s;,()*\/+\-"])/i.exec(rows[i].trimStart());
+    if(match)return 'SPICE conditional topology ('+match[1].toLowerCase()+') on line '+(i+1)+
+      ' is unsupported. Resolve the intended variant in a SPICE simulator before importing.';
+  }
+  return '';
+}
 function parse(t){
-  const initialCondition=initialConditionMessage(t);
-  if(initialCondition)throw Error(initialCondition);
+  const unsupported=initialConditionMessage(t)||conditionalTopologyMessage(t);
+  if(unsupported)throw Error(unsupported);
   resetCircuit();
   const block=netlistBlock(t);
   if(!block&&/%PDF/.test(t.slice(0,8)))throw Error('No text netlist found');
@@ -2204,8 +2213,8 @@ async function localNetlist(file,type){
   if(type===ltspiceAscType)throw Error('LTspice .asc inspection requires the hosted Studio or the local Python app.');
   if(type.startsWith('application/vnd.circuitjs.'))throw Error('CircuitJS generation requires the hosted Studio or the local Python app.');
   const text=(await file.text()).replace(/\r\n?/g,'\n');
-  const initialCondition=initialConditionMessage(text);
-  if(initialCondition)throw Error(initialCondition);
+  const unsupported=initialConditionMessage(text)||conditionalTopologyMessage(text);
+  if(unsupported)throw Error(unsupported);
   if(type!=='text/markdown')return text;
   const fence=/^ {0,3}(`{3,}|~{3,})[ \t]*([\w-]*)[^\n]*\n([\s\S]*?)^ {0,3}\1[`~]*[ \t]*$/gm;
   const blocks=[...text.matchAll(fence)].filter(match=>/^(spice|netlist|cir|net)$/i.test(match[2]));
@@ -2908,9 +2917,9 @@ async function openFile(file){
     const model=hostedStudio?await hostedGraph(file,type,request.signal):{netlist:await localNetlist(file,type)};
     if(version!==uploadVersion || request.signal.aborted)return;
     if(!hostedStudio){
-      const initialCondition=initialConditionMessage(model.netlist);
-      const offlineMessage=initialCondition
-        ? initialCondition+' The previous circuit remains active.'
+      const unsupported=initialConditionMessage(model.netlist)||conditionalTopologyMessage(model.netlist);
+      const offlineMessage=unsupported
+        ? unsupported+' The previous circuit remains active.'
         : offlineFeedbackMessage(model.netlist);
       if(offlineMessage){
         setImportState('unsupported',offlineMessage);

@@ -48,11 +48,20 @@ async function check(browser, target) {
       assert.deepEqual(await circuit(), baseline, name);
       assert.equal(conversions.length, count, name);
     }
+    const conditional = clean + '.if,(0)\nR2 out 0 1k\n.endif,\n';
+    for (const [name, bytes] of [['conditional.cir', conditional],
+        ['conditional.md', '\x60\x60\x60spice\n' + conditional + '\x60\x60\x60\n']]) {
+      await upload(name, bytes);
+      await page.locator('#import-status[data-state=failed],#import-status[data-state=unsupported]').waitFor();
+      assert.match(await status.innerText(), /SPICE conditional topology \(\.if\).*resolve the intended variant/i);
+      assert.deepEqual(await circuit(), baseline, name);
+      assert.equal(conversions.length, count, name);
+    }
     await upload('next.cir', clean.replace('10k', '12k'));
     await page.locator('#import-status[data-state=recognized]').waitFor();
     assert.notDeepEqual(await circuit(), baseline);
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({browser:browser.version(), target, refusals:5,
+    console.log(JSON.stringify({browser:browser.version(), target, refusals:7,
       preservedCircuit:true, recovery:true}));
   } finally {
     await page.close();
