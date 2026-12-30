@@ -49,3 +49,35 @@ The study intentionally exits nonzero due to the three original
 scalar refusals. Ten regression tests passed, including the
 new explicit active mode guard, actual finite-inverting graph,
 and existing passive relations and trace receipt tests.
+
+## Complete active trace receipt
+
+The active-specific verifier requires the exact bounded regular
+5,111,808-byte payload and all 156 finite traces in the
+preregistered fixed order. For each of the 52 observations it
+regenerates the complete independent unreduced reference and
+ordered source identity, checks native binary32 representability,
+re-derives waveform and terminal witnesses and individual flags,
+and recomputes each temporal KCL and E/O constitutive relation plus
+all 24 negative controls from the actual supplied samples.
+
+An optional comparison against the original full nonimpulse
+report matched all 52 scalar trace witnesses, source/compiled
+identities and prior decisions. The explicit independent
+`--remeasure` replay regenerated the complete report and the
+raw trace bytes exactly. The verifier therefore reports
+verified=true, status=incomplete, 6 coherent graphs, 3 fully
+qualified cases, 52 JS and 49 native individual passes, and 24
+detected controls. It verifies evidence without upgrading the
+three scalar refusals or authenticating an outside author.
+
+    python -m scripts.verify_mna_active_time_conservation active.json --trace-file active.f64le --prior-nonimpulse nonimpulse.json --remeasure
+
+The optional prior comparison and local remeasurement are
+separate from the static full-trace verification. Supplied
+code is never executed. Trace length/hash, nonfinite or
+non-binary32 samples, reference samples, source/flag/relation/
+control mutations are refused.
+
+Four focused receipt tests passed, including mutated trace bytes,
+flags, source, relations, controls and prior identities.
