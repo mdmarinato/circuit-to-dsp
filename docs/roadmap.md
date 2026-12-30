@@ -80,7 +80,11 @@ that qualification remains incomplete. The [series-RLC precision
 attribution](evidence/experimental-mna-second-order-precision-2026-12-30.md)
 reproduces the emitted native arithmetic, separates coefficient and
 operation rounding, and qualifies a separate MNA candidate without
-changing or weakening the default product.
+changing or weakening the default product. A [separate explicit candidate
+CLI export](evidence/experimental-mna-series-candidate-cli-2026-12-30.md)
+now requires both original and alternate product gates, waveform
+equivalence and the strict native cross-audit before publishing that
+series RLC MNA source.
 
 ### Research-informed qualification
 

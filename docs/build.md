@@ -100,6 +100,15 @@ python circuit2vult/circuit2vult.py examples/series_rlc_high_pass.cir --mna-audi
 
 The R/L/C profile has separate [scope and evidence](evidence/experimental-mna-rlc-cli-receipt-2026-12-30.md).
 It does not widen the original R/C flag or change the default CLI.
+For the specifically verified three-component series RLC topology,
+the separate explicit --mna-kernel-rlc candidate export requires
+both the original and alternate product comparison as well as native
+float32 and all probe checks.
+
+    python circuit2vult/circuit2vult.py examples/series_rlc_high_pass.cir --mna-kernel-rlc --out build/rlc-native-candidate
+
+See the [candidate scope and receipt](evidence/experimental-mna-series-candidate-cli-2026-12-30.md).
+The default export and unrelated profiles do not change.
 
 Use explicit stages for experimental block extraction, including `--end vultgen` for the Monotron reference. The SPICE stage generates a deck. Run `circuit2vult/spice.py` with component JSON, net JSON, a destination deck and `--sim` to request a separate simulation. Missing device libraries or a simulation error can block that step.
 

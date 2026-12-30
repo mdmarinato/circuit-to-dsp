@@ -111,7 +111,7 @@ def _run(data, *, rlc, native_float=False):
     return _compare_product(data, graph, model, product, rlc=rlc, native_float=native_float)
 
 
-def compare_checked_product(data, graph, product, *, rlc=False):
+def compare_checked_product(data, graph, product, *, rlc=False, native_float=False):
     """Cross-audit the exact already-checked CLI source before publication.
 
     This function does not call automatic.convert and cannot replace its
@@ -121,7 +121,7 @@ def compare_checked_product(data, graph, product, *, rlc=False):
     audited_graph, model = checked_rlc_model(data) if rlc else checked_model(data)
     if to_netlist(audited_graph) != to_netlist(graph):
         raise ValueError("Checked CLI graph differs from the audit input.")
-    return _compare_product(data, audited_graph, model, product, rlc=rlc)
+    return _compare_product(data, audited_graph, model, product, rlc=rlc, native_float=native_float)
 
 
 def _compare_product(data, graph, model, product, *, rlc=False, native_float=False):
@@ -232,6 +232,32 @@ def main():
         report = {"scope": RLC_SCOPE if args.rlc else SCOPE, "status": "blocked", "reason": str(exc)}
     print(json.dumps(report, indent=2, allow_nan=False))
     raise SystemExit(0 if report["status"] == "passed" else 1)
+
+
+
+def series_rlc_candidate(data, graph, original_source):
+    """Build a bounded alternate series RLC kernel and compare JS waveforms.
+
+    The caller must independently require both ordinary checked export
+    comparisons and the native cross-audit before publishing any source.
+    """
+    from circuit2dsp.second_order import series_rlc_terms
+    series_rlc_terms(graph)
+    audited_graph, model = checked_rlc_model(data)
+    if to_netlist(audited_graph) != to_netlist(graph):
+        raise ValueError("Series RLC candidate graph differs from the checked input.")
+    candidate = reduce_independent_storage(model,"out").source()
+    stimulus=np.zeros(SAMPLES); stimulus[0]=1.
+    original_audio,original_digest=render_filter(original_source,stimulus)
+    candidate_audio,candidate_digest=render_filter(candidate,stimulus)
+    if abs(original_audio[-1])>1e-10 or abs(candidate_audio[-1])>1e-10:
+        raise ValueError("Series RLC candidate waveform has an unsettled tail.")
+    error=float(np.max(abs(original_audio-candidate_audio)))
+    return candidate,{"original_source_sha256":sha256(original_source.encode()).hexdigest(),
+                      "candidate_source_sha256":sha256(candidate.encode()).hexdigest(),
+                      "original_js_sha256":original_digest,"candidate_js_sha256":candidate_digest,
+                      "waveform_peak_v":error,"waveform_limit_v":1e-10,
+                      "passed":error<=1e-10}
 
 
 if __name__ == "__main__":

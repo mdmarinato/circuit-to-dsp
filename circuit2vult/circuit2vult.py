@@ -350,6 +350,8 @@ Examples:
                      help="Require the bounded passive R/C text MNA cross-audit before export")
     mna.add_argument("--mna-audit-rlc", action="store_true",
                      help="Require the separate bounded inductive R/L/C text MNA cross-audit before export")
+    mna.add_argument("--mna-kernel-rlc", action="store_true",
+                     help="Export the separate bounded series RLC MNA candidate only after both product and native gates")
     parser.add_argument("--reference", type=Path, help="Check every value and pin against a KiCad design or text netlist (required for scans)")
     parser.add_argument("--attenuator-input", metavar="JACK",
                         help="Select an exact input jack for the verified two-jack KiCad attenuator")
@@ -392,7 +394,8 @@ def main():
         return run(path, Path(args.out) if args.out else Path("build") / path.stem,
                    args.reference, opamp=args.opamp, wdf=args.wdf, wdf_header=args.wdf_header,
                    attenuator_input=args.attenuator_input, output_load_ohms=args.output_load_ohms,
-                   mna_audit=args.mna_audit, mna_audit_rlc=args.mna_audit_rlc)
+                   mna_audit=args.mna_audit, mna_audit_rlc=args.mna_audit_rlc,
+                   mna_kernel_rlc=args.mna_kernel_rlc)
 
     if args.attenuator_input is not None or args.output_load_ohms is not None:
         parser.error("Attenuator options require automatic conversion.")
@@ -406,6 +409,8 @@ def main():
         parser.error("--mna-audit requires automatic conversion.")
     if args.mna_audit_rlc:
         parser.error("--mna-audit-rlc requires automatic conversion.")
+    if args.mna_kernel_rlc:
+        parser.error("--mna-kernel-rlc requires automatic conversion.")
     if args.stage and "all" in args.stage:
         if len(args.stage) != 1:
             parser.error("Use --stage all on its own.")

@@ -119,12 +119,13 @@ def empty_destination(path):
 
 
 def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_header=None, opamp=None,
-            attenuator_input=None, output_load_ohms=None, mna_audit=False, mna_audit_rlc=False):
+            attenuator_input=None, output_load_ohms=None, mna_audit=False, mna_audit_rlc=False, mna_kernel_rlc=False):
     """Keep the measured source, normalized deck and extraction evidence together."""
     original_destination = empty_destination(destination)
-    if mna_audit and mna_audit_rlc:
-        raise ValueError("Choose one experimental MNA audit profile.")
-    require_mna = mna_audit or mna_audit_rlc
+    if sum(map(bool,(mna_audit,mna_audit_rlc,mna_kernel_rlc))) > 1:
+        raise ValueError("Choose one experimental MNA audit or candidate profile.")
+    inductive_mna = mna_audit_rlc or mna_kernel_rlc
+    require_mna = mna_audit or inductive_mna
     if require_mna and (wdf or wdf_header is not None or opamp is not None
                         or attenuator_input is not None or output_load_ohms is not None):
         raise ValueError("MNA audit requires fixed passive text export without other model options.")
@@ -156,7 +157,10 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
         if kind != "netlist":
             raise ValueError("MNA audit supports plain passive text netlists only.")
         from scripts.check_mna_reduction import checked_model, checked_rlc_model
-        (checked_rlc_model if mna_audit_rlc else checked_model)(data)
+        (checked_rlc_model if inductive_mna else checked_model)(data)
+        if mna_kernel_rlc:
+            from circuit2dsp.second_order import series_rlc_terms
+            series_rlc_terms(graph)
     comparison = {"status": "not_run"}
     if reference:
         if reference.samefile(path):
@@ -195,16 +199,46 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
     if not result.passou:
         return report
 
+    if mna_kernel_rlc:
+        from scripts.check_mna_reduction import series_rlc_candidate
+        try:
+            candidate, evidence = series_rlc_candidate(data, graph, source)
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+            report["mna_kernel"] = {"status":"blocked","reason":str(exc)}
+            report["status"] = "unverified"
+            return report
+        report["mna_kernel"] = {"status":"passed" if evidence["passed"] else "failed",
+                                "comparison":evidence,
+                                "original_analysis":report["analysis"],
+                                "original_measurement":report["measurement"]}
+        if not evidence["passed"]:
+            report["status"]="failed"
+            return report
+        candidate_result=compare_filter(path.stem,deck,candidate)
+        if not candidate_result.passou:
+            report["mna_kernel"]["status"]="failed"
+            report["mna_kernel"]["candidate_measurement"]=candidate_result.detalhes
+            report["status"]="failed"
+            return report
+        report["analysis"]=candidate_result.teste
+        report["measurement"]=candidate_result.detalhes
+        source=candidate
+
     if require_mna:
         from scripts.check_mna_reduction import RLC_SCOPE, SCOPE, compare_checked_product
         try:
-            report["mna_audit"] = compare_checked_product(data, graph, source, rlc=mna_audit_rlc)
+            options={"rlc":inductive_mna}
+            if mna_kernel_rlc:
+                options["native_float"]=True
+            report["mna_audit"] = compare_checked_product(data, graph, source, **options)
         except (ValueError, OSError, subprocess.SubprocessError) as exc:
-            report["mna_audit"] = {"scope": RLC_SCOPE if mna_audit_rlc else SCOPE,
+            report["mna_audit"] = {"scope": RLC_SCOPE if inductive_mna else SCOPE,
                                    "status": "blocked", "reason": str(exc)}
-        report["mna_audit"]["profile"] = "rlc" if mna_audit_rlc else "rc"
+        report["mna_audit"]["profile"] = "rlc" if inductive_mna else "rc"
         if report["mna_audit"]["status"] != "passed":
             report["status"] = "failed" if report["mna_audit"]["status"] == "failed" else "unverified"
+            if mna_kernel_rlc:
+                report["mna_kernel"]["status"]=report["mna_audit"]["status"]
             return report
 
     processor = None
@@ -242,14 +276,14 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
 
 
 def run(path, destination, reference, *, wdf=False, wdf_header=None, opamp=None,
-        attenuator_input=None, output_load_ohms=None, mna_audit=False, mna_audit_rlc=False):
+        attenuator_input=None, output_load_ohms=None, mna_audit=False, mna_audit_rlc=False, mna_kernel_rlc=False):
     try:
         header = wdf_header.read_bytes() if wdf_header is not None else None
         from circuit2dsp.opamp import DominantPole
         model = DominantPole(*opamp) if opamp else None
         report = convert(path, destination, reference, wdf=wdf, wdf_header=header, opamp=model,
                          attenuator_input=attenuator_input, output_load_ohms=output_load_ohms,
-                         mna_audit=mna_audit, mna_audit_rlc=mna_audit_rlc)
+                         mna_audit=mna_audit, mna_audit_rlc=mna_audit_rlc, mna_kernel_rlc=mna_kernel_rlc)
     except (ValueError, OSError, UnverifiedBlock) as exc:
         print(json.dumps({"status": "unverified", "reason": str(exc)}))
         return 1
@@ -262,5 +296,7 @@ def run(path, destination, reference, *, wdf=False, wdf_header=None, opamp=None,
     if "mna_audit" in report:
         summary["mna_audit"] = report["mna_audit"]["status"]
         summary["mna_audit_profile"] = report["mna_audit"]["profile"]
+    if "mna_kernel" in report:
+        summary["mna_kernel"] = report["mna_kernel"]["status"]
     print(json.dumps(summary))
     return 0
