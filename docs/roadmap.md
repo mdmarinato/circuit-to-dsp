@@ -198,6 +198,10 @@ An [ordered two-capacitor RC study](evidence/mna-ordered-rc-2026-12-30.md)
 recovers two native impulse failures (30/30), with independent
 ngspice and all-node conservation; slower nonimpulse cases retain
 the unchanged terminal gate.
+A [longer passive RC terminal diagnostic](evidence/mna-ordered-rc-tail-2026-12-30.md)
+reproduces the original refused and complete controls, verifies all 80
+original trace prefixes, and measures 20/20 ordered JS/native passes
+with appended silence without promoting the shorter qualification.
 A [temporal graph conservation study](evidence/mna-time-conservation-2026-12-30.md)
 checks all paired trapezoidal branch relations across six passive RC/RLC
 fixtures, detects twelve polarity controls, and verifies all 90 recorded

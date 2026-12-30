@@ -99,9 +99,11 @@ def ratio_witness(actual,reference,*,unit,atol,rtol):
             "actual_sha256":waveform_sha(actual),"reference_sha256":waveform_sha(reference)}
 
 
-def evaluate(case):
+def evaluate(case, *, values=None, prefix_samples=None):
     model=active.build(case)
-    u=series_nonimpulse_stimulus()
+    u=series_nonimpulse_stimulus() if values is None else np.asarray(values,dtype=float)
+    if prefix_samples is not None and (type(prefix_samples) is not int or not 1<=prefix_samples<len(u)):
+        raise ValueError("Invalid nonimpulse diagnostic prefix.")
     full,diagnostics=full_reference(model,u)
     zero=np.zeros(len(u))
     def node(index):
@@ -138,9 +140,21 @@ def evaluate(case):
                        "ordinary_reference":old_ref,"ordered_reference":new_ref,"native_waveform":delta,"float32_floor":floor,
                        "native_limit":limit,"ordinary_terminal":float(old[-1]),"ordered_terminal":float(js[-1]),
                        "native_terminal":float(native[-1]),"ordinary_passed":ordinary_ok,"js_passed":js_ok,"native_passed":native_ok}
-    return {"name":case.name,"status":"passed" if all(p["ordinary_passed"] and p["js_passed"] and p["native_passed"] for p in probes.values()) else "incomplete",
+        if prefix_samples is not None:
+            probes[label]["diagnostic_prefix"]={
+                "samples":prefix_samples,"reference_sha256":waveform_sha(ref[:prefix_samples]),
+                "ordinary_js_sha256":waveform_sha(old[:prefix_samples]),
+                "ordered_js_sha256":waveform_sha(js[:prefix_samples]),
+                "native_sha256":waveform_sha(native[:prefix_samples]),
+                "reference_terminal":float(ref[prefix_samples-1]),
+            }
+            probes[label]["diagnostic_reference_terminal"]=float(ref[-1])
+    report={"name":case.name,"status":"passed" if all(p["ordinary_passed"] and p["js_passed"] and p["native_passed"] for p in probes.values()) else "incomplete",
             "input_sha256":waveform_sha(u),"netlist_sha256":sha256(active.reference_deck(case).encode()).hexdigest(),
             "samples":len(u),"rate":audit.FS,"reference_diagnostics":diagnostics,"probes":probes}
+    if prefix_samples is not None:
+        report["diagnostic_input_prefix_sha256"]=waveform_sha(u[:prefix_samples])
+    return report
 
 
 def run():
