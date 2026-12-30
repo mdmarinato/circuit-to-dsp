@@ -13,6 +13,7 @@ from scripts import check_mna_reduction as audit
 from scripts.check_mna_native_render import render_native
 from scripts.report_rc_fidelity import render_filter
 from scripts.spice_decks import ac_responses
+from scripts.mna_waveform_receipt import peak_witness,waveform_sha
 
 
 @dataclass(frozen=True)
@@ -206,12 +207,18 @@ def evaluate(case,*,equilibrate=False):
         kernel=audit.reduce_independent_storage(model,name,probe=kind,equilibrate=equilibrate,diagnostics=diagnostics)
         source=kernel.source()
         js,js_hash=audit.render_filter(source,u)
-        cpp,identity=audit.render_native(source,u)
+        cpp_decimal,identity=audit.render_native(source,u)
+        # Ten significant decimal digits round-trip a binary32 host sample.
+        cpp=cpp_decimal.astype(np.float32).astype(float)
         js_freq,cpp_freq=basis@js,basis@cpp
         js_ok=(audit.compare(js_freq,ref,current=current)["passed"] and abs(js[-1])<=1e-10)
         native_error=float(np.max(abs(cpp-js)))
         limit=audit.NATIVE_WAVEFORM_A if current else audit.NATIVE_WAVEFORM_V
-        floor=float(np.max(abs(js.astype(np.float32).astype(float)-js)))
+        rounded=js.astype(np.float32).astype(float)
+        unit="A/V" if current else "V/V"
+        nearest=peak_witness(js,rounded,unit=unit)
+        native_witness=peak_witness(js,cpp,unit=unit)
+        floor=nearest["peak_abs"]
         native_ok=(np.allclose(cpp_freq,ref,atol=audit.NATIVE_CURRENT_ATOL if current else audit.NATIVE_VOLTAGE_ATOL,
                                rtol=audit.NATIVE_RTOL) and native_error<=limit and abs(cpp[-1])<=1e-8)
         probes[label]={"unit":"A/V" if current else "V/V","reference":pairs(ref),"js":pairs(js_freq),"native":pairs(cpp_freq),
@@ -219,11 +226,15 @@ def evaluate(case,*,equilibrate=False):
                        "js_peak_error":float(np.max(abs(js_freq-ref))),"native_peak_error":float(np.max(abs(cpp_freq-ref))),
                        "native_waveform_delta":native_error,"native_waveform_limit":limit,"float32_output_floor":floor,
                        "js_passed":bool(js_ok),"native_passed":bool(native_ok),
+                       "native_waveform_witness":native_witness,"float32_floor_witness":nearest,
+                       "js_terminal":float(js[-1]),"native_terminal":float(cpp[-1]),
                        **({"algebraic_equilibration":diagnostics} if equilibrate else {})}
     relations=conservation(case,probes)
     complete=all(v["js_passed"] and v["native_passed"] for v in probes.values()) and all(r["passed"] for r in relations.values())
     return {"name":case.name,"status":"passed" if complete else "incomplete","netlist":deck,
-            "probes":probes,"conservation":relations,"reference_kind":"finite-gain proxy" if "ideal" in case.name else "explicit finite VCVS network"}
+            "probes":probes,"conservation":relations,
+            "netlist_sha256":sha256(deck.encode()).hexdigest(),"input_sha256":waveform_sha(u),
+            "sample_rate":audit.FS,"samples":audit.SAMPLES,"frequency_hz":audit.HZ.tolist(),"reference_kind":"finite-gain proxy" if "ideal" in case.name else "explicit finite VCVS network"}
 
 
 def run():

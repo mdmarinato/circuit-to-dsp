@@ -150,6 +150,9 @@ The [equilibrated active study](evidence/mna-equilibrated-active-2026-12-30.md)
 recovered the blocked inverting holdout with an explicit scaled solve
 and original-equation residual check: all 52 JS probes qualified,
 but only two of six cases passed every native criterion.
+The [active receipt verifier](evidence/mna-active-witness-2026-12-30.md)
+reconciles the same denominator and independently checks the nearest
+binary32 witnesses, keeping incomplete receipt evidence incomplete.
 The [signed correction bundle verifier](evidence/sallen-signed-receipt-integrity-2026-12-30.md)
 checks exact input/source/netlist and receipt identities, with an
 optional independent local software remeasurement; no authenticity
