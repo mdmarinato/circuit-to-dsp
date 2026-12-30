@@ -96,6 +96,9 @@ identities and existing pointwise limits before opt-in publication.
 The [MNA bundle verifier](evidence/mna-bundle-verifier-2026-12-30.md)
 reconciles the complete RC/RLC/candidate receipt and optional
 local remeasurement; it does not authenticate prior execution.
+A [bounded text preflight and full CLI population replay](evidence/mna-cli-boundary-corpus-2026-12-30.md)
+checks all 51 explicit profile/example selections and refuses
+nontext or oversized opted-in inputs before recognition.
 The [exact ideal-feedback MNA constraint](evidence/experimental-mna-ideal-feedback-2026-12-30.md)
 adds a separate voltage-nullator/output-current abstraction and
 qualifies the nominal Sallen-Key example without changing CLI scope.

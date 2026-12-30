@@ -132,6 +132,8 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
         raise ValueError("Choose one experimental MNA audit or candidate profile.")
     inductive_mna = mna_audit_rlc or mna_kernel_rlc
     require_mna = mna_audit or inductive_mna
+    bounded_text=precision_requested or require_mna
+    text_label=precision_label+" precision" if precision_requested else "MNA audit"
     if require_mna and (wdf or wdf_header is not None or opamp is not None
                         or attenuator_input is not None or output_load_ohms is not None):
         raise ValueError("MNA audit requires fixed passive text export without other model options.")
@@ -159,13 +161,15 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
         graph, model = project_attenuator(boundary, attenuator_input, output_load_ohms)
         kind = "kicad_attenuator" if suffix == ".kicad_sch" else "kicad_xml_attenuator"
     else:
-        if precision_requested:
+        if bounded_text:
             if path.suffix.lower() in {".pdf",".kicad_sch",".xml",*RASTER_IMAGE_FORMATS}:
-                raise ValueError(f"{precision_label} precision supports plain text netlists only.")
+                raise ValueError(f"{text_label} supports plain text netlists only.")
             with path.open("rb") as stream:
                 data=stream.read(65537)
             if len(data)>65536:
-                raise ValueError(f"{precision_label} precision requires a plain text deck up to 64 KiB.")
+                raise ValueError(f"{text_label} requires a plain text deck up to 64 KiB.")
+            if is_kicad_style_spice(data):
+                raise ValueError(f"{text_label} supports plain text netlists only.")
         else:
             data = path.read_bytes()
         digest = sha256(data).hexdigest()
