@@ -1,4 +1,5 @@
 """Compare explicit double-word forms on high-Q cases, not an export option."""
+import argparse
 import json
 import subprocess
 
@@ -28,18 +29,18 @@ EXCLUDED=tuple((s,rev) for s,rev in prior.POPULATION if not high_q(s))
 POPULATION=RETAINED+tuple((s,False) for s in HOLDOUT)
 
 
-def evaluate(case,*,reverse=False,form):
+def evaluate(case,*,reverse=False,form,ordered=False):
     row=migration.evaluate(case,reverse=reverse,
-                           source_factory=lambda graph:experimental_two_word_sallen_source(graph,form=form))
+                           source_factory=lambda graph:experimental_two_word_sallen_source(graph,form=form,ordered=ordered))
     return {**row,"form":form,"partition":"holdout" if case in HOLDOUT else "prior"}
 
 
-def run():
+def run(*,ordered=False):
     rows=[]
     for case,reverse in POPULATION:
         for form in ("direct","signed"):
             try:
-                rows.append(evaluate(case,reverse=reverse,form=form))
+                rows.append(evaluate(case,reverse=reverse,form=form,ordered=ordered))
             except (ValueError,OSError,RuntimeError,subprocess.SubprocessError,UnverifiedBlock) as exc:
                 rows.append({"name":case.name+("-reversed" if reverse else ""),
                              "form":form,"partition":"holdout" if case in HOLDOUT else "prior",
@@ -48,9 +49,9 @@ def run():
     summaries={}
     for form in ("direct","signed"):
         summaries[form]=migration.summarize([r for r in rows if r["form"]==form],controls,
-                                             scope="explicit two-word "+form)
+                                             scope=("explicit ordered two-word " if ordered else "explicit two-word ")+form)
         summaries[form].pop("cases")
-    return {"scope":"bounded high-Q two-word precision experiment; no CLI change",
+    return {"scope":"bounded high-Q ordered two-word precision experiment; no CLI change" if ordered else "bounded high-Q two-word precision experiment; no CLI change",
             "status":"passed" if any(r["status"]=="passed" for r in summaries.values()) else "incomplete",
             "prior_high_q_population":len(RETAINED),"prior_excluded":len(EXCLUDED),
             "excluded_names":[s.name+("-reversed" if rev else "") for s,rev in EXCLUDED],
@@ -58,7 +59,9 @@ def run():
 
 
 def main():
-    report=run()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ordered",action="store_true",help="Explicit binary-operation intermediate candidate")
+    report=run(ordered=parser.parse_args().ordered)
     print(json.dumps(report,indent=2,allow_nan=False))
     raise SystemExit(0 if report["status"]=="passed" else 1)
 

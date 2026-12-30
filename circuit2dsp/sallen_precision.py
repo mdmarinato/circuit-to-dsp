@@ -94,7 +94,47 @@ fun controlChange(control:int, value:int, channel:int) {{}}
 """
 
 
-def experimental_two_word_sallen_source(graph,*,form):
+class _OrderedPairSource(_PairSource):
+    """Explicit binary operation boundaries, tested in emitted native code."""
+    def twosum(self,prefix,a,b):
+        total=self.val(prefix+"s",f"{a} + ({b})")
+        recovered=self.val(prefix+"b",f"{total} - ({a})")
+        a_tail=self.val(prefix+"at",f"{total} - {recovered}")
+        a_error=self.val(prefix+"ae",f"({a}) - {a_tail}")
+        b_error=self.val(prefix+"be",f"({b}) - {recovered}")
+        return total,self.val(prefix+"e",f"{a_error} + {b_error}")
+
+    def product(self,index,coefficient,value_hi,value_lo):
+        prefix=f"p{index}_"
+        high,low=split_coefficient(coefficient)
+        c=self.val(prefix+"c",f"({high:.16e})")
+        l=self.val(prefix+"l",f"({low:.16e})")
+        t=self.val(prefix+"t",f"({value_hi}) * 4097.0")
+        t_sub=self.val(prefix+"ts",f"{t} - ({value_hi})")
+        ah=self.val(prefix+"ah",f"{t} - {t_sub}")
+        al=self.val(prefix+"al",f"({value_hi}) - {ah}")
+        prod=self.val(prefix+"prod",f"{c} * ({value_hi})")
+        ph=self.val(prefix+"ph",f"{c} * {ah}")
+        e0=self.val(prefix+"e0",f"{ph} - {prod}")
+        pl=self.val(prefix+"pl",f"{c} * {al}")
+        e1=self.val(prefix+"e1",f"{e0} + {pl}")
+        lh=self.val(prefix+"lh",f"{l} * ({value_hi})")
+        e2=self.val(prefix+"e2",f"{e1} + {lh}")
+        hl=self.val(prefix+"hl",f"{c} * ({value_lo})")
+        e3=self.val(prefix+"e3",f"{e2} + {hl}")
+        ll=self.val(prefix+"ll",f"{l} * ({value_lo})")
+        err=self.val(prefix+"err",f"{e3} + {ll}")
+        return self.twosum(prefix,prod,err)
+
+    def add(self,index,a,b):
+        prefix=f"a{index}_"
+        high,error=self.twosum(prefix+"h_",a[0],b[0])
+        ll=self.val(prefix+"ll",f"({a[1]}) + ({b[1]})")
+        low=self.val(prefix+"low",f"{ll} + {error}")
+        return self.twosum(prefix+"r_",high,low)
+
+
+def experimental_two_word_sallen_source(graph,*,form,ordered=False):
     """Explicit separate comparison forms; no search/fallback or default change."""
     # Preserve every original topology and ordinary target guard.
     kind,_,_=second_order_model(graph)
@@ -105,7 +145,7 @@ def experimental_two_word_sallen_source(graph,*,form):
     d=1+p+q
     if not math.isfinite(d) or min(p,q)<=0 or not p*p<q:
         raise ValueError("Two-word experiment requires the bounded high-Q stratum (Q>1).")
-    builder=_PairSource()
+    builder=_OrderedPairSource() if ordered else _PairSource()
     if form=="direct":
         coefficients=(1/d,2/d,1/d,-(2-2*q)/d,-(1-p+q)/d)
         _guard_direct(*coefficients[-2:])
@@ -116,7 +156,7 @@ def experimental_two_word_sallen_source(graph,*,form):
             total=part if total is None else builder.add(i,total,part)
         return builder.finish(("x1","x2","y1","y2","l1","l2"),
                               ["  y2 = y1;","  l2 = l1;",f"  y1 = {total[0]};",
-                               f"  l1 = {total[1]};","  x2 = x1;","  x1 = x;"],total,form)
+                               f"  l1 = {total[1]};","  x2 = x1;","  x1 = x;"],total,form+(" ordered" if ordered else ""))
     if form!="signed":
         raise ValueError("Select explicit direct or signed two-word form.")
     k,r=(4*q/d if q<1 else 4/d),2*p/d
@@ -141,4 +181,4 @@ def experimental_two_word_sallen_source(graph,*,form):
     return builder.finish(("x1","x2","e","w","le","lw"),
                           [f"  e = {ne[0]};",f"  le = {ne[1]};",
                            f"  w = {nw[0]};",f"  lw = {nw[1]};",
-                           "  x2 = x1;","  x1 = x;"],out,form)
+                           "  x2 = x1;","  x1 = x;"],out,form+(" ordered" if ordered else ""))

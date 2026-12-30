@@ -138,6 +138,9 @@ A [high-Q two-word comparison](evidence/sallen-two-word-2026-12-30.md)
 recovers the four signed falsifiers with different explicit
 forms, but neither form qualifies the full high-Q population;
 no alternative is silently substituted.
+The [ordered two-word follow-up](evidence/sallen-ordered-pair-2026-12-30.md)
+recovers all 15 previous failures with explicit binary operation boundaries:
+28/28 attempts pass the unchanged research gates. Existing CLI sources remain unchanged.
 An [experimental voltage-branch current probe](evidence/experimental-mna-voltage-branch-current-2026-12-30.md)
 recovers independent and controlled algebraic branch currents
 with oriented metadata and direct ngspice comparison; a wider
