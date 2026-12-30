@@ -10,6 +10,8 @@ import stat
 import subprocess
 import sys
 
+import numpy as np
+
 from circuit2dsp.circuit_graph import to_netlist
 from circuit2dsp.kicad_spice import read_uploaded_netlist
 from circuit2dsp.second_order import experimental_sallen_key_signed_delta_source,second_order_model
@@ -77,6 +79,37 @@ def check_hash(value):
     return type(value) is str and HASH.fullmatch(value) is not None
 
 
+def verify_ac_points(points,errors):
+    """Reconcile the measured 64-point grid and aggregate AC errors.
+
+    This detects an altered per-frequency receipt with unchanged totals.
+    It does not recreate the original complex waveforms or authenticate it.
+    """
+    require(type(points) is list and len(points)==64 and all(type(x) is dict for x in points),
+            "AC point population differs.")
+    hz=np.geomspace(20,20000,64)
+    analog=48000/np.pi*np.tan(np.pi*hz/48000)
+    axes=(("hz",hz),("analog_hz",analog))
+    for key,expected in axes:
+        actual=[point.get(key) for point in points]
+        require(all(numeric(v) and v>0 for v in actual)
+                and np.allclose(np.asarray(actual,dtype=float),expected,rtol=1e-12,atol=1e-12),
+                "AC measured frequency grid differs.")
+    for point_key,max_key,rms_key in (("gain_error_db","max_gain_db","rms_gain_db"),
+                                      ("phase_error_deg","max_phase_deg","rms_phase_deg")):
+        values=[point.get(point_key) for point in points]
+        require(all(type(v) in (int,float) and numeric(abs(v)) for v in values),
+                "AC point error is missing or nonfinite.")
+        values=np.asarray(values,dtype=float)
+        maximum=float(np.max(abs(values)))
+        # Check the bound before squaring to avoid overflow on malformed receipts.
+        require(maximum<=IMPLEMENTATION_LIMITS[max_key],"AC point error exceeds limit.")
+        rms=float(np.sqrt(np.mean(values*values)))
+        require(math.isclose(maximum,errors[max_key],rel_tol=1e-9,abs_tol=1e-12)
+                and math.isclose(rms,errors[rms_key],rel_tol=1e-9,abs_tol=1e-12),
+                "AC aggregate errors disagree with point data.")
+
+
 def verify_measurement(row,source_hash,netlist_hash):
     require(type(row) is dict and row.get("model")=="sallen_key"
             and row.get("sample_rate_hz")==48000
@@ -86,9 +119,11 @@ def verify_measurement(row,source_hash,netlist_hash):
             "AC measurement source, scope or identity differs.")
     require(row.get("limits")==IMPLEMENTATION_LIMITS,"AC limits differ.")
     errors=row.get("errors")
-    require(type(errors) is dict and all(numeric(errors.get(k)) and errors[k]<=v
-                                        for k,v in IMPLEMENTATION_LIMITS.items()),
+    require(type(errors) is dict and set(errors)=={"max_gain_db","rms_gain_db","max_phase_deg","rms_phase_deg"}
+            and all(numeric(v) for v in errors.values())
+            and all(errors[k]<=v for k,v in IMPLEMENTATION_LIMITS.items()),
             "AC errors missing or outside limits.")
+    verify_ac_points(row.get("points"),errors)
     frames=row.get("samples")
     require(type(frames) is int and frames in {SAMPLES,2*SAMPLES,4*SAMPLES,8*SAMPLES},
             "Unexpected AC impulse length.")

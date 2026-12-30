@@ -41,13 +41,36 @@ prior measurement authenticity, or production deployment.
 
     python -m unittest discover -s tests -p test_verify_sallen_signed_receipt.py -v
 
-Eight tests create a real checked export, verify without
+Nine tests create a real checked export, verify without
 remeasurement, rerun the optional measurement, refuse wrong input,
 tampered source/netlist, out-of-limit metrics, mismatched
 stimulus/native/nested receipt identities, duplicated JSON keys,
-nonfinite numbers and unexpected/symlink members. The full existing
+nonfinite numbers, altered AC point grids or aggregates, and unexpected/symlink members. The full existing
 CLI replay verified all 24 published bundles and preserved the
 four documented fail-closed cases (28/28 expected outcomes).
 
 No source selection, existing gate, default export, recognized
 graph scope, sampling rate, Studio profile or hardware claim changes.
+
+
+## Follow-up: reconcile the AC point population
+
+Base: 92e217e121fcafd39b55d9caf43a33de260f2f74. The integrity
+verifier initially checked aggregate AC bounds but did not
+recompute those aggregates from the receipt's 64 point records.
+Require the exact ordered 20 Hz–20 kHz logarithmic grid and its
+48 kHz bilinear-mapped analog frequencies, finite signed gain and
+phase errors, unchanged per-point maximum limits, and agreement
+of reported maximum/RMS values with the recorded point data.
+
+An injected frequency, out-of-limit point, or in-limit point
+that no longer matches the summary is rejected even when the
+matching nested and top-level AC records are changed together.
+This is consistency of the receipt, not regeneration of complex
+waveforms or authentication. The optional local remeasurement
+remains the independent check. Nine verifier regressions pass.
+A focused real CLI replay of reference, reversed low corner,
+above-Nyquist and fast overdamped cases verifies all four
+published bundle point grids and aggregates; the known boundary
+high-Q failure still refuses. This is five expected outcomes,
+not a new general topology qualification.

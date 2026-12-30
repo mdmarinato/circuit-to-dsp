@@ -99,6 +99,19 @@ class ReceiptIntegrityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"stimulus identity"):
             verify(self.bundle,INPUT)
 
+    def test_ac_point_grid_and_aggregate_tampering_are_rejected(self):
+        for key,value,reason in (("hz",21.,"frequency grid"),
+                                 ("gain_error_db",1.,"point error exceeds"),
+                                 ("phase_error_deg",.005,"aggregate errors disagree")):
+            with self.subTest(key=key):
+                shutil.copyfile(self.pristine/"report.json",self.bundle/"report.json")
+                def mutate(r):
+                    r["measurement"]["points"][0][key]=value
+                    r["sallen_precision"]["comparison"]["candidate_measurement"]["points"][0][key]=value
+                self.mutate(mutate)
+                with self.assertRaisesRegex(ValueError,reason):
+                    verify(self.bundle,INPUT)
+
     def test_native_wrapper_and_nested_comparison_mismatch_are_rejected(self):
         self.mutate(lambda r:r["sallen_precision"]["comparison"]["candidate_wrapper"]
                     .__setitem__("generated_cpp_sha256","0"*64))
