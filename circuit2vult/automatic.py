@@ -6,6 +6,7 @@ from hashlib import sha256
 import re
 import shutil
 import stat
+import subprocess
 from io import BytesIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -118,9 +119,12 @@ def empty_destination(path):
 
 
 def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_header=None, opamp=None,
-            attenuator_input=None, output_load_ohms=None):
+            attenuator_input=None, output_load_ohms=None, mna_audit=False):
     """Keep the measured source, normalized deck and extraction evidence together."""
     original_destination = empty_destination(destination)
+    if mna_audit and (wdf or wdf_header is not None or opamp is not None
+                      or attenuator_input is not None or output_load_ohms is not None):
+        raise ValueError("--mna-audit requires the fixed passive R/C text export without other model options.")
     boundary = model = None
     if attenuator_input is not None or output_load_ohms is not None:
         if attenuator_input is None or output_load_ohms is None:
@@ -145,6 +149,11 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
         data = path.read_bytes()
         digest = sha256(data).hexdigest()
         graph, kind = read_graph(path, data, digest)
+    if mna_audit:
+        if kind != "netlist":
+            raise ValueError("--mna-audit supports plain R/C text netlists only.")
+        from scripts.check_mna_reduction import checked_model
+        checked_model(data)
     comparison = {"status": "not_run"}
     if reference:
         if reference.samefile(path):
@@ -183,6 +192,16 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
     if not result.passou:
         return report
 
+    if mna_audit:
+        from scripts.check_mna_reduction import SCOPE, compare_checked_product
+        try:
+            report["mna_audit"] = compare_checked_product(data, graph, source)
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+            report["mna_audit"] = {"scope": SCOPE, "status": "blocked", "reason": str(exc)}
+        if report["mna_audit"]["status"] != "passed":
+            report["status"] = "failed" if report["mna_audit"]["status"] == "failed" else "unverified"
+            return report
+
     processor = None
     if wdf or wdf_header is not None:
         from circuit2vult.wdf import verify_wdf
@@ -218,13 +237,14 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
 
 
 def run(path, destination, reference, *, wdf=False, wdf_header=None, opamp=None,
-        attenuator_input=None, output_load_ohms=None):
+        attenuator_input=None, output_load_ohms=None, mna_audit=False):
     try:
         header = wdf_header.read_bytes() if wdf_header is not None else None
         from circuit2dsp.opamp import DominantPole
         model = DominantPole(*opamp) if opamp else None
         report = convert(path, destination, reference, wdf=wdf, wdf_header=header, opamp=model,
-                         attenuator_input=attenuator_input, output_load_ohms=output_load_ohms)
+                         attenuator_input=attenuator_input, output_load_ohms=output_load_ohms,
+                         mna_audit=mna_audit)
     except (ValueError, OSError, UnverifiedBlock) as exc:
         print(json.dumps({"status": "unverified", "reason": str(exc)}))
         return 1
@@ -234,5 +254,7 @@ def run(path, destination, reference, *, wdf=False, wdf_header=None, opamp=None,
     summary = {"status": "passed", "analysis": report["analysis"], "output": str(destination)}
     if "wdf" in report:
         summary["wdf"] = report["wdf"]["processor"]
+    if "mna_audit" in report:
+        summary["mna_audit"] = report["mna_audit"]["status"]
     print(json.dumps(summary))
     return 0

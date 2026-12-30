@@ -74,6 +74,22 @@ For a separate connectivity check, pass a trusted component netlist with `--refe
 python circuit2vult/circuit2vult.py fixtures/raster/high_pass_scan.pdf --reference examples/rc_high_pass.cir --out build/scan
 ```
 
+For an additional bounded offline R/C implementation cross-check, pass
+`--mna-audit` with a plain text netlist containing one or two independent
+capacitor states.
+
+```sh
+python circuit2vult/circuit2vult.py examples/bridge_rc.cir --mna-audit --out build/rc-audited
+```
+
+This opt-in flag requires the existing comparison to pass, then checks
+all supported internal node and oriented capacitor probes against ngspice
+and the exact product output against an independent MNA kernel. The
+`report.json` receipt binds the input and product source. A blocked or
+failed extra check prevents export; default behavior is unchanged.
+It cannot be combined with WDF, finite op-amp or attenuator options.
+See the [scope and limits](evidence/experimental-mna-cli-receipt-2026-12-30.md).
+
 Use explicit stages for experimental block extraction, including `--end vultgen` for the Monotron reference. The SPICE stage generates a deck. Run `circuit2vult/spice.py` with component JSON, net JSON, a destination deck and `--sim` to request a separate simulation. Missing device libraries or a simulation error can block that step.
 
 ### Finite op-amp gain and bandwidth

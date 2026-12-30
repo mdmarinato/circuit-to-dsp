@@ -57,7 +57,10 @@ checks bounded R/C text graphs, all internal and capacitor probes,
 and the existing checked product output without changing conversion. The
 [frozen example corpus](evidence/experimental-mna-example-corpus-2026-12-30.md)
 records all 17 source identities, four eligible cases and 13 explicit
-exclusions; it requires complete probe coverage before passing.
+exclusions; it requires complete probe coverage before passing. An
+[opt-in checked CLI receipt](evidence/experimental-mna-cli-receipt-2026-12-30.md)
+now requires that audit before publication when explicitly requested,
+without replacing the existing export gate or changing the default source.
 
 ### Research-informed qualification
 

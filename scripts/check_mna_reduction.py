@@ -58,7 +58,6 @@ def compare(actual, reference):
 def run(data):
     graph, model = checked_model(data)
     deck = to_netlist(graph)
-    nodes = [n for n in graph["nodes"] if n != "0"]
     with TemporaryDirectory(prefix="c2d-mna-cross-audit-") as tmp:
         path, out = Path(tmp)/"input.cir", Path(tmp)/"verified"
         path.write_bytes(data)
@@ -70,6 +69,25 @@ def run(data):
             raise ValueError("Checked CLI graph or source identity differs from the audit input.")
         product = (out/"Circuit.vult").read_text()
 
+    return _compare_product(data, graph, model, product)
+
+
+def compare_checked_product(data, graph, product):
+    """Cross-audit the exact already-checked CLI source before publication.
+
+    This function does not call automatic.convert and cannot replace its
+    existing export gate. Re-derive the bounded text graph independently
+    before compiling the product and experimental kernels.
+    """
+    audited_graph, model = checked_model(data)
+    if to_netlist(audited_graph) != to_netlist(graph):
+        raise ValueError("Checked CLI graph differs from the audit input.")
+    return _compare_product(data, audited_graph, model, product)
+
+
+def _compare_product(data, graph, model, product):
+    deck = to_netlist(graph)
+    nodes = [n for n in graph["nodes"] if n != "0"]
     stimulus = np.zeros(SAMPLES)
     stimulus[0] = 1.
     mapped = FS/np.pi*np.tan(np.pi*HZ/FS)
@@ -120,6 +138,7 @@ def run(data):
         "mapped_hz": mapped.tolist(), "limits": {"absolute_v_per_v": ATOL, "relative": RTOL,
                                                    "product_waveform_abs_v": 1e-10},
         "probes": probes,
+        "product_source_sha256": sha256(product.encode()).hexdigest(),
         "product": {**product_match, "compiled_js_sha256": product_js,
                     "waveform_delta_v": waveform_error},
     }
