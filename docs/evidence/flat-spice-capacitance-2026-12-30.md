@@ -30,3 +30,31 @@ and the importer never resolves external file dependencies.
 Three focused tests, nineteen text-netlist regressions and five
 block-boundary tests passed. No new topology or DSP approximation
 of the implicit shunt is admitted.
+
+## Additional lexical regression
+
+The canonical assignment check initially missed ngspice's substring
+handling of CSHUNT. Fresh-process AC tests on the same authored RC
+at 1 kHz gave:
+
+| Option card | Magnitude |
+| --- | ---: |
+| None | 0.998031904503645 |
+| `.options (cshunt=1u)` | 0.155658410330153 |
+| `.options,cshunt=1u` | 0.155658410330153 |
+| `.opt notcshunt=1u` | 0.155658410330153 |
+| `.optionscshunt=1u` | 0.155658410330153 |
+| `.options x=cshunt=1u` | 0.155658410330153 |
+| Continued `+ notcshunt=1u` | 0.155658410330153 |
+| `.options cshuntsteps=1u` | 0.998031904503645 |
+| Commented assignment | 0.998031904503645 |
+
+The longer-name negative control in the earlier regression was therefore
+incorrect. The updated preflight scans the entire active options card,
+including punctuation attached to the directive and continued records,
+for a CSHUNT assignment. It does not apply the substring match to
+TEMP/TNOM or GMIN/RSHUNT: independent biased-diode AC probes showed that
+their prefixed names do not behave like CSHUNT. Commented assignments
+and suffix names that do not end in CSHUNT remain ordinary controls.
+The expanded baseline failed seven import cases and all ten HTTP
+route/mount combinations; they now refuse before projection.

@@ -22,7 +22,9 @@ NODE = re.compile(r"[a-z0-9_]+")
 SCIENTIFIC_VALUE = re.compile(r"(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)e[+-]?[0-9]{1,3}", re.I)
 THERMAL_OPTION = re.compile(r"(?:^|[\s,])(temp|tnom)\s*=")
 CONDUCTANCE_OPTION = re.compile(r"(?:^|[\s,])(gmin|rshunt)\s*=")
-CAPACITANCE_OPTION = re.compile(r"(?:^|[\s,])(cshunt)\s*=")
+# ngspice recognizes CSHUNT by substring, even within a longer option
+# name or attached to the directive itself. Other options use token boundaries.
+CAPACITANCE_OPTION = re.compile(r"(cshunt)\s*=")
 SPICE_INLINE_COMMENT = re.compile(r"[;$]|//")
 
 
@@ -276,7 +278,7 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None, allow_s
             if option := CONDUCTANCE_OPTION.search(active_options):
                 raise ValueError(f"SPICE conductance option ({option[1]}) on line {number} is unsupported. "
                                  "Use a SPICE simulator to preserve the specified conductance.")
-            if option := CAPACITANCE_OPTION.search(active_options):
+            if option := CAPACITANCE_OPTION.search(SPICE_INLINE_COMMENT.split(row.lower(), maxsplit=1)[0]):
                 raise ValueError(f"SPICE capacitance option ({option[1]}) on line {number} is unsupported. "
                                  "Use a SPICE simulator to preserve the specified capacitance.")
         if directive == ".ic":

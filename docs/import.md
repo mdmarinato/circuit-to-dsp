@@ -69,7 +69,7 @@ Flat netlist import also refuses `.if`, `.elseif`, `.else`, and `.endif` with th
 
 Flat netlist import does not simulate an explicit `.temp` directive (including a temperature sweep) or a SPICE `TEMP`/`TNOM` option. It reports the directive's line instead of substituting the built-in static diode model's nominal 27 °C. Use the original deck in a SPICE simulator when temperature matters. See the [numeric diode control](evidence/flat-spice-temperature.md).
 
-Flat imports also reject explicit `RSHUNT`, `GMIN` and `CSHUNT` options: they can alter the circuit's response and cannot be dropped as solver metadata. See the [numeric conductance control](evidence/flat-spice-conductance.md) and [implicit capacitance control](evidence/flat-spice-capacitance-2026-12-30.md).
+Flat imports also reject explicit `RSHUNT`, `GMIN` and `CSHUNT` options: they can alter the circuit's response and cannot be dropped as solver metadata. The CSHUNT check includes attached and longer-name forms that ngspice interprets as an assignment. See the [numeric conductance control](evidence/flat-spice-conductance.md) and [implicit capacitance control](evidence/flat-spice-capacitance-2026-12-30.md).
 
 ## Reviewed RC netlist
 
