@@ -144,6 +144,9 @@ recovers all 15 previous failures with explicit binary operation boundaries:
 A [new prospective ordered holdout](evidence/sallen-ordered-holdout-2026-12-30.md)
 adds 20/20 eligible passes and four original guarded attempts,
 including signed-transition and asymmetric-resistance cases.
+A [tail diagnostic](evidence/sallen-tail-diagnostic-2026-12-30.md)
+confirms the two extreme original refusals against independent long
+reference traces; the existing measurable-tail limit is preserved.
 An [experimental voltage-branch current probe](evidence/experimental-mna-voltage-branch-current-2026-12-30.md)
 recovers independent and controlled algebraic branch currents
 with oriented metadata and direct ngspice comparison; a wider
