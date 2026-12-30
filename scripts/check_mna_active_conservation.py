@@ -242,7 +242,8 @@ def evaluate(case,*,equilibrate=False,two_word=False,ordered=False):
     return {"name":case.name,"status":"passed" if complete else "incomplete","netlist":deck,
             "probes":probes,"conservation":relations,
             "netlist_sha256":sha256(deck.encode()).hexdigest(),"input_sha256":waveform_sha(u),
-            "sample_rate":audit.FS,"samples":audit.SAMPLES,"frequency_hz":audit.HZ.tolist(),"reference_kind":"finite-gain proxy" if "ideal" in case.name else "explicit finite VCVS network"}
+            "sample_rate":audit.FS,"samples":audit.SAMPLES,"frequency_hz":audit.HZ.tolist(),"reference_kind":"finite-gain proxy" if "ideal" in case.name else
+            ("explicit passive RC network" if all(p.kind in ("R","C","V") for p in case.parts) else "explicit finite VCVS network")}
 
 
 def run():

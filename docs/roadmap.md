@@ -194,6 +194,10 @@ mixed-unit witnesses and both fixed denominators without promoting refusals.
 A [longer RLC tail diagnostic](evidence/mna-ordered-series-tail-2026-12-30.md)
 reuses the four incomplete cases, preserving the original 4096-sample
 study while showing 12/12 ordered passes with appended silence.
+An [ordered two-capacitor RC study](evidence/mna-ordered-rc-2026-12-30.md)
+recovers two native impulse failures (30/30), with independent
+ngspice and all-node conservation; slower nonimpulse cases retain
+the unchanged terminal gate.
 The [signed correction bundle verifier](evidence/sallen-signed-receipt-integrity-2026-12-30.md)
 checks exact input/source/netlist and receipt identities, with an
 optional independent local software remeasurement; no authenticity
