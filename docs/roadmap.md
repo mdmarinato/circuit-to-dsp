@@ -45,7 +45,10 @@ compares actual compiled Vult JavaScript and C++ with independent references.
 The [coupled two-state checkpoint](evidence/experimental-mna-two-state-2026-12-30.md)
 adds two independent grounded states, internal probe comparisons and a
 target-rounding stability gate; the capacitor-swap control demonstrates
-why checking only the output can miss an internal error.
+why checking only the output can miss an internal error. The
+[negative-feedback export cross-check](evidence/experimental-mna-feedback-export-2026-12-30.md)
+verifies the existing finite-amplifier CLI against an independent
+MNA realization for a follower and a loaded inverting stage.
 
 ### Research-informed qualification
 
