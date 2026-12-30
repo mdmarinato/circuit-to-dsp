@@ -14,9 +14,9 @@ from circuit2dsp.kicad_spice import read_uploaded_netlist
 from circuit2vult.automatic import convert
 from circuit2vult.vultgen.linear import LinearCircuitToVult
 from circuit2vult.vultgen.linear_kernel import (reduce_independent_capacitors,
-                                               reduce_independent_storage)
+                                               reduce_independent_storage, balance_lc_kernel)
 from scripts.report_rc_fidelity import render_filter
-from scripts.check_mna_native_render import render_native
+from scripts.check_mna_native_render import render_native, series_nonimpulse_stimulus
 from scripts.spice_decks import ac_responses
 
 FS = 48000
@@ -246,18 +246,34 @@ def series_rlc_candidate(data, graph, original_source):
     audited_graph, model = checked_rlc_model(data)
     if to_netlist(audited_graph) != to_netlist(graph):
         raise ValueError("Series RLC candidate graph differs from the checked input.")
-    candidate = reduce_independent_storage(model,"out").source()
+    balanced,impedance=balance_lc_kernel(model,reduce_independent_storage(model,"out"))
+    candidate=balanced.source()
     stimulus=np.zeros(SAMPLES); stimulus[0]=1.
     original_audio,original_digest=render_filter(original_source,stimulus)
     candidate_audio,candidate_digest=render_filter(candidate,stimulus)
     if abs(original_audio[-1])>1e-10 or abs(candidate_audio[-1])>1e-10:
         raise ValueError("Series RLC candidate waveform has an unsettled tail.")
     error=float(np.max(abs(original_audio-candidate_audio)))
+    # The extended time-domain gate was frozen before balancing. It
+    # rejects step/noise mismatches even if the impulse passes.
+    values=series_nonimpulse_stimulus()
+    original_step,_=render_filter(original_source,values)
+    candidate_step,_=render_filter(candidate,values)
+    native_step,identity=render_native(candidate,values)
+    js_error=float(np.max(abs(original_step-candidate_step)))
+    native_error=float(np.max(abs(native_step-candidate_step)))
     return candidate,{"original_source_sha256":sha256(original_source.encode()).hexdigest(),
                       "candidate_source_sha256":sha256(candidate.encode()).hexdigest(),
                       "original_js_sha256":original_digest,"candidate_js_sha256":candidate_digest,
                       "waveform_peak_v":error,"waveform_limit_v":1e-10,
-                      "passed":error<=1e-10}
+                      "state_balance":{"current_scale_ohms":impedance,"rule":"nearest power of two to sqrt(L/C)"},
+                      "nonimpulse":{"stimulus_sha256":sha256(values.astype("<f8").tobytes()).hexdigest(),
+                                    "samples":len(values),"js_vs_original_peak_v":js_error,
+                                    "native_vs_js_peak_v":native_error,"js_limit_v":1e-10,
+                                    "native_limit_v":NATIVE_WAVEFORM_V,
+                                    "native_identity":identity,
+                                    "passed":js_error<=1e-10 and native_error<=NATIVE_WAVEFORM_V},
+                      "passed":error<=1e-10 and js_error<=1e-10 and native_error<=NATIVE_WAVEFORM_V}
 
 
 if __name__ == "__main__":

@@ -86,7 +86,10 @@ now requires both original and alternate product gates, waveform
 equivalence and the strict native cross-audit before publishing that
 series RLC MNA source. The [varied non-impulse qualification](evidence/experimental-mna-series-variant-qualification-2026-12-30.md)
 checks 15 value/order pairs with seeded noise and step input; two
-miss the stricter native waveform limit and remain unqualified.
+miss the stricter native waveform limit in the initial realization.
+[Balanced LC coordinates and an additional publication gate](evidence/experimental-mna-lc-balance-2026-12-30.md)
+resolve those two failures across the unchanged population/limits and
+require the non-impulse check for explicitly requested candidates.
 
 ### Research-informed qualification
 

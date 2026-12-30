@@ -36,6 +36,17 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
+def series_nonimpulse_stimulus():
+    """Frozen dyadic step and seeded integer noise with zero gaps and tail."""
+    values=np.zeros(4096,dtype=float)
+    values[32:544]=.125
+    state=0x1a2b3c4d
+    for index in range(1024,2048):
+        state=(1664525*state+1013904223)&0xffffffff
+        values[index]=(((state>>16)&0xffff)-32768)/262144.
+    return values
+
+
 def render_native(source, stimulus):
     """Execute the actual generated C++ with finite bounded input samples."""
     values=np.asarray(stimulus,dtype=float)

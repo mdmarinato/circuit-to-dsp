@@ -108,7 +108,9 @@ float32 and all probe checks.
     python circuit2vult/circuit2vult.py examples/series_rlc_high_pass.cir --mna-kernel-rlc --out build/rlc-native-candidate
 
 See the [candidate scope and receipt](evidence/experimental-mna-series-candidate-cli-2026-12-30.md).
-The default export and unrelated profiles do not change.
+The candidate normalizes its LC states and additionally requires the
+[fixed native non-impulse waveform check](evidence/experimental-mna-lc-balance-2026-12-30.md)
+before publication. The default export and unrelated profiles do not change.
 
 Use explicit stages for experimental block extraction, including `--end vultgen` for the Monotron reference. The SPICE stage generates a deck. Run `circuit2vult/spice.py` with component JSON, net JSON, a destination deck and `--sim` to request a separate simulation. Missing device libraries or a simulation error can block that step.
 

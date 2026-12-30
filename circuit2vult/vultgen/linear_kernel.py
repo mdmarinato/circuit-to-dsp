@@ -283,3 +283,37 @@ def reduce_independent_storage(model, output, *, probe="node"):
     effective = _eliminate_algebraic(transformed_g, transformed_b,
                                      np.arange(count), observation)
     return (_one_kernel if count == 1 else _two_kernel)(storage, *effective)
+
+
+def balance_lc_kernel(model, kernel):
+    """Normalize a capacitor voltage and inductor current to voltage-like states.
+
+    The positive power-of-two scale approximates the characteristic
+    impedance sqrt(L/C), fixed solely by the physical input. This is a
+    similarity transform, not a coefficient fit or a relaxed gate.
+    """
+    if (not isinstance(kernel, TwoStateKernel) or len(model.capacitor_branches)!=1
+            or len(model.inductor_branches)!=1):
+        raise ValueError("LC balancing requires exactly one capacitor and one inductor state.")
+    cap=model.capacitor_branches[0].farads
+    ind=model.inductor_branches[0].henries
+    if not math.isfinite(cap) or not math.isfinite(ind) or min(cap,ind)<=0:
+        raise ValueError("LC balancing requires positive finite storage values.")
+    try:
+        exponent=round((math.log2(ind)-math.log2(cap))/2)
+        impedance=math.ldexp(1.,exponent)
+        if not math.isfinite(impedance) or impedance<=0:
+            raise ValueError("LC balance scale is outside the finite range.")
+        scales=np.array([1.,impedance])
+        with np.errstate(over="raise",divide="raise",invalid="raise"):
+            a=np.asarray(kernel.transition)*scales[:,None]/scales[None,:]
+            b=np.asarray(kernel.drive)*scales
+            c=np.asarray(kernel.observe)/scales
+        if (not _coefficients_ok([*a.ravel(),*b,*c,kernel.direct])
+                or np.max(np.abs(np.linalg.eigvals(a)))>=1-POLE_MARGIN):
+            raise ValueError("Balanced LC coefficient or pole exceeds experimental bounds.")
+    except (FloatingPointError,OverflowError,np.linalg.LinAlgError) as exc:
+        raise ValueError("Cannot balance LC states within the numerical bounds.") from exc
+    _guard_two_state_target(a)
+    return (TwoStateKernel(tuple(tuple(map(float,row)) for row in a),tuple(map(float,b)),
+                           tuple(map(float,c)),kernel.direct),impedance)

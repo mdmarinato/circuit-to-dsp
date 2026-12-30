@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 
 from circuit2vult.automatic import convert
-from scripts.check_mna_native_render import render_native
+from scripts.check_mna_native_render import render_native, series_nonimpulse_stimulus
 from scripts.check_mna_reduction import FS, NATIVE_WAVEFORM_V
 from scripts.report_rc_fidelity import render_filter
 
@@ -54,13 +54,7 @@ def deck(case, order):
 
 def stimulus():
     """Deterministic dyadic step and seeded integer noise, with zero gaps and tail."""
-    values=np.zeros(4096,dtype=float)
-    values[32:544]=.125
-    state=0x1a2b3c4d
-    for index in range(1024,2048):
-        state=(1664525*state+1013904223)&0xffffffff
-        values[index]=(((state>>16)&0xffff)-32768)/262144.
-    return values
+    return series_nonimpulse_stimulus()
 
 
 def reference(case, output, values):
