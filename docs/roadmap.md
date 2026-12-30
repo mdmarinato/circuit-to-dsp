@@ -104,6 +104,10 @@ An [independent observable-coordinate Sallen-Key recurrence](evidence/experiment
 avoids that coefficient cancellation in a separate graph-derived
 source, but preserves the failed original-equivalence gate and
 leaves ordinary export unchanged.
+A [preregistered long-duration migration study](evidence/sallen-product-migration-2026-12-30.md)
+retains 18 value/order cases and three negative controls; near-Nyquist
+float32 failures leave the prospective migration at 15/18 without
+changing the ordinary export.
 
 ### Research-informed qualification
 
