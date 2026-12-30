@@ -134,3 +134,43 @@ test('standalone rejects the same circuit-affecting option cards as hosted intak
     assert.equal(await context.localNetlist({text:async () => text}, 'text/plain'), text);
   }
 });
+
+test('standalone dependency and custom diode records refuse before reset or extraction', async () => {
+  const diode = 'R1 in out 10k\nD1 out 0 DSI';
+  const fence = '\x60\x60\x60';
+  for (const [circuit, card, matcher] of [
+    [base, '.inc, "not-loaded.lib"', /model file directive .* on line 3/],
+    [base, '.include"not-loaded.lib"', /model file directive .* on line 3/],
+    [base, '.lib,not-loaded.lib sec', /model file directive .* on line 3/],
+    [diode, '.model, DSI D(IS=1e-5 N=1)', /Custom diode model cards/],
+  ]) {
+    const text = circuit+'\n'+card;
+    assert.throws(() => context.parse(text), err => matcher.test(err.message) && !err.message.includes('not-loaded.lib'));
+    await assert.rejects(context.localNetlist({text:async()=>text},'text/plain'),
+      err => matcher.test(err.message) && !err.message.includes('not-loaded.lib'));
+    await assert.rejects(context.localNetlist({text:async()=>fence+'spice\n'+text+'\n'+fence},'text/markdown'),
+      /model file directive|Custom diode model cards/);
+  }
+  const comment=base+'\n* .include"not-loaded.lib"';
+  assert.equal(await context.localNetlist({text:async()=>comment}, 'text/plain'), comment);
+});
+
+test('standalone Markdown does not drop additional circuit-shaped records', async () => {
+  const fence='\x60\x60\x60';
+  const block=fence+'spice\n'+base+'\n'+fence;
+  for(const row of ['R2 out 0 1k','R2 a b 2k2','C2 a b 1u','V1 in 0 1',
+      '.model, DSI D(IS=1e-5 N=1)','.options, reltol=1e-6','.end;tail','+ x=1']){
+    for(const before of [true,false]){
+      const input=before?row+'\n'+block:block+'\n'+row;
+      await assert.rejects(context.localNetlist({text:async()=>input},'text/markdown'),
+        new RegExp('outside the netlist block on line '+(before?1:5)));
+    }
+  }
+  const explicit='.netlist\n'+base+'\n.end';
+  await assert.rejects(context.localNetlist({text:async()=>explicit+'\nR2 out 0 1k'}, 'text/markdown'),
+    /outside the netlist block on line 5/);
+  assert.equal(await context.localNetlist({text:async()=> 'Read the .netlist format.\n'+explicit+'\nA note.'}, 'text/markdown'),explicit);
+  const prose='# Circuit notes\nThe .model card is documented.\n* .options, cshunt=1u\n'
+    +fence+'python\nprint("not a circuit")\n'+fence+'\n'+block+'\n- A note\n';
+  assert.equal((await context.localNetlist({text:async()=>prose}, 'text/markdown')).trim(),base);
+});

@@ -5,8 +5,9 @@ const {createHash} = require('node:crypto');
 const {launchFactoryBrowser} = require('./factory_browser.cjs');
 
 const [externalPath, ...targets] = process.argv.slice(2);
-const external = fs.readFileSync(externalPath);
-assert.equal(createHash('sha256').update(external).digest('hex'),
+assert.ok(externalPath&&targets.length,'Supply a pinned external deck or --owned-only, and at least one Studio URL.');
+const external = externalPath==='--owned-only'?null:fs.readFileSync(externalPath);
+if(external)assert.equal(createHash('sha256').update(external).digest('hex'),
   '111f2a68e159f066b17e19e99f0cc1d94033263613a4a4a176274aa357dae85b');
 const clean = 'R1 in out 10k\nC1 out 0 100n\n';
 const charged = clean + '  .IC V(out)=5\n';
@@ -41,7 +42,7 @@ async function check(browser, target) {
                                  ['charged.md', '\x60\x60\x60spice\n' + charged + '\x60\x60\x60\n'],
                                  ['attached.cir', clean + '.ic,v(out)=5\n'],
                                  ['attached.md', '\x60\x60\x60spice\n' + clean + '.ic(v(out)=5)\n\x60\x60\x60\n'],
-                                 ['external.cir', external]]) {
+                                 ...(external?[['external.cir', external]]:[])]) {
       await upload(name, bytes);
       await page.locator('#import-status[data-state=failed],#import-status[data-state=unsupported]').waitFor();
       assert.match(await status.innerText(), /SPICE initial conditions \(\.ic\).*preserve the initial state/i);
@@ -84,11 +85,27 @@ async function check(browser, target) {
       assert.deepEqual(await circuit(), baseline, name);
       assert.equal(conversions.length, count, name);
     }
+    const dependency=clean+'.inc, "not-loaded.lib"\n';
+    const outside='\x60\x60\x60spice\n'+clean+'\x60\x60\x60\nR2 out 0 1k\n';
+    const custom='R1 in out 10k\nD1 out 0 DSI\n.model, DSI D(IS=1e-5 N=1)\n';
+    for(const [name,bytes,diagnostic] of [
+      ['dependency.cir',dependency,/SPICE model file directive.*unsupported/i],
+      ['outside.md',outside,/outside the netlist block on line 5/i],
+      ['custom-model.cir',custom,/Custom diode model cards are unsupported/i],
+    ]){
+      await upload(name,bytes);
+      await page.locator('#import-status[data-state=failed],#import-status[data-state=unsupported]').waitFor();
+      const message=await status.innerText();
+      assert.match(message,diagnostic);
+      assert.ok(!message.includes('not-loaded.lib'));
+      assert.deepEqual(await circuit(),baseline,name);
+      assert.equal(conversions.length,count,name);
+    }
     await upload('next.cir', clean.replace('10k', '12k'));
     await page.locator('#import-status[data-state=recognized]').waitFor();
     assert.notDeepEqual(await circuit(), baseline);
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({browser:browser.version(), target, refusals:13,
+    console.log(JSON.stringify({browser:browser.version(), target, refusals:15+Number(Boolean(external)),
       preservedCircuit:true, recovery:true}));
   } finally {
     await page.close();
