@@ -133,6 +133,13 @@ gate. It cannot be combined with the MNA, finite op-amp, WDF or
 attenuator options. Some high-Q cases still refuse; the default
 and Studio export remain unchanged. See
 [scope, replay and limits](evidence/sallen-signed-cli-2026-12-30.md).
+Verify a saved signed correction bundle against its original input:
+
+    python -m scripts.verify_sallen_signed_receipt build/sallen-precision --input examples/sallen_key.cir
+
+Add --remeasure to rerun both software gates. This checks local
+integrity and optionally behavior, not cryptographic authenticity.
+See the [receipt verification limits](evidence/sallen-signed-receipt-integrity-2026-12-30.md).
 
 Use explicit stages for experimental block extraction, including `--end vultgen` for the Monotron reference. The SPICE stage generates a deck. Run `circuit2vult/spice.py` with component JSON, net JSON, a destination deck and `--sim` to request a separate simulation. Missing device libraries or a simulation error can block that step.
 

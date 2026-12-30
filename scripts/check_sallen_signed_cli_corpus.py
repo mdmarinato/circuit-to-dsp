@@ -11,6 +11,7 @@ from circuit2dsp.kicad_spice import read_uploaded_netlist
 from circuit2dsp.second_order import second_order_model
 from scripts.check_mna_sallen_key import deck
 from scripts.check_sallen_signed_migration import POPULATION
+from scripts.verify_sallen_signed_receipt import verify
 
 ROOT=Path(__file__).resolve().parents[1]
 CLI=ROOT/"circuit2vult/circuit2vult.py"
@@ -45,7 +46,9 @@ def evaluate(case,reverse=False):
             evidence=report["sallen_precision"]["comparison"]
             actual_source=sha256((out/"Circuit.vult").read_bytes()).hexdigest()
             original_source=sha256(second_order_model(graph)[2].encode()).hexdigest()
-            valid=(summary["status"]=="passed" and report["status"]=="passed"
+            integrity=verify(out,path)
+            valid=(integrity["integrity"]=="verified" and integrity["authenticity"]=="not_verified"
+                   and summary["status"]=="passed" and report["status"]=="passed"
                    and summary["sallen_precision"]=="passed"
                    and report["sallen_precision"]["status"]=="passed"
                    and evidence["candidate_passed"]
@@ -58,7 +61,7 @@ def evaluate(case,reverse=False):
                    and evidence["metrics"]["candidate_js_vs_reference_v"]<=1e-10)
             return {**row,"actual":"published" if valid else "invalid_output",
                     "passed":bool(valid and not expected_refusal),"returncode":call.returncode,
-                    "candidate_source_sha256":actual_source}
+                    "candidate_source_sha256":actual_source,"receipt_integrity":integrity["integrity"]}
         except (OSError,KeyError,ValueError,TypeError) as exc:
             return {**row,"actual":"blocked","passed":False,"reason":str(exc),
                     "returncode":call.returncode,"destination_exists":out.exists()}
