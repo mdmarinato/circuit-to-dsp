@@ -6,7 +6,6 @@ import math
 import subprocess
 from pathlib import Path
 import sys
-import tempfile
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -136,10 +135,8 @@ def diode_probes(netlist, stimulus, sample_rate, probes, *, sweep=True):
 
     probes = tuple(probes)
     if (not probes or len(set(probes)) != len(probes)
-            or any(not NODE.fullmatch(node) or node in {"0", "in"} for node in probes)):
+            or any(type(node) is not str or not NODE.fullmatch(node) or node in {"0", "in"} for node in probes)):
         raise ValueError("Use distinct internal probe names.")
-    expressions = " ".join(f"v({node})" for node in probes)
-
     stimulus = np.asarray(stimulus, dtype=float)
     if (stimulus.ndim != 1 or len(stimulus) < 2 or not np.isfinite(stimulus).all()
             or not np.isfinite(sample_rate) or sample_rate <= 0):
@@ -147,45 +144,43 @@ def diode_probes(netlist, stimulus, sample_rate, probes, *, sweep=True):
     if not sweep and stimulus[0] != 0:
         raise ValueError("Reactive comparisons must start at zero input.")
 
-    spice = load_spice()
-    spice.ngSpice_Init(*([None] * 7))
-
-    def command(text):
-        if spice.ngSpice_Command(text.encode()):
-            raise RuntimeError(f"ngspice command failed: {text}")
-
     times = np.arange(len(stimulus)) / sample_rate
-    step = 1 / sample_rate
     lines = ["Diode comparison", "VIN in 0 DC 0 PWL("]
     lines.extend(f"+ {t:.16g} {v:.16g}" for t, v in zip(times, stimulus))
     lines.extend(["+ )", *netlist.splitlines()[1:-1], ".temp 27",
                   ".options tnom=27 reltol=1e-8 abstol=1e-14 vntol=1e-10"])
     lines.extend(f".model {model} D(IS={current} N={emission})"
                  for model, (current, emission) in MODELS.items())
-    with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "diodes.cir"
-        path.write_text("\n".join([*lines, ".end", ""]))
-        command(f"source {path}")
-        command("unset wr_singlescale")
-        command("set numdgt=16")
-
-        def measure(analysis, name):
-            output = Path(tmp) / name
-            command(analysis)
-            command(f"wrdata {output} v(in) {expressions}")
-            data = np.loadtxt(output)
-            if data.ndim != 2 or data.shape[1] != 2 + 2 * len(probes) or not np.isfinite(data).all():
-                raise ValueError("Incomplete ngspice trace.")
-            return data[:, 0], data[:, 1], {node: data[:, 3 + 2*i] for i, node in enumerate(probes)}
-
-        dc_in = dc_out = None
+    request={"deck":"\n".join([*lines,".end",""]),"stimulus":stimulus.tolist(),
+             "sample_rate":float(sample_rate),"probes":list(probes),"sweep":bool(sweep)}
+    root=Path(__file__).resolve().parents[1]
+    try:
+        result=subprocess.run([sys.executable,"-m","scripts.spice_transient_worker"],
+                              input=json.dumps(request,allow_nan=False),text=True,capture_output=True,
+                              cwd=root,check=True,timeout=180)
+    except subprocess.SubprocessError as exc:
+        raise ValueError("Isolated ngspice transient reference failed.") from exc
+    try:
+        raw=json.loads(result.stdout)
+        if type(raw) is not dict or raw.keys()!={"dc_in","dc_out","audio"}:
+            raise ValueError("Malformed isolated transient reference.")
+        def trace(x,length):
+            if (type(x) is not list or len(x)!=length
+                    or any(type(v) not in (int,float) or not math.isfinite(v) for v in x)):
+                raise ValueError("Incomplete isolated transient samples.")
+            return np.asarray(x,dtype=float)
+        def traces(x,length):
+            if type(x) is not dict or x.keys()!=set(probes):
+                raise ValueError("Incomplete isolated transient probe set.")
+            return {node:trace(x[node],length) for node in probes}
+        dc_in=dc_out=None
         if sweep:
-            _, dc_in, dc_out = measure("dc vin -1 1 0.01", "dc.txt")
-            if len(dc_in) != 201 or not np.allclose(dc_in, np.linspace(-1, 1, 201), atol=1e-9, rtol=0):
-                raise ValueError("Unexpected DC sweep.")
-        max_step = step / (4 if sweep else 32)
-        t, vin, vout = measure(f"tran {step:.16g} {times[-1]:.16g} 0 {max_step:.16g}", "audio.txt")
-        if (t[0] > 0 or t[-1] < times[-1] - 1e-12 or not np.all(np.diff(t) > 0)
-                or not np.allclose(np.interp(times, t, vin), stimulus, atol=1e-7, rtol=0)):
-            raise ValueError("Transient stimulus does not match the Vult samples.")
-    return dc_in, dc_out, {node: np.interp(times, t, y) for node, y in vout.items()}
+            dc_in=trace(raw["dc_in"],201)
+            dc_out=traces(raw["dc_out"],201)
+            if not np.allclose(dc_in,np.linspace(-1,1,201),atol=1e-9,rtol=0):
+                raise ValueError("Unexpected isolated DC sweep.")
+        elif raw["dc_in"] is not None or raw["dc_out"] is not None:
+            raise ValueError("Unexpected isolated DC data.")
+        return dc_in,dc_out,traces(raw["audio"],len(stimulus))
+    except (ValueError,TypeError,OverflowError) as exc:
+        raise ValueError("Incomplete isolated ngspice transient response.") from exc
