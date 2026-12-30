@@ -217,7 +217,9 @@ def normalize_literal(literal, kind):
 
 
 def _refuse_model_file(directive, line):
-    if directive in {".inc", ".include", ".lib"}:
+    # ngspice dispatches file cards by the .inc/.lib prefix, not just
+    # the canonical spelling (even suffix extensions can resolve files).
+    if directive.lower().startswith((".inc", ".lib")):
         raise ValueError(f"SPICE model file directive ({directive}) on line {line} is unsupported. "
                          "Use a supported self-contained model or inspect the original in a SPICE simulator.")
 

@@ -113,3 +113,5 @@ profile with history-dependent recovery. It creates paired audition WAVs
 and C99 from its explicit SPICE topology or the [supported native KiCad XML fixture family](factory-leveler.md#local-kicad-schematic-qualification).
 
 [Compare your parts inventory with Studio circuits](stock.md).
+
+External model-file directives with the complete case-insensitive .inc or .lib prefixes are refused, including simulator abbreviations. See [dependency-prefix evidence](evidence/flat-spice-dependency-prefix-2026-12-30.md).
