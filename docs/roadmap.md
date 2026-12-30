@@ -209,6 +209,10 @@ An [independent passive modal tail estimate](evidence/mna-passive-tail-envelope-
 reconstructs the finite decay of 40 RC/RLC observations from the
 physical poles and first two zero-tail reference samples; the
 quiet-window estimates are diagnostic, not capture-gate changes.
+A [prospective modal holdout](evidence/mna-passive-tail-holdout-2026-12-30.md)
+measures 27 of 30 intended observations, retains the original
+weak-damping guard and explicitly flags 14 estimates beyond
+the finite observed reference capture.
 A [temporal graph conservation study](evidence/mna-time-conservation-2026-12-30.md)
 checks all paired trapezoidal branch relations across six passive RC/RLC
 fixtures, detects twelve polarity controls, and verifies all 90 recorded
