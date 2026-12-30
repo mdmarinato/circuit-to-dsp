@@ -172,6 +172,9 @@ checks the same six cases on dyadic step and seeded noise: 52/52 JS and
 The [ordered active receipt verifiers](evidence/mna-active-ordered-receipts-2026-12-30.md)
 reconcile the ordered impulse and nonimpulse witnesses with optional
 full remeasurement while preserving incomplete qualification.
+A [continuous amplitude-strata study](evidence/mna-active-amplitude-2026-12-30.md)
+measures 156 ordered observations: 52/52, 49/52 and 46/52 native
+at three levels, with all nine refusals at the scalar binary32 floor.
 The [signed correction bundle verifier](evidence/sallen-signed-receipt-integrity-2026-12-30.md)
 checks exact input/source/netlist and receipt identities, with an
 optional independent local software remeasurement; no authenticity
