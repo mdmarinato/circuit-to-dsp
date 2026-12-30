@@ -66,9 +66,10 @@ def read_pdf_circuit(pdf, error=PDF_INPUT_ERROR):
                      "or provide a verified text netlist.")
         raise PdfImportError(error, intake)
     block = blocks[0]
-    first_line = block.first_line
     try:
-        graph = parse_netlist(block.body(joined), first_line=first_line)
+        # Validate the complete extracted document before projecting its
+        # explicit text block, so outside circuit records cannot vanish.
+        graph = parse_netlist(joined, allow_surrounding_prose=True)
     except ValueError as exc:
         raise PdfImportError(str(exc), intake) from exc
     page_starts = []

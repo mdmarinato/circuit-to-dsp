@@ -112,6 +112,57 @@ def _markdown_blocks(text):
         raise ValueError("Close the Markdown netlist code block.")
 
 
+
+def _outside_circuit_record(value):
+    """Recognize circuit-like records in document prose outside a chosen block."""
+    fields=value.split()
+    if not fields:
+        return False
+    first=fields[0].lower()
+    if re.fullmatch(r"\.[a-z][a-z0-9_]*",first) or first.startswith(".") and "(" in first:
+        return True
+    if first=="+":
+        # A Markdown list marker alone is not a SPICE continuation.
+        return len(fields)>1 and ("=" in value or re.match(r"[0-9.{+-]",fields[1]) is not None)
+    match=DESIGNATOR.fullmatch(first)
+    if len(fields)<3 or not all(NODE.fullmatch(v.lower()) for v in fields[1:3]):
+        return False
+    port=any(v.lower() in {"in","out","0","gnd"} for v in fields[1:3])
+    if match:
+        kind=match[1]
+        if port:
+            return True
+        if kind in {"r","vr","c","l"} and len(fields)==4:
+            literal=fields[-1]
+            try:
+                normalized=normalize_literal(literal,kind)
+            except ValueError:
+                return True
+            return re.match(r"[0-9.{+\-]",normalized) is not None
+        roles=DEVICE_PINS.get(kind,("out","minus","plus") if kind=="o" else ())
+        return bool(roles and len(fields)==len(roles)+(1 if kind=="o" else 2)
+                    and any(ch.isdigit() for ch in first))
+    # Other ordinary SPICE card types are not imported here, but must not
+    # disappear outside the chosen circuit (e.g. a voltage source).
+    return bool(re.fullmatch(r"[viexfgbhkstwau][a-z0-9_]*[0-9][a-z0-9_]*",first)
+                and (port or len(fields)>=4))
+
+
+def _refuse_outside_block(text,block,*,allow_prose=False,first_line=1):
+    for start,end,number,value in _lines(text):
+        if not (end<=block.start or start>block.end):
+            continue
+        row=value.strip()
+        if not row or row.startswith("*"):
+            continue
+        if not allow_prose and end<=block.start and row.lower().split(None,1)[0]==".title":
+            continue
+        if not allow_prose or _outside_circuit_record(row):
+            raise ValueError(f"Unselected circuit content outside the netlist block on line {first_line+number-1}. "
+                             "Use one complete circuit deck.")
+
+
+
 def parse_text_netlist(text, *, markdown=False):
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     if not markdown and text.startswith("$ "):
@@ -124,10 +175,11 @@ def parse_text_netlist(text, *, markdown=False):
         ), None) is not None):
             raise ValueError("Use one netlist block in the Markdown file.")
         if blocks:
+            _refuse_outside_block(text,blocks[0],allow_prose=True)
             return parse_netlist(blocks[0].body(text), first_line=blocks[0].first_line)
         if next(netlist_blocks(text), None) is None:
             raise ValueError("Markdown needs one spice or netlist code block, or a .netlist … .end block.")
-    return parse_netlist(text)
+    return parse_netlist(text,allow_surrounding_prose=markdown)
 
 
 def canonical_scientific_value(literal):
@@ -182,7 +234,7 @@ def check_model_file_directives(data):
             _refuse_model_file(fields[0].lower(), number)
 
 
-def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
+def parse_netlist(text, *, page=None, first_line=1, vector_origins=None, allow_surrounding_prose=False):
     """Normalize connectivity, keeping PDF coordinates or text line provenance."""
     # Refuse unsupported state and dependencies before projection, even
     # outside a selected .netlist block. Never resolve an external file.
@@ -217,9 +269,22 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
             raise ValueError(f"SPICE hierarchy ({directive}) on line {number} is unsupported. "
                              "Use a verified flat netlist or inspect the original in a SPICE simulator.")
         _refuse_model_file(directive, number)
+    opening_line=None
+    for _,_,number,row in _lines(text):
+        directive=row.strip().lower()
+        if directive==".netlist":
+            if opening_line is not None:
+                raise ValueError(f"Nested .netlist block on line {first_line+number-1}. Use one complete circuit deck.")
+            opening_line=first_line+number-1
+        elif directive==".end":
+            opening_line=None
+    if opening_line is not None:
+        raise ValueError(f"Unclosed .netlist block on line {opening_line}. Add a final .end.")
     model_card = any(re.match(r"\.model\b", value.lstrip(), re.I)
                      for _, _, _, value in _lines(text))
     blocks = list(islice(netlist_blocks(text), 2))
+    original_text=text
+    original_first_line=first_line
     if len(blocks) > 1:
         raise ValueError("Use one netlist block.")
     if blocks:
@@ -288,6 +353,9 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None):
         raise ValueError("No components found.")
     if model_card and any(p["kind"] == "d" for p in components):
         raise ValueError("Custom diode model cards are unsupported. Use explicit built-in models.")
+    if blocks:
+        _refuse_outside_block(original_text,blocks[0],allow_prose=allow_surrounding_prose or page is not None,
+                              first_line=original_first_line)
     return {"version": 1, "components": components,
             "nodes": sorted({pin["node"] for component in components for pin in component["pins"]})}
 
