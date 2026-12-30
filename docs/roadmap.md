@@ -188,6 +188,9 @@ with the weak-damping guard unchanged.
 A [prospective ordered RLC boundary study](evidence/mna-ordered-series-holdout-2026-12-30.md)
 retains 30 new observations; native improves from 16/30 to 24/30,
 but longer-lived states fail the unchanged nonimpulse terminal gate.
+A [series RLC research receipt verifier](evidence/mna-ordered-series-receipts-2026-12-30.md)
+reconstructs the independent impedance reference, source identities,
+mixed-unit witnesses and both fixed denominators without promoting refusals.
 The [signed correction bundle verifier](evidence/sallen-signed-receipt-integrity-2026-12-30.md)
 checks exact input/source/netlist and receipt identities, with an
 optional independent local software remeasurement; no authenticity
