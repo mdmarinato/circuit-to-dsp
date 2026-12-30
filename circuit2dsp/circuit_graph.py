@@ -25,6 +25,8 @@ CONDUCTANCE_OPTION = re.compile(r"(?:^|[\s,])(gmin|rshunt)\s*=")
 # ngspice recognizes CSHUNT by substring, even within a longer option
 # name or attached to the directive itself. Other options use token boundaries.
 CAPACITANCE_OPTION = re.compile(r"(cshunt)\s*=")
+# Even bare Rseries and longer containing names enable a default series resistor.
+SERIES_RESISTANCE_OPTION = re.compile(r"(rseries)")
 SPICE_INLINE_COMMENT = re.compile(r"[;$]|//")
 
 
@@ -278,9 +280,13 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None, allow_s
             if option := CONDUCTANCE_OPTION.search(active_options):
                 raise ValueError(f"SPICE conductance option ({option[1]}) on line {number} is unsupported. "
                                  "Use a SPICE simulator to preserve the specified conductance.")
-            if option := CAPACITANCE_OPTION.search(SPICE_INLINE_COMMENT.split(row.lower(), maxsplit=1)[0]):
+            active_card = SPICE_INLINE_COMMENT.split(row.lower(), maxsplit=1)[0]
+            if option := CAPACITANCE_OPTION.search(active_card):
                 raise ValueError(f"SPICE capacitance option ({option[1]}) on line {number} is unsupported. "
                                  "Use a SPICE simulator to preserve the specified capacitance.")
+            if option := SERIES_RESISTANCE_OPTION.search(active_card):
+                raise ValueError(f"SPICE series resistance option ({option[1]}) on line {number} is unsupported. "
+                                 "Use a SPICE simulator to preserve the implicit inductor resistance.")
         if directive == ".ic":
             raise ValueError(f"SPICE initial conditions (.ic) on line {number} are unsupported. "
                              "Use a SPICE simulator to preserve the initial state.")
