@@ -356,13 +356,7 @@ def check_rheostat_symbol(part, ref, symbol, lib_pins, declarations):
         raise ValueError(f"{ref} requires stock passive numbered pin declarations 1, 2 and 3.")
     if len(declarations) != 1:
         raise ValueError(f"{ref} requires one stock potentiometer declaration.")
-    library = declarations[0]
-    for field in (*part.findall("fields/field"), *part.findall("property"),
-                  *library.findall("fields/field"), *library.findall("property")):
-        name = field.get("name", "")
-        value = " ".join((field.get("value") or field.text or "").split())
-        if name.lower().startswith(("sim.", "spice_")) and value and POT_SIM_FIELDS.get(name) != value:
-            raise ValueError(f"{ref} has an unsupported simulation override: {name}.")
+    check_simulation_overrides(ref, (part, declarations[0]), allowed=POT_SIM_FIELDS)
 
 
 BOUNDARY_FIELD = "C2D.PassiveBoundary"
@@ -414,6 +408,26 @@ def check_simulation_exclusion(ref, objects):
                 "This XML is available for inspection only; no part was omitted or modeled.",
                 reference=ref,
             )
+
+
+def check_simulation_overrides(ref, objects, *, allowed=None):
+    """Never replace explicit simulator settings with the visible BOM value."""
+    allowed = allowed or {}
+    for obj in objects:
+        for field in (*obj.findall("fields/field"), *obj.findall("property")):
+            name = field.get("name", "").strip()
+            if not name.lower().startswith(("sim.", "spice_", "spice.")):
+                continue
+            values = [" ".join(value.split()) for value in (field.get("value"), field.text)
+                      if value is not None]
+            if len(field) or any(value and allowed.get(name) != value for value in values):
+                hint = name[:64] + ("…" if len(name) > 64 else "")
+                raise KiCadConversionBlocked(
+                    "simulation_override", f"{ref} has an unsupported simulation override: {hint}.",
+                    "Verify the intended simulator model and its pin mapping in KiCad. "
+                    "Supply a supported, verified literal netlist rather than silently replacing the override.",
+                    reference=ref, field=hint,
+                )
 
 
 def reject_boundary_overrides(root):
@@ -499,6 +513,7 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
             lib, name = library_symbol
             library = [obj for obj in root.findall("libparts/libpart")
                        if (obj.get("lib"), obj.get("part")) == (lib, name)]
+            check_simulation_overrides(ref_hint, (part, *library))
             decl = passive_boundary(part, library_symbol, library, literal)
             if (part.find("property[@name='dnp']") is not None
                     or any(decl[0] == role for role, *_ in boundaries.values())):
@@ -515,6 +530,12 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
             )
         if part.find("property[@name='dnp']") is not None:
             raise ValueError(f"Resolve the unpopulated component {ref} before conversion.")
+        if not ref.startswith("RV"):
+            # The stock ideal two-terminal passive declaration retains the
+            # visible literal and numbered pin order. Parameters, alternate
+            # model types and nonidentity pin maps are outside this profile.
+            allowed = {"Sim.Device": ref[0], "Sim.Pins": "1=1 2=2"} if ref[0] in "RCL" else {}
+            check_simulation_overrides(ref_hint, (part, *library_parts.get(library_symbol, ())), allowed=allowed)
         if ref.startswith("RV"):
             if rheostat is not None:
                 raise ValueError("The KiCad RC profile supports one strapped potentiometer.")
