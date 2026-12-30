@@ -122,6 +122,10 @@ The [signed correction bundle verifier](evidence/sallen-signed-receipt-integrity
 checks exact input/source/netlist and receipt identities, with an
 optional independent local software remeasurement; no authenticity
 or hardware validation is implied.
+A [separately selected two-word CLI correction](evidence/sallen-two-word-cli-2026-12-30.md)
+checks exact Q>1 per input, the requested form, and independent
+software gates before publishing; a distinct form-bound receipt
+prevents silent fallback or conflation with the signed option.
 
 ### Research-informed qualification
 

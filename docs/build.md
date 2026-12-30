@@ -141,6 +141,19 @@ Add --remeasure to rerun both software gates. This checks local
 integrity and optionally behavior, not cryptographic authenticity.
 See the [receipt verification limits](evidence/sallen-signed-receipt-integrity-2026-12-30.md).
 
+For an explicitly selected high-Q two-word numerical correction,
+use --sallen-two-word direct or --sallen-two-word signed with an
+existing ideal unity-gain Sallen-Key text netlist. The exact Q>1
+scope, ordinary original gate and all independent per-input limits
+are mandatory; there is no automatic fallback between forms.
+
+    python circuit2vult/circuit2vult.py owned.cir --sallen-two-word direct --out build/precision-direct
+    python -m scripts.verify_sallen_signed_receipt build/precision-direct --input owned.cir --two-word direct
+
+The verifier must be given the same explicit form. The previous
+signed-sallen-key option and default remain unchanged. See
+[scope and evidence](evidence/sallen-two-word-cli-2026-12-30.md).
+
 Use explicit stages for experimental block extraction, including `--end vultgen` for the Monotron reference. The SPICE stage generates a deck. Run `circuit2vult/spice.py` with component JSON, net JSON, a destination deck and `--sim` to request a separate simulation. Missing device libraries or a simulation error can block that step.
 
 ### Finite op-amp gain and bandwidth

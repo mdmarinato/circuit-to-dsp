@@ -20,7 +20,8 @@ from circuit2vult.validate import (AC_IMPULSE_TAIL_LIMIT,AC_IMPULSE_TAIL_WINDOW,
 from scripts.check_mna_native_render import HARNESS
 from scripts.check_mna_reduction import NATIVE_WAVEFORM_V
 from scripts.check_sallen_product_migration import NATIVE_WRAPPER,migration_stimulus
-from scripts.check_sallen_signed_export import signed_scope,signed_candidate
+from scripts.check_sallen_signed_export import signed_scope,signed_candidate,two_word_scope,two_word_candidate
+from circuit2dsp.sallen_precision import experimental_two_word_sallen_source
 from scripts.report_rc_fidelity import IMPLEMENTATION_LIMITS,SAMPLES
 
 FILES={"report.json","circuit.cir","Circuit.vult"}
@@ -154,7 +155,10 @@ def verify_native(identity,wrapper,recorded_size):
             "Native wrapper receipt does not match waveform target.")
 
 
-def verify(directory,input_path,*,remeasure=False):
+def verify(directory,input_path,*,remeasure=False,two_word=None):
+    require(two_word is None or two_word in ("direct","signed"),"Select a known explicit two-word form.")
+    receipt_key="sallen_precision" if two_word is None else "sallen_two_word"
+    wrong_receipt="sallen_two_word" if two_word is None else "sallen_precision"
     require(os.name=="posix" and hasattr(os,"O_NOFOLLOW") and hasattr(os,"O_DIRECTORY")
             and hasattr(os,"O_NONBLOCK"),"Receipt verification requires supported POSIX file flags.")
     data=read_regular(input_path,65536)
@@ -171,12 +175,12 @@ def verify(directory,input_path,*,remeasure=False):
         os.close(fd)
     require(type(report) is dict and report.get("status")=="passed" and report.get("input_kind")=="netlist"
             and report.get("analysis")=="ac" and report.get("hardware")=="not_run"
-            and not any(k in report for k in ("mna_kernel","mna_audit","wdf","attenuator_model")),
+            and not any(k in report for k in ("mna_kernel","mna_audit","wdf","attenuator_model",wrong_receipt)),
             "Unexpected signed correction bundle scope.")
     input_hash=sha256(data).hexdigest()
     require(report.get("input_sha256")==input_hash,"Original input SHA-256 differs.")
     graph=read_uploaded_netlist(data)
-    signed_scope(data,graph)
+    case=(signed_scope(data,graph) if two_word is None else two_word_scope(data,graph,form=two_word))
     expected_deck=to_netlist(graph).encode()
     require(normalized==expected_deck,"Normalized circuit differs from original input.")
     try:
@@ -185,13 +189,14 @@ def verify(directory,input_path,*,remeasure=False):
         raise ValueError("Malformed report graph.") from exc
     require(report_deck==expected_deck,"Report graph differs from original input.")
     old=second_order_model(graph)[2].encode()
-    expected_source=experimental_sallen_key_signed_delta_source(graph).encode()
+    expected_source=(experimental_sallen_key_signed_delta_source(graph) if two_word is None else
+                     experimental_two_word_sallen_source(graph,form=two_word)).encode()
     require(source==expected_source,"Candidate source differs from exact graph-derived realization.")
     net_hash=sha256(normalized).hexdigest()
     source_hash=sha256(source).hexdigest()
     old_hash=sha256(old).hexdigest()
 
-    correction=report.get("sallen_precision")
+    correction=report.get(receipt_key)
     require(type(correction) is dict and correction.get("status")=="passed"
             and correction.get("original_analysis")=="ac","Signed correction did not pass.")
     evidence=correction.get("comparison")
@@ -203,7 +208,9 @@ def verify(directory,input_path,*,remeasure=False):
             and evidence.get("original_source_sha256")==old_hash
             and evidence.get("candidate_source_sha256")==source_hash,
             "Correction receipt identities or status differ.")
-    case=signed_scope(data,graph)
+    require((two_word is None and "form" not in correction and "form" not in evidence) or
+            (two_word is not None and correction.get("form")==evidence.get("form")==two_word),
+            "Correction form differs from the requested receipt.")
     require(evidence.get("values")==list(case.literals)
             and evidence.get("stimulus_sha256")==sha256(migration_stimulus().astype("<f8").tobytes()).hexdigest()
             and check_hash(evidence.get("candidate_js_sha256")),
@@ -225,7 +232,8 @@ def verify(directory,input_path,*,remeasure=False):
     # The receipt stores only aggregate native-vs-proxy data and hashes,
     # not the full measured samples. Integrity does not establish that
     # an untrusted author actually ran the measurements.
-    result={"integrity":"verified","scope":"signed Sallen-Key numerical correction at 48000 Hz",
+    result={"integrity":"verified","scope":("signed Sallen-Key numerical correction at 48000 Hz" if two_word is None
+                 else f"two-word {two_word} high-Q Sallen-Key numerical correction at 48000 Hz"),
             "input_sha256":input_hash,"candidate_source_sha256":source_hash,
             "authenticity":"not_verified","remeasurement":"not_run","hardware":"not_run"}
     if remeasure:
@@ -233,10 +241,12 @@ def verify(directory,input_path,*,remeasure=False):
         # graph. Never compile or run arbitrary bundle-provided code.
         ordinary=compare_filter("signed_sallen_recheck",normalized.decode(),old.decode())
         require(ordinary.passou,"Remeasured original AC comparison failed.")
-        generated,proof=signed_candidate(data,graph,old.decode(),ordinary.detalhes)
+        generated,proof=(signed_candidate(data,graph,old.decode(),ordinary.detalhes) if two_word is None else
+                         two_word_candidate(data,graph,old.decode(),ordinary.detalhes,form=two_word))
         require(generated.encode()==expected_source and proof.get("candidate_passed") is True
                 and proof.get("candidate_source_sha256")==source_hash
-                and proof.get("input_sha256")==input_hash,
+                and proof.get("input_sha256")==input_hash
+                and proof.get("form")==two_word,
                 "Remeasured signed correction failed or differs.")
         result["remeasurement"]="passed"
     return result
@@ -246,11 +256,12 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory",type=Path)
     parser.add_argument("--input",type=Path,required=True)
+    parser.add_argument("--two-word",choices=("direct","signed"),help="Explicitly verify the requested high-Q form")
     parser.add_argument("--remeasure",action="store_true",
                         help="Also rerun the original and independent candidate software gates locally")
     args=parser.parse_args()
     try:
-        result=verify(args.directory,args.input,remeasure=args.remeasure)
+        result=verify(args.directory,args.input,remeasure=args.remeasure,two_word=args.two_word)
     except (OSError,ValueError,TypeError,OverflowError,RuntimeError,UnverifiedBlock,subprocess.SubprocessError) as exc:
         print(f"Signed receipt rejected: {exc}",file=sys.stderr)
         return 1

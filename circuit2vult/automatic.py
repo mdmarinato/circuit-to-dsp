@@ -120,10 +120,15 @@ def empty_destination(path):
 
 def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_header=None, opamp=None,
             attenuator_input=None, output_load_ohms=None, mna_audit=False, mna_audit_rlc=False, mna_kernel_rlc=False,
-            signed_sallen_key=False):
+            signed_sallen_key=False, sallen_two_word=None):
     """Keep the measured source, normalized deck and extraction evidence together."""
     original_destination = empty_destination(destination)
-    if sum(map(bool,(mna_audit,mna_audit_rlc,mna_kernel_rlc,signed_sallen_key))) > 1:
+    if sallen_two_word is not None and sallen_two_word not in ("direct","signed"):
+        raise ValueError("Choose explicit direct or signed two-word form.")
+    precision_requested=signed_sallen_key or sallen_two_word is not None
+    precision_receipt="sallen_precision" if signed_sallen_key else "sallen_two_word"
+    precision_label="Signed Sallen-Key" if signed_sallen_key else "Two-word Sallen-Key"
+    if sum(map(bool,(mna_audit,mna_audit_rlc,mna_kernel_rlc,signed_sallen_key,sallen_two_word))) > 1:
         raise ValueError("Choose one experimental MNA audit or candidate profile.")
     inductive_mna = mna_audit_rlc or mna_kernel_rlc
     require_mna = mna_audit or inductive_mna
@@ -131,9 +136,9 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
                         or attenuator_input is not None or output_load_ohms is not None):
         raise ValueError("MNA audit requires fixed passive text export without other model options.")
     boundary = model = None
-    if signed_sallen_key and (wdf or wdf_header is not None or opamp is not None
+    if precision_requested and (wdf or wdf_header is not None or opamp is not None
                               or attenuator_input is not None or output_load_ohms is not None):
-        raise ValueError("Signed Sallen-Key precision requires ideal text export without other model options.")
+        raise ValueError(f"{precision_label} precision requires ideal text export without other model options.")
     if attenuator_input is not None or output_load_ohms is not None:
         if attenuator_input is None or output_load_ohms is None:
             raise ValueError("Supply both --attenuator-input and --output-load-ohms.")
@@ -154,13 +159,13 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
         graph, model = project_attenuator(boundary, attenuator_input, output_load_ohms)
         kind = "kicad_attenuator" if suffix == ".kicad_sch" else "kicad_xml_attenuator"
     else:
-        if signed_sallen_key:
+        if precision_requested:
             if path.suffix.lower() in {".pdf",".kicad_sch",".xml",*RASTER_IMAGE_FORMATS}:
-                raise ValueError("Signed Sallen-Key precision supports plain text netlists only.")
+                raise ValueError(f"{precision_label} precision supports plain text netlists only.")
             with path.open("rb") as stream:
                 data=stream.read(65537)
             if len(data)>65536:
-                raise ValueError("Signed Sallen-Key precision requires a plain text deck up to 64 KiB.")
+                raise ValueError(f"{precision_label} precision requires a plain text deck up to 64 KiB.")
         else:
             data = path.read_bytes()
         digest = sha256(data).hexdigest()
@@ -173,11 +178,14 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
         if mna_kernel_rlc:
             from circuit2dsp.second_order import series_rlc_terms
             series_rlc_terms(graph)
-    if signed_sallen_key:
+    if precision_requested:
         if kind != "netlist":
-            raise ValueError("Signed Sallen-Key precision supports plain text netlists only.")
-        from scripts.check_sallen_signed_export import signed_scope
-        signed_scope(data,graph)
+            raise ValueError(f"{precision_label} precision supports plain text netlists only.")
+        from scripts.check_sallen_signed_export import signed_scope,two_word_scope
+        if signed_sallen_key:
+            signed_scope(data,graph)
+        else:
+            two_word_scope(data,graph,form=sallen_two_word)
     comparison = {"status": "not_run"}
     if reference:
         if reference.samefile(path):
@@ -216,25 +224,44 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
     if not result.passou:
         return report
 
-    if signed_sallen_key:
-        from scripts.check_sallen_signed_export import signed_candidate
+    if precision_requested:
+        from scripts.check_sallen_signed_export import signed_candidate,two_word_candidate
         try:
-            candidate,evidence=signed_candidate(data,graph,source,result.detalhes)
+            if signed_sallen_key:
+                candidate,evidence=signed_candidate(data,graph,source,result.detalhes)
+            else:
+                candidate,evidence=two_word_candidate(data,graph,source,result.detalhes,form=sallen_two_word)
         except (ValueError,OSError,RuntimeError,subprocess.SubprocessError,UnverifiedBlock) as exc:
-            report["sallen_precision"]={"status":"blocked","reason":str(exc)}
+            report[precision_receipt]={"status":"blocked","reason":str(exc)}
+            if sallen_two_word is not None:
+                report[precision_receipt]["form"]=sallen_two_word
             report["status"]="unverified"
             return report
         if not isinstance(evidence,dict) or type(evidence.get("candidate_passed")) is not bool:
-            report["sallen_precision"]={"status":"blocked","reason":"Malformed candidate receipt."}
+            report[precision_receipt]={"status":"blocked","reason":"Malformed candidate receipt."}
+            if sallen_two_word is not None:
+                report[precision_receipt]["form"]=sallen_two_word
             report["status"]="unverified"
             return report
-        report["sallen_precision"]={"status":"passed" if evidence["candidate_passed"] else "failed",
+        report[precision_receipt]={"status":"passed" if evidence["candidate_passed"] else "failed",
                                     "comparison":evidence,
                                     "original_analysis":report["analysis"],
                                     "original_measurement":report["measurement"]}
+        if sallen_two_word is not None:
+            report[precision_receipt]["form"]=sallen_two_word
+            if evidence.get("form")!=sallen_two_word:
+                report[precision_receipt].update(status="blocked",reason="Candidate form receipt differs.")
+                report["status"]="unverified"
+                return report
         if not evidence["candidate_passed"]:
             report["status"]="failed"
             return report
+        if sallen_two_word is not None:
+            from circuit2dsp.sallen_precision import experimental_two_word_sallen_source
+            if candidate!=experimental_two_word_sallen_source(graph,form=sallen_two_word):
+                report[precision_receipt].update(status="blocked",reason="Candidate source form differs.")
+                report["status"]="unverified"
+                return report
         measurement=evidence.get("candidate_measurement",{})
         candidate_hash=sha256(candidate.encode()).hexdigest()
         if (evidence.get("input_sha256")!=digest or
@@ -242,7 +269,7 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
                 evidence.get("candidate_source_sha256")!=candidate_hash or
                 measurement.get("source_sha256")!=candidate_hash or
                 measurement.get("netlist_sha256")!=sha256(deck.encode()).hexdigest()):
-            report["sallen_precision"].update(status="blocked",reason="Candidate receipt identity differs.")
+            report[precision_receipt].update(status="blocked",reason="Candidate receipt identity differs.")
             report["status"]="unverified"
             return report
         report["analysis"]="ac"
@@ -327,7 +354,7 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
 
 def run(path, destination, reference, *, wdf=False, wdf_header=None, opamp=None,
         attenuator_input=None, output_load_ohms=None, mna_audit=False, mna_audit_rlc=False, mna_kernel_rlc=False,
-        signed_sallen_key=False):
+        signed_sallen_key=False, sallen_two_word=None):
     try:
         header = wdf_header.read_bytes() if wdf_header is not None else None
         from circuit2dsp.opamp import DominantPole
@@ -335,7 +362,7 @@ def run(path, destination, reference, *, wdf=False, wdf_header=None, opamp=None,
         report = convert(path, destination, reference, wdf=wdf, wdf_header=header, opamp=model,
                          attenuator_input=attenuator_input, output_load_ohms=output_load_ohms,
                          mna_audit=mna_audit, mna_audit_rlc=mna_audit_rlc, mna_kernel_rlc=mna_kernel_rlc,
-                         signed_sallen_key=signed_sallen_key)
+                         signed_sallen_key=signed_sallen_key, sallen_two_word=sallen_two_word)
     except (ValueError, OSError, UnverifiedBlock) as exc:
         print(json.dumps({"status": "unverified", "reason": str(exc)}))
         return 1
@@ -352,5 +379,8 @@ def run(path, destination, reference, *, wdf=False, wdf_header=None, opamp=None,
         summary["mna_kernel"] = report["mna_kernel"]["status"]
     if "sallen_precision" in report:
         summary["sallen_precision"] = report["sallen_precision"]["status"]
+    if "sallen_two_word" in report:
+        summary["sallen_two_word"] = report["sallen_two_word"]["status"]
+        summary["form"] = report["sallen_two_word"]["form"]
     print(json.dumps(summary))
     return 0
