@@ -11,6 +11,7 @@ import subprocess
 import wave
 
 from .circuitjs_timer_feedback import timer_feedback_inspection
+from circuit2dsp.circuit_graph import normalize_record_text
 
 ROOT = Path(__file__).resolve().parents[1]
 RATE = 48_000
@@ -32,7 +33,9 @@ def decode_circuitjs(raw, *, compressed):
     if not compressed:
         if not 0 < len(raw) <= MAX_TEXT:
             raise ValueError("Use a small CircuitJS text drawing.")
-        return raw.decode("utf-8-sig")
+        text = raw.decode("utf-8-sig")
+        normalize_record_text(text)
+        return text
     if len(raw) > MAX_TEXT:
         raise ValueError("Use a small CircuitJS .ctz export.")
     data = raw.strip()
@@ -47,7 +50,11 @@ def decode_circuitjs(raw, *, compressed):
         raise ValueError("Invalid or oversized compressed CircuitJS drawing.") from exc
     if not 0 < len(decoded.stdout) <= MAX_TEXT:
         raise ValueError("CircuitJS drawing is too large.")
-    return decoded.stdout.decode("utf-8")
+    text = decoded.stdout.decode("utf-8")
+    # Validate before any passive, inspection or oscillator dispatch. Keep
+    # the exact decoded spelling for source/decoded provenance hashes.
+    normalize_record_text(text)
+    return text
 
 
 def _point(token):
@@ -67,6 +74,7 @@ def _number(token):
 
 def inspect_oscillator(text):
     """Check component incidence and flags, independent of file name or digest."""
+    text = normalize_record_text(text)
     rows = [(i, line.split()) for i, line in enumerate(text.splitlines(), 1) if line.strip()]
     if not rows or len(rows) > 60 or len(rows[0][1]) != 7 or rows[0][1][:2] != ["$", "1"]:
         raise ValueError("Unsupported CircuitJS simulator header.")

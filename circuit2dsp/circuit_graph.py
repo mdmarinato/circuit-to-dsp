@@ -168,7 +168,7 @@ def _refuse_outside_block(text,block,*,allow_prose=False,first_line=1):
 
 
 
-def _normalized_text(text,first_line=1):
+def normalize_record_text(text,first_line=1):
     """Normalize documented line endings, not invisible extra record separators."""
     text=text.replace("\r\n","\n").replace("\r","\n")
     line=first_line
@@ -183,7 +183,7 @@ def _normalized_text(text,first_line=1):
 
 
 def parse_text_netlist(text, *, markdown=False):
-    text = _normalized_text(text)
+    text = normalize_record_text(text)
     if not markdown and text.startswith("$ "):
         from circuit2dsp.circuitjs import passive_lines
         text = passive_lines(text)
@@ -257,7 +257,7 @@ def check_model_file_directives(data):
 
 def parse_netlist(text, *, page=None, first_line=1, vector_origins=None, allow_surrounding_prose=False):
     """Normalize connectivity, keeping PDF coordinates or text line provenance."""
-    text=_normalized_text(text,first_line)
+    text=normalize_record_text(text,first_line)
     # Refuse unsupported state and dependencies before projection, even
     # outside a selected .netlist block. Never resolve an external file.
     options_continuation = False

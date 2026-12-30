@@ -2,6 +2,8 @@
 from collections import Counter
 from decimal import Decimal, InvalidOperation
 
+from circuit2dsp.circuit_graph import normalize_record_text
+
 
 def passive_lines(text):
     """Preserve line numbers. Only explicit wire endpoints join CircuitJS nets."""
@@ -9,7 +11,7 @@ def passive_lines(text):
         raise ValueError("Use a small passive CircuitJS drawing.")
     wires, elements, ports = {}, [], {}
     grounds = set()
-    lines = text.splitlines()
+    lines = normalize_record_text(text).splitlines()
     result = [""] * len(lines)
 
     def root(point):
