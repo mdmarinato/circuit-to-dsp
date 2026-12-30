@@ -52,6 +52,7 @@ Run `make fidelity-report` for electrical measurements only. The default output 
 
 The CI runs the same `make verify` command. It checks the tracked lab in memory and writes the scan report to `build/degraded-scans.json` by default. Set `SCAN_REPORT` to use a different path.
 For AC verification, each reference deck is measured in a separate ngspice worker process so simulator options cannot leak from a previous circuit. See [AC isolation evidence](evidence/spice-ac-isolation-2026-12-30.md).
+Use the [fixed corpus comparator](evidence/validation-corpus-replay-comparator-2026-12-30.md) when checking that replayed classifications and recorded source identities survive a revision.
 Transient/DC references also run in a fresh process per circuit, keeping the DC sweep and PWL transient in that worker. See [transient isolation evidence](evidence/spice-transient-isolation-2026-12-30.md).
 
 In restricted build environments with a read-only home directory,
