@@ -66,11 +66,20 @@ async function check(browser, target) {
       assert.deepEqual(await circuit(), baseline, name);
       assert.equal(conversions.length, count, name);
     }
+    const thermal = 'R1 in out 10k\nD1 out 0 DSI\n.temp"80\n';
+    for (const [name, bytes] of [['thermal.cir', thermal],
+        ['thermal.md', '\x60\x60\x60spice\n' + thermal + '\x60\x60\x60\n']]) {
+      await upload(name, bytes);
+      await page.locator('#import-status[data-state=failed],#import-status[data-state=unsupported]').waitFor();
+      assert.match(await status.innerText(), /SPICE operating temperature \(\.temp\).*preserve the specified temperature/i);
+      assert.deepEqual(await circuit(), baseline, name);
+      assert.equal(conversions.length, count, name);
+    }
     await upload('next.cir', clean.replace('10k', '12k'));
     await page.locator('#import-status[data-state=recognized]').waitFor();
     assert.notDeepEqual(await circuit(), baseline);
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({browser:browser.version(), target, refusals:9,
+    console.log(JSON.stringify({browser:browser.version(), target, refusals:11,
       preservedCircuit:true, recovery:true}));
   } finally {
     await page.close();

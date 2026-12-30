@@ -35,6 +35,7 @@ SPICE_END = re.compile(r'^\s*\.end(?:$|[\s;,()*/+\-"])', re.I)
 SPICE_INITIAL = re.compile(r'^\s*\.ic(?:$|[\s;,()*/+\-"])', re.I)
 SPICE_CONDITIONAL = re.compile(r'^\s*(\.(?:if|elseif|else|endif))(?:$|[\s;,()*/+\-"])', re.I)
 SPICE_HIERARCHY = re.compile(r'^\s*(\.(?:subckt|ends))(?:$|[\s;,()*/+\-"])', re.I)
+SPICE_TEMPERATURE = re.compile(r'^\s*\.temp(?:$|[\s;,()*/+\-"])', re.I)
 
 
 def is_spice_end_record(value):
@@ -136,7 +137,8 @@ def _outside_circuit_record(value):
         return False
     first=fields[0].lower()
     if (is_spice_end_record(value) or SPICE_INITIAL.match(value)
-            or SPICE_CONDITIONAL.match(value) or SPICE_HIERARCHY.match(value)):
+            or SPICE_CONDITIONAL.match(value) or SPICE_HIERARCHY.match(value)
+            or SPICE_TEMPERATURE.match(value)):
         return True
     if re.fullmatch(r"\.[a-z][a-z0-9_]*",first) or first.startswith(".") and "(" in first:
         return True
@@ -343,7 +345,7 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None, allow_s
         if terminal_line is not None:
             raise ValueError(f"Active SPICE content after .end on line {terminal_line} "
                              f"(first extra record on line {line_number}). Use one circuit deck.")
-        if fields[0] == ".temp":
+        if SPICE_TEMPERATURE.match(line):
             raise ValueError(f"SPICE operating temperature (.temp) on line {line_number} is unsupported. "
                              "Use a SPICE simulator to preserve the specified temperature.")
         if is_spice_end_record(line):

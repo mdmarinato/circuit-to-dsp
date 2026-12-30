@@ -89,3 +89,18 @@ test('editor and raw Markdown reject unused subcircuit definitions', async () =>
   const comment = base + '\n* .subckt,unused in out';
   assert.equal(await context.localNetlist({text:async () => comment}, 'text/plain'), comment);
 });
+
+test('editor and raw Markdown reject explicit operating temperature', async () => {
+  const fence = '\x60\x60\x60';
+  const block = fence + 'spice\n' + base + '\n' + fence;
+  for (const card of ['.temp 80', '.temp"80', '.temp"80"', '.TEMP" 80"', '.temp+80']) {
+    const diagnostic = /operating temperature \(\.temp\) on line 3/;
+    assert.throws(() => context.parse(base + '\n' + card), diagnostic);
+    await assert.rejects(context.localNetlist({text:async () => base + '\n' + card}, 'text/plain'),
+      diagnostic);
+    await assert.rejects(context.localNetlist({text:async () => block + '\n' + card}, 'text/markdown'),
+      /operating temperature .* on line 5/);
+  }
+  const comment = base + '\n* .temp"80';
+  assert.equal(await context.localNetlist({text:async () => comment}, 'text/plain'), comment);
+});
