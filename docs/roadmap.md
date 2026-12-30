@@ -142,6 +142,10 @@ An [experimental voltage-branch current probe](evidence/experimental-mna-voltage
 recovers independent and controlled algebraic branch currents
 with oriented metadata and direct ngspice comparison; a wider
 active-current native qualification remains incomplete.
+The [active-current conservation study](evidence/mna-active-conservation-2026-12-30.md)
+retains six authored fixtures, classifies the blocked algebraic
+case and separates native binary32 representability floors
+from arithmetic errors. No active CLI expansion.
 The [signed correction bundle verifier](evidence/sallen-signed-receipt-integrity-2026-12-30.md)
 checks exact input/source/netlist and receipt identities, with an
 optional independent local software remeasurement; no authenticity
