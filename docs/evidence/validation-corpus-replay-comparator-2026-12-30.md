@@ -76,3 +76,25 @@ The historical full-population comparison and enhanced
 schema mutation tests also passed.
 
     PYTHONPATH=tests:. python -m unittest test_compare_validation_corpora test_mna_cli_input_boundary test_corpus_identity_producers -v
+
+## Enhanced cross-checkpoint replay
+
+The exact checkpoint 70 commit
+`218add041a50bf239c7cfb02c64eb797dbe922a1` and checkpoint 72
+`0b06a9108951478ea7c05f1b8e1b303f42d51b9d` were each
+replayed through the real CLI, separately, using the enhanced
+producer. The comparator confirmed:
+
+| Corpus | Attempts | Published / refused | Input hashes matched | Verified source hashes matched |
+| --- | ---: | ---: | ---: | ---: |
+| MNA CLI | 51 | 12 / 39 | 51 | 12 |
+| Two-word CLI | 28 | 13 / 15 | 28 | 13 |
+
+All 79 attempted input identities and 25 published source identities
+matched, with no legacy schema comparison or classification drift.
+The MNA probe denominators were identical. Each producer verified
+its own actual delivered artifacts. The historical checkpoint 36
+versus checkpoint 69 replay separately matched the four original
+fixed populations at the coverage of their original schemas.
+These are reproducibility and artifact identity checks, not
+authentication of an outside receipt or physical measurements.
