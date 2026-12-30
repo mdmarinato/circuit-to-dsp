@@ -31,20 +31,26 @@ def ac_deck(netlist, title="Linear test circuit", sweep=False, *, opamp=None):
     return "\n".join([*lines, ".end", ""])
 
 
-def ac_responses(variants, frequencies, *, probes=None, opamp=None, current_probes=()):
+def ac_responses(variants, frequencies, *, probes=None, opamp=None, current_probes=(), voltage_current_probes=()):
     """Return OUT by default, or node voltages then explicit inductor currents.
 
     Explicit current probes are positive from the first inductor terminal
     to the second, as reported by ngspice. No arbitrary vector expressions
-    are accepted, and the existing voltage-only interface is unchanged.
+    are accepted. Explicit independent V / controlled E current probes
+    are separate from the inductor list, with the same positive-terminal
+    orientation. The existing voltage-only interface is unchanged.
     """
     nodes = ("out",) if probes is None else tuple(probes)
     currents = tuple(current_probes)
-    if (not nodes or any(not n.isascii() or not n.isalnum() for n in nodes)
-            or any(not n.isascii() or not n.isalnum() or not n.lower().startswith("l")
-                   for n in currents)):
-        raise ValueError("Use simple internal AC node and inductor names.")
-    vector_names = [f"v({node})" for node in nodes] + [f"i({name})" for name in currents]
+    voltage_currents=tuple(voltage_current_probes)
+    if (not nodes or any(type(n) is not str or not n.isascii() or not n.isalnum() for n in nodes)
+            or any(type(n) is not str or not n.isascii() or not n.isalnum() or not n.lower().startswith("l")
+                   for n in currents)
+            or any(type(n) is not str or not n.isascii() or not n.isalnum() or n[0].lower() not in ("v","e")
+                   for n in voltage_currents)
+            or len({n.casefold() for n in (*currents,*voltage_currents)})!=len(currents)+len(voltage_currents)):
+        raise ValueError("Use distinct simple AC node, inductor and explicit voltage-branch names.")
+    vector_names = [f"v({node})" for node in nodes] + [f"i({name})" for name in (*currents,*voltage_currents)]
     vectors = " ".join(vector_names)
     spice = load_spice()
     spice.ngSpice_Init(*([None] * 7))
@@ -82,7 +88,7 @@ def ac_responses(variants, frequencies, *, probes=None, opamp=None, current_prob
                     if not math.isclose(actual, frequency, rel_tol=1e-8):
                         raise ValueError("ngspice returned an unexpected frequency")
                     values.append(complex(real, imag))
-                readings.append(values[0] if probes is None and not currents else values)
+                readings.append(values[0] if probes is None and not currents and not voltage_currents else values)
             responses[name] = readings
     return responses
 

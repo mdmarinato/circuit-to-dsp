@@ -330,6 +330,29 @@ def reduce_independent_storage(model, output, *, probe="node"):
     transformed_b = inverse.T @ model.B
     if probe == "node":
         observation = inverse[_node_output(model, output, node_count)]
+    elif probe == "voltage_branch":
+        # Voltage-defined branch currents are algebraic coordinates, not
+        # independent storage. Bind the oriented metadata to the actual
+        # KCL column before recovering its eliminated state observation.
+        branches=model.voltage_branches
+        if ([b.name for b in branches]!=model.voltage_sources
+                or [b.row for b in branches]!=list(range(node_count,first_inductor))):
+            raise ValueError("Voltage branch ordering evidence differs from MNA.")
+        branch=next((b for b in branches if b.name==output),None)
+        if branch is None:
+            raise ValueError("Unknown voltage branch current probe.")
+        if (branch.kind not in {"V","E","O"} or (branch.kind=="V")!=(branch.name in model.input_sources)
+                or branch.positive==branch.negative
+                or not all(0<=node<=node_count for node in (branch.positive,branch.negative))):
+            raise ValueError("Invalid voltage branch terminals or kind.")
+        expected=np.zeros(n)
+        for node,sign in ((branch.positive,1),(branch.negative,-1)):
+            if node:
+                expected[node-1]+=sign
+        if (not np.array_equal(model.G[:,branch.row],expected)
+                or np.any(model.C[:,branch.row]) or np.any(model.C[branch.row,:])):
+            raise ValueError("Voltage branch orientation or algebraic evidence differs from MNA.")
+        observation=inverse[branch.row]
     elif probe in {"capacitor", "inductor"}:
         branches = capacitors if probe == "capacitor" else inductors
         index = next((i for i, branch in enumerate(branches) if branch.name == output), None)
@@ -337,7 +360,7 @@ def reduce_independent_storage(model, output, *, probe="node"):
             raise ValueError(f"Unknown {probe} branch probe.")
         observation = np.eye(n)[index + (cap_count if probe == "inductor" else 0)]
     else:
-        raise ValueError("Probe must be node, capacitor voltage or inductor current.")
+        raise ValueError("Probe must be node, capacitor voltage, inductor current or voltage branch current.")
     effective = _eliminate_algebraic(transformed_g, transformed_b,
                                      np.arange(count), observation)
     return (_one_kernel if count == 1 else _two_kernel)(storage, *effective)

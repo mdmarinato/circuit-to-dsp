@@ -138,6 +138,10 @@ A [high-Q two-word comparison](evidence/sallen-two-word-2026-12-30.md)
 recovers the four signed falsifiers with different explicit
 forms, but neither form qualifies the full high-Q population;
 no alternative is silently substituted.
+An [experimental voltage-branch current probe](evidence/experimental-mna-voltage-branch-current-2026-12-30.md)
+recovers independent and controlled algebraic branch currents
+with oriented metadata and direct ngspice comparison; a wider
+active-current native qualification remains incomplete.
 The [signed correction bundle verifier](evidence/sallen-signed-receipt-integrity-2026-12-30.md)
 checks exact input/source/netlist and receipt identities, with an
 optional independent local software remeasurement; no authenticity

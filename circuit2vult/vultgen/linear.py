@@ -37,6 +37,16 @@ class InductorBranch:
     row: int
 
 
+@dataclass(frozen=True)
+class VoltageBranch:
+    """An oriented algebraic current through an independent or controlled voltage branch."""
+    name: str
+    positive: int
+    negative: int
+    row: int
+    kind: str
+
+
 @dataclass
 class MNASystem:
     """MNA system C dx/dt + G x = B u, with node voltages then source currents."""
@@ -49,6 +59,7 @@ class MNASystem:
     input_sources: List[str] = field(default_factory=list)  # Ordered columns of B
     capacitor_branches: List[CapacitorBranch] = field(default_factory=list)
     inductor_branches: List[InductorBranch] = field(default_factory=list)
+    voltage_branches: List[VoltageBranch] = field(default_factory=list)
 
 
 class LinearCircuitToVult:
@@ -266,10 +277,15 @@ class LinearCircuitToVult:
                     f"Experimental MNA does not implement the {comp.tipo} stamp."
                 )
 
+        voltage_parts = {part.nome:part for part in self.components if part.tipo in {"V","E","O"}}
+        voltage_branches = [VoltageBranch(name, voltage_parts[name].nos[0],
+                                          0 if voltage_parts[name].tipo=="O" else voltage_parts[name].nos[1],
+                                          n_nodes+i,voltage_parts[name].tipo)
+                            for i,name in enumerate(voltage_sources)]
         capacitor_branches = [CapacitorBranch(part.nome, *part.nos, part.valor)
                               for part in self.components if part.tipo == "C"]
         return MNASystem(G, C, B, self.node_to_idx.copy(), voltage_sources,
-                         self.state_vars.copy(), input_sources, capacitor_branches, inductor_branches)
+                         self.state_vars.copy(), input_sources, capacitor_branches, inductor_branches, voltage_branches)
     
     def discretize_trapezoidal(self, mna: MNASystem) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Return A, A_prev, B_disc where A x[n] = A_prev x[n-1] + B_disc (u[n]+u[n-1])."""
