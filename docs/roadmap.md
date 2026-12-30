@@ -191,6 +191,9 @@ but longer-lived states fail the unchanged nonimpulse terminal gate.
 A [series RLC research receipt verifier](evidence/mna-ordered-series-receipts-2026-12-30.md)
 reconstructs the independent impedance reference, source identities,
 mixed-unit witnesses and both fixed denominators without promoting refusals.
+A [longer RLC tail diagnostic](evidence/mna-ordered-series-tail-2026-12-30.md)
+reuses the four incomplete cases, preserving the original 4096-sample
+study while showing 12/12 ordered passes with appended silence.
 The [signed correction bundle verifier](evidence/sallen-signed-receipt-integrity-2026-12-30.md)
 checks exact input/source/netlist and receipt identities, with an
 optional independent local software remeasurement; no authenticity

@@ -12,7 +12,7 @@ from scripts import check_mna_series_variants as prior
 from scripts.mna_waveform_receipt import peak_witness,waveform_sha
 
 
-def evaluate(case,order,guard):
+def evaluate(case,order,guard,*,values=None):
     data=prior.deck(case,order)
     row={"name":case.name+"-"+"".join(order),"expected_guard":guard,"input_sha256":sha256(data).hexdigest()}
     try:graph,model=audit.checked_rlc_model(data)
@@ -21,7 +21,9 @@ def evaluate(case,order,guard):
                 "reason":str(exc)}
     if guard:
         return {**row,"status":"failed","reason":"Expected independent-storage guard accepted."}
-    u=prior.stimulus()
+    u=prior.stimulus() if values is None else np.asarray(values,dtype=float)
+    if u.ndim!=1 or not 1<=len(u)<=65536 or not np.isfinite(u).all():
+        raise ValueError("Invalid bounded series study stimulus.")
     cap=model.capacitor_branches[0]
     ind=model.inductor_branches[0]
     # Original data's series orientation is from IN toward ground.
