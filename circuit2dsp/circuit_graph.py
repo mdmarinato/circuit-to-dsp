@@ -28,6 +28,13 @@ CAPACITANCE_OPTION = re.compile(r"(cshunt)\s*=")
 # Even bare Rseries and longer containing names enable a default series resistor.
 SERIES_RESISTANCE_OPTION = re.compile(r"(rseries)")
 SPICE_INLINE_COMMENT = re.compile(r"[;$]|//")
+# ngspice tokenizes .end before these attached punctuation characters.
+# Keep .endc and .ends distinct; neither is the end of a flat deck.
+SPICE_END = re.compile(r'^\s*\.end(?:$|[\s;,()*/+\-"])', re.I)
+
+
+def is_spice_end_record(value):
+    return SPICE_END.match(value) is not None
 
 
 @dataclass(frozen=True)
@@ -124,6 +131,8 @@ def _outside_circuit_record(value):
     if not fields:
         return False
     first=fields[0].lower()
+    if is_spice_end_record(value):
+        return True
     if re.fullmatch(r"\.[a-z][a-z0-9_]*",first) or first.startswith(".") and "(" in first:
         return True
     if first=="+":
@@ -333,7 +342,7 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None, allow_s
         if fields[0] == ".temp":
             raise ValueError(f"SPICE operating temperature (.temp) on line {line_number} is unsupported. "
                              "Use a SPICE simulator to preserve the specified temperature.")
-        if fields[0] == ".end":
+        if is_spice_end_record(line):
             terminal_line = line_number
         if fields[0].startswith("."):
             continue

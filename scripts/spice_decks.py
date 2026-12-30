@@ -10,7 +10,7 @@ import sys
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from circuit2dsp.spice_runtime import load_spice
-from circuit2dsp.circuit_graph import normalize_record_text
+from circuit2dsp.circuit_graph import is_spice_end_record, normalize_record_text
 
 
 def reference_statements(netlist):
@@ -24,7 +24,8 @@ def reference_statements(netlist):
         raise ValueError(error)
     statements = [row for row in rows[1:-1] if row.strip()]
     if (not any(not row.lstrip().startswith("*") for row in statements)
-            or any(row.split(None, 1)[0].lower() in {".netlist", ".end"} for row in statements)):
+            or any(is_spice_end_record(row) or row.split(None, 1)[0].lower() == ".netlist"
+                   for row in statements)):
         raise ValueError(error)
     return statements
 
