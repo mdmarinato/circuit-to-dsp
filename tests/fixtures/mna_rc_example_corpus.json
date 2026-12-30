@@ -1,0 +1,189 @@
+{
+  "schema": "circuit2dsp-mna-example-corpus-v1",
+  "base_commit": "234a302add5f016936a8378d142ce23701bacb9d",
+  "cases": [
+    {
+      "name": "bridge_rc.cir",
+      "sha256": "620903531289d98fb446ac4bca16ca03cf8c6e04e789374998dbbd002cef9960",
+      "kinds": [
+        "c",
+        "r"
+      ],
+      "eligibility": "eligible",
+      "probes": [
+        "node:a",
+        "node:out",
+        "capacitor:c1",
+        "capacitor:c2"
+      ]
+    },
+    {
+      "name": "diode_ac_coupled.cir",
+      "sha256": "fdcd5ce5a361fd79ab19f68d577394836278b60d19d5c5a9dee3677b618e8308",
+      "kinds": [
+        "c",
+        "d",
+        "r"
+      ],
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "diode_bridge_arm.cir",
+      "sha256": "47cd2fa22d75ecadf7090532e5503311a3350fef8622a6a744fa8e92f4c28850",
+      "kinds": [
+        "d",
+        "r"
+      ],
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "diode_bridge_ladder.cir",
+      "sha256": "1bd056ad2599a29412c1c129ba47db5c23d43e3f9a995b3ecc9e2e1bd7f8c1e3",
+      "kinds": [
+        "c",
+        "d",
+        "r"
+      ],
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "diode_clipper.cir",
+      "sha256": "9ff9ff6dc63fcfc95701da35677c83db43792dc3a4787b97c732464aa316de15",
+      "kinds": [
+        "d",
+        "r"
+      ],
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "diode_rc_clipper.cir",
+      "sha256": "9a1503d01a8a73b13c0841dc5255ff35036d2f92dac47705407551a925d14224",
+      "kinds": [
+        "c",
+        "d",
+        "r"
+      ],
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "diode_rc_ladder.cir",
+      "sha256": "da9a531d34c5b5e201da4ac322febda7fc8c58411eeebec9cc355e1db450506d",
+      "kinds": [
+        "c",
+        "d",
+        "r"
+      ],
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "loaded_rc.cir",
+      "sha256": "b2c2445627530738fab24c0cde806a65d65b01825e0fc8beced92686a0ec8482",
+      "kinds": [
+        "c",
+        "r"
+      ],
+      "eligibility": "eligible",
+      "probes": [
+        "node:out",
+        "node:stage",
+        "capacitor:c1",
+        "capacitor:c2"
+      ]
+    },
+    {
+      "name": "loaded_rl.cir",
+      "sha256": "1ba3912e8e5f4955a30a65c5677317f075105ae05e9fdcac3bcd5eab2a31f108",
+      "kinds": [
+        "l",
+        "r"
+      ],
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "parallel_resonator.cir",
+      "sha256": "5cce20a955fb93b69fd84917c65d039829ea837c175a510c64c6d886731dda43",
+      "kinds": [
+        "c",
+        "l",
+        "r"
+      ],
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "rc_high_pass.cir",
+      "sha256": "3f9f53a895cfefb2badff3ec28168070c6db61b09678124882c2f0a9d0e135ca",
+      "kinds": [
+        "c",
+        "r"
+      ],
+      "eligibility": "eligible",
+      "probes": [
+        "node:out",
+        "capacitor:c1"
+      ]
+    },
+    {
+      "name": "rc_low_pass.cir",
+      "sha256": "2fbb32b7c23d44ddadb53ac18858f4446cdc4c511a8823dcbcf6664ff410102a",
+      "kinds": [
+        "c",
+        "r"
+      ],
+      "eligibility": "eligible",
+      "probes": [
+        "node:out",
+        "capacitor:c1"
+      ]
+    },
+    {
+      "name": "sallen_key.cir",
+      "sha256": "57e3a352648fa62c665b0b4266a2a046050199c607df34b8c933c7eb04f13e6f",
+      "kinds": [
+        "c",
+        "o",
+        "r"
+      ],
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "series_rlc.cir",
+      "sha256": "282037d0c386480eeef1dacbe059a0da9adc88f4c3309dbaf6f931974a4ef6ad",
+      "kinds": [
+        "c",
+        "l",
+        "r"
+      ],
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "series_rlc_band_pass.cir",
+      "sha256": "53a01267aa03a717e28448e186ba34f9178f8dae251109d861b086ff7716d5fb",
+      "kinds": [
+        "c",
+        "l",
+        "r"
+      ],
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "series_rlc_high_pass.cir",
+      "sha256": "6316d61a057b70abfe670c198b866dc5cc2f1553284ec5f0d802dbc8322ec4b6",
+      "kinds": [
+        "c",
+        "l",
+        "r"
+      ],
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "variable_rc.cir",
+      "sha256": "360e4796bbb814a6e8c5acf7468f5407d088c1636d1a9e31c9d052ad9353bdf7",
+      "kinds": [
+        "c",
+        "r",
+        "vr"
+      ],
+      "eligibility": "out_of_scope"
+    }
+  ]
+}

@@ -54,7 +54,10 @@ retains original capacitor branch voltages, detects redundant states
 and cross-checks two existing passive CLI profiles. An [opt-in
 offline cross-audit](evidence/experimental-mna-cross-audit-2026-12-30.md)
 checks bounded R/C text graphs, all internal and capacitor probes,
-and the existing checked product output without changing conversion.
+and the existing checked product output without changing conversion. The
+[frozen example corpus](evidence/experimental-mna-example-corpus-2026-12-30.md)
+records all 17 source identities, four eligible cases and 13 explicit
+exclusions; it requires complete probe coverage before passing.
 
 ### Research-informed qualification
 
