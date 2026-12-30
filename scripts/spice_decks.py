@@ -10,12 +10,29 @@ import sys
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from circuit2dsp.spice_runtime import load_spice
+from circuit2dsp.circuit_graph import normalize_record_text
+
+
+def reference_statements(netlist):
+    """Validate the authored benchmark envelope before discarding its delimiters."""
+    error = "Use one complete .netlist/.end reference deck."
+    if not isinstance(netlist, str):
+        raise ValueError(error)
+    rows = normalize_record_text(netlist).strip().splitlines()
+    if (len(rows) < 3 or rows[0].strip().lower() != ".netlist"
+            or rows[-1].strip().lower() != ".end"):
+        raise ValueError(error)
+    statements = [row for row in rows[1:-1] if row.strip()]
+    if (not any(not row.lstrip().startswith("*") for row in statements)
+            or any(row.split(None, 1)[0].lower() in {".netlist", ".end"} for row in statements)):
+        raise ValueError(error)
+    return statements
 
 
 def ac_deck(netlist, title="Linear test circuit", sweep=False, *, opamp=None):
     """Wrap a workbench netlist with the unity AC stimulus used in verification."""
     lines = [title, "VIN in 0 AC 1"]
-    for statement in netlist.splitlines()[1:-1]:
+    for statement in reference_statements(netlist):
         name, *pins = statement.split()
         # In SPICE, VR would be a voltage source. Use the nominal rheostat value.
         if name.upper().startswith("VR"):
@@ -147,7 +164,7 @@ def diode_probes(netlist, stimulus, sample_rate, probes, *, sweep=True):
     times = np.arange(len(stimulus)) / sample_rate
     lines = ["Diode comparison", "VIN in 0 DC 0 PWL("]
     lines.extend(f"+ {t:.16g} {v:.16g}" for t, v in zip(times, stimulus))
-    lines.extend(["+ )", *netlist.splitlines()[1:-1], ".temp 27",
+    lines.extend(["+ )", *reference_statements(netlist), ".temp 27",
                   ".options tnom=27 reltol=1e-8 abstol=1e-14 vntol=1e-10"])
     lines.extend(f".model {model} D(IS={current} N={emission})"
                  for model, (current, emission) in MODELS.items())
