@@ -51,7 +51,10 @@ verifies the existing finite-amplifier CLI against an independent
 MNA realization for a follower and a loaded inverting stage.
 The [oriented floating-state checkpoint](evidence/experimental-mna-floating-states-2026-12-30.md)
 retains original capacitor branch voltages, detects redundant states
-and cross-checks two existing passive CLI profiles.
+and cross-checks two existing passive CLI profiles. An [opt-in
+offline cross-audit](evidence/experimental-mna-cross-audit-2026-12-30.md)
+checks bounded R/C text graphs, all internal and capacitor probes,
+and the existing checked product output without changing conversion.
 
 ### Research-informed qualification
 
