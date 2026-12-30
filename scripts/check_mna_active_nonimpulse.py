@@ -83,6 +83,22 @@ def full_reference(model,u):
                                            "reference_mantissa_bits":int(np.finfo(np.longdouble).nmant+1)}
 
 
+
+def ratio_witness(actual,reference,*,unit,atol,rtol):
+    """Peak normalized error, separate from the maximum absolute error."""
+    actual=np.asarray(actual,dtype=float)
+    reference=np.asarray(reference,dtype=float)
+    if actual.shape!=reference.shape or actual.ndim!=1 or not len(actual):
+        raise ValueError("Incompatible nonimpulse reference witness.")
+    ratio=abs(actual-reference)/(atol+rtol*abs(reference))
+    if not np.isfinite(ratio).all():
+        raise ValueError("Nonfinite nonimpulse reference ratio.")
+    i=int(np.argmax(ratio))
+    return {"unit":unit,"samples":len(actual),"index":i,"actual":float(actual[i]),
+            "reference":float(reference[i]),"peak_ratio":float(ratio[i]),
+            "actual_sha256":waveform_sha(actual),"reference_sha256":waveform_sha(reference)}
+
+
 def evaluate(case):
     model=active.build(case)
     u=series_nonimpulse_stimulus()
@@ -99,7 +115,8 @@ def evaluate(case):
         unit="A/V" if current else "V/V"
         kernel=audit.reduce_independent_storage(model,name,probe=kind,equilibrate=True)
         source=two_word_source(kernel,ordered=True)
-        old,old_id=audit.render_filter(kernel.source(),u)
+        ordinary_source=kernel.source()
+        old,old_id=audit.render_filter(ordinary_source,u)
         js,js_id=audit.render_filter(source,u)
         cpp_decimal,identity=audit.render_native(source,u)
         native=cpp_decimal.astype(np.float32).astype(float)
@@ -109,16 +126,21 @@ def evaluate(case):
         floor=peak_witness(js,js.astype(np.float32).astype(float),unit=unit)
         limit=audit.NATIVE_WAVEFORM_A if current else audit.NATIVE_WAVEFORM_V
         atol=audit.CURRENT_ATOL if current else audit.ATOL
+        ordinary_ratio=ratio_witness(old,ref,unit=unit,atol=atol,rtol=audit.RTOL)
+        ordered_ratio=ratio_witness(js,ref,unit=unit,atol=atol,rtol=audit.RTOL)
         ordinary_ok=bool(np.allclose(old,ref,atol=atol,rtol=audit.RTOL) and abs(old[-1])<=1e-10)
         js_ok=bool(np.allclose(js,ref,atol=atol,rtol=audit.RTOL) and abs(js[-1])<=1e-10)
         native_ok=bool(delta["peak_abs"]<=limit and abs(native[-1])<=1e-8)
         probes[label]={"unit":unit,"ordinary_js_sha256":old_id,"ordered_js_sha256":js_id,
                        "native_identity":identity,"source_sha256":sha256(source.encode()).hexdigest(),
+                       "ordinary_source_sha256":sha256(ordinary_source.encode()).hexdigest(),
+                       "ordinary_reference_ratio":ordinary_ratio,"ordered_reference_ratio":ordered_ratio,
                        "ordinary_reference":old_ref,"ordered_reference":new_ref,"native_waveform":delta,"float32_floor":floor,
                        "native_limit":limit,"ordinary_terminal":float(old[-1]),"ordered_terminal":float(js[-1]),
                        "native_terminal":float(native[-1]),"ordinary_passed":ordinary_ok,"js_passed":js_ok,"native_passed":native_ok}
     return {"name":case.name,"status":"passed" if all(p["ordinary_passed"] and p["js_passed"] and p["native_passed"] for p in probes.values()) else "incomplete",
-            "input_sha256":waveform_sha(u),"samples":len(u),"rate":audit.FS,"reference_diagnostics":diagnostics,"probes":probes}
+            "input_sha256":waveform_sha(u),"netlist_sha256":sha256(active.reference_deck(case).encode()).hexdigest(),
+            "samples":len(u),"rate":audit.FS,"reference_diagnostics":diagnostics,"probes":probes}
 
 
 def run():

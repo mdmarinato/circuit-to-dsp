@@ -7,6 +7,8 @@ import numpy as np
 
 from scripts import check_mna_active_conservation as active
 from scripts import check_mna_equilibrated_active as scaled
+from scripts import check_mna_active_two_word as pair
+from circuit2vult.vultgen.linear_two_word import two_word_source
 from scripts import check_mna_reduction as audit
 from scripts.mna_frequency_receipt import (
     require,digest,sha,finite,close_number,complex_trace,native_identity,
@@ -15,13 +17,14 @@ from scripts.mna_waveform_receipt import validate_peak,waveform_sha
 from scripts.verify_sallen_signed_receipt import unique_object,invalid_constant,read_regular
 
 SCOPE="experimental power-of-two equilibrated algebraic elimination; no product change"
+ORDERED_SCOPE="experimental ordered two-word internal MNA state; scalar output; no new profile"
 
 
 def is_binary32(value):
     return finite(value) and abs(value)<=np.finfo(np.float32).max and float(np.float32(value))==value
 
 
-def verify_case(case,row):
+def verify_case(case,row,*,ordered=False):
     deck=active.reference_deck(case)
     u=np.zeros(audit.SAMPLES);u[0]=1.
     require(type(row) is dict and row.get("name")==case.name
@@ -44,7 +47,8 @@ def verify_case(case,row):
         current=kind=="voltage_branch"
         unit="A/V" if current else "V/V"
         diagnostics={}
-        source=audit.reduce_independent_storage(model,name,probe=kind,equilibrate=True,diagnostics=diagnostics).source()
+        kernel=audit.reduce_independent_storage(model,name,probe=kind,equilibrate=True,diagnostics=diagnostics)
+        source=two_word_source(kernel,ordered=True) if ordered else kernel.source()
         require(type(p) is dict and p.get("unit")==unit and p.get("source_sha256")==digest(source.encode())
                 and sha(p.get("js_sha256")) and p.get("algebraic_equilibration")==diagnostics,
                 "Active probe source, unit or equilibration differs.")
@@ -81,25 +85,27 @@ def verify_case(case,row):
     require(row.get("conservation")==recomputed,"Active conservation evidence differs.")
     js_ok=all(js_flags) and recomputed["reference"]["passed"] and recomputed["js"]["passed"]
     complete=js_ok and all(native_flags) and recomputed["native"]["passed"]
-    require(row.get("js_qualified") is js_ok and row.get("status")==("passed" if complete else "incomplete"),
+    require(("js_qualified" not in row if ordered else row.get("js_qualified") is js_ok)
+            and row.get("status")==("passed" if complete else "incomplete"),
             "Active case qualification differs.")
     return js_ok,complete
 
 
-def verify(report,*,remeasure=False):
+def verify(report,*,remeasure=False,ordered=False):
     rows=report.get("cases") if type(report) is dict else None
     require(type(rows) is list and len(rows)==len(active.POPULATION)
-            and report.get("scope")==SCOPE and type(report.get("population")) is int
+            and report.get("scope")== (ORDERED_SCOPE if ordered else SCOPE) and type(report.get("population")) is int
             and report["population"]==len(rows),
             "Active fixed population or scope differs.")
     # Missing/blocked cases are deliberately unverifiable, not acceptable evidence.
-    results=[verify_case(case,row) for case,row in zip(active.POPULATION,rows)]
+    results=[verify_case(case,row,ordered=ordered) for case,row in zip(active.POPULATION,rows)]
     qualified=sum(js for js,_ in results)
     full=sum(ok for _,ok in results)
-    require(type(report.get("js_qualified")) is int and report["js_qualified"]==qualified and report.get("status")==("passed" if full==len(rows) else "incomplete"),
+    require(("js_qualified" not in report if ordered else type(report.get("js_qualified")) is int and report["js_qualified"]==qualified)
+            and report.get("status")==("passed" if full==len(rows) else "incomplete"),
             "Active summary differs.")
     if remeasure:
-        require(scaled.run()==report,"Remeasured active receipt differs.")
+        require((pair.run(ordered=True) if ordered else scaled.run())==report,"Remeasured active receipt differs.")
     return {"verified":True,"status":report["status"],"population":len(rows),"js_qualified":qualified,"fully_qualified":full,
             "remeasured":remeasure}
 
@@ -108,10 +114,11 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report",type=Path)
     parser.add_argument("--remeasure",action="store_true")
+    parser.add_argument("--ordered",action="store_true",help="Require the explicit ordered-pair study; no fallback")
     args=parser.parse_args()
     try:
         raw=read_regular(args.report,1024*1024)
-        result=verify(json.loads(raw,object_pairs_hook=unique_object,parse_constant=invalid_constant),remeasure=args.remeasure)
+        result=verify(json.loads(raw,object_pairs_hook=unique_object,parse_constant=invalid_constant),remeasure=args.remeasure,ordered=args.ordered)
         print(json.dumps(result,allow_nan=False))
     except (ValueError,TypeError,KeyError,OSError,OverflowError) as exc:
         parser.exit(1,f"Invalid active receipt: {exc}\n")
