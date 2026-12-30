@@ -20,7 +20,7 @@ class LinearComponent:
 
 @dataclass
 class MNASystem:
-    """MNA system G x = s with node voltages followed by source currents."""
+    """MNA system C dx/dt + G x = B u, with node voltages then source currents."""
     G: np.ndarray  # Conductance matrix
     C: np.ndarray  # Capacitance matrix
     B: np.ndarray  # Voltage source matrix
@@ -107,9 +107,17 @@ class LinearCircuitToVult:
         # The linear model assumes unlimited supply rails.
     
     def build_mna(self) -> MNASystem:
-        """Assemble the MNA matrices for node voltages and source currents."""
+        """Assemble the experimental R/C/V/G matrices.
+
+        Each independent voltage source is one input column in B. Its
+        current is an extra unknown in G, positive from n1 to n2.
+        Source values are supplied by the caller as u, not baked into B.
+        Unsupported stamps must not silently disappear from the circuit.
+        """
         n_nodes = len(self.node_names) - 1  # Exclude ground.
         n_vsrc = len(self.v_source_names)
+        if len({name.casefold() for name in self.v_source_names}) != n_vsrc:
+            raise ValueError("Independent voltage source names must be unique.")
         
         # One unknown per non-ground node and voltage source.
         N = n_nodes + n_vsrc
@@ -148,21 +156,15 @@ class LinearCircuitToVult:
                     C[n2-1, n2-1] += c
             
             elif comp.tipo == 'V':
-                # Stamp the voltage source into B.
                 n1, n2 = comp.nos
-                vsrc_idx = vsrc_to_idx.get(comp.nome, -1)
-                if vsrc_idx >= 0:
-                    if n1 != 0:
-                        B[n1-1, vsrc_idx] = 1
-                        B[n_vsrc + vsrc_idx, n1-1] = 1
-                    if n2 != 0:
-                        B[n2-1, vsrc_idx] = -1
-                        B[n_vsrc + vsrc_idx, n2-1] = -1
-            
-            elif comp.tipo == 'I':
-                # Current sources contribute to the right-hand side.
-                pass
-            
+                vsrc_idx = vsrc_to_idx[comp.nome]
+                row = n_nodes + vsrc_idx
+                for node, sign in ((n1, 1), (n2, -1)):
+                    if node != 0:
+                        G[node - 1, row] += sign
+                        G[row, node - 1] += sign
+                B[row, vsrc_idx] = 1
+
             elif comp.tipo == 'G':  # VCCS
                 gm = comp.valor
                 n_out_p, n_out_n, n_ctrl_p, n_ctrl_n = comp.nos
@@ -175,24 +177,21 @@ class LinearCircuitToVult:
                     elif out_n != 0:
                         pass  # Ground control
             
-            elif comp.tipo == 'E':  # VCVS
-                # V_out = gain * (V_ctrl_p - V_ctrl_n)
-                # A complete VCVS stamp requires a controlled constraint.
-                gain = comp.valor
-                n_out_p, n_out_n, n_ctrl_p, n_ctrl_n = comp.nos
-                # Approximate the source using a VCCS.
-                pass
-        
+            else:
+                raise NotImplementedError(
+                    f"Experimental MNA does not implement the {comp.tipo} stamp."
+                )
+
         return MNASystem(G, C, B, self.node_to_idx.copy(), self.v_source_names.copy(), 
                          self.state_vars.copy())
     
     def discretize_trapezoidal(self, mna: MNASystem) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """Apply the trapezoidal rule to C dv/dt + G v = B u using the average input over each step."""
+        """Return A, A_prev, B_disc where A x[n] = A_prev x[n-1] + B_disc (u[n]+u[n-1])."""
         n = mna.G.shape[0]
         dt = self.dt
         
         # Discrete system matrices
-        # A * v[n] = A_prev * v[n-1] + B_disc * u_avg
+        # A * x[n] = A_prev * x[n-1] + B_disc * (u[n] + u[n-1])
         A = mna.C / dt + mna.G / 2
         A_prev = mna.C / dt - mna.G / 2
         B_disc = mna.B / 2

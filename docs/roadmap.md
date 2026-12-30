@@ -29,6 +29,14 @@ The [0.9.0 integration PR](https://github.com/mdmarinato/circuit2dsp/pull/84) st
 | 7. Monotron | [Component and probe coverage](references.md#monotron-scope), control and supply evidence, feedback and delay approximations | Resolve power and control contacts, reconstruct VCO/LFO around F1/F2, sweep filter and feedback, characterize the PT2399 clock. Verify AUX and headphones with a calibrated physical unit. |
 | 8. Infrastructure | [Parallel audits](testing.md), [pinned deployment with rollback](deployment.md#update-an-existing-vps), [release archive](../downloads/README.md) | Keep heavy builds offline. Measure VPS memory, bound caches by size and invalidate by reference, model and tool versions. Run release checks, preserve checksums and leave a reproducible PR handoff for every advance. |
 
+### Experimental linear reference
+
+The [R/C/V/G MNA checkpoint](evidence/experimental-linear-mna-2026-12-30.md)
+fixes independent voltage-source constraints and verifies an authored
+differential transconductance fixture against closed-form and ngspice
+responses. This is an offline prototype check, not an OTA device model
+or a new supported automatic export profile.
+
 ### Research-informed qualification
 
 These experiments refine the phases above. They do not change the
