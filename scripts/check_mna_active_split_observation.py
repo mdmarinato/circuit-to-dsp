@@ -65,16 +65,28 @@ def metrics(js, scalar, high, low, reference, *, current):
     pair_ok = (pair_witness["peak_abs"] <= limit and reference_ratio["peak_ratio"] <= 1.
                and abs(reconstruction[-1]) <= 1e-8)
     wrong_low = peak_witness(js, high-low, unit=unit)
+    pair_reference = peak_witness(reconstruction, reference, unit=unit)
+    scalar_js_reference = peak_witness(js, reference, unit=unit)
+    floor = peak_witness(js, nearest, unit=unit)
+    indices = sorted({witness["index"] for witness in (
+        scalar_witness, pair_witness, reference_ratio, js_ratio, roundtrip,
+        wrong_low, pair_reference, scalar_js_reference, floor
+    )} | {len(js)-1})
+    samples = [{"index": i, **{name: float(values[i]) for name, values in (
+        ("high", high), ("low", low), ("scalar", scalar), ("js", js), ("reference", reference)
+    )}} for i in indices]
     return {
         "unit": unit, "native_limit": limit, "scalar_waveform": scalar_witness,
-        "float32_floor": peak_witness(js, nearest, unit=unit),
+        "float32_floor": floor,
         "scalar_passed": bool(scalar_ok), "scalar_terminal": float(scalar[-1]),
-        "scalar_js_reference_ratio": js_ratio, "pair_waveform": pair_witness,
+        "scalar_js_reference_ratio": js_ratio, "scalar_js_reference": scalar_js_reference,
+        "pair_waveform": pair_witness, "pair_reference": pair_reference,
         "pair_reference_ratio": reference_ratio, "pair_terminal": float(reconstruction[-1]),
         "pair_passed": bool(pair_ok), "scalar_roundtrip": roundtrip,
         "roundtrip_exact": roundtrip["left_sha256"] == roundtrip["right_sha256"],
         "numeric_roundtrip_equal": bool(np.array_equal(scalar, rounded)),
         "low_sign_control": wrong_low, "low_sign_detected": bool(wrong_low["peak_abs"] > limit),
+        "sample_witness": samples,
         "trace_hashes": {name: waveform_sha(values) for name, values in (
             ("high", high), ("low", low), ("pair", reconstruction), ("reference", reference))},
     }
@@ -124,7 +136,8 @@ def run():
                     subprocess.SubprocessError,np.linalg.LinAlgError) as exc:
                 rows.append({"case":case_name,"probe":kind+":"+name,"signal":signal_name,
                              "status":"blocked","reason":str(exc)})
-    return {"scope":"external pair observation diagnostic; unchanged native scalar waveform gate and product",
+    return {"witness_schema":"split-observation-v2",
+            "scope":"external pair observation diagnostic; unchanged native scalar waveform gate and product",
             "population":len(rows),
             "status":"measured" if len(rows)==14 and all(row["status"]=="measured" for row in rows) else "incomplete",
             "cases":rows}

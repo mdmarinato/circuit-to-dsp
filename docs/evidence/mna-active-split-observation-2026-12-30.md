@@ -50,3 +50,37 @@ negative control that still misses the paired waveform bound.
 The full report stores the sources and compiled artifact hashes,
 all separate high/low/paired trace identities and peak witnesses.
 No hardware or DAW behavior was measured.
+
+## Reconciled split observation evidence
+
+The extended compact report uses `split-observation-v2`. At every
+recorded peak, normalized-error peak and terminal index it retains
+the actual native high/low words, scalar output, scalar JS value
+and independent full-MNA reference sample. The verifier re-derives
+the external sum, low-sign mutation, nearest and reconstructed
+binary32 projection at those indices. It regenerates the fixed
+source variants and input identities, independent reference trace
+and residual; checks source/compiled identity shapes, physical-unit
+limits, witness hashes, sample arithmetic and every scalar/pair
+decision; and preserves the original eight scalar refusals.
+
+It can also compare the 14 original scalar identities and witnesses
+with the earlier impulse and nonimpulse reports. The complete prior
+comparison and optional local remeasurement both passed on the
+enhanced report: 6 scalar-qualified, 14 pair-qualified, 14 exact
+round-trips, 10 detected sign-control mutations, and all 14 prior
+scalar matches. Independent remeasurement reproduced the entire
+report exactly. Six focused tests passed, exercising malformed or
+changed source, sample, hash, decision, population and prior
+witness controls.
+
+    python -m scripts.check_mna_active_split_observation > split.json
+    python -m scripts.verify_mna_active_split_observation split.json
+    python -m scripts.verify_mna_active_split_observation split.json --prior-impulse active-ordered.json --prior-nonimpulse active-nonimpulse.json --remeasure
+
+The static verifier reconciles compact samples and recorded
+identities, not the unrecorded values of every high/low trace or
+the authenticity of an outside report. Remeasurement independently
+regenerates the exact study locally; it never executes supplied
+source. The normal scalar output, all its refusals and product
+scope remain unchanged.
