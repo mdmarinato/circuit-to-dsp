@@ -90,6 +90,9 @@ miss the stricter native waveform limit in the initial realization.
 [Balanced LC coordinates and an additional publication gate](evidence/experimental-mna-lc-balance-2026-12-30.md)
 resolve those two failures across the unchanged population/limits and
 require the non-impulse check for explicitly requested candidates.
+The [complex-frequency MNA witness](evidence/mna-frequency-witness-2026-12-30.md)
+records typed complex points and reconciles exact probe/source
+identities and existing pointwise limits before opt-in publication.
 The [exact ideal-feedback MNA constraint](evidence/experimental-mna-ideal-feedback-2026-12-30.md)
 adds a separate voltage-nullator/output-current abstraction and
 qualifies the nominal Sallen-Key example without changing CLI scope.

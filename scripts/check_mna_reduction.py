@@ -146,7 +146,15 @@ def _compare_product(data, graph, model, product, *, rlc=False, native_float=Fal
         audio,digest=render_filter(source,stimulus)
         if abs(audio[-1])>1e-10:
             raise ValueError("Unsettled impulse; the fixed analysis window is incomplete.")
-        measurement={**compare(basis@audio,reference,current=current),"compiled_js_sha256":digest}
+        actual_js=basis@audio
+        # Preserve the exact complex reference and measured values behind
+        # each per-frequency relative/absolute decision. Their ordering is
+        # bound to the enclosing frequencies_hz/mapped_hz grids.
+        pairs=lambda v:[[float(x.real),float(x.imag)] for x in v]
+        points={"unit":"A/V" if current else "V/V","reference_re_im":pairs(reference),
+                "js_re_im":pairs(actual_js)}
+        measurement={**compare(actual_js,reference,current=current),"compiled_js_sha256":digest,
+                     "source_sha256":sha256(source.encode()).hexdigest(),"frequency_points":points}
         cpp=None
         if native_float:
             cpp,identity=render_native(source,stimulus)
@@ -161,6 +169,7 @@ def _compare_product(data, graph, model, product, *, rlc=False, native_float=Fal
             native_ok=bool(np.allclose(actual,reference,
                                        atol=NATIVE_CURRENT_ATOL if current else NATIVE_VOLTAGE_ATOL,
                                        rtol=NATIVE_RTOL)) and waveform<=limit
+            points["native_re_im"]=pairs(actual)
             measurement["native_float32"]={**identity,key:float(np.max(abs(actual-reference))),
                                            "waveform_delta_a_per_v" if current else "waveform_delta_v":waveform,
                                            "passed":native_ok}
@@ -201,6 +210,7 @@ def _compare_product(data, graph, model, product, *, rlc=False, native_float=Fal
     passed = (all(p["passed"] for p in probes.values()) and product_match["passed"]
               and waveform_error <= 1e-10)
     return {
+        "frequency_points_schema":"complex-pairs-v1",
         "scope": scope_override or (RLC_SCOPE if rlc else SCOPE), "status": "passed" if passed else "failed",
         "input_sha256": sha256(data).hexdigest(), "netlist_sha256": sha256(deck.encode()).hexdigest(),
         "sample_rate_hz": FS, "impulse_samples": SAMPLES, "frequencies_hz": HZ.tolist(),

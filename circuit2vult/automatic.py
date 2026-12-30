@@ -318,6 +318,17 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
                 report["mna_kernel"]["status"]=report["mna_audit"]["status"]
             return report
 
+        from scripts.mna_frequency_receipt import validate_frequency_receipt
+        try:
+            validate_frequency_receipt(report["mna_audit"],data,graph,source,
+                                       rlc=inductive_mna,native_float=mna_kernel_rlc)
+        except (ValueError,TypeError,KeyError,OverflowError) as exc:
+            report["mna_audit"].update(status="blocked",reason=str(exc))
+            report["status"]="unverified"
+            if mna_kernel_rlc:
+                report["mna_kernel"]["status"]="blocked"
+            return report
+
     processor = None
     if wdf or wdf_header is not None:
         from circuit2vult.wdf import verify_wdf
