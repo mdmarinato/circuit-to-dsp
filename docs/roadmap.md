@@ -160,6 +160,9 @@ The separate [ordered pair candidate](evidence/mna-active-ordered-pair-2026-12-3
 retains binary operation boundaries and recovers the three representable
 refusals: 47/52 native probes, all six conservation checks. Five scalar
 output floors remain too large; no active product scope expansion.
+A [nonimpulse full-MNA reference](evidence/mna-active-nonimpulse-2026-12-30.md)
+checks the same six cases on dyadic step and seeded noise: 52/52 JS and
+49/52 native probes pass; three raw voltage floors remain above the gate.
 The [signed correction bundle verifier](evidence/sallen-signed-receipt-integrity-2026-12-30.md)
 checks exact input/source/netlist and receipt identities, with an
 optional independent local software remeasurement; no authenticity
