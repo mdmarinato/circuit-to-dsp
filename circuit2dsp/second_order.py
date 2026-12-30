@@ -137,3 +137,55 @@ fun noteOn(note:int, velocity:int, channel:int) {{}}
 fun noteOff(note:int, channel:int) {{}}
 fun controlChange(control:int, value:int, channel:int) {{}}
 """
+
+
+def experimental_sallen_key_delta_source(graph):
+    """Observable-coordinate compensated low-pass recurrence, not an export profile.
+
+    With velocity v = y[n-1] - y[n-2], the bilinear transfer is
+    v' = v + b0*(x+2*x1+x2) - k*y - r*v, y' = y + v'.
+    Compute the small k and r directly, without subtracting rounded
+    direct-form coefficients near 1 or 2.
+    """
+    linear,quadratic=sallen_key_terms(graph)
+    p,q=linear*96_000,quadratic*96_000**2
+    d=1+p+q
+    if not math.isfinite(d) or min(p,q)<=0:
+        raise SecondOrderPrecisionError("Invalid compensated low-pass coefficients.")
+    # Preserve the original direct-form target stability boundary.
+    _guard_target_stability((2-2*q)/d,(1-p+q)/d)
+    b0,k,r=1/d,4/d,2*p/d
+    k_low,k_high=_target_bounds(k)
+    r_low,r_high=_target_bounds(r)
+    # Effective A=[[1-k,1-r],[-k,1-r]], with trace 2-k-r and
+    # determinant 1-r. Exact Jury inequalities on rounded k/r.
+    if not (k_low>0 and r_low>0 and r_high<2 and 4-k_high-2*r_high>0):
+        raise SecondOrderPrecisionError("Compensated low-pass target stability is not guaranteed.")
+    return f"""// Experimental observable-coordinate Sallen-Key, 48000 Hz.
+fun filter_sample(x:real, setting:real) : real {{
+  mem y;
+  mem v;
+  mem x1;
+  mem x2;
+  mem c_v;
+  mem c_y;
+  val inc_v = ({b0:.16e}) * (x + 2.0*x1 + x2) - ({k:.16e}) * y - ({r:.16e}) * v;
+  val adjust_v = inc_v - c_v;
+  val nv = v + adjust_v;
+  val nc_v = (nv - v) - adjust_v;
+  val adjust_y = nv - c_y;
+  val ny = y + adjust_y;
+  val nc_y = (ny - y) - adjust_y;
+  c_v = nc_v;
+  c_y = nc_y;
+  v = nv;
+  y = ny;
+  x2 = x1;
+  x1 = x;
+  return ny;
+}}
+fun process(x:real) : real {{ return filter_sample(x, 1.0); }}
+fun noteOn(note:int, velocity:int, channel:int) {{}}
+fun noteOff(note:int, channel:int) {{}}
+fun controlChange(control:int, value:int, channel:int) {{}}
+"""

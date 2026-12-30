@@ -100,6 +100,10 @@ The [compensated delta-state precision study](evidence/experimental-mna-sallen-c
 qualifies five independent candidates and all 25 non-impulse probes,
 while isolating the remaining original-product decimal coefficient
 error; original JS equivalence remains incomplete (4/5).
+An [independent observable-coordinate Sallen-Key recurrence](evidence/experimental-sallen-observable-2026-12-30.md)
+avoids that coefficient cancellation in a separate graph-derived
+source, but preserves the failed original-equivalence gate and
+leaves ordinary export unchanged.
 
 ### Research-informed qualification
 
