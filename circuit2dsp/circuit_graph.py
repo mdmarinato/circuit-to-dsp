@@ -323,7 +323,8 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None, allow_s
     known = set()
     terminal_line = None
     for line_number, line in enumerate(text.splitlines(), first_line):
-        fields = line.lower().split()
+        raw_fields = line.split()
+        fields = [field.lower() for field in raw_fields]
         if not fields or fields[0].startswith("*"):
             continue
         if terminal_line is not None:
@@ -336,6 +337,8 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None, allow_s
             terminal_line = line_number
         if fields[0].startswith("."):
             continue
+        if not raw_fields[0].isascii():
+            raise ValueError(f"Use ASCII component identifiers on line {line_number}.")
         match = DESIGNATOR.fullmatch(fields[0])
         if not match:
             raise ValueError(f"Invalid netlist component on line {line_number}.")
@@ -345,6 +348,8 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None, allow_s
         if len(fields) != len(roles) + (1 if kind == "o" else 2):
             raise ValueError(f"Invalid netlist component on line {line_number}.")
         node_fields = fields[1:1 + len(roles)]
+        if not all(node.isascii() for node in raw_fields[1:1 + len(roles)]):
+            raise ValueError(f"Use ASCII node identifiers on line {line_number}.")
         if name in known or not all(NODE.fullmatch(node) for node in node_fields):
             raise ValueError(f"Duplicate component or invalid node on line {line_number}.")
         known.add(name)
@@ -354,13 +359,21 @@ def parse_netlist(text, *, page=None, first_line=1, vector_origins=None, allow_s
         literal = None
         magnitude = None
         if kind in DEVICE_PINS:
+            if not raw_fields[-1].isascii():
+                raise ValueError(f"Use ASCII model names on line {line_number}.")
             literal = fields[-1]
             if not re.fullmatch(r"[a-z0-9_][a-z0-9_.-]*", literal):
                 raise ValueError(f"Invalid model name on line {line_number}.")
         elif kind != "o":
-            literal = normalize_literal(line.split()[3], kind)
+            raw_value = raw_fields[3]
+            # Only the documented engineering unit glyphs may be non-ASCII.
+            # Unicode case folding can otherwise silently change an identifier
+            # or suffix (e.g. Kelvin sign -> k), and float accepts foreign digits.
+            if any(not char.isascii() and char not in "Ωωµμ" for char in raw_value):
+                raise ValueError(f"Use ASCII digits and a supported engineering value on line {line_number}.")
+            literal = normalize_literal(raw_value, kind)
             literal = canonical_scientific_value(literal) or literal
-            value = re.fullmatch(r"(\d+(?:\.\d*)?|\.\d+)(meg|[gkmunp]?)", literal)
+            value = re.fullmatch(r"([0-9]+(?:\.[0-9]*)?|\.[0-9]+)(meg|[gkmunp]?)", literal)
             if value:
                 magnitude = float(value[1]) * SCALE[value[2]]
             if magnitude is None or not math.isfinite(magnitude) or magnitude <= 0:
