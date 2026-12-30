@@ -876,8 +876,41 @@ function operatingTemperatureMessage(t){
   return index<0?'':'SPICE operating temperature (.temp) on line '+(index+1)+
     ' is unsupported. Use a SPICE simulator to preserve the specified temperature.';
 }
+function circuitAffectingOptionMessage(t){
+  let continuing=false;
+  const rows=t.split(/\r\n?|\n/);
+  for(let i=0;i<rows.length;i++){
+    const row=rows[i].trimStart().toLowerCase();
+    if(!row||row.startsWith('*'))continue;
+    let options;
+    if(row.startsWith('+'))options=row.slice(1);
+    else{
+      const first=row.search(/\s/);
+      continuing=row.startsWith('.opt');
+      options=first<0?'':row.slice(first+1);
+    }
+    if(!continuing)continue;
+    const activeOptions=options.split(/[;$]|\/\//,1)[0];
+    const activeCard=row.split(/[;$]|\/\//,1)[0];
+    for(const [pattern, subject, kind, reason] of [
+      [/(?:^|[\s,])(temp|tnom)\s*=/,activeOptions,'temperature','specified temperature'],
+      [/(?:^|[\s,])(gmin|rshunt)\s*=/,activeOptions,'conductance','specified conductance'],
+      [/(cshunt)\s*=/,activeCard,'capacitance','specified capacitance'],
+      [/(rseries)/,activeCard,'series resistance','implicit inductor resistance'],
+    ]){
+      const match=pattern.exec(subject);
+      if(match)return 'SPICE '+kind+' option ('+match[1]+') on line '+(i+1)+
+        ' is unsupported. Use a SPICE simulator to preserve the '+reason+'.';
+    }
+  }
+  return '';
+}
+function unsupportedSpiceRecordMessage(t){
+  return initialConditionMessage(t)||conditionalTopologyMessage(t)||hierarchyMessage(t)||
+    operatingTemperatureMessage(t)||circuitAffectingOptionMessage(t);
+}
 function parse(t){
-  const unsupported=initialConditionMessage(t)||conditionalTopologyMessage(t)||hierarchyMessage(t)||operatingTemperatureMessage(t);
+  const unsupported=unsupportedSpiceRecordMessage(t);
   if(unsupported)throw Error(unsupported);
   resetCircuit();
   const block=netlistBlock(t);
@@ -2228,7 +2261,7 @@ async function localNetlist(file,type){
   if(type===ltspiceAscType)throw Error('LTspice .asc inspection requires the hosted Studio or the local Python app.');
   if(type.startsWith('application/vnd.circuitjs.'))throw Error('CircuitJS generation requires the hosted Studio or the local Python app.');
   const text=(await file.text()).replace(/\r\n?/g,'\n');
-  const unsupported=initialConditionMessage(text)||conditionalTopologyMessage(text)||hierarchyMessage(text)||operatingTemperatureMessage(text);
+  const unsupported=unsupportedSpiceRecordMessage(text);
   if(unsupported)throw Error(unsupported);
   if(type!=='text/markdown')return text;
   const fence=/^ {0,3}(`{3,}|~{3,})[ \t]*([\w-]*)[^\n]*\n([\s\S]*?)^ {0,3}\1[`~]*[ \t]*$/gm;
@@ -2932,7 +2965,7 @@ async function openFile(file){
     const model=hostedStudio?await hostedGraph(file,type,request.signal):{netlist:await localNetlist(file,type)};
     if(version!==uploadVersion || request.signal.aborted)return;
     if(!hostedStudio){
-      const unsupported=initialConditionMessage(model.netlist)||conditionalTopologyMessage(model.netlist)||hierarchyMessage(model.netlist)||operatingTemperatureMessage(model.netlist);
+      const unsupported=unsupportedSpiceRecordMessage(model.netlist);
       const offlineMessage=unsupported
         ? unsupported+' The previous circuit remains active.'
         : offlineFeedbackMessage(model.netlist);

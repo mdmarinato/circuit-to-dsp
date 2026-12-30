@@ -104,3 +104,33 @@ test('editor and raw Markdown reject explicit operating temperature', async () =
   const comment = base + '\n* .temp"80';
   assert.equal(await context.localNetlist({text:async () => comment}, 'text/plain'), comment);
 });
+
+test('standalone rejects the same circuit-affecting option cards as hosted intake', async () => {
+  for (const [row, message, line] of [
+    ['.options temp=80', 'temperature option (temp)', 3],
+    ['.opt reltol=1e-8\n* comment\n+ tnom=80', 'temperature option (tnom)', 5],
+    ['.options rshunt=1k', 'conductance option (rshunt)', 3],
+    ['.opt gmin=1e-3', 'conductance option (gmin)', 3],
+    ['.options,notcshunt=1u', 'capacitance option (cshunt)', 3],
+    ['.opt reltol=1e-6\n+ notcshunt=1u', 'capacitance option (cshunt)', 4],
+    ['.optionsrseries=1k', 'series resistance option (rseries)', 3],
+    ['.opt rseries', 'series resistance option (rseries)', 3],
+  ]) {
+    const text = base+'\n'+row;
+    const verify = error => error.message.includes(message+' on line '+line);
+    assert.throws(() => context.parse(text), verify);
+    await assert.rejects(context.localNetlist({text:async () => text}, 'text/plain'), verify);
+    const fence='\x60\x60\x60';
+    const markdown='# Circuit\n'+fence+'spice\n'+text+'\n'+fence;
+    await assert.rejects(context.localNetlist({text:async () => markdown}, 'text/markdown'),
+      error => error.message.includes(message+' on line '+(line+2)));
+  }
+  for (const row of [
+      '* .options rseries=1k', '.options reltol=1e-6 ; rseries=1k',
+      '.opt reltol=1e-6 // cshunt=1u', '.opt reltol=1e-6 $ temp=80',
+      '.opt cshuntsteps=1u', '.options nottemp=80', '.options reltol=1e-6']) {
+    const text = base+'\n'+row;
+    assert.equal(context.unsupportedSpiceRecordMessage(text), '');
+    assert.equal(await context.localNetlist({text:async () => text}, 'text/plain'), text);
+  }
+});

@@ -75,11 +75,20 @@ async function check(browser, target) {
       assert.deepEqual(await circuit(), baseline, name);
       assert.equal(conversions.length, count, name);
     }
+    const shunt = clean + '.options,notcshunt=1u\n';
+    for (const [name, bytes] of [['shunt.cir', shunt],
+        ['shunt.md', '\x60\x60\x60spice\n' + shunt + '\x60\x60\x60\n']]) {
+      await upload(name, bytes);
+      await page.locator('#import-status[data-state=failed],#import-status[data-state=unsupported]').waitFor();
+      assert.match(await status.innerText(), /SPICE capacitance option \(cshunt\).*preserve the specified capacitance/i);
+      assert.deepEqual(await circuit(), baseline, name);
+      assert.equal(conversions.length, count, name);
+    }
     await upload('next.cir', clean.replace('10k', '12k'));
     await page.locator('#import-status[data-state=recognized]').waitFor();
     assert.notDeepEqual(await circuit(), baseline);
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({browser:browser.version(), target, refusals:11,
+    console.log(JSON.stringify({browser:browser.version(), target, refusals:13,
       preservedCircuit:true, recovery:true}));
   } finally {
     await page.close();
