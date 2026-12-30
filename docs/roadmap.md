@@ -103,6 +103,10 @@ The [waveform peak-pair witnesses](evidence/mna-waveform-witness-2026-12-30.md)
 link the deterministic impulse and nonimpulse sample identities,
 reconcile recorded peak pairs and enforce the unchanged limits;
 full trace remeasurement remains a separate check.
+The [independent complex-probe conservation study](evidence/mna-conservation-2026-12-30.md)
+checks Kirchhoff and branch relations across all 12 prior eligible
+CLI selections and detects consistently flipped current/voltage
+points even when individual error summaries still match.
 The [exact ideal-feedback MNA constraint](evidence/experimental-mna-ideal-feedback-2026-12-30.md)
 adds a separate voltage-nullator/output-current abstraction and
 qualifies the nominal Sallen-Key example without changing CLI scope.
