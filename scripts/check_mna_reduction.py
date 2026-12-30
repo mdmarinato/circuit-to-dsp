@@ -102,17 +102,17 @@ def _run(data, *, rlc):
     return _compare_product(data, graph, model, product, rlc=rlc)
 
 
-def compare_checked_product(data, graph, product):
+def compare_checked_product(data, graph, product, *, rlc=False):
     """Cross-audit the exact already-checked CLI source before publication.
 
     This function does not call automatic.convert and cannot replace its
     existing export gate. Re-derive the bounded text graph independently
     before compiling the product and experimental kernels.
     """
-    audited_graph, model = checked_model(data)
+    audited_graph, model = checked_rlc_model(data) if rlc else checked_model(data)
     if to_netlist(audited_graph) != to_netlist(graph):
         raise ValueError("Checked CLI graph differs from the audit input.")
-    return _compare_product(data, audited_graph, model, product)
+    return _compare_product(data, audited_graph, model, product, rlc=rlc)
 
 
 def _compare_product(data, graph, model, product, *, rlc=False):

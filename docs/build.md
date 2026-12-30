@@ -89,6 +89,17 @@ and the exact product output against an independent MNA kernel. The
 failed extra check prevents export; default behavior is unchanged.
 It cannot be combined with WDF, finite op-amp or attenuator options.
 See the [scope and limits](evidence/experimental-mna-cli-receipt-2026-12-30.md).
+For fixed inductive R/L/C text graphs containing one or two independent
+storage elements, the separate mutually exclusive flag
+`--mna-audit-rlc` requires direct oriented ngspice inductor-current
+checks as well.
+
+```sh
+python circuit2vult/circuit2vult.py examples/series_rlc_high_pass.cir --mna-audit-rlc --out build/rlc-audited
+```
+
+The R/L/C profile has separate [scope and evidence](evidence/experimental-mna-rlc-cli-receipt-2026-12-30.md).
+It does not widen the original R/C flag or change the default CLI.
 
 Use explicit stages for experimental block extraction, including `--end vultgen` for the Monotron reference. The SPICE stage generates a deck. Run `circuit2vult/spice.py` with component JSON, net JSON, a destination deck and `--sim` to request a separate simulation. Missing device libraries or a simulation error can block that step.
 

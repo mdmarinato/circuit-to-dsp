@@ -69,7 +69,10 @@ checks directly measured native ngspice inductor-current probes on
 five examples; a current-only mutation fails despite a correct output.
 The [frozen inductive corpus](evidence/experimental-mna-rlc-corpus-2026-12-30.md)
 requires five eligible examples and all 18 probes, with separate A/V
-current units and original terminal orientation.
+current units and original terminal orientation. The [explicit inductive CLI
+receipt](evidence/experimental-mna-rlc-cli-receipt-2026-12-30.md)
+adds a separate opt-in publication gate for those bounded R/L/C text
+graphs while retaining the original R/C and default export paths.
 
 ### Research-informed qualification
 
