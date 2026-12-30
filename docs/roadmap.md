@@ -67,6 +67,9 @@ RL/RLC examples. The opt-in gate remains R/C-only pending separate
 mixed-state corpus qualification. The [separate R/L/C offline audit](evidence/experimental-mna-rlc-audit-2026-12-30.md)
 checks directly measured native ngspice inductor-current probes on
 five examples; a current-only mutation fails despite a correct output.
+The [frozen inductive corpus](evidence/experimental-mna-rlc-corpus-2026-12-30.md)
+requires five eligible examples and all 18 probes, with separate A/V
+current units and original terminal orientation.
 
 ### Research-informed qualification
 
