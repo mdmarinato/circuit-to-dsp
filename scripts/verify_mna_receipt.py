@@ -17,6 +17,7 @@ from circuit2dsp.second_order import series_rlc_terms
 from circuit2vult.validate import compare_filter,UnverifiedBlock
 from scripts import check_mna_reduction as audit
 from scripts.check_mna_native_render import series_nonimpulse_stimulus
+from scripts.mna_waveform_receipt import validate_peak
 from scripts.mna_frequency_receipt import validate_frequency_receipt,native_identity,bounded,sha
 from scripts.verify_sallen_signed_receipt import (FILES,read_regular,unique_object,invalid_constant,
                                                   require,verify_measurement)
@@ -56,6 +57,9 @@ def verify_kernel_evidence(report,old,source,net_hash,model_kind,impedance):
             and comp.get("waveform_limit_v")==1e-10 and bounded(comp.get("waveform_peak_v"),1e-10)
             and comp.get("state_balance")=={"current_scale_ohms":impedance,"rule":"nearest power of two to sqrt(L/C)"},
             "Series RLC candidate identity, balance or waveform differs.")
+    validate_peak(comp.get("waveform_witness"),comp.get("waveform_peak_v"),unit="V",
+                  samples=audit.SAMPLES,limit=1e-10,
+                  left_sha=report["mna_audit"]["product"]["impulse_js_sha256"])
     non=comp.get("nonimpulse")
     values=series_nonimpulse_stimulus()
     require(type(non) is dict and non.get("passed") is True
@@ -65,6 +69,10 @@ def verify_kernel_evidence(report,old,source,net_hash,model_kind,impedance):
             and bounded(non.get("js_vs_original_peak_v"),1e-10)
             and bounded(non.get("native_vs_js_peak_v"),audit.NATIVE_WAVEFORM_V),
             "Series RLC nonimpulse witness or limits differ.")
+    js=validate_peak(non.get("js_witness"),non.get("js_vs_original_peak_v"),
+                     unit="V",samples=len(values),limit=1e-10)
+    validate_peak(non.get("native_witness"),non.get("native_vs_js_peak_v"),unit="V",
+                  samples=len(values),limit=audit.NATIVE_WAVEFORM_V,right_sha=js["left_sha256"])
     identity=non.get("native_identity")
     native_identity(identity)
     product_native=report["mna_audit"]["product"]["native_float32"]

@@ -33,3 +33,5 @@ from tool failures, check every opted-in option's early format
 and size refusal (including the separate KiCad grammar), reject
 unbounded input reads and preserve default recognition. No
 new graph recognition, hardware, DAW or browser scope is claimed.
+
+The exact detached checkpoint 5353665 (tree 9fc107554fa984809f49436f13bc391edc5730e5, later remote c6ebd33) reproduced all 51 selections: 12 verified publications and 39 correct refusals. Five boundary tests passed. An earlier working-copy run exposed an overly narrow diagnostic classifier and was not counted as qualification.

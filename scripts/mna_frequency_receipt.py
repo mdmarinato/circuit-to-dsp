@@ -8,6 +8,7 @@ import numpy as np
 from circuit2dsp.circuit_graph import to_netlist
 from scripts import check_mna_reduction as audit
 from scripts.check_mna_native_render import HARNESS
+from scripts.mna_waveform_receipt import SCHEMA,waveform_sha,validate_peak
 
 
 def require(value,reason):
@@ -57,7 +58,8 @@ def native_identity(row):
 
 def verify_probe(row,source,*,current,native_float):
     require(type(row) is dict and row.get("passed") is True
-            and row.get("source_sha256")==digest(source.encode()) and sha(row.get("compiled_js_sha256")),
+            and row.get("source_sha256")==digest(source.encode()) and sha(row.get("compiled_js_sha256"))
+            and sha(row.get("impulse_js_sha256")),
             "MNA probe source identity or status differs.")
     points=row.get("frequency_points")
     keys={"unit","reference_re_im","js_re_im"}|({"native_re_im"} if native_float else set())
@@ -84,6 +86,10 @@ def verify_probe(row,source,*,current,native_float):
         require(native.get("passed") is True and other not in native and other_waveform not in native
                 and passed and close_number(native.get(key),peak) and bounded(native.get(waveform),limit),
                 "MNA native per-frequency limits, peak or waveform summary differ.")
+        require(sha(native.get("impulse_native_sha256")),"MNA native waveform hash missing.")
+        validate_peak(native.get("waveform_witness"),native.get(waveform),unit="A/V" if current else "V",
+                      samples=audit.SAMPLES,limit=limit,left_sha=native["impulse_native_sha256"],
+                      right_sha=row["impulse_js_sha256"])
     else:
         require("native_float32" not in row,"Unexpected native MNA evidence.")
     return reference
@@ -112,9 +118,12 @@ def validate_frequency_receipt(row,data,graph,source,*,rlc,native_float):
     require(to_netlist(independent)==normalized,"MNA checked input graph differs.")
     limits={"absolute_v_per_v":audit.ATOL,"relative":audit.RTOL,"product_waveform_abs_v":1e-10,
             **({"absolute_a_per_v":audit.CURRENT_ATOL} if rlc else {})}
+    impulse=np.zeros(audit.SAMPLES);impulse[0]=1.
     require(type(row) is dict and row.get("status")=="passed" and row.get("profile")==("rlc" if rlc else "rc")
             and row.get("scope")== (audit.RLC_SCOPE if rlc else audit.SCOPE)
             and row.get("frequency_points_schema")=="complex-pairs-v1"
+            and row.get("waveform_witness_schema")==SCHEMA
+            and row.get("impulse_stimulus_sha256")==waveform_sha(impulse)
             and row.get("input_sha256")==digest(data)
             and row.get("netlist_sha256")==digest(normalized.encode())
             and row.get("product_source_sha256")==digest(source.encode())
@@ -149,6 +158,16 @@ def validate_frequency_receipt(row,data,graph,source,*,rlc,native_float):
     reference=verify_probe(product,source,current=False,native_float=native_float)
     require(np.array_equal(reference,references["node:out"]),"MNA product/output reference points differ.")
     require(bounded(product.get("waveform_delta_v"),1e-10),"MNA product waveform exceeds limit.")
+    validate_peak(product.get("product_waveform_witness"),product.get("waveform_delta_v"),
+                  unit="V",samples=audit.SAMPLES,limit=1e-10,left_sha=product["impulse_js_sha256"],
+                  right_sha=probes["node:out"]["impulse_js_sha256"])
     require(bounded(product.get("native_product_delta_v"),audit.NATIVE_WAVEFORM_V) if native_float
             else "native_product_delta_v" not in product,"MNA native product waveform exceeds limit.")
+    if native_float:
+        validate_peak(product.get("native_product_witness"),product.get("native_product_delta_v"),
+                      unit="V",samples=audit.SAMPLES,limit=audit.NATIVE_WAVEFORM_V,
+                      left_sha=product["native_float32"]["impulse_native_sha256"],
+                      right_sha=probes["node:out"]["native_float32"]["impulse_native_sha256"])
+    else:
+        require("native_product_witness" not in product,"Unexpected native product witness.")
     return len(probes)

@@ -17,6 +17,7 @@ from circuit2vult.vultgen.linear_kernel import (reduce_independent_capacitors,
                                                reduce_independent_storage, balance_lc_kernel)
 from scripts.report_rc_fidelity import render_filter
 from scripts.check_mna_native_render import render_native, series_nonimpulse_stimulus
+from scripts.mna_waveform_receipt import SCHEMA,waveform_sha,peak_witness
 from scripts.spice_decks import ac_responses
 
 FS = 48000
@@ -154,7 +155,8 @@ def _compare_product(data, graph, model, product, *, rlc=False, native_float=Fal
         points={"unit":"A/V" if current else "V/V","reference_re_im":pairs(reference),
                 "js_re_im":pairs(actual_js)}
         measurement={**compare(actual_js,reference,current=current),"compiled_js_sha256":digest,
-                     "source_sha256":sha256(source.encode()).hexdigest(),"frequency_points":points}
+                     "source_sha256":sha256(source.encode()).hexdigest(),"frequency_points":points,
+                     "impulse_js_sha256":waveform_sha(audio)}
         cpp=None
         if native_float:
             cpp,identity=render_native(source,stimulus)
@@ -172,6 +174,8 @@ def _compare_product(data, graph, model, product, *, rlc=False, native_float=Fal
             points["native_re_im"]=pairs(actual)
             measurement["native_float32"]={**identity,key:float(np.max(abs(actual-reference))),
                                            "waveform_delta_a_per_v" if current else "waveform_delta_v":waveform,
+                                           "impulse_native_sha256":waveform_sha(cpp),
+                                           "waveform_witness":peak_witness(cpp,audio,unit="A/V" if current else "V"),
                                            "passed":native_ok}
             measurement["passed"]=measurement["passed"] and native_ok
         return audio,cpp,measurement
@@ -203,14 +207,17 @@ def _compare_product(data, graph, model, product, *, rlc=False, native_float=Fal
     product_audio,product_cpp,product_match=render(product,native["out"])
     waveform_error=float(np.max(abs(product_audio-output_audio)))
     product_match["waveform_delta_v"]=waveform_error
+    product_match["product_waveform_witness"]=peak_witness(product_audio,output_audio,unit="V")
     if native_float:
         native_delta=float(np.max(abs(product_cpp-output_cpp)))
         product_match["native_product_delta_v"]=native_delta
+        product_match["native_product_witness"]=peak_witness(product_cpp,output_cpp,unit="V")
         product_match["passed"]=product_match["passed"] and native_delta<=NATIVE_WAVEFORM_V
     passed = (all(p["passed"] for p in probes.values()) and product_match["passed"]
               and waveform_error <= 1e-10)
     return {
         "frequency_points_schema":"complex-pairs-v1",
+        "waveform_witness_schema":SCHEMA,"impulse_stimulus_sha256":waveform_sha(stimulus),
         "scope": scope_override or (RLC_SCOPE if rlc else SCOPE), "status": "passed" if passed else "failed",
         "input_sha256": sha256(data).hexdigest(), "netlist_sha256": sha256(deck.encode()).hexdigest(),
         "sample_rate_hz": FS, "impulse_samples": SAMPLES, "frequencies_hz": HZ.tolist(),
@@ -277,12 +284,15 @@ def series_rlc_candidate(data, graph, original_source):
                       "candidate_source_sha256":sha256(candidate.encode()).hexdigest(),
                       "original_js_sha256":original_digest,"candidate_js_sha256":candidate_digest,
                       "waveform_peak_v":error,"waveform_limit_v":1e-10,
+                      "waveform_witness":peak_witness(candidate_audio,original_audio,unit="V"),
                       "state_balance":{"current_scale_ohms":impedance,"rule":"nearest power of two to sqrt(L/C)"},
                       "nonimpulse":{"stimulus_sha256":sha256(values.astype("<f8").tobytes()).hexdigest(),
                                     "samples":len(values),"js_vs_original_peak_v":js_error,
                                     "native_vs_js_peak_v":native_error,"js_limit_v":1e-10,
                                     "native_limit_v":NATIVE_WAVEFORM_V,
                                     "native_identity":identity,
+                                    "js_witness":peak_witness(candidate_step,original_step,unit="V"),
+                                    "native_witness":peak_witness(native_step,candidate_step,unit="V"),
                                     "passed":js_error<=1e-10 and native_error<=NATIVE_WAVEFORM_V},
                       "passed":error<=1e-10 and js_error<=1e-10 and native_error<=NATIVE_WAVEFORM_V}
 
