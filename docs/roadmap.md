@@ -84,7 +84,9 @@ changing or weakening the default product. A [separate explicit candidate
 CLI export](evidence/experimental-mna-series-candidate-cli-2026-12-30.md)
 now requires both original and alternate product gates, waveform
 equivalence and the strict native cross-audit before publishing that
-series RLC MNA source.
+series RLC MNA source. The [varied non-impulse qualification](evidence/experimental-mna-series-variant-qualification-2026-12-30.md)
+checks 15 value/order pairs with seeded noise and step input; two
+miss the stricter native waveform limit and remain unqualified.
 
 ### Research-informed qualification
 
