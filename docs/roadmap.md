@@ -93,6 +93,9 @@ require the non-impulse check for explicitly requested candidates.
 The [exact ideal-feedback MNA constraint](evidence/experimental-mna-ideal-feedback-2026-12-30.md)
 adds a separate voltage-nullator/output-current abstraction and
 qualifies the nominal Sallen-Key example without changing CLI scope.
+The [varied ideal Sallen-Key study](evidence/experimental-mna-sallen-key-qualification-2026-12-30.md)
+finds one of five cases meets the full product/candidate native gate;
+four candidate non-impulse checks pass but the slow corner remains unqualified.
 
 ### Research-informed qualification
 

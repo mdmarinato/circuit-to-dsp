@@ -124,7 +124,8 @@ def compare_checked_product(data, graph, product, *, rlc=False, native_float=Fal
     return _compare_product(data, audited_graph, model, product, rlc=rlc, native_float=native_float)
 
 
-def _compare_product(data, graph, model, product, *, rlc=False, native_float=False):
+def _compare_product(data, graph, model, product, *, rlc=False, native_float=False,
+                     scope_override=None):
     deck = to_netlist(graph)
     nodes = [n for n in graph["nodes"] if n != "0"]
     currents = [branch.name for branch in model.inductor_branches] if rlc else []
@@ -200,7 +201,7 @@ def _compare_product(data, graph, model, product, *, rlc=False, native_float=Fal
     passed = (all(p["passed"] for p in probes.values()) and product_match["passed"]
               and waveform_error <= 1e-10)
     return {
-        "scope": RLC_SCOPE if rlc else SCOPE, "status": "passed" if passed else "failed",
+        "scope": scope_override or (RLC_SCOPE if rlc else SCOPE), "status": "passed" if passed else "failed",
         "input_sha256": sha256(data).hexdigest(), "netlist_sha256": sha256(deck.encode()).hexdigest(),
         "sample_rate_hz": FS, "impulse_samples": SAMPLES, "frequencies_hz": HZ.tolist(),
         "mapped_hz": mapped.tolist(), "limits": {"absolute_v_per_v": ATOL, "relative": RTOL,
