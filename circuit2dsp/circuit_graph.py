@@ -140,6 +140,11 @@ def _outside_circuit_record(value):
             or SPICE_CONDITIONAL.match(value) or SPICE_HIERARCHY.match(value)
             or SPICE_TEMPERATURE.match(value)):
         return True
+    # The simulator accepts option and file-card prefixes even if an
+    # argument is attached to the first token; custom model cards also
+    # have punctuation boundaries. None is surrounding prose.
+    if first.startswith((".opt", ".inc", ".lib")) or re.match(r"\.model\b", first):
+        return True
     if re.fullmatch(r"\.[a-z][a-z0-9_]*",first) or first.startswith(".") and "(" in first:
         return True
     if first=="+":
@@ -254,7 +259,9 @@ def _refuse_model_file(directive, line):
     # ngspice dispatches file cards by the .inc/.lib prefix, not just
     # the canonical spelling (even suffix extensions can resolve files).
     if directive.lower().startswith((".inc", ".lib")):
-        raise ValueError(f"SPICE model file directive ({directive}) on line {line} is unsupported. "
+        # Preserve the directive spelling without echoing an attached filename.
+        spelling = re.match(r"\.[a-z]+", directive, re.I)[0].lower()
+        raise ValueError(f"SPICE model file directive ({spelling}) on line {line} is unsupported. "
                          "Use a supported self-contained model or inspect the original in a SPICE simulator.")
 
 
