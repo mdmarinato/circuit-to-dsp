@@ -43,3 +43,42 @@ The script returns a measured diagnostic report, not a new
 product receipt. The original fixed population, limits and
 qualifications remain unchanged. No new supported DSP topology,
 arbitrary-duration behavior or physical correspondence is implied.
+
+## Complete original and extended trace receipt
+
+The optional `--trace-file` retains all four exact vectors
+(independent reference, ordinary JavaScript, ordered JavaScript
+and native scalar) for each of the 20 graph observations at
+the original and extended lengths. The fixed record order is
+four cases, sorted labels, then 4096 and 16384 samples; all
+samples are little-endian binary64. There are 160 complete
+traces and 13,107,200 bytes, rather than only the 80 prefix
+hash witnesses.
+
+The verifier requires the complete bounded regular artifact
+and report identity. It regenerates the independent reference
+and the exact original and ordered sources, checks native
+binary32 values, re-derives waveform peaks, normalized ratios,
+terminals and all decisions directly from the supplied samples,
+and checks the original prefixes byte-for-byte before accepting
+the long trace. It also optionally compares each original report
+with the prior six-case RC study.
+
+All four original case reports match the checkpoint 55
+nonimpulse records. Static verification reports 80 matching
+prefix traces, the original 12/20 JS and 14/20 native decisions,
+and the extended diagnostic 20/20 for each target. It does not
+promote the original shorter captures.
+
+    python -m scripts.check_mna_ordered_rc_tail --trace-file rc-tail.f64le > rc-tail.json
+    python -m scripts.verify_mna_ordered_rc_tail rc-tail.json --trace-file rc-tail.f64le --prior-rc ordered-rc.json --remeasure
+
+Five focused tests passed, including wrong complete reference,
+native binary32 value, changed waveform/terminal/flag and prefix
+or source identities even if the payload hash is updated.
+The renderer and report remain offline diagnostic software;
+neither artifact is committed, and supplied code is never run.
+
+The explicit local remeasurement regenerated the full report and all
+13,107,200 original/extended artifact bytes exactly. All four
+prior case matches and all 80 verified prefixes remained intact.

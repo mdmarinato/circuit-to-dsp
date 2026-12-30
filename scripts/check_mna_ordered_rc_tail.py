@@ -1,5 +1,8 @@
 """Long passive RC terminal diagnostic; preserve every original trace prefix."""
+import argparse
+from hashlib import sha256
 import json
+from pathlib import Path
 import subprocess
 
 import numpy as np
@@ -18,6 +21,8 @@ EXPECTED_ORIGINAL = {
     "mixed_reverse": "incomplete",
 }
 POPULATION = tuple(case for case in rc.POPULATION if case.name in EXPECTED_ORIGINAL)
+TRACE_WORDS=("reference","ordinary","ordered","native")
+TRACE_FORMAT="case order, sorted probe labels, original 4096 then diagnostic 16384, reference/ordinary/ordered/native, float64 little-endian"
 
 
 def stimulus():
@@ -54,21 +59,25 @@ def verify_prefix(original, extended):
     return len(original["probes"])
 
 
-def evaluate(case):
+def evaluate(case, *, retain=None):
     # Retain the previous raw graph-dependent storage admission guard.
     reduce_independent_storage(rc.active.build(case), "out")
-    original = nonimpulse.evaluate(case)
-    extended = nonimpulse.evaluate(case, values=stimulus(), prefix_samples=ORIGINAL_SAMPLES)
+    short={} if retain is not None else None
+    long={} if retain is not None else None
+    original = nonimpulse.evaluate(case,retain=short)
+    extended = nonimpulse.evaluate(case, values=stimulus(), prefix_samples=ORIGINAL_SAMPLES,retain=long)
     count = verify_prefix(original, extended)
+    if retain is not None:
+        retain.append((case.name,short,long))
     return {"name": case.name, "status": "measured", "prefixes_verified": count,
             "original": original, "extended_diagnostic": extended}
 
 
-def run():
+def run(*,retain=None):
     rows = []
     for case in POPULATION:
         try:
-            rows.append(evaluate(case))
+            rows.append(evaluate(case,retain=retain))
         except (ValueError, OSError, RuntimeError, KeyError, TypeError,
                 subprocess.SubprocessError, np.linalg.LinAlgError) as exc:
             rows.append({"name": case.name, "status": "blocked", "reason": str(exc)})
@@ -79,8 +88,37 @@ def run():
             "cases": rows}
 
 
+def trace_payload(retained):
+    if len(retained)!=len(POPULATION):
+        raise ValueError("Cannot emit a partial RC tail trace population.")
+    chunks=[]
+    for case,(name,short,long) in zip(POPULATION,retained,strict=True):
+        if name!=case.name or short.keys()!=long.keys() or len(short)!=5:
+            raise ValueError("RC tail trace case or probe identity differs.")
+        for label in sorted(short):
+            for rows,samples in ((short,ORIGINAL_SAMPLES),(long,DIAGNOSTIC_SAMPLES)):
+                if set(rows[label])!=set(TRACE_WORDS):
+                    raise ValueError("RC tail trace channel identity differs.")
+                for word in TRACE_WORDS:
+                    values=np.asarray(rows[label][word],dtype="<f8")
+                    if values.shape!=(samples,) or not np.isfinite(values).all():
+                        raise ValueError("Invalid RC tail trace shape or values.")
+                    chunks.append(values.tobytes())
+    return b"".join(chunks)
+
+
 def main():
-    report = run()
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--trace-file",type=Path,help="Optional new original/extended RC trace file")
+    args=parser.parse_args()
+    retained=[] if args.trace_file else None
+    report=run(retain=retained)
+    if retained is not None:
+        payload=trace_payload(retained)
+        with args.trace_file.open("xb") as stream:
+            stream.write(payload)
+        report.update(trace_format=TRACE_FORMAT,trace_payload_bytes=len(payload),
+                      trace_payload_sha256=sha256(payload).hexdigest())
     print(json.dumps(report, indent=2, allow_nan=False))
     raise SystemExit(0 if report["status"] == "measured" else 1)
 

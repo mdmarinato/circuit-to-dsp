@@ -99,7 +99,7 @@ def ratio_witness(actual,reference,*,unit,atol,rtol):
             "actual_sha256":waveform_sha(actual),"reference_sha256":waveform_sha(reference)}
 
 
-def evaluate(case, *, values=None, prefix_samples=None):
+def evaluate(case, *, values=None, prefix_samples=None, retain=None):
     model=active.build(case)
     u=series_nonimpulse_stimulus() if values is None else np.asarray(values,dtype=float)
     if prefix_samples is not None and (type(prefix_samples) is not int or not 1<=prefix_samples<len(u)):
@@ -133,6 +133,8 @@ def evaluate(case, *, values=None, prefix_samples=None):
         ordinary_ok=bool(np.allclose(old,ref,atol=atol,rtol=audit.RTOL) and abs(old[-1])<=1e-10)
         js_ok=bool(np.allclose(js,ref,atol=atol,rtol=audit.RTOL) and abs(js[-1])<=1e-10)
         native_ok=bool(delta["peak_abs"]<=limit and abs(native[-1])<=1e-8)
+        if retain is not None:
+            retain[label]={"reference":ref,"ordinary":old,"ordered":js,"native":native}
         probes[label]={"unit":unit,"ordinary_js_sha256":old_id,"ordered_js_sha256":js_id,
                        "native_identity":identity,"source_sha256":sha256(source.encode()).hexdigest(),
                        "ordinary_source_sha256":sha256(ordinary_source.encode()).hexdigest(),
