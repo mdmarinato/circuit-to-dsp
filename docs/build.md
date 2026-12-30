@@ -111,6 +111,13 @@ See the [candidate scope and receipt](evidence/experimental-mna-series-candidate
 The candidate normalizes its LC states and additionally requires the
 [fixed native non-impulse waveform check](evidence/experimental-mna-lc-balance-2026-12-30.md)
 before publication. The default export and unrelated profiles do not change.
+Verify an MNA audit bundle with the exact profile (rc, rlc, or rlc-kernel):
+
+    python -m scripts.verify_mna_receipt build/rlc-native-candidate --input examples/series_rlc_high_pass.cir --profile rlc-kernel
+
+Optional --remeasure reruns the corresponding software gates. Older
+receipts without complex point witnesses require regeneration;
+see [integrity and remeasurement limits](evidence/mna-bundle-verifier-2026-12-30.md).
 
 For a separately checked *numerical correction* of an ideal unity-gain
 Sallen-Key low-pass, explicitly request the signed observable realization:

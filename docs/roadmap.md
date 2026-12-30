@@ -93,6 +93,9 @@ require the non-impulse check for explicitly requested candidates.
 The [complex-frequency MNA witness](evidence/mna-frequency-witness-2026-12-30.md)
 records typed complex points and reconciles exact probe/source
 identities and existing pointwise limits before opt-in publication.
+The [MNA bundle verifier](evidence/mna-bundle-verifier-2026-12-30.md)
+reconciles the complete RC/RLC/candidate receipt and optional
+local remeasurement; it does not authenticate prior execution.
 The [exact ideal-feedback MNA constraint](evidence/experimental-mna-ideal-feedback-2026-12-30.md)
 adds a separate voltage-nullator/output-current abstraction and
 qualifies the nominal Sallen-Key example without changing CLI scope.

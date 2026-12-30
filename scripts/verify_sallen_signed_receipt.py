@@ -111,8 +111,8 @@ def verify_ac_points(points,errors):
                 "AC aggregate errors disagree with point data.")
 
 
-def verify_measurement(row,source_hash,netlist_hash):
-    require(type(row) is dict and row.get("model")=="sallen_key"
+def verify_measurement(row,source_hash,netlist_hash,*,expected_model="sallen_key"):
+    require(type(row) is dict and row.get("model")==expected_model
             and row.get("sample_rate_hz")==48000
             and row.get("source_sha256")==source_hash
             and row.get("netlist_sha256")==netlist_hash

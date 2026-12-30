@@ -318,10 +318,13 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
                 report["mna_kernel"]["status"]=report["mna_audit"]["status"]
             return report
 
-        from scripts.mna_frequency_receipt import validate_frequency_receipt
+        from scripts.verify_mna_receipt import validate_report
         try:
-            validate_frequency_receipt(report["mna_audit"],data,graph,source,
-                                       rlc=inductive_mna,native_float=mna_kernel_rlc)
+            profile="rlc-kernel" if mna_kernel_rlc else ("rlc" if inductive_mna else "rc")
+            # Reconcile precisely the JSON representation that will be written,
+            # including ordinary NumPy scalar AC points.
+            encoded=json.loads(json.dumps(report,allow_nan=False))
+            validate_report(data,deck.encode(),source.encode(),encoded,profile=profile)
         except (ValueError,TypeError,KeyError,OverflowError) as exc:
             report["mna_audit"].update(status="blocked",reason=str(exc))
             report["status"]="unverified"
