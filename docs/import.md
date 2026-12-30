@@ -56,6 +56,8 @@ D2 0 out DSI
 
 For netlists containing an unknown diode model, bipolar transistor (`Q`), JFET (`J`) or four-terminal MOSFET (`M`), the hosted Studio offers **Download recognized graph**. Supply the device ID, ordered nodes and a model name, for example `D1 out 0 1N4148`. The graph retains pin roles, model names and source locations. Device behavior and model cards are outside the simulation scope, so these uploads cannot be auditioned or exported as Vult.
 
+Text circuit records use ordinary LF, CRLF or CR line endings. Unsupported invisible control and Unicode line/paragraph separators are rejected rather than converted into additional component records. See [text character boundary](evidence/flat-spice-control-boundaries-2026-12-30.md).
+
 Flat SPICE and Markdown netlists accept bounded positive exponent literals
 such as `1e3` ohms and `1E-8` farads, in addition to ordinary engineering
 suffixes. Use a literal between decimal orders −18 and +12, with at most
