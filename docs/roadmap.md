@@ -76,7 +76,11 @@ graphs while retaining the original R/C and default export paths.
 The optional [native float32 corpus cross-audit](evidence/experimental-mna-native-corpus-2026-12-30.md)
 checks all 30 experimental probes and identifies two existing RLC
 product realizations that miss the stricter sample-level criterion;
-that qualification remains incomplete.
+that qualification remains incomplete. The [series-RLC precision
+attribution](evidence/experimental-mna-second-order-precision-2026-12-30.md)
+reproduces the emitted native arithmetic, separates coefficient and
+operation rounding, and qualifies a separate MNA candidate without
+changing or weakening the default product.
 
 ### Research-informed qualification
 
