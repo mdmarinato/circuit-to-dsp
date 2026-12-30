@@ -213,6 +213,10 @@ A [prospective modal holdout](evidence/mna-passive-tail-holdout-2026-12-30.md)
 measures 27 of 30 intended observations, retains the original
 weak-damping guard and explicitly flags 14 estimates beyond
 the finite observed reference capture.
+A [reference-only guarded RLC study](evidence/mna-guarded-rlc-reference-2026-12-30.md)
+checks the original CLI refusals and 6/6 physical-unit observations
+against a 524288-sample independent Decimal reference, without
+qualifying or exporting the guarded circuit.
 A [temporal graph conservation study](evidence/mna-time-conservation-2026-12-30.md)
 checks all paired trapezoidal branch relations across six passive RC/RLC
 fixtures, detects twelve polarity controls, and verifies all 90 recorded
