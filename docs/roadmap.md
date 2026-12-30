@@ -64,7 +64,9 @@ without replacing the existing export gate or changing the default source.
 An [experimental inductor-current reduction](evidence/experimental-mna-inductor-states-2026-12-30.md)
 retains oriented ideal L current states and cross-checks five existing
 RL/RLC examples. The opt-in gate remains R/C-only pending separate
-mixed-state corpus qualification.
+mixed-state corpus qualification. The [separate R/L/C offline audit](evidence/experimental-mna-rlc-audit-2026-12-30.md)
+checks directly measured native ngspice inductor-current probes on
+five examples; a current-only mutation fails despite a correct output.
 
 ### Research-informed qualification
 

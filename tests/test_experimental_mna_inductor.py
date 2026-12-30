@@ -90,13 +90,14 @@ class InductorTests(unittest.TestCase):
                 expected = analytic(name)
                 nodes = tuple(n for n in expected if n not in {"l1", "c1"})
                 native = np.array(ac_responses({"fixture":deck(name)}, MAPPED,
-                                               probes=nodes)["fixture"])
+                                               probes=nodes,current_probes=("l1",))["fixture"])
                 for index, n in enumerate(nodes):
                     actual = response(reduce_independent_storage(m,n))
                     np.testing.assert_allclose(actual, expected[n], atol=1e-12, rtol=1e-10)
                     np.testing.assert_allclose(actual, native[:,index], atol=2e-8, rtol=1e-7)
                 current = response(reduce_independent_storage(m,"l1",probe="inductor"))
                 np.testing.assert_allclose(current, expected["l1"], atol=1e-12, rtol=1e-10)
+                np.testing.assert_allclose(current, native[:,len(nodes)], atol=2e-10, rtol=1e-7)
                 # Inferred independently from the measured node voltages and the
                 # corresponding series resistor or the inductor impedance.
                 node = {n:native[:,index] for index,n in enumerate(nodes)}

@@ -31,12 +31,21 @@ def ac_deck(netlist, title="Linear test circuit", sweep=False, *, opamp=None):
     return "\n".join([*lines, ".end", ""])
 
 
-def ac_responses(variants, frequencies, *, probes=None, opamp=None):
-    """Return OUT by default or all requested node voltages from the same AC solve."""
+def ac_responses(variants, frequencies, *, probes=None, opamp=None, current_probes=()):
+    """Return OUT by default, or node voltages then explicit inductor currents.
+
+    Explicit current probes are positive from the first inductor terminal
+    to the second, as reported by ngspice. No arbitrary vector expressions
+    are accepted, and the existing voltage-only interface is unchanged.
+    """
     nodes = ("out",) if probes is None else tuple(probes)
-    if not nodes or any(not n.isascii() or not n.isalnum() for n in nodes):
-        raise ValueError("Use simple internal AC node names.")
-    vectors = " ".join(f"v({node})" for node in nodes)
+    currents = tuple(current_probes)
+    if (not nodes or any(not n.isascii() or not n.isalnum() for n in nodes)
+            or any(not n.isascii() or not n.isalnum() or not n.lower().startswith("l")
+                   for n in currents)):
+        raise ValueError("Use simple internal AC node and inductor names.")
+    vector_names = [f"v({node})" for node in nodes] + [f"i({name})" for name in currents]
+    vectors = " ".join(vector_names)
     spice = load_spice()
     spice.ngSpice_Init(*([None] * 7))
 
@@ -60,7 +69,7 @@ def ac_responses(variants, frequencies, *, probes=None, opamp=None):
                 command(f"wrdata {result} {vectors}")
                 # wrdata writes a frequency, real and imaginary column per node.
                 fields = list(map(float, result.read_text().split()))
-                if len(fields) != 3 * len(nodes):
+                if len(fields) != 3 * len(vector_names):
                     raise ValueError("Incomplete ngspice response.")
                 values = []
                 for offset in range(0, len(fields), 3):
@@ -68,7 +77,7 @@ def ac_responses(variants, frequencies, *, probes=None, opamp=None):
                     if not math.isclose(actual, frequency, rel_tol=1e-8):
                         raise ValueError("ngspice returned an unexpected frequency")
                     values.append(complex(real, imag))
-                readings.append(values[0] if probes is None else values)
+                readings.append(values[0] if probes is None and not currents else values)
             responses[name] = readings
     return responses
 
