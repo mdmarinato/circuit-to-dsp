@@ -323,8 +323,15 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
             return report
 
         from scripts.verify_mna_receipt import validate_report
+        from scripts.mna_conservation import conservation
+        from scripts.mna_frequency_receipt import validate_frequency_receipt
         try:
             profile="rlc-kernel" if mna_kernel_rlc else ("rlc" if inductive_mna else "rc")
+            validate_frequency_receipt(report["mna_audit"],data,graph,source,
+                                       rlc=inductive_mna,native_float=mna_kernel_rlc)
+            report["mna_audit"]["conservation"]=conservation(graph,report["mna_audit"])
+            if report["mna_audit"]["conservation"]["status"]!="passed":
+                raise ValueError("MNA complex-probe conservation failed.")
             # Reconcile precisely the JSON representation that will be written,
             # including ordinary NumPy scalar AC points.
             encoded=json.loads(json.dumps(report,allow_nan=False))

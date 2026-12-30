@@ -8,6 +8,9 @@ import unittest
 from circuit2vult.automatic import convert
 from scripts.mna_conservation import conservation
 from scripts.verify_mna_receipt import validate_report
+from scripts.mna_frequency_receipt import validate_frequency_receipt
+from scripts import check_mna_reduction as audit
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -45,7 +48,9 @@ class ConservationTests(unittest.TestCase):
         # Each probe's comparison is internally consistent, so this is
         # a falsifier for the new independent graph relation, not the
         # old aggregate or receipt identity gate.
-        self.assertEqual(validate_report(data,deck,source,report,profile="rlc-kernel")[0]["integrity"],"verified")
+        self.assertGreater(validate_frequency_receipt(report["mna_audit"],data,report["graph"],source.decode(),rlc=True,native_float=True),0)
+        with self.assertRaisesRegex(ValueError,"conservation failed"):
+            validate_report(data,deck,source,report,profile="rlc-kernel")
         outcome=conservation(report["graph"],report["mna_audit"])
         self.assertEqual(outcome["status"],"failed")
         self.assertFalse(outcome["targets"]["reference"]["branch_relation_v_per_v"]["inductor:l1"]["passed"])
@@ -56,7 +61,33 @@ class ConservationTests(unittest.TestCase):
         points=report["mna_audit"]["probes"]["capacitor:c1"]["frequency_points"]
         for name in ("reference_re_im","js_re_im"):
             points[name]=[[-a,-b] for a,b in points[name]]
-        self.assertEqual(validate_report(data,deck,source,report,profile="rc")[0]["integrity"],"verified")
+        self.assertGreater(validate_frequency_receipt(report["mna_audit"],data,report["graph"],source.decode(),rlc=False,native_float=False),0)
+        with self.assertRaisesRegex(ValueError,"conservation failed"):
+            validate_report(data,deck,source,report,profile="rc")
         outcome=conservation(report["graph"],report["mna_audit"])
         self.assertEqual(outcome["status"],"failed")
         self.assertFalse(outcome["targets"]["reference"]["branch_relation_v_per_v"]["capacitor:c1"]["passed"])
+
+
+    def test_consistent_sign_mutation_still_blocks_publication(self):
+        path=ROOT/"examples/series_rlc_high_pass.cir"
+        real=audit.compare_checked_product
+        def altered(*args,**kwargs):
+            receipt=real(*args,**kwargs)
+            p=receipt["probes"]["inductor:l1"]["frequency_points"]
+            for name in ("reference_re_im","js_re_im"):
+                p[name]=[[-a,-b] for a,b in p[name]]
+            return receipt
+        out=self.root/"mutated"
+        with patch.object(audit,"compare_checked_product",side_effect=altered):
+            r=convert(path,out,mna_audit_rlc=True)
+        self.assertEqual(r["status"],"unverified")
+        self.assertIn("conservation failed",r["mna_audit"]["reason"])
+        self.assertFalse(out.exists())
+
+    def test_recorded_conservation_summary_cannot_be_replaced(self):
+        data,deck,source,report=self.cases["rc"]
+        report=deepcopy(report)
+        report["mna_audit"]["conservation"]["targets"]["reference"]["kcl_a_per_v"]["out"]["peak_abs"]=0.1
+        with self.assertRaisesRegex(ValueError,"conservation report differs"):
+            validate_report(data,deck,source,report,profile="rc")

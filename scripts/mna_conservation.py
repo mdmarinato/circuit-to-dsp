@@ -1,4 +1,6 @@
 """Offline Kirchhoff/constitutive consistency of recorded complex MNA probes."""
+import math
+
 import numpy as np
 
 from scripts import check_mna_reduction as audit
@@ -104,6 +106,28 @@ def conservation(graph,receipt):
             node_reports[n]=metrics(residual[n],limit)
         results[target]={"kcl_a_per_v":node_reports,"branch_relation_v_per_v":branch_reports,
                          "passed":all(x["passed"] for x in (*node_reports.values(),*branch_reports.values()))}
-    return {"scope":"offline complex-probe conservation; independent product internals not measured",
+    return {"schema":"complex-kcl-v1",
+            "scope":"offline complex-probe conservation; independent product internals not measured",
+            "reference_limits":{"kcl_absolute_a_per_v":audit.CURRENT_ATOL,"branch_absolute_v_per_v":audit.ATOL,
+                                "relative":audit.RTOL},
             "status":"passed" if all(r["passed"] for r in results.values()) else "failed",
             "targets":results}
+
+
+
+def validate_conservation(graph,receipt):
+    """Require a complete recorded and independently recomputed result."""
+    measured=conservation(graph,receipt)
+    require(measured["status"]=="passed","MNA complex-probe conservation failed.")
+    recorded=receipt.get("conservation")
+
+    def same(a,b):
+        if type(b) is dict:
+            return type(a) is dict and a.keys()==b.keys() and all(same(a[k],v) for k,v in b.items())
+        if type(b) is float:
+            return (type(a) in (int,float) and math.isfinite(a)
+                    and math.isclose(a,b,rel_tol=1e-10,abs_tol=1e-15))
+        return type(a) is type(b) and a==b
+
+    require(same(recorded,measured),"Recorded MNA conservation report differs.")
+    return measured

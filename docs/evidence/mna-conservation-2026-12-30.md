@@ -43,3 +43,32 @@ outcomes, a subsequent opt-in receipt gate can require the
 conservation report before publication, separately from the
 unchanged per-probe and waveform checks. No automatic topology
 or product source change is made here.
+
+## Follow-up: gate opt-in publication and receipt verification
+
+Base: 260ae6a7181d1bcf355a1b31f8fb374b23f54926. Require the
+separate complex-kcl-v1 conservation report after the pointwise
+receipt checks, before creating an explicitly requested MNA
+bundle. The original product measurement, independent per-probe
+and waveform gates are unchanged. This is an additional coherence
+check, not a substitution for actual waveform validation.
+
+The local receipt verifier re-derives the complete conservation
+population and numerical metrics from the bound input graph and
+frequency points, requiring matching saved results; it no longer
+accepts the consistently sign-flipped witnesses even when their
+per-probe errors reconcile. Optional remeasurement also requires
+fresh conservation success. Legacy receipts lacking this extra
+witness need regeneration for the current verifier.
+
+Five focused conservation tests include both reversed-point
+controls, forged summary and a real injected-current mutation
+that previously passed pointwise gates but now blocks the opt-in
+publication. The seven bundle-verifier tests remain applicable.
+No default, topology or sample-rate change, hardware capture,
+or claim of cryptographic authenticity.
+
+The complete 51-selection MNA CLI replay after integration again
+matched all expected outcomes (12 verified publications and 39
+scope refusals), and all five conservation plus seven bundle
+verifier tests passed.

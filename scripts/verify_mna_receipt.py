@@ -18,6 +18,7 @@ from circuit2vult.validate import compare_filter,UnverifiedBlock
 from scripts import check_mna_reduction as audit
 from scripts.check_mna_native_render import series_nonimpulse_stimulus
 from scripts.mna_waveform_receipt import validate_peak
+from scripts.mna_conservation import conservation,validate_conservation
 from scripts.mna_frequency_receipt import validate_frequency_receipt,native_identity,bounded,sha
 from scripts.verify_sallen_signed_receipt import (FILES,read_regular,unique_object,invalid_constant,
                                                   require,verify_measurement)
@@ -101,6 +102,7 @@ def validate_report(data,normalized,source,report,*,profile):
     verify_measurement(report.get("measurement"),digest(source),net_hash,expected_model=kind)
     receipt=report.get("mna_audit")
     probes=validate_frequency_receipt(receipt,data,graph,candidate,rlc=rlc,native_float=kernel)
+    validate_conservation(graph,receipt)
     require(receipt["product"]["compiled_js_sha256"]==report["measurement"]["kernel_sha256"],
             "MNA product JS and ordinary AC kernel identities differ.")
     if kernel:
@@ -138,6 +140,7 @@ def verify(directory,input_path,*,profile,remeasure=False):
         fresh=audit.compare_checked_product(data,graph,candidate,rlc=rlc,native_float=kernel)
         fresh["profile"]="rlc" if rlc else "rc"
         validate_frequency_receipt(fresh,data,graph,candidate,rlc=rlc,native_float=kernel)
+        require(conservation(graph,fresh)["status"]=="passed","Remeasured MNA conservation failed.")
         result["remeasurement"]="passed"
     return result
 

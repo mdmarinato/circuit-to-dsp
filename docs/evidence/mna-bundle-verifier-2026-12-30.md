@@ -26,7 +26,7 @@ checks also reconcile the exact pending JSON representation
 before opt-in publication, including original NumPy scalar AC
 point data; a cross-receipt mismatch fails closed.
 
-Legacy receipts without the complex-point and [waveform witness](mna-waveform-witness-2026-12-30.md) schemas are not
+Legacy receipts without the complex-point, [waveform witness](mna-waveform-witness-2026-12-30.md) and [conservation](mna-conservation-2026-12-30.md) schemas are not
 silently accepted: regenerate the explicitly requested profile
 to obtain point witnesses. The static verifier checks consistency
 of recorded evidence, not authentication or original execution.

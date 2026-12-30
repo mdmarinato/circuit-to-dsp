@@ -107,6 +107,9 @@ The [independent complex-probe conservation study](evidence/mna-conservation-202
 checks Kirchhoff and branch relations across all 12 prior eligible
 CLI selections and detects consistently flipped current/voltage
 points even when individual error summaries still match.
+The follow-up requires this graph coherence gate before opt-in
+publication and re-derives the recorded report during local receipt
+verification and optional remeasurement.
 The [exact ideal-feedback MNA constraint](evidence/experimental-mna-ideal-feedback-2026-12-30.md)
 adds a separate voltage-nullator/output-current abstraction and
 qualifies the nominal Sallen-Key example without changing CLI scope.
