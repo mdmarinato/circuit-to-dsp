@@ -35,7 +35,10 @@ The [R/C/V/G MNA checkpoint](evidence/experimental-linear-mna-2026-12-30.md)
 fixes independent voltage-source constraints and verifies an authored
 differential transconductance fixture against closed-form and ngspice
 responses. This is an offline prototype check, not an OTA device model
-or a new supported automatic export profile.
+or a new supported automatic export profile. The [controlled-source
+checkpoint](evidence/experimental-mna-controlled-2026-12-30.md) adds
+independent current and differential voltage-controlled voltage stamps,
+with separate source-column and branch-current ordering checks.
 
 ### Research-informed qualification
 

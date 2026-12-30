@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from circuit2vult.vultgen.linear import LinearCircuitToVult
+from circuit2vult.vultgen.linear import LinearCircuitToVult, LinearComponent
 from scripts.spice_decks import ac_responses
 
 
@@ -107,12 +107,10 @@ class ExperimentalMnaTests(unittest.TestCase):
         )
 
     def test_unsupported_sources_and_duplicate_names_fail_closed(self):
-        for add in (lambda x: x.add_isource("I1", "a", "0", .001),
-                    lambda x: x.add_vcvs("E1", "a", "0", "b", "0", 2.)):
-            circuit = LinearCircuitToVult()
-            add(circuit)
-            with self.assertRaises(NotImplementedError):
-                circuit.build_mna()
+        circuit = LinearCircuitToVult()
+        circuit.components.append(LinearComponent("F1", "F", [0, 0], 2.))
+        with self.assertRaises(NotImplementedError):
+            circuit.build_mna()
         circuit = LinearCircuitToVult()
         circuit.add_vsource("VIN", "a", "0")
         circuit.add_vsource("VIN", "b", "0")

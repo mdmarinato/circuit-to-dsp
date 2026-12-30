@@ -23,10 +23,11 @@ class MNASystem:
     """MNA system C dx/dt + G x = B u, with node voltages then source currents."""
     G: np.ndarray  # Conductance matrix
     C: np.ndarray  # Capacitance matrix
-    B: np.ndarray  # Voltage source matrix
+    B: np.ndarray  # Independent voltage/current input matrix
     node_map: Dict[str, int]  # Node indices by name
-    voltage_sources: List[str]  # Voltage source names
+    voltage_sources: List[str]  # Ordered voltage-defined branch-current names
     capacitor_nodes: List[int]  # Nodes with capacitors to ground
+    input_sources: List[str] = field(default_factory=list)  # Ordered columns of B
 
 
 class LinearCircuitToVult:
@@ -82,7 +83,6 @@ class LinearCircuitToVult:
     def add_vcvs(self, name: str, n_out_p: str, n_out_n: str, 
                  n_ctrl_p: str, n_ctrl_n: str, gain: float):
         """Add a voltage-controlled voltage source."""
-        # A complete MNA model requires an extra constraint.
         self.components.append(LinearComponent(
             name, 'E', 
             [self.get_node_idx(n_out_p), self.get_node_idx(n_out_n),
@@ -107,27 +107,34 @@ class LinearCircuitToVult:
         # The linear model assumes unlimited supply rails.
     
     def build_mna(self) -> MNASystem:
-        """Assemble the experimental R/C/V/G matrices.
+        """Assemble the experimental R/C/V/I/G/E matrices.
 
-        Each independent voltage source is one input column in B. Its
-        current is an extra unknown in G, positive from n1 to n2.
-        Source values are supplied by the caller as u, not baked into B.
+        Independent voltage sources precede independent current sources
+        in the columns of B. Voltage-defined branch currents (independent
+        V, then controlled E) are additional unknowns after node voltages,
+        positive from the first output terminal to the second. Independent
+        source values are supplied by the caller as u, not baked into B.
         Unsupported stamps must not silently disappear from the circuit.
         """
         n_nodes = len(self.node_names) - 1  # Exclude ground.
-        n_vsrc = len(self.v_source_names)
-        if len({name.casefold() for name in self.v_source_names}) != n_vsrc:
-            raise ValueError("Independent voltage source names must be unique.")
-        
-        # One unknown per non-ground node and voltage source.
-        N = n_nodes + n_vsrc
+        current_sources = [part.nome for part in self.components if part.tipo == "I"]
+        controlled_sources = [part.nome for part in self.components if part.tipo == "E"]
+        voltage_sources = self.v_source_names + controlled_sources
+        input_sources = self.v_source_names + current_sources
+        source_names = voltage_sources + current_sources
+        if len({name.casefold() for name in source_names}) != len(source_names):
+            raise ValueError("Source names must be unique.")
+
+        # One unknown per non-ground node and voltage-defined branch.
+        N = n_nodes + len(voltage_sources)
         G = np.zeros((N, N))
         C = np.zeros((N, N))
-        B = np.zeros((N, n_vsrc))
-        
-        # Index voltage sources in B.
-        vsrc_to_idx = {name: i for i, name in enumerate(self.v_source_names)}
-        
+        B = np.zeros((N, len(input_sources)))
+
+        # Separate branch-current rows from independent stimulus columns.
+        vsrc_to_idx = {name: i for i, name in enumerate(voltage_sources)}
+        input_to_idx = {name: i for i, name in enumerate(input_sources)}
+
         for comp in self.components:
             if comp.tipo == 'R':
                 g = comp.valor  # Conductance
@@ -155,15 +162,26 @@ class LinearCircuitToVult:
                 elif n2 != 0:
                     C[n2-1, n2-1] += c
             
-            elif comp.tipo == 'V':
-                n1, n2 = comp.nos
-                vsrc_idx = vsrc_to_idx[comp.nome]
-                row = n_nodes + vsrc_idx
+            elif comp.tipo in {"V", "E"}:
+                n1, n2 = comp.nos[:2]
+                row = n_nodes + vsrc_to_idx[comp.nome]
                 for node, sign in ((n1, 1), (n2, -1)):
                     if node != 0:
                         G[node - 1, row] += sign
                         G[row, node - 1] += sign
-                B[row, vsrc_idx] = 1
+                if comp.tipo == "V":
+                    B[row, input_to_idx[comp.nome]] = 1
+                else:
+                    # V(out+) - V(out-) - gain * (V(ctrl+) - V(ctrl-)) = 0.
+                    for node, sign in zip(comp.nos[2:], (-1, 1)):
+                        if node != 0:
+                            G[row, node - 1] += sign * comp.valor
+
+            elif comp.tipo == "I":
+                # Positive current flowing from n1 into n2 is a sink at n1.
+                for node, sign in zip(comp.nos, (-1, 1)):
+                    if node != 0:
+                        B[node - 1, input_to_idx[comp.nome]] += sign
 
             elif comp.tipo == 'G':  # VCCS
                 gm = comp.valor
@@ -182,8 +200,8 @@ class LinearCircuitToVult:
                     f"Experimental MNA does not implement the {comp.tipo} stamp."
                 )
 
-        return MNASystem(G, C, B, self.node_to_idx.copy(), self.v_source_names.copy(), 
-                         self.state_vars.copy())
+        return MNASystem(G, C, B, self.node_to_idx.copy(), voltage_sources,
+                         self.state_vars.copy(), input_sources)
     
     def discretize_trapezoidal(self, mna: MNASystem) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Return A, A_prev, B_disc where A x[n] = A_prev x[n-1] + B_disc (u[n]+u[n-1])."""
