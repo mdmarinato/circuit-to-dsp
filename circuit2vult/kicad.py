@@ -459,6 +459,39 @@ def check_boundary_passives(root, parts, symbols):
             raise ValueError(f"{ref} needs a corroborated stock two-passive-pin library declaration.")
 
 
+def check_literal_pin_declarations(part, ref, declarations):
+    """Corroborate explicit library/instance evidence before two-pin projection."""
+    # Older typed XML may omit library and instance pin declarations. If
+    # either is present, it must agree with the modeled numbered contacts.
+    diode = ref.startswith("D")
+    bad = False
+    if declarations:
+        blocks = [pins for declaration in declarations for pins in declaration.findall("pins")]
+        entries = [(pin.get("num", ""), pin.get("type", ""), pin.get("name", ""))
+                   for block in blocks for pin in block.findall("pin")]
+        if diode:
+            expected = [("1", "passive", "K"), ("2", "passive", "A")]
+            bad = sorted(entries) != expected
+        else:
+            bad = sorted((number, role) for number, role, _ in entries) != [
+                ("1", "passive"), ("2", "passive")]
+        bad = bad or len(declarations) != 1 or len(blocks) != 1
+    instance = part.findall("units/unit/pins")
+    if instance:
+        numbers = [pin.get("num", "") for block in instance for pin in block.findall("pin")]
+        bad = bad or len(instance) != 1 or sorted(numbers) != ["1", "2"]
+    if bad:
+        detail = (f"{ref} requires KiCad pin 1 (K) and pin 2 (A); the explicit "
+                  "library or instance declaration differs.") if diode else (
+                  f"{ref} requires a matching two-passive-pin library and instance declaration.")
+        raise KiCadConversionBlocked(
+            "unsupported_literal_pins", detail,
+            "Check the source symbol and all declared contacts in KiCad, then re-export the complete circuit. "
+            "Do not omit additional pins to force a two-terminal model.",
+            reference=ref,
+        )
+
+
 def read_kicad(data, *, custom_diodes=None, port_bindings=None):
     root = parse_kicad_xml(data)
     if root.tag != "export" or len(root.findall("design/sheet")) != 1:
@@ -604,6 +637,11 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
             raise ValueError("Passive boundaries support only stock literal R, C and L circuits.")
         reject_boundary_overrides(root)
         check_boundary_passives(root, parts, symbols)
+    else:
+        for part in root.findall("components/comp"):
+            ref = part.get("ref")
+            if ref in parts and ref != rheostat and ref[0] in "RCLD":
+                check_literal_pin_declarations(part, ref, library_parts.get(symbols[ref], ()))
 
     def matches_role(contact, expected):
         pin_type, name = expected
