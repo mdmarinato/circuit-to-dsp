@@ -57,11 +57,20 @@ async function check(browser, target) {
       assert.deepEqual(await circuit(), baseline, name);
       assert.equal(conversions.length, count, name);
     }
+    const hierarchy = clean + '.subckt,unused in out\nR2 out 0 1k\n.ends,unused\n';
+    for (const [name, bytes] of [['hierarchy.cir', hierarchy],
+        ['hierarchy.md', '\x60\x60\x60spice\n' + hierarchy + '\x60\x60\x60\n']]) {
+      await upload(name, bytes);
+      await page.locator('#import-status[data-state=failed],#import-status[data-state=unsupported]').waitFor();
+      assert.match(await status.innerText(), /SPICE hierarchy \(\.subckt\).*verified flat netlist/i);
+      assert.deepEqual(await circuit(), baseline, name);
+      assert.equal(conversions.length, count, name);
+    }
     await upload('next.cir', clean.replace('10k', '12k'));
     await page.locator('#import-status[data-state=recognized]').waitFor();
     assert.notDeepEqual(await circuit(), baseline);
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({browser:browser.version(), target, refusals:7,
+    console.log(JSON.stringify({browser:browser.version(), target, refusals:9,
       preservedCircuit:true, recovery:true}));
   } finally {
     await page.close();

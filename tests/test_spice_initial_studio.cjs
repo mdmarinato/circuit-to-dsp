@@ -70,3 +70,22 @@ test('editor and raw Markdown refuse conditional records before projection', asy
   const comment = base + '\n* .if,(0) is a comment';
   assert.equal(await context.localNetlist({text:async () => comment}, 'text/plain'), comment);
 });
+
+test('editor and raw Markdown reject unused subcircuit definitions', async () => {
+  const fence = '\x60\x60\x60';
+  const block = fence + 'spice\n' + base + '\n' + fence;
+  for (const [card, name] of [
+    ['.subckt unused in out', 'subckt'], ['.subckt,unused in out', 'subckt'],
+    ['.subckt(unused in out)', 'subckt'], ['.subckt"unused in out', 'subckt'],
+    ['.ends,unused', 'ends'], ['.ends)', 'ends'],
+  ]) {
+    const diagnostic = new RegExp('SPICE hierarchy \\(\\.' + name + '\\) on line 3');
+    assert.throws(() => context.parse(base + '\n' + card), diagnostic);
+    await assert.rejects(context.localNetlist({text:async () => base + '\n' + card}, 'text/plain'),
+      diagnostic);
+    await assert.rejects(context.localNetlist({text:async () => block + '\n' + card}, 'text/markdown'),
+      /SPICE hierarchy .* on line 5/);
+  }
+  const comment = base + '\n* .subckt,unused in out';
+  assert.equal(await context.localNetlist({text:async () => comment}, 'text/plain'), comment);
+});
