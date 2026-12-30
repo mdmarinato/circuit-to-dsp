@@ -41,16 +41,20 @@ def evaluate(case,reverse,form):
             report=json.loads((out/"report.json").read_text())
             integrity=verify(out,path,two_word=form)
             valid=(summary["status"]=="passed" and summary["form"]==form
-                   and report["sallen_two_word"]["form"]==form and integrity["integrity"]=="verified")
-            return {**row,"actual":"published" if valid else "invalid_output","passed":bool(valid and expected)}
+                   and report["sallen_two_word"]["form"]==form and integrity["integrity"]=="verified"
+                   and integrity["input_sha256"]==row["input_sha256"])
+            return {**row,"actual":"published" if valid else "invalid_output","passed":bool(valid and expected),
+                    "candidate_source_sha256":integrity["candidate_source_sha256"],
+                    "receipt_integrity":integrity["integrity"]}
         except (OSError,ValueError,KeyError,TypeError) as exc:
             return {**row,"actual":"blocked","passed":False,"reason":str(exc)}
 
 
 def main():
     rows=[evaluate(case,reverse,form) for case,reverse in POPULATION for form in EXPECTED]
-    result={"scope":"explicit CLI high-Q forms, frozen prior/holdout pairs; excluded non-high-Q cases not counted",
-            "excluded":len(EXCLUDED),"cases":rows,"status":"passed" if len(rows)==28 and all(x["passed"] for x in rows) else "incomplete",
+    result={"identity_schema":"input-source-v2",
+            "scope":"explicit CLI high-Q forms, frozen prior/holdout pairs; excluded non-high-Q cases not counted",
+            "excluded":len(EXCLUDED),"population":len(rows),"cases":rows,"status":"passed" if len(rows)==28 and all(x["passed"] for x in rows) else "incomplete",
             "published":sum(x["actual"]=="published" for x in rows),"refused":sum(x["actual"]=="refused" for x in rows)}
     print(json.dumps(result,indent=2,allow_nan=False))
     raise SystemExit(0 if result["status"]=="passed" else 1)

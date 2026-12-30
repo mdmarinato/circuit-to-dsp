@@ -1,4 +1,5 @@
 """Replay every byte-pinned example through three explicit MNA CLI profiles."""
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -52,7 +53,8 @@ def expected_scope_refusal(profile,reason):
 
 
 def evaluate(name,data,profile,selected,probes):
-    row={"name":name,"profile":profile,"expected":"published" if selected else "refused"}
+    row={"name":name,"profile":profile,"input_sha256":sha256(data).hexdigest(),
+         "expected":"published" if selected else "refused"}
     with TemporaryDirectory(prefix="c2d-mna-cli-corpus-") as temp:
         p,out=Path(temp)/name,Path(temp)/"out";p.write_bytes(data)
         call=subprocess.run([sys.executable,str(CLI),str(p),FLAGS[profile],"--out",str(out)],
@@ -70,9 +72,11 @@ def evaluate(name,data,profile,selected,probes):
             report=json.loads((out/"report.json").read_text())
             integrity=verify(out,p,profile=profile)
             good=(result["status"]==report["status"]=="passed" and integrity["integrity"]=="verified"
+                  and integrity["input_sha256"]==row["input_sha256"]
                   and set(report["mna_audit"]["probes"])==set(probes))
             return {**row,"actual":"published" if good else "invalid_output","passed":bool(good and selected),
-                    "probes":integrity["probes"]}
+                    "probes":integrity["probes"],"candidate_source_sha256":integrity["source_sha256"],
+                    "receipt_integrity":integrity["integrity"]}
         except (ValueError,OSError,KeyError,TypeError) as exc:
             return {**row,"actual":"blocked","passed":False,"reason":str(exc)}
 
@@ -80,7 +84,8 @@ def evaluate(name,data,profile,selected,probes):
 def main():
     try:
         rows=[evaluate(*item) for item in population()]
-        result={"scope":"frozen repository examples, actual CLI and explicit verifier",
+        result={"identity_schema":"input-source-v2",
+                "scope":"frozen repository examples, actual CLI and explicit verifier",
                 "status":"passed" if len(rows)==51 and all(r["passed"] for r in rows) else "incomplete",
                 "population":len(rows),"published":sum(r["actual"]=="published" for r in rows),
                 "refused":sum(r["actual"]=="refused" for r in rows),"cases":rows}
