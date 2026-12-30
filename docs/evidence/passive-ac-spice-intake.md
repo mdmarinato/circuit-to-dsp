@@ -150,7 +150,9 @@ declared initial voltage missing. Explicit `.ic` now stops that projection
 with a line number and a recommendation to use a SPICE simulator. This
 also protects the standalone intake and editor; a comment mentioning
 `.ic` is not a directive. Typed, independently validated import profiles
-remain separate.
+remain separate. The [attached record boundary regression](flat-spice-initial-record-2026-12-30.md)
+adds measured punctuation variants and checks standalone Markdown before
+extracting the selected block.
 
 The authored RC control carrying `.ic` is refused by graph, convert,
 analyze, netlist and WDF on both mounts. The

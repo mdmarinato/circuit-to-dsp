@@ -39,6 +39,8 @@ async function check(browser, target) {
     const count = conversions.length;
     for (const [name, bytes] of [['charged.cir', charged],
                                  ['charged.md', '\x60\x60\x60spice\n' + charged + '\x60\x60\x60\n'],
+                                 ['attached.cir', clean + '.ic,v(out)=5\n'],
+                                 ['attached.md', '\x60\x60\x60spice\n' + clean + '.ic(v(out)=5)\n\x60\x60\x60\n'],
                                  ['external.cir', external]]) {
       await upload(name, bytes);
       await page.locator('#import-status[data-state=failed],#import-status[data-state=unsupported]').waitFor();
@@ -50,7 +52,7 @@ async function check(browser, target) {
     await page.locator('#import-status[data-state=recognized]').waitFor();
     assert.notDeepEqual(await circuit(), baseline);
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({browser:browser.version(), target, refusals:3,
+    console.log(JSON.stringify({browser:browser.version(), target, refusals:5,
       preservedCircuit:true, recovery:true}));
   } finally {
     await page.close();

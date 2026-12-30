@@ -848,7 +848,7 @@ function offlineFeedbackMessage(t){
 }
 function initialConditionMessage(t){
   const rows=t.split(/\r\n?|\n/);
-  const index=rows.findIndex(row=>/^\.ic(?:\s|$)/i.test(row.trimStart()));
+  const index=rows.findIndex(row=>/^\.ic(?:$|[\s;,()*\/+\-"])/i.test(row.trimStart()));
   return index<0?'':'SPICE initial conditions (.ic) on line '+(index+1)+
     ' are unsupported. Use a SPICE simulator to preserve the initial state.';
 }
@@ -2204,6 +2204,8 @@ async function localNetlist(file,type){
   if(type===ltspiceAscType)throw Error('LTspice .asc inspection requires the hosted Studio or the local Python app.');
   if(type.startsWith('application/vnd.circuitjs.'))throw Error('CircuitJS generation requires the hosted Studio or the local Python app.');
   const text=(await file.text()).replace(/\r\n?/g,'\n');
+  const initialCondition=initialConditionMessage(text);
+  if(initialCondition)throw Error(initialCondition);
   if(type!=='text/markdown')return text;
   const fence=/^ {0,3}(`{3,}|~{3,})[ \t]*([\w-]*)[^\n]*\n([\s\S]*?)^ {0,3}\1[`~]*[ \t]*$/gm;
   const blocks=[...text.matchAll(fence)].filter(match=>/^(spice|netlist|cir|net)$/i.test(match[2]));
