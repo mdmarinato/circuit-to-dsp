@@ -18,6 +18,15 @@ class LinearComponent:
     modelo: str = ""  # Control parameters such as gain
 
 
+@dataclass(frozen=True)
+class CapacitorBranch:
+    """An oriented, original capacitor branch; node zero is ground."""
+    name: str
+    positive: int
+    negative: int
+    farads: float
+
+
 @dataclass
 class MNASystem:
     """MNA system C dx/dt + G x = B u, with node voltages then source currents."""
@@ -28,6 +37,7 @@ class MNASystem:
     voltage_sources: List[str]  # Ordered voltage-defined branch-current names
     capacitor_nodes: List[int]  # Nodes with capacitors to ground
     input_sources: List[str] = field(default_factory=list)  # Ordered columns of B
+    capacitor_branches: List[CapacitorBranch] = field(default_factory=list)
 
 
 class LinearCircuitToVult:
@@ -200,8 +210,10 @@ class LinearCircuitToVult:
                     f"Experimental MNA does not implement the {comp.tipo} stamp."
                 )
 
+        capacitor_branches = [CapacitorBranch(part.nome, *part.nos, part.valor)
+                              for part in self.components if part.tipo == "C"]
         return MNASystem(G, C, B, self.node_to_idx.copy(), voltage_sources,
-                         self.state_vars.copy(), input_sources)
+                         self.state_vars.copy(), input_sources, capacitor_branches)
     
     def discretize_trapezoidal(self, mna: MNASystem) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
         """Return A, A_prev, B_disc where A x[n] = A_prev x[n-1] + B_disc (u[n]+u[n-1])."""

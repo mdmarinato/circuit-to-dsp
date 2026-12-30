@@ -49,6 +49,9 @@ why checking only the output can miss an internal error. The
 [negative-feedback export cross-check](evidence/experimental-mna-feedback-export-2026-12-30.md)
 verifies the existing finite-amplifier CLI against an independent
 MNA realization for a follower and a loaded inverting stage.
+The [oriented floating-state checkpoint](evidence/experimental-mna-floating-states-2026-12-30.md)
+retains original capacitor branch voltages, detects redundant states
+and cross-checks two existing passive CLI profiles.
 
 ### Research-informed qualification
 
