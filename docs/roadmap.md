@@ -205,6 +205,10 @@ A [longer passive RC terminal diagnostic](evidence/mna-ordered-rc-tail-2026-12-3
 reproduces the original refused and complete controls, verifies all 80
 original trace prefixes, and measures 20/20 ordered JS/native passes
 with appended silence without promoting the shorter qualification.
+An [independent passive modal tail estimate](evidence/mna-passive-tail-envelope-2026-12-30.md)
+reconstructs the finite decay of 40 RC/RLC observations from the
+physical poles and first two zero-tail reference samples; the
+quiet-window estimates are diagnostic, not capture-gate changes.
 A [temporal graph conservation study](evidence/mna-time-conservation-2026-12-30.md)
 checks all paired trapezoidal branch relations across six passive RC/RLC
 fixtures, detects twelve polarity controls, and verifies all 90 recorded
