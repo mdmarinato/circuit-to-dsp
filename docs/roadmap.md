@@ -181,6 +181,10 @@ full remeasurement while preserving incomplete qualification.
 A [continuous amplitude-strata study](evidence/mna-active-amplitude-2026-12-30.md)
 measures 156 ordered observations: 52/52, 49/52 and 46/52 native
 at three levels, with all nine refusals at the scalar binary32 floor.
+The [ordered series RLC study](evidence/mna-ordered-series-2026-12-30.md)
+checks 45 mixed-unit observations across fifteen frozen cases:
+all pass and 44 ordered native maxima reach the scalar floor,
+with the weak-damping guard unchanged.
 The [signed correction bundle verifier](evidence/sallen-signed-receipt-integrity-2026-12-30.md)
 checks exact input/source/netlist and receipt identities, with an
 optional independent local software remeasurement; no authenticity
