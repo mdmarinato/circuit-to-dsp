@@ -112,6 +112,28 @@ The candidate normalizes its LC states and additionally requires the
 [fixed native non-impulse waveform check](evidence/experimental-mna-lc-balance-2026-12-30.md)
 before publication. The default export and unrelated profiles do not change.
 
+For a separately checked *numerical correction* of an ideal unity-gain
+Sallen-Key low-pass, explicitly request the signed observable realization:
+
+```sh
+python circuit2vult/circuit2vult.py examples/sallen_key.cir --signed-sallen-key --out build/sallen-precision
+```
+
+The option is restricted to the existing five-component topology in
+plain text (at most 64 KiB), fixed 48 kHz. The original checked export
+must pass first; the alternate source must then pass the original AC
+comparison, an independent exact-literal decimal reference,
+65,536-frame compiled JS and native C++ float32 waveforms,
+native impulse/tail and wrapper/reset checks. The report binds both
+source identities and the input. No fallback artifact is produced
+when any extra check fails. The correction compares to independent
+references rather than claiming the old rounded source is equivalent.
+This is not an MNA export or a change to an existing MNA equivalence
+gate. It cannot be combined with the MNA, finite op-amp, WDF or
+attenuator options. Some high-Q cases still refuse; the default
+and Studio export remain unchanged. See
+[scope, replay and limits](evidence/sallen-signed-cli-2026-12-30.md).
+
 Use explicit stages for experimental block extraction, including `--end vultgen` for the Monotron reference. The SPICE stage generates a deck. Run `circuit2vult/spice.py` with component JSON, net JSON, a destination deck and `--sim` to request a separate simulation. Missing device libraries or a simulation error can block that step.
 
 ### Finite op-amp gain and bandwidth

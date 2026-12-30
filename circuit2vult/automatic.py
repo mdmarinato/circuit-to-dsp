@@ -119,10 +119,11 @@ def empty_destination(path):
 
 
 def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_header=None, opamp=None,
-            attenuator_input=None, output_load_ohms=None, mna_audit=False, mna_audit_rlc=False, mna_kernel_rlc=False):
+            attenuator_input=None, output_load_ohms=None, mna_audit=False, mna_audit_rlc=False, mna_kernel_rlc=False,
+            signed_sallen_key=False):
     """Keep the measured source, normalized deck and extraction evidence together."""
     original_destination = empty_destination(destination)
-    if sum(map(bool,(mna_audit,mna_audit_rlc,mna_kernel_rlc))) > 1:
+    if sum(map(bool,(mna_audit,mna_audit_rlc,mna_kernel_rlc,signed_sallen_key))) > 1:
         raise ValueError("Choose one experimental MNA audit or candidate profile.")
     inductive_mna = mna_audit_rlc or mna_kernel_rlc
     require_mna = mna_audit or inductive_mna
@@ -130,6 +131,9 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
                         or attenuator_input is not None or output_load_ohms is not None):
         raise ValueError("MNA audit requires fixed passive text export without other model options.")
     boundary = model = None
+    if signed_sallen_key and (wdf or wdf_header is not None or opamp is not None
+                              or attenuator_input is not None or output_load_ohms is not None):
+        raise ValueError("Signed Sallen-Key precision requires ideal text export without other model options.")
     if attenuator_input is not None or output_load_ohms is not None:
         if attenuator_input is None or output_load_ohms is None:
             raise ValueError("Supply both --attenuator-input and --output-load-ohms.")
@@ -150,7 +154,15 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
         graph, model = project_attenuator(boundary, attenuator_input, output_load_ohms)
         kind = "kicad_attenuator" if suffix == ".kicad_sch" else "kicad_xml_attenuator"
     else:
-        data = path.read_bytes()
+        if signed_sallen_key:
+            if path.suffix.lower() in {".pdf",".kicad_sch",".xml",*RASTER_IMAGE_FORMATS}:
+                raise ValueError("Signed Sallen-Key precision supports plain text netlists only.")
+            with path.open("rb") as stream:
+                data=stream.read(65537)
+            if len(data)>65536:
+                raise ValueError("Signed Sallen-Key precision requires a plain text deck up to 64 KiB.")
+        else:
+            data = path.read_bytes()
         digest = sha256(data).hexdigest()
         graph, kind = read_graph(path, data, digest)
     if require_mna:
@@ -161,6 +173,11 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
         if mna_kernel_rlc:
             from circuit2dsp.second_order import series_rlc_terms
             series_rlc_terms(graph)
+    if signed_sallen_key:
+        if kind != "netlist":
+            raise ValueError("Signed Sallen-Key precision supports plain text netlists only.")
+        from scripts.check_sallen_signed_export import signed_scope
+        signed_scope(data,graph)
     comparison = {"status": "not_run"}
     if reference:
         if reference.samefile(path):
@@ -198,6 +215,39 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
         report["native_attenuator"] = boundary
     if not result.passou:
         return report
+
+    if signed_sallen_key:
+        from scripts.check_sallen_signed_export import signed_candidate
+        try:
+            candidate,evidence=signed_candidate(data,graph,source,result.detalhes)
+        except (ValueError,OSError,RuntimeError,subprocess.SubprocessError,UnverifiedBlock) as exc:
+            report["sallen_precision"]={"status":"blocked","reason":str(exc)}
+            report["status"]="unverified"
+            return report
+        if not isinstance(evidence,dict) or type(evidence.get("candidate_passed")) is not bool:
+            report["sallen_precision"]={"status":"blocked","reason":"Malformed candidate receipt."}
+            report["status"]="unverified"
+            return report
+        report["sallen_precision"]={"status":"passed" if evidence["candidate_passed"] else "failed",
+                                    "comparison":evidence,
+                                    "original_analysis":report["analysis"],
+                                    "original_measurement":report["measurement"]}
+        if not evidence["candidate_passed"]:
+            report["status"]="failed"
+            return report
+        measurement=evidence.get("candidate_measurement",{})
+        candidate_hash=sha256(candidate.encode()).hexdigest()
+        if (evidence.get("input_sha256")!=digest or
+                evidence.get("original_source_sha256")!=sha256(source.encode()).hexdigest() or
+                evidence.get("candidate_source_sha256")!=candidate_hash or
+                measurement.get("source_sha256")!=candidate_hash or
+                measurement.get("netlist_sha256")!=sha256(deck.encode()).hexdigest()):
+            report["sallen_precision"].update(status="blocked",reason="Candidate receipt identity differs.")
+            report["status"]="unverified"
+            return report
+        report["analysis"]="ac"
+        report["measurement"]=measurement
+        source=candidate
 
     if mna_kernel_rlc:
         from scripts.check_mna_reduction import series_rlc_candidate
@@ -276,14 +326,16 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
 
 
 def run(path, destination, reference, *, wdf=False, wdf_header=None, opamp=None,
-        attenuator_input=None, output_load_ohms=None, mna_audit=False, mna_audit_rlc=False, mna_kernel_rlc=False):
+        attenuator_input=None, output_load_ohms=None, mna_audit=False, mna_audit_rlc=False, mna_kernel_rlc=False,
+        signed_sallen_key=False):
     try:
         header = wdf_header.read_bytes() if wdf_header is not None else None
         from circuit2dsp.opamp import DominantPole
         model = DominantPole(*opamp) if opamp else None
         report = convert(path, destination, reference, wdf=wdf, wdf_header=header, opamp=model,
                          attenuator_input=attenuator_input, output_load_ohms=output_load_ohms,
-                         mna_audit=mna_audit, mna_audit_rlc=mna_audit_rlc, mna_kernel_rlc=mna_kernel_rlc)
+                         mna_audit=mna_audit, mna_audit_rlc=mna_audit_rlc, mna_kernel_rlc=mna_kernel_rlc,
+                         signed_sallen_key=signed_sallen_key)
     except (ValueError, OSError, UnverifiedBlock) as exc:
         print(json.dumps({"status": "unverified", "reason": str(exc)}))
         return 1
@@ -298,5 +350,7 @@ def run(path, destination, reference, *, wdf=False, wdf_header=None, opamp=None,
         summary["mna_audit_profile"] = report["mna_audit"]["profile"]
     if "mna_kernel" in report:
         summary["mna_kernel"] = report["mna_kernel"]["status"]
+    if "sallen_precision" in report:
+        summary["sallen_precision"] = report["sallen_precision"]["status"]
     print(json.dumps(summary))
     return 0

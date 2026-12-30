@@ -111,6 +111,9 @@ changing the ordinary export.
 The [signed complementary recurrence](evidence/sallen-signed-migration-2026-12-30.md)
 recovers all 18 prior cases but passes only 6/10 prospective
 holdouts, identifying the remaining high-Q native limitation.
+The [explicit signed correction CLI](evidence/sallen-signed-cli-2026-12-30.md)
+prevents unqualified publication per input, while retaining the
+ordinary source and every existing MNA gate.
 
 ### Research-informed qualification
 

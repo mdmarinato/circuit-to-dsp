@@ -144,7 +144,9 @@ def native_context_receipt(source):
         filter_size,process_size=map(int,subprocess.check_output(
             ["./measure"],cwd=folder,text=True,timeout=10).split())
         return {"filter_context_bytes":filter_size,"process_context_bytes":process_size,
-                "wrapper_passed":True,"harness_sha256":sha256(NATIVE_WRAPPER.encode()).hexdigest()}
+                "wrapper_passed":True,"harness_sha256":sha256(NATIVE_WRAPPER.encode()).hexdigest(),
+                "generated_cpp_sha256":sha256((folder/"circuit.cpp").read_bytes()).hexdigest(),
+                "generated_header_sha256":sha256((folder/"circuit.h").read_bytes()).hexdigest()}
 
 
 def baseline(data,graph):
@@ -190,7 +192,11 @@ def evaluate(case,*,reverse=False,source_factory=None):
 
 def qualify_candidate(case,data,graph,old,row,*,source_factory=experimental_sallen_key_delta_source):
     source=source_factory(graph)
-    gate=compare_filter(row["name"],data.decode(),source)
+    normalized=to_netlist(graph)
+    gate=compare_filter(row["name"],normalized,source)
+    if (gate.detalhes.get("source_sha256")!=sha256(source.encode()).hexdigest() or
+            gate.detalhes.get("netlist_sha256")!=sha256(normalized.encode()).hexdigest()):
+        raise ValueError("Candidate comparison source or netlist identity differs.")
     values=migration_stimulus()
     reference=decimal_reference(case,values)
     check=decimal_reference(case,values,96)
@@ -234,10 +240,17 @@ def qualify_candidate(case,data,graph,old,row,*,source_factory=experimental_sall
             and np.allclose(basis@impulse_cpp,proxy,atol=NATIVE_VOLTAGE_ATOL,rtol=NATIVE_RTOL))
     original_wrapper=native_context_receipt(old)
     candidate_wrapper=native_context_receipt(source)
+    for wrapper,target in ((original_wrapper,old_identity),(candidate_wrapper,identity)):
+        if any(wrapper[k]!=target[k] for k in ("generated_cpp_sha256","generated_header_sha256")):
+            raise ValueError("Native process wrapper source identity differs from waveform.")
     return {**row,"status":"passed" if result else "failed","candidate_passed":bool(result),
             "ordinary_candidate_gate":bool(gate.passou),"metrics":metrics,
             "old_native_identity":old_identity,"candidate_native_identity":identity,
             "candidate_js_sha256":js_hash,"impulse_samples":len(impulse),
+            "candidate_source_sha256":sha256(source.encode()).hexdigest(),
+            "original_source_sha256":sha256(old.encode()).hexdigest(),
+            "stimulus_sha256":sha256(values.astype("<f8").tobytes()).hexdigest(),
+            "candidate_measurement":gate.detalhes,
             "original_context_bytes":original_wrapper["filter_context_bytes"],
             "candidate_context_bytes":candidate_wrapper["filter_context_bytes"],
             "original_wrapper":original_wrapper,"candidate_wrapper":candidate_wrapper}
