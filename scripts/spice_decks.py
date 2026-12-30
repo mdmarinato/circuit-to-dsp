@@ -1,7 +1,9 @@
 """Generate reproducible SPICE decks for the circuit2vult comparison benches."""
 
 import argparse
+import json
 import math
+import subprocess
 from pathlib import Path
 import sys
 import tempfile
@@ -51,45 +53,38 @@ def ac_responses(variants, frequencies, *, probes=None, opamp=None, current_prob
             or len({n.casefold() for n in (*currents,*voltage_currents)})!=len(currents)+len(voltage_currents)):
         raise ValueError("Use distinct simple AC node, inductor and explicit voltage-branch names.")
     vector_names = [f"v({node})" for node in nodes] + [f"i({name})" for name in (*currents,*voltage_currents)]
-    vectors = " ".join(vector_names)
-    spice = load_spice()
-    spice.ngSpice_Init(*([None] * 7))
-
-    def command(text):
-        if spice.ngSpice_Command(text.encode()):
-            raise RuntimeError(f"ngspice command failed: {text}")
-
-    # ngspice keeps wrdata settings across repeated ngSpice_Init calls.
-    command("unset wr_singlescale")
-    # Use explicit near-binary64 decimal precision: the default
-    # wrdata precision can lose enough voltage digits to corrupt
-    # high-frequency constitutive/KCL residuals. ngspice retains
-    # settings between calls, so set this on every AC run.
-    command("set numdgt=16")
-    responses = {}
-    with tempfile.TemporaryDirectory() as tmp:
-        circuit = Path(tmp) / "branch.cir"
-        result = Path(tmp) / "response.txt"
-        for name, netlist in variants.items():
-            circuit.write_text(ac_deck(netlist, opamp=opamp))
-            command(f"source {circuit}")
-            readings = []
-            for frequency in frequencies:
-                command(f"ac lin 1 {frequency:.12g} {frequency:.12g}")
-                result.unlink(missing_ok=True)
-                command(f"wrdata {result} {vectors}")
-                # wrdata writes a frequency, real and imaginary column per node.
-                fields = list(map(float, result.read_text().split()))
-                if len(fields) != 3 * len(vector_names):
-                    raise ValueError("Incomplete ngspice response.")
-                values = []
-                for offset in range(0, len(fields), 3):
-                    actual, real, imag = fields[offset:offset + 3]
-                    if not math.isclose(actual, frequency, rel_tol=1e-8):
-                        raise ValueError("ngspice returned an unexpected frequency")
-                    values.append(complex(real, imag))
+    # ngspice options can survive loading the next circuit in a shared
+    # library (e.g. CSHUNT). Run every reference deck in a fresh worker
+    # instead of trying to reset an incomplete list of global settings.
+    frequencies=[float(f) for f in frequencies]
+    if not frequencies or not all(math.isfinite(f) and f>0 for f in frequencies):
+        raise ValueError("AC frequencies must be finite and positive.")
+    responses={}
+    root=Path(__file__).resolve().parents[1]
+    for name,netlist in variants.items():
+        request={"deck":ac_deck(netlist,opamp=opamp),"frequencies":frequencies,"vectors":vector_names}
+        try:
+            result=subprocess.run([sys.executable,"-m","scripts.spice_ac_worker"],
+                                  input=json.dumps(request,allow_nan=False),text=True,capture_output=True,
+                                  cwd=root,check=True,timeout=120)
+        except subprocess.SubprocessError as exc:
+            raise ValueError("Isolated ngspice AC reference failed.") from exc
+        try:
+            raw=json.loads(result.stdout)
+            if type(raw) is not list or len(raw)!=len(frequencies):
+                raise ValueError("Incomplete isolated ngspice response.")
+            readings=[]
+            for row in raw:
+                if (type(row) is not list or len(row)!=len(vector_names)
+                        or any(type(pair) is not list or len(pair)!=2
+                               or any(type(v) not in (int,float) or not math.isfinite(v) for v in pair)
+                               for pair in row)):
+                    raise ValueError("Malformed isolated ngspice response.")
+                values=[complex(*pair) for pair in row]
                 readings.append(values[0] if probes is None and not currents and not voltage_currents else values)
-            responses[name] = readings
+        except (ValueError,TypeError,OverflowError) as exc:
+            raise ValueError("Incomplete isolated ngspice response.") from exc
+        responses[name]=readings
     return responses
 
 

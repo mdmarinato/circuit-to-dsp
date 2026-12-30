@@ -51,6 +51,7 @@ Run `python scripts/compare_coupled.py fixtures/solver/floating_bridge.cir --out
 Run `make fidelity-report` for electrical measurements only. The default output is `build/rc-fidelity.json`. It measures 10 kΩ and 100 nF RC low-pass and high-pass filters at 48 kHz. It includes analytical responses, compiled Vult, and ngspice at nominal and bilinear-mapped frequencies. A 1% resistance mutation verifies that the comparison detects an implementation change. [Studio upload audit](testing.md#studio-upload-audit)
 
 The CI runs the same `make verify` command. It checks the tracked lab in memory and writes the scan report to `build/degraded-scans.json` by default. Set `SCAN_REPORT` to use a different path.
+For AC verification, each reference deck is measured in a separate ngspice worker process so simulator options cannot leak from a previous circuit. See [AC isolation evidence](evidence/spice-ac-isolation-2026-12-30.md).
 
 In restricted build environments with a read-only home directory,
 KiCad and Fontconfig may fail before evaluating a fixture. Run
