@@ -198,6 +198,10 @@ An [ordered two-capacitor RC study](evidence/mna-ordered-rc-2026-12-30.md)
 recovers two native impulse failures (30/30), with independent
 ngspice and all-node conservation; slower nonimpulse cases retain
 the unchanged terminal gate.
+A [temporal graph conservation study](evidence/mna-time-conservation-2026-12-30.md)
+checks all paired trapezoidal branch relations across six passive RC/RLC
+fixtures, detects twelve polarity controls, and verifies all 90 recorded
+full sample traces without overriding individual tail refusals.
 The [signed correction bundle verifier](evidence/sallen-signed-receipt-integrity-2026-12-30.md)
 checks exact input/source/netlist and receipt identities, with an
 optional independent local software remeasurement; no authenticity
