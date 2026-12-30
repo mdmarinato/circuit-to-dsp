@@ -167,6 +167,16 @@ class KiCadHierarchyRequired(ValueError):
     """A populated hierarchy must not reach single-sheet model projection."""
 
 
+def validate_net_codes(nets):
+    """Reject contradictory explicit net identities; permit older uncoded XML."""
+    codes = [net.get("code") for net in nets]
+    if not any(code is not None for code in codes):
+        return
+    if (any(code is None or not re.fullmatch(r"[1-9][0-9]{0,9}", code) for code in codes)
+            or len(set(codes)) != len(codes)):
+        raise ValueError("Missing, invalid or duplicate KiCad net code. Re-export the complete netlist.")
+
+
 def inspect_kicad_xml(data):
     """Count declared native contacts without inferring supported DSP models."""
     root = parse_kicad_xml(data)
@@ -190,6 +200,7 @@ def inspect_kicad_xml(data):
         )
     if len(sheets) != 1:
         raise KiCadHierarchyRequired("Expected a single-sheet KiCad XML netlist.")
+    validate_net_codes(root.findall("nets/net"))
     refs, names, pins = set(), set(), set()
     for part in root.findall("components/comp"):
         ref = part.get("ref", "")
@@ -499,6 +510,7 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
 
     if len(root.findall("components")) != 1 or len(root.findall("nets")) != 1:
         raise ValueError("Expected one KiCad component list and one net list.")
+    validate_net_codes(root.findall("nets/net"))
     lib_pins = {}
     library_parts = {}
     for symbol in root.findall("libparts/libpart"):
