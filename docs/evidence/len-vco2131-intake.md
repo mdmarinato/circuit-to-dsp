@@ -60,3 +60,28 @@ one-sided contacts; these are logical pin comparisons, not copper.
 Seven altered critical contact controls were all refused.
 [Contact ledger receipt](../../database/source-revision-audits/len-vco2131-topology-510.json).
 No source repair or claimed oscillator model.
+
+## Primary SSI2131 documentation boundaries (checkpoint 511)
+
+The pinned [manufacturer datasheet Rev. 2.0 January 2021](https://soundsemiconductor.com/downloads/ssi2131datasheet.pdf)
+has SHA-256 996c9c19edbc3bc915914c5f3c4aa8ed01ad415c9e05455996c6f6cfa1e8c77b.
+The 16-pin connection table matches the [literal source pin roles](../../database/source-revision-audits/len-vco2131-parts-511.json)
+and expressly distinguishes ground-referenced pitch and linear current
+inputs from the tracking current output, timing capacitor and VREF.
+The source grounds hard sync and uses capacitor-coupled soft sync.
+The pin table has no sine output or TIME REVERSE pin; stray references
+in datasheet prose are not used to invent absent contacts.
+
+The manufacturer's nominal 270 Ω/10 nF bandwidth compensation supports
+the original displayed 270 Ω and 10 nF values, not an installed-part
+claim; the original R29 part code still identifies 470 Ω. The source
+uses the recommended 3.9 nF timing capacitor and a nominal 2.5 V reference.
+With ideal ground-referenced inputs, nominal R28 499 kΩ yields about
+5.010 µA linear current; R17 100 kΩ yields 10 µA/V pitch current.
+The manufacturer's approximate 4.717 scale-current ratio gives
+47.17 µA at 10 µA/octave. The source's ideal 47 kΩ plus 0–5 kΩ trim
+spans roughly 48.08–53.19 µA from nominal 2.5 V. That difference is an
+approximation and an unresolved calibration boundary, not a physical
+tracking failure. The internal exponential current is unmeasured;
+the published triangle-frequency formula cannot supply it. No fitted
+SSI2131 model, installed part or physical qualification.
