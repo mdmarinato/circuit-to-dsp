@@ -2822,6 +2822,9 @@ function showNativeTopology(topology,bindings,markers){
   const roles=bindings?' · Input '+bindings.in+' · Output '+bindings.out+' · Return '+bindings.return:'';
   summary.textContent='KiCad XML · '+components+' components · '+nets+' nets · '+pin_contacts+' pin contacts'+roles;
   summary.textContent+=' · Simulation exclusions may be absent from KiCad XML. Verify the intended circuit variant against the SPICE export.';
+  if(topology.scope==='hierarchical_topology_only')
+    summary.textContent+=' · '+topology.declared_pin_contacts+' declared contacts; '+
+      topology.absent_declared_pin_contacts+' absent from net rows. Original source inventory not verified.';
   if(markers?.length)summary.textContent+=' · Explicit unloaded markers: '+markers.join('; ')+
     '. This model does not include an attached cable, probe or load. No hardware measurement.';
   summary.hidden=false;
@@ -3058,12 +3061,14 @@ async function openFile(file){
       const sourceHash=await digest(await file.arrayBuffer());
       if(version!==uploadVersion || request.signal.aborted)return;
       const counts=[topology.sheets,topology.components,topology.nets,topology.pin_contacts,
-        topology.cross_instance_net_count];
+        topology.cross_instance_net_count,topology.declared_pin_contacts,topology.absent_declared_pin_contacts];
       if(type!==kicadXmlType || sourceHash!==topology.source_sha256 ||
          Object.keys(model).length!==2 || typeof model.message!=='string' ||
          counts.some(count=>!Number.isSafeInteger(count)||count<0) ||
          topology.sheets<2 || topology.components<1 || topology.nets<1 ||
-         topology.pin_contacts<topology.nets || topology.cross_instance_net_count>topology.nets)
+         topology.pin_contacts<topology.nets || topology.cross_instance_net_count>topology.nets ||
+         topology.original_inventory_verified!==false ||
+         topology.declared_pin_contacts-topology.pin_contacts!==topology.absent_declared_pin_contacts)
         throw Error('The KiCad hierarchy inspection did not match the uploaded file.');
       showNativeTopology(topology);
       setImportState('inspected',model.message);

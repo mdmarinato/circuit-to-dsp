@@ -95,3 +95,14 @@ absent, respectively. The inventory gate rejected all three before export.
 [Measured receipts](../database/source-revision-audits/bleepsound-183.json).
 This verifies the source-file inventory and exported declarations only; no
 CD40106 oscillator timing or physical equivalence is claimed.
+
+Studio's live XML inspection now reports the declared pin count and the
+number of those contacts absent from the uploaded XML's net rows. It always
+states that original source inventory is unverified; a complete-looking XML
+cannot establish whether a sibling schematic was omitted. Both HTTP mounts
+were exercised with the six actual full and omitted-child Maximus/BleepSound
+exports (12 requests): all counts matched the above controlled receipts,
+and none returned a DSP model. Maximus's omitted-child control has zero
+absent declared contacts, which reproduces why inspecting XML alone cannot
+clear the inventory gate. The client refuses inconsistent counts and any
+claim that this XML-only endpoint verified the original inventory.

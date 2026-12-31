@@ -69,7 +69,7 @@ def _component_binding(part, paths, allow_mounting_hole):
     return path, resolved
 
 
-def inspect_hierarchy(data):
+def _inspect_hierarchy(data):
     if not 0 < len(data) <= _LIMIT:
         raise ValueError("Use KiCad XML up to 10 MiB.")
     root = parse_kicad_xml(data)
@@ -109,7 +109,7 @@ def inspect_hierarchy(data):
         if not contacts:
             raise ValueError("Empty declared net.")
         rows.append({"code": code, "name": name, "cross_instance": len(instances) > 1, "contacts": contacts})
-    return {"scope": "hierarchical_topology_only", "source_sha256": sha256(data).hexdigest(),
+    topology = {"scope": "hierarchical_topology_only", "source_sha256": sha256(data).hexdigest(),
             "sheets": [{"id": i, "display_name": n} for i, n in paths.items()],
             "components": len(refs),
             "component_instances": [{"ref": ref, "sheet_id": path} for ref, path, _ in refs.values()],
@@ -117,22 +117,24 @@ def inspect_hierarchy(data):
             "repeated_net_name_groups": sum(n > 1 for n in Counter(x["name"] for x in rows).values())}
 
 
-def audit_hierarchy_contact_coverage(data):
+    declared = {(ref, pin) for ref, _, pins in refs.values() for pin in pins}
+    return topology, declared, used
+
+
+def inspect_hierarchy(data):
+    return _inspect_hierarchy(data)[0]
+
+
+def inspect_hierarchy_with_coverage(data):
     """Count declared active-unit contact identities absent from the net rows.
 
     The graph inspector validates all present contacts first. An absent pin
     could be intentionally unconnected, omitted by export, or lost wiring;
     this audit never infers that distinction or certifies the physical source.
     """
-    topology = inspect_hierarchy(data)
-    root = parse_kicad_xml(data)
-    declared = {(part.get("ref"), pin.get("num"))
-                for part in root.findall("components/comp")
-                for pin in part.findall("units/unit/pins/pin")}
-    observed = {(row["ref"], row["pin"]) for net in topology["nets"]
-                for row in net["contacts"]}
+    topology, declared, observed = _inspect_hierarchy(data)
     missing = sorted(declared - observed)
-    return {
+    return topology, {
         "scope": "hierarchical_declared_contact_coverage_only",
         "source_sha256": topology["source_sha256"],
         "sheet_count": len(topology["sheets"]),
@@ -146,6 +148,10 @@ def audit_hierarchy_contact_coverage(data):
         "source_certified": False,
         "physical_fidelity": "not_run",
     }
+
+
+def audit_hierarchy_contact_coverage(data):
+    return inspect_hierarchy_with_coverage(data)[1]
 
 
 def main():

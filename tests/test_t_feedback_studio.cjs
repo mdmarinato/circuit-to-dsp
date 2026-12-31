@@ -102,9 +102,15 @@ for (const mount of ['', '/circuit2vult']) {
 
   test((mount || '/') + ' native hierarchy reports counts and refuses mixed or stale replies', async () => {
     const report = {native_topology: {scope:'hierarchical_topology_only', source_sha256:'0'.repeat(64),
-      sheets:4, components:127, nets:93, pin_contacts:375, cross_instance_net_count:9},
+      sheets:4, components:127, nets:93, pin_contacts:375, cross_instance_net_count:9,
+      declared_pin_contacts:375, absent_declared_pin_contacts:0, original_inventory_verified:false},
       message:'The previous circuit remains active.'};
-    for (const [reply, expected] of [[report,'inspected'], [{...report,netlist:'do not load'},'failed'],
+    const partial = {...report,native_topology:{...report.native_topology,
+      pin_contacts:313,declared_pin_contacts:335,absent_declared_pin_contacts:22}};
+    for (const [reply, expected] of [[report,'inspected'], [partial,'inspected'],
+      [{...report,native_topology:{...report.native_topology,original_inventory_verified:true}},'failed'],
+      [{...partial,native_topology:{...partial.native_topology,absent_declared_pin_contacts:0}},'failed'],
+      [{...report,netlist:'do not load'},'failed'],
       [{...report,native_topology:{...report.native_topology,source_sha256:'1'.repeat(64)}},'failed']]) {
       const h = harness(mount, reply, 200, true);
       await h.open();
@@ -112,7 +118,11 @@ for (const mount of ['', '/circuit2vult']) {
       assert.deepEqual(h.calls(), {loads:0, exportRequests:0, directExports:0});
       assert.equal(h.$('#import-status').dataset.state, expected);
       assert.equal(h.$('#save-graph').hidden, true);
-      if (expected==='inspected') assert.match(h.$('#import-native-topology').textContent, /375 pin contacts/);
+      if (expected==='inspected') {
+        assert.match(h.$('#import-native-topology').textContent, /Original source inventory not verified/);
+        assert.match(h.$('#import-native-topology').textContent,
+          reply===partial ? /22 absent from net rows/ : /375 pin contacts/);
+      }
     }
   });
 
