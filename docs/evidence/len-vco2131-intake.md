@@ -141,3 +141,19 @@ outputs agree within the 10 mV diagnostic threshold; worst deviation
 [Receipt](../../database/source-revision-audits/len-vco2131-output-dc-514.json).
 Neither chip output nor logic thresholds, reference loading, dynamic
 response or complete hardware equivalence are certified.
+
+## Forced small-signal output AC (checkpoint 515)
+
+The [isolated output AC diagnostic](../../scripts/check_len_vco2131_output_ac.py)
+uses the same independent forced-port topology, offset, ideal reference
+and rails as CP514. The raw vendor macro execution is refused; the
+pinned translated TL074 produces actual finite-bandwidth AC responses
+at ten frequencies from 20 Hz to 60 kHz. Under the pre-existing
+0.1 dB / 2° complex-response limits, all 96 observations at 20 Hz
+through 20 kHz pass across four outputs and three loads. All 24
+separate 40/60 kHz observations fail the phase limit, with worst
+phase error 5.067° and maximum magnitude error 0.027 dB. These
+failures are retained; no claim of a full-bandwidth ideal output.
+[Receipt](../../database/source-revision-audits/len-vco2131-output-ac-515.json).
+Neither internal SSI2131 waveforms nor SN74HCS74 output behavior
+are simulated by this forced-port circuit.
