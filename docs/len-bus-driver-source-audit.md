@@ -202,3 +202,11 @@ the prior two-output default and signed-zero numeric serialization. Actual
 runtime tests check open loaded-zero versus closed alias, all six separate
 peak/RMS and output columns, and refuse a reordered or incorrect observation
 header. Attenuverter regression and HTTP asset gate pass after helper update.
+
+## Checkpoint 343
+
+Generate exact per-choice local static JS evidence from CP341 receipt with
+source/JS identities, active/idle counts and finite errors or null gain/phase
+for idle-only cases. Selector admission refuses changed identities, gains
+or missing evidence, or false expansion of actual power/interaction/hardware
+qualification. Mandatory Studio build check verifies generated evidence.

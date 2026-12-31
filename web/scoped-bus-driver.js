@@ -33,13 +33,33 @@
    }
    return items;
  }
+ function validateRuntime(items,bank,receipt){
+   if(!(items instanceof Map)||items.size!==32||!bank||bank.rate!==48000||bank.factor!==8||
+      !bank.profiles||Object.keys(bank.profiles).length!==32||!receipt||
+      receipt.scope!=='actual_static_js_bus_driver_independent_translated_signal_only'||
+      receipt.receipt_sha256!=='a04bbf541aaa359676ca9c29a213ac73a229d36d87fdf22e01d6c8db2ce1bdda'||
+      receipt.whole_circuit_DSP_qualified!==false||receipt.actual_power_qualified!==false||receipt.bus_interaction_qualified!==false||
+      receipt.physical_fidelity!=='not_run'||!receipt.profiles||Object.keys(receipt.profiles).length!==32)
+        throw Error('Exact local runtime evidence unavailable.');
+   const out=new Map();
+   for(const [id,item] of items){
+     const k=bank.profiles[id],e=receipt.profiles[id];
+     if(!k||typeof k.create!=='function'||!e||!/^[a-f0-9]{64}$/.test(e.source_sha256)||!/^[a-f0-9]{64}$/.test(e.js_sha256)||
+        e.source_sha256!==k.sourceSha256||e.js_sha256!==k.jsSha256||e.active_total!==item.active||e.idle_total!==24-item.active||
+        (item.active===0?(e.max_gain_error_db!==null||e.max_phase_error_deg!==null):
+         !(bounded(e.max_gain_error_db,.001)&&bounded(e.max_phase_error_deg,.05)))||!bounded(e.max_idle_v_per_unit,1e-8))
+       throw Error('Exact local runtime identity or gate differs.');
+     out.set(id,e);
+   }
+   return out;
+ }
  function commands(id){
    const v=allowed.get(id);if(!v)throw Error('Unknown fixed choice.');
    const args=' --rail '+v.rail+' --jacks '+v.mask.map(Number).join(' ')+' --switch '+Number(v.closed)+' --source-ohm '+v.rs;
    return {export:'python scripts/export_scoped_bus_driver.py'+args+' --out build/bus-driver-reference',
            run:'python scripts/run_scoped_bus_driver.py'+args+' --rate 48000 --input build/input.csv --out build/bus-driver-run'};
  }
- if(typeof module!=='undefined'&&module.exports)module.exports={validate,commands};
+ if(typeof module!=='undefined'&&module.exports)module.exports={validate,validateRuntime,commands};
  if(typeof window==='undefined')return;
  const byId=id=>document.getElementById(id),selectors=['bus-rail','bus-cv','bus-gate','bus-switch','bus-source'].map(byId);
  const status=byId('bus-status'),evidence=byId('bus-evidence'),link=byId('bus-download');

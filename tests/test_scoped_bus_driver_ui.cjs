@@ -13,3 +13,13 @@ test('missing, duplicated, relabeled, invented active or power qualification ref
   d=>d.profiles[0].bench_load_ohm.buscv=0,d=>d.profiles[0].switch_closed=true,d=>d.profiles[1]=d.profiles[0],d=>d.source_archive_sha256='0'.repeat(64)];
  for(const mutate of mutations){const copy=structuredClone(data);mutate(copy);assert.throws(()=>validate(copy));}
 });
+test('exact local JS identity and independent analog evidence for all 32 conditions',()=>{
+ const {validateRuntime}=require('../web/scoped-bus-driver.js');
+ require('../web/scoped-bus-driver-kernels.js');require('../web/scoped-bus-driver-runtime-evidence.js');
+ const items=validate(data),bank=globalThis.scopedBusDriverKernelBank,e=globalThis.scopedBusDriverRuntimeEvidence;
+ assert.equal(validateRuntime(items,bank,e).size,32);
+ for(const mutate of [v=>v.actual_power_qualified=true,v=>v.bus_interaction_qualified=true,v=>v.profiles['bus-driver-12-00-0-0'].max_gain_error_db=0,
+  v=>v.profiles['bus-driver-12-11-0-0'].source_sha256='0'.repeat(64),v=>v.profiles['bus-driver-12-11-0-0'].js_sha256='0'.repeat(64)]){
+   const changed=structuredClone(e);mutate(changed);assert.throws(()=>validateRuntime(items,bank,changed));
+ }
+});
