@@ -1,0 +1,90 @@
+{
+  "scope": "original_dual_analog_lfo_same_revision_DRC_diagnostic_only",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "result": {
+    "scope": "original_board_DRC_diagnostic_only",
+    "kicad_version": "10.0.8",
+    "exit_code": 5,
+    "groups": {
+      "violations": {
+        "count": 126,
+        "types": [
+          {
+            "type": "lib_footprint_issues",
+            "severity": "warning",
+            "count": 83
+          },
+          {
+            "type": "silk_edge_clearance",
+            "severity": "warning",
+            "count": 37
+          },
+          {
+            "type": "text_thickness",
+            "severity": "warning",
+            "count": 6
+          }
+        ]
+      },
+      "unconnected_items": {
+        "count": 17,
+        "types": [
+          {
+            "type": "unconnected_items",
+            "severity": "error",
+            "count": 17
+          }
+        ]
+      },
+      "schematic_parity": {
+        "count": 0,
+        "types": []
+      }
+    },
+    "ignored_checks": [
+      "footprint_filters_mismatch",
+      "missing_courtyard",
+      "npth_inside_courtyard",
+      "pth_inside_courtyard",
+      "track_not_centered_on_via",
+      "tuning_profile_track_geometries"
+    ],
+    "unconnected_reported_same_net_labels": [
+      "FEEDBACK-1",
+      "FEEDBACK-2",
+      "GND",
+      "LED-1",
+      "LED-2",
+      "OUT-SINE-1",
+      "OUT-SINE-2",
+      "OUT-SQUARE-1",
+      "OUT-SQUARE-2",
+      "RANGE-1",
+      "RANGE-2",
+      "RANGE-HI-1",
+      "RANGE-HI-2",
+      "RANGE-LO-1",
+      "RANGE-LO-2",
+      "RATE-1",
+      "RATE-2"
+    ],
+    "physical_fidelity": "not_run",
+    "copper_certified": false,
+    "source_sha256": {
+      "LFO-Analog.kicad_pcb": "5f86ecd44098c82a394d5b44676d932cb91fb05ea7f58d857b9b7ed288c5c024",
+      "LFO-Analog.kicad_pro": "71dc1fd21ae7fbb35970eb8f810c4fdcf1c8537022577f541b4414ceba919771",
+      "LFO-Analog.kicad_sch": "8b763529755088796b7fd41a375cad2fc8e5f29cd3af5a5c803bdf722aea73e2",
+      "PanelPower.kicad_sch": "b4fdad1d380480be5a86dd520fd4bada580939af5bf86208e0772c3126e469bb"
+    },
+    "native_dependencies": {
+      "scope": "literal_native_sheet_dependencies_only",
+      "reachable_file_count": 2,
+      "declared_sheet_instances": 2,
+      "source_certified": false
+    }
+  },
+  "source_certified": false,
+  "original_board_comparison_refusal": "Expected a quoted sheet file property.",
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}
