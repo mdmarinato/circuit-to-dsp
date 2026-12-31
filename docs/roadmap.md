@@ -61,7 +61,12 @@ checks while two inductor frequency refusals remain. The [spectral attribution](
 replays eight exact traces and finds that independently rounding the
 JS inductor output to binary32 alone misses the low-frequency
 relative gate, motivating a separately measured quantization-feedback
-experiment rather than a relaxed threshold.
+experiment rather than a relaxed threshold. The [native residual-feedback study](evidence/native-quantization-feedback-2026-12-31.md)
+reproduces all 15 baselines and measures 60 alternatives; only the
+joint input, kernel and output realization recovers both remaining
+frequency refusals without a regression (15/15 implementation,
+8/15 separate nominal target). Native spectral/image and plugin
+qualification remain open.
 
 The [R/C/V/G MNA checkpoint](evidence/experimental-linear-mna-2026-12-30.md)
 fixes independent voltage-source constraints and verifies an authored

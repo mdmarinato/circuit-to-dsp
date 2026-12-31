@@ -169,7 +169,7 @@ def source_function(form):
     return lambda case, output, rate, mode: candidate_source(case, output, rate, mode, form)
 
 
-def compare_candidate(case, output, rate, mode, form, f, ref, ratio, original_js):
+def compare_candidate(case, output, rate, mode, form, f, ref, ratio, original_js, *, source_override=None, executable_override=None):
     if ratio > 1.:
         raise ValueError("Incomplete nominal analog reference.")
     a, delta, b, c, d = physical_state(case, output, rate, mode)
@@ -179,6 +179,8 @@ def compare_candidate(case, output, rate, mode, form, f, ref, ratio, original_js
     if theory_ratio > 1.:
         raise ValueError("Physical-state transfer differs from prior polynomial.")
     source = candidate_source(case, output, rate, mode, form)
+    if source_override is not None:
+        source = source_override
     factor = rate // direct.BASE_RATE
     impulse = np.zeros(direct.IMPULSE_SAMPLES)
     impulse[0] = 1.
@@ -187,7 +189,8 @@ def compare_candidate(case, output, rate, mode, form, f, ref, ratio, original_js
     js_n, js_hash_n = native.js_render(source, nonimpulse, factor)
     if js_hash != js_hash_n:
         raise ValueError("Candidate JS identity differs between stimuli.")
-    with attribution.factory(HOST)(source, rate) as (exe, identity):
+    executable = attribution.factory(HOST) if executable_override is None else executable_override
+    with executable(source, rate) as (exe, identity):
         n_i = native.native_render(exe, impulse)
         n_n = native.native_render(exe, nonimpulse)
     prior_i, prior_n, _ = original_js
