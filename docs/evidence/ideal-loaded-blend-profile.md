@@ -128,3 +128,20 @@ Node tests pass from the extracted TAR without copying
 runtime dependencies into the archive. No release, tag or
 deployment was published. The real Chromium gate is still
 required and physical circuit equivalence is not qualified.
+
+## Checkpoint 666: original source-only download
+
+[Download builder](../../scripts/build_ideal_loaded_blend_source.py)
+binds the exact original Vult source to the unchanged CP659
+host proof. The deterministic ZIP includes only Circuit.vult,
+README, manifest and verification receipt, with pinned size
+and SHA-256 per payload member. No binary, manufacturer drawing,
+vendor model or hardware certification is present. Actual
+Vult compilation succeeds from extracted source. The private
+candidate page now offers this source-only download; exact
+root/prefixed HTTP downloads and tamper refusal pass. Archive
+SHA-256 is `e50cd26d30f6b0db39652181d7c34b7309e41936ba86c5501a0ddb5aecb173fc`.
+The current package contract requires the archive and its
+builder. The existing real-browser CI gate now additionally
+checks the exact download hash. The four-input route is not
+a mono plugin and the real browser still requires CI.

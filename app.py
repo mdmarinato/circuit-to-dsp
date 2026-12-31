@@ -168,7 +168,8 @@ class ConverterHandler(BaseHTTPRequestHandler):
             self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
             return
         scoped_assets = {
-            "/ideal-loaded-blend.html": ("70e9631b27dc4d9fe56713775d3292aecf1e9a5223b17f17bedd61590cf2885c", "text/html; charset=utf-8", None),
+            "/ideal-loaded-blend-source.zip": ("e50cd26d30f6b0db39652181d7c34b7309e41936ba86c5501a0ddb5aecb173fc", "application/zip", "ideal-loaded-blend-source.zip"),
+            "/ideal-loaded-blend.html": ("320fcff182ccd3a73d5dbf10752657853390ff00401d87530f536365b63df77f", "text/html; charset=utf-8", None),
             "/ideal-loaded-blend.js": ("b4b51f4c7639fe94056adebf69f24f3faa5edc1826214c106ded6388289b03b2", "text/javascript; charset=utf-8", None),
             "/ideal-loaded-blend-kernel.js": ("0f71c11cdd957dd561d49d3170bab04056bb6bffcfe4b1bbfc25f3567d2b85d4", "text/javascript; charset=utf-8", None),
             "/ideal-loaded-blend-runtime.js": ("f4af6602e04ebc27221281e76282b0a30deb8a40599d3be9138748ced456b812", "text/javascript; charset=utf-8", None),

@@ -10,7 +10,7 @@ BASE_REQUIRED=("web/source-catalog.html","web/source-catalog-filter.js","web/cir
 SCOPED_398_REQUIRED=BASE_REQUIRED+("web/scoped-adder.html","web/scoped-attenuverter.html","web/scoped-bus-driver.html")
 REQUIRED=SCOPED_398_REQUIRED+("web/ideal-loaded-blend.html","web/ideal-loaded-blend.js",
         "web/ideal-loaded-blend-kernel.js","web/ideal-loaded-blend-runtime.js","web/ideal-loaded-blend-csv.js",
-        "web/scoped-signal-csv.js","circuit2dsp/loaded_blend_profile.py","scripts/build_ideal_loaded_blend_kernel.py")
+        "web/scoped-signal-csv.js","circuit2dsp/loaded_blend_profile.py","scripts/build_ideal_loaded_blend_kernel.py","web/ideal-loaded-blend-source.zip","scripts/build_ideal_loaded_blend_source.py")
 def digest(x):return sha256(x).hexdigest()
 def check(package,version,root:Path=ROOT):
     name=f"circuit2dsp-{version}"

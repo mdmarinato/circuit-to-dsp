@@ -1,6 +1,7 @@
 /* Actual browser test of the local-only four-input ideal signal reference. */
 const assert=require("node:assert/strict"),fs=require("node:fs");
 const {launchFactoryBrowser}=require("./factory_browser.cjs");
+const {createHash}=require("node:crypto");
 async function download(page,control){
  const pending=page.waitForEvent("download");await page.locator(control).click();
  const d=await pending;return {name:d.suggestedFilename(),bytes:fs.readFileSync(await d.path())};
@@ -20,7 +21,11 @@ async function check(browser,target,width){
   await page.goto(target,{waitUntil:"load"});
   const enabled=id=>page.waitForFunction(id=>!document.getElementById(id).disabled,id);
   const disabled=async id=>assert.ok(await page.locator("#"+id).isDisabled());
-  await enabled("blend-render");ready=true;
+  await enabled("blend-render");
+  const source=await download(page,'a[download][href="ideal-loaded-blend-source.zip"]');
+  assert.equal(source.name,"ideal-loaded-blend-source.zip");
+  assert.equal(createHash("sha256").update(source.bytes).digest("hex"),"e50cd26d30f6b0db39652181d7c34b7309e41936ba86c5501a0ddb5aecb173fc");
+  ready=true;
   await disabled("blend-output-csv");await disabled("blend-file-render");
   const fixture=await download(page,"#blend-test-csv");
   assert.equal(fixture.name,"ideal-blend-four-input-test.csv");assert.match(fixture.bytes.toString("ascii"),/^in1,in2,in3,in4\n/);

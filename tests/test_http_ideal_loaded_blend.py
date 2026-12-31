@@ -37,3 +37,12 @@ class HttpIdealLoadedBlendTest(TestCase):
             for n in ASSETS:
                 _,b=self.request("/"+n,503)
                 self.assertIn(b"evidence is unavailable",b)
+
+    def test_source_only_download(self):
+        for prefix in ("","/circuit2vult"):
+            h,b=self.request(prefix+"/ideal-loaded-blend-source.zip",200)
+            self.assertEqual(h["Content-Disposition"],'attachment; filename="ideal-loaded-blend-source.zip"')
+            self.assertEqual(b,(ROOT/"web/ideal-loaded-blend-source.zip").read_bytes())
+        original=Path.read_bytes
+        with patch.object(Path,"read_bytes",lambda p:b"changed"if p.name=="ideal-loaded-blend-source.zip"else original(p)):
+            self.request("/ideal-loaded-blend-source.zip",503)
