@@ -79,3 +79,9 @@ Frozen signal fit tested at six explicit source/load boundaries: 1,008 AC observ
 Analytic explicit source loading, from original 1 MΩ input bias only: disjoint 330 Ω, 3.3 kΩ, 33 kΩ holdouts at fixed original output loads, 36 basis cases and 504 AC observations. Frozen fit 0/36; separate explicit ratio (1 MΩ + 1 kΩ)/(1 MΩ + Rs) passes 36/36 without refitting (worst gain 2.70e-7 dB, phase 2.07e-8 degrees). Prior refusals preserved, output loads still fixed; no physical or original macro qualification.
 
 [Measured receipt](../database/source-revision-audits/len-adder-source-loading-211.json).
+
+## Checkpoint 212
+
+Independent loaded output impedance by signed AC current injection at original loaded outputs: 112 port observations, zero sign or cross-port error. On distinct 22 kΩ/22 kΩ, 220 kΩ/220 kΩ, 33 kΩ/68 kΩ loads, 504 output AC observations across 36 basis cases; both frozen and corrected pass all, corrected residual <2.5e-12 dB / 6e-13 degrees with no refit. Frequency-point relation only, not a compiled port, nonlinear behavior or physical measurement.
+
+[Measured receipt](../database/source-revision-audits/len-adder-output-loading-212.json).
