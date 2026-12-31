@@ -85,3 +85,9 @@ Analytic explicit source loading, from original 1 MΩ input bias only: disjoint 
 Independent loaded output impedance by signed AC current injection at original loaded outputs: 112 port observations, zero sign or cross-port error. On distinct 22 kΩ/22 kΩ, 220 kΩ/220 kΩ, 33 kΩ/68 kΩ loads, 504 output AC observations across 36 basis cases; both frozen and corrected pass all, corrected residual <2.5e-12 dB / 6e-13 degrees with no refit. Frequency-point relation only, not a compiled port, nonlinear behavior or physical measurement.
 
 [Measured receipt](../database/source-revision-audits/len-adder-output-loading-212.json).
+
+## Checkpoint 213
+
+Separate disjoint low-load stress holdout 8.2 kΩ/12 kΩ, 15 kΩ/6.8 kΩ, 5.6 kΩ/18 kΩ at 1 kΩ source: 36 basis cases, 504 AC observations. Frozen 12/36 pass (group 0/6/6), corrected 36/36 using the unchanged CP212 impedance points, worst frozen phase 0.122 degrees. Preserves refusals, no operating-rating endorsement, no compiled port or physical claim.
+
+[Measured receipt](../database/source-revision-audits/len-adder-output-stress-213.json).
