@@ -178,3 +178,23 @@ complex error at the original nominal 1-second pole frequency
 0.15915 Hz. This is a conditional slew transfer, not whole S&H
 operation, real pot taper position, external mating or physical
 fidelity.
+
+## Actual translated TL074 conditional slew (checkpoint 542)
+
+The [diagnostic](../../scripts/check_len_noise_sh_tl074_slew.py)
+and [receipt](../../database/source-revision-audits/len-noise-sh-tl074-slew-542.json)
+bind the exact U4 supply names (+12V/RV-CLOCK-FREQ-1 and −12V)
+and execute the previously pinned TI TL074.301 single-channel
+macro with the same documented linear POLY translation; the original
+untranslated invocation was refused. The ±11/12 V rail values are
+forced, not a solved supply. Twenty-four resistance/load/rail cases,
+eight frequencies and three probes give 576 observations; 530
+pass 0.1 dB/2°, with 46 refused (18 at 20 kHz, 28 at 60 kHz).
+Thirty-six refusals are at the explicit ideal pot short, where
+C18 is directly presented to the modeled first follower; all 1 Hz,
+10 Hz, 100 Hz and 1 kHz observations pass. The largest complex gain
+deviation reaches 35.095 dB at the ideal-short 60 kHz case, rather
+than being silently attributed to measurement precision. This is
+an observed translated model/ideal-short boundary, not proof of
+an actual physical oscillation, actual endpoint resistance, installed
+TL074BCN or entire S&H. No source alteration or tolerance change.
