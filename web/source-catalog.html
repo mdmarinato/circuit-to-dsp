@@ -1497,13 +1497,14 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-parts-599.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-parts-599.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-pot-bounds-600.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-pot-bounds-600.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-jack-601.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-jack-601.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/diptrace-schematic-xml-review.md" rel="noopener noreferrer" target="_blank">docs/evidence/diptrace-schematic-xml-review.md</a></li>
 </ul>
 </details>
 <details id="case-ss-svfs-r3" data-state="observed_blocked" data-source="super-synthesis"><summary>SVFs revision 3 (dual DC-coupled state-variable filters)</summary>
 <p><strong>Registered source:</strong> Super Synthesis Eurorack</p>
 <p><strong>Scope:</strong> Dual state-variable filter with independent LP/BP/HP and voltage-controlled behavior.</p>
-<p><strong>Observed evidence:</strong> Nine exact author assets, CC0 explicit in both READMEs. Actual native DipTrace graph/convert 415; four-page vector PDF all review needs_review, graph/convert 422. Native pin/net export unavailable.</p>
-<p><strong>Remaining gate:</strong> Review original manufacturing identity, documentary discrepancies, chip/orderable and visible filter ports; obtain native net export and physical measurements before complete DSP.</p>
+<p><strong>Observed evidence:</strong> Nine exact author assets, CC0 explicit in both READMEs. Actual native DipTrace graph/convert 415; four-page vector PDF all review needs_review, graph/convert 422. Native pin/net export unavailable. Exact 111 BOM/placement identities, 91 bottom and 20 top inside main GKO outline. Visual channel B PDF U6 units/power are absent from original BOM; U3 orderable V2164, no substitution. Unprinted component designators and numbered pins not invented. Separate read-only DipTrace XML structural review passes synthetic controls only; no authentic native XML has been obtained.</p>
+<p><strong>Remaining gate:</strong> Obtain authentic complete native DipTrace XML including embedded pin definitions, reconcile U6 source/BOM revision, prove exact V2164 device behavior, native board footprint mapping and measured physical response before complete/playable DSP.</p>
 <p><strong>Reuse:</strong> Author project CC0 at pinned revision; separate third-party model and datasheet terms.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/README.md" rel="noopener noreferrer" target="_blank">project_page · Original ROOT-README.md</a>
@@ -1537,6 +1538,9 @@
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/super-svfs-r3-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/super-svfs-r3-intake.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-intake-603.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-intake-603.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-manufacturing-604.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-manufacturing-604.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-visual-boundary-605.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-visual-boundary-605.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/diptrace-schematic-xml-review.md" rel="noopener noreferrer" target="_blank">docs/evidence/diptrace-schematic-xml-review.md</a></li>
 </ul>
 </details>
 </section>

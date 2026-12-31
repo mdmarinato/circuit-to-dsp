@@ -2222,7 +2222,8 @@
         "database/source-revision-audits/super-scanner-channel-597.json",
         "database/source-revision-audits/super-scanner-parts-599.json",
         "database/source-revision-audits/super-scanner-pot-bounds-600.json",
-        "database/source-revision-audits/super-scanner-jack-601.json"
+        "database/source-revision-audits/super-scanner-jack-601.json",
+        "docs/evidence/diptrace-schematic-xml-review.md"
       ]
     },
     {
@@ -2287,12 +2288,15 @@
         }
       ],
       "application": "Dual state-variable filter with independent LP/BP/HP and voltage-controlled behavior.",
-      "observed": "Nine exact author assets, CC0 explicit in both READMEs. Actual native DipTrace graph/convert 415; four-page vector PDF all review needs_review, graph/convert 422. Native pin/net export unavailable.",
-      "next_gate": "Review original manufacturing identity, documentary discrepancies, chip/orderable and visible filter ports; obtain native net export and physical measurements before complete DSP.",
+      "observed": "Nine exact author assets, CC0 explicit in both READMEs. Actual native DipTrace graph/convert 415; four-page vector PDF all review needs_review, graph/convert 422. Native pin/net export unavailable. Exact 111 BOM/placement identities, 91 bottom and 20 top inside main GKO outline. Visual channel B PDF U6 units/power are absent from original BOM; U3 orderable V2164, no substitution. Unprinted component designators and numbered pins not invented. Separate read-only DipTrace XML structural review passes synthetic controls only; no authentic native XML has been obtained.",
+      "next_gate": "Obtain authentic complete native DipTrace XML including embedded pin definitions, reconcile U6 source/BOM revision, prove exact V2164 device behavior, native board footprint mapping and measured physical response before complete/playable DSP.",
       "reuse": "Author project CC0 at pinned revision; separate third-party model and datasheet terms.",
       "repo_evidence": [
         "docs/evidence/super-svfs-r3-intake.md",
-        "database/source-revision-audits/super-svfs-intake-603.json"
+        "database/source-revision-audits/super-svfs-intake-603.json",
+        "database/source-revision-audits/super-svfs-manufacturing-604.json",
+        "database/source-revision-audits/super-svfs-visual-boundary-605.json",
+        "docs/evidence/diptrace-schematic-xml-review.md"
       ]
     }
   ]

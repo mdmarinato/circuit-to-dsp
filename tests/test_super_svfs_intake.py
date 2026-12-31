@@ -26,3 +26,14 @@ class SuperSVFsIntakeTest(TestCase):
         self.assertEqual(len(c["assets"]),9)
         self.assertEqual({a["sha256"]for a in c["assets"]},set(HASHES.values()))
         self.assertNotIn('class="scoped-reference"',(ROOT/"web/source-catalog.html").read_text().split('id="case-ss-svfs-r3"',1)[1].split("</details>",1)[0])
+        card=(ROOT/"web/source-catalog.html").read_text().split('id="case-ss-svfs-r3"',1)[1].split("</details>",1)[0]
+        for name in ("super-svfs-manufacturing-604.json","super-svfs-visual-boundary-605.json"):
+            self.assertIn("database/source-revision-audits/"+name,c["repo_evidence"])
+            self.assertIn(name,card)
+            receipt=json.loads((ROOT/"database/source-revision-audits"/name).read_text())
+            self.assertFalse(receipt["whole_circuit_DSP_qualified"])
+            self.assertEqual(receipt["physical_fidelity"],"not_run")
+        self.assertIn("docs/evidence/diptrace-schematic-xml-review.md",c["repo_evidence"])
+        self.assertIn("U6",c["observed"])
+        self.assertIn("V2164",c["observed"])
+        self.assertIn("physical",c["next_gate"])
