@@ -48,7 +48,10 @@ resource efficiency and native/host gates remain separate. A
 [streaming polyphase diagnostic](evidence/polyphase-host-fidelity-2026-12-31.md)
 preserves all 48 direct-host trace identities, reduces the structural
 FIR multiplication count by the factor and retains causal delay,
-image/alias and block-state controls.
+image/alias and block-state controls. The [native binary32 follow-up](evidence/native-polyphase-host-2026-12-31.md)
+measures all 15 selections and retains 10 native refusals; final
+representation floors are below the absolute limit, requiring
+separate arithmetic attribution before any product admission.
 
 The [R/C/V/G MNA checkpoint](evidence/experimental-linear-mna-2026-12-30.md)
 fixes independent voltage-source constraints and verifies an authored
