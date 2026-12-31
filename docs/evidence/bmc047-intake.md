@@ -24,3 +24,23 @@ silkscreen labels. Preserve this as a source-revision blocker;
 no actual connector mapping, board installation or power/phantom
 tolerance is asserted. No native pin/net or complete/playable
 DSP is qualified.
+
+## Checkpoint 673: conditional differential and common-mode loading
+
+[Diagnostic](../../scripts/check_bmc047_differential_boundary.py)
+and [receipt](../../database/source-revision-audits/bmc047-differential-boundary-673.json)
+retain both visible idealized series 10 µF capacitors in each
+leg, each 10 kΩ ground reference and 1 kΩ series output resistor.
+The driver pair is forced, and differential loads 600 Ω to
+100 kΩ plus four explicit static side-shunt hypotheses are
+tested. All 384 actual ngspice AC cases match independent
+complex KCL (worst 9.56e-16 V/V). The ideal pair of equal
+series capacitors is equivalent to 5 µF; substituting a
+single 10 µF element is detected with 0.3116 V/V error.
+With equal common-mode drive, equal 100 kΩ shunts and 2 kΩ
+differential load, differential output is numerically zero.
+Unequal 100 kΩ/10 kΩ shunts produce approximately 0.0583 V/V
+differential output at 20 Hz under the same forced drivers.
+These are conditional linear AC results, not claims of
+polarized-capacitor leakage, ESR, bias or actual TL074,
+physical connector mapping or phantom tolerance.
