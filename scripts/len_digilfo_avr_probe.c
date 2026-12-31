@@ -35,7 +35,9 @@ static void hook(avr_irq_t *irq,const char *name) {
     avr_irq_register_notify(irq,report,(void*)name);
 }
 int main(int argc,char **argv) {
-    if(argc!=3)return 2;
+    if(argc!=3&&argc!=4)return 2;
+    unsigned long end=argc==4?strtoul(argv[3],NULL,10):2000000;
+    if(end!=2000000&&end!=21000000)return 2;
     scenario=atoi(argv[2]);if(scenario<0||scenario>2)return 2;
     elf_firmware_t fw={0};if(elf_read_firmware(argv[1],&fw))return 2;
     mcu=avr_make_mcu_by_name("atmega328p");
@@ -53,8 +55,8 @@ int main(int argc,char **argv) {
     avr_ioport_external_t q={.name='D',.mask=(1<<4)|(1<<5)|(1<<6),.value=scenario==0?((1<<5)|(1<<6)):(scenario==1?(1<<4):((1<<4)|(1<<6)))};
     avr_ioctl(mcu,AVR_IOCTL_IOPORT_SET_EXTERNAL('D'),&q);
     for(int i=4;i<=6;i++)avr_raise_irq(avr_io_getirq(mcu,AVR_IOCTL_IOPORT_GETIRQ('D'),i),(q.value>>i)&1);
-    while(mcu->cycle<2000000||active){
-        if(mcu->cycle>2004000)return 5;
+    while(mcu->cycle<end||active){
+        if(mcu->cycle>end+4000)return 5;
         int state=avr_run(mcu);if(state==cpu_Crashed||state==cpu_Done)return 3;
     }
     printf("registers,%llu,%u,%u,%u,%u,%u\n",(unsigned long long)mcu->cycle,mcu->data[0x4c],mcu->data[0x4d],mcu->data[0x80],mcu->data[0x81],u16(0x88));

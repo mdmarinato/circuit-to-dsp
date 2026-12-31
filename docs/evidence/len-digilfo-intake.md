@@ -185,3 +185,22 @@ than assuming the saved CV and phase increment update atomically.
 No actual full 32-bit phase rollover was observed yet. Physical
 DAC, analog chain, installed timer clock and whole source remain
 unqualified.
+
+## Extended native phase rollover in both modes (checkpoint 571)
+
+[Diagnostic](../../scripts/check_len_digilfo_avr_rollover.py) and
+[receipt](../../database/source-revision-audits/len-digilfo-avr-rollover-571.json)
+extend only the emulator harness's bounded runtime. The three
+original CP569 default capture hashes are replayed bit-identically,
+and each maximum-CV long scenario is repeated for 21,000,000
+emulator cycles (1.3125 s nominal at 16 MHz). Both repeats are
+identical. A full 32-bit original phase rollover is directly
+observed in each mode: before 4,294,940,584, increment 183,969,
+after 157,257. The alternate-mode latch follows at cycle
+18,709,307; sine at 18,709,484. Across 52,482 complete ISR frames,
+157,446 actual DAC words and 52,482 LED values agree exactly
+with the independent source-table integer oracle. The two runs
+preserve nominal 800-cycle compare cadence, ISR duration 459/635
+cycles and observed pending latency and latch jitter. All statements
+remain emulator-only; no physical ADC/DAC, electrical SPI edges,
+installed board or real-time hardware qualification.
