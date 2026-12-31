@@ -133,3 +133,18 @@ separate 1 MΩ return diagnostic centers the same test to about
 recommendation to silently insert a resistor. Real board leakage,
 input bias, startup history and unknown assembly must be measured;
 the original input buffer is not qualified. [Receipt](../../database/source-revision-audits/len-vcf4p-input-bias-526.json).
+
+## Actual passive four-cell resistive network (checkpoint 527)
+
+The [forced-port resistor diagnostic](../../scripts/check_len_vcf4p_passive_cells.py)
+constructs exact source divider, Q VCA noninverting divider, four
+10 kΩ input/feedback paths and 200 Ω return resistors. Four explicit
+sets of independent forced cell outputs and input-buffer voltages,
+and three explicit Q-output current injection alternatives
+(−50, 0, +50 µA), exercise all six passive nodes. All twelve
+actual ngspice points / 72 node observations agree with independent
+nodal matrix equations to within 1e−10 V, worst 2.78e−17 V.
+A wrong cell-D 200 Ω→2 kΩ return changes a node by 12.36 mV
+and is refused. These are authored forced ports; no actual cell
+input impedance, active gm, resonance output current or dynamics
+is inferred. [Receipt](../../database/source-revision-audits/len-vcf4p-passive-cells-527.json).
