@@ -109,7 +109,10 @@ conservation and resistance/omission negatives; no product admission.
 The [preregistered shared observation study](evidence/native-shared-observations-preregister-2026-12-31.md)
 freezes one tuple-returning physical state and shared interpolation
 while retaining exact independent observation/residual/decimator
-behavior across all 40 outputs.
+behavior across all 40 outputs. The [measured shared realization](evidence/native-shared-observations-2026-12-31.md)
+reproduces all 160 candidate JS/native traces exactly and
+reduces the summed structural FIR count by 32.14%, while
+retaining the 36/40 original and 40/40 alternative statuses.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
