@@ -250,3 +250,18 @@ JS partitioning matched continuous processing, and the silence tail
 was below 1e-10 V. This does not qualify the missing LED paths, actual
 package or measured hardware.
 [Nonimpulse receipt](../database/source-revision-audits/len-buff-mult-nonimpulse-196.json).
+
+### Loading and source-impedance holdout
+
+The same 4x host was frozen. Five independent reference boundary cases
+were evaluated without retuning any gain or pole: the nominal loads and
+1 kΩ sources, all output loads 1 MΩ, all output loads 1 kΩ, 100 Ω external
+sources, and 10 kΩ external sources. Both implementations agreed on the
+verdicts: 84/84, 84/84, 48/84, 0/84, and 0/84 respectively (420 total).
+The heavy-load phase error reached 0.1263 degrees and the high-source
+impedance gain error reached 0.07801 dB. These conditions remain refused
+by the fixed approximation under the preregistered .001 dB/.05 degree
+limits. The test does not imply that an arbitrary load is supported;
+even the passing light-load case is a sampled diagnostic. No source or
+device model parameters were altered to rescue these results.
+[Holdout receipt](../database/source-revision-audits/len-buff-mult-loading-197.json).

@@ -1,0 +1,175 @@
+{
+  "scope": "unchanged_fixed_host_loading_holdout_translated_macro_only",
+  "scenarios": {
+    "nominal": {
+      "source_ohm": 1000,
+      "loads_ohm": [
+        10000,
+        47000,
+        100000,
+        22000,
+        68000,
+        150000
+      ]
+    },
+    "light_load": {
+      "source_ohm": 1000,
+      "loads_ohm": [
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000,
+        1000000
+      ]
+    },
+    "heavy_load": {
+      "source_ohm": 1000,
+      "loads_ohm": [
+        1000,
+        1000,
+        1000,
+        1000,
+        1000,
+        1000
+      ]
+    },
+    "low_source_impedance": {
+      "source_ohm": 100,
+      "loads_ohm": [
+        10000,
+        47000,
+        100000,
+        22000,
+        68000,
+        150000
+      ]
+    },
+    "high_source_impedance": {
+      "source_ohm": 10000,
+      "loads_ohm": [
+        10000,
+        47000,
+        100000,
+        22000,
+        68000,
+        150000
+      ]
+    }
+  },
+  "limits_db_deg": [
+    0.001,
+    0.05
+  ],
+  "frequency_hz": [
+    125,
+    500,
+    2000,
+    5000,
+    10000,
+    15000,
+    20000
+  ],
+  "factor": 4,
+  "retuned": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run",
+  "observation_count": 420,
+  "summary": [
+    {
+      "scenario": "nominal",
+      "compared": 84,
+      "JS_passed": 84,
+      "native_passed": 84,
+      "JS_max_db_deg": [
+        0.00025976837282510066,
+        0.012916211253901903
+      ],
+      "native_max_db_deg": [
+        0.0002596994876181934,
+        0.01291618736408594
+      ],
+      "refused_hz": []
+    },
+    {
+      "scenario": "light_load",
+      "compared": 84,
+      "JS_passed": 84,
+      "native_passed": 84,
+      "JS_max_db_deg": [
+        0.00025796017861029583,
+        0.02674120894347227
+      ],
+      "native_max_db_deg": [
+        0.00025822579218798947,
+        0.026741185053656313
+      ],
+      "refused_hz": []
+    },
+    {
+      "scenario": "heavy_load",
+      "compared": 84,
+      "JS_passed": 48,
+      "native_passed": 48,
+      "JS_max_db_deg": [
+        0.00028473124648968596,
+        0.12628357557328596
+      ],
+      "native_max_db_deg": [
+        0.0002849968600587329,
+        0.1262839270030312
+      ],
+      "refused_hz": [
+        10000,
+        15000,
+        20000
+      ]
+    },
+    {
+      "scenario": "low_source_impedance",
+      "compared": 84,
+      "JS_passed": 0,
+      "native_passed": 0,
+      "JS_max_db_deg": [
+        0.00786381777841409,
+        0.01291621214759499
+      ],
+      "native_max_db_deg": [
+        0.007863873518476934,
+        0.012916188257779035
+      ],
+      "refused_hz": [
+        125,
+        500,
+        2000,
+        5000,
+        10000,
+        15000,
+        20000
+      ]
+    },
+    {
+      "scenario": "high_source_impedance",
+      "compared": 84,
+      "JS_passed": 0,
+      "native_passed": 0,
+      "JS_max_db_deg": [
+        0.07800592717217117,
+        0.012916202404580914
+      ],
+      "native_max_db_deg": [
+        0.07800585828709582,
+        0.012916178514764932
+      ],
+      "refused_hz": [
+        125,
+        500,
+        2000,
+        5000,
+        10000,
+        15000,
+        20000
+      ]
+    }
+  ]
+}
