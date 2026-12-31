@@ -29,7 +29,7 @@ PROBES=("gain1","gain2","raw1","raw2","out1","out2")
 
 
 def deck(mask,output1_patched,fractions,driver):
-    if tuple(mask) not in PATTERNS or any(type(x) is not bool for x in mask) or type(output1_patched) is not bool or tuple(fractions) not in FRACTIONS or driver not in range(6):
+    if len(mask)!=6 or any(type(x) is not bool for x in mask) or type(output1_patched) is not bool or tuple(fractions) not in FRACTIONS or driver not in range(6):
         raise ValueError("Require fixed reviewed test boundaries.")
     rows=[".netlist"]
     for j in range(6):

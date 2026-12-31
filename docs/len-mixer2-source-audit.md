@@ -32,3 +32,9 @@ Actual ideal AC reduced signal bench, explicit open detector branch only (not an
 Original 1N4148-T50R detector/protection positions and WP59SURKCGKW dual LEDs reviewed against exact official [onsemi 1N914/D Rev. 6, September 2024](https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf) and [Kingbright WP59SURKCGKW V20A, March 2025](https://www.kingbrightusa.com/images/catalog/SPEC/WP59SURKCGKW.pdf). Source diode K/A, LED pin 1 red anode, 2 common cathode, 3 green anode, and original numbered pads checked, no assembly/copper claim. Visually confirmed vector graph observations: nine family-typical diode forward readings at 25 C, 1–100 µA (1 µA 0.27309 V, 100 µA 0.50206 V); eight per die 2–29 mA, graphical intervals only. At 20 mA LED table typical red/green 1.95/2.1 V, maximum 2.5 V each. Diode table maximum 1 V at 10 mA and 4 pF at zero reverse bias/1 MHz, distinct test conditions. Exact manufacturer electrical models not obtained; no extrapolation or physical detector/indicator claim.
 
 [Manufacturer polarity and graph receipt](../database/source-revision-audits/len-mixer2-detector-evidence-261.json).
+
+## Checkpoint 262
+
+Actual independent analytic replay of the 48 previously untested complementary fixed input masks, both J4 positions, both resistance profiles and all six basis drivers. 1,152/1,152 additional ideal open-detector cases, 48,384 complex probes; max 2.79e-8 V. Combined with the retained CP259 receipt: all 64 fixed input masks, 1,536 separate cases and 64,512 observations pass. This expands fixed signal-scope coverage only, not actual detector diode state, finite amplifier, dynamic contacts or physical certification.
+
+[Additional fixed-contact reference receipt](../database/source-revision-audits/len-mixer2-all-masks-262.json).
