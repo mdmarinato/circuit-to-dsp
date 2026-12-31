@@ -72,3 +72,19 @@ refusals are ideal overdrive. Maximum in-range error 0.292 mV.
 Incorrectly grounding the R1 endpoint changes the comparison
 by 3.464 V. Pot shaft law, physical reference supply and
 actual four-channel loading remain unqualified.
+
+## Checkpoint 596: conditional offset ladder and NEXT followers
+
+[Diagnostic](../../scripts/check_super_scanner_offsets.py) and
+[receipt](../../database/source-revision-audits/super-scanner-offsets-596.json)
+retain the five 100 kΩ resistors and four TL074 voltage
+followers. Ideal taps are 4/3/2/1 V at forced 5 V. The
+reference is imposed at 4.9/5.0/5.1 V, the neighboring LAST
+summing potential is imposed at −2/0/+2 V through its
+original 20 kΩ resistor (the highest NEXT has no neighbor),
+and D7 injection is explicitly imposed at 0/50 µA. All
+18 cases/144 observations agree within 0.130 mV using
+the translated TL074 family macromodel. Doubling the upper
+ladder resistor changes the comparison by 0.6668 V.
+No actual LM4040 5 V reference supply, D7 conduction,
+exact TL074PW grade, or full cascade is qualified.
