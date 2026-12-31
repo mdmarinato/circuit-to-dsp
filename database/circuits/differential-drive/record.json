@@ -5,6 +5,17 @@
   "designer": "Circuit2DSP",
   "type": "analog",
   "source_asset": "examples/differential_drive.sp",
-  "example": {"listed": true, "status": "reference"},
-  "studio": {"category": "Wave shaping", "mode": "drive"}
+  "example": {
+    "listed": true,
+    "status": "reference"
+  },
+  "studio": {
+    "category": "Wave shaping",
+    "mode": "drive"
+  },
+  "source_completeness": {
+    "status": "partial",
+    "audit": "database/circuits/differential-drive/source-audit.json",
+    "note": "Audited original source inventory; reduced behavioral model does not establish the complete projected original circuit."
+  }
 }
