@@ -132,3 +132,30 @@ states a 5.5–9.5 V supply range, placing 5 V nominal below the
 advertised minimum, but this is not primary module qualification.
 Installed regulator identity, actual supply, load response, and
 internal DSP cannot be inferred. The original source stays blocked.
+
+## Wet-stage DC dependency on external output impedance (checkpoint 555)
+
+[Diagnostic](../../scripts/check_len_fx_wet_dc.py) and
+[receipt](../../database/source-revision-audits/len-fx-wet-dc-555.json).
+Both original wet channels have the same audited literal passive
+topology; one is isolated with the existing translated TI TL074.301
+single-channel macro, forced ±12 V rails and a declared 100 kΩ wet
+load. An explicit external Thevenin driver resistance on each
+port is swept at 0, 10, 100, 1000 and 10000 Ω, **not** asserted to
+be any real ABE-01 port. The positive shunt and negative-port
+feedback resistor are kept exactly as drawn, and their 470 pF
+capacitors remain.
+
+With an ideal zero-ohm forced port there is no direct DC feedback:
+all five stimuli refused, including an observed modeled wet output
+of +2.208 V with both forced inputs zero, and approximately
+±10.449 V with opposed ±100 mV inputs. This is a conditional
+translated model result, not proof of actual hardware saturation.
+A nonzero port resistance creates a conditional feedback path.
+An independent ideal nodal equation predicts differing closed-loop
+gain with that resistance. Three 10 Ω cases requesting outputs
+outside the declared ±8 V linear interval remain refused; 17/25
+cases inside that interval agree within 50 mV (maximum approved
+error <3 mV). Actual output impedance, real chip operation and
+internal DSP are not qualified. No invented negative-feedback
+resistor, replacement or physical claim.
