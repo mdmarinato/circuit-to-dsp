@@ -1,0 +1,230 @@
+{
+  "scope": "original_ideal_decoupling_admittance_only",
+  "cap_count": 10,
+  "package_count": 4,
+  "capacitance": {
+    "positive_f": 1.04e-05,
+    "negative_f": 1.04e-05
+  },
+  "frequency_hz": [
+    20,
+    125,
+    1000,
+    5000,
+    10000,
+    20000,
+    40000
+  ],
+  "AC_vector_observations": 336,
+  "results": [
+    {
+      "rail_v": 12,
+      "driver": "positive",
+      "control": null,
+      "max_ideal_reference_abs_error_a": 1.3877787807814457e-17,
+      "max_other_rail_current_a": 0.0,
+      "observed_small_signal_capacitance_f": [
+        1.04e-05,
+        1.0399999999999999e-05,
+        1.0399999999999999e-05,
+        1.04e-05,
+        1.04e-05,
+        1.04e-05,
+        1.04e-05
+      ],
+      "matches_original_ideal_capacitance": true
+    },
+    {
+      "rail_v": 12,
+      "driver": "positive",
+      "control": "omit_C5",
+      "max_ideal_reference_abs_error_a": 0.025132741228718114,
+      "max_other_rail_current_a": 0.0,
+      "observed_small_signal_capacitance_f": [
+        1.03e-05,
+        1.03e-05,
+        1.03e-05,
+        1.0300000000000001e-05,
+        1.0300000000000001e-05,
+        1.0300000000000001e-05,
+        1.0300000000000001e-05
+      ],
+      "matches_original_ideal_capacitance": false
+    },
+    {
+      "rail_v": 12,
+      "driver": "positive",
+      "control": "change_C3",
+      "max_ideal_reference_abs_error_a": 2.261946710584651,
+      "max_other_rail_current_a": 0.0,
+      "observed_small_signal_capacitance_f": [
+        1.3999999999999997e-06,
+        1.4e-06,
+        1.4e-06,
+        1.4e-06,
+        1.4e-06,
+        1.4e-06,
+        1.4e-06
+      ],
+      "matches_original_ideal_capacitance": false
+    },
+    {
+      "rail_v": 12,
+      "driver": "negative",
+      "control": null,
+      "max_ideal_reference_abs_error_a": 1.3877787807814457e-17,
+      "max_other_rail_current_a": 0.0,
+      "observed_small_signal_capacitance_f": [
+        1.04e-05,
+        1.0399999999999999e-05,
+        1.0399999999999999e-05,
+        1.04e-05,
+        1.04e-05,
+        1.04e-05,
+        1.04e-05
+      ],
+      "matches_original_ideal_capacitance": true
+    },
+    {
+      "rail_v": 12,
+      "driver": "negative",
+      "control": "omit_C5",
+      "max_ideal_reference_abs_error_a": 1.3877787807814457e-17,
+      "max_other_rail_current_a": 0.0,
+      "observed_small_signal_capacitance_f": [
+        1.04e-05,
+        1.0399999999999999e-05,
+        1.0399999999999999e-05,
+        1.04e-05,
+        1.04e-05,
+        1.04e-05,
+        1.04e-05
+      ],
+      "matches_original_ideal_capacitance": true
+    },
+    {
+      "rail_v": 12,
+      "driver": "negative",
+      "control": "change_C3",
+      "max_ideal_reference_abs_error_a": 1.3877787807814457e-17,
+      "max_other_rail_current_a": 0.0,
+      "observed_small_signal_capacitance_f": [
+        1.04e-05,
+        1.0399999999999999e-05,
+        1.0399999999999999e-05,
+        1.04e-05,
+        1.04e-05,
+        1.04e-05,
+        1.04e-05
+      ],
+      "matches_original_ideal_capacitance": true
+    },
+    {
+      "rail_v": 15,
+      "driver": "positive",
+      "control": null,
+      "max_ideal_reference_abs_error_a": 1.3877787807814457e-17,
+      "max_other_rail_current_a": 0.0,
+      "observed_small_signal_capacitance_f": [
+        1.04e-05,
+        1.0399999999999999e-05,
+        1.0399999999999999e-05,
+        1.04e-05,
+        1.04e-05,
+        1.04e-05,
+        1.04e-05
+      ],
+      "matches_original_ideal_capacitance": true
+    },
+    {
+      "rail_v": 15,
+      "driver": "positive",
+      "control": "omit_C5",
+      "max_ideal_reference_abs_error_a": 0.025132741228718114,
+      "max_other_rail_current_a": 0.0,
+      "observed_small_signal_capacitance_f": [
+        1.03e-05,
+        1.03e-05,
+        1.03e-05,
+        1.0300000000000001e-05,
+        1.0300000000000001e-05,
+        1.0300000000000001e-05,
+        1.0300000000000001e-05
+      ],
+      "matches_original_ideal_capacitance": false
+    },
+    {
+      "rail_v": 15,
+      "driver": "positive",
+      "control": "change_C3",
+      "max_ideal_reference_abs_error_a": 2.261946710584651,
+      "max_other_rail_current_a": 0.0,
+      "observed_small_signal_capacitance_f": [
+        1.3999999999999997e-06,
+        1.4e-06,
+        1.4e-06,
+        1.4e-06,
+        1.4e-06,
+        1.4e-06,
+        1.4e-06
+      ],
+      "matches_original_ideal_capacitance": false
+    },
+    {
+      "rail_v": 15,
+      "driver": "negative",
+      "control": null,
+      "max_ideal_reference_abs_error_a": 1.3877787807814457e-17,
+      "max_other_rail_current_a": 0.0,
+      "observed_small_signal_capacitance_f": [
+        1.04e-05,
+        1.0399999999999999e-05,
+        1.0399999999999999e-05,
+        1.04e-05,
+        1.04e-05,
+        1.04e-05,
+        1.04e-05
+      ],
+      "matches_original_ideal_capacitance": true
+    },
+    {
+      "rail_v": 15,
+      "driver": "negative",
+      "control": "omit_C5",
+      "max_ideal_reference_abs_error_a": 1.3877787807814457e-17,
+      "max_other_rail_current_a": 0.0,
+      "observed_small_signal_capacitance_f": [
+        1.04e-05,
+        1.0399999999999999e-05,
+        1.0399999999999999e-05,
+        1.04e-05,
+        1.04e-05,
+        1.04e-05,
+        1.04e-05
+      ],
+      "matches_original_ideal_capacitance": true
+    },
+    {
+      "rail_v": 15,
+      "driver": "negative",
+      "control": "change_C3",
+      "max_ideal_reference_abs_error_a": 1.3877787807814457e-17,
+      "max_other_rail_current_a": 0.0,
+      "observed_small_signal_capacitance_f": [
+        1.04e-05,
+        1.0399999999999999e-05,
+        1.0399999999999999e-05,
+        1.04e-05,
+        1.04e-05,
+        1.04e-05,
+        1.04e-05
+      ],
+      "matches_original_ideal_capacitance": true
+    }
+  ],
+  "real_supply_impedance_qualified": false,
+  "capacitor_ESR_qualified": false,
+  "package_coupling_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

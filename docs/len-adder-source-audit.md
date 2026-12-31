@@ -145,3 +145,9 @@ Exact TL072 indicator pickup/polarity, 1 kΩ current feedback and original ±12 
 72 actual isolated translated TL072 DC operating points using imposed typical LED voltage constraints (center/lower/upper) and original 1 kΩ feedback; 72 observed, 60 consistent with assumed chart current. Original ±12 V diagnostic 24/36 consistent, 12/36 at ±10/11 V are inconsistent and refused as LED solutions; ±15 V bench 36/36 consistent. Voltage constraint is explicitly not a diode model; no reverse/low-current/dynamic behavior or physical claim.
 
 [Measured receipt](../database/source-revision-audits/len-adder-led-dc-222.json).
+
+## Checkpoint 223
+
+Exact power ledger confirms all 10 capacitor values and polarity plus four package rail pin pairs. Ideal capacitance 10.4 µF per rail; 336 AC vector observations using explicit ideal bench voltage sources. Original ideal admittances agree within 1.4e-17 A; omitting C5 or changing C3 detected on positive rail and negative rail remains unchanged. Only ideal decoupling capacitors, no supply impedance, ESR, cable/package coupling or physical claim.
+
+[Measured receipt](../database/source-revision-audits/len-adder-power-caps-223.json).
