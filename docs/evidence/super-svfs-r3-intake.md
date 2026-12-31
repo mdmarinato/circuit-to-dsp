@@ -217,3 +217,24 @@ are still excluded, and the CP622 AC phase/gain refusals
 remain; a limited pulse is not a general stability proof.
 Actual nonlinear V2164, zener behavior and physical filter
 remain unqualified.
+
+## Checkpoint 624: original visible panel CV currents
+
+[Diagnostic](../../scripts/check_super_svfs_panel_cv.py) and
+[receipt](../../database/source-revision-audits/super-svfs-panel-cv-624.json)
+retain the direct CV 1 kΩ+150 kΩ series, attenuating CV
+51 kΩ to the wiper between CV+/CV− summing nodes,
+frequency pot from GND to 1 kΩ/REF−10 and 75 kΩ wiper
+output to CV+. The repeated 100 kΩ BOM pot value is
+explicitly conditional; no native physical reference
+mapping, angular law or 0.1% resistor tolerance is inferred.
+Both summing voltages are imposed at ideal ground and
+the −10 V reference is imposed, not generated.
+
+Seven direct/attenuated CV pairs and two sets of three
+electrical fractions give 63/63 native passive DC cases
+(252 voltage/current observations), maximum selected-unit
+error 1.78e−15. Replacing 150 kΩ by 75 kΩ changes
+the comparison by 32.68 µA. No actual negative LM4040
+reference, summing-node behavior, or installed control
+hardware is qualified.
