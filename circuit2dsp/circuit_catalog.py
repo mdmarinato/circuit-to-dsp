@@ -51,7 +51,7 @@ def studio_records():
             "type": record["type"], "designer": record["designer"], "source_asset": asset,
             **record["studio"],
             "source_completeness": completeness,
-            **({"complete_source_kind": "authored-ideal" if record["source_completeness"]["profile"] == "owned-ideal-kicad-v1" else "external-native"}
+            **({"complete_source_kind": {"owned-ideal-kicad-v1": "authored-ideal", "owned-ideal-text-v1": "authored-text"}.get(record["source_completeness"]["profile"], "external-native")}
                if completeness == "source_graph_verified" else {}),
         })
     return items

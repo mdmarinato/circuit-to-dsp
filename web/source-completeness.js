@@ -29,7 +29,7 @@ function createSourceCompletenessTracker() {
     if (!Array.isArray(catalog)||!catalog.includes(item)||typeof item?.netlist!=='string'
         ||item.netlist!==originalText||typeof fingerprint!=='string'||!fingerprint)return;
     if(item.source_completeness==='source_graph_verified'
-       && ['authored-ideal','external-native'].includes(item.complete_source_kind)){
+       && ['authored-ideal','authored-text','external-native'].includes(item.complete_source_kind)){
       binding={kind:item.complete_source_kind,fingerprint,verified:true};
     }else if(item.source_completeness==='partial'){
       binding={kind:'partial',fingerprint,verified:false};
@@ -42,7 +42,9 @@ function createSourceCompletenessTracker() {
     if(!binding.verified)return {state:'partial',text:'Partial catalog source reference. Hardware unmeasured.'};
     return {state:'verified',text:binding.kind==='authored-ideal'
       ? 'Complete authored ideal source graph, original catalog model loaded. Hardware unmeasured.'
-      : 'Complete external source graph, original catalog model loaded. Hardware unmeasured.'};
+      : binding.kind==='authored-text'
+        ? 'Complete authored ideal text definition, original nominal model loaded. Hardware unmeasured.'
+        : 'Complete external source graph, original catalog model loaded. Hardware unmeasured.'};
   }
   return {bind,reset,update};
 }

@@ -59,6 +59,9 @@ def record_completeness(record, root):
     if state != "source_graph_verified":
         raise ValueError("Unrecognized full-source completeness proof.")
     from circuit2dsp.owned_source_contracts import PROFILE, verify_owned_record
+    from circuit2dsp.owned_text_contracts import PROFILE as TEXT_PROFILE, verify_owned_text_record
+    if contract.get("profile") == TEXT_PROFILE:
+        return verify_owned_text_record(record, root)
     if contract.get("profile") == PROFILE:
         return verify_owned_record(record, root)
     if contract.get("profile") != LEN_POPP_PROFILE:

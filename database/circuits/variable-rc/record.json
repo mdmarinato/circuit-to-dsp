@@ -18,5 +18,14 @@
       "load": "RLOAD out 0 22k",
       "alternate": "C3 out 0 47n"
     }
+  },
+  "source_revision": {
+    "sha256": "360e4796bbb814a6e8c5acf7468f5407d088c1636d1a9e31c9d052ad9353bdf7",
+    "selector": "Repository-authored original ideal text circuit definition. Original authored VR1 is a two-terminal nominal ideal resistor, not a physically identified three-pin potentiometer. Alternative settings and contacts are not certified original values."
+  },
+  "source_completeness": {
+    "status": "source_graph_verified",
+    "profile": "owned-ideal-text-v1",
+    "evidence": "docs/source-completeness.md"
   }
 }

@@ -26,7 +26,7 @@ function circuitSummary(item) {
   if (!hostedStudio && item.mode === 'module') return 'Requires local service · partial source reference';
   if (item.source_completeness === 'source_graph_verified') {
     if (item.status === 'validated') return 'Source graph and validation gates passed';
-    return item.complete_source_kind === 'authored-ideal' ? 'Complete authored ideal schematic · hardware unmeasured' : 'Complete source graph · hardware unmeasured';
+    return item.complete_source_kind === 'authored-ideal' ? 'Complete authored ideal schematic · hardware unmeasured' : item.complete_source_kind === 'authored-text' ? 'Complete authored ideal text definition · hardware unmeasured' : 'Complete source graph · hardware unmeasured';
   }
   if (item.source_completeness === 'partial') return 'Partial source reference · hardware unmeasured';
   if (item.scope_note) return item.scope_note + ' · completeness unassessed';

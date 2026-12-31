@@ -19,7 +19,7 @@ class SourceCompletenessTest(TestCase):
     def test_catalog_complete_is_evidence_bound_not_a_status_claim(self):
         entries = studio_records()
         complete = [row for row in entries if row["source_completeness"] == "source_graph_verified"]
-        self.assertEqual({row["id"] for row in complete}, {"len-popp-attenuator","rc-low-pass","rc-high-pass","rlc-low-pass","sallen-key","diode-clipper"})
+        self.assertEqual({row["id"] for row in complete}, {"len-popp-attenuator","rc-low-pass","rc-high-pass","rlc-low-pass","sallen-key","diode-clipper","diode-bridge-arm","rc-ladder","rlc-band-pass","rlc-high-pass","variable-rc"})
         self.assertTrue(all(row["status"] == "reference" for row in complete))
         for row in entries:
             self.assertNotEqual(row["status"], "validated")

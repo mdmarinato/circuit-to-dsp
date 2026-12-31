@@ -43,3 +43,14 @@ test('partial scope not promoted and unknown proof origin rejected',()=>{
  const unknown={...source,complete_source_kind:'made-up'};
  tracker.bind(unknown,[unknown],unknown.netlist,fp());assert.equal(tracker.update(fp()).state,'unverified');
 });
+test('authored text evidence explicitly nominal and changed contact graph is unverified',()=>{
+ const tracker=createSourceCompletenessTracker(),f=fp();
+ const text={...source,complete_source_kind:'authored-text'};
+ tracker.bind(text,[text],text.netlist,f);
+ assert.equal(tracker.update(f).state,'verified');
+ assert.match(tracker.update(f).text,/text definition.*nominal/);
+ const changed=[...structuredClone(parts),{n:'RLOAD',k:'R',a:2,b:0,v:22000,v0:22000}];
+ assert.equal(tracker.update(modelSourceFingerprint(changed,nodes)).state,'modified');
+ tracker.reset();
+ assert.equal(tracker.update(f).state,'unverified');
+});

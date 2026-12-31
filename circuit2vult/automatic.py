@@ -105,14 +105,15 @@ def compare_graphs(graph, reference):
     return {a: b for a, b in mapping.items() if a in graph["nodes"]}
 
 
-def original_source_receipt(kind, digest, native, graph, model=None):
-    """Certify only known exact native bytes and complete, independently reviewed graphs.
+def original_source_receipt(kind, digest, native, graph, model=None, data=None):
+    """Certify only known exact original bytes and complete, independently reviewed graphs.
 
     A successful parser, an XML resemblance or a matching manually supplied
     reference is never treated as the completeness of the original design.
     """
     from circuit2dsp.source_completeness import LEN_POPP_SOURCE, verify_len_popp_topology
     from circuit2dsp.owned_source_contracts import OWNED, verify_owned_xml
+    from circuit2dsp.owned_text_contracts import OWNED_TEXT, verify_owned_text
     result = {"status": "unverified", "input_sha256": digest, "input_kind": kind,
               "modeled_components": len(graph["components"]), "physical_fidelity": "not_run",
               "projected_netlist_sha256": sha256(to_netlist(graph).encode()).hexdigest(),
@@ -140,6 +141,18 @@ def original_source_receipt(kind, digest, native, graph, model=None):
                           source_components=len(values), source_components_accounted=len(values),
                           source_contacts=sum(len(group) for group in partitions.values()),
                           source_connected_nets=len(partitions), explicit_no_connects=0)
+            result.pop("reason")
+    elif kind == "netlist":
+        matches = [(id, entry) for id, entry in OWNED_TEXT.items() if digest == entry[1]]
+        if matches:
+            [(id, _)] = matches
+            expected=verify_owned_text(id,data)
+            compare_graphs(expected,graph)
+            result.update(status="source_graph_verified",source_kind="authored-text",source_id=id,
+                          source_components=len(expected["components"]),
+                          source_components_accounted=len(expected["components"]),
+                          source_defined_terminals=sum(len(part["pins"]) for part in expected["components"]),
+                          source_connected_nets=len(expected["nodes"]))
             result.pop("reason")
     return result
 
@@ -219,7 +232,7 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
             graph, kind = read_kicad(native), "kicad"
         else:
             graph, kind = read_graph(path, data, digest)
-    coverage = original_source_receipt(kind, digest, native, graph, model)
+    coverage = original_source_receipt(kind, digest, native, graph, model, data)
     if require_complete_source and coverage["status"] != "source_graph_verified":
         raise ValueError("Complete original source graph is not certified; no export was published.")
     if require_mna:

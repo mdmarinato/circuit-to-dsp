@@ -1338,7 +1338,7 @@ function load(t,graph,preview,title="Edited netlist",contacts=null,retainAttenua
   $('#msg').textContent='';
   $('#net').value=t.replace(/^\s+/,'');
   showGraphSources(graph,preview);
-  if(!graph&&!contacts&&!retainAttenuator){
+  if(!graph&&!retainAttenuator&&(!contacts||contacts.values.size===0)){
     sourceCompletenessTracker.bind(catalogEntry,library,t,modelSourceFingerprint(C,nodes));
   }
   refreshSourceCompleteness(circuitReady);

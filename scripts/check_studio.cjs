@@ -759,7 +759,7 @@ async function main() {
     // Complete native source graph is separate from playable scopes or hardware.
     await page.locator("#complete-source-only").check();
     const completeIds = await page.locator("#entries button").evaluateAll(items => items.map(item => item.dataset.id));
-    assert.deepEqual([...completeIds].sort(), ["diode-clipper","len-popp-attenuator","rc-high-pass","rc-low-pass","rlc-low-pass","sallen-key"]);
+    assert.deepEqual([...completeIds].sort(), ["diode-bridge-arm","diode-clipper","len-popp-attenuator","rc-high-pass","rc-ladder","rc-low-pass","rlc-band-pass","rlc-high-pass","rlc-low-pass","sallen-key","variable-rc"]);
     assert.match(await page.locator('#entries button[data-id="len-popp-attenuator"] small').innerText(), /Complete source graph.*hardware unmeasured/);
     assert.match(await page.locator('#entries button[data-id="rc-low-pass"] small').innerText(), /Complete authored ideal schematic.*hardware unmeasured/);
     await page.locator("#complete-source-only").uncheck();
@@ -792,6 +792,13 @@ async function main() {
     await page.evaluate(()=>{
       const field=document.querySelector('#net');field.value+='\n';field.dispatchEvent(new Event('input'));
     });
+    assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"unverified");
+    await page.evaluate(()=>openEntry(library.find(i=>i.id==="rc-low-pass")));
+    assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"verified");
+    await page.evaluate(()=>openEntry(library.find(i=>i.id==="rc-ladder")));
+    assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"verified");
+    assert.match(await page.locator("#source-completeness-status").innerText(),/text definition.*nominal/);
+    await page.locator("#load-contact").click();
     assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"unverified");
     await page.evaluate(()=>openEntry(library.find(i=>i.id==="rc-low-pass")));
     assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"verified");

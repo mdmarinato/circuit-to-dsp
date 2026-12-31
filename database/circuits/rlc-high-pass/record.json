@@ -14,5 +14,14 @@
     "mode": "simulation",
     "netlist": ".netlist\nR1 in a 300\nC1 a out 100n\nL1 out 0 100m\n.end",
     "spice": true
+  },
+  "source_revision": {
+    "sha256": "6316d61a057b70abfe670c198b866dc5cc2f1553284ec5f0d802dbc8322ec4b6",
+    "selector": "Repository-authored original ideal text circuit definition. Authored ideal series RLC, not measured physical parts."
+  },
+  "source_completeness": {
+    "status": "source_graph_verified",
+    "profile": "owned-ideal-text-v1",
+    "evidence": "docs/source-completeness.md"
   }
 }

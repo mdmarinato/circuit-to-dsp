@@ -321,7 +321,8 @@ const library = [
     "mode": "simulation",
     "netlist": ".netlist\nR1 in a 2k2\nR2 a out 10k\nR3 out 0 4k7\nD1 a out DSCHOTTKY\n.end",
     "dc_reference": true,
-    "source_completeness": "unassessed",
+    "source_completeness": "source_graph_verified",
+    "complete_source_kind": "authored-text",
     "dc": [
       [
         -1.0,
@@ -566,7 +567,8 @@ const library = [
       "load": "RLOAD out 0 22k",
       "alternate": "C3 out 0 4.7n"
     },
-    "source_completeness": "unassessed",
+    "source_completeness": "source_graph_verified",
+    "complete_source_kind": "authored-text",
     "positions": [
       {
         "id": "rc-ladder-c2-disconnected",
@@ -785,7 +787,8 @@ const library = [
     "mode": "simulation",
     "netlist": ".netlist\nL1 in a 100m\nC1 a out 100n\nR1 out 0 300\n.end",
     "spice": true,
-    "source_completeness": "unassessed",
+    "source_completeness": "source_graph_verified",
+    "complete_source_kind": "authored-text",
     "ac": [
       [
         125,
@@ -830,7 +833,8 @@ const library = [
     "mode": "simulation",
     "netlist": ".netlist\nR1 in a 300\nC1 a out 100n\nL1 out 0 100m\n.end",
     "spice": true,
-    "source_completeness": "unassessed",
+    "source_completeness": "source_graph_verified",
+    "complete_source_kind": "authored-text",
     "ac": [
       [
         125,
@@ -971,7 +975,8 @@ const library = [
       "load": "RLOAD out 0 22k",
       "alternate": "C3 out 0 47n"
     },
-    "source_completeness": "unassessed",
+    "source_completeness": "source_graph_verified",
+    "complete_source_kind": "authored-text",
     "positions": [
       {
         "id": "variable-rc-c2-connected",

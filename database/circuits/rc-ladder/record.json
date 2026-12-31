@@ -18,5 +18,14 @@
       "load": "RLOAD out 0 22k",
       "alternate": "C3 out 0 4.7n"
     }
+  },
+  "source_revision": {
+    "sha256": "b2c2445627530738fab24c0cde806a65d65b01825e0fc8beced92686a0ec8482",
+    "selector": "Repository-authored original ideal text circuit definition. Nominal original deck includes RLOAD; optional Studio switch alternatives are not original-source certificates."
+  },
+  "source_completeness": {
+    "status": "source_graph_verified",
+    "profile": "owned-ideal-text-v1",
+    "evidence": "docs/source-completeness.md"
   }
 }

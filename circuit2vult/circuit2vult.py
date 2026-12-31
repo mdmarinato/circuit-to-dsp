@@ -358,7 +358,7 @@ Examples:
                      help="Explicit high-Q two-word correction, subject to strict per-input gates")
     parser.add_argument("--reference", type=Path, help="Check every value and pin against a KiCad design or text netlist (required for scans)")
     parser.add_argument("--require-complete-source", action="store_true",
-                        help="Publish only when the exact native original has a verified full-source graph; does not certify physical hardware")
+                        help="Publish only when the exact original native or authored text source has a verified full-source graph; does not certify physical hardware")
     parser.add_argument("--attenuator-input", metavar="JACK",
                         help="Select an exact input jack for the verified two-jack KiCad attenuator")
     parser.add_argument("--output-load-ohms", type=int, metavar="OHMS",
