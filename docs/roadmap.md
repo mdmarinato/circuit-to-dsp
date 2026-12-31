@@ -106,6 +106,10 @@ The [measured stable reference](evidence/native-independent-reference-2026-12-31
 reproduces the original 36/40 result and independently qualifies
 40/40 under the alternative diagnostic contract, including raw
 conservation and resistance/omission negatives; no product admission.
+The [preregistered shared observation study](evidence/native-shared-observations-preregister-2026-12-31.md)
+freezes one tuple-returning physical state and shared interpolation
+while retaining exact independent observation/residual/decimator
+behavior across all 40 outputs.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
