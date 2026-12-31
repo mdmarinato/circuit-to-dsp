@@ -110,3 +110,29 @@ complete board, installed parts or physical qualification.
 [CP462 translated AC](../../database/source-revision-audits/len-envelope2-tl072-output-462.json),
 [CP463 code grid](../../database/source-revision-audits/len-envelope2-output-dc-463.json),
 [CP464 conditional chain](../../database/source-revision-audits/len-envelope2-code-to-output-464.json).
+
+### Historical AVR compile-only reconstruction (checkpoint 499)
+
+The pinned original README specifies Arduino IDE 1.8.18. The official
+[1.8.18 bundled manifest](https://raw.githubusercontent.com/arduino/Arduino/1.8.18/hardware/package_index_bundled.json)
+binds AVR Boards 1.8.3 and avr-gcc 7.3.0-atmel3.6.1-arduino7 for Linux;
+the author's [programming guide](https://lenp.net/synth/firmware-programming)
+allows an ATmega328P Uno or Duemilanove/Diecimila. This is one documented
+Uno/16 MHz reconstruction, not the author's exact installed dependency
+receipt or binary. The diagnostic
+[`check_len_envelope2_avr_build.py`](../../scripts/check_len_envelope2_avr_build.py)
+verifies the original source and official archive hashes before replaying
+the selected core's build recipes with the original sketch unchanged
+(`-include Arduino.h` replaces the IDE include injection). It is not an
+execution of the original Arduino IDE's preprocessor.
+
+Two isolated builds generated identical loadable Intel HEX bytes
+(SHA-256 `c9b20cbebb2ab322eae53c38df336833aa60d1fe45a068585f4ed29c717a2099`).
+The debug-bearing ELF hashes differ between builds and are recorded, not
+promised reproducible. Section sizes: 13,486 bytes text, 126 data, 274 BSS;
+13,612 bytes program storage and 400 bytes static RAM within Uno limits.
+The first exact ELF remains an external local artifact for a subsequent
+emulator diagnostic; no source or firmware binary is redistributed.
+The [compile-only receipt](../../database/source-revision-audits/len-envelope2-avr-build-499.json)
+does not certify timer or SPI timing, execution, physical fidelity, or
+whole-circuit DSP. No source catalog qualification changes.
