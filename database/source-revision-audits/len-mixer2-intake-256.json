@@ -1,0 +1,250 @@
+{
+  "scope": "pinned_original_mixer2_hierarchy_intake_not_certified",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "source_sha256": {
+    "Mixer2.kicad_sch": "665d4fedee17865ffb4ffc10e49aa03199b17516153d5dc8002c014439f1e123",
+    "PanelPower.kicad_sch": "1c6405c3ca437c4875fae577af67c9ea1a92deb933b901e1b1ee36a314c3ffda",
+    "Mixer2.kicad_pcb": "8adb2f657bd3cc73d648b8535a91a64ca4e93e882ed4973c13566d08388c2e0d",
+    "Mixer2.kicad_pro": "32182c626641a23517c0d43672a04da1e4298e814c374eacb9f7e2c0cc7e87b4",
+    "README.md": "e4e4474522e9678205dd7a9fbce6298980995594f1537e516924cb78869d4651"
+  },
+  "native_dependencies": {
+    "scope": "literal_native_sheet_dependencies_only",
+    "reachable_file_count": 2,
+    "declared_sheet_instances": 2,
+    "source_certified": false
+  },
+  "cad_export_diagnostic": "",
+  "review_XML_sha256": "0f4df996103eec6e5834937fa723ac34412fcc614377ce0f27f45f65abe64d9d",
+  "literal_unique_contact_inventory": {
+    "components": 82,
+    "nets": 44,
+    "contacts": 226,
+    "declared_unit_contacts": 226,
+    "declared_missing_from_xml": [],
+    "observed_without_unit_declaration": [],
+    "explicitly_excluded_refs": [
+      "A1",
+      "H1",
+      "H3",
+      "H5",
+      "H6",
+      "H8",
+      "H10"
+    ]
+  },
+  "pinless_components": [
+    {
+      "reference": "A1",
+      "value": "Cable_Eurorack_10",
+      "library": "-lmp-synth",
+      "part": "Cable_Eurorack_10",
+      "footprint": "-lmp-misc:NoFootprint",
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H1",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H2",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H3",
+      "value": "HW_Standoff_F-F_11mm_M3x0.50",
+      "library": "-lmp-synth",
+      "part": "HW_Standoff_F-F_11mm_M3x0.50",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H4",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H5",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H6",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H7",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H8",
+      "value": "HW_Standoff_F-F_11mm_M3x0.50",
+      "library": "-lmp-synth",
+      "part": "HW_Standoff_F-F_11mm_M3x0.50",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H9",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H10",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    }
+  ],
+  "strict_schematic": {
+    "status": "refused",
+    "reason": "Missing or duplicate declared unit pins."
+  },
+  "strict_board": {
+    "status": "refused",
+    "reason": "Missing or duplicate declared unit pins."
+  },
+  "anonymous_board_pads": [
+    {
+      "reference": "H2",
+      "type": "np_thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "H4",
+      "type": "np_thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "H7",
+      "type": "np_thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "H9",
+      "type": "np_thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV1",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV1",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV2",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV2",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV3",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV3",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV4",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV4",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV5",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV5",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV6",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV6",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV7",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV7",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV8",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV8",
+      "type": "thru_hole",
+      "net_declaration": false
+    }
+  ],
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

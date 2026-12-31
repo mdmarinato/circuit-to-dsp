@@ -973,6 +973,53 @@
         "database/source-revision-audits/len-bus-driver-supply-254.json",
         "database/source-revision-audits/len-bus-driver-nonimpulse-255.json"
       ]
+    },
+    {
+      "id": "len-popp-dual-mixer",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Dual Mixer",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Mixer2/Mixer2.kicad_sch",
+          "sha256": "665d4fedee17865ffb4ffc10e49aa03199b17516153d5dc8002c014439f1e123",
+          "selector": "Original root schematic"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Mixer2/PanelPower.kicad_sch",
+          "sha256": "1c6405c3ca437c4875fae577af67c9ea1a92deb933b901e1b1ee36a314c3ffda",
+          "selector": "Original reachable child schematic"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Mixer2/Mixer2.kicad_pcb",
+          "sha256": "8adb2f657bd3cc73d648b8535a91a64ca4e93e882ed4973c13566d08388c2e0d",
+          "selector": "Original PCB"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Mixer2/Mixer2.kicad_pro",
+          "sha256": "32182c626641a23517c0d43672a04da1e4298e814c374eacb9f7e2c0cc7e87b4",
+          "selector": "Pinned original project configuration"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Mixer2/README.md",
+          "sha256": "e4e4474522e9678205dd7a9fbce6298980995594f1537e516924cb78869d4651",
+          "selector": "Author notes and CC BY 4.0 license"
+        }
+      ],
+      "application": "Two DC-coupled three-channel mixers, input/output level pots, original output-normal six-channel coupling and two level indicators.",
+      "observed": "Exact original two-sheet source exported without diagnostic; literal unique contact inventory 82 components, 44 nets, 226/226 contacts. Strict schematic and board classifiers both refuse missing or duplicate declared unit pins; 11 explicit pinless source components include excluded cable, six hardware screw/standoff and four custom mounting holes. Original board also has 20 anonymous pads (16 unassigned plated pot pads and four nonplated mounting holes), not waived. Original DRC exit 5: 89 general warnings, 18 unconnected errors, 114 parity warnings (4 extra footprints, 67 field,43 net). No source/physical/playable certification.",
+      "next_gate": "Review pinless mechanical declaration and exact library/footprint/flags without allowing arbitrary missing pins; preserve anonymous electrical pad and DRC refusals. Verify complete contact ledger before any signal modeling.",
+      "reuse": "Len Popp CC BY 4.0 per pinned README; no original CAD or artwork redistributed.",
+      "repo_evidence": [
+        "docs/len-mixer2-source-audit.md",
+        "database/source-revision-audits/len-mixer2-intake-256.json",
+        "database/source-revision-audits/len-mixer2-drc-256.json"
+      ]
     }
   ]
 }
