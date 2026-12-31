@@ -2,6 +2,7 @@
 import argparse
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 import sys
 ROOT=Path(__file__).resolve().parents[1]
@@ -9,15 +10,21 @@ sys.path.insert(0,str(ROOT))
 from scripts.export_scoped_adder import select,BASE,FACTOR,BOUNDARIES
 from scripts.export_scoped_adder_source import profile_id
 from scripts.check_len_adder_host import js_compile
-from scripts.check_oversampled_host_fidelity import taps
 
 TARGET=ROOT/"web/scoped-adder-kernels.js"
 
 
 def build():
+    # The exact original causal harness already pins every FIR literal.
+    # Do not regenerate taps with platform-specific NumPy transcendental math.
+    _,host,_,_=select(12,BOUNDARIES[0])
+    match=re.search(r"constexpr double taps\[H\]=\{([^}]+)\};",host)
+    if not match:raise ValueError("Missing pinned FIR literals.")
+    exact_taps=[float(v) for v in match.group(1).split(",")]
+    if len(exact_taps)!=513:raise ValueError("Pinned FIR population differs.")
     lines=["// Generated pinned scoped Vult JS factories. No runtime eval or fetching.",
            "globalThis.scopedAdderKernelBank = (() => {",
-           "  const taps = "+json.dumps(taps(FACTOR).tolist(),separators=(",",":"))+";",
+           "  const taps = "+json.dumps(exact_taps,separators=(",",":"))+";",
            "  const profiles = Object.create(null);"]
     for rail in (12,15):
         for b in BOUNDARIES:
