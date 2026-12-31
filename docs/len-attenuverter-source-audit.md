@@ -31,3 +31,9 @@ Exact original signal resistor and TL074 pin identities checked. Fixed ideal +/-
 Separate 24 actual isolated ideal DC points, 192 node voltages, original 200 kΩ offset-wiper loading included, explicit ideal +/-5 V references and eight fixed normal masks. All match analytic transfer within 1.28e-6 V (2e-6 V gate); five ideal raw-output predictions exceed nominal +/-12 V and are explicitly flagged, not clipping or usable operating range. Actual reference, TL074 and physical behavior remain unqualified.
 
 [Observed ideal DC receipt](../database/source-revision-audits/len-attenuverter-ideal-dc-231.json).
+
+## Checkpoint 232
+
+Pinned TL074 single-op-amp vendor macro original execution refused; separate exact two-linear-POLY algebraic translation tested five signal amplifiers with ideal references at +/-12 and diagnostic +/-15 V. 96 basis cases and 1,344 AC output observations: all 66 active outputs fail fixed ideal 0.001 dB/0.05-degree gate (max 0.02101 dB, 11.279 degrees); 126 idle outputs meet 1e-8 V, max 8.89e-11 V. Finite macro difference is preserved; no physical or whole-device qualification.
+
+[Translated vendor signal receipt](../database/source-revision-audits/len-attenuverter-vendor-signal-232.json).

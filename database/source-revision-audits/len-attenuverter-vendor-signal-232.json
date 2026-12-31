@@ -1,0 +1,9713 @@
+{
+  "scope": "translated_TL074_dual_attenuverter_fixed_signal_AC_only",
+  "source_coverage": {
+    "scope": "hierarchical_declared_contact_coverage_only",
+    "source_sha256": "db468c624f1df37f755f2b0ca137373a908bcbd7f3ff3e119f5f4a1d7ec3daa9",
+    "sheet_count": 2,
+    "components": 47,
+    "net_count": 32,
+    "cross_instance_net_count": 18,
+    "declared_contact_count": 160,
+    "pinless_component_refs": [
+      "A1"
+    ],
+    "observed_contact_count": 160,
+    "absent_declared_contacts": [],
+    "all_declared_contacts_represented": true,
+    "source_certified": false,
+    "physical_fidelity": "not_run"
+  },
+  "original_vendor_status": "original_execution_refused",
+  "actual_vendor_model_qualified": false,
+  "ideal_reference_v": [
+    -5,
+    5
+  ],
+  "frequency_hz": [
+    20,
+    125,
+    1000,
+    5000,
+    10000,
+    20000,
+    40000
+  ],
+  "gain_phase_limits": [
+    0.001,
+    0.05
+  ],
+  "idle_limit_v": 1e-08,
+  "basis_cases": 96,
+  "AC_output_observations": 1344,
+  "results": [
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 4.980652960083451,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 4.980652960083451,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 4.983714461780648,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 4.983714461780648,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 4.986775963477847,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 4.986775963477847,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 8.494166473596964,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          1.221240631033861e-18,
+          2.0493182307951074e-17
+        ],
+        [
+          -3.4391819764533717e-16,
+          1.2803731568023643e-16
+        ],
+        [
+          -2.2659130104750685e-14,
+          1.0009883476951045e-15
+        ],
+        [
+          -5.668240086208204e-13,
+          2.1644990113647875e-15
+        ],
+        [
+          -2.268561649889077e-12,
+          -1.339460934925301e-14
+        ],
+        [
+          -9.094002001153268e-12,
+          -1.6769539822462731e-13
+        ],
+        [
+          -3.668962606684457e-11,
+          -1.434517269547075e-12
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 3.671765924894327e-11,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 8.494166473596964,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.7022492416186051,
+          2.8117901773060815e-05
+        ],
+        [
+          -0.7022492109037425,
+          0.00017573688109136172
+        ],
+        [
+          -0.702247225032242,
+          0.001405892467562122
+        ],
+        [
+          -0.7021988095751861,
+          0.007029147693417282
+        ],
+        [
+          -0.7020475358038821,
+          0.014056329165729806
+        ],
+        [
+          -0.7014428121849836,
+          0.028096937840319226
+        ],
+        [
+          -0.6990298466452232,
+          0.05606840791461339
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.013238721903958556,
+      "max_phase_difference_deg": 4.585813453091213,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 2.491221969288156,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          -8.665123632011679e-19,
+          -1.4540631389475004e-17
+        ],
+        [
+          2.440220119779677e-16,
+          -9.084705874914677e-17
+        ],
+        [
+          1.6077446890367997e-14,
+          -7.102839664011456e-16
+        ],
+        [
+          4.021815326247021e-13,
+          -1.5417315216120692e-15
+        ],
+        [
+          1.6096245571441497e-12,
+          9.456369825691397e-15
+        ],
+        [
+          6.452522195144054e-12,
+          1.186043586031468e-13
+        ],
+        [
+          2.6032718641571854e-11,
+          1.0147632877362852e-12
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 2.6052489025069753e-11,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 2.491221969288156,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.4982705131755648,
+          -1.9980096954814787e-05
+        ],
+        [
+          0.4982704913408886,
+          -0.000124875602419644
+        ],
+        [
+          0.4982690796184156,
+          -0.0009990029842145188
+        ],
+        [
+          0.4982346618888441,
+          -0.004994791217243479
+        ],
+        [
+          0.49812712392617303,
+          -0.009988184503374395
+        ],
+        [
+          0.49769723618794126,
+          -0.019965192154355906
+        ],
+        [
+          0.4959819007066743,
+          -0.03984118006357508
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.011598712569515822,
+      "max_phase_difference_deg": 4.59258807306892,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": -3.5117225350206525,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          -2.9542655009999614e-18,
+          -4.9574445463632436e-17
+        ],
+        [
+          8.319622139187649e-16,
+          -3.097314505818657e-16
+        ],
+        [
+          5.4814023450724485e-14,
+          -2.421556266678919e-15
+        ],
+        [
+          1.3711870632591394e-12,
+          -5.247961751174348e-15
+        ],
+        [
+          5.487810725684532e-12,
+          3.230736198617961e-14
+        ],
+        [
+          2.199904629600696e-11,
+          4.049042128864628e-13
+        ],
+        [
+          8.875506391086264e-11,
+          3.4640444109370422e-12
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 8.88226377310551e-11,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": -3.5117225350206525,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.6987902558132806,
+          -6.807809929125047e-05
+        ],
+        [
+          1.6987901814290547,
+          -0.00042548810848414806
+        ],
+        [
+          1.6987853721119686,
+          -0.0034038986164177244
+        ],
+        [
+          1.698668121180174,
+          -0.01701873102986368
+        ],
+        [
+          1.6983017714348128,
+          -0.03403269997531419
+        ],
+        [
+          1.696837272144887,
+          -0.06802732574604564
+        ],
+        [
+          1.6909936348690733,
+          -0.13575077516685538
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.01227677920317991,
+      "max_phase_difference_deg": 4.589787844161687,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.7022492416172174,
+          2.8117903659085808e-05
+        ],
+        [
+          -0.7022492109030248,
+          0.0001757368928793556
+        ],
+        [
+          -0.7022472250749447,
+          0.0014058925620396925
+        ],
+        [
+          -0.7021988106762526,
+          0.00702914818696959
+        ],
+        [
+          -0.7020475402091609,
+          0.014056330285050432
+        ],
+        [
+          -0.7014428297590733,
+          0.028096941134828708
+        ],
+        [
+          -0.6990299161299843,
+          0.056068422891286766
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.013237849199796911,
+      "max_phase_difference_deg": 4.585814218909419,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.4982705131752703,
+          -1.9980097371660216e-05
+        ],
+        [
+          0.4982704913410725,
+          -0.00012487560502516808
+        ],
+        [
+          0.4982690796495553,
+          -0.0009990030051823097
+        ],
+        [
+          0.49823466267454064,
+          -0.004994791337149109
+        ],
+        [
+          0.49812712706760087,
+          -0.009988184837308501
+        ],
+        [
+          0.49769724871810184,
+          -0.0199651935738825
+        ],
+        [
+          0.4959819502476112,
+          -0.039841188873701874
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.011597838231384546,
+      "max_phase_difference_deg": 4.592588627522544,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.698790255814694,
+          -6.807809750211903e-05
+        ],
+        [
+          1.6987901814321078,
+          -0.0004254880973028949
+        ],
+        [
+          1.6987853722210802,
+          -0.0034038985273900893
+        ],
+        [
+          1.6986681238744474,
+          -0.01701873063621228
+        ],
+        [
+          1.6983017822000008,
+          -0.03403269950965431
+        ],
+        [
+          1.696837315077001,
+          -0.06802732738335046
+        ],
+        [
+          1.6909938046109536,
+          -0.13575079884645325
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.01227590319508424,
+      "max_phase_difference_deg": 4.589788182603333,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.6987976979525379,
+          -5.81937409511891e-05
+        ],
+        [
+          1.6987976459707739,
+          -0.000363710874269065
+        ],
+        [
+          1.6987942850842603,
+          -0.0029096835411213644
+        ],
+        [
+          1.6987123455225794,
+          -0.014547996774481984
+        ],
+        [
+          1.6984563098037009,
+          -0.02909336297254598
+        ],
+        [
+          1.6974325518094882,
+          -0.058165688698105296
+        ],
+        [
+          1.6933436691322665,
+          -0.11616331474625616
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.0077233468886790165,
+      "max_phase_difference_deg": 3.9243401954360007,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.9956228243762584,
+      "measured_AC_v": [
+        [
+          0.9956312951941546,
+          -9.806869385223506e-05
+        ],
+        [
+          0.9956311109475824,
+          -0.00061292929390117
+        ],
+        [
+          0.995619198488963,
+          -0.004903412277830252
+        ],
+        [
+          0.9953287828743661,
+          -0.02451437069654137
+        ],
+        [
+          0.9944214999039681,
+          -0.04901192846193815
+        ],
+        [
+          0.9907963924004183,
+          -0.09788947149765244
+        ],
+        [
+          0.9763601460740807,
+          -0.19470762520998622
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.0003269134718046981,
+      "max_phase_difference_deg": 11.27808187729024,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.49827269602153473,
+          -1.708092644486198e-05
+        ],
+        [
+          0.4982726807603964,
+          -0.0001067557883202792
+        ],
+        [
+          0.4982716940499134,
+          -0.0008540452927140262
+        ],
+        [
+          0.49824763771123326,
+          -0.004270102873527449
+        ],
+        [
+          0.498172469114152,
+          -0.008539433380671051
+        ],
+        [
+          0.49787190773471884,
+          -0.0170726899926201
+        ],
+        [
+          0.4966714677750778,
+          -0.03409603493265759
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.0070452812862389315,
+      "max_phase_difference_deg": 3.9271406399004523,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.9962348126017029,
+      "measured_AC_v": [
+        [
+          0.9962741975564717,
+          -5.700393564912602e-05
+        ],
+        [
+          0.9962741126386953,
+          -0.00035627458026939407
+        ],
+        [
+          0.9962686222788162,
+          -0.002850187570980066
+        ],
+        [
+          0.9961347703688063,
+          -0.014249832094094132
+        ],
+        [
+          0.9957165858173861,
+          -0.028492754634981434
+        ],
+        [
+          0.994045401984219,
+          -0.05693027680757802
+        ],
+        [
+          0.9873854614453519,
+          -0.11342009675300238
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.0205696979410205,
+      "max_phase_difference_deg": 6.552795165231162,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": -0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.702252318062585,
+          2.4031888891042533e-05
+        ],
+        [
+          -0.7022522966030961,
+          0.00015019930281336615
+        ],
+        [
+          -0.7022509091374791,
+          0.0012015929971721064
+        ],
+        [
+          -0.7022170822514648,
+          0.0060077912348105176
+        ],
+        [
+          -0.7021113837214643,
+          0.01201449662590327
+        ],
+        [
+          -0.7016887484649846,
+          0.02402030954172832
+        ],
+        [
+          -0.7000007456226779,
+          0.04797124653439126
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.008685293799818066,
+      "max_phase_difference_deg": 3.9203662323867965,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.9968468008271474,
+      "measured_AC_v": [
+        [
+          0.9969170756191728,
+          -1.593917522995705e-05
+        ],
+        [
+          0.9969170900301938,
+          -9.961985278724808e-05
+        ],
+        [
+          0.996918021769328,
+          -0.0007969627533274041
+        ],
+        [
+          0.9969407335705167,
+          -0.00398529293769743
+        ],
+        [
+          0.9970116474587238,
+          -0.007973579700520437
+        ],
+        [
+          0.9972943873784451,
+          -0.01597107990564446
+        ],
+        [
+          0.9984107529555265,
+          -0.03213256389740208
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.018112662766974097,
+      "max_phase_difference_deg": 1.8433545854172397,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": -0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.6987976941609024,
+          -5.819877772248918e-05
+        ],
+        [
+          1.6987976421836541,
+          -0.00036374235409325403
+        ],
+        [
+          1.6987942815892003,
+          -0.0029099353815574447
+        ],
+        [
+          1.698712349145701,
+          -0.014549256201261629
+        ],
+        [
+          1.698456335640556,
+          -0.029095883229357758
+        ],
+        [
+          1.697432666038249,
+          -0.05817074042285682
+        ],
+        [
+          1.693344129545872,
+          -0.11617350740944363
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.007717426355011874,
+      "max_phase_difference_deg": 3.924682393912943,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.7022492416172174,
+          2.8117903659085808e-05
+        ],
+        [
+          -0.7022492109030248,
+          0.0001757368928793556
+        ],
+        [
+          -0.7022472250749447,
+          0.0014058925620396925
+        ],
+        [
+          -0.7021988106762526,
+          0.00702914818696959
+        ],
+        [
+          -0.7020475402091609,
+          0.014056330285050432
+        ],
+        [
+          -0.7014428297590733,
+          0.028096941134828708
+        ],
+        [
+          -0.6990299161299843,
+          0.056068422891286766
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.013237849199796911,
+      "max_phase_difference_deg": 4.585814218909419,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.4982726949094131,
+          -1.7082403775292224e-05
+        ],
+        [
+          0.49827267964959787,
+          -0.00010676502163651368
+        ],
+        [
+          0.49827169302466684,
+          -0.0008541191597844764
+        ],
+        [
+          0.49824763877110295,
+          -0.004270472274773969
+        ],
+        [
+          0.49817247668102743,
+          -0.008540172594858782
+        ],
+        [
+          0.4978719411937158,
+          -0.017074171710181052
+        ],
+        [
+          0.49667160263566706,
+          -0.034099024541712715
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.007039361391322387,
+      "max_phase_difference_deg": 3.9274828388321987,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.4982705131752703,
+          -1.99800973716602e-05
+        ],
+        [
+          0.49827049134107204,
+          -0.00012487560502516795
+        ],
+        [
+          0.49826907964955597,
+          -0.0009990030051823114
+        ],
+        [
+          0.49823466267454064,
+          -0.004994791337149105
+        ],
+        [
+          0.4981271270676003,
+          -0.009988184837308504
+        ],
+        [
+          0.4976972487181022,
+          -0.01996519357388254
+        ],
+        [
+          0.4959819502476112,
+          -0.03984118887370177
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.011597838231384546,
+      "max_phase_difference_deg": 4.592588627522532,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": -0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.702252316495192,
+          2.4033971001518382e-05
+        ],
+        [
+          -0.7022522950375721,
+          0.00015021231600531216
+        ],
+        [
+          -0.7022509076929097,
+          0.0012016971034690788
+        ],
+        [
+          -0.702217083754848,
+          0.006008311859106003
+        ],
+        [
+          -0.702111394424569,
+          0.01201553845435763
+        ],
+        [
+          -0.7016887957757495,
+          0.02402239783139452
+        ],
+        [
+          -0.7000009363151013,
+          0.047975459979541564
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.008679372359733236,
+      "max_phase_difference_deg": 3.9207084302190593,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.698790255814694,
+          -6.807809750211903e-05
+        ],
+        [
+          1.6987901814321078,
+          -0.0004254880973028949
+        ],
+        [
+          1.6987853722210802,
+          -0.0034038985273900893
+        ],
+        [
+          1.6986681238744474,
+          -0.01701873063621228
+        ],
+        [
+          1.6983017822000008,
+          -0.03403269950965431
+        ],
+        [
+          1.696837315077001,
+          -0.06802732738335046
+        ],
+        [
+          1.6909938046109536,
+          -0.13575079884645325
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.01227590319508424,
+      "max_phase_difference_deg": 4.589788182603333,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": -0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.6987976979525379,
+          -5.81937409512096e-05
+        ],
+        [
+          1.698797645970774,
+          -0.000363710874269193
+        ],
+        [
+          1.6987942850842828,
+          -0.0029096835411223654
+        ],
+        [
+          1.6987123455231465,
+          -0.014547996774484156
+        ],
+        [
+          1.6984563098059697,
+          -0.029093362972532587
+        ],
+        [
+          1.697432551818582,
+          -0.05816568869793761
+        ],
+        [
+          1.6933436691689565,
+          -0.11616331474482168
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.007723346701865469,
+      "max_phase_difference_deg": 3.924340195302928,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.697967331380389,
+      "measured_AC_v": [
+        [
+          1.6978805368113736,
+          -0.0001261865974711664
+        ],
+        [
+          1.6978803218499339,
+          -0.0007886661865292229
+        ],
+        [
+          1.6978664235195178,
+          -0.006309304837685262
+        ],
+        [
+          1.6975275924406283,
+          -0.031543518851345764
+        ],
+        [
+          1.696469035676319,
+          -0.06306825854995876
+        ],
+        [
+          1.6922392044635741,
+          -0.125986411178691
+        ],
+        [
+          1.6753899922383544,
+          -0.2507760367752747
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.020039652301698872,
+      "max_phase_difference_deg": 8.512956086368009,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          1.221239858049445e-18,
+          2.0493182721448357e-17
+        ],
+        [
+          -3.4391819661983846e-16,
+          1.2803731481656082e-16
+        ],
+        [
+          -2.265913003924552e-14,
+          1.000988374158788e-15
+        ],
+        [
+          -5.668240069827021e-13,
+          2.1644984638876358e-15
+        ],
+        [
+          -2.26856164344758e-12,
+          -1.3394614207777565e-14
+        ],
+        [
+          -9.094001974700753e-12,
+          -1.6769543950391862e-13
+        ],
+        [
+          -3.66896259566911e-11,
+          -1.4345176097598338e-12
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 3.671765915216563e-11,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.7022492416172184,
+          2.8117903618931398e-05
+        ],
+        [
+          -0.702249210902352,
+          0.00017573689262805254
+        ],
+        [
+          -0.7022472250305546,
+          0.0014058925598550056
+        ],
+        [
+          -0.7021988095662619,
+          0.007029148154804366
+        ],
+        [
+          -0.7020475357723511,
+          0.01405633008802062
+        ],
+        [
+          -0.7014428120631551,
+          0.028096939681038616
+        ],
+        [
+          -0.6990298461642739,
+          0.05606841156528838
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.013238724226684345,
+      "max_phase_difference_deg": 4.5858137535466685,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.49827269602153473,
+          -1.7080926444847442e-05
+        ],
+        [
+          0.49827268076039616,
+          -0.00010675578832018835
+        ],
+        [
+          0.4982716940498974,
+          -0.000854045292713316
+        ],
+        [
+          0.4982476377108312,
+          -0.004270102873525905
+        ],
+        [
+          0.4981724691125424,
+          -0.008539433380680514
+        ],
+        [
+          0.4978719077282659,
+          -0.017072689992738692
+        ],
+        [
+          0.4966714677490447,
+          -0.03409603493367236
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.00704528173816422,
+      "max_phase_difference_deg": 3.927140640222164,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4979904187440717,
+      "measured_AC_v": [
+        [
+          0.49800368438119963,
+          -3.702383830595737e-05
+        ],
+        [
+          0.4980036212981006,
+          -0.00023139897542253895
+        ],
+        [
+          0.4979995426607564,
+          -0.0018511845673479914
+        ],
+        [
+          0.4979001084818431,
+          -0.009255040779779154
+        ],
+        [
+          0.497589461897854,
+          -0.018504569937565857
+        ],
+        [
+          0.4963481658219336,
+          -0.03696508426595349
+        ],
+        [
+          0.4914035608399572,
+          -0.07357891592137082
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.019361587337999614,
+      "max_phase_difference_deg": 8.51575653128712,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          -8.66513396913491e-19,
+          -1.4540632521963038e-17
+        ],
+        [
+          2.4402201140257246e-16,
+          -9.08470645747346e-17
+        ],
+        [
+          1.6077446887463695e-14,
+          -7.102839134752183e-16
+        ],
+        [
+          4.0218153245385393e-13,
+          -1.5417319082701688e-15
+        ],
+        [
+          1.609624555785361e-12,
+          9.456371132356164e-15
+        ],
+        [
+          6.452522176589404e-12,
+          1.1860437097122745e-13
+        ],
+        [
+          2.603271837011578e-11,
+          1.014763418455418e-12
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 2.6052488758911285e-11,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.49827051317527216,
+          -1.9980097343168647e-05
+        ],
+        [
+          0.4982704913405947,
+          -0.0001248756048468554
+        ],
+        [
+          0.4982690796180592,
+          -0.0009990030036320736
+        ],
+        [
+          0.49823466188696364,
+          -0.004994791314314989
+        ],
+        [
+          0.4981271239195323,
+          -0.009988184697415574
+        ],
+        [
+          0.49769723616228567,
+          -0.01996519254162455
+        ],
+        [
+          0.4959819006053947,
+          -0.03984118083163157
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.01159871325827333,
+      "max_phase_difference_deg": 4.592588162159686,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": -0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.7022523180625851,
+          2.4031888891092105e-05
+        ],
+        [
+          -0.7022522966030967,
+          0.00015019930281367594
+        ],
+        [
+          -0.7022509091375341,
+          0.0012015929971745285
+        ],
+        [
+          -0.7022170822528357,
+          0.0060077912348157625
+        ],
+        [
+          -0.7021113837269521,
+          0.012014496625870962
+        ],
+        [
+          -0.7016887484869835,
+          0.024020309541323417
+        ],
+        [
+          -0.7000007457114334,
+          0.04797124653092721
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.008685292706586027,
+      "max_phase_difference_deg": 3.9203662316090586,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7019864938922454,
+      "measured_AC_v": [
+        [
+          -0.7018731801955279,
+          5.213892217502334e-05
+        ],
+        [
+          -0.7018730914002849,
+          0.00032586824390771503
+        ],
+        [
+          -0.7018673503443693,
+          0.0026069357687774856
+        ],
+        [
+          -0.7017273876187844,
+          0.013033437620681184
+        ],
+        [
+          -0.7012901240083318,
+          0.026059119332317828
+        ],
+        [
+          -0.6995428848910062,
+          0.052056243959399326
+        ],
+        [
+          -0.6925828824052866,
+          0.10361820753891124
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.021001598306280744,
+      "max_phase_difference_deg": 8.508982122674283,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": -0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          -2.9542664359381127e-18,
+          -4.957444690162117e-17
+        ],
+        [
+          8.319622143136495e-16,
+          -3.0973145547003936e-16
+        ],
+        [
+          5.481402342023142e-14,
+          -2.421556213752204e-15
+        ],
+        [
+          1.3711870620753801e-12,
+          -5.247961842894596e-15
+        ],
+        [
+          5.48781071581688e-12,
+          3.230735528701362e-14
+        ],
+        [
+          2.1999046170104304e-11,
+          4.0490418072230987e-13
+        ],
+        [
+          8.875506206042252e-11,
+          3.46404446002083e-12
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 8.882263588393701e-11,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.6987902558147,
+          -6.807809740498041e-05
+        ],
+        [
+          1.6987901814304798,
+          -0.000425488096694963
+        ],
+        [
+          1.698785372113697,
+          -0.0034038985221048865
+        ],
+        [
+          1.6986681211893013,
+          -0.017018730558378624
+        ],
+        [
+          1.6983017714670552,
+          -0.03403269903283825
+        ],
+        [
+          1.6968372722694505,
+          -0.0680273238650438
+        ],
+        [
+          1.6909936353608126,
+          -0.13575077143631342
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.01227677822196789,
+      "max_phase_difference_deg": 4.589787717240479,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.6987976941609024,
+          -5.819877772248918e-05
+        ],
+        [
+          1.6987976421836541,
+          -0.00036374235409325403
+        ],
+        [
+          1.6987942815892003,
+          -0.0029099353815574447
+        ],
+        [
+          1.698712349145701,
+          -0.014549256201261629
+        ],
+        [
+          1.698456335640556,
+          -0.029095883229357758
+        ],
+        [
+          1.697432666038249,
+          -0.05817074042285682
+        ],
+        [
+          1.693344129545872,
+          -0.11617350740944363
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.007717426355011874,
+      "max_phase_difference_deg": 3.924682393912943,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.7022492416172174,
+          2.8117903659085808e-05
+        ],
+        [
+          -0.7022492109030248,
+          0.0001757368928793556
+        ],
+        [
+          -0.7022472250749447,
+          0.0014058925620396925
+        ],
+        [
+          -0.7021988106762526,
+          0.00702914818696959
+        ],
+        [
+          -0.7020475402091609,
+          0.014056330285050432
+        ],
+        [
+          -0.7014428297590733,
+          0.028096941134828708
+        ],
+        [
+          -0.6990299161299843,
+          0.056068422891286766
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.013237849199796911,
+      "max_phase_difference_deg": 4.585814218909419,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.4982726949094131,
+          -1.7082403775292224e-05
+        ],
+        [
+          0.49827267964959787,
+          -0.00010676502163651368
+        ],
+        [
+          0.49827169302466684,
+          -0.0008541191597844764
+        ],
+        [
+          0.49824763877110295,
+          -0.004270472274773969
+        ],
+        [
+          0.49817247668102743,
+          -0.008540172594858782
+        ],
+        [
+          0.4978719411937158,
+          -0.017074171710181052
+        ],
+        [
+          0.49667160263566706,
+          -0.034099024541712715
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.007039361391322387,
+      "max_phase_difference_deg": 3.9274828388321987,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.4982705131752703,
+          -1.99800973716602e-05
+        ],
+        [
+          0.49827049134107204,
+          -0.00012487560502516795
+        ],
+        [
+          0.49826907964955597,
+          -0.0009990030051823114
+        ],
+        [
+          0.49823466267454064,
+          -0.004994791337149105
+        ],
+        [
+          0.4981271270676003,
+          -0.009988184837308504
+        ],
+        [
+          0.4976972487181022,
+          -0.01996519357388254
+        ],
+        [
+          0.4959819502476112,
+          -0.03984118887370177
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.011597838231384546,
+      "max_phase_difference_deg": 4.592588627522532,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": -0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.702252316495192,
+          2.4033971001518382e-05
+        ],
+        [
+          -0.7022522950375721,
+          0.00015021231600531216
+        ],
+        [
+          -0.7022509076929097,
+          0.0012016971034690788
+        ],
+        [
+          -0.702217083754848,
+          0.006008311859106003
+        ],
+        [
+          -0.702111394424569,
+          0.01201553845435763
+        ],
+        [
+          -0.7016887957757495,
+          0.02402239783139452
+        ],
+        [
+          -0.7000009363151013,
+          0.047975459979541564
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.008679372359733236,
+      "max_phase_difference_deg": 3.9207084302190593,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": -0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 12,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.698790255814694,
+          -6.807809750211903e-05
+        ],
+        [
+          1.6987901814321078,
+          -0.0004254880973028949
+        ],
+        [
+          1.6987853722210802,
+          -0.0034038985273900893
+        ],
+        [
+          1.6986681238744474,
+          -0.01701873063621228
+        ],
+        [
+          1.6983017822000008,
+          -0.03403269950965431
+        ],
+        [
+          1.696837315077001,
+          -0.06802732738335046
+        ],
+        [
+          1.6909938046109536,
+          -0.13575079884645325
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.01227590319508424,
+      "max_phase_difference_deg": 4.589788182603333,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 4.980652960083451,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 4.980652960083451,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 4.983714461780648,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 4.983714461780648,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 4.986775963477847,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 4.986775963477847,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 8.494166473596964,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          1.2212393905792613e-18,
+          2.049318085155821e-17
+        ],
+        [
+          -3.4391819841832324e-16,
+          1.2803731194048122e-16
+        ],
+        [
+          -2.265913010433726e-14,
+          1.0009883442400943e-15
+        ],
+        [
+          -5.668240086255678e-13,
+          2.164498693808439e-15
+        ],
+        [
+          -2.268561649968324e-12,
+          -1.3394608769420315e-14
+        ],
+        [
+          -9.094002001229229e-12,
+          -1.6769539875859492e-13
+        ],
+        [
+          -3.6689626067311895e-11,
+          -1.4345172706150032e-12
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 3.6717659249451955e-11,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 8.494166473596964,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.7022492416186334,
+          2.81179017712843e-05
+        ],
+        [
+          -0.7022492109037702,
+          0.00017573688108025914
+        ],
+        [
+          -0.7022472250322696,
+          0.001405892467473296
+        ],
+        [
+          -0.7021988095752192,
+          0.007029147692973191
+        ],
+        [
+          -0.7020475358039326,
+          0.01405632916484186
+        ],
+        [
+          -0.7014428121850964,
+          0.0280969378385455
+        ],
+        [
+          -0.699029846645595,
+          0.056068407911082356
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.013238721902864308,
+      "max_phase_difference_deg": 4.585813452801215,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 2.491221969288156,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          -8.665123632011702e-19,
+          -1.454063210847562e-17
+        ],
+        [
+          2.4402201259819563e-16,
+          -9.084706327908879e-17
+        ],
+        [
+          1.6077446890682753e-14,
+          -7.102839197965743e-16
+        ],
+        [
+          4.0218153262970185e-13,
+          -1.5417318529885226e-15
+        ],
+        [
+          1.609624557194636e-12,
+          9.45637009267574e-15
+        ],
+        [
+          6.452522194970335e-12,
+          1.186043582350176e-13
+        ],
+        [
+          2.6032718640736573e-11,
+          1.0147632877362787e-12
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 2.6052489024235108e-11,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 2.491221969288156,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.4982705131755503,
+          -1.9980096953457715e-05
+        ],
+        [
+          0.49827049134087226,
+          -0.00012487560241116252
+        ],
+        [
+          0.4982690796184009,
+          -0.0009990029841466669
+        ],
+        [
+          0.49823466188883225,
+          -0.004994791216904243
+        ],
+        [
+          0.49812712392617425,
+          -0.00998818450269611
+        ],
+        [
+          0.49769723618799205,
+          -0.019965192153000973
+        ],
+        [
+          0.49598190070692144,
+          -0.0398411800608778
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.011598712568984735,
+      "max_phase_difference_deg": 4.59258807275705,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": -3.5117225350206525,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          -2.9542663279697042e-18,
+          -4.9574445247694255e-17
+        ],
+        [
+          8.31962213918767e-16,
+          -3.0973144396610863e-16
+        ],
+        [
+          5.4814023449681725e-14,
+          -2.4215563334250413e-15
+        ],
+        [
+          1.3711870632660438e-12,
+          -5.247961060781462e-15
+        ],
+        [
+          5.487810725650623e-12,
+          3.2307360605393277e-14
+        ],
+        [
+          2.199904629608523e-11,
+          4.049042133287015e-13
+        ],
+        [
+          8.875506390856177e-11,
+          3.4640444104947785e-12
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 8.882263772873875e-11,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": -3.5117225350206525,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.6987902558132812,
+          -6.807809928988352e-05
+        ],
+        [
+          1.6987901814290556,
+          -0.0004254881084756056
+        ],
+        [
+          1.6987853721119686,
+          -0.003403898616349375
+        ],
+        [
+          1.6986681211801786,
+          -0.017018731029521963
+        ],
+        [
+          1.69830177143483,
+          -0.034032699974631
+        ],
+        [
+          1.696837272144955,
+          -0.06802732574468091
+        ],
+        [
+          1.6909936348693402,
+          -0.13575077516413853
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.012276779202929796,
+      "max_phase_difference_deg": 4.5897878440695,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 8.498498498498499,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.7022492416172443,
+          2.811790365730934e-05
+        ],
+        [
+          -0.7022492109030524,
+          0.00017573689286825233
+        ],
+        [
+          -0.702247225074972,
+          0.0014058925619508714
+        ],
+        [
+          -0.7021988106762855,
+          0.007029148186525509
+        ],
+        [
+          -0.7020475402092108,
+          0.01405633028416258
+        ],
+        [
+          -0.7014428297591856,
+          0.02809694113305484
+        ],
+        [
+          -0.6990299161303574,
+          0.05606842288775582
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.013237849198687208,
+      "max_phase_difference_deg": 4.5858142186194195,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 2.492492492492493,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.49827051317525445,
+          -1.9980097370303235e-05
+        ],
+        [
+          0.4982704913410572,
+          -0.00012487560501668504
+        ],
+        [
+          0.4982690796495405,
+          -0.0009990030051144566
+        ],
+        [
+          0.4982346626745288,
+          -0.00499479133680991
+        ],
+        [
+          0.4981271270676016,
+          -0.009988184836630304
+        ],
+        [
+          0.49769724871815335,
+          -0.0199651935725276
+        ],
+        [
+          0.49598195024785785,
+          -0.039841188871004636
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.01159783823086215,
+      "max_phase_difference_deg": 4.592588627210683,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": -3.513513513513513,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.6987902558146946,
+          -6.80780975007523e-05
+        ],
+        [
+          1.6987901814321096,
+          -0.000425488097294352
+        ],
+        [
+          1.6987853722210808,
+          -0.0034038985273217395
+        ],
+        [
+          1.6986681238744517,
+          -0.01701873063587055
+        ],
+        [
+          1.698301782200018,
+          -0.034032699508971385
+        ],
+        [
+          1.696837315077069,
+          -0.06802732738198602
+        ],
+        [
+          1.690993804611221,
+          -0.13575079884373706
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.012275903194832193,
+      "max_phase_difference_deg": 4.5897881825111675,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.6987976979525394,
+          -5.819374094982214e-05
+        ],
+        [
+          1.698797645970774,
+          -0.00036371087426052324
+        ],
+        [
+          1.6987942850842623,
+          -0.0029096835410530033
+        ],
+        [
+          1.6987123455225828,
+          -0.014547996774140383
+        ],
+        [
+          1.6984563098037162,
+          -0.0290933629718627
+        ],
+        [
+          1.697432551809549,
+          -0.058165688696739715
+        ],
+        [
+          1.6933436691325008,
+          -0.11616331474353488
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.00772334688843772,
+      "max_phase_difference_deg": 3.924340195343815,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.9956228243762584,
+      "measured_AC_v": [
+        [
+          0.9956312951941282,
+          -9.806869385264518e-05
+        ],
+        [
+          0.995631110947557,
+          -0.000612929293903735
+        ],
+        [
+          0.995619198488938,
+          -0.004903412277850754
+        ],
+        [
+          0.9953287828743398,
+          -0.024514370696644083
+        ],
+        [
+          0.9944214999039501,
+          -0.049011928462143486
+        ],
+        [
+          0.9907963924004206,
+          -0.09788947149806511
+        ],
+        [
+          0.9763601460741608,
+          -0.19470762521082785
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.0003269134696850265,
+      "max_phase_difference_deg": 11.27808187733684,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.4982726960215186,
+          -1.708092644350509e-05
+        ],
+        [
+          0.4982726807603813,
+          -0.00010675578831179813
+        ],
+        [
+          0.49827169404989813,
+          -0.0008540452926461764
+        ],
+        [
+          0.4982476377112215,
+          -0.0042701028731881915
+        ],
+        [
+          0.49817246911415175,
+          -0.008539433379992746
+        ],
+        [
+          0.4978719077347603,
+          -0.01707268999126478
+        ],
+        [
+          0.49667146777529286,
+          -0.034096034929956255
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.007045281285724528,
+      "max_phase_difference_deg": 3.927140639588594,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.9962348126017029,
+      "measured_AC_v": [
+        [
+          0.9962741975564415,
+          -5.700393564641201e-05
+        ],
+        [
+          0.9962741126386645,
+          -0.00035627458025243183
+        ],
+        [
+          0.9962686222787862,
+          -0.002850187570844365
+        ],
+        [
+          0.9961347703687872,
+          -0.01424983209341568
+        ],
+        [
+          0.9957165858174013,
+          -0.02849275463362528
+        ],
+        [
+          0.9940454019843652,
+          -0.0569302768048715
+        ],
+        [
+          0.9873854614460295,
+          -0.11342009674763462
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.02056969794048983,
+      "max_phase_difference_deg": 6.5527951649192815,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": -0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.7022523180626135,
+          2.4031888889265925e-05
+        ],
+        [
+          -0.7022522966031234,
+          0.0001501993028022613
+        ],
+        [
+          -0.7022509091375059,
+          0.0012015929970832701
+        ],
+        [
+          -0.7022170822514967,
+          0.006007791234366372
+        ],
+        [
+          -0.702111383721512,
+          0.012014496625015185
+        ],
+        [
+          -0.7016887484650873,
+          0.024020309539953745
+        ],
+        [
+          -0.7000007456230102,
+          0.04797124653085428
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.008685293798708946,
+      "max_phase_difference_deg": 3.9203662320967885,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.9968468008271474,
+      "measured_AC_v": [
+        [
+          0.9969170756191447,
+          -1.5939175230364952e-05
+        ],
+        [
+          0.9969170900301687,
+          -9.961985278979714e-05
+        ],
+        [
+          0.9969180217693016,
+          -0.0007969627533477953
+        ],
+        [
+          0.9969407335704844,
+          -0.003985292937799298
+        ],
+        [
+          0.9970116474586753,
+          -0.00797357970072372
+        ],
+        [
+          0.9972943873783396,
+          -0.015971079906047188
+        ],
+        [
+          0.9984107529551799,
+          -0.03213256389817794
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.01811266276417952,
+      "max_phase_difference_deg": 1.8433545854623574,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": -0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.6987976941609026,
+          -5.8198777721122346e-05
+        ],
+        [
+          1.6987976421836564,
+          -0.000363742354084711
+        ],
+        [
+          1.6987942815892016,
+          -0.0029099353814890953
+        ],
+        [
+          1.6987123491457048,
+          -0.014549256200919953
+        ],
+        [
+          1.6984563356405722,
+          -0.029095883228674402
+        ],
+        [
+          1.6974326660383092,
+          -0.058170740421491465
+        ],
+        [
+          1.6933441295461051,
+          -0.11617350740672293
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.0077174263547744384,
+      "max_phase_difference_deg": 3.9246823938207775,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.7022492416172441,
+          2.811790365730939e-05
+        ],
+        [
+          -0.7022492109030524,
+          0.00017573689286825233
+        ],
+        [
+          -0.7022472250749722,
+          0.001405892561950869
+        ],
+        [
+          -0.7021988106762855,
+          0.0070291481865255
+        ],
+        [
+          -0.7020475402092108,
+          0.01405633028416258
+        ],
+        [
+          -0.7014428297591856,
+          0.02809694113305484
+        ],
+        [
+          -0.6990299161303574,
+          0.05606842288775586
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.013237849198687208,
+      "max_phase_difference_deg": 4.585814218619422,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.49827269490939785,
+          -1.7082403773935345e-05
+        ],
+        [
+          0.49827267964958283,
+          -0.00010676502162803229
+        ],
+        [
+          0.49827169302465224,
+          -0.0008541191597166354
+        ],
+        [
+          0.4982476387710908,
+          -0.00427047227443474
+        ],
+        [
+          0.4981724766810265,
+          -0.008540172594180563
+        ],
+        [
+          0.49787194119375827,
+          -0.017074171708825504
+        ],
+        [
+          0.49667160263588317,
+          -0.03409902453901123
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.007039361390789646,
+      "max_phase_difference_deg": 3.927482838520316,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.49827051317525484,
+          -1.9980097370303252e-05
+        ],
+        [
+          0.49827049134105716,
+          -0.00012487560501668512
+        ],
+        [
+          0.4982690796495405,
+          -0.00099900300511446
+        ],
+        [
+          0.4982346626745289,
+          -0.004994791336809882
+        ],
+        [
+          0.49812712706760187,
+          -0.00998818483663027
+        ],
+        [
+          0.49769724871815285,
+          -0.019965193572527618
+        ],
+        [
+          0.49598195024785857,
+          -0.03984118887100466
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.011597838230849597,
+      "max_phase_difference_deg": 4.592588627210679,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": -0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.7022523164952192,
+          2.4033970999741755e-05
+        ],
+        [
+          -0.7022522950376004,
+          0.00015021231599420687
+        ],
+        [
+          -0.7022509076929369,
+          0.0012016971033802424
+        ],
+        [
+          -0.7022170837548805,
+          0.006008311858661847
+        ],
+        [
+          -0.7021113944246163,
+          0.012015538453469518
+        ],
+        [
+          -0.7016887957758514,
+          0.02402239782961993
+        ],
+        [
+          -0.7000009363154334,
+          0.04797545997600457
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.00867937235862508,
+      "max_phase_difference_deg": 3.9207084299290513,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.6987902558146946,
+          -6.80780975007523e-05
+        ],
+        [
+          1.69879018143211,
+          -0.00042548809729435233
+        ],
+        [
+          1.698785372221081,
+          -0.0034038985273217395
+        ],
+        [
+          1.6986681238744517,
+          -0.01701873063587055
+        ],
+        [
+          1.698301782200018,
+          -0.034032699508971365
+        ],
+        [
+          1.6968373150770686,
+          -0.06802732738198602
+        ],
+        [
+          1.690993804611221,
+          -0.13575079884373706
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.012275903194832193,
+      "max_phase_difference_deg": 4.5897881825111675,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": -0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.6987976979525394,
+          -5.8193740949842616e-05
+        ],
+        [
+          1.6987976459707743,
+          -0.0003637108742606512
+        ],
+        [
+          1.698794285084285,
+          -0.0029096835410540034
+        ],
+        [
+          1.6987123455231499,
+          -0.014547996774142553
+        ],
+        [
+          1.6984563098059853,
+          -0.02909336297184931
+        ],
+        [
+          1.6974325518186426,
+          -0.05816568869657202
+        ],
+        [
+          1.6933436691691912,
+          -0.11616331474210041
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.007723346701620313,
+      "max_phase_difference_deg": 3.9243401952107413,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.697967331380389,
+      "measured_AC_v": [
+        [
+          1.6978805368113745,
+          -0.0001261865974698001
+        ],
+        [
+          1.697880321849935,
+          -0.0007886661865206834
+        ],
+        [
+          1.6978664235195196,
+          -0.006309304837616935
+        ],
+        [
+          1.6975275924406348,
+          -0.03154351885100436
+        ],
+        [
+          1.69646903567635,
+          -0.0630682585492762
+        ],
+        [
+          1.6922392044636896,
+          -0.12598641117732987
+        ],
+        [
+          1.6753899922388071,
+          -0.25077603677258514
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.0200396523014437,
+      "max_phase_difference_deg": 8.512956086275777,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          1.2212393905800019e-18,
+          2.0493181067508938e-17
+        ],
+        [
+          -3.4391819703332424e-16,
+          1.2803731611219105e-16
+        ],
+        [
+          -2.2659130039299564e-14,
+          1.0009882913146833e-15
+        ],
+        [
+          -5.668240069984527e-13,
+          2.1644981739713923e-15
+        ],
+        [
+          -2.2685616434831088e-12,
+          -1.33946133609604e-14
+        ],
+        [
+          -9.094001974760026e-12,
+          -1.6769543792084386e-13
+        ],
+        [
+          -3.6689625957326303e-11,
+          -1.434517607882736e-12
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 3.671765915272701e-11,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.7022492416172467,
+          2.811790361715487e-05
+        ],
+        [
+          -0.7022492109023784,
+          0.00017573689261694882
+        ],
+        [
+          -0.702247225030581,
+          0.0014058925597661795
+        ],
+        [
+          -0.702198809566295,
+          0.007029148154360266
+        ],
+        [
+          -0.7020475357724005,
+          0.014056330087132687
+        ],
+        [
+          -0.7014428120632688,
+          0.028096939679264785
+        ],
+        [
+          -0.6990298461646464,
+          0.05606841156175729
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.013238724225583337,
+      "max_phase_difference_deg": 4.585813753256661,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.4982726960215185,
+          -1.7080926443490553e-05
+        ],
+        [
+          0.49827268076038106,
+          -0.00010675578831170727
+        ],
+        [
+          0.4982716940498822,
+          -0.0008540452926454662
+        ],
+        [
+          0.49824763771081954,
+          -0.00427010287318665
+        ],
+        [
+          0.4981724691125424,
+          -0.008539433380002204
+        ],
+        [
+          0.49787190772830764,
+          -0.01707268999138339
+        ],
+        [
+          0.4966714677492599,
+          -0.03409603493097102
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.007045281737645957,
+      "max_phase_difference_deg": 3.927140639910305,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4979904187440717,
+      "measured_AC_v": [
+        [
+          0.49800368438118425,
+          -3.7023838304600434e-05
+        ],
+        [
+          0.4980036212980853,
+          -0.00023139897541405813
+        ],
+        [
+          0.4979995426607422,
+          -0.0018511845672801385
+        ],
+        [
+          0.4979001084818355,
+          -0.009255040779439951
+        ],
+        [
+          0.4975894618978674,
+          -0.018504569936888024
+        ],
+        [
+          0.4963481658220291,
+          -0.03696508426460197
+        ],
+        [
+          0.4914035608403872,
+          -0.07357891591870044
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.019361587337476747,
+      "max_phase_difference_deg": 8.515756530975251,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          -8.665134508980719e-19,
+          -1.4540632629932233e-17
+        ],
+        [
+          2.440220117172847e-16,
+          -9.084706536492107e-17
+        ],
+        [
+          1.607744688648401e-14,
+          -7.10283923251723e-16
+        ],
+        [
+          4.0218153246564847e-13,
+          -1.5417315907138122e-15
+        ],
+        [
+          1.6096245557689728e-12,
+          9.456370975932007e-15
+        ],
+        [
+          6.452522176492757e-12,
+          1.1860436938815305e-13
+        ],
+        [
+          2.6032718369881215e-11,
+          1.0147634160255213e-12
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 2.605248875858225e-11,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.4982705131752569,
+          -1.9980097341811547e-05
+        ],
+        [
+          0.49827049134057916,
+          -0.00012487560483837387
+        ],
+        [
+          0.49826907961804395,
+          -0.0009990030035642256
+        ],
+        [
+          0.49823466188695203,
+          -0.004994791313975747
+        ],
+        [
+          0.4981271239195337,
+          -0.009988184696737273
+        ],
+        [
+          0.4976972361623362,
+          -0.01996519254026963
+        ],
+        [
+          0.49598190060564223,
+          -0.03984118082893425
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.011598713257737413,
+      "max_phase_difference_deg": 4.592588161847806,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": -0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.7022523180626135,
+          2.40318888893155e-05
+        ],
+        [
+          -0.7022522966031242,
+          0.00015019930280257105
+        ],
+        [
+          -0.7022509091375609,
+          0.0012015929970856918
+        ],
+        [
+          -0.7022170822528678,
+          0.006007791234371616
+        ],
+        [
+          -0.7021113837269997,
+          0.012014496624982877
+        ],
+        [
+          -0.7016887484870861,
+          0.02402030953954884
+        ],
+        [
+          -0.7000007457117652,
+          0.047971246527390245
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.008685292705481733,
+      "max_phase_difference_deg": 3.9203662313190555,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7019864938922454,
+      "measured_AC_v": [
+        [
+          -0.7018731801955566,
+          5.213892217324879e-05
+        ],
+        [
+          -0.7018730914003116,
+          0.0003258682438966225
+        ],
+        [
+          -0.7018673503443966,
+          0.002606935768688745
+        ],
+        [
+          -0.7017273876188213,
+          0.013033437620237606
+        ],
+        [
+          -0.7012901240083973,
+          0.02605911933143133
+        ],
+        [
+          -0.6995428848911797,
+          0.052056243957631865
+        ],
+        [
+          -0.6925828824059004,
+          0.1036182075354185
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.021001598305162315,
+      "max_phase_difference_deg": 8.508982122384232,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": -0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          -2.954267765970119e-18,
+          -4.957444772859104e-17
+        ],
+        [
+          8.319622140977134e-16,
+          -3.0973146208579797e-16
+        ],
+        [
+          5.481402342375539e-14,
+          -2.4215560549740214e-15
+        ],
+        [
+          1.3711870621543407e-12,
+          -5.247961842894669e-15
+        ],
+        [
+          5.48781071554708e-12,
+          3.230735698064724e-14
+        ],
+        [
+          2.1999046171289466e-11,
+          4.0490417987549e-13
+        ],
+        [
+          8.87550620632484e-11,
+          3.4640444617144434e-12
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 8.88226358868268e-11,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.6987902558146997,
+          -6.807809740361369e-05
+        ],
+        [
+          1.6987901814304818,
+          -0.0004254880966864198
+        ],
+        [
+          1.6987853721136978,
+          -0.003403898522036538
+        ],
+        [
+          1.6986681211893062,
+          -0.017018730558036935
+        ],
+        [
+          1.6983017714670714,
+          -0.03403269903215504
+        ],
+        [
+          1.6968372722695189,
+          -0.06802732386367905
+        ],
+        [
+          1.6909936353610797,
+          -0.13575077143359662
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.012276778221716812,
+      "max_phase_difference_deg": 4.589787717148295,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.6987976941609026,
+          -5.8198777721122346e-05
+        ],
+        [
+          1.6987976421836564,
+          -0.000363742354084711
+        ],
+        [
+          1.6987942815892016,
+          -0.0029099353814890953
+        ],
+        [
+          1.6987123491457048,
+          -0.014549256200919953
+        ],
+        [
+          1.6984563356405722,
+          -0.029095883228674402
+        ],
+        [
+          1.6974326660383092,
+          -0.058170740421491465
+        ],
+        [
+          1.6933441295461051,
+          -0.11617350740672293
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.0077174263547744384,
+      "max_phase_difference_deg": 3.9246823938207775,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.7022492416172441,
+          2.811790365730939e-05
+        ],
+        [
+          -0.7022492109030524,
+          0.00017573689286825233
+        ],
+        [
+          -0.7022472250749722,
+          0.001405892561950869
+        ],
+        [
+          -0.7021988106762855,
+          0.0070291481865255
+        ],
+        [
+          -0.7020475402092108,
+          0.01405633028416258
+        ],
+        [
+          -0.7014428297591856,
+          0.02809694113305484
+        ],
+        [
+          -0.6990299161303574,
+          0.05606842288775586
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.013237849198687208,
+      "max_phase_difference_deg": 4.585814218619422,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.49827269490939785,
+          -1.7082403773935345e-05
+        ],
+        [
+          0.49827267964958283,
+          -0.00010676502162803229
+        ],
+        [
+          0.49827169302465224,
+          -0.0008541191597166354
+        ],
+        [
+          0.4982476387710908,
+          -0.00427047227443474
+        ],
+        [
+          0.4981724766810265,
+          -0.008540172594180563
+        ],
+        [
+          0.49787194119375827,
+          -0.017074171708825504
+        ],
+        [
+          0.49667160263588317,
+          -0.03409902453901123
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.007039361390789646,
+      "max_phase_difference_deg": 3.927482838520316,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.4982443938576312,
+      "measured_AC_v": [
+        [
+          0.49827051317525484,
+          -1.9980097370303252e-05
+        ],
+        [
+          0.49827049134105716,
+          -0.00012487560501668512
+        ],
+        [
+          0.4982690796495405,
+          -0.00099900300511446
+        ],
+        [
+          0.4982346626745289,
+          -0.004994791336809882
+        ],
+        [
+          0.49812712706760187,
+          -0.00998818483663027
+        ],
+        [
+          0.49769724871815285,
+          -0.019965193572527618
+        ],
+        [
+          0.49598195024785857,
+          -0.03984118887100466
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.011597838230849597,
+      "max_phase_difference_deg": 4.592588627210679,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 1,
+      "ideal_DC_raw_v": -0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.7023445070041305,
+      "measured_AC_v": [
+        [
+          -0.7022523164952192,
+          2.4033970999741755e-05
+        ],
+        [
+          -0.7022522950376004,
+          0.00015021231599420687
+        ],
+        [
+          -0.7022509076929369,
+          0.0012016971033802424
+        ],
+        [
+          -0.7022170837548805,
+          0.006008311858661847
+        ],
+        [
+          -0.7021113944246163,
+          0.012015538453469518
+        ],
+        [
+          -0.7016887957758514,
+          0.02402239782961993
+        ],
+        [
+          -0.7000009363154334,
+          0.04797545997600457
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.00867937235862508,
+      "max_phase_difference_deg": 3.9207084299290513,
+      "matches_ideal": false
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 1,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 1,
+      "ideal_DC_raw_v": -0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": -0.0,
+      "measured_AC_v": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ],
+      "active": false,
+      "max_idle_v": 0.0,
+      "matches_ideal": true
+    },
+    {
+      "rail_v": 15,
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "driver": 2,
+      "output": 2,
+      "ideal_DC_raw_v": 0.0,
+      "ideal_DC_exceeds_rail": false,
+      "expected_AC_v": 1.698833294719393,
+      "measured_AC_v": [
+        [
+          1.6987902558146946,
+          -6.80780975007523e-05
+        ],
+        [
+          1.69879018143211,
+          -0.00042548809729435233
+        ],
+        [
+          1.698785372221081,
+          -0.0034038985273217395
+        ],
+        [
+          1.6986681238744517,
+          -0.01701873063587055
+        ],
+        [
+          1.698301782200018,
+          -0.034032699508971365
+        ],
+        [
+          1.6968373150770686,
+          -0.06802732738198602
+        ],
+        [
+          1.690993804611221,
+          -0.13575079884373706
+        ]
+      ],
+      "active": true,
+      "max_gain_difference_db": 0.012275903194832193,
+      "max_phase_difference_deg": 4.5897881825111675,
+      "matches_ideal": false
+    }
+  ],
+  "whole_circuit_DSP_qualified": false,
+  "actual_reference_qualified": false,
+  "physical_fidelity": "not_run"
+}
