@@ -37,6 +37,14 @@ The BMC068 diagnostic explicitly wires all five jack arms and both loads. It che
 
 These are independent ideal routing and linear superposition checks. The reference catalog still offers scoped mono stages; the diagnostic does not claim a shipping five-input/two-output or twelve-output ABI, finite TL07x electronics, actual jack contact imperfections, source extraction or physical hardware. Reproduce with `python -m unittest tests.test_bmc037_normalisation tests.test_bmc068_mixer_inputs`. All 5 full-device validation gates retain their existing states.
 
+## BMC074 loaded gain/offset control sweep (checkpoint 168)
+
+The independent source oracle retains the two 47 kΩ supply-feed resistors, both actual 100 kΩ potentiometer arms, the 47 kΩ input summing resistor, 100 kΩ offset and feedback arms, the second unity inverter, and both independently loaded 1 kΩ output branches. At both potentiometer endpoints the wiper contact is an exact zero-volt short. The declared symmetric ±12 V rails and ideal amplifiers are not a measurement of rail, clipping or TL074 dynamic behavior.
+
+The compiled **diagnostic** uses a separately derived loaded Thevenin equivalent for each pot; the source oracle does not share that reduction. All 25 pairs of positions (0%, 25%, 50%, 75%, 100%) were compared at both signed outputs, over 201 DC input values and eight bipolar PWL samples per pair: 10,050 DC and 400 PWL comparisons. Actual compiled Vult affine values, independent SPICE and the analytical predictions agree within the declared 1e-7 V absolute bound. The wrong offset direction and wrong input summing resistance each disagree by more than 0.1 V; the centered offset/full gain position agrees with both existing compiled catalog entries. All tested diagnostic voltages are inside ±12 V, which does not establish real amplifier headroom.
+
+Reproduce with `python -m unittest tests.test_bmc074_affine_controls`. The 50 signed, position-dependent affine diagnostic kernels are not a shipping real-time control surface or full two-channel module. Automatic schematic topology, native multi-control ABI, finite TL074 behavior, and paired physical measurements remain pending.
+
 ## Next gates
 
 Implement and verify explicit BMC037 jack-normalisation states, independent multichannel/fan-out loading and finite TL074 behavior, then BMC074 potentiometer positions, bipolar DC offset and headroom. Extend BMC067 to independently driven four-channel outputs and BMC068 to five explicit simultaneous inputs with both outputs, preserving correct signs and loading. Continue the existing source bank with exact revision and source-use terms before adding additional scoped entries; never treat a partial reference as a whole design.
