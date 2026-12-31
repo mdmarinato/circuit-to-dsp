@@ -100,3 +100,20 @@ artwork footprint and two duplicate-reference warnings remain.
 [Receipt](../../database/source-revision-audits/len-vcf4p-drc-attribution-524.json).
 No copper or physical mating certification and no original warning
 waivers.
+
+## Forced isolated TL072 output stage (checkpoint 525)
+
+The [isolated original output-stage diagnostic](../../scripts/check_len_vcf4p_output.py)
+forces the SSI2140 cell-4 output within its documented nominal ±1 V
+range, retains the 30 kΩ/160 kΩ noninverting feedback, 1 kΩ jack
+series resistor and ±12 V ideal rails. The exact translated TI TL072
+macro produces 303/303 DC points within 10 mV of the independent
+gain/load equation (worst 0.424 mV); a 160 kΩ→100 kΩ feedback
+mutation differs 1.818 V. Raw vendor macro execution remains refused.
+
+At 10 frequencies and three loads, 21/30 actual AC observations
+meet the existing 0.1 dB / 2° limits. All three 20, 40 and 60 kHz
+load cases fail the phase threshold (nine retained refusals, worst
+6.389°). No relaxation of the limit or full audio-band qualification
+is asserted. [Receipt](../../database/source-revision-audits/len-vcf4p-output-525.json).
+No internal SSI2140 waveform, input buffer or physical output claim.
