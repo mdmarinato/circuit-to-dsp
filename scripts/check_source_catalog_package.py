@@ -5,8 +5,9 @@ from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
 ROOT=Path(__file__).resolve().parents[1]
-REQUIRED=("web/source-catalog.html","web/source-catalog-filter.js","web/circuit-studio.html",
+BASE_REQUIRED=("web/source-catalog.html","web/source-catalog-filter.js","web/circuit-studio.html",
           "scripts/build_source_catalog_page.py","scripts/check_schematic_test_cases.py","database/schematic-test-cases.json","database/schematic-sources.json")
+REQUIRED=BASE_REQUIRED+("web/scoped-adder.html","web/scoped-attenuverter.html","web/scoped-bus-driver.html")
 def digest(x):return sha256(x).hexdigest()
 def check(package,version,root:Path=ROOT):
     name=f"circuit2dsp-{version}"

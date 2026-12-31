@@ -1,0 +1,43 @@
+{
+  "scope": "exact_local_archive_catalog_members_only_no_release_or_deployment",
+  "version": "0.10.1",
+  "rows": [
+    {
+      "format": "zip",
+      "offline_regeneration_check": true,
+      "required_sha256": {
+        "web/source-catalog.html": "6659d27d78db641005625a3a567e01476ddbda1991a69346a1edbe3c7ae8efcd",
+        "web/source-catalog-filter.js": "2a7f99dc8760f6390449bffdcba920e15631db7e0dfd7393b3578bc9c571b57d",
+        "web/circuit-studio.html": "95b625c8d6c9d96dcdf3fd85375f84000d1c8aefd5ae9394256efb27171ee207",
+        "scripts/build_source_catalog_page.py": "dc9fdf8c5e3ecc244d158a21821460d01cdb58871e16daeb386df6ae0f370983",
+        "scripts/check_schematic_test_cases.py": "391266251435d1beaf972e79ea467ae4a0e101a250bdaa481339e7ab3d44222f",
+        "database/schematic-test-cases.json": "8615e1cc11bbfb23172a9360b41b36c470884f9fffcfd64a4bc44d595e1fe4ba",
+        "database/schematic-sources.json": "4758810444779a6aa5bf00dfc9668127fc06ead707d084e50de7dd9183cd3bb3",
+        "web/scoped-adder.html": "9bf8ad5bfd6f5b33f1983c378a9c65229654e9962ce3fa29665ccd771b4fd862",
+        "web/scoped-attenuverter.html": "16c0c951db3dc735161a659599ca638cb32fb4ca81d1ecd7648d89e28cf01eba",
+        "web/scoped-bus-driver.html": "fb8b267f5c0d82da196c1041bd2a8346ab239f8551d7850821dda202b3e02a7f"
+      },
+      "evidence_paths": 211,
+      "case_count": 36
+    },
+    {
+      "format": "tar",
+      "offline_regeneration_check": true,
+      "required_sha256": {
+        "web/source-catalog.html": "6659d27d78db641005625a3a567e01476ddbda1991a69346a1edbe3c7ae8efcd",
+        "web/source-catalog-filter.js": "2a7f99dc8760f6390449bffdcba920e15631db7e0dfd7393b3578bc9c571b57d",
+        "web/circuit-studio.html": "95b625c8d6c9d96dcdf3fd85375f84000d1c8aefd5ae9394256efb27171ee207",
+        "scripts/build_source_catalog_page.py": "dc9fdf8c5e3ecc244d158a21821460d01cdb58871e16daeb386df6ae0f370983",
+        "scripts/check_schematic_test_cases.py": "391266251435d1beaf972e79ea467ae4a0e101a250bdaa481339e7ab3d44222f",
+        "database/schematic-test-cases.json": "8615e1cc11bbfb23172a9360b41b36c470884f9fffcfd64a4bc44d595e1fe4ba",
+        "database/schematic-sources.json": "4758810444779a6aa5bf00dfc9668127fc06ead707d084e50de7dd9183cd3bb3",
+        "web/scoped-adder.html": "9bf8ad5bfd6f5b33f1983c378a9c65229654e9962ce3fa29665ccd771b4fd862",
+        "web/scoped-attenuverter.html": "16c0c951db3dc735161a659599ca638cb32fb4ca81d1ecd7648d89e28cf01eba",
+        "web/scoped-bus-driver.html": "fb8b267f5c0d82da196c1041bd2a8346ab239f8551d7850821dda202b3e02a7f"
+      },
+      "evidence_paths": 211,
+      "case_count": 36
+    }
+  ],
+  "packaged_commit": "87f1f8db0690fe21fcd4991fcb3dd2059f3c7760"
+}
