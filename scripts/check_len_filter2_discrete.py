@@ -27,7 +27,10 @@ def pair_roots(roots):
     pairs.extend(tuple(real[i:i+2]) for i in range(0,len(real),2))
     return sorted(pairs,key=lambda p:max(abs(z) for z in p))
 def sos(fit,rate):
-    if rate not in RATES or fit["status"]!="fit":raise ValueError("Unknown exact stable mapping.")
+    if rate not in RATES:raise ValueError("Unknown exact stable mapping.")
+    return _sos_at_rate(fit,rate)
+def _sos_at_rate(fit,rate):
+    if fit["status"]!="fit":raise ValueError("Unknown exact stable mapping.")
     b=np.asarray(fit["numerator"],dtype=float);a=np.asarray(fit["denominator"],dtype=float)
     if b.shape!=(6,) or a.shape!=(7,) or a[0]!=1 or b[-1]==0 or a[-1]==0:raise ValueError("Unexpected fit order.")
     z=np.polynomial.polynomial.polyroots(b);p=np.polynomial.polynomial.polyroots(a)
