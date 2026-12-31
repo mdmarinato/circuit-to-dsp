@@ -155,3 +155,17 @@ one run; BP and HP retain observed misses. This is positive
 evidence of the exact partition-independent output for this
 input, and negative evidence against claiming deadline-safe
 execution. No default/realtime promotion.
+
+## Checkpoint 614: separate x86 SSE2 lane-pair kernel
+
+[Diagnostic](../../scripts/check_len_filter2_sse2_host.py)
+and [receipt](../../database/source-revision-audits/len-filter2-sse2-host-614.json)
+explicitly vectorize the two independent double lanes of the
+interleaved FIR history. Each lane keeps the same coefficient,
+ascending accumulation order, non-fused arithmetic and original
+filter core. Actual native signal/wire raw hashes (98,304 scalar
+comparisons) and historical spectral hashes match CP611 exactly
+at 32x/64x/128x. This is an x86 SSE2-specific candidate
+with an explicit compile-time refusal on unsupported targets.
+No timing, cross-architecture, callback, default or physical
+equivalence qualification yet.
