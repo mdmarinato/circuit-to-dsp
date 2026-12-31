@@ -110,3 +110,25 @@ ABE output impedance/internal behavior is unspecified. Therefore
 no ordinary differential-amplifier topology is silently substituted.
 Wrong feedback, wrong positive shunt, wrong socket supply and
 wrong input-normal mutations are refused.
+
+## Primary regulator orderable identity conflict (checkpoint 554)
+
+[Diagnostic](../../scripts/check_len_fx_regulator_evidence.py) and
+[receipt](../../database/source-revision-audits/len-fx-regulator-evidence-554.json).
+The original U1 LM7808_TO220 value / +8V net / 8 V BOM description
+and exact MC7805ACTG orderable MPN remain unchanged. The current
+primary [onsemi MC7800 datasheet](https://www.onsemi.com/pdf/datasheet/mc7800-d.pdf)
+was downloaded and pinned by SHA-256
+6d85d38e973bf5d79aa51e70a87c458864c5b83336e19776d63f58083c3ebe5d.
+Its orderable-device table independently identifies MC7805ACTG
+as nominal 5.0 V and, for comparison only, MC7808CTG as nominal
+8.0 V. The documentary discrepancy is 3 V; no part is substituted
+or claimed to be installed.
+
+The original linked [ABE-01 PDF](https://www.tubesandmore.com/sites/default/files/associated_files/p-r-abe.pdf)
+returned HTTP 403 on direct download, not the document; no bypass
+was attempted. The distributor's [product description](https://ftp.amplifiedparts.com/products/dsp-module-abe-accu-bell-effector-3-adjustable-effects)
+states a 5.5–9.5 V supply range, placing 5 V nominal below the
+advertised minimum, but this is not primary module qualification.
+Installed regulator identity, actual supply, load response, and
+internal DSP cannot be inferred. The original source stays blocked.
