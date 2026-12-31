@@ -204,3 +204,27 @@ preserve nominal 800-cycle compare cadence, ISR duration 459/635
 cycles and observed pending latency and latch jitter. All statements
 remain emulator-only; no physical ADC/DAC, electrical SPI edges,
 installed board or real-time hardware qualification.
+
+## Actual dynamic ADC, range and waveform-task transitions (checkpoint 572)
+
+[Harness](../../scripts/len_digilfo_avr_dynamic_probe.c),
+[diagnostic](../../scripts/check_len_digilfo_avr_dynamic.py)
+and [receipt](../../database/source-revision-audits/len-digilfo-avr-dynamic-572.json)
+execute the same exact ELF with eight explicit control windows
+(ADC mV and original range/wave input pin states). Two repeats
+match the raw traces exactly. The observed ADC conversion codes
+in each stable window agree with the imposed 5 V emulator
+reference. Independent integer knob ×8/10, range offset 0/205/410,
+and CV clamp 1227 produce eight exact CV codes
+265, 675, 675, 1227, 592, 459, 410, 0. All 5996 settled
+frames match the independently derived phase increment.
+All 19,473 actual SPI words and 6491 LED values across both modes
+and transitions match the independent word oracle, with 54
+foreground transition frames separately retained.
+Waveform task changes are observed after 647,314 and 483,316
+cycles (~40.46 ms and 30.21 ms), not asserted instantaneous,
+and remain within the declared 51 ms periodic task plus one
+millisecond tolerance. The wrong unscaled knob oracle differs.
+This is actual original firmware behavior under synthetic
+emulator pin drives, not physical CV scaling or analog DAC
+qualification.
