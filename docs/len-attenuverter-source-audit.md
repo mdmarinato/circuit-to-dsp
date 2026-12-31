@@ -209,3 +209,15 @@ HTTP download routes verify exact static inventory/archive hashes and fail
 closed when bytes differ. No live audio or browser numerical runner yet.
 Node inventory validation and actual HTTP routing/tamper tests pass; real
 browser interaction remains a separate gate.
+
+## Checkpoint 323
+
+Compile all 48 exact frozen Vult signal sources to static JavaScript factories,
+using the original exact causal FIR literals, and implement a fixed two-input /
+two-output 8x numerical runtime at 48 kHz. No runtime evaluation or network
+source, no real-time audio claim. Actual Node checks exercise every fixed
+condition with basis/wire, disconnected inputs, reset and arbitrary block
+partition; measured wire peak at 64 samples. Unknown profiles, malformed or
+out-of-bound inputs and incomplete block cover are refused. A separate
+independent numerical oracle and analog holdout are required before exposing
+the runtime in Studio.
