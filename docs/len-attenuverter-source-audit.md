@@ -25,3 +25,9 @@ Full declared source contact ledger 47/160; four literal 100 kΩ pots, J1 normal
 Exact original signal resistor and TL074 pin identities checked. Fixed ideal +/-5 V references, zero-ohm external input, 100 kΩ bench loads, 8 static jack masks, 3 pairs of gain pot resistance fractions and 2 basis drivers: 48/48 actual isolated ngspice AC cases, 672 output observations compared to independent analytic ideal transfer (maximum complex error 2.17e-7 V). The original finite TL074, LM4040, LED, pot tolerance/taper, switch dynamics, board and physical behavior remain unqualified.
 
 [Observed ideal signal receipt](../database/source-revision-audits/len-attenuverter-ideal-signal-230.json).
+
+## Checkpoint 231
+
+Separate 24 actual isolated ideal DC points, 192 node voltages, original 200 kΩ offset-wiper loading included, explicit ideal +/-5 V references and eight fixed normal masks. All match analytic transfer within 1.28e-6 V (2e-6 V gate); five ideal raw-output predictions exceed nominal +/-12 V and are explicitly flagged, not clipping or usable operating range. Actual reference, TL074 and physical behavior remain unqualified.
+
+[Observed ideal DC receipt](../database/source-revision-audits/len-attenuverter-ideal-dc-231.json).
