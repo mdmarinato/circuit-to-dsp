@@ -89,3 +89,17 @@ still refuse at a missing code-model definition, circuit not parsed,
 and absent output vector. No trace, no source substitution or
 manual vendor model translation. These are actual observed tool
 refusals, not proof that the device model is physically invalid.
+
+## Checkpoint 381
+
+Exact onsemi [J109-D26Z datasheet](https://www.onsemi.com/download/data-sheet/pdf/j109-d.pdf)
+and [2N3906TAR datasheet](https://www.onsemi.com/download/data-sheet/pdf/2n3906-d.pdf)
+ordering/pin evidence; manufacturer PDFs pinned and not redistributed.
+Reviewed J109 TO-92 leadformed page 1 (D/S/G) and previously reviewed
+2N3906 E/B/C. All 36 numbered pads of 8 JFET and 4 PNP footprints
+match exact original XML nets and local footprint geometry. This is
+not physical insertion orientation, copper continuity or assembly proof.
+Manufacturer technical model index filters for J109 and 2N3906T
+were accessed and pinned; no exact downloadable model obtained,
+not a proof of model absence. Retain the original semiconductor and
+logic refusals; do not substitute generic models.
