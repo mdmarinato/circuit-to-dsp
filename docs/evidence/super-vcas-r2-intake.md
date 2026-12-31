@@ -168,3 +168,25 @@ Incorrect 10 kΩ R27 is detected. A hypothetical linear
 amplifier and forced virtual-ground VCA input are used.
 The rotary's real taper, tolerance, physical position and
 actual TL074/V2164 responses remain unqualified.
+
+## Checkpoint 636: translated TL074 and passive VCA-input AC
+
+[Diagnostic](../../scripts/check_super_vcas_attenuverter_ac.py)
+and [receipt](../../database/source-revision-audits/super-vcas-attenuverter-ac-636.json)
+extend the exact CP635 source boundary using the previously
+pinned translated TI TL074 family model and hypothetical
+100 Ω/10 kΩ VCA signal-input resistances. Neither is an
+assumption about the actual V2164 signal impedance or its
+distinct control-port impedance. The source's 510 Ω/560 pF
+compensation remains intact, with 30 kΩ feed and no invented
+parallel feed capacitor.
+
+84/90 cases (252/270 observations) meet the stipulated
+0.1 dB/2° error or separate 1 mV/V center-null bound.
+All 18 centered cases meet the absolute null bound (worst
+34.1 µV/V). Six cases at 60 kHz refuse; no earlier or lower
+frequency criterion is relaxed. Replacing original 510 Ω
+with manufacturer example 500 Ω is distinguishable even
+under the candidate model (195 µV/V). No actual TL074PW
+grade, V2164 input impedance or whole-circuit fidelity is
+qualified.
