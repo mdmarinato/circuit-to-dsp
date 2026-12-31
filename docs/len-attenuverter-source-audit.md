@@ -37,3 +37,9 @@ Separate 24 actual isolated ideal DC points, 192 node voltages, original 200 kΩ
 Pinned TL074 single-op-amp vendor macro original execution refused; separate exact two-linear-POLY algebraic translation tested five signal amplifiers with ideal references at +/-12 and diagnostic +/-15 V. 96 basis cases and 1,344 AC output observations: all 66 active outputs fail fixed ideal 0.001 dB/0.05-degree gate (max 0.02101 dB, 11.279 degrees); 126 idle outputs meet 1e-8 V, max 8.89e-11 V. Finite macro difference is preserved; no physical or whole-device qualification.
 
 [Translated vendor signal receipt](../database/source-revision-audits/len-attenuverter-vendor-signal-232.json).
+
+## Checkpoint 233
+
+Disjoint 9 training/8 heldout frequency grids on actual translated TL074 basis responses with both inputs patched and both output normals, 816 measured AC outputs, 30 direct/cross active and 18 idle bases. Fixed 0/1 fit passes 0/30, stable 1/2 and 2/3 each pass 30/30, 3/4 passes 6 with 24 rank-deficient refusals retained. Idle peak <8.89e-11 V. Analog fit only, no generated DSP or physical claim.
+
+[Disjoint signal-fit receipt](../database/source-revision-audits/len-attenuverter-signal-fit-233.json).
