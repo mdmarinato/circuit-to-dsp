@@ -160,3 +160,27 @@ were refused. The [receipt](../../database/source-revision-audits/len-envelope2-
 preserves the startup event and excludes physical or complete DSP
 qualification. Next: mux-aware control voltages and gate transitions
 against independent integer reference, after binding actual ADC codes.
+
+### Emulated shared ADC mux and actual parameter RAM (checkpoint 501)
+
+The [mux harness](../../scripts/check_len_envelope2_avr_mux.py) runs the
+same pinned ELF and simulator, with synthetic 5 V reference and separate
+ADC4/5 inputs selected by actual PB1 output. Three complete 50 ms control
+tasks, six mux transitions and 24 ADC register observations give
+lane 1 [20,40,204,409] and lane 2 [61,81,613,818] for attack, decay,
+sustain and release. The two curve pins are high/low respectively.
+The simulated ADC mapping truncates mV*1023/5000 in this scenario; this
+does not establish physical ADC accuracy or firmware read instant.
+
+Exact ELF symbol/size inspection (`avr-nm -S`, envelope1 0x800270,
+envelope2 0x800250, each 32 bytes) and `avr-objdump --dwarf=info`
+(`ADSREnvelope` members attack/decay/sustain/release/log offsets
+0/4/8/10/14) bind actual final RAM. The independent integer reference
+predicts [902416,412832,816,5294,0] and [245949,42159,2452,39,1];
+both match actual RAM, including constant input-pin identities and idle
+state. The actual alternate harness run swaps only the shared ADC4/5
+stimulus and produces different sustain/release parameters, refusing it
+as original routing. Two unmodified harness executions match exactly.
+The [receipt](../../database/source-revision-audits/len-envelope2-avr-mux-501.json)
+does not establish active ADSR frames, electrical CD4016 behavior,
+physical accuracy or whole-circuit DSP qualification.
