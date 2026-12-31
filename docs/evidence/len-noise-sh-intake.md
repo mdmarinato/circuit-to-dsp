@@ -96,3 +96,22 @@ values; J9, J10 and J11 (construction-set connectors) are absent.
 The placement guide omits the pinless H1 (the construction-set board).
 No substitutions, inferred board wiring or jack reassignment are
 made. An exact full-circuit assurance is refused.
+
+## Conditional forced linear output transfer (checkpoint 538)
+
+[Diagnostic](../../scripts/check_len_noise_sh_forced_signal.py) and
+[receipt](../../database/source-revision-audits/len-noise-sh-forced-signal-538.json).
+Exact source U2A input resistor R10 15 kΩ, feedback R14 100 kΩ,
+white branch R27 3.9 kΩ/C17 1 nF, and U2B R16/R17 10 kΩ with
+C16 10 nF feedback are bound to seven literal pin partition witnesses.
+A forced signal at R10's C14 boundary excludes the original transistor
+noise source. Idealized operational amplifiers (explicit numerical
+open-loop gain 10⁹) drive separately declared 10 kΩ, 100 kΩ and 1 MΩ
+loads at the white and pink source ports, not the disputed panel.
+Across nine load pairs and ten frequencies (20 Hz–60 kHz), all 270
+complex observations agree with independent ideal closed forms within
+10⁻⁶; maximum absolute error 6.45×10⁻⁸. Doubling C16 changes the
+1 kHz pink-port transfer by 2.2085 and is detected. These are
+conditional linear transfer observations, not a validated noise
+generator, noise spectrum, real TL072 package, downstream jack
+routing, complete DSP, or physical equivalence.
