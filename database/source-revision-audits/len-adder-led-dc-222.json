@@ -1,0 +1,1815 @@
+{
+  "scope": "translated_TL072_with_imposed_typical_LED_voltage_DC_points_only",
+  "feedback_limit_v": 0.01,
+  "current_limit_mA": 0.01,
+  "source_resistor_ohm": 1000,
+  "observed_cases": 72,
+  "total_cases": 72,
+  "consistent_chart_current": 60,
+  "results": [
+    {
+      "rail_v": 12,
+      "signal_v": 2.0,
+      "color": "green",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.851,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 2.0,
+          "inv": 1.999936278148194,
+          "raw": 3.850936278148194,
+          "vled#branch": 0.0019999363222022587,
+          "vsig#branch": -4.405426728851657e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 6.372185180603118e-05,
+      "constrained_LED_current_mA": 1.9999363222022586,
+      "current_error_mA": 6.367779774141269e-05
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 2.0,
+      "color": "green",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 1.8730000000000002,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 2.0,
+          "inv": 1.9999361817769095,
+          "raw": 3.8729361817769092,
+          "vled#branch": 0.0019999362258309727,
+          "vsig#branch": -4.4054267393563624e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 6.38182230905393e-05,
+      "constrained_LED_current_mA": 1.9999362258309727,
+      "current_error_mA": 6.377416902725308e-05
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 2.0,
+      "color": "green",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 1.892,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 2.0,
+          "inv": 1.9999360985471615,
+          "raw": 3.8919360985471614,
+          "vled#branch": 0.0019999361426012233,
+          "vsig#branch": -4.40542674842861e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 6.390145283852178e-05,
+      "constrained_LED_current_mA": 1.9999361426012232,
+      "current_error_mA": 6.385739877678986e-05
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 3.0,
+      "color": "green",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.8759999999999994,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 3.0,
+          "inv": 2.9999026038916057,
+          "raw": 4.875902603891605,
+          "vled#branch": 0.0029999026489488934,
+          "vsig#branch": -4.505759181731074e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 9.739610839432089e-05,
+      "constrained_LED_current_mA": 2.9999026489488934,
+      "current_error_mA": 9.735105110664222e-05
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 3.0,
+      "color": "green",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 1.896,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 3.0,
+          "inv": 2.9999025160601365,
+          "raw": 4.895902516060136,
+          "vled#branch": 0.002999902561117422,
+          "vsig#branch": -4.505759191289737e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 9.748393986352966e-05,
+      "constrained_LED_current_mA": 2.999902561117422,
+      "current_error_mA": 9.743888257807143e-05
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 3.0,
+      "color": "green",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 1.9136666666666668,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 3.0,
+          "inv": 2.9999024384756767,
+          "raw": 4.913569105142344,
+          "vled#branch": 0.0029999024835329624,
+          "vsig#branch": -4.5057591997332204e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 9.756152432327525e-05,
+      "constrained_LED_current_mA": 2.9999024835329626,
+      "current_error_mA": 9.751646703737293e-05
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 5.0,
+      "color": "green",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.9260000000000002,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 5.0,
+          "inv": 4.999834739776343,
+          "raw": 6.925834739776343,
+          "vled#branch": 0.004999834786840067,
+          "vsig#branch": -4.7064250281396144e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.0001652602236568157,
+      "constrained_LED_current_mA": 4.999834786840067,
+      "current_error_mA": 0.0001652131599332307
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 5.0,
+      "color": "green",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 1.9420000000000002,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 5.0,
+          "inv": 4.999834669153193,
+          "raw": 6.941834669153193,
+          "vled#branch": 0.004999834716216921,
+          "vsig#branch": -4.706425035801112e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00016533084680681043,
+      "constrained_LED_current_mA": 4.99983471621692,
+      "current_error_mA": 0.00016528378307967273
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 5.0,
+      "color": "green",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 1.9569999999999999,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 5.0,
+          "inv": 4.999834602943984,
+          "raw": 6.956834602943984,
+          "vled#branch": 0.004999834650007709,
+          "vsig#branch": -4.706425042983769e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00016539705601559263,
+      "constrained_LED_current_mA": 4.999834650007709,
+      "current_error_mA": 0.00016534999229111946
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 8.0,
+      "color": "green",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.9794,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 8.0,
+          "inv": 7.999731717976315,
+          "raw": 9.979131717976315,
+          "vled#branch": 0.007999731768049731,
+          "vsig#branch": -5.007426203556045e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.0002682820236845629,
+      "constrained_LED_current_mA": 7.999731768049731,
+      "current_error_mA": 0.00026823195026892677
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 8.0,
+      "color": "green",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 1.9947999999999997,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 8.0,
+          "inv": 7.999731647266914,
+          "raw": 9.994531647266914,
+          "vled#branch": 0.007999731697340334,
+          "vsig#branch": -5.007426211190333e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00026835273308556395,
+      "constrained_LED_current_mA": 7.9997316973403345,
+      "current_error_mA": 0.00026830265966548694
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 8.0,
+      "color": "green",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 2.0098000000000003,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 8.0,
+          "inv": 7.999731576677185,
+          "raw": 10.009531576677185,
+          "vled#branch": 0.007999731626750592,
+          "vsig#branch": -5.007426218811698e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.0002684233228151811,
+      "constrained_LED_current_mA": 7.999731626750592,
+      "current_error_mA": 0.00026837324940842677
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 10.0,
+      "color": "green",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 2.0150000000000006,
+      "ideal_feedback_status": "above_ideal_rail_ceiling",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 10.0,
+          "inv": 8.46103633395899,
+          "raw": 10.47603633395899,
+          "vled#branch": 0.008461036383853787,
+          "vsig#branch": -5.3707010050675024e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": false,
+      "feedback_error_v": 1.5389636660410098,
+      "constrained_LED_current_mA": 8.461036383853788,
+      "current_error_mA": 1.5389636161462121
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 10.0,
+      "color": "green",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 2.0299999999999994,
+      "ideal_feedback_status": "above_ideal_rail_ceiling",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 10.0,
+          "inv": 8.446066293008087,
+          "raw": 10.476066293008087,
+          "vled#branch": 0.008446066342887804,
+          "vsig#branch": -5.372194950368626e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": false,
+      "feedback_error_v": 1.5539337069919128,
+      "constrained_LED_current_mA": 8.446066342887804,
+      "current_error_mA": 1.5539336571121964
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 10.0,
+      "color": "green",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 2.045,
+      "ideal_feedback_status": "above_ideal_rail_ceiling",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 10.0,
+          "inv": 8.431096688210854,
+          "raw": 10.476096688210854,
+          "vled#branch": 0.00843109673807542,
+          "vsig#branch": -5.373688846097938e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": false,
+      "feedback_error_v": 1.5689033117891462,
+      "constrained_LED_current_mA": 8.43109673807542,
+      "current_error_mA": 1.5689032619245804
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 11.0,
+      "color": "green",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 2.0326000000000004,
+      "ideal_feedback_status": "above_ideal_rail_ceiling",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 11.0,
+          "inv": 8.44311556417801,
+          "raw": 10.47571556417801,
+          "vled#branch": 0.008443115614054725,
+          "vsig#branch": -5.572494492545549e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": false,
+      "feedback_error_v": 2.55688443582199,
+      "constrained_LED_current_mA": 8.443115614054724,
+      "current_error_mA": 2.556884385945276
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 11.0,
+      "color": "green",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 2.0473999999999997,
+      "ideal_feedback_status": "above_ideal_rail_ceiling",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 11.0,
+          "inv": 8.428320433042082,
+          "raw": 10.475720433042081,
+          "vled#branch": 0.008428320482903873,
+          "vsig#branch": -5.573970831648591e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": false,
+      "feedback_error_v": 2.5716795669579184,
+      "constrained_LED_current_mA": 8.428320482903873,
+      "current_error_mA": 2.5716795170961273
+    },
+    {
+      "rail_v": 12,
+      "signal_v": 11.0,
+      "color": "green",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 2.0624000000000002,
+      "ideal_feedback_status": "above_ideal_rail_ceiling",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 11.0,
+          "inv": 8.41332530435621,
+          "raw": 10.47572530435621,
+          "vled#branch": 0.008413325354202847,
+          "vsig#branch": -5.57546712712328e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": false,
+      "feedback_error_v": 2.58667469564379,
+      "constrained_LED_current_mA": 8.413325354202847,
+      "current_error_mA": 2.586674645797153
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -2.0,
+      "color": "yellow",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.835,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -2.0,
+          "inv": -1.9999151459577476,
+          "raw": -3.8349151459577477,
+          "vled#branch": -0.0019999151059164957,
+          "vsig#branch": -4.0040982418863754e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 8.485404225244686e-05,
+      "constrained_LED_current_mA": -1.9999151059164957,
+      "current_error_mA": 8.48940835043166e-05
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -2.0,
+      "color": "yellow",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 1.854,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -2.0,
+          "inv": -1.9999150635529728,
+          "raw": -3.8539150635529724,
+          "vled#branch": -0.0019999150235117252,
+          "vsig#branch": -4.00409823284698e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 8.493644702722847e-05,
+      "constrained_LED_current_mA": -1.9999150235117251,
+      "current_error_mA": 8.497648827487936e-05
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -2.0,
+      "color": "yellow",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 1.8730000000000002,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -2.0,
+          "inv": -1.999914981148195,
+          "raw": -3.8729149811481953,
+          "vled#branch": -0.001999914941106941,
+          "vsig#branch": -4.004098223807584e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 8.501885180489666e-05,
+      "constrained_LED_current_mA": -1.9999149411069408,
+      "current_error_mA": 8.505889305920888e-05
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -3.0,
+      "color": "yellow",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.859,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -3.0,
+          "inv": -2.999882341940739,
+          "raw": -4.858882341940739,
+          "vled#branch": -0.0029998823029026914,
+          "vsig#branch": -3.903767280722109e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00011765805926078343,
+      "constrained_LED_current_mA": -2.9998823029026913,
+      "current_error_mA": 0.00011769709730868883
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -3.0,
+      "color": "yellow",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 1.876666666666667,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -3.0,
+          "inv": -2.99988226550699,
+          "raw": -4.876548932173657,
+          "vled#branch": -0.002999882226468936,
+          "vsig#branch": -3.9037672723244246e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00011773449300989114,
+      "constrained_LED_current_mA": -2.9998822264689364,
+      "current_error_mA": 0.00011777353106356969
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -3.0,
+      "color": "yellow",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 1.8943333333333339,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -3.0,
+          "inv": -2.9998821890732392,
+          "raw": -4.894215522406573,
+          "vled#branch": -0.002999882150035181,
+          "vsig#branch": -3.903767263926741e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.0001178109267607752,
+      "constrained_LED_current_mA": -2.999882150035181,
+      "current_error_mA": 0.00011784996481889465
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -5.0,
+      "color": "yellow",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.907,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -5.0,
+          "inv": -4.9998172115122514,
+          "raw": -6.9068172115122515,
+          "vled#branch": -0.004999817174480607,
+          "vsig#branch": -3.70310618432946e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00018278848774855305,
+      "constrained_LED_current_mA": -4.999817174480607,
+      "current_error_mA": 0.00018282551939297065
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -5.0,
+      "color": "yellow",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 1.9219999999999997,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -5.0,
+          "inv": -4.999817146931813,
+          "raw": -6.921817146931812,
+          "vled#branch": -0.004999817109900169,
+          "vsig#branch": -3.703106177211599e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.0001828530681873275,
+      "constrained_LED_current_mA": -4.999817109900169,
+      "current_error_mA": 0.0001828900998308569
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -5.0,
+      "color": "yellow",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 1.9370000000000003,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -5.0,
+          "inv": -4.999817082351376,
+          "raw": -6.936817082351376,
+          "vled#branch": -0.004999817045319731,
+          "vsig#branch": -3.7031061700937405e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00018291764862432558,
+      "constrained_LED_current_mA": -4.99981704531973,
+      "current_error_mA": 0.00018295468026963135
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -8.0,
+      "color": "yellow",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.9567999999999994,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -8.0,
+          "inv": -7.999720777910603,
+          "raw": -9.956520777910603,
+          "vled#branch": -0.00799972074388855,
+          "vsig#branch": -3.4021161346272694e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.0002792220893965691,
+      "constrained_LED_current_mA": -7.99972074388855,
+      "current_error_mA": 0.0002792561114501879
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -8.0,
+      "color": "yellow",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 1.970600000000001,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -8.0,
+          "inv": -7.999720718158274,
+          "raw": -9.970320718158275,
+          "vled#branch": -0.007999720684136208,
+          "vsig#branch": -3.4021161280102194e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.0002792818417258758,
+      "constrained_LED_current_mA": -7.999720684136208,
+      "current_error_mA": 0.0002793158637919291
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -8.0,
+      "color": "yellow",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 1.9844000000000008,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -8.0,
+          "inv": -7.9997206578654305,
+          "raw": -9.984120657865432,
+          "vled#branch": -0.00799972062384334,
+          "vsig#branch": -3.402116121333311e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.0002793421345694824,
+      "constrained_LED_current_mA": -7.99972062384334,
+      "current_error_mA": 0.0002793761566604047
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -10.0,
+      "color": "yellow",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.9900000000000002,
+      "ideal_feedback_status": "graph_interval_crosses_ideal_rail",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -10.0,
+          "inv": -8.488287626535286,
+          "raw": -10.478287626535286,
+          "vled#branch": -0.008488287591382884,
+          "vsig#branch": -3.1242242666895714e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": false,
+      "feedback_error_v": 1.5117123734647144,
+      "constrained_LED_current_mA": -8.488287591382884,
+      "current_error_mA": 1.5117124086171163
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -10.0,
+      "color": "yellow",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 2.003,
+      "ideal_feedback_status": "graph_interval_crosses_ideal_rail",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -10.0,
+          "inv": -8.475309040838951,
+          "raw": -10.478309040838951,
+          "vled#branch": -0.008475309005660556,
+          "vsig#branch": -3.1242242663031094e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": false,
+      "feedback_error_v": 1.524690959161049,
+      "constrained_LED_current_mA": -8.475309005660556,
+      "current_error_mA": 1.5246909943394442
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -10.0,
+      "color": "yellow",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 2.016,
+      "ideal_feedback_status": "graph_interval_crosses_ideal_rail",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -10.0,
+          "inv": -8.462330916214936,
+          "raw": -10.478330916214937,
+          "vled#branch": -0.008462330881010602,
+          "vsig#branch": -3.124224265960104e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": false,
+      "feedback_error_v": 1.5376690837850635,
+      "constrained_LED_current_mA": -8.462330881010601,
+      "current_error_mA": 1.537669118989399
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -11.0,
+      "color": "yellow",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 2.0017999999999994,
+      "ideal_feedback_status": "above_ideal_rail_ceiling",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -11.0,
+          "inv": -8.476221059255447,
+          "raw": -10.478021059255447,
+          "vled#branch": -0.008476221023343555,
+          "vsig#branch": 2.8084338875113714e-09,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": false,
+      "feedback_error_v": 2.5237789407445526,
+      "constrained_LED_current_mA": -8.476221023343555,
+      "current_error_mA": 2.5237789766564447
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -11.0,
+      "color": "yellow",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 2.0145999999999997,
+      "ideal_feedback_status": "above_ideal_rail_ceiling",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -11.0,
+          "inv": -8.463397184018627,
+          "raw": -10.477997184018626,
+          "vled#branch": -0.008463397148081087,
+          "vsig#branch": 2.808433893035932e-09,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": false,
+      "feedback_error_v": 2.5366028159813734,
+      "constrained_LED_current_mA": -8.463397148081086,
+      "current_error_mA": 2.5366028519189143
+    },
+    {
+      "rail_v": 12,
+      "signal_v": -11.0,
+      "color": "yellow",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 2.0272000000000006,
+      "ideal_feedback_status": "above_ideal_rail_ceiling",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -11.0,
+          "inv": -8.450797183485783,
+          "raw": -10.477997183485783,
+          "vled#branch": -0.00845079714752306,
+          "vsig#branch": 2.8084338983978624e-09,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": false,
+      "feedback_error_v": 2.5492028165142173,
+      "constrained_LED_current_mA": -8.450797147523058,
+      "current_error_mA": 2.5492028524769417
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 2.0,
+      "color": "green",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.851,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 2.0,
+          "inv": 1.9999362781481937,
+          "raw": 3.8509362781481937,
+          "vled#branch": 0.001999936325202255,
+          "vsig#branch": -4.705426733937147e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 6.372185180625323e-05,
+      "constrained_LED_current_mA": 1.9999363252022548,
+      "current_error_mA": 6.367479774516127e-05
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 2.0,
+      "color": "green",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 1.8730000000000002,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 2.0,
+          "inv": 1.9999361817769041,
+          "raw": 3.872936181776904,
+          "vled#branch": 0.001999936228830969,
+          "vsig#branch": -4.705426744441853e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 6.381822309586838e-05,
+      "constrained_LED_current_mA": 1.9999362288309688,
+      "current_error_mA": 6.37711690312237e-05
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 2.0,
+      "color": "green",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 1.892,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 2.0,
+          "inv": 1.9999360985471633,
+          "raw": 3.891936098547163,
+          "vled#branch": 0.0019999361456012263,
+          "vsig#branch": -4.7054267535141e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 6.390145283674542e-05,
+      "constrained_LED_current_mA": 1.9999361456012263,
+      "current_error_mA": 6.385439877365506e-05
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 3.0,
+      "color": "green",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.8759999999999994,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 3.0,
+          "inv": 2.9999026038915995,
+          "raw": 4.875902603891599,
+          "vled#branch": 0.0029999026519488894,
+          "vsig#branch": -4.80575918540971e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 9.739610840053814e-05,
+      "constrained_LED_current_mA": 2.9999026519488896,
+      "current_error_mA": 9.73480511103908e-05
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 3.0,
+      "color": "green",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 1.896,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 3.0,
+          "inv": 2.999902516060135,
+          "raw": 4.895902516060135,
+          "vled#branch": 0.002999902564117418,
+          "vsig#branch": -4.805759194968372e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 9.748393986486192e-05,
+      "constrained_LED_current_mA": 2.999902564117418,
+      "current_error_mA": 9.743588258182001e-05
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 3.0,
+      "color": "green",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 1.9136666666666668,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 3.0,
+          "inv": 2.999902438475676,
+          "raw": 4.913569105142343,
+          "vled#branch": 0.0029999024865329585,
+          "vsig#branch": -4.8057592034118557e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 9.756152432416343e-05,
+      "constrained_LED_current_mA": 2.9999024865329584,
+      "current_error_mA": 9.75134670415656e-05
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 5.0,
+      "color": "green",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.9260000000000002,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 5.0,
+          "inv": 4.999834739776341,
+          "raw": 6.925834739776342,
+          "vled#branch": 0.00499983478984007,
+          "vsig#branch": -5.006425030030537e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00016526022365859205,
+      "constrained_LED_current_mA": 4.99983478984007,
+      "current_error_mA": 0.00016521015993031796
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 5.0,
+      "color": "green",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 1.9420000000000002,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 5.0,
+          "inv": 4.999834669153185,
+          "raw": 6.941834669153185,
+          "vled#branch": 0.00499983471921691,
+          "vsig#branch": -5.0064250376920366e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00016533084681480403,
+      "constrained_LED_current_mA": 4.99983471921691,
+      "current_error_mA": 0.00016528078309008265
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 5.0,
+      "color": "green",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 1.9569999999999999,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 5.0,
+          "inv": 4.999834602943979,
+          "raw": 6.956834602943979,
+          "vled#branch": 0.004999834653007705,
+          "vsig#branch": -5.006425044874692e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.0001653970560209217,
+      "constrained_LED_current_mA": 4.999834653007705,
+      "current_error_mA": 0.00016534699229531213
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 8.0,
+      "color": "green",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.9794,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 8.0,
+          "inv": 7.9997317206893666,
+          "raw": 9.979131720689367,
+          "vled#branch": 0.007999731773762786,
+          "vsig#branch": -5.307426203792607e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.0002682793106334458,
+      "constrained_LED_current_mA": 7.999731773762786,
+      "current_error_mA": 0.00026822623721400873
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 8.0,
+      "color": "green",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 1.9947999999999997,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 8.0,
+          "inv": 7.999731652187725,
+          "raw": 9.994531652187725,
+          "vled#branch": 0.007999731705261151,
+          "vsig#branch": -5.3074262111885285e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00026834781227513815,
+      "constrained_LED_current_mA": 7.999731705261151,
+      "current_error_mA": 0.00026829473884859567
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 8.0,
+      "color": "green",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 2.0098000000000003,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 8.0,
+          "inv": 7.9997315854653435,
+          "raw": 10.009531585465343,
+          "vled#branch": 0.00799973163853876,
+          "vsig#branch": -5.30742621839235e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00026841453465653586,
+      "constrained_LED_current_mA": 7.999731638538759,
+      "current_error_mA": 0.0002683614612406515
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 10.0,
+      "color": "green",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 2.0150000000000006,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 10.0,
+          "inv": 9.999662138668473,
+          "raw": 12.014662138668474,
+          "vled#branch": 0.009999662193748371,
+          "vsig#branch": -5.5080953136621247e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.0003378613315270229,
+      "constrained_LED_current_mA": 9.999662193748371,
+      "current_error_mA": 0.000337806251629047
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 10.0,
+      "color": "green",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 2.0299999999999994,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 10.0,
+          "inv": 9.99966207159728,
+          "raw": 12.02966207159728,
+          "vled#branch": 0.009999662126677161,
+          "vsig#branch": -5.508095320880508e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00033792840272006686,
+      "constrained_LED_current_mA": 9.999662126677162,
+      "current_error_mA": 0.00033787332283807814
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 10.0,
+      "color": "green",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 2.045,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 10.0,
+          "inv": 9.999662004526092,
+          "raw": 12.044662004526092,
+          "vled#branch": 0.009999662059605965,
+          "vsig#branch": -5.508095328098892e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00033799547390778173,
+      "constrained_LED_current_mA": 9.999662059605965,
+      "current_error_mA": 0.0003379403940346748
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 11.0,
+      "color": "green",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 2.0326000000000004,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 11.0,
+          "inv": 10.999627050047446,
+          "raw": 13.032227050047446,
+          "vled#branch": 0.01099962710613056,
+          "vsig#branch": -5.608430381767421e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.0003729499525544355,
+      "constrained_LED_current_mA": 10.99962710613056,
+      "current_error_mA": 0.0003728938694393946
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 11.0,
+      "color": "green",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 2.0473999999999997,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 11.0,
+          "inv": 10.99962696724932,
+          "raw": 13.04702696724932,
+          "vled#branch": 0.010999627023332445,
+          "vsig#branch": -5.6084303906641325e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00037303275068012454,
+      "constrained_LED_current_mA": 10.999627023332446,
+      "current_error_mA": 0.0003729766675544255
+    },
+    {
+      "rail_v": 15,
+      "signal_v": 11.0,
+      "color": "green",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 2.0624000000000002,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": 11.0,
+          "inv": 10.9996268703355,
+          "raw": 13.062026870335501,
+          "vled#branch": 0.01099962692641862,
+          "vsig#branch": -5.608430401077585e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.0003731296644993165,
+      "constrained_LED_current_mA": 10.999626926418621,
+      "current_error_mA": 0.00037307358137894653
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -2.0,
+      "color": "yellow",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.835,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -2.0,
+          "inv": -1.9999151459577515,
+          "raw": -3.8349151459577513,
+          "vled#branch": -0.0019999151029164997,
+          "vsig#branch": -4.3040982624072435e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 8.485404224845006e-05,
+      "constrained_LED_current_mA": -1.9999151029164997,
+      "current_error_mA": 8.489708350034597e-05
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -2.0,
+      "color": "yellow",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 1.854,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -2.0,
+          "inv": -1.9999150635529765,
+          "raw": -3.8539150635529764,
+          "vled#branch": -0.0019999150205117257,
+          "vsig#branch": -4.3040982533678487e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 8.493644702345371e-05,
+      "constrained_LED_current_mA": -1.9999150205117258,
+      "current_error_mA": 8.49794882742394e-05
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -2.0,
+      "color": "yellow",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 1.8730000000000002,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -2.0,
+          "inv": -1.9999149811481989,
+          "raw": -3.872914981148199,
+          "vled#branch": -0.0019999149381069448,
+          "vsig#branch": -4.304098244328453e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 8.50188518011219e-05,
+      "constrained_LED_current_mA": -1.9999149381069448,
+      "current_error_mA": 8.506189305523826e-05
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -3.0,
+      "color": "yellow",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.859,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -3.0,
+          "inv": -2.9998823419407405,
+          "raw": -4.85888234194074,
+          "vled#branch": -0.0029998822999027022,
+          "vsig#branch": -4.203767311512354e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00011765805925945116,
+      "constrained_LED_current_mA": -2.999882299902702,
+      "current_error_mA": 0.00011770009729783482
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -3.0,
+      "color": "yellow",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 1.876666666666667,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -3.0,
+          "inv": -2.9998822655069923,
+          "raw": -4.876548932173659,
+          "vled#branch": -0.002999882223468947,
+          "vsig#branch": -4.2037673031146696e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00011773449300767069,
+      "constrained_LED_current_mA": -2.999882223468947,
+      "current_error_mA": 0.00011777653105315977
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -3.0,
+      "color": "yellow",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 1.8943333333333339,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -3.0,
+          "inv": -2.9998821890732414,
+          "raw": -4.894215522406575,
+          "vled#branch": -0.002999882147035199,
+          "vsig#branch": -4.203767294716987e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00011781092675855476,
+      "constrained_LED_current_mA": -2.9998821470351986,
+      "current_error_mA": 0.0001178529648013793
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -5.0,
+      "color": "yellow",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.907,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -5.0,
+          "inv": -4.999817211512254,
+          "raw": -6.906817211512254,
+          "vled#branch": -0.004999817171480611,
+          "vsig#branch": -4.003106263257556e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00018278848774588852,
+      "constrained_LED_current_mA": -4.999817171480611,
+      "current_error_mA": 0.00018282851938877798
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -5.0,
+      "color": "yellow",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 1.9219999999999997,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -5.0,
+          "inv": -4.999817146931818,
+          "raw": -6.921817146931818,
+          "vled#branch": -0.004999817106900173,
+          "vsig#branch": -4.003106256139698e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00018285306818199842,
+      "constrained_LED_current_mA": -4.9998171069001724,
+      "current_error_mA": 0.00018289309982755242
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -5.0,
+      "color": "yellow",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 1.9370000000000003,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -5.0,
+          "inv": -4.9998170823513775,
+          "raw": -6.936817082351378,
+          "vled#branch": -0.004999817042319735,
+          "vsig#branch": -4.0031062490218394e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00018291764862254922,
+      "constrained_LED_current_mA": -4.999817042319735,
+      "current_error_mA": 0.00018295768026543868
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -8.0,
+      "color": "yellow",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.9567999999999994,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -8.0,
+          "inv": -7.99972077899825,
+          "raw": -9.95652077899825,
+          "vled#branch": -0.007999720741976177,
+          "vsig#branch": -3.702116737605981e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00027922100175015174,
+      "constrained_LED_current_mA": -7.999720741976176,
+      "current_error_mA": 0.0002792580238235587
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -8.0,
+      "color": "yellow",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 1.970600000000001,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -8.0,
+          "inv": -7.999720720012667,
+          "raw": -9.97032072001267,
+          "vled#branch": -0.007999720682990596,
+          "vsig#branch": -3.702116731073859e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00027927998733279225,
+      "constrained_LED_current_mA": -7.9997206829905965,
+      "current_error_mA": 0.00027931700940353466
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -8.0,
+      "color": "yellow",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 1.9844000000000008,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -8.0,
+          "inv": -7.999720661027083,
+          "raw": -9.984120661027085,
+          "vled#branch": -0.007999720624005016,
+          "vsig#branch": -3.7021167245417366e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.0002793389729172091,
+      "constrained_LED_current_mA": -7.9997206240050165,
+      "current_error_mA": 0.0002793759949835106
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -10.0,
+      "color": "yellow",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 1.9900000000000002,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -10.0,
+          "inv": -9.99965724931728,
+          "raw": -11.98965724931728,
+          "vled#branch": -0.009999657214301613,
+          "vsig#branch": -3.501458223987872e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.0003427506827193838,
+      "constrained_LED_current_mA": -9.999657214301614,
+      "current_error_mA": 0.0003427856983861943
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -10.0,
+      "color": "yellow",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 2.003,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -10.0,
+          "inv": -9.999657194015406,
+          "raw": -12.002657194015406,
+          "vled#branch": -0.009999657158999725,
+          "vsig#branch": -3.501458217844286e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.0003428059845944631,
+      "constrained_LED_current_mA": -9.999657158999725,
+      "current_error_mA": 0.0003428410002754845
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -10.0,
+      "color": "yellow",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 2.016,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -10.0,
+          "inv": -9.999657138713529,
+          "raw": -12.015657138713529,
+          "vled#branch": -0.009999657103697851,
+          "vsig#branch": -3.5014582117007e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00034286128647131875,
+      "constrained_LED_current_mA": -9.999657103697851,
+      "current_error_mA": 0.0003428963021487874
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -11.0,
+      "color": "yellow",
+      "constraint": "reading_lower",
+      "imposed_forward_drop_v": 2.0017999999999994,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -11.0,
+          "inv": -10.99962572148762,
+          "raw": -13.00142572148762,
+          "vled#branch": -0.010999625687475131,
+          "vsig#branch": -3.401129100102875e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.000374278512380144,
+      "constrained_LED_current_mA": -10.999625687475131,
+      "current_error_mA": 0.0003743125248689694
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -11.0,
+      "color": "yellow",
+      "constraint": "graph_center",
+      "imposed_forward_drop_v": 2.0145999999999997,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -11.0,
+          "inv": -10.999625663240955,
+          "raw": -13.014225663240955,
+          "vled#branch": -0.01099962562922846,
+          "vsig#branch": -3.401129093621896e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00037433675904452457,
+      "constrained_LED_current_mA": -10.99962562922846,
+      "current_error_mA": 0.0003743707715404554
+    },
+    {
+      "rail_v": 15,
+      "signal_v": -11.0,
+      "color": "yellow",
+      "constraint": "reading_upper",
+      "imposed_forward_drop_v": 2.0272000000000006,
+      "ideal_feedback_status": "inside_ideal_rail_ceiling_not_real_swing",
+      "observation": {
+        "status": "observed",
+        "values": {
+          "in": -11.0,
+          "inv": -10.999625603457368,
+          "raw": -13.026825603457368,
+          "vled#branch": -0.010999625569444865,
+          "vsig#branch": -3.4011290869699055e-11,
+          "diagnostic_warnings": [
+            "stderr Warning: can't find the initialization file spinit."
+          ]
+        }
+      },
+      "consistent_chart_current": true,
+      "feedback_error_v": 0.00037439654263238253,
+      "constrained_LED_current_mA": -10.999625569444865,
+      "current_error_mA": 0.0003744305551354188
+    }
+  ],
+  "actual_LED_model_qualified": false,
+  "original_vendor_model_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

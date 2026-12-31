@@ -139,3 +139,9 @@ Pinned official Kingbright WP937GYW V.11B datasheet page 3 vector chart: 13 sele
 Exact TL072 indicator pickup/polarity, 1 kΩ current feedback and original ±12 V supply verified. Ideal static feedback calculation using only the sampled/interpolated typical forward graph: 34 rail/signal scenarios, 20 within ideal rail ceiling (not real swing), 10 outside observed current graph refused, 3 exceed ceiling, 1 crosses graphical interval. +10 V at ±12 V demands 12.015-12.045 V output magnitude; -10 V graph interval crosses 12 V; ±15 V is an explicit diagnostic alternative. No clamp threshold, nonlinear macro, physical or LED behavioral certificate.
 
 [Measured receipt](../database/source-revision-audits/len-adder-led-compliance-221.json).
+
+## Checkpoint 222
+
+72 actual isolated translated TL072 DC operating points using imposed typical LED voltage constraints (center/lower/upper) and original 1 kΩ feedback; 72 observed, 60 consistent with assumed chart current. Original ±12 V diagnostic 24/36 consistent, 12/36 at ±10/11 V are inconsistent and refused as LED solutions; ±15 V bench 36/36 consistent. Voltage constraint is explicitly not a diode model; no reverse/low-current/dynamic behavior or physical claim.
+
+[Measured receipt](../database/source-revision-audits/len-adder-led-dc-222.json).
