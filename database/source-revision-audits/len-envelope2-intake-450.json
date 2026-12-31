@@ -1,0 +1,308 @@
+{
+  "scope": "pinned_original_dual_Envelope2_hierarchy_intake_not_certified",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "source_sha256": {
+    "Envelope2-BOM.csv": "5c4448b26cd8f0cf0fdda42b1d75d6f191311f013352ae1402803c3e61cb851b",
+    "Envelope2.kicad_pcb": "d6fd87fb2e366363e870dac1ed683bc94b76a6865f2c73fb8a46e60caa5565ec",
+    "Envelope2.kicad_pro": "df5dcda08b019931c20fe3fe8529eef9db6f50add8818b3fb94f6c1a673bb936",
+    "Envelope2.kicad_sch": "1f62fae758fe7c5e9e3817e72b5cdc0f364c0664ea39ed36d3c1ce3a998f69f4",
+    "Main.kicad_sch": "8c4aaa32008268fb1dcd296fdc53c3c52c8c34d57101d75b62db9a44eebd0502",
+    "PanelPower.kicad_sch": "dce537a3c6b64e52f8b3f2c23a5a7e94a72ced6a866e4b89aaca2d8f9a31889b",
+    "README.md": "6392b9decb1d6902c9ef54380668a7503b39a36e6344d5a9d2f6d426b57c0a3f",
+    "firmware/Envelope2/Envelope2.ino": "6fb9dd96f10138083c0dba3d45c89d76eef3e600e6a41bdf9f35d6d73afe727f",
+    "firmware/Envelope2/TimedTask.h": "2c8cdcbc4b9fc8d1838c6bd1102ad8083ae23a519b35a0bc3a4ed1d4aaba2b0e",
+    "firmware/Envelope2/numtables.h": "9903f18bffb1729b932c17d8436925bee0eb8a66576b14c7157d70e239968d70",
+    "firmware/MakeLookupTables/MakeLookupTables.cpp": "cacec77a0f79f50927077991fc4da83d82ba6cd988f56e47c914af086e06885e",
+    "firmware/MakeLookupTables/MakeLookupTables.h": "759ad5ffd36d7f171b524b1fd4aa906c1804a939d5388c2139a347c621268bd4",
+    "firmware/MakeLookupTables/MakeLookupTables.sln": "161a43fc39b86f3194fd0a551fd170697645591e5ce5fdaf5083d60ce7256ff3",
+    "firmware/MakeLookupTables/MakeLookupTables.vcxproj": "992dace56c96c64a972dffc5317450f041ef3bc336f52a94700ef4fa5fd5baf4",
+    "firmware/MakeLookupTables/MakeLookupTables.vcxproj.filters": "f33edc14c71c91a054620a7219864482b95fb111ecac59258df59163991e7cc9",
+    "schematic.pdf": "dd57edb866b7a2f63525729b18b4b2d6e7b02df356c2545b4055db0397e3b554"
+  },
+  "source_git_blob_sha1": {
+    "Envelope2-BOM.csv": "715f9f93ec8b394cc71862be8a5b37005259ecac",
+    "Envelope2.kicad_pcb": "f1f2cffc0d0d918b74faa03a7e9aa137a2a5328a",
+    "Envelope2.kicad_pro": "fa02404d1cdb46dda636cd5ae31d92abbce5a816",
+    "Envelope2.kicad_sch": "221a484a011ad67d78a86e474101006414b7d333",
+    "Main.kicad_sch": "3f62adbd2feaafb74f13ee947abbc93d843b181e",
+    "PanelPower.kicad_sch": "4eeea3b57c1bec6db115ac5e399ac8ab2b359583",
+    "README.md": "78911a073ecad327b86242dec037db298ad6fadc",
+    "firmware/Envelope2/Envelope2.ino": "7c20de21f95d1d3bd47f490d82b47dbf944ba85d",
+    "firmware/Envelope2/TimedTask.h": "7384da0f405b8670ac6135d22eb154ec5cf2fba6",
+    "firmware/Envelope2/numtables.h": "7934717dc5e13f8f9084a8a2497c8eb97bc58447",
+    "firmware/MakeLookupTables/MakeLookupTables.cpp": "9ff9bbf1b8f926828763193e917ca79bf46ee4a9",
+    "firmware/MakeLookupTables/MakeLookupTables.h": "6358d2fb92cc10d0bc873ad9947f341c67c7ed4d",
+    "firmware/MakeLookupTables/MakeLookupTables.sln": "5e4d26e33d079175616a70a36a8542fa81ba2dc7",
+    "firmware/MakeLookupTables/MakeLookupTables.vcxproj": "dbef96d381b5ea4705cb80902c85f90946235c27",
+    "firmware/MakeLookupTables/MakeLookupTables.vcxproj.filters": "2a7c0a1b18bace6319b564940440d8ee162c2c72",
+    "schematic.pdf": "1a0ee38b30c11da44fcac473b7176b397fcc9507"
+  },
+  "native_dependencies": {
+    "scope": "literal_native_sheet_dependencies_only",
+    "reachable_file_count": 3,
+    "declared_sheet_instances": 3,
+    "source_certified": false
+  },
+  "cad_export_diagnostic": "",
+  "review_XML_sha256": "ea68e562e4bbefe7b2fa3825c918f57eb51e5528600f65e768358afbdd2071c7",
+  "literal_unique_contact_inventory": {
+    "components": 69,
+    "nets": 53,
+    "contacts": 228,
+    "declared_unit_contacts": 228,
+    "declared_missing_from_xml": [],
+    "observed_without_unit_declaration": [],
+    "explicitly_excluded_refs": [
+      "A1",
+      "H5",
+      "H6",
+      "H7",
+      "H8",
+      "H9",
+      "H10",
+      "H11"
+    ]
+  },
+  "pinless_components": [
+    {
+      "reference": "A1",
+      "value": "Cable_Eurorack_16",
+      "library": "-lmp-synth",
+      "part": "Cable_Eurorack_16",
+      "footprint": "-lmp-misc:NoFootprint",
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H1",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H2",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H3",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H4",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H5",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": "-lmp-misc:NoFootprint",
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H6",
+      "value": "HW_Standoff_F-F_11mm_M3x0.50",
+      "library": "-lmp-synth",
+      "part": "HW_Standoff_F-F_11mm_M3x0.50",
+      "footprint": "-lmp-misc:NoFootprint",
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H7",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": "-lmp-misc:NoFootprint",
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H8",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": "-lmp-misc:NoFootprint",
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H9",
+      "value": "HW_Standoff_F-F_11mm_M3x0.50",
+      "library": "-lmp-synth",
+      "part": "HW_Standoff_F-F_11mm_M3x0.50",
+      "footprint": "-lmp-misc:NoFootprint",
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H10",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": "-lmp-misc:NoFootprint",
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H11",
+      "value": "Jumper_2",
+      "library": "-lmp",
+      "part": "Jumper_2",
+      "footprint": "-lmp-misc:NoFootprint",
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    }
+  ],
+  "strict_schematic": {
+    "status": "refused",
+    "reason": "Missing or duplicate declared unit pins."
+  },
+  "strict_board": {
+    "status": "refused",
+    "reason": "Missing or duplicate declared unit pins."
+  },
+  "anonymous_board_pads": {
+    "status": "observed",
+    "inventory": [
+      {
+        "reference": "H1",
+        "type": "np_thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "H2",
+        "type": "np_thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "H3",
+        "type": "np_thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "H4",
+        "type": "np_thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV1",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV1",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV2",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV2",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV3",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV3",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV4",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV4",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV5",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV5",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV6",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV6",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV7",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV7",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV8",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV8",
+        "type": "thru_hole",
+        "net_declaration": false
+      }
+    ]
+  },
+  "firmware": {
+    "runtime_target": "ATmega328P per original author notes",
+    "sketch_includes": [
+      "<SPI.h>",
+      "\"TimedTask.h\"",
+      "\"numtables.h\""
+    ],
+    "local_runtime_headers": [
+      "TimedTask.h",
+      "numtables.h"
+    ],
+    "external_Arduino_SPI_required": true,
+    "firmware_license_notice_observed": true,
+    "firmware_compiled": false,
+    "hardware_emulated": false
+  },
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}
