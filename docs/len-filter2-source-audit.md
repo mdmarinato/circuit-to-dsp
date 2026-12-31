@@ -187,3 +187,16 @@ native 7.32e-8 V/unit versus 1e-8 limit. The actual idle residual is
 not yet attributed to settling, leakage or other cause; do not admit
 these as qualified whole profiles. Next isolate settle/window effects
 without moving original threshold or selecting away refusals.
+
+## Checkpoint 367
+
+Exact same causal candidates and compiler identities, original tones,
+coherent window and thresholds. Extended settling from original 12,000
+to 24,000 and 48,000 external samples: all active comparisons still pass.
+At 24,000 JS idle 8/8 (max 5.63e-9), native 7/8 (1.1124e-8);
+at 48,000 both idle 8/8, JS 3.81e-11/native 7.60e-9 V/unit.
+Observed residual reduction is consistent with settling sensitivity;
+original shorter-window four idle refusals and 24,000 native refusal
+stay recorded. This is same-stimulus diagnostic, not independent
+new waveform qualification or actual hardware. A new held-out waveform
+with fixed 48,000 predeclared settle remains necessary.
