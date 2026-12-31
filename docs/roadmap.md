@@ -76,7 +76,10 @@ freezes native CLAP/VST3 rate, latency, block/reset and channel probes.
 The [raw ABI diagnostic measurements](evidence/native-diagnostic-plugin-abi-2026-12-31.md)
 pass all 228 fixed attempts (114 per format), including measured
 latency, byte-exact bypass, independent stereo and reset controls;
-actual DAW verification and any product admission remain open.
+actual DAW verification and any product admission remain open. The
+[preregistered callback resource probe](evidence/native-plugin-callback-resources-preregister-2026-12-31.md)
+checks bounded allocator interposition and caller floating-point
+control preservation separately from short timing measurements.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
