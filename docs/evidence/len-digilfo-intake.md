@@ -306,3 +306,25 @@ zero-target residuals, nine driven 60 kHz phase cases), maximum
 The original source remains unchanged. No physical DAC impedance,
 real package coupling, operating-rate measurement, full waveform
 output or whole-circuit hardware claim follows.
+
+## Actual emulator DAC stream to conditional native analog output (checkpoint 577)
+
+[Diagnostic](../../scripts/check_len_digilfo_dac_to_output.py)
+and [receipt](../../database/source-revision-audits/len-digilfo-dac-to-output-577.json)
+use exact replayed CP569 latch cycles and nominal DAC code voltages
+for two settled maximum-CV windows (240 frames in each of the
+alternate and sine modes). The observed *emulator* latch timeline
+is nonuniform; the selected windows span 790–810 cycle/791–810
+cycle intervals. Code voltages force the original three output
+paths and shared reference in the translated TI TL074 macro with
+100 kΩ loads. The force is an idealized 1 ns transition, not
+the actual DAC transient or electrical SPI. At a fixed 10 µs after
+each latch, 1440 native analog observations agree within 30 mV
+with independent causal ZOH RC integration, initial state
+explicitly steady at the first nominal code. Largest output error
+is 7.10 mV alternate and 0.922 mV sine. Swapped lanes differ by
+4.656 V/8.643 V; replacing actual observed intervals with a
+uniform 800-cycle schedule changes the ideal reference by up to
+8.318 mV/3.170 mV. This verifies the conditional original
+firmware-to-output path, not actual DAC settling or physical
+latch timing, output hardware or 1:1 physical qualification.
