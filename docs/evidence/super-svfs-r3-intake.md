@@ -238,3 +238,20 @@ error 1.78e−15. Replacing 150 kΩ by 75 kΩ changes
 the comparison by 32.68 µA. No actual negative LM4040
 reference, summing-node behavior, or installed control
 hardware is qualified.
+
+## Checkpoint 625: joint panel and conditional precision-control boundary
+
+[Diagnostic](../../scripts/check_super_svfs_panel_control_joint.py)
+and [receipt](../../database/source-revision-audits/super-svfs-panel-control-joint-625.json)
+join the original visible panel network to the translated
+TL074-family channel A clamp, removing the artificial summing
+voltage sources and forced D6/D8 input currents used in the
+separate component diagnostics. The −10 V reference, both
+nominal 5 kΩ control loads, D6/D8 branch state and diagnostic
+drop remain explicitly imposed. All 63 cases have numeric
+error below 0.249 mV versus independent panel plus clamp KCL.
+The ±8 V ideal interval refuses 12 cases; the nominal
+V2164 −100…+20 dB gain range refuses 18 (five overlap).
+51 conditional amplifier-boundary and 38 combined passes.
+No actual reference, diode law, V2164 control behavior,
+resonance angle or fitted physical response is qualified.
