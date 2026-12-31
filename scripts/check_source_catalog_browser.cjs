@@ -4,6 +4,16 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {launchFactoryBrowser}=require('./factory_browser.cjs');
 const catalog=JSON.parse(fs.readFileSync(path.resolve(__dirname,'../database/schematic-test-cases.json'))).cases;
+async function assertFits(page,target,width,stage){
+ const layout=await page.evaluate(()=>{
+  const viewport=innerWidth,scrollWidth=document.documentElement.scrollWidth;
+  const overflowing=[...document.querySelectorAll('body *')].filter(e=>{
+   const r=e.getBoundingClientRect();return r.width>0&&(r.right>viewport+0.5||r.left<-.5);
+  }).slice(0,12).map(e=>({tag:e.tagName,id:e.id,classname:typeof e.className==='string'?e.className:'',right:Math.round(e.getBoundingClientRect().right),width:Math.round(e.getBoundingClientRect().width)}));
+  return {viewport,scrollWidth,overflowing};
+ });
+ assert.ok(layout.scrollWidth<=layout.viewport,JSON.stringify({target,width,stage,...layout}));
+}
 async function check(browser,target,width){
  const page=await browser.newPage({viewport:{width,height:880}});
  const errors=[],external=[];let onCatalog=true;
@@ -15,6 +25,7 @@ async function check(browser,target,width){
   assert.deepEqual(cards.sort(),catalog.map(c=>['case-'+c.id,c.state]).sort());
   assert.match(await page.locator('#catalog-totals').textContent(),new RegExp(catalog.length+' registered cases'));
   await page.locator('#catalog-filter').waitFor({state:'visible'});
+  await assertFits(page,target,width,'initial');
   await page.selectOption('#catalog-state','observed_blocked');
   assert.equal(await page.locator('details[data-state]:visible').count(),catalog.filter(c=>c.state==='observed_blocked').length);
   await page.selectOption('#catalog-source','len-popp-synth');
@@ -23,6 +34,7 @@ async function check(browser,target,width){
   await page.locator('#catalog-empty').waitFor({state:'visible'});
   assert.equal(await page.locator('details[data-state]:visible').count(),0);
   await page.click('#catalog-clear');
+  await assertFits(page,target,width,'cleared');
   assert.equal(await page.locator('details[data-state]:visible').count(),catalog.length);
   const blocked=catalog.find(c=>c.id==='len-popp-switches');
   assert.equal(blocked.state,'observed_blocked');
@@ -31,7 +43,7 @@ async function check(browser,target,width){
   assert.match(await card.textContent(),/Remaining gate:/);
   assert.match(await card.textContent(),/physical|continuity|qualification/i);
   assert.equal(await card.locator('button,input,audio,form').count(),0);
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await assertFits(page,target,width,'expanded source details');
   await card.locator('summary').click();assert.ok(!await card.evaluate(d=>d.open));
   assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
   onCatalog=false;
@@ -46,6 +58,6 @@ async function check(browser,target,width){
 }
 (async()=>{if(process.argv.length<3)throw Error('Explicit catalog URLs required.');
  const browser=await launchFactoryBrowser();try{
-  for(const target of process.argv.slice(2))for(const width of [390,1000])await check(browser,target,width);
+  for(const target of process.argv.slice(2))for(const width of [320,390,1000])await check(browser,target,width);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

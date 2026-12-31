@@ -7,6 +7,25 @@ on:
 permissions:
   contents: read
 jobs:
+  catalog-layout:
+    # Fast, independent feedback for the static evidence catalog; the full
+    # converter-server Studio browser check below remains required.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Verify static catalog layout and local navigation
+        run: |
+          export CHROMIUM_PATH="$(node -p 'require("playwright").chromium.executablePath()')"
+          python3 scripts/build_source_catalog_page.py --check
+          python3 scripts/check_source_catalog_static.py
   plugins:
     runs-on: ubuntu-24.04
     steps:
