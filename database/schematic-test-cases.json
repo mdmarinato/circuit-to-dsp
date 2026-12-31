@@ -1170,14 +1170,16 @@
         }
       ],
       "application": "Two wavefolding channels with author-described channel-1-to-channel-2 normal; fixed topology and nonlinear signal behavior require independent review.",
-      "observed": "Exact pinned KiCad source/board/project/README Git blob identities and SHA-256 verified. One reachable source, 97 placed symbols with no unresolved references; actual CAD netlist 60 components, 43 nets, 172/172 declared unit contacts represented, strict flat inventory agrees; A101 explicitly pinless/excluded from board. Original same-revision PCB comparator refuses 4 anonymous unassigned plated pads on RV1/RV2; retained. Source not certified; no simulation, compiled DSP or physical qualification. Actual original project DRC exit 5: 90 general warnings, 5 unconnected errors and 59 parity field warnings; copper not certified, original pad refusal unchanged. Literal complete 60-component/172-contact source ledger; two 100 kΩ gain pots, four complementary 2N3906TAR/2N3904 PBFREE pairs shared base and collector, separated emitters, TL074BCN/TL072BCP pin mapping, J3.TN normal OUT-1, 9 mating contacts, six contact mutations refused. No nonlinear model or physical qualification.",
-      "next_gate": "Exercise actual bounded input resistance divider and independently identify exact manufacturer BJT/op-amp models for complementary nonlinear cells; do not invent missing electrical model or waive PCB/DRC refusals.",
+      "observed": "Exact pinned KiCad source/board/project/README Git blob identities and SHA-256 verified. One reachable source, 97 placed symbols with no unresolved references; actual CAD netlist 60 components, 43 nets, 172/172 declared unit contacts represented, strict flat inventory agrees; A101 explicitly pinless/excluded from board. Original same-revision PCB comparator refuses 4 anonymous unassigned plated pads on RV1/RV2; retained. Source not certified; no simulation, compiled DSP or physical qualification. Actual original project DRC exit 5: 90 general warnings, 5 unconnected errors and 59 parity field warnings; copper not certified, original pad refusal unchanged. Literal complete 60-component/172-contact source ledger; two 100 kΩ gain pots, four complementary 2N3906TAR/2N3904 PBFREE pairs shared base and collector, separated emitters, TL074BCN/TL072BCP pin mapping, J3.TN normal OUT-1, 9 mating contacts, six contact mutations refused. No nonlinear model or physical qualification. Isolated actual 499k/100k input divider 54 cases all pass independent reference; no actual input load/taper claim. Exact PNP/NPN manufacturer datasheets reviewed, all 24 selected BJT pad nets match literal XML; NPN source datasheet URL is inconsistent with Central part. Central model search returned only bare die CP392, not packaged specified NPN; onsemi exact model not obtained. No substitute; board and nonlinear refusals retained.",
+      "next_gate": "Keep exact BJT model unresolved; independently test finite TL074/TL072 linear sub-stages and input load without folded-output or actual hardware claims. Obtain exact manufacturer transistor model or paired measurements before nonlinear qualification.",
       "reuse": "Len Popp CC BY 4.0 per pinned README; no original CAD/artwork redistributed.",
       "repo_evidence": [
         "docs/len-wavefolder-source-audit.md",
         "database/source-revision-audits/len-wavefolder-intake-346.json",
         "database/source-revision-audits/len-wavefolder-drc-347.json",
-        "database/source-revision-audits/len-wavefolder-topology-348.json"
+        "database/source-revision-audits/len-wavefolder-topology-348.json",
+        "database/source-revision-audits/len-wavefolder-input-349.json",
+        "database/source-revision-audits/len-wavefolder-bjt-evidence-350.json"
       ]
     }
   ]

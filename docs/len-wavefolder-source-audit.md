@@ -54,3 +54,24 @@ V/unit across these bench conditions. Changed 499 kΩ→49.9 kΩ and changed
 wiper fraction controls refused, errors 0.478 and 0.0698 V. The chosen
 loads are explicit diagnostics, not actual TL074 input load or pot taper.
 No nonlinear folding, full circuit, PCB or hardware qualification.
+
+## Checkpoint 350
+
+The literal source manufacturer is ON Semiconductor/Fairchild 2N3906TAR for
+four PNPs and Central Semiconductor 2N3904 PBFREE for four NPNs. The source NPN
+datasheet URL points to onsemi, inconsistent with the specified manufacturer;
+do not substitute onsemi's NPN model. Official [Fairchild/onsemi datasheet](https://www.onsemi.com/download/data-sheet/pdf/2n3906-d.pdf)
+identifies exact TAR ordering and the depicted E/B/C lead order; official
+[Central 2N3903/2N3904 datasheet](https://my.centralsemi.com/datasheets/2N3903.PDF)
+page 2 identifies 1 emitter, 2 base, 3 collector and PBFREE suffix in ordering
+notes. Both pin diagrams visually reviewed. All eight original TO-92 footprints
+have numbered local pads 1 rectangular, 2/3 circular at 0/2.54/5.08 mm and the
+same flat-side silk line, 24 selected pad-net identities match literal XML.
+Not assembly, copper continuity or full board comparison.
+
+Actual manufacturer [Central SPICE search](https://my.centralsemi.com/content/engineering/spicemodels/index.php)
+for 2N3904 returned only CP392V-2N3904 bare die / CP392.LIB, not the specified
+packaged part; no substitution. [onsemi model index](https://www.onsemi.com/design/technical-documentation?rpn=2N3906T&type=models)
+did not yield an exact downloadable model in this attempt. Absence of a
+model is not proven. No invented BJT model, no original vendor PDF/model
+redistributed; original anonymous-pad/DRC and whole circuit refusals remain.
