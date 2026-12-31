@@ -97,3 +97,20 @@ remain unqualified. The linker file declares 16 KiB flash,
 whereas the board BOM's K8 part remains distinct from the
 K4 project target. Source-to-binary reproducibility remains
 unqualified.
+
+## Checkpoint 642: separate DAC output feedback response
+
+[Diagnostic](../../scripts/check_super_phrsr_dac_output.py)
+and [receipt](../../database/source-revision-audits/super-phrsr-dac-output-642.json)
+compare the original AOUT/BOUT 100 kΩ feedback with 1 nF
+and the capacitor-free CLK feedback. All three retain 100 kΩ
+to ground and 1 kΩ output series resistance. Independent
+ideal KCL predicts a 1591.55 Hz feedback RC pole and a
+noninverting shelf from gain 2 towards gain 1 for A/B,
+not for CLK. Actual ngspice with hypothetical finite-gain
+amplifier and three forced load hypotheses meets the
+strict 1e-7 V/V numerical bound in 57/81 cases. The 24
+A/B numerical refusals are retained; worst residual is
+1.864e-7 V/V. Removing the original capacitor causes an
+approximately 0.988 V/V error at 10 kHz. No actual TL072,
+DAC impedance, LED branch or whole-circuit behavior is qualified.
