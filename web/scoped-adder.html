@@ -10,7 +10,8 @@ body{max-width:52rem;margin:0 auto;padding:1.2rem;line-height:1.5}
 a{color:#8ed7df} h1{line-height:1.15}
 fieldset{border:1px solid #667a89;padding:1rem;margin:1rem 0;min-width:0}
 label{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
-select{font:inherit;padding:.6rem;background:#243340;color:#fff;border:1px solid #8ba0ad;border-radius:.35rem;max-width:100%}
+select,button{font:inherit;padding:.6rem;background:#243340;color:#fff;border:1px solid #8ba0ad;border-radius:.35rem;max-width:100%}
+button{cursor:pointer;min-height:44px}
 #scoped-download{display:inline-block;background:#243340;border:1px solid #8ba0ad;padding:.6rem;border-radius:.35rem}
 #scoped-download[hidden]{display:none}
 pre{background:#202b35;padding:.65rem;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -31,6 +32,7 @@ pre{background:#202b35;padding:.65rem;white-space:pre-wrap;overflow-wrap:anywher
 <a id="scoped-download" hidden download>Download source-only ZIP</a>
 </fieldset>
 <h2>Run locally</h2>
+<p><button id="scoped-test-csv" type="button">Download six-channel test CSV</button> · 0.2-second synthetic input fixture at 48 kHz, ±0.025 V per input; no capture.</p>
 <p>The archive contains source and exact observation witness hashes, no executable. The repository commands compile and validate the local toolchain before output. CSV input uses six independent voltage columns, explicit 48 kHz and ±0.1 V. No hidden mixing or resampling.</p>
 <h3>Export admitted local host</h3><pre id="scoped-export-command" aria-label="Export command"></pre>
 <h3>Run supplied six-channel CSV</h3><pre id="scoped-run-command" aria-label="Run command"></pre>

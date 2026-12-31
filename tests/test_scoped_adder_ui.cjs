@@ -27,3 +27,16 @@ test('offline archive path fixed and identical scope',()=>{
   require('../web/scoped-reference-data.js');
   assert.equal(profiles(globalThis.scopedReferenceDownloads).length,6);
 });
+test('local six-input test CSV bounded and deterministic',()=>{
+  const {testCsv}=require('../web/scoped-adder.js');
+  const text=testCsv();assert.equal(text,testCsv());
+  const rows=text.trimEnd().split('\n');
+  assert.equal(rows.shift(),'in1,in2,in3,in4,in5,in6');
+  assert.equal(rows.length,9600);
+  let peaks=Array(6).fill(0);
+  for(const row of rows){
+    const values=row.split(',').map(Number);assert.equal(values.length,6);
+    values.forEach((v,i)=>{assert.ok(Number.isFinite(v)&&Math.abs(v)<=.025);peaks[i]=Math.max(peaks[i],Math.abs(v));});
+  }
+  assert.ok(peaks.every(v=>v>.024));
+});

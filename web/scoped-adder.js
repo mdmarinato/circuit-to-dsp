@@ -34,7 +34,14 @@
       run:'python scripts/run_scoped_adder.py'+args+' --rate 48000 --input build/input.csv --out build/adder-run'
     };
   }
-  if (typeof module!=='undefined' && module.exports) module.exports={profiles,commands};
+  function testCsv() {
+    // Deterministic coherent synthetic excitation, not a recording or a
+    // musical work. Six independent inputs, 0.2 s at 48 kHz, ±0.025 V.
+    const tones=[230,680,1090,1790,2770,4310], rows=['in1,in2,in3,in4,in5,in6'];
+    for(let i=0;i<9600;i++) rows.push(tones.map(f=>(.025*Math.sin(2*Math.PI*f*i/48000)).toFixed(9)).join(','));
+    return rows.join('\n')+'\n';
+  }
+  if (typeof module!=='undefined' && module.exports) module.exports={profiles,commands,testCsv};
   if (typeof window==='undefined') return;
   const byId=id=>document.getElementById(id);
   const selector=byId('scoped-profile'),state=byId('scoped-status'),link=byId('scoped-download');
@@ -55,6 +62,11 @@
     state.textContent=(window.location.protocol==='file:'?'Offline source archive available. ':'Source archive available. ')+'No executable, capture or physical validation.';
   }
   selector.addEventListener('change',update);
+  byId('scoped-test-csv').addEventListener('click',()=>{
+    const url=URL.createObjectURL(new Blob([testCsv()],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download='adder-six-channel-test.csv';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  });
   async function load() {
     disable('Reading fixed reference evidence…');
     try {
