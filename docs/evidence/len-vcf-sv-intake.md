@@ -69,3 +69,55 @@ self-oscillation, thermal tracking or physical equivalence.
 [CP470 parts](../../database/source-revision-audits/len-vcf-sv-parts-470.json),
 [CP471 output passives](../../database/source-revision-audits/len-vcf-sv-output-passive-471.json),
 [CP472 translated output](../../database/source-revision-audits/len-vcf-sv-tl072-output-472.json).
+
+## Original CV chain and separate board-contact attribution
+
+CP474 exercises the original panel CV and tune-resistor loading with
+three explicit pitch-normal choices, two authored stimuli, five fixed
+resistance fractions and two tune trim conditions. All 480 mixed
+voltage/current observations match independent equations at virtual
+summing ports. The wrong R5 control refuses. Actual jack switches,
+pot taper and the CEM control law are not inferred.
+
+CP475 executes the isolated translated TL074 CV summing chain at the
+original ±12 V, nominal RT1 = 1 kΩ, explicit 4.7 kΩ scale trim,
+unloaded CEM frequency port and a forced 0 V resonance port. Of 60
+scenarios, 29 meet the diagnostic limits and 31 refuse: 28 ideal
+predictions require beyond-rail outputs; three are within the ideal
+rails but the translated macro does not reach them. CP476 preserves
+all 31 refusals and separately supplies only the isolated macros
+at diagnostic ±15 V (panel and trim remain ±12 V). Eleven of the
+31 now pass those diagnostic limits, including all three near-rail
+cases. This is a supply headroom attribution, **not** permission to
+change the source or evidence of a repaired original circuit.
+
+CP477 compares exact source and board numbered contact partitions
+separately from the refused native gate: 227 common unique contacts,
+165 exact labels and 62 label differences explained by a bijection
+of all 57 common net groups. Nine duplicate same-net numbered pads
+and two board-excluded RT1 terminals remain explicit. H12/H13 wire
+holes correspond to the two declared RT1 nets; physical connection
+is unverified. Five altered controls refuse.
+
+CP478 reruns the unchanged DRC and attributes all 63 original
+net-conflict warnings to the 62 literal label differences (RV7.3
+duplicate warning), 65 Datasheet-field differences and four padless
+logo footprints. Two original footprint-type errors are H12/H13,
+with actual through-hole pads and inconsistent metadata. The original
+two board outlines have matching J10/J11 pins: all 15 unconnected
+labels correspond to these pins, 14 reported track anchors fall in
+opposite outline regions, but both GND zone anchors are outside the
+rectangular outlines, so their cross-outline attribution remains
+unverified. No issue is waived, repaired or relabeled as certified
+copper. CP479 independently verifies 58 declared net codes including
+zero, 236 numbered physical pad assignments (227 unique), no
+unassigned numbered pad and four rejected copied controls. Ten
+anonymous plated pads remain unresolved and the original strict
+native comparison still refuses.
+
+[CP474 CV passive](../../database/source-revision-audits/len-vcf-sv-cv-passive-474.json),
+[CP475 CV macro](../../database/source-revision-audits/len-vcf-sv-cv-tl074-475.json),
+[CP476 separate headroom](../../database/source-revision-audits/len-vcf-sv-cv-rail-476.json),
+[CP477 board partition](../../database/source-revision-audits/len-vcf-sv-board-partition-477.json),
+[CP478 DRC attribution](../../database/source-revision-audits/len-vcf-sv-drc-attribution-478.json),
+[CP479 board code integrity](../../database/source-revision-audits/len-vcf-sv-board-codes-479.json).

@@ -1532,8 +1532,8 @@
         }
       ],
       "application": "Two-pole CEM3320 state-variable filter with separate BP and variable LP/notch/HP outputs, cutoff and resonance CV, documented calibration and chip-coupled temperature compensation.",
-      "observed": "Exact pinned root, reachable child, PCB/project, README/BOM/PDF verified by Git blob and SHA-256. Two sheets, 83 components, 57 nets, all 229 distinct declared contacts represented; strict schematic and board refuse missing or duplicate unit pins. RT1 literally excluded from the board, not from the original circuit; four anonymous NPTH and ten anonymous plated pot pads. Original DRC exit 5: 88 general violations (86 warnings, two errors), 15 unconnected errors and 132 parity warnings, six original ignored checks. No waiver, no CEM3320 actual macro; no measured thermal coupling, transfer, tuning, oscillation, DSP or physical qualification. Complete literal 83/229 contact ledger, 18 original CEM pins and 15 mating pairs; seven copied mutations refused. Original manufacturer CEM3320 and RT1 family docs reviewed, exact F tolerance suffix and physical thermal contact unresolved. Actual isolated output passives 315/315 and translated TL072 output 840/840 AC observations passed scoped diagnostics with forced chip ports; original raw macro execution refused. No CEM3320 output, tuning, thermal tracking or physical equivalence qualified.",
-      "next_gate": "Verify original source and board refusals, exact CEM3320 model availability and installed RT1; isolate CV panel/summing and calibration paths without substituting the chip control law or inferring measured behavior.",
+      "observed": "Exact pinned root, reachable child, PCB/project, README/BOM/PDF verified by Git blob and SHA-256. Two sheets, 83 components, 57 nets, all 229 distinct declared contacts represented; strict schematic and board refuse missing or duplicate unit pins. RT1 literally excluded from the board, not from the original circuit; four anonymous NPTH and ten anonymous plated pot pads. Original DRC exit 5: 88 general violations (86 warnings, two errors), 15 unconnected errors and 132 parity warnings, six original ignored checks. No waiver, no CEM3320 actual macro; no measured thermal coupling, transfer, tuning, oscillation, DSP or physical qualification. Complete literal 83/229 contact ledger, 18 original CEM pins and 15 mating pairs; seven copied mutations refused. Original manufacturer CEM3320 and RT1 family docs reviewed, exact F tolerance suffix and physical thermal contact unresolved. Actual isolated output passives 315/315 and translated TL072 output 840/840 AC observations passed scoped diagnostics with forced chip ports; original raw macro execution refused. No CEM3320 output, tuning, thermal tracking or physical equivalence qualified. Actual CV panel 480/480 passive observations; translated TL074 original-rail diagnostic 29/60 scenarios pass, 31 retained refusals, 11/31 separately pass isolated ±15 V headroom test (no source change). Exact PCB common-contact partition 227/227 within 57 groups, 62 renamed labels and 9 duplicate same-net pads separately explained; two wired excluded RT1 terminals remain. DRC 63 warnings tied to 62 label differences, 65 Datasheet fields, four padless logos; 15 unconnected mating labels, 14 cross-outline track anchors and unresolved GND zone anchors. Independent 236 numbered pad code/name checks; two footprint-type errors H12/H13 and ten anonymous plated pads retained. No copper, actual assembly or full DSP qualified.",
+      "next_gate": "Obtain original CEM3320 model or physical measurements; resolve installed RT1 and anonymous plated pads, original footprint metadata and unconnected ground evidence. Preserve all scoped source and diagnostic refusals.",
       "reuse": "Len Popp CC BY 4.0 per pinned README. No original CAD, artwork or model redistributed.",
       "repo_evidence": [
         "docs/evidence/len-vcf-sv-intake.md",
@@ -1542,7 +1542,13 @@
         "database/source-revision-audits/len-vcf-sv-topology-469.json",
         "database/source-revision-audits/len-vcf-sv-parts-470.json",
         "database/source-revision-audits/len-vcf-sv-output-passive-471.json",
-        "database/source-revision-audits/len-vcf-sv-tl072-output-472.json"
+        "database/source-revision-audits/len-vcf-sv-tl072-output-472.json",
+        "database/source-revision-audits/len-vcf-sv-cv-passive-474.json",
+        "database/source-revision-audits/len-vcf-sv-cv-tl074-475.json",
+        "database/source-revision-audits/len-vcf-sv-cv-rail-476.json",
+        "database/source-revision-audits/len-vcf-sv-board-partition-477.json",
+        "database/source-revision-audits/len-vcf-sv-drc-attribution-478.json",
+        "database/source-revision-audits/len-vcf-sv-board-codes-479.json"
       ]
     }
   ]
