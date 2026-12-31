@@ -152,7 +152,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
         if asset == "/scoped-adder.html":
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/scoped-adder.html").read_bytes())
             return
-        if asset in ("/scoped-adder.js", "/scoped-reference-data.js"):
+        if asset in ("/scoped-adder.js", "/scoped-reference-data.js", "/scoped-adder-kernels.js", "/scoped-adder-runtime.js"):
             self.reply(200, "text/javascript; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
             return
         if asset == "/harald-710a.html":

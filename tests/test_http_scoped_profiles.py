@@ -62,3 +62,8 @@ class HttpScopedProfilesTests(TestCase):
             self.assertIn(b"source-only ZIP",page)
             _,script=self.request(prefix+"/scoped-adder.js",200)
             self.assertIn(b"Unexpected reference scope",script)
+            self.assertIn(b"Run local numerical test",page)
+            for filename in ("scoped-adder-kernels.js","scoped-adder-runtime.js"):
+                header,body=self.request(prefix+"/"+filename,200)
+                self.assertIn(b"scopedAdder",body)
+                self.assertIn("javascript",header["Content-Type"])

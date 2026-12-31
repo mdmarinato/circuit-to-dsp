@@ -80,3 +80,14 @@ Six exact Vult JS factory definitions generated from the pinned scoped sources; 
 The browser-compatible local joint runtime was executed in Node against independently measured translated-vendor AC at twelve new coherent synthetic tone frequencies across six simultaneous inputs, all six fixed profiles. Input peaks below 0.041 V, no music or external data. Actual JS host outputs, explicit 64-sample delay compensation, 72/72 active and 72/72 opposite-bus idle observations pass unchanged strict gates. Worst gain/phase 0.000270 dB/0.023694 degrees and opposite-bus idle below 9.62e-14 V/unit. Actual repeat reset and 1/7/31/rest block partition exact. The offline bank now reads the exact original host FIR literals from the pinned witness rather than regenerating transcendental taps per platform. This is a qualified browser-compatible numerical reference in Node; real browser interaction, real-time use, actual device and physical validation remain separate.
 
 [Actual independent JavaScript joint runtime receipt](../database/source-revision-audits/len-adder-scoped-js-runtime-310.json).
+
+### Local numerical fixture
+
+The separate scoped reference page now runs the exact fixed JavaScript bank locally for
+the same six independent synthetic 0.2-second, 48 kHz input columns that it can download.
+It reports two distinct peak/RMS voltage values and exports the complete two-column
+output CSV with all 9,600 sample frames and the original 64-sample latency retained.
+A profile change or failure invalidates the previous output. No audio context, capture,
+upload, live plugin, hardware measurement, or full-circuit qualification is implied.
+The actual six-profile numerical fixture, reproducibility, and both HTTP mount routes
+are tested by Node and Python; real browser interaction is a separate validation gate.

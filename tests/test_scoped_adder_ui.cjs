@@ -46,3 +46,20 @@ test('missing or failing sustained evidence refuses a profile',()=>{
   const x=entries();x[0].sustained_evidence.max_gain_error_db=.002;assert.throws(()=>profiles(x));
   const y=entries();delete y[3].sustained_evidence;assert.throws(()=>profiles(y));
 });
+
+test('actual local fixture uses the fixed six-profile runtime, preserves both outputs and latency',()=>{
+  require('../web/scoped-adder-kernels.js');
+  const runtime=require('../web/scoped-adder-runtime.js');
+  const {renderFixture}=require('../web/scoped-adder.js');
+  for(const item of profiles(entries())){
+    const r=renderFixture(item.id,runtime);
+    assert.equal(r.identifier,item.id);assert.equal(r.frames,9600);assert.equal(r.latency,64);
+    assert.ok(r.peak.every(v=>v>.01&&v<.1));assert.ok(r.rms.every(v=>v>.005&&v<.08));
+    const rows=r.csv.trimEnd().split('\n');
+    assert.equal(rows.shift(),'out1,out2');assert.equal(rows.length,9600);
+    assert.ok(rows.every(row=>row.split(',').length===2&&row.split(',').every(v=>Number.isFinite(Number(v)))));
+    assert.equal(r.csv,renderFixture(item.id,runtime).csv);
+  }
+  assert.throws(()=>renderFixture('not-a-profile',runtime));
+  assert.throws(()=>renderFixture(profiles(entries())[0].id,{render:()=>[[NaN,0]]}));
+});

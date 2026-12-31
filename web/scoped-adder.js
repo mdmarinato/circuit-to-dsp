@@ -1,4 +1,4 @@
-/* Read-only source reference selector. Never starts audio or compiles. */
+/* Fixed local numerical reference selector. Never starts audio or compiles. */
 (() => {
   'use strict';
   const rails = [12, 15];
@@ -41,21 +41,40 @@
       run:'python scripts/run_scoped_adder.py'+args+' --rate 48000 --input build/input.csv --out build/adder-run'
     };
   }
-  function testCsv() {
+  function testFrames() {
     // Deterministic coherent synthetic excitation, not a recording or a
     // musical work. Six independent inputs, 0.2 s at 48 kHz, ±0.025 V.
-    const tones=[230,680,1090,1790,2770,4310], rows=['in1,in2,in3,in4,in5,in6'];
-    for(let i=0;i<9600;i++) rows.push(tones.map(f=>(.025*Math.sin(2*Math.PI*f*i/48000)).toFixed(9)).join(','));
-    return rows.join('\n')+'\n';
+    const tones=[230,680,1090,1790,2770,4310], rows=[];
+    for(let i=0;i<9600;i++) rows.push(tones.map(f=>Number((.025*Math.sin(2*Math.PI*f*i/48000)).toFixed(9))));
+    return rows;
   }
-  if (typeof module!=='undefined' && module.exports) module.exports={profiles,commands,testCsv};
+  function testCsv(){return 'in1,in2,in3,in4,in5,in6\n'+testFrames().map(r=>r.map(v=>v.toFixed(9)).join(',')).join('\n')+'\n';}
+  function renderFixture(identifier,runtime){
+    if(!allowed.has(identifier)||typeof runtime?.render!=='function')throw Error('Fixed runtime unavailable.');
+    const frames=testFrames(),output=runtime.render(identifier,frames);
+    if(!Array.isArray(output)||output.length!==frames.length)throw Error('Invalid output length.');
+    const peak=[0,0],sumSquares=[0,0];
+    for(const row of output){
+      if(!Array.isArray(row)||row.length!==2||row.some(v=>typeof v!=='number'||!Number.isFinite(v)))throw Error('Invalid output frame.');
+      row.forEach((v,i)=>{peak[i]=Math.max(peak[i],Math.abs(v));sumSquares[i]+=v*v;});
+    }
+    return {identifier,frames:output.length,latency:64,peak,rms:sumSquares.map(v=>Math.sqrt(v/output.length)),csv:'out1,out2\n'+output.map(r=>r.join(',')).join('\n')+'\n'};
+  }
+  if (typeof module!=='undefined' && module.exports) module.exports={profiles,commands,testCsv,renderFixture};
   if (typeof window==='undefined') return;
   const byId=id=>document.getElementById(id);
   const selector=byId('scoped-profile'),state=byId('scoped-status'),link=byId('scoped-download');
   const exportCommand=byId('scoped-export-command'),runCommand=byId('scoped-run-command'),evidence=byId('scoped-evidence');
-  let items=[];
+  const renderButton=byId('scoped-render'),outputButton=byId('scoped-output-csv'),renderStatus=byId('scoped-render-status');
+  let items=[],result=null,revision=0;
+  function clearRender(message){revision++;result=null;outputButton.disabled=true;renderStatus.textContent=message;}
+  function downloadCsv(csv,name){
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download=name;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
   function disable(message) {
-    selector.disabled=true;
+    selector.disabled=true;renderButton.disabled=true;clearRender(message);
     selector.replaceChildren(new Option('No profile loaded',''));
     link.hidden=true;link.removeAttribute('href');state.textContent=message;
     exportCommand.textContent='';runCommand.textContent='';evidence.textContent='';
@@ -63,6 +82,9 @@
   function update() {
     const item=items.find(v=>v.id===selector.value);
     if (!item) {disable('Reference unavailable.');return;}
+    clearRender('Ready to run the selected fixed profile.');
+    renderButton.disabled=typeof window.scopedAdderRuntime?.render!=='function';
+    if(renderButton.disabled)renderStatus.textContent='Fixed local runtime unavailable.';
     const c=commands(item,window.location.protocol==='file:');
     link.href=c.download;link.hidden=false;
     exportCommand.textContent=c.export;runCommand.textContent=c.run;
@@ -74,10 +96,24 @@
     state.textContent=(window.location.protocol==='file:'?'Offline source archive available. ':'Source archive available. ')+'No executable, capture or physical validation.';
   }
   selector.addEventListener('change',update);
-  byId('scoped-test-csv').addEventListener('click',()=>{
-    const url=URL.createObjectURL(new Blob([testCsv()],{type:'text/csv;charset=utf-8'}));
-    const a=document.createElement('a');a.href=url;a.download='adder-six-channel-test.csv';
-    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  byId('scoped-test-csv').addEventListener('click',()=>downloadCsv(testCsv(),'adder-six-channel-test.csv'));
+  renderButton.addEventListener('click',()=>{
+    const item=items.find(v=>v.id===selector.value);
+    if(!item||renderButton.disabled)return;
+    clearRender('Running local numerical reference…');const runRevision=revision;
+    renderButton.disabled=true;
+    setTimeout(()=>{
+      if(runRevision!==revision)return;
+      try{
+        result=renderFixture(item.id,window.scopedAdderRuntime);
+        renderStatus.textContent=result.frames+' samples per output; latency '+result.latency+' samples (retained). Peak V: '+result.peak.map(v=>v.toExponential(4)).join(' / ')+'; RMS V: '+result.rms.map(v=>v.toExponential(4)).join(' / ')+'. Numerical reference only.';
+        outputButton.disabled=false;
+      }catch(error){clearRender('Local numerical reference failed. No output available.');}
+      renderButton.disabled=false;
+    },0);
+  });
+  outputButton.addEventListener('click',()=>{
+    if(result&&result.identifier===selector.value)downloadCsv(result.csv,result.identifier+'-numerical-output.csv');
   });
   async function load() {
     disable('Reading fixed reference evidence…');

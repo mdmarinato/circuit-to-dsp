@@ -34,11 +34,16 @@ pre{background:#202b35;padding:.65rem;white-space:pre-wrap;overflow-wrap:anywher
 </fieldset>
 <h2>Run locally</h2>
 <p><button id="scoped-test-csv" type="button">Download six-channel test CSV</button> · 0.2-second synthetic input fixture at 48 kHz, ±0.025 V per input; no capture.</p>
+<p><button id="scoped-render" type="button" disabled>Run local numerical test</button> <button id="scoped-output-csv" type="button" disabled>Download two-output CSV</button></p>
+<p id="scoped-render-status" role="status">Select a verified profile first.</p>
+<p>The browser runs only the fixed translated signal reference; no microphone, audio playback, upload, or physical validation. Output retains the 64-sample latency.</p>
 <p>The archive contains source and exact observation witness hashes, no executable. The repository commands compile and validate the local toolchain before output. CSV input uses six independent voltage columns, explicit 48 kHz and ±0.1 V. No hidden mixing or resampling.</p>
 <h3>Export admitted local host</h3><pre id="scoped-export-command" aria-label="Export command"></pre>
 <h3>Run supplied six-channel CSV</h3><pre id="scoped-run-command" aria-label="Run command"></pre>
 <noscript>JavaScript is required to load the fixed reference inventory. No download or circuit change is inferred.</noscript>
 <script src="scoped-reference-data.js"></script>
+<script src="scoped-adder-kernels.js"></script>
+<script src="scoped-adder-runtime.js"></script>
 <script src="scoped-adder.js"></script>
 </body>
 </html>
