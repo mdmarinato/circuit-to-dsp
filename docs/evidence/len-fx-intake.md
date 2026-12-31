@@ -216,3 +216,19 @@ observations within 10⁻⁶ of independent loaded-wiper and transfer
 equations; maximum 3.0×10⁻⁸. Doubling the second 20 kΩ input
 resistor changes one response by 0.34096. No actual TL074 package,
 external module, physical pot or complete effect is qualified.
+
+## Actual translated dual mix output (checkpoint 559)
+
+[Diagnostic](../../scripts/check_len_fx_mix_tl074.py) and
+[receipt](../../database/source-revision-audits/len-fx-mix-tl074-559.json)
+repeat the exact CP558 conditional matched-gang, forced-port and
+loaded output cases with separate pinned TI TL074.301 single-channel
+macromodel instances at ±12 V. Original untranslated invocation
+was refused; the established translated model executes.
+All 756 independent zero-target lane observations pass the 1 µV
+limit; 728/864 nonzero targets pass 0.1 dB/2° across wipers and
+outputs, leaving 136 original-limit refusals: four at 20 kHz,
+48 at 40 kHz, 84 at 60 kHz. Largest gain/phase errors 0.190 dB
+and 5.766°. No threshold changes, no claim of exact package or
+real matched-gang performance, actual wet/dry source impedance,
+whole effect or physical fidelity.
