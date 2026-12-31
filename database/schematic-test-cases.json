@@ -428,7 +428,7 @@
       "id": "bent-apc",
       "source_id": "bent-wavefield",
       "title": "Atari Punk Console",
-      "state": "observed_review",
+      "state": "observed_blocked",
       "assets": [
         {
           "format": "kicad_schematic",
@@ -442,16 +442,19 @@
         }
       ],
       "application": "Two-timer panel emulator only at an explicitly modeled boundary.",
-      "observed": "Published/fresh XML 8/9/28 vs 13/14/41; both confirm U1.3→U2.2 and stay inspection-only. Author PDF is review-only.",
+      "observed": "Published/fresh XML 8/9/28 vs 13/14/41; five added components, C1 .01uf to .1uf, VR1 470K to 500K, 3 removed and 8 added contact partitions. Fresh export warns about annotation and lacks 11 declared U3 contacts. Both versions stay inspection-only.",
       "next_gate": "Resolve exact revision and missing pin/power evidence, then compare LM555 trigger, pulse width and bounded output independently. Do not substitute the ideal timer profile.",
       "reuse": "No general source license verified; reference only.",
-      "repo_evidence": []
+      "repo_evidence": [
+        "database/source-revision-audits/bent-apc-180.json",
+        "docs/source-revision-comparison.md"
+      ]
     },
     {
       "id": "bent-baby8",
       "source_id": "bent-wavefield",
       "title": "Baby8 sequencer",
-      "state": "observed_review",
+      "state": "observed_blocked",
       "assets": [
         {
           "format": "kicad_schematic",
@@ -465,10 +468,13 @@
         }
       ],
       "application": "Clock/reset/one-hot sequencing emulator.",
-      "observed": "Published/fresh XML 49/42/118 vs 48/42/116; both inspection-only. Observed LM555 to CD4017 clock relation retained; wiring/value differences need revision proof.",
+      "observed": "Published/fresh XML 49/42/118 vs 48/42/116; one removed J1 GATE connector, nine changed 470K to 500K values, two replaced contact partitions. Neither version is certified; no assumed correct revision.",
       "next_gate": "Confirm exact clock/reset/gate and load, then validate one full sequence against independent trace with missed clock, reset and CV output controls.",
       "reuse": "No general source license verified; reference only.",
-      "repo_evidence": []
+      "repo_evidence": [
+        "database/source-revision-audits/bent-baby-180.json",
+        "docs/source-revision-comparison.md"
+      ]
     },
     {
       "id": "th-vco1-original",
