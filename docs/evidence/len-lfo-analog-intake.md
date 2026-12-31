@@ -28,3 +28,37 @@ Next: exact component/contact ledger, bounded review of the original board
 syntax, manufacturer part mapping, and separate oscillator/shape/range
 qualification. No inferred frequency, sine response, square duty, rail
 interaction or physical equivalence is claimed.
+
+## Subsequent literal review
+
+CP441 verified all 80 components and 234 source contacts, including
+17 matching mating-connector pairs, both original rate controls and timing
+branches, two TL074 packages, four 2N3904 PBFREE, trim potentiometers and
+four output jacks. Seven copied XML contact mutations refused.
+
+CP442 attributed the original board syntax refusal to exactly 77 bare
+`ki_fp_filters` metadata keys. An exact pinned **in-memory diagnostic copy**
+quotes only those metadata keys; the original strict board still refuses.
+The separate copy reaches the next distinct refusal: four unnumbered plated
+pads on RV3/RV4. CP443 confirms 34 selected numbered pad labels against the
+literal source and reviews primary manufacturer pages for Alpha family,
+Central TO-92 NPN, Bourns trim and Kingbright LED; the anonymous slots are
+geometrically consistent with two mounting brackets per pot. They have no
+declared net, but their installed electrical role is not verified and the
+refusal is retained. The exact packaged Central electrical model is not
+obtained; the author switch datasheet link refused, no switch-state proof
+is inferred. The source pot order suffix is incomplete and no knob curve
+is invented.
+
+CP444 isolated actual passive AC rate, square divider and comparator input
+network: 300 complex observations across 20 cases with ideal independent
+drivers, fixed resistance fractions, explicit loads, exact nominal passive
+values. All pass; a wrong 220 Ω lower resistor and omitted 47 pF feedforward
+capacitor detected. The comparator/integrator, timing range, BJT load/shaper,
+startup, frequency, LED behavior and physical circuit remain unqualified.
+
+Receipts:
+[CP441 topology](../../database/source-revision-audits/len-lfo-analog-topology-441.json),
+[CP442 board](../../database/source-revision-audits/len-lfo-analog-board-442.json),
+[CP443 parts](../../database/source-revision-audits/len-lfo-analog-parts-443.json),
+[CP444 isolated passive](../../database/source-revision-audits/len-lfo-analog-passive-444.json).
