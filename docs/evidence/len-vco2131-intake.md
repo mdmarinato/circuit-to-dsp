@@ -124,3 +124,20 @@ These remain local DRC failures, not merely inter-board connectors.
 [Receipt](../../database/source-revision-audits/len-vco2131-drc-attribution-513.json).
 No waiver, source edits, copper certification or physical mating
 claim.
+
+## Isolated forced original output DC pockets (checkpoint 514)
+
+The [forced output-stage diagnostic](../../scripts/check_len_vco2131_output_dc.py)
+uses exact literal TL074 stage roles, source resistors and 1 kΩ output
+series loads, the pinned TI macro translated to linear dependent-source
+syntax, and ideal 2.5 V reference/±12 V rails. Independent forced
+unipolar drives cover 0–2.5 V for the saw, triangle and pulse channels
+and 0–5 V for the sub-oscillator channel. The ideal source-network
+transfer is inversion with offset +5 V (gain −4 for the three SSI2131
+outputs and −2 for the forced logic output), multiplied by the external
+load divider. All 1,212 DC observations across three loads and four
+outputs agree within the 10 mV diagnostic threshold; worst deviation
+0.195 mV. Actual wrong saw feedback resistance mutation is detected.
+[Receipt](../../database/source-revision-audits/len-vco2131-output-dc-514.json).
+Neither chip output nor logic thresholds, reference loading, dynamic
+response or complete hardware equivalence are certified.
