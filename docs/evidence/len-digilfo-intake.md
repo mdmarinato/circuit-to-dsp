@@ -98,3 +98,22 @@ documentary evidence of the compatible annotation, not a source
 edit or proof of physical installed parts. The exact original
 unannotated references and external MCS placement-guide limitation
 remain visible; no source or hardware claim promoted.
+
+## Reconstructed original lookup-table generator (checkpoint 567)
+
+[Diagnostic](../../scripts/check_len_digilfo_table_generator.py)
+and [receipt](../../database/source-revision-audits/len-digilfo-table-generator-567.json)
+compile the original generator and header unchanged on the
+available G++ 14.2.0 host. A plain compile fails because the
+historic Visual Studio-oriented source relies on transitive math/
+integer includes and the Microsoft integer spelling. Explicit host
+compatibility flags supply cmath/cstdint and alias __int64 to
+long long, without altering any source bytes or constants.
+Two separate builds reproduce the author's entire provided
+numtables.h exactly after only CRLF/LF normalization: 1384/1384
+integers (513 sine, 615 frequency-map and 256 LED-map entries,
+including interpolation endpoints). Both frequency and LED maps
+are nondecreasing; the sine first/last entry is 32768 with range
+0–65535. This is actual regenerated published data, not a new
+oscillator design, author Windows binary identity, AVR execution
+or physical equivalence.
