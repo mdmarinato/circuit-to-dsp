@@ -13,3 +13,14 @@ The command requires the exact source fit, stable loaded-port fit and causal-hos
 Actual exported local host: all six basis inputs route to their corresponding bus, opposite bus exact zero, repeated captures identical, wire delay exactly 64 samples. Existing destination and forced compile failure refuse without publishing partial bundle. This makes the exact previously verified signal host usable as a **scoped reference**, without increasing full-device or physical certification counts.
 
 Source: [Len Popp's pinned Adder project](https://github.com/Len42/Synth/tree/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Adder), CC BY 4.0, and [source audit](len-adder-source-audit.md). The [boundary host receipt](../database/source-revision-audits/len-adder-boundary-host-224.json) remains the quantitative reference.
+
+## Bounded fixed-rate CSV runner (checkpoint 300)
+
+Use the repository-trusted compiled host directly, without executing an uploaded executable or silently mixing channels. The input must be an ASCII CSV with the exact header `in1,in2,in3,in4,in5,in6`, six finite voltage values each frame, at most 65,536 frames and ±0.1 V per input. Explicit 48 kHz only. This conservative operational bound is not a proof of all possible waveforms.
+
+```sh
+python scripts/run_scoped_adder.py --rail 12 --boundary 470 5600 100000 \
+  --rate 48000 --input build/input.csv --out build/adder-run
+```
+
+The runner compiles trusted exact source and requires the recorded generated/host identity, then atomically publishes two-column `output.csv` and `report.json` in a new directory. No hidden resampling, normalization, mono substitution or latency removal. The report records exact input/output SHA-256, sample counts, latency and limited scope. Real executable input test routes input 5 to the second output, opposite bus exactly zero, repeat identical. Bad shape/rate/nonfinite/out-of-range input and existing output path refused, with no partial result. No arbitrary-waveform, real-time plugin or physical admission.
