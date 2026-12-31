@@ -103,3 +103,16 @@ Circuit-independent minimax frequency-warp scale 0.9932857389370564 from equal o
 Separate opt-in minimax_20k_8x mapping at 384 kHz internal rate, 48 kHz external. Stable poles and nonminimum-phase zero retained; 48 prior ordinary generated-source identities unchanged. Actual causal candidate host compiled in Vult JS/native for all 48 combinations and both basis drivers at 14 frequencies (eight original, six new holdout). All 924 active observations pass both absolute delay-aligned and wire-relative criteria in each implementation; all 1,764 idle observations pass. Max absolute error 0.0003661 dB/0.012675 degrees, max wire-relative 0.0000218 dB/0.012675 degrees, measured wire delay 64 samples, JS partition difference zero, peak JS/native impulse difference 3.60e-8 V (not bit identity). Original ordinary 8x host refusals remain recorded. No default migration, plugin, DC/reference/LED/dynamic contacts, or physical qualification.
 
 [Compiled minimax causal-host receipt](../database/source-revision-audits/len-attenuverter-minimax-host-243.json).
+
+## Checkpoint 314
+
+Freeze exact emitted Vult source texts and causal native harness for all 48 observed
+CP243 minimax fixed rail/normal/gain profiles, preserving original source and compiler
+identities, all 924 active and 1,764 idle verdicts and the 64-sample latency. Four
+original fit, mask, mapping and host receipts are pinned by SHA-256; verify every
+per-profile driver/output/frequency row and both absolute/wire-relative criteria.
+The frozen verification mode does not regenerate coefficients on a different
+numerical platform. No new compiled execution, reference/offset DC, dynamic switch,
+original model or physical qualification is claimed.
+
+[Frozen fixed-source receipt](../database/source-revision-audits/len-attenuverter-scoped-sources-314.json).
