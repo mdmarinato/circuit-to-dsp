@@ -62,3 +62,19 @@ these unequal hypotheses with nominal matched capacitance
 changes the response. The original nominal source remains
 unchanged, and actual bias, ESR, leakage and physical
 capacitance remain unqualified.
+
+## Checkpoint 675: translated TL074 one-channel AC boundary
+
+[Diagnostic](../../scripts/check_bmc047_tl074_boundary.py)
+and [receipt](../../database/source-revision-audits/bmc047-tl074-boundary-675.json)
+test the one visible channel template with pinned TI TL074
+family models, original nominal input pot electrical positions,
+±12/±15 V rail alternatives, two hypothetical source and
+differential loads, three static side-shunt conditions and
+the original capacitor pairs. 552/576 cases (2856/2880
+observations) meet stipulated 0.1 dB/2° or absolute null
+limits; all 192 fully grounded electrical-position cases
+meet the null bound. The 24 refusals at 20 kHz remain explicit.
+No fourth-channel native assignment, actual audio-taper
+physical travel, actual fitted op-amp, capacitor bias or
+connector/phantom tolerance is qualified.
