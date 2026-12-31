@@ -115,3 +115,21 @@ unused. This is a historical search observation, not current
 proof that no model exists. Actual assembly orientation and
 real nonlinear device behavior remain unqualified; no model
 substitution, physical claim or folding DSP promotion.
+
+## Original input attenuator and conditional preamplifier (checkpoint 585)
+
+[Diagnostic](../../scripts/check_len_wavefolder_v1_input.py) and
+[receipt](../../database/source-revision-audits/len-wavefolder-v1-input-585.json)
+use the exact 499 kΩ input resistor, 100 kΩ LIN attenuator,
+conditional same-number panel header, and first TL074
+non-inverting 18 kΩ/100 kΩ feedback on either identical
+source channel. Maximum ideal wiper ratio is 100/599 and
+nominal gain 1.18 after that attenuation. Five electrical
+resistance fractions (explicit ideal endpoint shorts), three
+declared loads in place of unqualified real transistor base loading,
+and nine frequencies yield 270/270 actual translated TL074
+complex observations within 0.1 dB/2° or the separate 1 µV
+zero target limit. All 54 zero targets are exactly zero in
+this diagnostic. Nonzero max 0.000488 dB and 1.197°.
+No real pot angle, physical panel mating, BJT base current
+or fold signal behavior is certified.
