@@ -55,3 +55,15 @@ The full four-channel **ideal signal** matrix is now a real simultaneous four-in
 The two documented bypass-capacitor alternatives were also compared in a separate *unloaded ideal supply RC* diagnostic; they are distinguishable and neither is promoted to an as-built value. No power rejection, supply current, noise, finite amplifier dynamics, PCB or hardware measurement is claimed. The [explicit prototype source builder](../circuit2dsp/bmc067.py) requires four valid load assumptions and never bypasses the complete-source gate.
 
 Reproduce `python -m unittest tests.test_bmc067_complete_signal_matrix`. The next gate is actual authoritative complete native information or a separately verified physical pin/BOM audit and measured finite-device behavior. A playable signal prototype with an unresolved source remains a reference, never a complete module or physical 1:1 certificate.
+
+
+## Conversion-level complete-source gate (checkpoint 172)
+
+The automatic CLI now writes a separate `source_completeness` receipt into each successful conversion report, including the input and projected netlist SHA-256. The new explicit `--require-complete-source` option refuses to publish Vult for an unverified original even if a supplied independent reference matches the modeled circuit. The gate currently recognizes the pinned native bytes for the five authored ideal schematics and external Len Popp attenuator. It rechecks the *same* native export used by the conversion against the independent full-source contract; a changed value, pin, input hash or XML evidence cannot be passed through. All other inputs, including a matching standalone XML contact witness without proof of original native byte identity, remain `unverified` for completeness.
+
+```sh
+python circuit2vult/circuit2vult.py fixtures/kicad/rc.kicad_sch --require-complete-source --out build/rc-complete
+python circuit2vult/circuit2vult.py /path/to/exact/Attenuator.kicad_sch --attenuator-input J1 --output-load-ohms 100000 --require-complete-source --out build/attenuator-complete
+```
+
+Both actual native strict exports passed in the development environment. The external receipt accounts for five source physical components, twelve contacts, two explicit no-connects, three modeled source resistors and two connector boundaries, and marks the fourth modeled resistor as an explicitly declared external load. The ideal authored receipts account for every declared source component and pin. All receipts state that physical fidelity was not run. The CLI flag is opt-in; ordinary valid exports remain available, but do not imply complete original-source certification. The catalog filter remains separate from this CLI gate, and automatic full-source upload gating in the interactive web Studio has not yet been qualified.

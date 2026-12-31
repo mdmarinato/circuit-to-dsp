@@ -105,6 +105,45 @@ def compare_graphs(graph, reference):
     return {a: b for a, b in mapping.items() if a in graph["nodes"]}
 
 
+def original_source_receipt(kind, digest, native, graph, model=None):
+    """Certify only known exact native bytes and complete, independently reviewed graphs.
+
+    A successful parser, an XML resemblance or a matching manually supplied
+    reference is never treated as the completeness of the original design.
+    """
+    from circuit2dsp.source_completeness import LEN_POPP_SOURCE, verify_len_popp_topology
+    from circuit2dsp.owned_source_contracts import OWNED, verify_owned_xml
+    result = {"status": "unverified", "input_sha256": digest, "input_kind": kind,
+              "modeled_components": len(graph["components"]), "physical_fidelity": "not_run",
+              "projected_netlist_sha256": sha256(to_netlist(graph).encode()).hexdigest(),
+              "reason": "No independently pinned complete original-source graph for these input bytes."}
+    if kind == "kicad_attenuator" and digest == LEN_POPP_SOURCE["sha256"]:
+        evidence = verify_len_popp_topology(native)
+        if model is None:
+            raise ValueError("Complete source requires declared attenuator ports and load.")
+        expected, _ = project_attenuator(evidence, model["input_jack"], model["load_ohms"])
+        compare_graphs(expected, graph)
+        result.update(status="source_graph_verified", source_kind="external-native",
+                      native_xml_sha256=sha256(native).hexdigest(), source_components=5,
+                      source_contacts=12, source_connected_nets=4, explicit_no_connects=2,
+                      source_components_accounted=5, modeled_source_resistors=3,
+                      source_connector_boundaries=2, assumed_external_loads=1)
+        result.pop("reason")
+    elif kind == "kicad":
+        matches = [(id, entry) for id, entry in OWNED.items() if digest == entry[1]]
+        if matches:
+            [(id, (_, _, values, partitions))] = matches
+            expected = verify_owned_xml(id, native)
+            compare_graphs(expected, graph)
+            result.update(status="source_graph_verified", source_kind="authored-ideal",
+                          source_id=id, native_xml_sha256=sha256(native).hexdigest(),
+                          source_components=len(values), source_components_accounted=len(values),
+                          source_contacts=sum(len(group) for group in partitions.values()),
+                          source_connected_nets=len(partitions), explicit_no_connects=0)
+            result.pop("reason")
+    return result
+
+
 def empty_destination(path):
     """Check the path itself so a symlink cannot stand in for an empty directory."""
     try:
@@ -120,7 +159,7 @@ def empty_destination(path):
 
 def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_header=None, opamp=None,
             attenuator_input=None, output_load_ohms=None, mna_audit=False, mna_audit_rlc=False, mna_kernel_rlc=False,
-            signed_sallen_key=False, sallen_two_word=None):
+            signed_sallen_key=False, sallen_two_word=None, require_complete_source=False):
     """Keep the measured source, normalized deck and extraction evidence together."""
     original_destination = empty_destination(destination)
     if sallen_two_word is not None and sallen_two_word not in ("direct","signed"):
@@ -137,7 +176,7 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
     if require_mna and (wdf or wdf_header is not None or opamp is not None
                         or attenuator_input is not None or output_load_ohms is not None):
         raise ValueError("MNA audit requires fixed passive text export without other model options.")
-    boundary = model = None
+    boundary = model = native = None
     if precision_requested and (wdf or wdf_header is not None or opamp is not None
                               or attenuator_input is not None or output_load_ohms is not None):
         raise ValueError(f"{precision_label} precision requires ideal text export without other model options.")
@@ -173,7 +212,16 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
         else:
             data = path.read_bytes()
         digest = sha256(data).hexdigest()
-        graph, kind = read_graph(path, data, digest)
+        if path.suffix.lower() == ".kicad_sch":
+            # One snapshot and one native export; bind the completeness
+            # receipt to those same source bytes and exported contacts.
+            native = export_xml(data)
+            graph, kind = read_kicad(native), "kicad"
+        else:
+            graph, kind = read_graph(path, data, digest)
+    coverage = original_source_receipt(kind, digest, native, graph, model)
+    if require_complete_source and coverage["status"] != "source_graph_verified":
+        raise ValueError("Complete original source graph is not certified; no export was published.")
     if require_mna:
         if kind != "netlist":
             raise ValueError("MNA audit supports plain passive text netlists only.")
@@ -218,6 +266,7 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
         "analysis": result.teste,
         "measurement": result.detalhes,
         "hardware": "not_run",
+        "source_completeness": coverage,
     }
     if model is not None:
         model["original_input_sha256"] = digest
@@ -379,7 +428,7 @@ def convert(path: Path, destination: Path, reference=None, *, wdf=False, wdf_hea
 
 def run(path, destination, reference, *, wdf=False, wdf_header=None, opamp=None,
         attenuator_input=None, output_load_ohms=None, mna_audit=False, mna_audit_rlc=False, mna_kernel_rlc=False,
-        signed_sallen_key=False, sallen_two_word=None):
+        signed_sallen_key=False, sallen_two_word=None, require_complete_source=False):
     try:
         header = wdf_header.read_bytes() if wdf_header is not None else None
         from circuit2dsp.opamp import DominantPole
@@ -387,14 +436,16 @@ def run(path, destination, reference, *, wdf=False, wdf_header=None, opamp=None,
         report = convert(path, destination, reference, wdf=wdf, wdf_header=header, opamp=model,
                          attenuator_input=attenuator_input, output_load_ohms=output_load_ohms,
                          mna_audit=mna_audit, mna_audit_rlc=mna_audit_rlc, mna_kernel_rlc=mna_kernel_rlc,
-                         signed_sallen_key=signed_sallen_key, sallen_two_word=sallen_two_word)
+                         signed_sallen_key=signed_sallen_key, sallen_two_word=sallen_two_word,
+                         require_complete_source=require_complete_source)
     except (ValueError, OSError, UnverifiedBlock) as exc:
         print(json.dumps({"status": "unverified", "reason": str(exc)}))
         return 1
     if report["status"] != "passed":
         print(json.dumps(report, allow_nan=False))
         return 1
-    summary = {"status": "passed", "analysis": report["analysis"], "output": str(destination)}
+    summary = {"status": "passed", "analysis": report["analysis"], "output": str(destination),
+               "source_completeness": report["source_completeness"]["status"]}
     if "wdf" in report:
         summary["wdf"] = report["wdf"]["processor"]
     if "mna_audit" in report:
