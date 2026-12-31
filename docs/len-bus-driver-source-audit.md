@@ -26,3 +26,9 @@ Actual isolated ideal reference, four input jack masks, both fixed DPDT position
 Actual isolated parser diagnostics for the exact manufacturer TL074 model: MIF-ERROR undefined POLY model and circuit not parsed, despite zero library command status. No original voltage inferred. Separate exact linear-POLY translation of four amplifiers, nominal +/-12 V and diagnostic +/-15 V ideal supplies. 64 fixed basis cases, seven frequencies and six output probes: 2,688 actual AC observations. All 80 active transfer verdicts fail the strict ideal 0.001 dB/0.05-degree gate (max 0.000279 dB / 0.693 degrees); all 304 idle verdicts pass (observed zero). This identifies real finite-macro/ideal difference, not original vendor, package, diode power, bus contention, switched transient, or physical qualification.
 
 [Translated vendor AC receipt](../database/source-revision-audits/len-bus-driver-vendor-247.json).
+
+## Checkpoint 248
+
+Four separate internal buffer fits with both inputs patched, split by rail, fixed DPDT state, driver and external source impedance. 16 real translated-vendor basis cases, 1,632 AC observations over nine training and eight disjoint holdout frequencies. All 32 independent active paths pass both order 0/1 (max 0.000533 dB / 0.0000426 degrees) and 1/2 (near reference arithmetic precision). All 64 higher order 2/3 and 3/4 candidates are rank deficient and refused. No refit. All 32 idle and 16 measured bus-switch relationships pass, observed zero residual. Analog fitted signal only, not original model, compiled kernel, dynamic switch, supply or hardware.
+
+[Disjoint fit and refusal receipt](../database/source-revision-audits/len-bus-driver-fit-248.json).
