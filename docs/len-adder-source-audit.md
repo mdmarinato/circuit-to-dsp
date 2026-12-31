@@ -97,3 +97,9 @@ Separate disjoint low-load stress holdout 8.2 kΩ/12 kΩ, 15 kΩ/6.8 kΩ, 5.6 k�
 Independent signed-port AC frequency grids (7 training, 8 disjoint holdout), 120 measured outputs. Four port/rail identities and four fixed fit orders: linear and quadratic polynomial 0/8 combined, stable rational 2/1 and 3/2 8/8. 2/1 worst absolute 1.16e-6 Ω and relative 5.23e-6, 3/2 worst 3.46e-11 Ω. Fixed 0.001 Ω / 0.001 relative limits, no fitting on holdouts; AC impedance model only, not generated DSP.
 
 [Measured receipt](../database/source-revision-audits/len-adder-impedance-fit-214.json).
+
+## Checkpoint 215
+
+Independent new source/load/frequency combinations, 36 basis cases, 432 actual translated-vendor AC values. Frozen 0/36, source-only 30/36, load-only 0/36, composed source ratio and independently fitted 2/1 loaded impedance 36/36 without refit (max gain 1.80e-7 dB, phase 1.28e-8 degrees). Both boundary corrections matter; no compiled or physical claim.
+
+[Measured receipt](../database/source-revision-audits/len-adder-combined-boundary-215.json).
