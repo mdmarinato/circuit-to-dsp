@@ -191,3 +191,10 @@ manual compilation alone does not confer execution admission. Idle-only
 profiles report null active gain/phase errors, not invented zero measurements.
 The output-1 normal observation retains null external load when J2 is unpatched.
 The whole original device and physical circuit remain unqualified.
+
+## Checkpoint 321
+
+Generate the exact 48-choice offline inventory and a single 48-source ZIP in
+the web package, with archive SHA-256 and size bound to the inventory. The
+mandatory fast Studio check reproduces and verifies both assets from pinned
+receipts. No compiler or executable is needed for the static source download.

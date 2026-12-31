@@ -54,6 +54,7 @@ netlist-report: prepare-reference
 # Fast control-flow regression; the real browser check still runs separately.
 studio-import-check:
 	$(PYTHON) scripts/build_scoped_reference_downloads.py --check
+	$(PYTHON) scripts/build_scoped_attenuverter_downloads.py --check
 	$(PYTHON) scripts/build_scoped_adder_kernels.py --check
 	$(NODE) --test tests/test_t_feedback_studio.cjs tests/test_spice_initial_studio.cjs tests/test_source_completeness_studio.cjs tests/test_harald_710a_studio.cjs tests/test_studio_grounded_opamp.cjs tests/test_studio_input_examples.cjs tests/test_scoped_adder_ui.cjs tests/test_scoped_adder_runtime.cjs
 
