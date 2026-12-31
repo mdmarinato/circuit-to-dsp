@@ -242,3 +242,14 @@ device validation. No expanded voltage range, DC, original reference, PCB,
 plugin or physical qualification.
 
 [Independent actual JS holdout](../database/source-revision-audits/len-attenuverter-scoped-js-runtime-325.json).
+
+## Checkpoint 326
+
+Bounded local numerical data helper for two or six fixed voltage channels.
+A 9,600-frame deterministic independent two-channel synthetic example uses
+two separate tones per channel; strict plain ASCII CSV roundtrips exact
+numeric values including signed zero. It requires explicit 48 kHz, refuses
+all out-of-bound/malformed or mixed-channel data, summarizes two actual
+output peaks/RMS and exports all samples with 64-sample delay retained.
+Actual fixed runtime tests include active and idle-only zero-output cases.
+No audio playback, input capture, normalization or network request.
