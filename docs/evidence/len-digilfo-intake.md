@@ -248,3 +248,23 @@ takes these lanes to panel J6/J7/J8, not an independently
 proven physical mating/assembly. ADC0/ADC1 and range/wave
 source partition identities are also exact. No DAC voltage,
 actual 5 V rail, output transfer or physical claim yet.
+
+## Documented nominal DAC voltage mapping (checkpoint 574)
+
+[Diagnostic](../../scripts/check_len_digilfo_dac_codes.py) and
+[receipt](../../database/source-revision-audits/len-digilfo-dac-codes-574.json)
+pin the official Microchip [MCP4821 data sheet](https://ww1.microchip.com/downloads/en/devicedoc/22244b.pdf)
+(SHA-256 e4bf1d222bf746efca9cbc5e7f10518b19bb1cefebcadf35a337d5e3460df9da)
+and [MCP4822 data sheet](https://ww1.microchip.com/downloads/en/devicedoc/20002249b.pdf)
+(SHA-256 1f0b231636222ea5bf4147dde3e54a7c1a2f39b0eac14e2e4320ff8d2a4dc765).
+Their 12-bit nominal transfer equation uses 2.048 V internal
+reference and the original firmware's active gain-2 bit state:
+1 mV per code, code 4095 nominal 4.095 V (not 4.096 V).
+Exact raw emulator replay of CP569 decodes all 22,419 actual
+SPI words across the three source lane identities U3.8/U3.6/U4.8,
+with independent rational evaluation of the documented equation.
+Both maximum-CV captures span codes 0–4095 on all three lanes.
+Wrong gain, shutdown and wrong channel-bit controls refuse.
+This establishes the nominal mathematical conversion, not
+the actual DAC's code-dependent INL, offset, settling, reference
+tolerance, actual supply or physical voltage.
