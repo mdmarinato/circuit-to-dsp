@@ -66,7 +66,11 @@ reproduces all 15 baselines and measures 60 alternatives; only the
 joint input, kernel and output realization recovers both remaining
 frequency refusals without a regression (15/15 implementation,
 8/15 separate nominal target). Native spectral/image and plugin
-qualification remain open.
+qualification remain open. The [preregistered spectral and sustained-signal checks](evidence/native-spectral-dynamics-preregister-2026-12-31.md)
+separate isolated native stages from actual kernel multitone probes.
+A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
+rebuilds the existing supported profiles under DPF and Pedalboard;
+it does not qualify the experimental multirate kernel or a DAW.
 
 The [R/C/V/G MNA checkpoint](evidence/experimental-linear-mna-2026-12-30.md)
 fixes independent voltage-source constraints and verifies an authored
