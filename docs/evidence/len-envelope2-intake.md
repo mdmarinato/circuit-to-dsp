@@ -184,3 +184,28 @@ as original routing. Two unmodified harness executions match exactly.
 The [receipt](../../database/source-revision-audits/len-envelope2-avr-mux-501.json)
 does not establish active ADSR frames, electrical CD4016 behavior,
 physical accuracy or whole-circuit DSP qualification.
+
+### Emulated active firmware SPI/reference comparison (checkpoint 502)
+
+The [active harness](../../scripts/check_len_envelope2_avr_active.py)
+applies six actual D2/D3 gate transitions after two complete control tasks
+with CP501's bound ADC stimuli. Linear and logarithmic lanes, overlapping
+gates, release, and lane-1 retrigger are exercised. Independent integer
+reference events are aligned to actual gate ISR completion and timer ISR
+output-before-increment ordering, not the ideal scheduled sample clock.
+
+Across 4,990 complete ISR frames, all 9,980 lane comparisons agree
+exactly; 2,498 frames have active output. Swapping the lanes changes
+2,498 frames; shifting reference by one timer frame changes 1,145.
+The fixed observation bound stops within an additional timer ISR:
+both SPI words 0x9000 and 0x19e4 match but this ISR is expressly excluded
+from the complete-frame count. Observed timer ISR entry intervals
+590–1,221 cycles and durations 260–754 cycles; gate drive-to-entry
+latencies 2, 191, 4, 494, 2 and 379 cycles. These emulator observations
+are separated from ideal timer period of 800 cycles; do not treat the
+callback trace as physical timing or evidence of a glitch-free DAC.
+32 ADC register events retain identical per-task input values. Two
+executions match byte for byte. The
+[receipt](../../database/source-revision-audits/len-envelope2-avr-active-502.json)
+does not qualify full release completion of both lanes, electrical
+SCK edges, physical DAC output or complete circuit DSP.
