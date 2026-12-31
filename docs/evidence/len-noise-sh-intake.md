@@ -219,3 +219,19 @@ Wrong VTO=0 changes one result by 19.644 mA. Gate currents are
 recorded but not independently validated as physical leakage.
 No manufacturer reference corner establishes the installed part,
 actual gate pulse, sample/hold acquisition or physical fidelity.
+
+## Conditional J309 acquisition of original C15 (checkpoint 544)
+
+[Diagnostic](../../scripts/check_len_noise_sh_j309_acquire.py) and
+[receipt](../../database/source-revision-audits/len-noise-sh-j309-acquire-544.json)
+retain the three exact primary InterFET reference models and original
+C15 10 nF hold capacitor. A declared small ±100 mV forced source
+ramp (1–2 µs) and ideal VGS=0 replace the actual upstream buffer,
+trigger diode/bias network, and downstream TL074 load for this
+limited acquisition study. Six native transient runs sample twelve
+explicit times through 20 µs, 72 observations total. All are within
+0.5 mV of independently integrated bidirectional channel equations
+(excluding capacitance/leakage terms); max 17.491 µV. Doubling C15
+changes the acquisition by 23.817 mV, detected independently.
+No actual gate-driver pulse, large-signal source, hold leakage,
+installed part, or subsequent circuit dynamics are qualified.
