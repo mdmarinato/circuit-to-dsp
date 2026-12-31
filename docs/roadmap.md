@@ -123,6 +123,10 @@ allocator calls or caller MXCSR changes in the bounded guard. The
 [preregistered out-of-sample holdout](evidence/native-adaptive-holdout-preregister-2026-12-31.md)
 freezes 13 new decks and 35 outputs covering rate-selection and
 slow-tail/high-Q edge cases before compiling any selected pair.
+The [measured holdout](evidence/native-adaptive-holdout-2026-12-31.md)
+retains all 35 outputs: 30 measured, five original pole-margin
+blocks, 25 alternative per-output qualifications, with slow-tail
+and high-resonance inductor frequency refusals retained.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
