@@ -2,7 +2,10 @@
 import json
 from pathlib import Path
 from unittest import TestCase
-from scripts.check_native_board_drc import summarize_drc
+from scripts.check_native_board_drc import summarize_drc,run
+from tempfile import TemporaryDirectory
+from hashlib import sha256
+from unittest.mock import patch
 
 
 class NativeBoardDRCTest(TestCase):
@@ -20,6 +23,18 @@ class NativeBoardDRCTest(TestCase):
         with self.assertRaises(ValueError):summarize_drc(report,0)
         del report["schematic_parity"]
         with self.assertRaises(ValueError):summarize_drc(report,5)
+
+    def test_missing_child_blocks_before_drc(self):
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            data={"root.kicad_sch":b'(kicad_sch (sheet (property "Sheetfile" "child.kicad_sch")))',
+                  "root.kicad_pcb":b"board","root.kicad_pro":b"project"}
+            for name,value in data.items():(root/name).write_bytes(value)
+            expected={name:sha256(value).hexdigest() for name,value in data.items()}
+            with patch("scripts.check_native_board_drc.subprocess.run") as mock:
+                with self.assertRaisesRegex(ValueError,"Referenced child missing"):
+                    run(root,"root",expected)
+                mock.assert_not_called()
 
     def test_actual_drc_receipts_and_removed_trace_control(self):
         p=Path(__file__).resolve().parents[1]/"database/source-revision-audits/len-board-drc-189.json"

@@ -1,0 +1,89 @@
+{
+  "scope": "original_board_DRC_diagnostic_only",
+  "kicad_version": "10.0.8",
+  "exit_code": 5,
+  "groups": {
+    "violations": {
+      "count": 84,
+      "types": [
+        {
+          "type": "lib_footprint_issues",
+          "severity": "warning",
+          "count": 55
+        },
+        {
+          "type": "silk_edge_clearance",
+          "severity": "warning",
+          "count": 29
+        }
+      ]
+    },
+    "unconnected_items": {
+      "count": 13,
+      "types": [
+        {
+          "type": "unconnected_items",
+          "severity": "error",
+          "count": 13
+        }
+      ]
+    },
+    "schematic_parity": {
+      "count": 89,
+      "types": [
+        {
+          "type": "extra_footprint",
+          "severity": "warning",
+          "count": 4
+        },
+        {
+          "type": "footprint_symbol_field_mismatch",
+          "severity": "warning",
+          "count": 49
+        },
+        {
+          "type": "net_conflict",
+          "severity": "warning",
+          "count": 36
+        }
+      ]
+    }
+  },
+  "ignored_checks": [
+    "footprint_filters_mismatch",
+    "missing_courtyard",
+    "npth_inside_courtyard",
+    "pth_inside_courtyard",
+    "track_not_centered_on_via",
+    "tuning_profile_track_geometries"
+  ],
+  "unconnected_reported_same_net_labels": [
+    "GND",
+    "IN-1-1",
+    "IN-1-2",
+    "IN-1-3",
+    "IN-2-1",
+    "IN-2-2",
+    "IN-2-3",
+    "LED-1-1",
+    "LED-1-2",
+    "LED-2-1",
+    "LED-2-2",
+    "OUT-1",
+    "OUT-2"
+  ],
+  "physical_fidelity": "not_run",
+  "copper_certified": false,
+  "source_sha256": {
+    "Adder.kicad_sch": "70f3d1078f667aeaa9fe07c7d629a9a103c2cfdb4c0bb86e3b0812742e70cb17",
+    "PanelPower.kicad_sch": "91124b6e98711c313d6131774a38d78cef0703050fc877348cf64788a15e5569",
+    "Adder.kicad_pro": "a4a940751bbf0ec61db98871c84968f0a4d4caffc3e1c4d965f8a498e8b9361e",
+    "Adder.kicad_pcb": "8e505d51eaf3b27d1d5f2a1d17a3cfed10d890b0e72a1ca215ab0b14515ef64f"
+  },
+  "native_dependencies": {
+    "scope": "literal_native_sheet_dependencies_only",
+    "reachable_file_count": 2,
+    "declared_sheet_instances": 2,
+    "source_certified": false
+  }
+}
