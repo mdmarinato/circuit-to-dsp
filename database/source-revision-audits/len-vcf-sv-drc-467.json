@@ -1,0 +1,104 @@
+{
+  "scope": "original_VCF-SV_same_revision_DRC_diagnostic_only",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "result": {
+    "scope": "original_board_DRC_diagnostic_only",
+    "kicad_version": "10.0.8",
+    "exit_code": 5,
+    "groups": {
+      "violations": {
+        "count": 88,
+        "types": [
+          {
+            "type": "footprint_type_mismatch",
+            "severity": "error",
+            "count": 2
+          },
+          {
+            "type": "lib_footprint_issues",
+            "severity": "warning",
+            "count": 78
+          },
+          {
+            "type": "silk_edge_clearance",
+            "severity": "warning",
+            "count": 8
+          }
+        ]
+      },
+      "unconnected_items": {
+        "count": 15,
+        "types": [
+          {
+            "type": "unconnected_items",
+            "severity": "error",
+            "count": 15
+          }
+        ]
+      },
+      "schematic_parity": {
+        "count": 132,
+        "types": [
+          {
+            "type": "extra_footprint",
+            "severity": "warning",
+            "count": 4
+          },
+          {
+            "type": "footprint_symbol_field_mismatch",
+            "severity": "warning",
+            "count": 65
+          },
+          {
+            "type": "net_conflict",
+            "severity": "warning",
+            "count": 63
+          }
+        ]
+      }
+    },
+    "ignored_checks": [
+      "footprint_filters_mismatch",
+      "missing_courtyard",
+      "npth_inside_courtyard",
+      "pth_inside_courtyard",
+      "track_not_centered_on_via",
+      "tuning_profile_track_geometries"
+    ],
+    "unconnected_reported_same_net_labels": [
+      "+12V",
+      "CV-FREQ-1VOCT",
+      "CV-FREQ-MOD",
+      "CV-FREQ-POT",
+      "CV-RES-MOD-N",
+      "CV-RES-MOD-P",
+      "CV-RES-POT",
+      "GND",
+      "IN-AUDIO",
+      "IN-CV-BUS",
+      "OUT-AUDIO-BP",
+      "OUT-AUDIO-LP-HP",
+      "OUT-HP",
+      "OUT-LP",
+      "OUT-LP-HP"
+    ],
+    "physical_fidelity": "not_run",
+    "copper_certified": false,
+    "source_sha256": {
+      "PanelPower.kicad_sch": "408b2980168f6cd5af7fd492e022f5a7701415f5b75db27ae770186ec9c45cd2",
+      "VCF-SV.kicad_pcb": "599aa559ecc06c1970ed9ef34abfd17ae341a4b106c6ebb8a531661940452334",
+      "VCF-SV.kicad_pro": "05a82b99723bdc3c3128f1e95c9539be1869ad27abc0edcfaf85e06072369992",
+      "VCF-SV.kicad_sch": "5f3ceb913540d62fd977dbc3882d50008e5b41529c941484c66955f1fbed6a9b"
+    },
+    "native_dependencies": {
+      "scope": "literal_native_sheet_dependencies_only",
+      "reachable_file_count": 2,
+      "declared_sheet_instances": 2,
+      "source_certified": false
+    }
+  },
+  "source_certified": false,
+  "original_board_comparison_refusal": "Missing or duplicate declared unit pins.",
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}
