@@ -156,3 +156,34 @@ qualification gates. [Fit receipt](../database/source-revision-audits/len-buff-m
 python scripts/check_len_buff_mult_fit.py --schematic /path/to/Buff-Mult.kicad_sch \
   --model /path/to/TL074.301
 ```
+
+### Actual generated discrete diagnostic (six input-node followers)
+
+The one-pole fits were bilinear-mapped at four internal rates. Eight
+Vult programs (four rates and two rail fits) each rendered two separate
+8,192-sample basis impulses, in actual generated JS and native C++.
+All six outputs were observed, with zero cross-bus output and maximum
+JS/native impulse difference below 5.33e-8. The inputs are the loaded
+**modeled input-node voltages**, not external jacks or the full device.
+
+At the predeclared .001 dB / .05 degree limits, the translated macro
+comparisons were:
+
+| Internal rate | Nominal pass/compared (both) | Mapped pass/compared (both) |
+| ---: | ---: | ---: |
+| 48 kHz | 60/84 | 72/72 |
+| 96 kHz | 72/108 | 84/84 |
+| 192 kHz | 96/108 | 96/96 |
+| 384 kHz | 108/108 | 96/96 |
+
+Mapped frequencies above the 40 kHz prior analog fit boundary were
+explicitly refused. Frequencies at or above internal Nyquist were not
+measured. 384 kHz here is a direct internal-rate diagnostic, **not**
+proof of an oversampled host, external jack fidelity, original vendor
+model execution, or whole-circuit DSP. No failed nominal cases were
+promoted. [Measurement summary](../database/source-revision-audits/len-buff-mult-discrete-193.json).
+
+```sh
+python scripts/check_len_buff_mult_discrete.py --schematic /path/to/Buff-Mult.kicad_sch \
+  --model /path/to/TL074.301
+```
