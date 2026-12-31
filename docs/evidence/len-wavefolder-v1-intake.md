@@ -1,0 +1,28 @@
+# Len Popp historical two-channel Wavefolder v1
+
+## Exact source, separate from V2 (checkpoint 579)
+
+The [original Wavefolder-v1 folder](https://github.com/Len42/Synth/tree/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1)
+is a distinct historical source design in the established
+Len Popp revision. The item README licenses it CC BY 4.0,
+identifies KiCad 6.0.0, describes two folding channels and the
+original normalled first output to second input arrangement.
+It specifies input attenuators rather than dedicated CV inputs,
+and the Delptronics MCS external assembly; the PCB is only a
+component placement guide, not a complete fabricated board.
+This record does not replace the separate V2 case.
+
+[Diagnostic](../../scripts/check_len_wavefolder_v1_intake.py)
+and [receipt](../../database/source-revision-audits/len-wavefolder-v1-intake-579.json)
+verify seven exact original assets (source, PCB guide, project,
+BOM, README, schematic/guide PDFs) by Git blob SHA-1 and SHA-256.
+Actual KiCad 10.0.8 exports one native flat sheet, 62 component
+references, 77 nets and 206 numbered contacts, all 206 declared
+unit contacts represented. Flat strict schematic inventory succeeds,
+with 103 placed symbol blocks and no unresolved reference property.
+H1 (external construction-set board) is explicitly board-excluded.
+The strict PCB comparison refuses anonymous electrical pads;
+the original four anonymous plated mounting pads on RV6/RV8
+are recorded without assuming their electrical connectivity.
+No board, actual normal contacts, folding response, playable DSP
+or physical equivalence is certified; register as **blocked**.

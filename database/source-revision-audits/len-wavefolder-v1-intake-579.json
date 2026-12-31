@@ -1,0 +1,96 @@
+{
+  "scope": "pinned_original_wavefolder_v1_native_and_declared_pads_only",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "source_sha256": {
+    "README.md": "f7da3685b8bd9252014d8e136e935f6d1a1efdbce9119bf7f0d7ceff0aefee65",
+    "Wavefolder-BOM.csv": "dbf0b1a29b5a12f8afe2bb9f2d5c1cb60d0d4e6d70519c2d8ce4f357406d426a",
+    "Wavefolder.kicad_pcb": "8f5813da612cbcdcaa004dd3b1877709a3c2b6fb186aeca3f06a1c58c332290b",
+    "Wavefolder.kicad_pro": "b28515e3c08950ccf40dd9b648db84488cce82a0b860f8782a609f7fc1a4eba4",
+    "Wavefolder.kicad_sch": "6a90f05f6581ebb048c7dcf5e700b8c0ed4d14274867659c6c9d469601db4399",
+    "layout-guide.pdf": "34fc3f0df0ebc78786dcb93b3841fcb2a3ef3e1c5f65db610be43fa1abdd51ad",
+    "schematic.pdf": "e05e40c9bb48a011e382477e55a2cadfb3ee48af2b7c844f4c907e1f2a487f19"
+  },
+  "source_git_blob_sha1": {
+    "README.md": "d489d19d9d0eb45c564ccf05be450424a1c0b8d3",
+    "Wavefolder-BOM.csv": "184b80377c2310df314aaf5c4f7e89125b1690ff",
+    "Wavefolder.kicad_pcb": "34873ebab407f9608c8f2acffc739df12b1130af",
+    "Wavefolder.kicad_pro": "1d6c02316c93b843aed44c897f908b4beef43ea4",
+    "Wavefolder.kicad_sch": "c46928134b5f2b67b49f88f65f0ad58ca260d82b",
+    "layout-guide.pdf": "eb78a7da3e84d96f4843c310485bb548ee3eb22f",
+    "schematic.pdf": "e137c64d627841b96d7ea4789016afa452862c6b"
+  },
+  "native_dependencies": {
+    "scope": "literal_native_sheet_dependencies_only",
+    "reachable_file_count": 1,
+    "declared_sheet_instances": 1,
+    "source_certified": false
+  },
+  "annotation": {
+    "placed_symbol_count": 103,
+    "unresolved_reference_properties": []
+  },
+  "cad_export_diagnostic": "",
+  "review_XML_sha256": "ff4b8017d3f0cc368afb70bd25ba1fbc652d46963b47333cbd00794196637993",
+  "review_XML": {
+    "components": 62,
+    "nets": 77,
+    "contacts": 206,
+    "declared_unit_contacts": 206,
+    "declared_missing_from_xml": [],
+    "observed_without_unit_declaration": [],
+    "explicitly_excluded_refs": [
+      "H1"
+    ]
+  },
+  "anonymous_board_pads": [
+    {
+      "reference": "RV6",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV6",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV8",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV8",
+      "type": "thru_hole",
+      "net_declaration": false
+    }
+  ],
+  "strict_board": {
+    "status": "refused",
+    "reason": "Anonymous electrical board pad."
+  },
+  "strict_schematic": {
+    "status": "observed",
+    "coverage": {
+      "components": 62,
+      "nets": 77,
+      "pin_contacts": 206
+    }
+  },
+  "pinless_components": [
+    {
+      "reference": "H1",
+      "value": "PCB_Delptronics_MCS_4HP",
+      "library": "-lmp-synth",
+      "part": "PCB_Delptronics_MCS_4HP",
+      "footprint": "-lmp-misc:NoFootprint",
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    }
+  ],
+  "historical_V1_distinct_from_V2": true,
+  "author_two_channel_normalled_design": true,
+  "author_external_placement_guide_only": true,
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

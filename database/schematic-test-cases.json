@@ -2077,6 +2077,64 @@
         "database/source-revision-audits/len-digilfo-output-ac-576.json",
         "database/source-revision-audits/len-digilfo-dac-to-output-577.json"
       ]
+    },
+    {
+      "id": "len-popp-wavefolder-v1",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Simple Wavefolder v1 (historical two-channel)",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/README.md",
+          "sha256": "f7da3685b8bd9252014d8e136e935f6d1a1efdbce9119bf7f0d7ceff0aefee65",
+          "selector": "Original historical README.md"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/Wavefolder-BOM.csv",
+          "sha256": "dbf0b1a29b5a12f8afe2bb9f2d5c1cb60d0d4e6d70519c2d8ce4f357406d426a",
+          "selector": "Original historical Wavefolder-BOM.csv"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/Wavefolder.kicad_pcb",
+          "sha256": "8f5813da612cbcdcaa004dd3b1877709a3c2b6fb186aeca3f06a1c58c332290b",
+          "selector": "Original historical Wavefolder.kicad_pcb"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/Wavefolder.kicad_pro",
+          "sha256": "b28515e3c08950ccf40dd9b648db84488cce82a0b860f8782a609f7fc1a4eba4",
+          "selector": "Original historical Wavefolder.kicad_pro"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/Wavefolder.kicad_sch",
+          "sha256": "6a90f05f6581ebb048c7dcf5e700b8c0ed4d14274867659c6c9d469601db4399",
+          "selector": "Original historical Wavefolder.kicad_sch"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/layout-guide.pdf",
+          "sha256": "34fc3f0df0ebc78786dcb93b3841fcb2a3ef3e1c5f65db610be43fa1abdd51ad",
+          "selector": "Original historical layout-guide.pdf"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/schematic.pdf",
+          "sha256": "e05e40c9bb48a011e382477e55a2cadfb3ee48af2b7c844f4c907e1f2a487f19",
+          "selector": "Original historical schematic.pdf"
+        }
+      ],
+      "application": "Original two separate folding channels and first-output/second-input normal, input attenuators; not the later V2.",
+      "observed": "Historical V1 independently pinned, not substituted for V2. Seven original assets; one flat sheet, 62 components, 77 nets, 206 contacts all unit-declared; 103 placed symbols, no unresolved annotation. Flat strict schematic inventory succeeds, strict board refuses Anonymous electrical board pad (four anonymous plated pads on RV6/RV8). H1 construction-set board excluded; author PCB is a guide for external Delptronics assembly.",
+      "next_gate": "Audit exact common pad partitions, normalled channels and actual folding stages separately; preserve external mating, board checks and physical certification boundaries.",
+      "reuse": "Item-specific CC BY 4.0; original CAD and artwork not redistributed.",
+      "repo_evidence": [
+        "docs/evidence/len-wavefolder-v1-intake.md",
+        "database/source-revision-audits/len-wavefolder-v1-intake-579.json"
+      ]
     }
   ]
 }

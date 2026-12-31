@@ -6,6 +6,7 @@ from unittest import TestCase
 from scripts.build_source_catalog_page import ROOT,TARGET,SCOPED_PAGES
 
 CASES={
+ "len-popp-wavefolder-v1":("len-wavefolder-v1-intake-579.json",()),
  "len-popp-digilfo":("len-digilfo-intake-563.json",("len-digilfo-literal-pins-564.json","len-digilfo-wire-graph-565.json","len-digilfo-board-partition-566.json","len-digilfo-table-generator-567.json","len-digilfo-avr-build-568.json","len-digilfo-avr-frames-569.json","len-digilfo-avr-words-570.json","len-digilfo-avr-rollover-571.json","len-digilfo-avr-dynamic-572.json","len-digilfo-analog-topology-573.json","len-digilfo-dac-codes-574.json","len-digilfo-output-dc-575.json","len-digilfo-output-ac-576.json","len-digilfo-dac-to-output-577.json",)),
  "len-popp-fx":("len-fx-intake-549.json",("len-fx-board-partition-550.json","len-fx-drc-551.json","len-fx-drc-attribution-552.json","len-fx-topology-553.json","len-fx-regulator-evidence-554.json","len-fx-wet-dc-555.json","len-fx-wet-ac-556.json","len-fx-input-ac-557.json","len-fx-mix-ideal-558.json","len-fx-mix-tl074-559.json","len-fx-controls-560.json","len-fx-tap-boundary-561.json",)),
  "len-popp-noise-sh":("len-noise-sh-intake-533.json",("len-noise-sh-literal-pins-534.json","len-noise-sh-wire-graph-535.json","len-noise-sh-board-partition-536.json","len-noise-sh-forced-signal-538.json","len-noise-sh-tl072-signal-539.json","len-noise-sh-header-boundary-540.json","len-noise-sh-slew-541.json","len-noise-sh-tl074-slew-542.json","len-noise-sh-j309-543.json","len-noise-sh-j309-acquire-544.json","len-noise-sh-j309-hold-545.json","len-noise-sh-j309-base-deps-546.json","len-noise-sh-timer-rc-547.json")),
@@ -80,3 +81,7 @@ class NewSourceBoundaryTests(TestCase):
         self.assertIn("1440",digi["observed"])
         self.assertIn("117 wideband refusals",digi["observed"])
         self.assertIn("physical",digi["next_gate"])
+
+        v1=cases["len-popp-wavefolder-v1"]
+        self.assertIn("V2",v1["observed"])
+        self.assertIn("Anonymous electrical board pad",v1["observed"])
