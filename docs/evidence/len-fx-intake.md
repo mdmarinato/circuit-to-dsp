@@ -248,3 +248,27 @@ within 10⁻⁹ (maximum 6.67×10⁻¹⁶); wrongly replacing R1 by 47 kΩ
 changes one case by 1.40094. No mode threshold, program identity,
 switch transition, VPOT output impedance or physical behavior is
 inferred.
+
+## Conditional tap/LED alternatives (checkpoint 561)
+
+[Diagnostic](../../scripts/check_len_fx_tap_boundary.py) and
+[receipt](../../database/source-revision-audits/len-fx-tap-boundary-561.json).
+The original BOM specifies D1 1N4148-T50R but explicitly permits
+a jumper for a blue/white LED, while naming SW2 D6RLBUF1 LFS.
+The [primary C&K D6 series ordering documentation](https://www.littelfuse.com/assetdocs/littelfuse-ck-pushbutton-d6-series-datasheet?assetguid=9a087f24-4da2-4dc6-bd59-1178b7641895)
+available as web text identifies BU as blue. Direct PDF download
+returned HTTP 403; no bypass or exact old part/installed color
+verification. The source symbol identifies SW2.5 anode and .6
+cathode, with the button contacts parallel to the LED.
+
+Keep schematic D1 and the BOM's explicit jumper alternative
+separate. In a forced voltage-drop diagnostic only, select
+0.6 V across D1 or zero across the optional jumper; use an
+ideal pressed short or a declared 2/3.2 V LED boundary, with four
+forced CTL5 voltages. These numbers are test stimuli, not actual
+diode/LED I-V parameters. Eight of 24 cases refuse because the
+forced drops would exceed the applied boundary; the other 16
+agree with independent R4 1 kΩ KCL within 10⁻¹⁰
+(maximum 4.45×10⁻¹⁶). Doubling R4 changes one current by 1.2 mA.
+No actual CTL5 direction, mode/tap logic, LED brightness, resistor
+or installed D1/jumper choice is inferred or altered.
