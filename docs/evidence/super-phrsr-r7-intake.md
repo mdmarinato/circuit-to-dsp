@@ -168,3 +168,21 @@ wrong DAC sequence in 1931. The fixtures deliberately
 challenge boundary states; actual hardware reachability,
 interrupt ordering, timer/ADC timing and source-to-binary
 reproducibility are not qualified.
+
+## Checkpoint 646: exact isolated source clock events
+
+[Diagnostic](../../scripts/check_super_phrsr_clock_events.py)
+and [receipt](../../database/source-revision-audits/super-phrsr-clock-events-646.json)
+extract only the pinned author TIM3 handler into a temporary
+host C fixture with mocked timer status, GPIO, ADC and DAC.
+The sequence step routine is replaced with a callback counter
+and all buttons are released. Independent clock-event logic
+matches all 960 synthetic state combinations, including
+inactive IRQ, phase boundaries, external GPIO edge, previous
+internal phase bit, delayed output state and rate alternatives.
+The earlier source's original event ordering produces two
+step callbacks in 60 synthetic combinations; no actual
+hardware reachability or fault is asserted. A one-count
+early-clock mutation is detected in 210 cases. No real ISR,
+ADC, GPIO, timer, MMIO or firmware image is executed;
+there is no hardware timing or whole-circuit qualification.
