@@ -148,3 +148,17 @@ outside the declared ±8 V linear guard). Doubling the first feedback
 resistor changes the comparison by 2.39996 V. No transistor current
 is generated or inferred, and no nonlinear folding or physical
 equivalence is certified.
+
+## Actual translated interstage AC boundary (checkpoint 587)
+
+[Diagnostic](../../scripts/check_len_wavefolder_v1_interstage_ac.py)
+and [receipt](../../database/source-revision-audits/len-wavefolder-v1-interstage-587.json)
+retain the original 120 kΩ/10 kΩ TL074 stage, 680 nF coupling,
+27 kΩ series and 68 kΩ base return. The collector voltage is
+explicitly forced; base loading has four declared alternatives,
+including no additional resistance. Forty of 72 complex
+observations pass the unchanged 0.1 dB/2° limits. All 32
+observations at 10/20/40/60 kHz refuse, with worst 0.2022 dB
+and 12.845°. The doubled capacitor counterexample differs
+by 0.613 V. Real BJT voltage/current loading and nonlinear
+fold behavior remain unknown.
