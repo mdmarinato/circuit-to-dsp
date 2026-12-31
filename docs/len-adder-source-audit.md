@@ -115,3 +115,9 @@ Continuous composition stability audit over all observed per-output load values,
 Extended translated-vendor small-signal injection observations (15 training, 15 disjoint heldout, through 10.24 MHz simulated only); 240 measured outputs, four proper orders and four rail/ports. All load compositions stable for proper fits, but orders 1-3 0/12 holdout pass; 4/4 4/4 pass (max absolute 0.000319 Ω extended, 3.28e-6 Ω audio, relative 1.19e-6). Qualified only for discrete study of enumerated load bounds; no high-frequency physical qualification or DSP yet.
 
 [Measured receipt](../database/source-revision-audits/len-adder-proper-impedance-217.json).
+
+## Checkpoint 218
+
+Fresh proper 4/4 correction plus original source ratio and signal fit at distinct source/load/frequency combinations: 432 AC observations, 36 basis cases; frozen 0/36, composed stable/identity 36/36, max gain 3.83e-7 dB, phase 2.36e-8 degrees. Explicit 1 MHz impedance normalization; separate polynomial versus direct point correction agrees within 3.34e-16. Unreviewed load refused before running ngspice. No generated DSP or hardware yet.
+
+[Measured receipt](../database/source-revision-audits/len-adder-proper-combined-218.json).
