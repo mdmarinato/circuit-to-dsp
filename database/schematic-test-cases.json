@@ -2570,6 +2570,34 @@
         "database/source-revision-audits/super-phrsr-step-state-645.json",
         "database/source-revision-audits/super-phrsr-clock-events-646.json"
       ]
+    },
+    {
+      "id": "bmc062-simple-blend",
+      "source_id": "barton",
+      "title": "BMC062 Simple Blend (dual blend)",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/blend/index.html",
+          "sha256": "7dc1d1ed71a33a38363a60371bbd9575d73643d3a6d135875e3eac415389561a",
+          "selector": "Original author module page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/blend/documentation.pdf",
+          "sha256": "288f4a45fc24bb8ecc3dfe2237a2e96819d311021fbf9a4da45e5d2a72bf04b3",
+          "selector": "Original five-page documentation, schematic page 2"
+        }
+      ],
+      "application": "Dual independent two-input blend with grounded-wiper loading and second gain stage.",
+      "observed": "Exact current author page and PDF match archived source. Schematic page 2 raster needs_review; graph/convert 422. PDF schematic/planning text second stage 220 kΩ, first-run PCB silkscreen explicitly documented as 100 kΩ error; fitted resistor unknown. Supply bypass drawing/text 0.01 µF versus BOM 0.1 µF. Original unloaded divider description needs analysis including visible summing resistors. Native pin/net and complete DSP not qualified.",
+      "next_gate": "Verify source-faithful loaded blend transfer including both input paths and both endpoint/center states; conditional op-amp and output loading, exact native wiring and actual fitted parts/physical measurement before complete certification.",
+      "reuse": "Author-published project documentation; redistribution rights unreviewed, link and derived analysis only.",
+      "repo_evidence": [
+        "docs/evidence/bmc062-intake.md",
+        "database/source-revision-audits/bmc062-intake-655.json"
+      ]
     }
   ]
 }
