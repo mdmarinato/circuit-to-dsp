@@ -100,3 +100,17 @@ rather than duplicating output or substituting mono. All 48 cases pass
 unchanged 1e-5 V gate (max 1.07e-7 V), wrong-normal substitution rejected
 (error 0.978 V). Ideal fixed bridge/contact/rail only; finite model,
 actual potentiometer, source/PCB/copper and physical remain unqualified.
+
+## Checkpoint 360
+
+Actual joint translated TL074 fixed dual-channel signal reference with
+twelve isolated amplifier instances at ideal +/−12 V nominal and +/−15 V
+diagnostic rails, exact input normal coupling. Original macro execution
+refused. 96 cases ×7 new frequencies ×14 nodes = 9,408 actual complex
+observations. Against independent ideal equation, 876/2,940 active
+observations pass; all 2,064 active refusals retained (maximum 0.234587
+dB / 3.12537 degrees). All 6,468 idle observations pass with observed
+zero in this isolated AC model, not real hardware crosstalk. Actual
+ganged taper/bridge, op-amp package/loading, supply and hardware
+remain separate. These actual translated-model vectors can support
+independent fitted signal study but are not completed DSP qualification.
