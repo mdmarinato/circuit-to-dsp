@@ -178,3 +178,14 @@ Four original NPTH and four padless graphic footprints are retained.
 Filter2 opt-in advances to the actual next refusal: anonymous electrical
 board pad. Any changed board byte refuses. Original DRC and actual
 copper continuity, physical source and DSP qualification remain open.
+
+## Checkpoint 388
+
+Attributed both original comparator residual lists to the four actual
+H2/H4/H7/H9 schematic mounting positions with exact value and footprint,
+explicit exclude-from-BOM and no declared unit pins; each original PCB
+has one anonymous 3.2 mm non-plated circular drilled pad with no net.
+The four padless G1/G3/G5/G6 footprints are explicitly board-only
+graphics. No general waiver or change to declared-facts match; the
+numbered-pad partitions agree but the original copper DRC errors and
+physical connector/assembly qualification remain.

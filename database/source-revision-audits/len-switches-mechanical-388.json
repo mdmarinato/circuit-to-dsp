@@ -1,0 +1,83 @@
+{
+  "scope": "exact_Switches_metadata_mechanical_positions_attribution_only",
+  "original_comparator_declared_facts_match": false,
+  "electrical_partition_match": true,
+  "board_sha256": "719cd065ff49e7f107bd2eb5a228b65ba0fe109c529f828552d5c1807dca227e",
+  "classified_mechanical_positions": [
+    {
+      "ref": "H2",
+      "schematic_value": "MountingHole_M3",
+      "board_value": "MountingHole_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "drill_mm": 3.2,
+      "nonplated": true,
+      "pin": null,
+      "net": null
+    },
+    {
+      "ref": "H4",
+      "schematic_value": "MountingHole_M3",
+      "board_value": "MountingHole_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "drill_mm": 3.2,
+      "nonplated": true,
+      "pin": null,
+      "net": null
+    },
+    {
+      "ref": "H7",
+      "schematic_value": "MountingHole_M3",
+      "board_value": "MountingHole_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "drill_mm": 3.2,
+      "nonplated": true,
+      "pin": null,
+      "net": null
+    },
+    {
+      "ref": "H9",
+      "schematic_value": "MountingHole_M3",
+      "board_value": "MountingHole_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "drill_mm": 3.2,
+      "nonplated": true,
+      "pin": null,
+      "net": null
+    }
+  ],
+  "classified_board_only_graphics": [
+    {
+      "ref": "G1",
+      "value": "Logo_CC_BY",
+      "footprint": "-lmp-misc:Logo_CC_BY",
+      "board_only": true,
+      "pads": 0
+    },
+    {
+      "ref": "G3",
+      "value": "Logo_OSHW",
+      "footprint": "-lmp-misc:Logo_OSHW",
+      "board_only": true,
+      "pads": 0
+    },
+    {
+      "ref": "G5",
+      "value": "Logo_OSHW",
+      "footprint": "-lmp-misc:Logo_OSHW",
+      "board_only": true,
+      "pads": 0
+    },
+    {
+      "ref": "G6",
+      "value": "Logo_CC_BY",
+      "footprint": "-lmp-misc:Logo_CC_BY",
+      "board_only": true,
+      "pads": 0
+    }
+  ],
+  "general_waiver": false,
+  "default_gate_changed": false,
+  "copper_continuity_verified": false,
+  "source_certified": false,
+  "physical_fidelity": "not_run"
+}
