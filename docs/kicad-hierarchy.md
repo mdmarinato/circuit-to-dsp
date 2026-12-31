@@ -45,3 +45,27 @@ of the standalone Studio. The 2 MiB viewer limit is separate from the CLI
 input limit. The viewer checks report consistency but does not authenticate
 the source digest or verify that the pictured hardware follows the report.
 Closing it leaves the current circuit untouched.
+
+## Full source inventory versus a successful partial export
+
+The pinned Eddy Maximus root declares three child schematic files. All four
+files at the registered revision were retrieved, matched against their Git
+blob identities and SHA-256 digests, and freshly exported. KiCad 10.0.8
+reported 114 components, 89 nets and all 366 declared unit contact identities
+present. This is the declared export, not a physical validation.
+
+A controlled copy omitted only `vco_max_pinheaders.kicad_sch`. KiCad returned
+exit code zero without export messages and retained four sheet declarations
+and 89 nets, but produced **106 components and only 306 contacts**. All 306
+remaining declared contacts were present. Thus both successful export and
+100% of the exported pin declarations are insufficient to establish source
+completeness. A reviewed, pinned source inventory must also be verified.
+
+See the [observed full and omitted-source receipts](../database/source-revision-audits/eddy-maximus-181.json).
+The local `verify_native_bundle(directory, expected_files)` helper checks
+every explicitly reviewed file and refuses missing, changed or linked paths.
+Its manifest is not a dependency parser; a reviewer must establish its
+inventory from the original source hierarchy. The standalone XML inspector's
+optional `--contact-coverage` flag separately lists absent declared contact
+identities, without guessing whether a contact is intentionally unconnected.
+Neither check qualifies DSP or authorizes flattening or model selection.

@@ -117,13 +117,48 @@ def inspect_hierarchy(data):
             "repeated_net_name_groups": sum(n > 1 for n in Counter(x["name"] for x in rows).values())}
 
 
+def audit_hierarchy_contact_coverage(data):
+    """Count declared active-unit contact identities absent from the net rows.
+
+    The graph inspector validates all present contacts first. An absent pin
+    could be intentionally unconnected, omitted by export, or lost wiring;
+    this audit never infers that distinction or certifies the physical source.
+    """
+    topology = inspect_hierarchy(data)
+    root = parse_kicad_xml(data)
+    declared = {(part.get("ref"), pin.get("num"))
+                for part in root.findall("components/comp")
+                for pin in part.findall("units/unit/pins/pin")}
+    observed = {(row["ref"], row["pin"]) for net in topology["nets"]
+                for row in net["contacts"]}
+    missing = sorted(declared - observed)
+    return {
+        "scope": "hierarchical_declared_contact_coverage_only",
+        "source_sha256": topology["source_sha256"],
+        "sheet_count": len(topology["sheets"]),
+        "components": topology["components"],
+        "net_count": topology["net_count"],
+        "cross_instance_net_count": sum(row["cross_instance"] for row in topology["nets"]),
+        "declared_contact_count": len(declared),
+        "observed_contact_count": len(observed),
+        "absent_declared_contacts": [{"ref": ref, "pin": pin} for ref, pin in missing],
+        "all_declared_contacts_represented": not missing,
+        "source_certified": False,
+        "physical_fidelity": "not_run",
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("xml", type=Path, help="Populated version E KiCad XML netlist")
+    parser.add_argument("--contact-coverage", action="store_true",
+                        help="Report declared versus observed contact identities, not source certification.")
     args = parser.parse_args()
     try:
         with args.xml.open("rb") as file:
-            report = inspect_hierarchy(file.read(_LIMIT + 1))
+            raw = file.read(_LIMIT + 1)
+            report = (audit_hierarchy_contact_coverage(raw) if args.contact_coverage
+                      else inspect_hierarchy(raw))
     except (ValueError, OSError) as exc:
         parser.exit(1, f"Inspection refused: {exc}\n")
     print(json.dumps(report, indent=2))

@@ -1,0 +1,48 @@
+"""A successful XML export cannot substitute for verified original files."""
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest import TestCase
+from circuit2dsp.native_bundle import verify_native_bundle
+
+
+class NativeBundleTest(TestCase):
+    def test_missing_changed_and_linked_source_refused(self):
+        with TemporaryDirectory() as d:
+            root = Path(d)
+            root_file = root / "main.kicad_sch"
+            sub = root / "child.kicad_sch"
+            root_file.write_bytes(b"main")
+            sub.write_bytes(b"child")
+            expected = {p.name: sha256(p.read_bytes()).hexdigest() for p in (root_file,sub)}
+            r = verify_native_bundle(root,expected)
+            self.assertEqual(r["verified_file_count"],2)
+            self.assertFalse(r["source_certified"])
+            sub.unlink()
+            with self.assertRaisesRegex(ValueError,"Missing expected source file"):
+                verify_native_bundle(root,expected)
+            sub.write_bytes(b"modified")
+            with self.assertRaisesRegex(ValueError,"Changed expected source file"):
+                verify_native_bundle(root,expected)
+            sub.unlink()
+            sub.symlink_to(root_file)
+            with self.assertRaisesRegex(ValueError,"Symlink"):
+                verify_native_bundle(root,expected)
+            with self.assertRaisesRegex(ValueError,"Invalid source inventory entry"):
+                verify_native_bundle(root,{"../main.kicad_sch":expected[root_file.name]})
+
+    def test_registered_hierarchy_omission_is_not_promoted(self):
+        import json
+        p = Path(__file__).resolve().parents[1] / "database/source-revision-audits/eddy-maximus-181.json"
+        receipt = json.loads(p.read_text())
+        self.assertEqual(receipt["full_inventory"]["verified_file_count"],4)
+        whole=receipt["full_export"]
+        missing=receipt["omitted_source_control"]
+        self.assertEqual(missing["export_return_code"],0)
+        self.assertFalse(missing["export_messages_present"])
+        self.assertIn("Missing expected source",missing["inventory_refusal"])
+        for r, components, pins in [(whole,114,366),(missing["coverage"],106,306)]:
+            self.assertEqual((r["sheet_count"],r["net_count"]),(4,89))
+            self.assertEqual((r["components"],r["observed_contact_count"]),(components,pins))
+            self.assertTrue(r["all_declared_contacts_represented"])
+            self.assertFalse(r["source_certified"])

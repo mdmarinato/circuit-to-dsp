@@ -419,10 +419,13 @@
         }
       ],
       "application": "A bounded AS3340 core or calibrated oscillator panel prototype.",
-      "observed": "Fresh XML and OrCAD export agreed on 366 pin IDs and 89 net groups (shared KiCad engine). Studio rejected multi-sheet import, no DSP. Author JPEG schematic and populated-board images both opened shape review (no ports); neither exported DSP.",
-      "next_gate": "Select a traced stage with explicit boundaries or implement hierarchy only after ownership/port tests; require measured tuning curve, PWM and sync under stated loads.",
+      "observed": "Four original schematic files verified by Git blobs and SHA-256. Fresh XML has 114 components, 89 nets and all 366 declared contacts. Omitting pinheaders child still exits zero and declares four sheets/89 nets, but has only 106 components and 306 contacts. Native inspection only; no DSP.",
+      "next_gate": "Require the complete reviewed native inventory before any hierarchy conversion; no inferred contacts or stage substitution. Require actual AS3340 tuning, PWM and sync reference under stated loads.",
       "reuse": "No root license found at the pinned revision; source consultation only.",
-      "repo_evidence": []
+      "repo_evidence": [
+        "database/source-revision-audits/eddy-maximus-181.json",
+        "docs/kicad-hierarchy.md"
+      ]
     },
     {
       "id": "bent-apc",

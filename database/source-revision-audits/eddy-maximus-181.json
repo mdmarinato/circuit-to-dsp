@@ -1,0 +1,64 @@
+{
+  "revision": "5c6b168b16b86b67bf1f9d189a9a20048e8ccf2e",
+  "source_url": "https://github.com/eddybergman-rgb/VCO-MAXIMUS/tree/5c6b168b16b86b67bf1f9d189a9a20048e8ccf2e/VCO_Maximus",
+  "root": "VCO_Maximus.kicad_sch",
+  "expected_files": {
+    "VCO_Maximus.kicad_sch": "36da3b5a405a7c962864560034f1a275418d47985f9165fbf69e175be3b4df2b",
+    "vco_max_control_board.kicad_sch": "39490a6b4a7487a10aef918852f78bc93da731ed28b58dd19d7d5f46f8bc3421",
+    "vco_max_main_circuit.kicad_sch": "e5832503c267e072cc97ddcf5e0243120446ba84783c26b643254fd05df7a55f",
+    "vco_max_pinheaders.kicad_sch": "571700e136ae13e821a519ebacba5e971f394c5f234dc498a22a80e2432849bb"
+  },
+  "git_blobs": {
+    "VCO_Maximus.kicad_sch": "a6fb44ba5b81e7faa847b39bdc3c6e4503ec1dbf",
+    "vco_max_control_board.kicad_sch": "fadf517b6e6e4edc47096f1d60113549885d886e",
+    "vco_max_main_circuit.kicad_sch": "f7fd409da00c712379228b4077b35189eacac46b",
+    "vco_max_pinheaders.kicad_sch": "8cd221b2839f91c2747d88f4f2b64b62712dc058"
+  },
+  "exporter": "KiCad 10.0.8",
+  "full_inventory": {
+    "scope": "reviewed_native_inventory_only",
+    "verified_file_count": 4,
+    "verified_files": [
+      "VCO_Maximus.kicad_sch",
+      "vco_max_control_board.kicad_sch",
+      "vco_max_main_circuit.kicad_sch",
+      "vco_max_pinheaders.kicad_sch"
+    ],
+    "source_certified": false,
+    "physical_fidelity": "not_run"
+  },
+  "full_export": {
+    "scope": "hierarchical_declared_contact_coverage_only",
+    "source_sha256": "0b35d4c6a834ac920a19b9354d7a2613ca6290fb16d11ca8284e97346d789659",
+    "sheet_count": 4,
+    "components": 114,
+    "net_count": 89,
+    "cross_instance_net_count": 21,
+    "declared_contact_count": 366,
+    "observed_contact_count": 366,
+    "absent_declared_contacts": [],
+    "all_declared_contacts_represented": true,
+    "source_certified": false,
+    "physical_fidelity": "not_run"
+  },
+  "omitted_source_control": {
+    "omitted_file": "vco_max_pinheaders.kicad_sch",
+    "export_return_code": 0,
+    "export_messages_present": false,
+    "coverage": {
+      "scope": "hierarchical_declared_contact_coverage_only",
+      "source_sha256": "52c1ebd33c7d8e37cf415324d781840b330fe16ee6c58e3c46eb27523fb2773d",
+      "sheet_count": 4,
+      "components": 106,
+      "net_count": 89,
+      "cross_instance_net_count": 21,
+      "declared_contact_count": 306,
+      "observed_contact_count": 306,
+      "absent_declared_contacts": [],
+      "all_declared_contacts_represented": true,
+      "source_certified": false,
+      "physical_fidelity": "not_run"
+    },
+    "inventory_refusal": "Missing expected source file: vco_max_pinheaders.kicad_sch"
+  }
+}
