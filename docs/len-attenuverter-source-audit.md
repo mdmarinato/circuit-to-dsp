@@ -49,3 +49,9 @@ Disjoint 9 training/8 heldout frequency grids on actual translated TL074 basis r
 Frozen simplest passing 1/2 direct/cross basis fit (no refit) measured against independent new 8 frequency points and all 8 input/output normal masks, 96 basis cases, 1,536 actual translated-vendor AC observations. All 192 active/idle output verdicts pass (66 active, 126 idle); max 7.10e-6 dB / 2.30e-6 degrees, idle <7.18e-11 V. Ideal references and fixed contacts only, not a compiled or physical device.
 
 [Frozen normal-mask holdout receipt](../database/source-revision-audits/len-attenuverter-mask-holdout-234.json).
+
+## Checkpoint 235
+
+Actual Vult JS/native 48 compiled rate/rail/gain/output-normal combinations, 8,192 sample impulses. 1,440 nominal observations, 1,134/1,440 pass each implementation; 1,200/1,200 bilinear-mapped within frequency coverage pass, 240 mapped beyond 40 kHz refused (plus explicit Nyquist exclusions). Max JS/native impulse difference 2.32e-6 V retained, not bit-identical. Stable separate biquads preserve non-minimum-phase zeros. AC-deviation kernels only, both inputs patched in this measurement; no DC reference, plugin, dynamic switches or physical qualification.
+
+[Compiled discrete receipt](../database/source-revision-audits/len-attenuverter-discrete-235.json).
