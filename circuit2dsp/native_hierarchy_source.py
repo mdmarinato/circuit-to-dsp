@@ -15,7 +15,7 @@ _MAX_DEPTH = 128
 _MAX_INSTANCES = 256
 
 
-def _parse_native(data):
+def _parse_native(data, kind="kicad_sch"):
     if not 0 < len(data) <= _MAX_BYTES:
         raise ValueError("Native schematic size is outside the supported inspection bound.")
     try:
@@ -53,8 +53,8 @@ def _parse_native(data):
             if not stack:
                 raise ValueError("Text outside native schematic root.")
             stack[-1].append(token)
-    if stack or not root or root[0] != "kicad_sch":
-        raise ValueError("Expected one complete modern KiCad schematic.")
+    if stack or not root or root[0] != kind:
+        raise ValueError(f"Expected one complete modern KiCad {kind} document.")
     return root
 
 

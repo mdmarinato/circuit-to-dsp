@@ -673,6 +673,35 @@
         "docs/harald-710a-multiple.md",
         "tests/test_harald_710a.py"
       ]
+    },
+    {
+      "id": "len-popp-buffered-multiple",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Buffered Multiple",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Buff-Mult/Buff-Mult.kicad_sch",
+          "sha256": "4e309f8501609a8219da2a83215dc03c802bcfd03a97712a8ae7f278aebadd9a",
+          "selector": "Original native single-sheet schematic"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Buff-Mult/Buff-Mult.kicad_pcb",
+          "sha256": "7f4515b0833e16c919faecb7ea4c5a621ea4d0d25f96b3eb93d854ca8432fc36",
+          "selector": "Same-revision board, declared numbered pad assignments"
+        }
+      ],
+      "application": "Whole-source circuit candidate with two buffered 1:3 channels, normalization, indicators and power.",
+      "observed": "Original KiCad schematic and same-revision PCB: all 124 numbered pad contacts and 31 electrical footprint values match exact XML declarations. A1 cable explicitly excluded; four padless board graphics separate. Mutated J6.T net and footprint value detected. Logical source assignment evidence only, no DSP or copper continuity.",
+      "next_gate": "Independent whole-module TL074/LED/power/source-load model including connector mating and jack states; physical continuity and reference captures.",
+      "reuse": "Len Popp CC BY 4.0, pinned project README; no native CAD or artwork redistributed.",
+      "repo_evidence": [
+        "database/source-revision-audits/len-buff-mult-188.json",
+        "docs/native-pcb-source-pair.md",
+        "tests/test_native_pcb_pair.py"
+      ]
     }
   ]
 }
