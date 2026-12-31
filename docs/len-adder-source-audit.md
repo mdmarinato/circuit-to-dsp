@@ -127,3 +127,9 @@ Fresh proper 4/4 correction plus original source ratio and signal fit at distinc
 Actual Vult JS/native for three exact independently qualified boundaries, 24 rate/rail/boundary hosts, 16,384 impulse samples per basis, 1,080 nominal comparisons. Both pass 684/1080 nominal and 900/900 mapped within coverage; 180 outside mapped coverage refused. Nominal refusals unchanged by mapping, explicit Nyquist exclusions, zero cross-output. Separate stable proper port sections, no cancellation or global load extrapolation; standalone code only, no DAW/hardware.
 
 [Measured receipt](../database/source-revision-audits/len-adder-boundary-discrete-219.json).
+
+## Checkpoint 220
+
+Pinned official Kingbright WP937GYW V.11B datasheet page 3 vector chart: 13 selected factual typical 25 C forward-voltage observations, each with conservative graphic-stroke reading interval (not actual component tolerance). Page 1 visually reviewed anti-parallel polarity: green anode pin2/cathode pin1, yellow anode pin1/cathode pin2. 20 mA readings consistent with data-sheet table; no invented vendor SPICE, reverse current, dynamic capacitance or physical behavior.
+
+[Measured receipt](../database/source-revision-audits/len-adder-led-curve-220.json).
