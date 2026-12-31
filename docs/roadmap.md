@@ -37,6 +37,12 @@ The [0.9.0 integration PR](https://github.com/mdmarinato/circuit2dsp/pull/84) st
 
 ### Experimental linear reference
 
+The [internal-rate and nominal-frequency study](evidence/nominal-rate-fidelity-2026-12-31.md)
+compares 40 physical voltage observations at four internal rates with
+ordinary and single-anchor mappings; all 12 compiled spots qualify
+against discrete theory, while nominal broadband accuracy remains a
+separate rate/resampling question.
+
 The [R/C/V/G MNA checkpoint](evidence/experimental-linear-mna-2026-12-30.md)
 fixes independent voltage-source constraints and verifies an authored
 differential transconductance fixture against closed-form and ngspice
