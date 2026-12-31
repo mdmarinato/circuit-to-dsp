@@ -93,10 +93,10 @@ def load_plan(raw, model=ATTENUVERTER):
     keys(w, {"start", "count", "transport_delay_samples", "model_delay_samples"}, "frozen window")
     require(all(type(v) is int for v in w.values()), "Frozen window needs integer indices.")
     window = ScoreWindow(w["start"], w["count"], w["transport_delay_samples"], w["model_delay_samples"])
-    require(window.start >= 0 and window.count >= 1 and 0 <= window.transport_delay < frames and
+    require(window.start >= model.minimum_settle and window.count >= 1 and 0 <= window.transport_delay < frames and
             window.model_delay == model.latency and
             window.start + window.count + max(window.transport_delay, window.model_delay) <= frames,
-            "Frozen window/delay exceeds declared frame count or model latency differs.")
+            "Frozen window/delay or minimum observed settling differs from model/frames.")
     values = criteria_values(data["criteria"], model)
     return CapturePlan(model_sha, frames, window, data["criteria"], values[CLOCK],
                        dict(zip(model.output_channels, (values[k] for k in voltage_names(model)))),
