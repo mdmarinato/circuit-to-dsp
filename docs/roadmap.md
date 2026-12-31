@@ -119,7 +119,10 @@ observations, with explicit unsupported-rate bypass and guarded
 callback compatibility checks. The [measured fan-out ABI](evidence/native-shared-abi-2026-12-31.md)
 passes 84/84 actual CLAP/VST3 attempts and the exact previous
 228-row compatibility replay, with zero observed exported
-allocator calls or caller MXCSR changes in the bounded guard.
+allocator calls or caller MXCSR changes in the bounded guard. The
+[preregistered out-of-sample holdout](evidence/native-adaptive-holdout-preregister-2026-12-31.md)
+freezes 13 new decks and 35 outputs covering rate-selection and
+slow-tail/high-Q edge cases before compiling any selected pair.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
