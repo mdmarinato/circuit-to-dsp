@@ -44,3 +44,21 @@ differential output at 20 Hz under the same forced drivers.
 These are conditional linear AC results, not claims of
 polarized-capacitor leakage, ESR, bias or actual TL074,
 physical connector mapping or phantom tolerance.
+
+## Checkpoint 674: hypothetical coupling capacitor mismatch
+
+[Diagnostic](../../scripts/check_bmc047_cap_mismatch.py)
+and [receipt](../../database/source-revision-audits/bmc047-cap-mismatch-674.json)
+preserve the nominal two 10 µF pairs and separately exercise
+8/12 µF sensitivity alternatives, not measured component
+values or a source-declared tolerance. All 128 actual
+ngspice cases agree with independent complex KCL. For
+equal common-mode drive at 20 Hz, 2 kΩ differential load
+and equal static 100 kΩ shunts, matched nominal and
+identically mismatched pairs have numerical differential
+null. Unequal 4 µF/6 µF ideal equivalent leg capacitances
+produce 0.0252 V/V differential output. Silently replacing
+these unequal hypotheses with nominal matched capacitance
+changes the response. The original nominal source remains
+unchanged, and actual bias, ESR, leakage and physical
+capacitance remain unqualified.
