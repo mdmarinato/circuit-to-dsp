@@ -70,8 +70,10 @@ qualification remain open. The [preregistered spectral and sustained-signal chec
 separate isolated native stages from actual kernel multitone probes. The
 [measured follow-up](evidence/native-spectral-dynamics-2026-12-31.md)
 passes 33/33 images, 13/13 aliases, three wire probes and all 30
-sustained native multitone attempts; real-time plugin contract and
-DAW verification remain open.
+sustained native multitone attempts. A
+[diagnostic plugin wrapper contract](evidence/native-plugin-wrapper-preregister-2026-12-31.md)
+freezes native CLAP/VST3 rate, latency, block/reset and channel probes;
+actual DAW verification remains open.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
