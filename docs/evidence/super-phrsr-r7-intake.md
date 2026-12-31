@@ -44,3 +44,30 @@ closed outer rectangles match (approximately 30 mm × 128.5 mm),
 but their archive files are distinct; cutouts, panel differences,
 native copper connectivity or manufacturing equivalence are not
 qualified. Renamed and duplicated placement designators are refused.
+
+## Checkpoint 640: numbered source roles and firmware boundaries
+
+[Diagnostic](../../scripts/check_super_phrsr_visual_firmware.py)
+and [receipt](../../database/source-revision-audits/super-phrsr-visual-firmware-640.json)
+bind the manually inspected original PDF and pinned firmware
+source. Ten printed MCU signal pins are recorded. Static GPIO
+reads map the firmware left, right and steps buttons to PB4,
+PA1 and PA2, corresponding to schematic S3, S1 and S2.
+The physical panel orientation is not inferred. CLK_IN is PB7,
+and the source explicitly reacts to the GPIO falling edge,
+not an ambiguous textual edge comment. The visible transistor
+front end and PB6 normalled-jack path remain distinct from
+actual switch and logic-level behavior.
+
+The source writes sequence B to DAC1 channel 1 (visible AOUT)
+and sequence A to DAC1 channel 2 (visible BOUT); do not rename
+these into an assumed correspondence. Buffer indices DC=0 and
+RATE=1 are static source observations; the actual ADC scan and
+firmware/binary mapping are not yet qualified. AOUT/BOUT show
+100 kΩ/100 kΩ noninverting stages with 1 nF feedback capacitors;
+CLK shows no feedback capacitor. The original PDF LEDs D4–D6
+are marked VAOL-3MAE2, whereas the BOM specifies VAOL-3LAE2.
+Actual fitted LED orderable remains unknown. The reset capacitor
+C8 remains DNP. Three deliberate edits (button, DAC sequence,
+LED orderable) are detected; no firmware execution or native
+pin/net qualification occurred.
