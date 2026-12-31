@@ -262,3 +262,15 @@ errors or null for idle-only cases. Browser selector validation binds each
 fixed runtime factory to its exact observed profile and unchanged limits,
 refusing changed identity, missing evidence, invented idle-only gain or a
 hardware claim. The mandatory fast Studio check verifies generated evidence.
+
+## Checkpoint 328
+
+Expose the qualified local numerical runtime on the separate fixed-reference page.
+Download/run the two-channel bounded synthetic fixture or strictly parse an
+explicit 48 kHz local CSV, then report two peak/RMS values and download all
+two-output samples retaining the 64-sample delay. Profile, file or confirmation
+changes invalidate old and pending results. An unavailable numerical runtime
+leaves the source-only reference available without substitution. Static runtime
+assets are HTTP byte-hash gated. Node actual runtime, VM stale-file/refusal
+recovery, and both HTTP mounts with tamper refusal passed. Real Chromium
+interaction remains a separate gate; no capture, audio playback or physical claim.

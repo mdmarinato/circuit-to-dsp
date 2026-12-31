@@ -67,16 +67,63 @@
   if(typeof window==='undefined')return;
   const byId=id=>document.getElementById(id),ids=['atten-rail','atten-j1','atten-j3','atten-j2','atten-fractions'];
   const selectors=ids.map(byId),status=byId('atten-status'),evidence=byId('atten-evidence'),link=byId('atten-download');
-  let items;
+  const fixtureButton=byId('atten-test-csv'),renderButton=byId('atten-render'),file=byId('atten-file'),rate=byId('atten-rate'),
+    fileButton=byId('atten-file-render'),outputButton=byId('atten-output-csv'),runStatus=byId('atten-render-status'),jsEvidence=byId('atten-js-evidence');
+  const csvUtil=window.scopedSignalCsv,runtime=window.scopedAttenuverterRuntime;
+  let items,runtimeItems,result=null,selected=null,revision=0;
+  function clearResult(message){revision++;result=null;outputButton.disabled=true;runStatus.textContent=message;}
+  function updateButtons(){
+    const ready=!!selected&&!!runtimeItems?.get(selected)&&typeof runtime?.render==='function'&&!!csvUtil;
+    fixtureButton.disabled=!ready;renderButton.disabled=!ready;
+    fileButton.disabled=!ready||file.files?.length!==1||!rate.checked;
+  }
+  function download(data,name){
+    const url=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
+    const a=document.createElement('a');a.href=url;a.download=name;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function run(fromFile){
+    if(!selected||(fromFile?fileButton.disabled:renderButton.disabled))return;
+    const id=selected,picked=fromFile?file.files[0]:null;
+    clearResult('Running local numerical reference…');const generation=revision;
+    renderButton.disabled=true;fileButton.disabled=true;
+    setTimeout(async()=>{
+      if(generation!==revision)return;
+      try{
+        let frames;
+        if(fromFile){
+          if(!picked||!picked.size||picked.size>csvUtil.maxBytes)throw Error('Invalid file size.');
+          const bytes=new Uint8Array(await picked.arrayBuffer());
+          if(generation!==revision)return;
+          if(bytes.some(b=>b>127))throw Error('Non-ASCII input.');
+          frames=csvUtil.parse(new TextDecoder().decode(bytes),2,48000);
+        }else frames=csvUtil.fixture();
+        if(generation!==revision)return;
+        result=csvUtil.render(runtime,id,frames,2);
+        runStatus.textContent=result.frames+' samples per output; latency '+result.latency+' samples retained. Peak V: '+result.peak.map(v=>v.toExponential(4)).join(' / ')+'; RMS V: '+result.rms.map(v=>v.toExponential(4)).join(' / ')+'. AC-deviation numerical reference only.';
+        outputButton.disabled=false;
+      }catch(error){if(generation!==revision)return;clearResult('Local numerical reference refused. No output available. Require exact bounded two-input CSV and fixed runtime.');}
+      updateButtons();
+    },0);
+  }
+  fixtureButton.addEventListener('click',()=>{if(!fixtureButton.disabled)download(csvUtil.csv(csvUtil.fixture(),2),'attenuverter-two-input-test.csv');});
+  renderButton.addEventListener('click',()=>run(false));fileButton.addEventListener('click',()=>run(true));
+  outputButton.addEventListener('click',()=>{if(result&&result.identifier===selected)download(result.csv,selected+'-numerical-output.csv');});
+  for(const input of [file,rate])input.addEventListener('change',()=>{clearResult('Input selection changed. Run again to obtain new output.');updateButtons();});
+
   function disable(){
     selectors.forEach(v=>v.disabled=true);status.textContent='Fixed reference unavailable. No substitute was selected.';
-    evidence.textContent='';link.hidden=true;link.removeAttribute('href');
+    evidence.textContent='';jsEvidence.textContent='';selected=null;clearResult('Fixed runtime unavailable.');updateButtons();link.hidden=true;link.removeAttribute('href');
     byId('atten-export').textContent='';byId('atten-run').textContent='';
   }
   function update(){
     const [rail,j1,j3,j2,fractions]=selectors.map(v=>v.value);
     const id='attenuverter-'+rail+'-'+j1+j3+j2+'-'+fractions,item=items.get(id);
     if(!item){disable();return;}
+    selected=id;clearResult('Ready to run the selected fixed numerical reference.');updateButtons();
+    const j=runtimeItems?.get(id);
+    jsEvidence.textContent=j?'Local JS benchmark: '+j.active_total+'/'+j.active_total+' active, '+j.idle_total+'/'+j.idle_total+' idle pass. '+(j.active_total?'Max active '+j.max_gain_error_db.toExponential(3)+' dB / '+j.max_phase_error_deg.toExponential(3)+'°. ':'Idle-only: no measured active gain or phase. ')+' Node numerical test, not live device.':'Exact numerical runtime unavailable. Source reference remains available.';
+    if(renderButton.disabled)runStatus.textContent='Exact numerical runtime unavailable.';
     const e=item.evidence,c=commands(id);
     status.textContent=item.id+' · fixed AC-deviation signal reference';
     evidence.textContent=e.active_passed+'/'+e.active_total+' active, '+e.idle_passed+'/'+e.idle_total+' idle pass. '+
@@ -87,6 +134,7 @@
   }
   try{
     items=validate(globalThis.scopedAttenuverterDownloads);
+    try{runtimeItems=validateRuntime(items,globalThis.scopedAttenuverterKernelBank,globalThis.scopedAttenuverterRuntimeEvidence);}catch(error){runtimeItems=null;}
     selectors.forEach(v=>{v.disabled=false;v.addEventListener('change',update);});update();
   }catch(error){disable();}
 })();

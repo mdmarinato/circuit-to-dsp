@@ -31,6 +31,21 @@ The ±15 V condition is diagnostic, not the nominal ±12 V source. No audio capt
 <p id="atten-evidence" aria-live="polite"></p>
 <a id="atten-download" hidden download>Download all 48 source-only conditions (ZIP)</a>
 </fieldset>
+<h2>Run a local numerical example</h2>
+<p>0.2-second synthetic two-channel voltage example, 48 kHz and bounded ±0.04 V.
+The selected fixed topology controls which input contributes; no automatic mixing.</p>
+<p><button id="atten-test-csv" type="button" disabled>Download two-input CSV</button>
+<button id="atten-render" type="button" disabled>Run local numerical example</button></p>
+<fieldset><legend>Use your own local two-input voltage CSV</legend>
+<label>Local CSV <input id="atten-file" type="file" accept=".csv,text/csv"></label>
+<label><input id="atten-rate" type="checkbox"> I confirm 48,000 samples/s and two independent AC-deviation voltage columns.</label>
+<p>Plain ASCII numeric CSV, header <code>in1,in2</code>, 1–65,536 rows, ±0.1 V, max 8 MiB.
+No resampling, normalization, audio device or upload. Arbitrary waveforms are not separately certified.</p>
+<button id="atten-file-render" type="button" disabled>Run selected local CSV</button>
+</fieldset>
+<p id="atten-js-evidence" aria-live="polite"></p>
+<p id="atten-render-status" role="status">Reading exact numerical runtime…</p>
+<p><button id="atten-output-csv" type="button" disabled>Download two-output CSV</button></p>
 <h2>Run the selected condition locally</h2>
 <p>The archive contains source only, no executable. Use the repository's trusted exporter and bounded
 runner to enforce the selected exact compiler trace witness. The input file contains the exact header
@@ -40,5 +55,9 @@ An idle-only diagnostic is not a measured active gain.</p>
 <h3>Run local CSV</h3><pre id="atten-run"></pre>
 <noscript>JavaScript is required to select and verify the fixed reference inventory.</noscript>
 <script src="scoped-attenuverter-data.js"></script>
+<script src="scoped-attenuverter-kernels.js"></script>
+<script src="scoped-attenuverter-runtime.js"></script>
+<script src="scoped-attenuverter-runtime-evidence.js"></script>
+<script src="scoped-signal-csv.js"></script>
 <script src="scoped-attenuverter.js"></script>
 </body></html>

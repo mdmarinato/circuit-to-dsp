@@ -31,3 +31,33 @@ test('all exact local JS identities and actual per-choice runtime evidence, fail
    v=>v.physical_fidelity='pass'
  ]){const changed=structuredClone(e);mutate(changed);assert.throws(()=>validateRuntime(items,bank,changed));}
 });
+
+test('actual UI stale file rejection, fixed topology switching, refusal and local fixture recovery',async()=>{
+ const vm=require('node:vm'),fs=require('node:fs'),elements=new Map(),tasks=[];
+ const defaults={'atten-rail':'12','atten-j1':'1','atten-j3':'1','atten-j2':'1','atten-fractions':'1-9'};
+ function element(id){
+   if(elements.has(id))return elements.get(id);
+   const e={disabled:false,value:defaults[id]??'',files:[],checked:false,events:{},textContent:'',
+      addEventListener(name,fn){this.events[name]=fn;},removeAttribute(name){delete this[name];}};
+   elements.set(id,e);return e;
+ }
+ const ctx=vm.createContext({document:{getElementById:element},window:{},TextDecoder,
+    setTimeout:fn=>tasks.push(fn)});
+ for(const name of ['scoped-attenuverter-data.js','scoped-attenuverter-kernels.js','scoped-attenuverter-runtime.js','scoped-attenuverter-runtime-evidence.js','scoped-signal-csv.js','scoped-attenuverter.js'])
+   vm.runInContext(fs.readFileSync(require.resolve('../web/'+name),'utf8'),ctx);
+ const file=element('atten-file'),rate=element('atten-rate'),run=element('atten-file-render'),
+       fixture=element('atten-render'),out=element('atten-output-csv'),j3=element('atten-j3');
+ assert.equal(fixture.disabled,false);assert.equal(out.disabled,true);assert.equal(run.disabled,true);
+ let finish;const good=new TextEncoder().encode('in1,in2\n0,.05\n');
+ file.files=[{size:good.length,arrayBuffer:()=>new Promise(resolve=>{finish=resolve;})}];
+ file.events.change();assert.equal(run.disabled,true);rate.checked=true;rate.events.change();assert.equal(run.disabled,false);
+ run.events.click();const pending=tasks.shift()();j3.value='0';j3.events.change();finish(good.buffer);await pending;
+ assert.equal(out.disabled,true);assert.equal(run.disabled,false);
+ file.files=[{size:good.length,arrayBuffer:async()=>good.buffer}];file.events.change();run.events.click();await tasks.shift()();
+ assert.equal(out.disabled,false);assert.match(element('atten-render-status').textContent,/latency 64 samples retained/);
+ const bad=new TextEncoder().encode('in1,in2\n.11,0\n');file.files=[{size:bad.length,arrayBuffer:async()=>bad.buffer}];
+ file.events.change();assert.equal(out.disabled,true);run.events.click();await tasks.shift()();assert.equal(out.disabled,true);
+ assert.match(element('atten-render-status').textContent,/refused/);
+ rate.checked=false;rate.events.change();assert.equal(run.disabled,true);
+ fixture.events.click();await tasks.shift()();assert.equal(out.disabled,false);
+});

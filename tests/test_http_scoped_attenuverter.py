@@ -22,6 +22,9 @@ class HttpScopedAttenuverterTests(TestCase):
         for mount in ("","/circuit2vult"):
             _,page=self.request(mount+"/scoped-attenuverter.html",200)
             self.assertIn(b"AC-deviation reference only",page)
+            self.assertIn(b"Run local numerical example",page)
+            for name in ("scoped-attenuverter-kernels.js","scoped-attenuverter-runtime.js","scoped-signal-csv.js","scoped-attenuverter-runtime-evidence.js"):
+                h,_=self.request(mount+"/"+name,200);self.assertIn("javascript",h["Content-Type"])
             _,script=self.request(mount+"/scoped-attenuverter.js",200);self.assertIn(b"Idle-only",script)
             _,data=self.request(mount+"/scoped-attenuverter-data.js",200);self.assertIn(b"scopedAttenuverterDownloads",data)
             h,z=self.request(mount+"/scoped-attenuverter-sources.zip",200)
@@ -30,8 +33,8 @@ class HttpScopedAttenuverterTests(TestCase):
     def test_tampered_asset_refused_without_compiler(self):
         original=Path.read_bytes
         def changed(path):
-            if path.name in ("scoped-attenuverter-data.js","scoped-attenuverter-sources.zip"):return b"changed"
+            if path.name in ("scoped-attenuverter-data.js","scoped-attenuverter-sources.zip","scoped-attenuverter-kernels.js","scoped-attenuverter-runtime.js","scoped-signal-csv.js","scoped-attenuverter-runtime-evidence.js"):return b"changed"
             return original(path)
         with patch.object(Path,"read_bytes",changed):
-            for name in ("scoped-attenuverter-data.js","scoped-attenuverter-sources.zip"):
+            for name in ("scoped-attenuverter-data.js","scoped-attenuverter-sources.zip","scoped-attenuverter-kernels.js","scoped-attenuverter-runtime.js","scoped-signal-csv.js","scoped-attenuverter-runtime-evidence.js"):
                 _,data=self.request("/"+name,503);self.assertIn(b"evidence is unavailable",data)
