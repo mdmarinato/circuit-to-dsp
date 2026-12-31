@@ -72,3 +72,25 @@ net warning subjects are exact source-to-board label changes
 already captured in CP580; the 60 remaining parity warnings are
 Datasheet fields. No DRC waiver, soldered continuity, external
 assembly or physical source certification.
+
+## Exact literal two-channel folding topology (checkpoint 583)
+
+[Diagnostic](../../scripts/check_len_wavefolder_v1_topology.py)
+and [receipt](../../database/source-revision-audits/len-wavefolder-v1-topology-583.json)
+conserve 62 references and 206 literal numbered contacts. Original
+channel 1 pairs Q1/Q2 then Q5/Q6; channel 2 pairs Q3/Q4 then
+Q7/Q8, with identical specified resistor/capacitor networks.
+Exact transistor E/B/C pin names and manufacturers, first
+non-inverting TL074 feedback 18 kΩ/100 kΩ (ideal gain 1.18),
+interstage inverting 120 kΩ/10 kΩ (−12), 680 nF coupling and
+27 kΩ/68 kΩ base divider, final TL072 inverting 200 kΩ/10 kΩ
+(−20) plus 10 µF output branches are literally verified.
+
+The original same-number front/back header declarations
+conditionally support J5's input normalization to GND and
+J7's input normalization to OUT-1, with RV6/RV8 100 kΩ LIN
+attenuator BOM entries. These are documentary routes, not actual
+soldered or closed switch contact evidence. Wrong normal, BJT
+base, first amplifier feedback and output capacitor mutations
+are each refused. The nonlinear transistor path still needs
+actual model or hardware evidence; no fold behavior is invented.
