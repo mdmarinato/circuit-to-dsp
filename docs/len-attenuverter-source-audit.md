@@ -19,3 +19,9 @@ Exact four-file original DRC exit 5: 93 general issues (92 warnings and one star
 Full declared source contact ledger 47/160; four literal 100 kΩ pots, J1 normal +5VREF, J3 normal IN1, J2 normal OUT1-NORMAL into R13, J4 normal intentionally unconnected. U3/U4 exact LM4040BIZ-5.0/NOPB, pot vendor field only RD901F-*. Both mating connector pairs agree on 18 numbered contacts. Three copied XML contact mutations (input normal, offset wiper, mating pin) refused. No numerical reference regulation, switch dynamics, DSP or physical qualification.
 
 [Observed ledger](../database/source-revision-audits/len-attenuverter-topology-229.json).
+
+## Checkpoint 230
+
+Exact original signal resistor and TL074 pin identities checked. Fixed ideal +/-5 V references, zero-ohm external input, 100 kΩ bench loads, 8 static jack masks, 3 pairs of gain pot resistance fractions and 2 basis drivers: 48/48 actual isolated ngspice AC cases, 672 output observations compared to independent analytic ideal transfer (maximum complex error 2.17e-7 V). The original finite TL074, LM4040, LED, pot tolerance/taper, switch dynamics, board and physical behavior remain unqualified.
+
+[Observed ideal signal receipt](../database/source-revision-audits/len-attenuverter-ideal-signal-230.json).
