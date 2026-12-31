@@ -245,3 +245,26 @@ hardware interrupts; no physical timing or all-deadline qualification
 is asserted. The [receipt](../../database/source-revision-audits/len-envelope2-avr-deadline-504.json)
 retains the timing refusal without changing the sketch or relaxing
 the independent code-equality observations.
+
+### Sequential dynamic sustain control and exact RAM boundaries (checkpoint 505)
+
+The [dynamic probe](../../scripts/check_len_envelope2_avr_dynamic.py)
+changes only synthetic sustain stimuli at cycle 2,200,000: lane 1
+3,500→1,500 mV and lane 2 750→3,000 mV. Both lanes are in sustain
+while the subsequent 50 ms control task reads them in order. The exact
+AVR timer entry snapshots first show lane 1 changed at cycle 2,413,961
+(frame 517 of the compared window) and lane 2 at 2,415,561 (frame 519).
+The new independently calculated sustain codes are 1,224 and 2,452.
+
+In the bounded active window from cycle 2,000,000, 2,500 complete frames
+give 5,000 exact SPI lane comparisons and 10,000 exact entry/exit
+RAM state vectors (90,000 scalar field comparisons). The reference
+uses the bound control values at observed timer entry and the six
+actual gate ISR completions, never the measured phase, output or
+position as reference state. The simultaneous-update mutant differs
+in two frames. Four control tasks (32 ADC register observations)
+retain the expected mux routes and quantization. No torn sustain
+was observed at the compared boundaries; that does not certify all
+individual parameter writes as atomic. Two actual runs repeat exactly.
+[Exact receipt](../../database/source-revision-audits/len-envelope2-avr-dynamic-505.json).
+No physical hardware or full deadline equivalence claim.
