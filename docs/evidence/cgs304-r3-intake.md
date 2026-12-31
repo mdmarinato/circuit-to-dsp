@@ -60,3 +60,20 @@ Moving the feedback pickup ahead of the output resistor is
 detected. Actual current limiting, stability and TL072 model
 are not qualified. This is a standard substage analysis,
 not a reproduction of the entire manufacturer drawing.
+
+## Checkpoint 652: isolated remote-feedback TL072 candidate
+
+[Diagnostic](../../scripts/check_cgs304_remote_feedback_tl072.py)
+and [receipt](../../database/source-revision-audits/cgs304-remote-feedback-tl072-652.json)
+test the isolated generic remote-feedback stage with the
+previously pinned translated TI TL072 family model, using
+explicit ±12 V supplies and the same hypothetical loads.
+21/25 DC cases meet 10 mV with earlier rail guards retained.
+All four nonzero 100 Ω load cases refuse. AC 37/45 cases
+meet 0.1 dB/2°; one refusal at 20 kHz, two at 40 kHz and
+five at 60 kHz remain explicit. Moving the feedback pickup
+ahead of the series resistor changes the response by about
+0.333 V/V. This is a candidate semiconductor-family
+boundary, not an actual fitted device, current-limit or
+load stability certification, and not a full manufacturer
+circuit or DSP export.
