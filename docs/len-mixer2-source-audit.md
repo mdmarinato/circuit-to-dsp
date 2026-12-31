@@ -50,3 +50,9 @@ Actual unloaded source divider at ideal +12 and diagnostic +15 V, 75k/11k/36k/20
 Actual original pinned TL074 macro parser refusal (undefined POLY, circuit not parsed despite zero command status). Separate exact linear-POLY translation for the four signal stages only with explicit open detector, ideal +/-12 V and diagnostic +/-15 V. 768 selected fixed basis cases, 32,256 actual AC probe observations. All 1,440 active path verdicts fail strict ideal 0.001 dB/0.05-degree gate (max 0.121744 dB / 7.64728 degrees). 2,976/3,168 idle verdicts pass. All 192 idle refusals are first raw/output from second channel input drivers with J4 normal connected; max 3.661e-6 V. Finite reverse normal-path coupling is not zero, unlike the ideal virtual-ground case. Original-model refusal and finite difference retained; no actual detector, power, full circuit or hardware claim.
 
 [Actual translated finite open-detector signal receipt](../database/source-revision-audits/len-mixer2-vendor-open-264.json).
+
+## Checkpoint 265
+
+Disjoint normalized proper rational fits of the actual translated finite open-detector outputs, using both input groups explicitly patched. 48 cases, 2,208 AC observations, 13 training and 10 independent holdout frequencies. Measured 72 active paths: 48 direct, 12 normal forward and 12 normal reverse; 24 idle pass. Training magnitude normalization preserves small reverse paths. Stable holdout counts by order: 0/1 0/72; 1/2 48/72 (direct); 2/3 60/72 (direct/forward); 3/4 all 72/72 including reverse (max 6.79e-11 dB / 1.49e-9 degrees); 4/5 20/72; 5/6 0/72. Keep all higher-order rank/unstable and holdout failures; no refit or original full-device claim.
+
+[Disjoint finite fit receipt](../database/source-revision-audits/len-mixer2-signal-fit-265.json).
