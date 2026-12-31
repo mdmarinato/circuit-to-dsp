@@ -20,3 +20,17 @@ endpoints return needs_review, graph and convert refuse 422.
 Both pages were visually inspected, not automatically
 transcribed as complete connectivity. No model, DSP playback,
 physical layout continuity or installed part is qualified.
+
+## Checkpoint 593: original manufacturing identity and geometric bounds
+
+[Diagnostic](../../scripts/check_super_scanner_manufacturing.py) and
+[receipt](../../database/source-revision-audits/super-scanner-manufacturing-593.json)
+verify all 98 original BOM and placement designators match, no
+duplicates or missing references; 26 root references and 18 per
+channel across four channels. There are 86 bottom and 12 top
+placements, all inside the original Gerber rectangular outline
+(approximately x=10–39 mm, y=10–114 mm). The 14-entry main
+Gerber archive CRCs pass, with seven through-drill tool
+diameters; both rename and true duplicate controls refuse.
+This compares manufacturing records and centroid bounds only,
+not pin nets, pad correspondence, routed continuity or fabrication.
