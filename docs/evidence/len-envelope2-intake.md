@@ -63,3 +63,50 @@ stage and complete physical/DSP behavior remain unqualified.
 [CP455 host core](../../database/source-revision-audits/len-envelope2-host-core-455.json),
 [CP456 independent reference](../../database/source-revision-audits/len-envelope2-core-reference-456.json),
 [CP457 SPI](../../database/source-revision-audits/len-envelope2-spi-457.json).
+
+## Manufacturer-code conflict and conditional analog output
+
+The manufacturer's [MFR ordering key](https://yageogroup.com/content/datasheet/asset/file/YAGEO-MFR_DATASHEET#page=2)
+identifies the final resistance segment of the listed codes as 30 kΩ and
+10 kΩ, distinct from the source values 24 kΩ and 100 kΩ.
+The [KEMET MMK family article table](https://content.kemet.com/datasheets/F3294_MMK.pdf)
+lists the 102 and 332 nominal capacitance codes as 1 nF and 3.3 nF at
+the corresponding family voltage and housing. The exact J-tolerance
+packaged item and actually installed components are not verified.
+The [Microchip MCP4822 datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/20002249B.pdf#page=17)
+gives the conditional nominal 2x gain conversion of 1 mV per code;
+no real DAC transfer or timing measurement is available.
+
+CP459 examined both literal and part-code-derived nominal RC interpretations
+separately with a synthetic finite-gain controlled source. All six cases
+missed the strict 1e-10 complex tolerance (worst 1.35e-10); the incorrect
+series resistor was detected. The two interpretations differ substantially:
+up to 0.839 in complex transfer at the tested 100 kΩ load. CP460 retained
+the original refusal, finding 18/30 cases pass at synthetic gains
+1e3–1e5 and 12/30 refuse at 1e6–1e7. This is numerical conditioning evidence,
+not reason to alter a component or substitute an amplifier.
+
+CP461 compiled the exact original timed task header, mux sequence and LED
+mapping; all 4,096 nominal code-to-LED-map calls and the prescribed logical
+task trace match. Caller-supplied timestamps are not physical scheduling,
+ADC settling, PWM or Arduino timing.
+
+CP462 executed a pinned, translated single-channel TI TL072 macro on the
+two alternative literal networks: all 192 AC comparisons pass the stated
+0.1 dB/2° diagnostic tolerance. Original vendor POLY execution refused.
+CP463 exercised each of all 4,096 ideal nominal DAC voltage codes in 12
+load/rail/value combinations (49,152 code observations), strictly increasing
+output and worst 0.279 mV deviation from the ideal loaded gain.
+CP464 connected actual original host SPI code traces to an ideal DAC drive,
+with conditional 50 µs update interval and explicitly authored 1 ns ramps,
+then executed the isolated translated analog output. All 24 cases and
+1,008 mid-interval output comparisons pass 30 mV diagnostic tolerance;
+worst 11.38 mV. This is not an actual DAC, AVR, exact packaged TL072BCP,
+complete board, installed parts or physical qualification.
+
+[CP459 alternative networks](../../database/source-revision-audits/len-envelope2-output-459.json),
+[CP460 conditioning](../../database/source-revision-audits/len-envelope2-output-conditioning-460.json),
+[CP461 mux/task/LED](../../database/source-revision-audits/len-envelope2-mux-tasks-461.json),
+[CP462 translated AC](../../database/source-revision-audits/len-envelope2-tl072-output-462.json),
+[CP463 code grid](../../database/source-revision-audits/len-envelope2-output-dc-463.json),
+[CP464 conditional chain](../../database/source-revision-audits/len-envelope2-code-to-output-464.json).
