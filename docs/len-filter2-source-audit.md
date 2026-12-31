@@ -171,3 +171,19 @@ fraction .8, both Q fractions and both channels). Remaining trials
 refused, not silently substituted. Selected 5/6 nominal fit has worst
 1.154e-6 dB / 0.000133 degrees across these four conditions on second
 holdout; no actual compiled execution, causal host, or full device claim.
+
+## Checkpoint 366
+
+Actual compiled Vult JS/native causal 48 kHz/8x host for the four previously
+selected low-pass profiles, arranged in two independent patched-input
+two-channel configurations (frequency fraction .8, both Q choices).
+New simultaneous 230/18,730 and 670/16,330 Hz tones, 12,000 settle and
+4,800 coherent samples; independent actual joint translated AC reference,
+64 sample aligned delay, exact repeat/partition. Both implementations
+8/8 active pass (JS max 0.000266176 dB/0.000303195 degrees; native
+0.000258439 dB/0.00114532 degrees). **Only 4/8 idle pass in each;**
+four low-frequency idle refusals retained, JS peak 6.84e-8 V/unit,
+native 7.32e-8 V/unit versus 1e-8 limit. The actual idle residual is
+not yet attributed to settling, leakage or other cause; do not admit
+these as qualified whole profiles. Next isolate settle/window effects
+without moving original threshold or selecting away refusals.
