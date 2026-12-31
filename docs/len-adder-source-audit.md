@@ -73,3 +73,9 @@ Actual causal 8x, all 64 fixed jack masks, six simultaneous distinct 0.05 V sine
 Frozen signal fit tested at six explicit source/load boundaries: 1,008 AC observations, 72 basis cases. Baseline 12/12; 100 Ω and 10 kΩ source each 0/12 (gain), two 10 kΩ loads 0/12 (phase); 1 MΩ two loads and swapped nominal loads each 12/12. No fit or threshold changed. Keep exact qualified source/load boundary until separate modeling and validation; no whole-device promotion.
 
 [Measured receipt](../database/source-revision-audits/len-adder-loading-210.json).
+
+## Checkpoint 211
+
+Analytic explicit source loading, from original 1 MΩ input bias only: disjoint 330 Ω, 3.3 kΩ, 33 kΩ holdouts at fixed original output loads, 36 basis cases and 504 AC observations. Frozen fit 0/36; separate explicit ratio (1 MΩ + 1 kΩ)/(1 MΩ + Rs) passes 36/36 without refitting (worst gain 2.70e-7 dB, phase 2.07e-8 degrees). Prior refusals preserved, output loads still fixed; no physical or original macro qualification.
+
+[Measured receipt](../database/source-revision-audits/len-adder-source-loading-211.json).
