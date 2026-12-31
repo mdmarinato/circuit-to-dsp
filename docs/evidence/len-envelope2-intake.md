@@ -268,3 +268,24 @@ was observed at the compared boundaries; that does not certify all
 individual parameter writes as atomic. Two actual runs repeat exactly.
 [Exact receipt](../../database/source-revision-audits/len-envelope2-avr-dynamic-505.json).
 No physical hardware or full deadline equivalence claim.
+
+### Nonuniform emulated LDAC-to-isolated-output replay (checkpoint 506)
+
+The [replay](../../scripts/check_len_envelope2_avr_to_output.py) revalidates
+the exact CP503 full trace against its independent integer model, then
+uses observed LDAC callback times over frames 2,477–3,278 inclusive.
+The 802 latch events include idle guards, with intervals of 691–910
+cycles at the configured 16 MHz. The authored ideal DAC scale (1 mV/code)
+and 1 ns ramp remain a conditional excitation, not the electrical
+MCP4822 output or actual SCK/LDAC timing. Both conflicting RC value
+interpretations, three explicit loads and two lanes were simulated
+through the isolated translated TL072 at ±12 V. All 12 cases / 9,612
+mid-interval observations meet the existing 30 mV ideal-reference
+limit; worst observed output deviation 2.035 mV. Replacing actual
+nonuniform callback times with a uniform 50 µs grid changes the
+independent ideal response by up to 19.287 mV on the same sampling
+grid; this detects the timing assumption numerically, not a breach of
+the 30 mV acceptance limit. The independent nonuniform solution also
+reproduces the earlier uniform-grid analytical solver. [Receipt](../../database/source-revision-audits/len-envelope2-avr-to-output-506.json).
+No DAC electrical transfer, installed parts, deadlines or complete
+hardware/DSP qualification.
