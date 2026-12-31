@@ -43,3 +43,9 @@ Disjoint fixed training (7) and held-out (8) frequency grids: 360 actual AC outp
 All 64 input jack masks, six basis drivers, two rails: 768 basis cases and 10,752 measured AC output values. All pass the prior fit without refitting, including 384 active cases and zero idle output. The 0.001 dB / 0.05-degree / 1e-12 V thresholds are not widened. Fixed source/load and small-signal only, not insertion transient or complete device.
 
 [Measured receipt](../database/source-revision-audits/len-adder-masks-205.json).
+
+## Checkpoint 206
+
+Vult JavaScript and standalone native six-input/two-output callbacks compiled at 48/96/192/384 kHz. Of 360 nominal observations, 228 pass both implementations; 300/300 mapped within-coverage observations pass, 60 outside fitted range refused. 48 kHz 30/40 kHz Nyquist observations explicitly excluded. Independent reset and cross-bus zero. No plugin/DAW or physical qualification.
+
+[Measured receipt](../database/source-revision-audits/len-adder-discrete-206.json).
