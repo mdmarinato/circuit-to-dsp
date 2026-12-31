@@ -209,3 +209,22 @@ executions match byte for byte. The
 [receipt](../../database/source-revision-audits/len-envelope2-avr-active-502.json)
 does not qualify full release completion of both lanes, electrical
 SCK edges, physical DAC output or complete circuit DSP.
+
+### Disjoint AVR active holdout and full release endpoint (checkpoint 503)
+
+The [holdout](../../scripts/check_len_envelope2_avr_holdout.py) uses the
+same exact executable, different control voltages, reversed linear/log
+roles, and six disjoint gate edges. Both release tails finish. All 4,991
+complete frames / 9,982 lane values match the independent integer
+reference, including 640 active frames. Both exact AVR RAM states and
+outputs end at zero/off, matching the independent model. Reversed lanes
+change 640 frames, one-frame shift changes 308. The generalized parser
+also reproduced the CP502 receipt byte-for-byte.
+
+Timer ISR entry spacing ranges 691–910 emulated cycles; duration
+260–868 cycles. The observed 868-cycle duration exceeds the nominal
+800-cycle timer period, so deadline qualification is explicitly withheld
+even though the observed code sequence agrees. Gate entry latencies
+166, 350, 206, 418, 178 and 192 cycles are distinct from model sample
+ordering. No physical SCK edge observation or hardware fidelity claim.
+[Exact receipt](../../database/source-revision-audits/len-envelope2-avr-holdout-503.json).

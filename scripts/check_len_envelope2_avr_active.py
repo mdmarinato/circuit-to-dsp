@@ -23,9 +23,13 @@ DRIVES=[(2000150,0,1),(2080450,1,1),(2160150,0,0),(2240450,1,0),(2400150,0,1),(2
 CODES=[m*1023//5000 for m in MILLIVOLTS]
 
 
-def measure_trace(raw,tables):
+def measure_trace(raw,tables,*,drives_expected=DRIVES,millivolts=MILLIVOLTS,curves=(0,1),details=False):
+    from collections import Counter
+    codes=[m*1023//5000 for m in millivolts]
+    phases=[Counter(),Counter()]
+    memories={}
     st=[ReferenceEnvelope(tables),ReferenceEnvelope(tables)]
-    for ch in (0,1):st[ch].controls(*CODES[ch*4:ch*4+4],ch)
+    for ch in (0,1):st[ch].controls(*codes[ch*4:ch*4+4],curves[ch])
     frames, wants, starts, ends, drives, gate_events, triggers, regs = [],[],[],[],[],[],[],[]
     active=gate=None
     trailing=None
@@ -33,6 +37,8 @@ def measure_trace(raw,tables):
         r=line.split(","); name=r[0]
         if name=="adc_trigger":triggers.append(tuple(map(int,r[1:])))
         elif name=="adc_register":regs.append(tuple(map(int,r[1:])))
+        elif name=="ram":
+            ch,*mem=map(int,r[1:]); memories[ch]=bytes(mem)
         elif name=="gate_drive":
             t,ch,g=map(int,r[1:]);drives.append((t,ch,g))
         elif name=="gate_isr":
@@ -51,7 +57,9 @@ def measure_trace(raw,tables):
             elif v==0 and active is not None:
                 got,want=frame(active,st)
                 frames.append(got);wants.append(want);ends.append(t)
-                for s in st:s.tick()
+                for ch,s in enumerate(st):
+                    phases[ch][s.phase]+=1
+                    s.tick()
                 active=None
             else:raise ValueError("Overlapping or unpaired timer ISR")
         elif name in ("spi","cs","ldac"):
@@ -60,20 +68,20 @@ def measure_trace(raw,tables):
                 raise ValueError("SPI outside selected inhibited DAC")
             if active is not None:
                 active.append((name,v))
-    if gate is not None or len(drives)!=len(DRIVES) or len(gate_events)!=len(DRIVES):
+    if gate is not None or len(drives)!=len(drives_expected) or len(gate_events)!=len(drives_expected):
         raise ValueError("Incomplete actual gate traces")
-    for (nom,ch,g),(t,c1,g1),(en,ex,c2,g2,idx) in zip(DRIVES,drives,gate_events):
+    for (nom,ch,g),(t,c1,g1),(en,ex,c2,g2,idx) in zip(drives_expected,drives,gate_events):
         if (ch,g)!=(c1,g1) or (ch,g)!=(c2,g2) or not nom<=t<=nom+3 or not t<=en<=ex:
             raise ValueError("Gate stimulus or actual ISR mismatch")
     if active is not None:
         got,want=frame(active,st)
         trailing={"SPI_words":list(got),"reference_words":list(want),"ISR_completed":False}
-    if (len(starts)!=len(frames)+1 or not trailing or len(triggers)<24
+    if (len(starts)!=len(frames)+(1 if trailing else 0) or (not details and not trailing) or len(triggers)<24
             or len(triggers)!=len(regs) or len(regs)%8 or regs[15][0]>=drives[0][0]):
         raise ValueError("Unexpected bounded trace population")
     for i,((t,c,s,m),(t2,c2,s2,v)) in enumerate(zip(triggers,regs)):
         n=i%8
-        if (c,s,m)!=(CHANNELS[n],SELECT[n],MILLIVOLTS[n]) or (c2,s2,v)!=(c,s,CODES[n]) or t2<t:
+        if (c,s,m)!=(CHANNELS[n],SELECT[n],millivolts[n]) or (c2,s2,v)!=(c,s,codes[n]) or t2<t:
             raise ValueError("Control values differ from independent bound input")
     mismatch=sum(g!=w for g,w in zip(frames,wants))
     if mismatch:raise ValueError("Complete SPI frames disagree with independent reference")
@@ -82,7 +90,7 @@ def measure_trace(raw,tables):
     if not shifted or not swapped:raise ValueError("Degenerate active trace negative controls")
     intervals=[b-a for a,b in zip(starts,starts[1:])]
     durations=[b-a for a,b in zip(starts,ends)]
-    return {"completed_frames":len(frames),"exact_lane_comparisons":len(frames)*2,
+    out={"completed_frames":len(frames),"exact_lane_comparisons":len(frames)*2,
             "active_frames":sum(bool((a&4095) or (b&4095)) for a,b in frames),
             "mismatched_frames":mismatch,"one_frame_shift_differences":shifted,
             "swapped_lane_differences":swapped,"trailing_bounded_frame":trailing,
@@ -91,6 +99,21 @@ def measure_trace(raw,tables):
             "actual_GATE_drive_to_ISR_entry_cycles":[e[0]-d[0] for e,d in zip(gate_events,drives)],
             "actual_gate_ISR_events":[list(e) for e in gate_events],
             "ADC_register_observations":len(regs),"actual_timer_start_events":len(starts)}
+    if details:
+        final=[]
+        for ch,s in enumerate(st):
+            mem=memories.get(ch,b"")
+            if len(mem)!=32:raise ValueError("Missing exact final RAM state")
+            vals=[int.from_bytes(mem[o:o+n],"little") for o,n in FIELDS]
+            if vals!=[s.a,s.d,s.s,s.r,int(s.log)]:
+                raise ValueError("Final AVR control RAM differs")
+            state=int.from_bytes(mem[16:18],"little")
+            out_value=int.from_bytes(mem[22:24],"little")
+            if state!=0 or out_value!=0 or s.phase!="off" or s.out!=0:
+                raise ValueError("Final actual/reference release not off")
+            final.append({"AVR_state":state,"AVR_output":out_value,"reference_state":s.phase,"reference_output":s.out})
+        out.update({"complete_reference_phase_counts":[dict(x) for x in phases],"final_state":final})
+    return out
 
 
 def frame(events,st):
