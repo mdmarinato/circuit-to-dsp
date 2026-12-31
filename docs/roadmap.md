@@ -94,7 +94,11 @@ retains 40/40 native waveform, implementation and nominal passes,
 four independent compiled-JS agreement refusals remain. The
 [preregistered high-precision attribution](evidence/native-js-roundoff-attribution-preregister-2026-12-31.md)
 separates rounded coefficient and recurrence error from candidate
-error on all four refusals and matched positive controls.
+error on all four refusals and matched positive controls. In the
+[measured attribution](evidence/native-js-roundoff-attribution-2026-12-31.md)
+the independent Decimal reference localizes the discrepancy to
+the original direct-form compiled JS recurrence, while the original
+refusals and threshold remain intact.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
