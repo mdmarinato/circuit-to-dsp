@@ -55,6 +55,7 @@ netlist-report: prepare-reference
 studio-import-check:
 	$(PYTHON) scripts/build_scoped_reference_downloads.py --check
 	$(PYTHON) scripts/build_scoped_attenuverter_downloads.py --check
+	$(PYTHON) scripts/build_scoped_bus_driver_downloads.py --check
 	$(PYTHON) scripts/build_scoped_attenuverter_kernels.py --check
 	$(PYTHON) scripts/build_scoped_attenuverter_runtime_evidence.py --check
 	$(PYTHON) scripts/build_scoped_adder_kernels.py --check

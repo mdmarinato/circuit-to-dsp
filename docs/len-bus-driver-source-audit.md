@@ -147,3 +147,10 @@ conditions have null gain and phase, not invented measurements. No
 executable or original CAD/vendor model included; trusted compiler admission
 is separate. Original power refusal and bus interaction/hardware limitations
 remain explicit.
+
+## Checkpoint 337
+
+Generate deterministic static metadata and a single 32-condition source-only ZIP
+for offline use, with actual SHA-256 and byte length in the inventory. The
+mandatory fast Studio check verifies reproduction from pinned receipts; no
+compiler or executable on the download path.
