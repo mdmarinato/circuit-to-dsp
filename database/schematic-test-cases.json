@@ -834,6 +834,52 @@
         "docs/len-mixer1-source-audit.md",
         "database/source-revision-audits/len-mixer1-intake-226.json"
       ]
+    },
+    {
+      "id": "len-popp-dual-attenuverter",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Dual Attenuverter",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Attenuverter/Attenuverter.kicad_sch",
+          "sha256": "ad6dd7ba74a6d26c11cef16fd6b546bcda097471831e09b2ff95f0d723d03b8d",
+          "selector": "Original root schematic"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Attenuverter/PanelPower.kicad_sch",
+          "sha256": "57a6043cda8a0fcc64ecf89cc7cd1231e359908287e0a0f2454bc627dd7b4cc7",
+          "selector": "Original reachable child schematic"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Attenuverter/Attenuverter.kicad_pcb",
+          "sha256": "85d87426a766ed11b8a1c09a65c8e1e2ba689bc653ff970f50ffa7be26563470",
+          "selector": "Same-revision board"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Attenuverter/Attenuverter.kicad_pro",
+          "sha256": "5f2ff072a57c2c1fb0e22a27b57a7433855c10c0213288d7def94264c62cc83f",
+          "selector": "Pinned project configuration"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Attenuverter/README.md",
+          "sha256": "fddb18fed27aa90b03fad10a3dd0687066932ee105d9898593b30b3e16ce1d52",
+          "selector": "Author module notes and CC BY 4.0 license"
+        }
+      ],
+      "application": "Two independent gain/offset channels with original normalling and output coupling; no mono substitute.",
+      "observed": "Exact two-sheet native KiCad hierarchy exported without diagnostic; 47 components, 32 nets, 160/160 declared unit contacts represented; A1 explicitly pinless. Original PCB comparison refuses 10 anonymous unassigned plated pads on RV1-RV4 and U3/U4. Do not infer their electrical/mechanical meaning or modify original. Logical source coverage only; no full source certification, playable model, or physical equivalence.",
+      "next_gate": "Exact DRC snapshot and original signal/pot/reference topology; separate unassigned plated pads and actual connector behavior before any playable or physical qualification.",
+      "reuse": "Len Popp CC BY 4.0 per pinned README. No original CAD or artwork redistributed.",
+      "repo_evidence": [
+        "docs/len-attenuverter-source-audit.md",
+        "database/source-revision-audits/len-attenuverter-intake-227.json"
+      ]
     }
   ]
 }
