@@ -65,3 +65,14 @@ with independent normal-group parallel resistance equations, maximum
 1.12e-16 V. Wrong channel-3 normal to ground rejected (0.961538 V
 error). No actual jack switching/contact resistance, opamp input load,
 JFET model, control circuit, DSP or hardware qualification.
+
+## Checkpoint 378
+
+Exact [TI SN74HCS74 product](https://www.ti.com/product/SN74HCS74)
+behavioral model SCEM774 downloaded from the manufacturer, archive and
+CIR member SHA-256 pinned, exact Data/CLK/CLR/PRE/Q/Q_N/VCC/GND interface.
+Original one-unit inverted-output-feedback 5 V toggle transient
+attempt in ngspice refused: isolated worker returned nonzero because
+the requested trace was absent. Do not infer the specific cause from
+that diagnostic alone. No invented replacement, translation,
+redistribution of vendor model, toggle timing or complete-device claim.
