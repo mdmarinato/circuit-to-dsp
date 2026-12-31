@@ -29,6 +29,8 @@ class CapturePlan:
     voltage_limits: dict
     sha256: str
     model: object = ATTENUVERTER
+    version: int = 1
+    frozen_artifacts: dict | None = None
 
 
 def decimal(value):
@@ -60,10 +62,19 @@ def load_plan(raw, model=ATTENUVERTER):
     require(model in MODELS, "Unsupported scoped model.")
     require(isinstance(raw, bytes) and 0 < len(raw) <= PLAN_BYTES, "Require bounded plan bytes.")
     data = json.loads(raw, object_pairs_hook=no_duplicate_keys, parse_float=Decimal)
-    keys(data, {"version", "kind", "model_sha256", "sample_rate_hz", "frames",
-                "input_channels", "output_channels", "voltage_semantics", "window", "criteria"}, "capture plan")
-    require(type(data["version"]) is int and data["version"] == 1 and data["kind"] == model.plan_kind,
-            "Unexpected capture plan schema or kind.")
+    require(isinstance(data, dict) and type(data.get("version")) is int and data["version"] in (1, 2),
+            "Unexpected capture plan version.")
+    fields = {"version", "kind", "model_sha256", "sample_rate_hz", "frames",
+              "input_channels", "output_channels", "voltage_semantics", "window", "criteria"}
+    if data["version"] == 2:
+        fields.add("frozen_artifacts")
+    keys(data, fields, "capture plan")
+    require(data["kind"] == model.plan_kind, "Unexpected capture plan schema or kind.")
+    frozen = data.get("frozen_artifacts")
+    if data["version"] == 2:
+        keys(frozen, {"as_built_sha256", "calibration_sha256", "setup_sha256"}, "frozen artifacts")
+        require(all(isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v) for v in frozen.values()) and
+                len(set(frozen.values())) == 3, "Require distinct exact frozen artifact hashes.")
     model_sha = data["model_sha256"]
     require(isinstance(model_sha, str) and re.fullmatch("[a-f0-9]{64}", model_sha) and
             model_sha == digest(model.identity_bytes()), "Exact declared model differs.")
@@ -86,7 +97,7 @@ def load_plan(raw, model=ATTENUVERTER):
     values = criteria_values(data["criteria"], model)
     return CapturePlan(model_sha, frames, window, data["criteria"], values[CLOCK],
                        dict(zip(model.output_channels, (values[k] for k in voltage_names(model)))),
-                       digest(raw), model)
+                       digest(raw), model, data["version"], frozen)
 
 
 def bind_criteria(plan, criteria, uncertainties):
