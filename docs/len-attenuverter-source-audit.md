@@ -79,3 +79,9 @@ Separate fixed-25 C diagnostic selects exact original IF resistance and removes 
 Literal 4.7 kΩ reference feeds, two fixed-temperature normalized reference instances and two original 100 kΩ offset pots loaded by ideal 200 kΩ summing resistors. All 24 isolated operating-point attempts (four resistance-fraction pairs, +/-12 and diagnostic +/-15 V, three TOL corners) reached the preset 5 s timeout. Zero observed voltages or currents, no KCL verdict; no input-normal loading or original reference qualification. Timeouts are limits of this experiment, not proof there is no solution.
 
 [Loaded reference refusal receipt](../database/source-revision-audits/len-attenuverter-reference-loaded-239.json).
+
+## Checkpoint 240
+
+Actual causal JS/native 48 kHz host with 8x interpolation, compiled signal kernel and decimation, all 48 fixed rail/gain/normal combinations, 96 basis inputs and 1,536 frequency/output observations. Each implementation passes 526/528 active observations against the original 0.001 dB/0.05-degree limit in both absolute delay-aligned and wire-relative comparisons. Two retained phase refusals at 20 kHz (max 0.050881 degrees) are mask [true,false,false], fractions [0.1,0.9], driver 1 to output 2, both rails. All 1,008 idle observations pass. Actual independent wire latency 64 samples, JS partition difference zero, max JS/native impulse error 7.09e-8 V, not bit identity. Fixed ideal reference and AC-deviation signal path only; no reference/DC/LED/dynamic contact or plugin/hardware qualification.
+
+[Actual causal-host receipt](../database/source-revision-audits/len-attenuverter-causal-host-240.json).
