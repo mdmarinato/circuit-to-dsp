@@ -77,3 +77,18 @@ ahead of the series resistor changes the response by about
 boundary, not an actual fitted device, current-limit or
 load stability certification, and not a full manufacturer
 circuit or DSP export.
+
+## Checkpoint 653: candidate summer optional-capacitor sensitivity
+
+[Diagnostic](../../scripts/check_cgs304_summer_tl072.py)
+and [receipt](../../database/source-revision-audits/cgs304-summer-tl072-653.json)
+apply the same generic isolated standard summer conditions
+to the pinned translated TI TL072 family model. 204/288
+AC cases meet the stipulated 0.1 dB/2° or separate absolute
+null limit; 36/36 cancellation cases meet the null limit.
+The 84 refusals are 28 each at 20, 40 and 60 kHz and remain
+explicit. The two optional-population alternatives differ
+by 0.5003 V/V at 20 kHz for the same unit-input excitation;
+the source cannot be treated as a single response until
+the fitted optional part is established. No actual TL072
+grade, populated circuit or complete DSP is qualified.
