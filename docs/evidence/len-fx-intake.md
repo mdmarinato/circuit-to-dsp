@@ -159,3 +159,23 @@ cases inside that interval agree within 50 mV (maximum approved
 error <3 mV). Actual output impedance, real chip operation and
 internal DSP are not qualified. No invented negative-feedback
 resistor, replacement or physical claim.
+
+## Conditional wet-stage AC and common-mode refusals (checkpoint 556)
+
+[Diagnostic](../../scripts/check_len_fx_wet_ac.py) and
+[receipt](../../database/source-revision-audits/len-fx-wet-ac-556.json).
+Keep the exact wet network and translated TI TL074 macro. Zero
+external Thevenin resistance remains excluded before AC because of
+CP555's DC-feedback boundary. At four declared finite resistance
+cases (10–10000 Ω), apply four independent small-signal port drives
+(positive, negative, opposite, common mode) at nine frequencies from
+20 Hz to 60 kHz. Compare the complex wet output to an independent
+five-node ideal nodal system; 108/108 nonzero targets pass the
+unchanged 0.1 dB/2° limits (worst 0.09059 dB and 1.176°).
+Only 11/36 common-mode zero targets pass the separately declared
+1 µV absolute limit: 25 refusals remain, largest actual residual
+58.53 µV. Moving R12/R14 directly to the op-amp inversion node
+would change a conditional 1 kHz differential response by 0.35136 V,
+so such a conventionalized topology is detectable and not assumed.
+Neither the forced port resistance nor the measured response is
+the original Accu-Bell DSP or its actual common-mode rejection.
