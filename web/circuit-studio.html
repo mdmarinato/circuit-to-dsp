@@ -1064,7 +1064,13 @@ function drawPartKey(){
 }
 function draw(){layout();drawPartKey();let s='<defs><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M30 470H970" fill="none" stroke="var(--ground)" stroke-width="2"/><text class="nt" x="500" y="506">GROUND · 0 V</text>';
  C.forEach((c,k)=>{const col='--part-'+c.k;
-  if(c.k=='O'){const q=[c.o,c.a,c.b].map(n=>pos[n]),mx=(q[0].x+q[1].x+q[2].x)/3,my=(q[0].y+q[1].y+q[2].y)/3;
+  if(c.k=='O'){
+   // Ground is a rail, not a positioned probe node. Route an explicit ground
+   // terminal to that rail without adding a node or changing the netlist.
+   const terminals=[c.o,c.a,c.b],live=terminals.filter(n=>n!==0).map(n=>pos[n]);
+   if(!live.length||live.some(p=>!p))throw Error('Missing op-amp terminal layout');
+   const ground={x:live.reduce((sum,p)=>sum+p.x,0)/live.length,y:470};
+   const q=terminals.map(n=>n===0?ground:pos[n]),mx=(q[0].x+q[1].x+q[2].x)/3,my=(q[0].y+q[1].y+q[2].y)/3;
    s+=`<g class="comp" data-c="${c.n}"><path class="base" d="M${q[0].x} ${q[0].y}L${mx} ${my}L${q[1].x} ${q[1].y}M${mx} ${my}L${q[2].x} ${q[2].y}"/><path d="M${mx-18} ${my-18}L${mx+22} ${my}L${mx-18} ${my+18}Z" fill="none" stroke="var(--part-O)" stroke-width="3.5" filter="url(#g)"/><text x="${mx}" y="${my+34}">${c.n}</text></g>`;return}
   const {path,x,y,angle}=branchGeometry(c);
   const symbol=`<g transform="translate(${x} ${y}) rotate(${angle})" class="symbol" aria-hidden="true">
