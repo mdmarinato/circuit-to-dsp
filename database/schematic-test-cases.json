@@ -1468,8 +1468,8 @@
         }
       ],
       "application": "Dual ADSR firmware-aware envelope source with two gate paths, selectable curve and optional bus normalization; not a guessed analog-only substitute.",
-      "observed": "Exact pinned original native root plus two reachable children, PCB/project, README/BOM/PDF, sketch, both runtime headers and lookup generator verified by Git blob and SHA-256. 69 components, 53 nets and all 228 declared electrical contacts represented in literal XML inventory; strict schematic and board refuse missing or duplicate declared unit pins. Four anonymous NPTH and sixteen anonymous plated pot pads. Original DRC exit 5: 84 general violations (79 warnings and five errors), 19 unconnected errors, 88 schematic parity warnings, six original ignored checks. Sketch requires external SPI/Arduino runtime; original software license notice observed, no AVR compile/emulation. Exact original lookup generation matched 3330 entries; complete literal ledger and 19 mating pairs, six unresolved BOM value/part-code conflicts. Nine actual extracted host ADSR scenarios matched independent fixed-width reference 146572/146572 values. Exact host DAC/interrupt logic matched 146572 SPI words with B then A, CS/LDAC and pre-increment order checked; no physical bus timing, AVR equivalence, analog stage or whole-circuit qualification. Primary manufacturer nominal coding confirms divergent resistance and capacitance labels, installed values unresolved. Exact host mux/task and 4096 LED mappings matched. Separate alternative output networks: six strict synthetic high-gain cases refused, conditioning sweep retains them; actual translated TL072 192/192 AC and 49152 ideal DAC-code DC observations, 1008 conditional host-SPI-to-ideal-DAC transient comparisons passed scoped limits. No physical DAC, AVR timing, exact packaged amplifier or whole board qualified.",
-      "next_gate": "Resolve installed part choices and original PCB refusals using source or measured evidence; actual AVR execution, DG413 and gate-input/diode behavior, DAC and analog hardware validation remain required.",
+      "observed": "Exact pinned original native root plus two reachable children, PCB/project, README/BOM/PDF, sketch, both runtime headers and lookup generator verified by Git blob and SHA-256. 69 components, 53 nets and all 228 declared electrical contacts represented in literal XML inventory; strict schematic and board refuse missing or duplicate declared unit pins. Four anonymous NPTH and sixteen anonymous plated pot pads. Original DRC exit 5: 84 general violations (79 warnings and five errors), 19 unconnected errors, 88 schematic parity warnings, six original ignored checks. Sketch requires external SPI/Arduino runtime; original software license notice observed. Exact original lookup generation matched 3330 entries; complete literal ledger and 19 mating pairs, six unresolved BOM value/part-code conflicts. Nine actual extracted host ADSR scenarios matched independent fixed-width reference 146572/146572 values. Exact host DAC/interrupt logic matched 146572 SPI words with B then A, CS/LDAC and pre-increment order checked; no physical bus timing, analog stage or whole-circuit qualification from that host trace. Primary manufacturer nominal coding confirms divergent resistance and capacitance labels, installed values unresolved. Exact host mux/task and 4096 LED mappings matched. Separate alternative output networks: six strict synthetic high-gain cases refused, conditioning sweep retains them; actual translated TL072 192/192 AC and 49152 ideal DAC-code DC observations, 1008 conditional host-SPI-to-ideal-DAC transient comparisons passed scoped limits. The historical AVR reconstruction (Arduino AVR Boards 1.8.3 and GCC 7.3) generates repeat-identical loadable HEX; author binary unknown. Pinned simavr actual idle and mux/control RAM observations, 9980 and 9982 exact active SPI lane comparisons in distinct fixed-control scenarios, plus 5000 dynamic SPI and 90000 entry/exit RAM scalar comparisons against independent reference. One 868-cycle ISR exceeds the nominal 800-cycle timer interval, and actual pending callbacks overlap timer and gate ISRs; no deadline qualification. Observed nonuniform LDAC callbacks drive a conditional ideal DAC and isolated translated TL072: 9612 mid-interval comparisons passed the prior 30 mV limit, worst error 2.035 mV. No physical DAC, actual electrical timing, exact packaged amplifier or whole board qualified.",
+      "next_gate": "Resolve installed part choices and original PCB refusals using source or measured evidence; actual installed firmware identity, DG413 and gate-input/diode behavior, physical DAC and analog hardware validation, and deadline qualification remain required.",
       "reuse": "Len Popp CC BY 4.0 per pinned module README and permissive notice in original firmware. No original CAD, firmware, artwork or model redistributed.",
       "repo_evidence": [
         "docs/evidence/len-envelope2-intake.md",
@@ -1485,7 +1485,15 @@
         "database/source-revision-audits/len-envelope2-mux-tasks-461.json",
         "database/source-revision-audits/len-envelope2-tl072-output-462.json",
         "database/source-revision-audits/len-envelope2-output-dc-463.json",
-        "database/source-revision-audits/len-envelope2-code-to-output-464.json"
+        "database/source-revision-audits/len-envelope2-code-to-output-464.json",
+        "database/source-revision-audits/len-envelope2-avr-build-499.json",
+        "database/source-revision-audits/len-envelope2-avr-idle-500.json",
+        "database/source-revision-audits/len-envelope2-avr-mux-501.json",
+        "database/source-revision-audits/len-envelope2-avr-active-502.json",
+        "database/source-revision-audits/len-envelope2-avr-holdout-503.json",
+        "database/source-revision-audits/len-envelope2-avr-deadline-504.json",
+        "database/source-revision-audits/len-envelope2-avr-dynamic-505.json",
+        "database/source-revision-audits/len-envelope2-avr-to-output-506.json"
       ]
     },
     {
@@ -1622,6 +1630,596 @@
         "database/source-revision-audits/len-vca4-output-holdout-495.json",
         "database/source-revision-audits/len-vca4-output-transient-496.json",
         "database/source-revision-audits/len-vca4-nominal-boundary-bridge-497.json"
+      ]
+    },
+    {
+      "id": "len-popp-vco2131",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp SSI2131 Analog VCO",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/README.md",
+          "sha256": "de88ebd92ce0c0a4411718fbe5c33be7a285040fa18285d0b9f50afb789aa48a",
+          "selector": "Author module notes and old middle-board refusal"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/calibration.md",
+          "sha256": "c17a047e5cd1762f07bed0d2aebf7738a9f4520fce70b13b9a051fa84edb7b5b",
+          "selector": "Author calibration procedure; not independently measured"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/Panel.kicad_sch",
+          "sha256": "77d8748e909322a8a2d8eea8f72f5896b7b7b3ed828d77874068790d056215ff",
+          "selector": "Original panel child schematic"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/Power.kicad_sch",
+          "sha256": "c06a653974e4cc120ae3a2b94a76dd77400ab72008b8b8e0ff60b5b82fe35264",
+          "selector": "Original power child schematic"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/VCO-2131.kicad_sch",
+          "sha256": "c57a6b9f2e9040a4cf3d2f4cd73c71ba1933d53bf348cc0cb4d8edd7a9fdc651",
+          "selector": "Original root schematic"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/VCO-2131.kicad_pcb",
+          "sha256": "808703d9cd2d56d4df69a41bded883b32372f2d86cd4854c6c46d1c41b6275e1",
+          "selector": "Original same-revision PCB"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/VCO-2131.kicad_pro",
+          "sha256": "6ca11eaa964223f945689d0ba01c2554b46f59956625c9e93690e5d7ab4b3d6f",
+          "selector": "Original project configuration"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/schematic.pdf",
+          "sha256": "48205202b3c7ec92a9dab850f9e9ca5161c0ebf7809355c52cdb5d052a0b1bf6",
+          "selector": "Author schematic PDF"
+        }
+      ],
+      "application": "Source-backed analog VCO with saw, triangle, pulse and sub-oscillator outputs; pitch, FM, PWM and sync paths. No invented oscillator core.",
+      "observed": "Nine exact original assets pinned by Git blob and SHA-256; three reachable schematic sheets, 111 components, 87 nets and 360/360 declared electrical contacts in literal XML. Strict schematic and PCB matching refuse missing or duplicate declared unit pins. Four anonymous NPTH and eleven anonymous plated pads remain. The author warns that an older middle board has a nonworking sub-oscillator; README 10-octave description and author calibration observation of nine octaves are not independent physical evidence. Original DRC exit 5: 125 general, 30 unconnected, 208 parity, six ignored checks; two actual GND jack thermal errors J4.S and J8.S remain. All 360 numbered contacts reconcile across 87 PCB/schematic net partitions, 100 renamed labels and 14 repeated same-net U8 DIP/SOIC breakout pads; 106 parity warning subjects map to the 100 original differing contact identities. Source R29 270R display versus 470R part code unresolved; primary SSI2131 pin table and manufacturer application limits bound, exact chip model not obtained. Isolated forced TL074 original output stages 1212/1212 DC and 96/96 audio-band AC observations passed; 24 separate 40/60 kHz phase refusals retained. Forced exponential-input ground-referenced pitch control network 168/168 voltage/current observations pass, HF tracking branch omitted. Exact TI LM4040C25 models encrypted; unchanged SN74HCS74 behavioral model execution refused under native and PSpice simulator modes. No full oscillator, actual reference, suboscillator, hardware or playback qualification.",
+      "next_gate": "Resolve installed component choices and original thermal/copper refusals with source or measured evidence. Exact SSI2131 behavior, HF tracking, actual reference, soft-sync/PWM and suboscillator electrical behavior, calibration and assembled circuit remain unverified.",
+      "reuse": "Len Popp CC BY 4.0 per pinned module README; no original CAD, artwork or model redistributed.",
+      "repo_evidence": [
+        "docs/evidence/len-vco2131-intake.md",
+        "database/source-revision-audits/len-vco2131-intake-508.json",
+        "database/source-revision-audits/len-vco2131-drc-509.json",
+        "database/source-revision-audits/len-vco2131-topology-510.json",
+        "database/source-revision-audits/len-vco2131-parts-511.json",
+        "database/source-revision-audits/len-vco2131-board-partition-512.json",
+        "database/source-revision-audits/len-vco2131-drc-attribution-513.json",
+        "database/source-revision-audits/len-vco2131-output-dc-514.json",
+        "database/source-revision-audits/len-vco2131-output-ac-515.json",
+        "database/source-revision-audits/len-vco2131-pitch-current-516.json",
+        "database/source-revision-audits/len-vco2131-vendor-availability-517.json"
+      ]
+    },
+    {
+      "id": "len-popp-vcf4p",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp SSI2140 Four-Pole VCF",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/README.md",
+          "sha256": "1128d02d2509639a7b3fe7b60e7ad4406d61f9ad7fa4a27148e6cd4bc8f1876c",
+          "selector": "Author notes and adjustment alternatives"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/PanelPower.kicad_sch",
+          "sha256": "a602edaccb74615a1d159a8cf0fe80d9c5ba75514ac6549af99d8fd6dc9ff128",
+          "selector": "Original reachable panel/power child"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/VCF-4P.kicad_sch",
+          "sha256": "fde3f6c821a4822288122b077bb081b6cba156943ccb2ed5376d75bd2fdaa8a7",
+          "selector": "Original root schematic"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/VCF-4P.kicad_pcb",
+          "sha256": "47bca103a500ea8047ddd74a108450acccf5fb63dd2c52d61f2f8a3731d5c104",
+          "selector": "Original same-revision PCB"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/VCF-4P.kicad_pro",
+          "sha256": "269075fd9b22b128f271040b22e2eae50a941ae6ce418fc581d1460ef7cee93b",
+          "selector": "Original electrical project configuration"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/schematic.pdf",
+          "sha256": "dc9bd7b21700bf490d21c517bf9f5dfa3dc17e0178768eead15973c78971d79d",
+          "selector": "Author schematic PDF"
+        }
+      ],
+      "application": "Original four-pole SSI2140 low-pass filter with cutoff and resonance CV, optional Eurorack bus CV normalization and source-stated self-oscillation; not substituted with a generic low-pass.",
+      "observed": "Seven exact original assets pinned by Git blob and SHA-256, two reachable native sheets, 74 components, 48 nets and 198/198 declared electrical contacts in literal fresh XML. Strict schematic and PCB comparison refuse missing or duplicate declared unit pins. Four anonymous NPTH and eight anonymous plated pads retained. Author reports potential R31 variation for scaling, RV9/RV10 trim or 4.7 kΩ fixed alternatives and filter capacitor material choices, not verified installed values. Separate mechanical front-panel project excluded from electrical dependency closure. Original DRC exit 5: 72 general warnings, 8 unconnected and 133 parity warnings, 70 exact net conflicts attributed to literal contacts. 194 common numbered PCB contacts across 48 bijective groups (four source contacts of explicitly excluded C12/C13 decouplers remain absent). Source pin table and primary SSI2140 application limits reviewed; no fitted chip model. Forced translated TL072 output 303 DC observations passed; 21/30 AC observations passed, all nine 20/40/60 kHz phase-limit refusals retained. The exact input schematic has no explicit DC return after C7; original isolated translated input follower failed centered DC in all three cases, while a separate non-source return control passed (not a source repair). Passive forced input network 72 observations passed; translated cutoff/Q control 120 observations agree linearly, only 12/24 cases also satisfy nominal chip port ranges. Conditional fixed documented gm and Q equation diagnostics produced 120 and 600 exact AC comparisons, with nine conditional unstable cases refused before AC. These are ideal equations, not actual SSI2140 or physical self-oscillation evidence. Exact upstream R31 revision c8e5acb intentionally changed 47 kΩ to 33 kΩ for better frequency-CV tracking. Parent/current schematic, PCB and BOM agree; isolated historical resistor comparison is conditional, not measured tracking.",
+      "next_gate": "Resolve the original input bias return and explicitly board-excluded decouplers with source or installed measurements. Exact SSI2140 behavior, actual control/temperature calibration, nonlinear resonance/overload, copper and assembled physical circuit remain unqualified.",
+      "reuse": "Len Popp CC BY 4.0 per pinned module README; no original CAD, artwork or model redistributed.",
+      "repo_evidence": [
+        "docs/evidence/len-vcf4p-intake.md",
+        "database/source-revision-audits/len-vcf4p-intake-519.json",
+        "database/source-revision-audits/len-vcf4p-drc-520.json",
+        "database/source-revision-audits/len-vcf4p-topology-521.json",
+        "database/source-revision-audits/len-vcf4p-parts-522.json",
+        "database/source-revision-audits/len-vcf4p-board-partition-523.json",
+        "database/source-revision-audits/len-vcf4p-drc-attribution-524.json",
+        "database/source-revision-audits/len-vcf4p-output-525.json",
+        "database/source-revision-audits/len-vcf4p-input-bias-526.json",
+        "database/source-revision-audits/len-vcf4p-passive-cells-527.json",
+        "database/source-revision-audits/len-vcf4p-control-528.json",
+        "database/source-revision-audits/len-vcf4p-ideal-gm-529.json",
+        "database/source-revision-audits/len-vcf4p-ideal-q-530.json",
+        "database/source-revision-audits/len-vcf4p-r31-history-532.json"
+      ]
+    },
+    {
+      "id": "len-popp-noise-sh",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Noise / Sample & Hold",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "legacy_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH.sch",
+          "sha256": "f17ceee7c550d6df975272053c2ac446f7e8e6620efba1b9f9c755ce101ace68",
+          "selector": "Original legacy root"
+        },
+        {
+          "format": "legacy_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Main.sch",
+          "sha256": "903ca269eaaa1803a04dad7076e5157e4b57ac75aec9bd61f03e84ae81ea7f76",
+          "selector": "Original main child"
+        },
+        {
+          "format": "legacy_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/PanelMisc.sch",
+          "sha256": "96d586d2ee53699270771a3c65b28836dc93ada6f226c1d42b930d5a495ea4f9",
+          "selector": "Original panel/power child"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH.lib",
+          "sha256": "7c965ff6b8639b081680a7673fcfb3ae8aee8355bc3ac725919004f50cc979f6",
+          "selector": "Original local legacy symbol definitions"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH.dcm",
+          "sha256": "3edaf78b25030c04a69963a154a9b5ce1c45ff102dafa2dd42228ecf049608b3",
+          "selector": "Original library metadata"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH.pro",
+          "sha256": "a4cbdd3071246d47c0c0541b34579691771a9ef34d2dd68db2253bcbc7d35378",
+          "selector": "Original legacy project"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH.kicad_pcb",
+          "sha256": "9d838341e6b229423c2627f5a94a26f619cf8f0f54a7181baa88bd303ae3d839",
+          "selector": "Original placement guide only, not complete fabricated board"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH-BOM.csv",
+          "sha256": "1e3fd990fa80be1b17bfe182d5a9b5beafd8973b634404d6121bbc481cbd6e74",
+          "selector": "Original BOM"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/sym-lib-table",
+          "sha256": "55702fffc9ae60b17107843e0e9f9b8e06a5dd474458e3c2396bc2bb63efb0fa",
+          "selector": "Original symbol library references"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/fp-lib-table",
+          "sha256": "bf5217c2d31b46fc2b0fdd562ae6d9395b08abf805c7911f651d7375aa39570b",
+          "selector": "Original footprint library references"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/README.md",
+          "sha256": "a82842a0abb30fa65253e4eaf37246e6007c1f34f98f7b23622194c558ff642a",
+          "selector": "Author notes and explicit CC BY-SA 4.0"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/schematic.pdf",
+          "sha256": "cbee28fef1c2ea7568ef9c4dfd6d8b5719afa956d6b7bfb608af711ea9bb4578",
+          "selector": "Original schematic PDF"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/layout-guide.pdf",
+          "sha256": "9661aff473d02637768125a31add8046e564888601a88404e26fe923349600fe",
+          "selector": "Original layout guide"
+        }
+      ],
+      "application": "Original legacy noise, internal/external sample and hold trigger and variable slew module; not synthesized noise or guessed hold circuit.",
+      "observed": "Thirteen pinned original assets and 3 literal reachable legacy sheets. 123 component-unit declarations, 71 non-power references, 29 local symbol definitions; six external power-symbol references are not author-pinned. KiCad 10.0.8 exact-source export exits 0 but has zero components, nets and contacts; same exact local-library cache alias control also emits empty netlist. Both are refused. Author explicitly identifies PCB as placement guide on external Delptronics boards, not complete fabricated board. Version-matched legacy symbol geometry identifies all 281 literal pin declarations; independent explicit wire route reconstruction gives 78 partitions, 17 explicit no-connects and no missing numbered board contacts. Original placement-guide pad metadata matches 75/78 partitions but three panel jack tips disagree: J9.10 maps to J8.T in schematic and J6.T in guide; J9.15 to J6.T vs J7.T; J9.20 to J7.T vs J8.T. All three source routes witnessed by literal wire endpoints. BOM has 68/71 refs with 68 exact values; three construction-set connectors omitted. Conditional same-number header mapping shows divergent trigger/hold/noise jack roles. Forced white/pink linear transfer 270/270; actual translated TL072 378/540 with 162 high-frequency phase refusals. Fixed-resistance slew 288/288 conditional; translated TL074 530/576 with 46 slew refusals, including direct ideal-short capacitor load. Exact primary InterFET J309 reference corners 72/72 DC, 72/72 small forced acquisition and 36/36 anchored off-state feedthrough, all 108 native transient observations replayed exactly without unlisted SciPy. Original timing RC phases 14/14 conditional, no actual ICM7556 device model. External manufacturer board guide not obtained; no physical mapping or noise generator claim.",
+      "next_gate": "Resolve original schematic/placement-guide jack disagreement, external Delptronics controls/mating and legacy original CAD toolchain. Validate actual trigger, stochastic source, installed devices, supply and physical measurements; retain all phase/slew refusals and conditional substage boundaries.",
+      "reuse": "Item-specific Len Popp CC BY-SA 4.0 per original README; original artifacts not redistributed.",
+      "repo_evidence": [
+        "docs/evidence/len-noise-sh-intake.md",
+        "database/source-revision-audits/len-noise-sh-intake-533.json",
+        "database/source-revision-audits/len-noise-sh-literal-pins-534.json",
+        "database/source-revision-audits/len-noise-sh-wire-graph-535.json",
+        "database/source-revision-audits/len-noise-sh-board-partition-536.json",
+        "database/source-revision-audits/len-noise-sh-forced-signal-538.json",
+        "database/source-revision-audits/len-noise-sh-tl072-signal-539.json",
+        "database/source-revision-audits/len-noise-sh-header-boundary-540.json",
+        "database/source-revision-audits/len-noise-sh-slew-541.json",
+        "database/source-revision-audits/len-noise-sh-tl074-slew-542.json",
+        "database/source-revision-audits/len-noise-sh-j309-543.json",
+        "database/source-revision-audits/len-noise-sh-j309-acquire-544.json",
+        "database/source-revision-audits/len-noise-sh-j309-hold-545.json",
+        "database/source-revision-audits/len-noise-sh-j309-base-deps-546.json",
+        "database/source-revision-audits/len-noise-sh-timer-rc-547.json"
+      ]
+    },
+    {
+      "id": "len-popp-fx",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Digital Effects / Accu-Bell ABE-01",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/README.md",
+          "sha256": "7f36c0af83e682b7e7b77dd351d0c1db1136a83841f50c9fd667de02ceae3478",
+          "selector": "Author effect and mechanical notes, explicit CC BY 4.0"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/FX.kicad_sch",
+          "sha256": "3f7a4f8147f459e26062132d54cc77c01c3bce3935480e4d8cce018e27653222",
+          "selector": "Original root schematic"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/PanelPower.kicad_sch",
+          "sha256": "63f83da9b5d39f413b1e32db4e9d0b1ec1894c26c77b6fb458074547232ccec8",
+          "selector": "Original reachable control and power sheet"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/FX.kicad_pcb",
+          "sha256": "4de73a6824cfae36efdfcd07e6ac278475cc520731139970c0478583622be84d",
+          "selector": "Original same-revision PCB"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/FX.kicad_pro",
+          "sha256": "6cefdbf465aeffa86bbea29dcba7c8a0bc8dcb3a18e235809a0218b33f481c9b",
+          "selector": "Original project configuration"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/FX-BOM.csv",
+          "sha256": "5473e9ac54056c6dfa49178262372441f0ac6214289dc3cdfa82966fabba488e",
+          "selector": "Original BOM, external ABE-01 part"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/schematic.pdf",
+          "sha256": "79703983662fba50313308b43f28c45e8301830e795fc5388a22ca82724af564",
+          "selector": "Original schematic PDF"
+        }
+      ],
+      "application": "Original effects module, external Accu-Bell Effector; author describes stereo chorus/reverb and mono echo on both outputs.",
+      "observed": "Seven exact original assets, 2 reachable sheets, 66 components, 42 nets, 206 unit-declared and observed numbered contacts. Strict native schematic and PCB comparison refuse missing or duplicate unit pins; six pinless inventory refs, four board-excluded, two anonymous NPTH and eight anonymous plated pads. ABE-01 has thirteen declared terminals including +8V, input, five controls, VPOT and two differential output pairs; reviewed source contains no internal DSP implementation. Author notes mechanical socket-fit alternative. Exact PCB common contact partition is bijective over all 42 groups (193 contacts); 13 A1 padless external module terminals map by literal net to J9. Native DRC 76 warnings, 15 unconnected, 115 parity; 14 cross-outline anchors, GND unresolved; no copper waiver. Primary onsemi identifies literal BOM MC7805ACTG as 5 V whereas source LM7808/+8V is nominal 8 V; installed regulator unknown. Exact U3 wet feedback routes through external minus port, ideal forced-port DC guard 5 refusals, 3 finite resistance overdrive refusals; 108/108 nonzero conditional AC pass, 25 common-mode refusals. TL072 input/dry 234/243; ideal dual mix 1620/1620, translated TL074 1484/1620 with 136 high-frequency refusals. Forced passive controls 240/240 scalar comparisons; tap/optional diode jumper 16/24 eligible cases pass, 8 forced-drop guard refusals. Original ABE PDF returned 403, external algorithms not inferred.",
+      "next_gate": "Resolve actual installed regulator, ABE documentation and port impedance/bias/algorithm behavior, physical socket/mating and DRC. Preserve literal wet topology and all conditional phase/common-mode/tap refusals; no guessed effects or physical equivalence.",
+      "reuse": "Len Popp CC BY 4.0 per item README; no original CAD, artwork or external DSP implementation redistributed.",
+      "repo_evidence": [
+        "docs/evidence/len-fx-intake.md",
+        "database/source-revision-audits/len-fx-intake-549.json",
+        "database/source-revision-audits/len-fx-board-partition-550.json",
+        "database/source-revision-audits/len-fx-drc-551.json",
+        "database/source-revision-audits/len-fx-drc-attribution-552.json",
+        "database/source-revision-audits/len-fx-topology-553.json",
+        "database/source-revision-audits/len-fx-regulator-evidence-554.json",
+        "database/source-revision-audits/len-fx-wet-dc-555.json",
+        "database/source-revision-audits/len-fx-wet-ac-556.json",
+        "database/source-revision-audits/len-fx-input-ac-557.json",
+        "database/source-revision-audits/len-fx-mix-ideal-558.json",
+        "database/source-revision-audits/len-fx-mix-tl074-559.json",
+        "database/source-revision-audits/len-fx-controls-560.json",
+        "database/source-revision-audits/len-fx-tap-boundary-561.json"
+      ]
+    },
+    {
+      "id": "len-popp-digilfo",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Voltage-Controlled Digital LFO",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/README.md",
+          "sha256": "c9d1023377c3bb257576b214e6fc7242ad3198a9f08fb195e59282248bf9815b",
+          "selector": "Original README.md"
+        },
+        {
+          "format": "legacy_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.sch",
+          "sha256": "b67bc8e90d08d579cc9ff42626b2d4eb9910085db6aed0fe0b237e6bc17e5b5c",
+          "selector": "Original LFO-DigiVC.sch"
+        },
+        {
+          "format": "legacy_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/Main.sch",
+          "sha256": "6e0fb66ad6aa931f47caa4f4021691156880f79153b47aa76ea16db02b270c2e",
+          "selector": "Original Main.sch"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.lib",
+          "sha256": "aa568dd3c7edb8d45359aac5880ccac63f36ccfb531ea8503e0ca9d1a2b0c71d",
+          "selector": "Original LFO-DigiVC.lib"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.dcm",
+          "sha256": "3edaf78b25030c04a69963a154a9b5ce1c45ff102dafa2dd42228ecf049608b3",
+          "selector": "Original LFO-DigiVC.dcm"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.pro",
+          "sha256": "5eb1fb22a7bfa129e7c593d7a0a7bafed33a82229a0725ab0e98719928219d83",
+          "selector": "Original LFO-DigiVC.pro"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.kicad_pcb",
+          "sha256": "f78e8462394ee39499e1d56d20334a4e18d72fe8a7ee3699a8efcba0ee8fc3d2",
+          "selector": "Original LFO-DigiVC.kicad_pcb"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC-BOM.csv",
+          "sha256": "c45958f02018ea617799fa16ad2d1450c9fbf0023a0c42600773ef7bc167d2c0",
+          "selector": "Original LFO-DigiVC-BOM.csv"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/fp-lib-table",
+          "sha256": "d605ba25b00d21477cfbfe7f6de1c2799be4a2dc0157a6d551c3b7ddbf1d2c0d",
+          "selector": "Original fp-lib-table"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/sym-lib-table",
+          "sha256": "b773d8abbd552ceb3dba2b5538fff85b8122c21f20aaefd6b985752b6fce4899",
+          "selector": "Original sym-lib-table"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/schematic.pdf",
+          "sha256": "eb31ad875c81add630f28f1179c8cadb21e52a9f16f60a7089645d94feffef20",
+          "selector": "Original schematic.pdf"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/layout-guide.pdf",
+          "sha256": "2750107bbb0667ce245d3cb692c956d8451f5d7a180a16485fadcf2bb4857a65",
+          "selector": "Original layout-guide.pdf"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/DigiLFO/DigiLFO.ino",
+          "sha256": "d69803e6fb1fe029e6efb4f2b946cfd2962120e0d79c2924833f885f4bbb7b75",
+          "selector": "Original firmware/DigiLFO/DigiLFO.ino"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/DigiLFO/TimedTask.h",
+          "sha256": "027797d9eb80f652d5612efb032317f67c91b39ddd6a9cef3235320decd454dc",
+          "selector": "Original firmware/DigiLFO/TimedTask.h"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/DigiLFO/numtables.h",
+          "sha256": "5fafbfeee4c55933abcbcde3506448d1b8a15d47e51a163188835a499847c0dd",
+          "selector": "Original firmware/DigiLFO/numtables.h"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/MakeLookupTables/MakeLookupTables.cpp",
+          "sha256": "73c953118fef40ea2c60c961a467aceaa2b5b757fedf9087b3bd547ea7b0bcb6",
+          "selector": "Original firmware/MakeLookupTables/MakeLookupTables.cpp"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/MakeLookupTables/MakeLookupTables.h",
+          "sha256": "759ad5ffd36d7f171b524b1fd4aa906c1804a939d5388c2139a347c621268bd4",
+          "selector": "Original firmware/MakeLookupTables/MakeLookupTables.h"
+        }
+      ],
+      "application": "Original ATmega328P voltage-controlled digital LFO with three simultaneous switchable waveform outputs, not reconstructed firmware.",
+      "observed": "Seventeen pinned source/firmware assets, two legacy sheets, 110 component-unit declarations (63 non-power and 47 power), 58 distinct non-power reference strings. Two unannotated 100N C? symbols with different original stamps; no invented annotations. Two external DAC symbol references MCP4821/MCP4822 not author-library pinned. Original KiCad10.0.8 exact export and exact cache alias both exit 0 but emit zero components, nets and contacts; both refused. Author describes external Delptronics placement guide and Arduino IDE1.8.18; original MIT-style firmware/generator source available. Official version-matched DAC aliases, 279 literal pin declarations, 85 wire groups; original guide 222 common contacts across 84 bijective groups, unique conditional stamp candidate match 232/85 but no original annotation edits. Original generator reproduces all 1384 table integers; unchanged historical AVR build repeats identical loadable HEX. Actual simavr three-word sequence 7473 frames, 22419 exact words/7473 LED values; long both-mode full phase wrap 157446 exact words, dynamic ADC/range/wave 19473 words. Primary nominal DAC code equation bound, actual analog loading unverified. Exact original three-lane conditional TL074 DC 180/180; LFO-rate AC 180/180, 117 wideband refusals; exact emulator latch nominal-voltage analog replay 1440/1440 within 30 mV. No installed physical MCS, actual DAC wave or complete physical equivalence.",
+      "next_gate": "Resolve original unannotated source and legacy CAD toolchain, verify external MCS assembly, actual ADC calibration/regulator/DAC voltage and hardware clocks; original firmware execution and conditional analog evidence remain separate from physical equivalence. Keep wideband refusals.",
+      "reuse": "Item design Len Popp CC BY 4.0; original sketch, task header and generator implementation separately state MIT-style permissions. No original artifacts redistributed.",
+      "repo_evidence": [
+        "docs/evidence/len-digilfo-intake.md",
+        "database/source-revision-audits/len-digilfo-intake-563.json",
+        "database/source-revision-audits/len-digilfo-literal-pins-564.json",
+        "database/source-revision-audits/len-digilfo-wire-graph-565.json",
+        "database/source-revision-audits/len-digilfo-board-partition-566.json",
+        "database/source-revision-audits/len-digilfo-table-generator-567.json",
+        "database/source-revision-audits/len-digilfo-avr-build-568.json",
+        "database/source-revision-audits/len-digilfo-avr-frames-569.json",
+        "database/source-revision-audits/len-digilfo-avr-words-570.json",
+        "database/source-revision-audits/len-digilfo-avr-rollover-571.json",
+        "database/source-revision-audits/len-digilfo-avr-dynamic-572.json",
+        "database/source-revision-audits/len-digilfo-analog-topology-573.json",
+        "database/source-revision-audits/len-digilfo-dac-codes-574.json",
+        "database/source-revision-audits/len-digilfo-output-dc-575.json",
+        "database/source-revision-audits/len-digilfo-output-ac-576.json",
+        "database/source-revision-audits/len-digilfo-dac-to-output-577.json"
+      ]
+    },
+    {
+      "id": "len-popp-wavefolder-v1",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Simple Wavefolder v1 (historical two-channel)",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/README.md",
+          "sha256": "f7da3685b8bd9252014d8e136e935f6d1a1efdbce9119bf7f0d7ceff0aefee65",
+          "selector": "Original historical README.md"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/Wavefolder-BOM.csv",
+          "sha256": "dbf0b1a29b5a12f8afe2bb9f2d5c1cb60d0d4e6d70519c2d8ce4f357406d426a",
+          "selector": "Original historical Wavefolder-BOM.csv"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/Wavefolder.kicad_pcb",
+          "sha256": "8f5813da612cbcdcaa004dd3b1877709a3c2b6fb186aeca3f06a1c58c332290b",
+          "selector": "Original historical Wavefolder.kicad_pcb"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/Wavefolder.kicad_pro",
+          "sha256": "b28515e3c08950ccf40dd9b648db84488cce82a0b860f8782a609f7fc1a4eba4",
+          "selector": "Original historical Wavefolder.kicad_pro"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/Wavefolder.kicad_sch",
+          "sha256": "6a90f05f6581ebb048c7dcf5e700b8c0ed4d14274867659c6c9d469601db4399",
+          "selector": "Original historical Wavefolder.kicad_sch"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/layout-guide.pdf",
+          "sha256": "34fc3f0df0ebc78786dcb93b3841fcb2a3ef3e1c5f65db610be43fa1abdd51ad",
+          "selector": "Original historical layout-guide.pdf"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/schematic.pdf",
+          "sha256": "e05e40c9bb48a011e382477e55a2cadfb3ee48af2b7c844f4c907e1f2a487f19",
+          "selector": "Original historical schematic.pdf"
+        }
+      ],
+      "application": "Original two separate folding channels and first-output/second-input normal, input attenuators; not the later V2.",
+      "observed": "Historical V1 independently pinned, not substituted for V2. Seven original assets; one flat sheet, 62 components, 77 nets, 206 contacts all unit-declared; 103 placed symbols, no unresolved annotation. Flat strict schematic inventory succeeds, strict board refuses Anonymous electrical board pad (four anonymous plated pads on RV6/RV8). H1 construction-set board excluded; author PCB is a guide for external Delptronics assembly. All 206 common board contacts and 77 groups correspond, 116 pair-label aliases, native DRC exit 5 with 19 unconnected and 176 parity warnings; actual external mating unresolved. Exact four PNP/NPN pairs and original resistor paths retained; packaged transistor models not obtained in historical search. Conditional translated input 270/270 AC, collector DC 12/14 with two overdrive refusals, interstage and final AC each 40/72 with 64 high-frequency AC refusals total. 432 conditional normal/plug observations and 150 passive emitter KCL observations pass. No nonlinear model or physical equivalence.",
+      "next_gate": "Obtain exact packaged transistor models or measured as-built current/voltage and folding reference; verify actual header/jack contact, board construction and physical capture before complete folding or DSP promotion.",
+      "reuse": "Item-specific CC BY 4.0; original CAD and artwork not redistributed.",
+      "repo_evidence": [
+        "docs/evidence/len-wavefolder-v1-intake.md",
+        "database/source-revision-audits/len-wavefolder-v1-intake-579.json",
+        "database/source-revision-audits/len-wavefolder-v1-bjt-evidence-584.json",
+        "database/source-revision-audits/len-wavefolder-v1-board-580.json",
+        "database/source-revision-audits/len-wavefolder-v1-collector-dc-586.json",
+        "database/source-revision-audits/len-wavefolder-v1-drc-581.json",
+        "database/source-revision-audits/len-wavefolder-v1-drc-attribution-582.json",
+        "database/source-revision-audits/len-wavefolder-v1-emitter-590.json",
+        "database/source-revision-audits/len-wavefolder-v1-input-585.json",
+        "database/source-revision-audits/len-wavefolder-v1-interstage-587.json",
+        "database/source-revision-audits/len-wavefolder-v1-normals-589.json",
+        "database/source-revision-audits/len-wavefolder-v1-output-588.json",
+        "database/source-revision-audits/len-wavefolder-v1-topology-583.json"
+      ]
+    },
+    {
+      "id": "ss-scanner-r2",
+      "source_id": "super-synthesis",
+      "title": "SCANNER revision 2 (four-channel CV scanner)",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/README.md",
+          "sha256": "dbf939f3ab56530f294809c5b8628ff82728e0cd8f7bb26f9e06b449c5464927",
+          "selector": "Original ROOT-README.md"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/README.md",
+          "sha256": "b73b49967df23d9fa4b02aa2ef76d7831ee2740d893edc7149ab190437d20f7a",
+          "selector": "Original PRODUCTION-README.md"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/SCANNER_REV2_SCHEMATIC.pdf",
+          "sha256": "d855c897e776f7e40f426f7e235337da8842ff862929d08db3b24612b353c609",
+          "selector": "Original SCANNER_REV2_SCHEMATIC.pdf"
+        },
+        {
+          "format": "diptrace_schematic",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/diptrace/scanner_rev2.dch",
+          "sha256": "868cc45571adf4a29ab131ad771dd348d9ffd40b5a1279c461348791fd0c7706",
+          "selector": "Original diptrace/scanner_rev2.dch"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/diptrace/scanner_rev2.dip",
+          "sha256": "d42050728c8cf8eb24f267166574807e194e86a454d267638330b9ba774f8edd",
+          "selector": "Original diptrace/scanner_rev2.dip"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/diptrace/scanner_rev2_panel.dip",
+          "sha256": "75e3eb31d50354d50f191b69e2fe369c160877a9a1c0914dbee49fe44cd68da6",
+          "selector": "Original diptrace/scanner_rev2_panel.dip"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/jlcpcb/scanner_REV2_JLCBOM.csv",
+          "sha256": "b0db624e2f7320955c0a165b74106b3ee4eaefe0a5d6994bd1036aaf290b4f59",
+          "selector": "Original jlcpcb/scanner_REV2_JLCBOM.csv"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/jlcpcb/scanner_REV2_JLCXY.csv",
+          "sha256": "0fa6c9cc4c6b97f3785f66a3d01f4bf39aca88d2e96141aef70a816622e4e107",
+          "selector": "Original jlcpcb/scanner_REV2_JLCXY.csv"
+        },
+        {
+          "format": "archive",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/jlcpcb/scanner_REV2_gerber.zip",
+          "sha256": "1ea768b4706655c53d9fc4fd05f6b17c986da0351d68b8eb5c5982b941bbf8e9",
+          "selector": "Original jlcpcb/scanner_REV2_gerber.zip"
+        }
+      ],
+      "application": "Four-way crossfader CV control, not an actual audio VCA.",
+      "observed": "Nine exact author assets at pinned revision, CC0 explicit in both README files. Native DipTrace schematic intake/convert 415; two-page vector PDF review needs_review on both pages, graph/convert 422. Full authoritative pin/net export not available. All 98 BOM/placement identities match, 86 bottom/12 top within the board outline. Manual PDF review: 26 root and 18 per instance, 261 visible numbered contacts including explicit NC; five even J2 pins not shown, physical channel suffix mapping unknown. R1 crossfades two summing inputs; R24 goes to J4 normal, not tip. Conditional translated TL072 family DC 60/81 with 21 overdrive refusals; offset ladder 18/18 (144 observations); conditional translated TL074 A/C 24/48 with 24 overdrive refusals. No actual diode or grade model, no hardware/DSP promotion.",
+      "next_gate": "Obtain native DipTrace authoritative pin/net export including unshown pins and physical instance mapping, actual diode and op-amp grade data, verify jack contacts, routed continuity, complete CV cascade, and physical measurements before playable DSP.",
+      "reuse": "Author project CC0 at pinned revision; third-party model/datasheet rights separate.",
+      "repo_evidence": [
+        "docs/evidence/super-scanner-r2-intake.md",
+        "database/source-revision-audits/super-scanner-intake-592.json",
+        "database/source-revision-audits/super-scanner-manufacturing-593.json",
+        "database/source-revision-audits/super-scanner-visual-ledger-594.json",
+        "database/source-revision-audits/super-scanner-cv-dc-595.json",
+        "database/source-revision-audits/super-scanner-offsets-596.json",
+        "database/source-revision-audits/super-scanner-channel-597.json"
       ]
     }
   ]

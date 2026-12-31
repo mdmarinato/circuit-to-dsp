@@ -110,3 +110,182 @@ complete board, installed parts or physical qualification.
 [CP462 translated AC](../../database/source-revision-audits/len-envelope2-tl072-output-462.json),
 [CP463 code grid](../../database/source-revision-audits/len-envelope2-output-dc-463.json),
 [CP464 conditional chain](../../database/source-revision-audits/len-envelope2-code-to-output-464.json).
+
+### Historical AVR compile-only reconstruction (checkpoint 499)
+
+The pinned original README specifies Arduino IDE 1.8.18. The official
+[1.8.18 bundled manifest](https://raw.githubusercontent.com/arduino/Arduino/1.8.18/hardware/package_index_bundled.json)
+binds AVR Boards 1.8.3 and avr-gcc 7.3.0-atmel3.6.1-arduino7 for Linux;
+the author's [programming guide](https://lenp.net/synth/firmware-programming)
+allows an ATmega328P Uno or Duemilanove/Diecimila. This is one documented
+Uno/16 MHz reconstruction, not the author's exact installed dependency
+receipt or binary. The diagnostic
+[`check_len_envelope2_avr_build.py`](../../scripts/check_len_envelope2_avr_build.py)
+verifies the original source and official archive hashes before replaying
+the selected core's build recipes with the original sketch unchanged
+(`-include Arduino.h` replaces the IDE include injection). It is not an
+execution of the original Arduino IDE's preprocessor.
+
+Two isolated builds generated identical loadable Intel HEX bytes
+(SHA-256 `c9b20cbebb2ab322eae53c38df336833aa60d1fe45a068585f4ed29c717a2099`).
+The debug-bearing ELF hashes differ between builds and are recorded, not
+promised reproducible. Section sizes: 13,486 bytes text, 126 data, 274 BSS;
+13,612 bytes program storage and 400 bytes static RAM within Uno limits.
+The first exact ELF remains an external local artifact for a subsequent
+emulator diagnostic; no source or firmware binary is redistributed.
+The [compile-only receipt](../../database/source-revision-audits/len-envelope2-avr-build-499.json)
+does not certify timer or SPI timing, execution, physical fidelity, or
+whole-circuit DSP. No source catalog qualification changes.
+
+### Exact reconstructed AVR idle peripheral observations (checkpoint 500)
+
+The first CP499 ELF was loaded without editing firmware into simavr v1.8
+at its pinned revision, with 16 MHz clock and 5 V synthetic references,
+both gate pins low, both curve pins high, and fixed synthetic ADC values.
+The [probe](../../scripts/check_len_envelope2_avr_idle.py) refuses mismatched
+ELF and simulator library bytes. Two actual executions gave the same
+trace hash, not a physical acquisition. 1,991 complete idle Timer1 ISR frames
+produced 7,964 SPI bytes, always command word 0x9000 then 0x1000 with two CS
+assertions and LDAC held high until both commands completed. A startup
+pending event at cycle 3,246 preceded the first complete ISR at 7,561.
+
+SPCR 80, SPSR 1, TCCR1A 0, TCCR1B 9 and OCR1A 799 were observed. Thus
+the core configures nominal SPI clock 8 MHz (CPU/2, MSB-first, mode 0)
+rather than the requested 20 MHz. Timer1 compare callback intervals vary
+797–803 simulated cycles, mean exactly 800 cycles; pending-to-ISR latency
+0–100 cycles, idle ISR duration 260 cycles. These are emulator callback
+observations; neither physical SPI clock edges nor active envelope timing
+were measured. Replayed trace mutations of word order and timer compare
+were refused. The [receipt](../../database/source-revision-audits/len-envelope2-avr-idle-500.json)
+preserves the startup event and excludes physical or complete DSP
+qualification. Next: mux-aware control voltages and gate transitions
+against independent integer reference, after binding actual ADC codes.
+
+### Emulated shared ADC mux and actual parameter RAM (checkpoint 501)
+
+The [mux harness](../../scripts/check_len_envelope2_avr_mux.py) runs the
+same pinned ELF and simulator, with synthetic 5 V reference and separate
+ADC4/5 inputs selected by actual PB1 output. Three complete 50 ms control
+tasks, six mux transitions and 24 ADC register observations give
+lane 1 [20,40,204,409] and lane 2 [61,81,613,818] for attack, decay,
+sustain and release. The two curve pins are high/low respectively.
+The simulated ADC mapping truncates mV*1023/5000 in this scenario; this
+does not establish physical ADC accuracy or firmware read instant.
+
+Exact ELF symbol/size inspection (`avr-nm -S`, envelope1 0x800270,
+envelope2 0x800250, each 32 bytes) and `avr-objdump --dwarf=info`
+(`ADSREnvelope` members attack/decay/sustain/release/log offsets
+0/4/8/10/14) bind actual final RAM. The independent integer reference
+predicts [902416,412832,816,5294,0] and [245949,42159,2452,39,1];
+both match actual RAM, including constant input-pin identities and idle
+state. The actual alternate harness run swaps only the shared ADC4/5
+stimulus and produces different sustain/release parameters, refusing it
+as original routing. Two unmodified harness executions match exactly.
+The [receipt](../../database/source-revision-audits/len-envelope2-avr-mux-501.json)
+does not establish active ADSR frames, electrical CD4016 behavior,
+physical accuracy or whole-circuit DSP qualification.
+
+### Emulated active firmware SPI/reference comparison (checkpoint 502)
+
+The [active harness](../../scripts/check_len_envelope2_avr_active.py)
+applies six actual D2/D3 gate transitions after two complete control tasks
+with CP501's bound ADC stimuli. Linear and logarithmic lanes, overlapping
+gates, release, and lane-1 retrigger are exercised. Independent integer
+reference events are aligned to actual gate ISR completion and timer ISR
+output-before-increment ordering, not the ideal scheduled sample clock.
+
+Across 4,990 complete ISR frames, all 9,980 lane comparisons agree
+exactly; 2,498 frames have active output. Swapping the lanes changes
+2,498 frames; shifting reference by one timer frame changes 1,145.
+The fixed observation bound stops within an additional timer ISR:
+both SPI words 0x9000 and 0x19e4 match but this ISR is expressly excluded
+from the complete-frame count. Observed timer ISR entry intervals
+590–1,221 cycles and durations 260–754 cycles; gate drive-to-entry
+latencies 2, 191, 4, 494, 2 and 379 cycles. These emulator observations
+are separated from ideal timer period of 800 cycles; do not treat the
+callback trace as physical timing or evidence of a glitch-free DAC.
+32 ADC register events retain identical per-task input values. Two
+executions match byte for byte. The
+[receipt](../../database/source-revision-audits/len-envelope2-avr-active-502.json)
+does not qualify full release completion of both lanes, electrical
+SCK edges, physical DAC output or complete circuit DSP.
+
+### Disjoint AVR active holdout and full release endpoint (checkpoint 503)
+
+The [holdout](../../scripts/check_len_envelope2_avr_holdout.py) uses the
+same exact executable, different control voltages, reversed linear/log
+roles, and six disjoint gate edges. Both release tails finish. All 4,991
+complete frames / 9,982 lane values match the independent integer
+reference, including 640 active frames. Both exact AVR RAM states and
+outputs end at zero/off, matching the independent model. Reversed lanes
+change 640 frames, one-frame shift changes 308. The generalized parser
+also reproduced the CP502 receipt byte-for-byte.
+
+Timer ISR entry spacing ranges 691–910 emulated cycles; duration
+260–868 cycles. The observed 868-cycle duration exceeds the nominal
+800-cycle timer period, so deadline qualification is explicitly withheld
+even though the observed code sequence agrees. Gate entry latencies
+166, 350, 206, 418, 178 and 192 cycles are distinct from model sample
+ordering. No physical SCK edge observation or hardware fidelity claim.
+[Exact receipt](../../database/source-revision-audits/len-envelope2-avr-holdout-503.json).
+
+### Deadline refusal attribution on identical AVR holdout (checkpoint 504)
+
+A [single extra pending-IRQ observer](../../scripts/check_len_envelope2_avr_deadline.py)
+in the CP503 harness leaves its existing trace byte-identical after
+filtering the added observation lines. Two executions repeat exactly.
+There are 4,991 pending/start/end Timer1 callbacks after the startup
+pending event (cycle 3,246). 208 pending callbacks have nonzero delay to
+ISR entry, up to 110 cycles. One timer ISR at cycles 2,011,563–2,012,431
+lasts 868 cycles; next compare pending at 2,012,362 precedes its exit,
+and next ISR starts 75 cycles after pending. Two further pending
+callbacks overlap actual gate ISR execution (lane 0), with delays 110
+and 97 cycles. Equal callback counts do not prove absence of missed
+hardware interrupts; no physical timing or all-deadline qualification
+is asserted. The [receipt](../../database/source-revision-audits/len-envelope2-avr-deadline-504.json)
+retains the timing refusal without changing the sketch or relaxing
+the independent code-equality observations.
+
+### Sequential dynamic sustain control and exact RAM boundaries (checkpoint 505)
+
+The [dynamic probe](../../scripts/check_len_envelope2_avr_dynamic.py)
+changes only synthetic sustain stimuli at cycle 2,200,000: lane 1
+3,500→1,500 mV and lane 2 750→3,000 mV. Both lanes are in sustain
+while the subsequent 50 ms control task reads them in order. The exact
+AVR timer entry snapshots first show lane 1 changed at cycle 2,413,961
+(frame 517 of the compared window) and lane 2 at 2,415,561 (frame 519).
+The new independently calculated sustain codes are 1,224 and 2,452.
+
+In the bounded active window from cycle 2,000,000, 2,500 complete frames
+give 5,000 exact SPI lane comparisons and 10,000 exact entry/exit
+RAM state vectors (90,000 scalar field comparisons). The reference
+uses the bound control values at observed timer entry and the six
+actual gate ISR completions, never the measured phase, output or
+position as reference state. The simultaneous-update mutant differs
+in two frames. Four control tasks (32 ADC register observations)
+retain the expected mux routes and quantization. No torn sustain
+was observed at the compared boundaries; that does not certify all
+individual parameter writes as atomic. Two actual runs repeat exactly.
+[Exact receipt](../../database/source-revision-audits/len-envelope2-avr-dynamic-505.json).
+No physical hardware or full deadline equivalence claim.
+
+### Nonuniform emulated LDAC-to-isolated-output replay (checkpoint 506)
+
+The [replay](../../scripts/check_len_envelope2_avr_to_output.py) revalidates
+the exact CP503 full trace against its independent integer model, then
+uses observed LDAC callback times over frames 2,477–3,278 inclusive.
+The 802 latch events include idle guards, with intervals of 691–910
+cycles at the configured 16 MHz. The authored ideal DAC scale (1 mV/code)
+and 1 ns ramp remain a conditional excitation, not the electrical
+MCP4822 output or actual SCK/LDAC timing. Both conflicting RC value
+interpretations, three explicit loads and two lanes were simulated
+through the isolated translated TL072 at ±12 V. All 12 cases / 9,612
+mid-interval observations meet the existing 30 mV ideal-reference
+limit; worst observed output deviation 2.035 mV. Replacing actual
+nonuniform callback times with a uniform 50 µs grid changes the
+independent ideal response by up to 19.287 mV on the same sampling
+grid; this detects the timing assumption numerically, not a breach of
+the 30 mV acceptance limit. The independent nonuniform solution also
+reproduces the earlier uniform-grid analytical solver. [Receipt](../../database/source-revision-audits/len-envelope2-avr-to-output-506.json).
+No DAC electrical transfer, installed parts, deadlines or complete
+hardware/DSP qualification.

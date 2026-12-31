@@ -1,0 +1,101 @@
+{
+  "scope": "original_Wavefolder_v1_same_revision_DRC_diagnostic_only",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "result": {
+    "scope": "original_board_DRC_diagnostic_only",
+    "kicad_version": "10.0.8",
+    "exit_code": 5,
+    "groups": {
+      "violations": {
+        "count": 126,
+        "types": [
+          {
+            "type": "lib_footprint_issues",
+            "severity": "warning",
+            "count": 61
+          },
+          {
+            "type": "silk_edge_clearance",
+            "severity": "warning",
+            "count": 65
+          }
+        ]
+      },
+      "unconnected_items": {
+        "count": 19,
+        "types": [
+          {
+            "type": "unconnected_items",
+            "severity": "error",
+            "count": 19
+          }
+        ]
+      },
+      "schematic_parity": {
+        "count": 176,
+        "types": [
+          {
+            "type": "footprint_symbol_field_mismatch",
+            "severity": "warning",
+            "count": 60
+          },
+          {
+            "type": "net_conflict",
+            "severity": "warning",
+            "count": 116
+          }
+        ]
+      }
+    },
+    "ignored_checks": [
+      "courtyards_overlap",
+      "footprint_filters_mismatch",
+      "missing_courtyard",
+      "npth_inside_courtyard",
+      "pth_inside_courtyard",
+      "silk_over_copper",
+      "silk_overlap",
+      "track_dangling",
+      "track_not_centered_on_via",
+      "tuning_profile_track_geometries"
+    ],
+    "unconnected_reported_same_net_labels": [
+      "GND",
+      "GND",
+      "GND",
+      "GND",
+      "GND",
+      "Net-(J10-Pad10)",
+      "Net-(J10-Pad14)",
+      "Net-(J10-Pad15)",
+      "Net-(J10-Pad16)",
+      "Net-(J10-Pad17)",
+      "Net-(J10-Pad18)",
+      "Net-(J10-Pad19)",
+      "Net-(J10-Pad20)",
+      "Net-(J10-Pad4)",
+      "Net-(J10-Pad5)",
+      "Net-(J10-Pad6)",
+      "Net-(J10-Pad7)",
+      "Net-(J10-Pad8)",
+      "Net-(J10-Pad9)"
+    ],
+    "physical_fidelity": "not_run",
+    "copper_certified": false,
+    "source_sha256": {
+      "Wavefolder.kicad_pcb": "8f5813da612cbcdcaa004dd3b1877709a3c2b6fb186aeca3f06a1c58c332290b",
+      "Wavefolder.kicad_pro": "b28515e3c08950ccf40dd9b648db84488cce82a0b860f8782a609f7fc1a4eba4",
+      "Wavefolder.kicad_sch": "6a90f05f6581ebb048c7dcf5e700b8c0ed4d14274867659c6c9d469601db4399"
+    },
+    "native_dependencies": {
+      "scope": "literal_native_sheet_dependencies_only",
+      "reachable_file_count": 1,
+      "declared_sheet_instances": 1,
+      "source_certified": false
+    }
+  },
+  "source_certified": false,
+  "original_board_comparison_refusal": "Anonymous electrical board pad.",
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

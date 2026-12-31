@@ -1,0 +1,237 @@
+{
+  "scope": "pinned_original_AccuBell_FX_hierarchy_intake_not_certified",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "source_sha256": {
+    "README.md": "7f36c0af83e682b7e7b77dd351d0c1db1136a83841f50c9fd667de02ceae3478",
+    "FX.kicad_sch": "3f7a4f8147f459e26062132d54cc77c01c3bce3935480e4d8cce018e27653222",
+    "PanelPower.kicad_sch": "63f83da9b5d39f413b1e32db4e9d0b1ec1894c26c77b6fb458074547232ccec8",
+    "FX.kicad_pcb": "4de73a6824cfae36efdfcd07e6ac278475cc520731139970c0478583622be84d",
+    "FX.kicad_pro": "6cefdbf465aeffa86bbea29dcba7c8a0bc8dcb3a18e235809a0218b33f481c9b",
+    "FX-BOM.csv": "5473e9ac54056c6dfa49178262372441f0ac6214289dc3cdfa82966fabba488e",
+    "schematic.pdf": "79703983662fba50313308b43f28c45e8301830e795fc5388a22ca82724af564"
+  },
+  "source_git_blob_sha1": {
+    "README.md": "b9fe288717a2a16a0e38273ae22fb453927e4b68",
+    "FX.kicad_sch": "379212518eac01770c041b8f7216d65d0322a337",
+    "PanelPower.kicad_sch": "e8cd10102e6de4c7cef484a0d690d84572f175e3",
+    "FX.kicad_pcb": "c062eb7c55169fffd71b4ad8c13ab29b762ad96c",
+    "FX.kicad_pro": "a0383cd16b868db16d475110c57c75fa6b225937",
+    "FX-BOM.csv": "c327c054146d085712f4555965b8d7506ee2ebbe",
+    "schematic.pdf": "ef0bc67560bf70d11a1cab946a5068102c4e07d3"
+  },
+  "native_dependencies": {
+    "scope": "literal_native_sheet_dependencies_only",
+    "reachable_file_count": 2,
+    "declared_sheet_instances": 2,
+    "source_certified": false
+  },
+  "cad_export_diagnostic": "",
+  "review_XML_sha256": "871be796a316649acdfd0ed5b920173d46b4da942535b2bf3f9cc8701b32e2ff",
+  "literal_unique_contact_inventory": {
+    "components": 66,
+    "nets": 42,
+    "contacts": 206,
+    "declared_unit_contacts": 206,
+    "declared_missing_from_xml": [],
+    "observed_without_unit_declaration": [],
+    "explicitly_excluded_refs": [
+      "A2",
+      "H1",
+      "H3",
+      "H5"
+    ]
+  },
+  "pinless_components": [
+    {
+      "reference": "A2",
+      "value": "Cable_Eurorack_10",
+      "library": "-lmp-synth",
+      "part": "Cable_Eurorack_10",
+      "footprint": "-lmp-misc:NoFootprint",
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H1",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H2",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H3",
+      "value": "HW_Standoff_F-F_11mm_M3x0.50",
+      "library": "",
+      "part": "HW_Standoff_F-F_11mm_M3x0.50_1",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H4",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H5",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    }
+  ],
+  "strict_schematic": {
+    "status": "refused",
+    "reason": "Missing or duplicate declared unit pins."
+  },
+  "strict_board": {
+    "status": "refused",
+    "reason": "Missing or duplicate declared unit pins."
+  },
+  "anonymous_board_pads": {
+    "status": "observed",
+    "inventory": [
+      {
+        "reference": "H2",
+        "type": "np_thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "H4",
+        "type": "np_thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV1",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV1",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV2",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV2",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV3",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV3",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV4",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV4",
+        "type": "thru_hole",
+        "net_declaration": false
+      }
+    ]
+  },
+  "author_module_placement_alternative_unresolved": true,
+  "author_echo_mono_duplicated_to_stereo_outputs": true,
+  "external_ABE01_declared_terminals": [
+    {
+      "pin": 1,
+      "name": "VPOT_1",
+      "net": "ABE-VPOT"
+    },
+    {
+      "pin": 2,
+      "name": "CTL5_2",
+      "net": "ABE-CTL5"
+    },
+    {
+      "pin": 3,
+      "name": "CTL4_3",
+      "net": "ABE-CTL4"
+    },
+    {
+      "pin": 4,
+      "name": "CTL3_4",
+      "net": "ABE-CTL3"
+    },
+    {
+      "pin": 5,
+      "name": "CTL2_5",
+      "net": "ABE-CTL2"
+    },
+    {
+      "pin": 6,
+      "name": "CTL1_6",
+      "net": "ABE-CTL1"
+    },
+    {
+      "pin": 7,
+      "name": "OUT2-_7",
+      "net": "ABE-OUT2-"
+    },
+    {
+      "pin": 8,
+      "name": "OUT2+_8",
+      "net": "ABE-OUT2+"
+    },
+    {
+      "pin": 9,
+      "name": "OUT1+_9",
+      "net": "ABE-OUT1+"
+    },
+    {
+      "pin": 10,
+      "name": "OUT1-_10",
+      "net": "ABE-OUT1-"
+    },
+    {
+      "pin": 11,
+      "name": "IN_11",
+      "net": "ABE-IN"
+    },
+    {
+      "pin": 12,
+      "name": "GND_12",
+      "net": "GND"
+    },
+    {
+      "pin": 13,
+      "name": "VDD_13",
+      "net": "+8V"
+    }
+  ],
+  "external_DSP_implementation_available_in_reviewed_assets": false,
+  "mechanical_panel_separate_not_electrical_hierarchy": true,
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

@@ -3,12 +3,12 @@
 <title>Circuit2DSP · Source case catalog</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2;overflow-wrap:anywhere}*,*::before,*::after{box-sizing:border-box}body{width:100%;max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5;min-width:0}a{color:#8ed7df;overflow-wrap:anywhere;word-break:break-word}#catalog-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;min-width:0;max-width:100%;align-items:end}#catalog-filter p{grid-column:1/-1;margin:.25rem 0}label{display:flex;flex-direction:column;gap:.35rem;margin:0;min-width:0;max-width:100%}input,select,button{font:inherit;color:inherit;background:#243340;border:1px solid #8ba0ad;border-radius:.3rem;padding:.4rem;width:100%;min-width:0;max-width:100%}[hidden]{display:none!important}main,section,details,summary,nav,ul,li,p,h1,h2,h3{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}nav li{flex:0 1 auto;min-width:0;max-width:100%}code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}@media(max-width:600px){body{padding:.85rem}#catalog-filter{grid-template-columns:minmax(0,1fr)}nav ul{gap:.45rem .85rem}}</style></head><body>
 <a href="circuit-studio.html">Circuit library / Studio</a><h1>Registered source case catalog</h1>
-<p id="catalog-totals"><strong>40 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
+<p id="catalog-totals"><strong>47 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
 <p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>
 <nav aria-label="Case status"><ul>
 <li><a href="#known_profile">Known scoped profile: 8</a></li>
 <li><a href="#observed_review">Observed, review required: 9</a></li>
-<li><a href="#observed_blocked">Observed, blocked: 21</a></li>
+<li><a href="#observed_blocked">Observed, blocked: 28</a></li>
 <li><a href="#planned">Planned: 2</a></li>
 </ul></nav>
 <div id="catalog-filter" hidden role="group" aria-label="Filter registered cases">
@@ -481,7 +481,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (21)</h2>
+<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (28)</h2>
 <details id="case-bmc055-vcf" data-state="observed_blocked" data-source="barton"><summary>BMC055 Sallen-Key VCF</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Filter VCF candidate, not the authored ideal Sallen-Key.</p>
@@ -974,8 +974,8 @@
 <details id="case-len-popp-envelope2" data-state="observed_blocked" data-source="len-popp-synth"><summary>Len Popp Dual Envelope Generator (Envelope2)</summary>
 <p><strong>Registered source:</strong> Len Popp Synth · previously audited passive attenuator</p>
 <p><strong>Scope:</strong> Dual ADSR firmware-aware envelope source with two gate paths, selectable curve and optional bus normalization; not a guessed analog-only substitute.</p>
-<p><strong>Observed evidence:</strong> Exact pinned original native root plus two reachable children, PCB/project, README/BOM/PDF, sketch, both runtime headers and lookup generator verified by Git blob and SHA-256. 69 components, 53 nets and all 228 declared electrical contacts represented in literal XML inventory; strict schematic and board refuse missing or duplicate declared unit pins. Four anonymous NPTH and sixteen anonymous plated pot pads. Original DRC exit 5: 84 general violations (79 warnings and five errors), 19 unconnected errors, 88 schematic parity warnings, six original ignored checks. Sketch requires external SPI/Arduino runtime; original software license notice observed, no AVR compile/emulation. Exact original lookup generation matched 3330 entries; complete literal ledger and 19 mating pairs, six unresolved BOM value/part-code conflicts. Nine actual extracted host ADSR scenarios matched independent fixed-width reference 146572/146572 values. Exact host DAC/interrupt logic matched 146572 SPI words with B then A, CS/LDAC and pre-increment order checked; no physical bus timing, AVR equivalence, analog stage or whole-circuit qualification. Primary manufacturer nominal coding confirms divergent resistance and capacitance labels, installed values unresolved. Exact host mux/task and 4096 LED mappings matched. Separate alternative output networks: six strict synthetic high-gain cases refused, conditioning sweep retains them; actual translated TL072 192/192 AC and 49152 ideal DAC-code DC observations, 1008 conditional host-SPI-to-ideal-DAC transient comparisons passed scoped limits. No physical DAC, AVR timing, exact packaged amplifier or whole board qualified.</p>
-<p><strong>Remaining gate:</strong> Resolve installed part choices and original PCB refusals using source or measured evidence; actual AVR execution, DG413 and gate-input/diode behavior, DAC and analog hardware validation remain required.</p>
+<p><strong>Observed evidence:</strong> Exact pinned original native root plus two reachable children, PCB/project, README/BOM/PDF, sketch, both runtime headers and lookup generator verified by Git blob and SHA-256. 69 components, 53 nets and all 228 declared electrical contacts represented in literal XML inventory; strict schematic and board refuse missing or duplicate declared unit pins. Four anonymous NPTH and sixteen anonymous plated pot pads. Original DRC exit 5: 84 general violations (79 warnings and five errors), 19 unconnected errors, 88 schematic parity warnings, six original ignored checks. Sketch requires external SPI/Arduino runtime; original software license notice observed. Exact original lookup generation matched 3330 entries; complete literal ledger and 19 mating pairs, six unresolved BOM value/part-code conflicts. Nine actual extracted host ADSR scenarios matched independent fixed-width reference 146572/146572 values. Exact host DAC/interrupt logic matched 146572 SPI words with B then A, CS/LDAC and pre-increment order checked; no physical bus timing, analog stage or whole-circuit qualification from that host trace. Primary manufacturer nominal coding confirms divergent resistance and capacitance labels, installed values unresolved. Exact host mux/task and 4096 LED mappings matched. Separate alternative output networks: six strict synthetic high-gain cases refused, conditioning sweep retains them; actual translated TL072 192/192 AC and 49152 ideal DAC-code DC observations, 1008 conditional host-SPI-to-ideal-DAC transient comparisons passed scoped limits. The historical AVR reconstruction (Arduino AVR Boards 1.8.3 and GCC 7.3) generates repeat-identical loadable HEX; author binary unknown. Pinned simavr actual idle and mux/control RAM observations, 9980 and 9982 exact active SPI lane comparisons in distinct fixed-control scenarios, plus 5000 dynamic SPI and 90000 entry/exit RAM scalar comparisons against independent reference. One 868-cycle ISR exceeds the nominal 800-cycle timer interval, and actual pending callbacks overlap timer and gate ISRs; no deadline qualification. Observed nonuniform LDAC callbacks drive a conditional ideal DAC and isolated translated TL072: 9612 mid-interval comparisons passed the prior 30 mV limit, worst error 2.035 mV. No physical DAC, actual electrical timing, exact packaged amplifier or whole board qualified.</p>
+<p><strong>Remaining gate:</strong> Resolve installed part choices and original PCB refusals using source or measured evidence; actual installed firmware identity, DG413 and gate-input/diode behavior, physical DAC and analog hardware validation, and deadline qualification remain required.</p>
 <p><strong>Reuse:</strong> Len Popp CC BY 4.0 per pinned module README and permissive notice in original firmware. No original CAD, firmware, artwork or model redistributed.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/Envelope2.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original root schematic</a>
@@ -1027,6 +1027,14 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-envelope2-tl072-output-462.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-envelope2-tl072-output-462.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-envelope2-output-dc-463.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-envelope2-output-dc-463.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-envelope2-code-to-output-464.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-envelope2-code-to-output-464.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-envelope2-avr-build-499.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-envelope2-avr-build-499.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-envelope2-avr-idle-500.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-envelope2-avr-idle-500.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-envelope2-avr-mux-501.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-envelope2-avr-mux-501.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-envelope2-avr-active-502.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-envelope2-avr-active-502.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-envelope2-avr-holdout-503.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-envelope2-avr-holdout-503.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-envelope2-avr-deadline-504.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-envelope2-avr-deadline-504.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-envelope2-avr-dynamic-505.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-envelope2-avr-dynamic-505.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-envelope2-avr-to-output-506.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-envelope2-avr-to-output-506.json</a></li>
 </ul>
 </details>
 <details id="case-len-popp-vcf-sv" data-state="observed_blocked" data-source="len-popp-synth"><summary>Len Popp CEM3320 State-Variable VCF</summary>
@@ -1118,6 +1126,374 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vca4-output-holdout-495.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vca4-output-holdout-495.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vca4-output-transient-496.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vca4-output-transient-496.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vca4-nominal-boundary-bridge-497.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vca4-nominal-boundary-bridge-497.json</a></li>
+</ul>
+</details>
+<details id="case-len-popp-vco2131" data-state="observed_blocked" data-source="len-popp-synth"><summary>Len Popp SSI2131 Analog VCO</summary>
+<p><strong>Registered source:</strong> Len Popp Synth · previously audited passive attenuator</p>
+<p><strong>Scope:</strong> Source-backed analog VCO with saw, triangle, pulse and sub-oscillator outputs; pitch, FM, PWM and sync paths. No invented oscillator core.</p>
+<p><strong>Observed evidence:</strong> Nine exact original assets pinned by Git blob and SHA-256; three reachable schematic sheets, 111 components, 87 nets and 360/360 declared electrical contacts in literal XML. Strict schematic and PCB matching refuse missing or duplicate declared unit pins. Four anonymous NPTH and eleven anonymous plated pads remain. The author warns that an older middle board has a nonworking sub-oscillator; README 10-octave description and author calibration observation of nine octaves are not independent physical evidence. Original DRC exit 5: 125 general, 30 unconnected, 208 parity, six ignored checks; two actual GND jack thermal errors J4.S and J8.S remain. All 360 numbered contacts reconcile across 87 PCB/schematic net partitions, 100 renamed labels and 14 repeated same-net U8 DIP/SOIC breakout pads; 106 parity warning subjects map to the 100 original differing contact identities. Source R29 270R display versus 470R part code unresolved; primary SSI2131 pin table and manufacturer application limits bound, exact chip model not obtained. Isolated forced TL074 original output stages 1212/1212 DC and 96/96 audio-band AC observations passed; 24 separate 40/60 kHz phase refusals retained. Forced exponential-input ground-referenced pitch control network 168/168 voltage/current observations pass, HF tracking branch omitted. Exact TI LM4040C25 models encrypted; unchanged SN74HCS74 behavioral model execution refused under native and PSpice simulator modes. No full oscillator, actual reference, suboscillator, hardware or playback qualification.</p>
+<p><strong>Remaining gate:</strong> Resolve installed component choices and original thermal/copper refusals with source or measured evidence. Exact SSI2131 behavior, HF tracking, actual reference, soft-sync/PWM and suboscillator electrical behavior, calibration and assembled circuit remain unverified.</p>
+<p><strong>Reuse:</strong> Len Popp CC BY 4.0 per pinned module README; no original CAD, artwork or model redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/README.md" rel="noopener noreferrer" target="_blank">project_page · Author module notes and old middle-board refusal</a>
+<br><small>SHA-256 <code>de88ebd92ce0c0a4411718fbe5c33be7a285040fa18285d0b9f50afb789aa48a</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/calibration.md" rel="noopener noreferrer" target="_blank">project_page · Author calibration procedure; not independently measured</a>
+<br><small>SHA-256 <code>c17a047e5cd1762f07bed0d2aebf7738a9f4520fce70b13b9a051fa84edb7b5b</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/Panel.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original panel child schematic</a>
+<br><small>SHA-256 <code>77d8748e909322a8a2d8eea8f72f5896b7b7b3ed828d77874068790d056215ff</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/Power.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original power child schematic</a>
+<br><small>SHA-256 <code>c06a653974e4cc120ae3a2b94a76dd77400ab72008b8b8e0ff60b5b82fe35264</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/VCO-2131.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original root schematic</a>
+<br><small>SHA-256 <code>c57a6b9f2e9040a4cf3d2f4cd73c71ba1933d53bf348cc0cb4d8edd7a9fdc651</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/VCO-2131.kicad_pcb" rel="noopener noreferrer" target="_blank">cad_project · Original same-revision PCB</a>
+<br><small>SHA-256 <code>808703d9cd2d56d4df69a41bded883b32372f2d86cd4854c6c46d1c41b6275e1</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/VCO-2131.kicad_pro" rel="noopener noreferrer" target="_blank">cad_project · Original project configuration</a>
+<br><small>SHA-256 <code>6ca11eaa964223f945689d0ba01c2554b46f59956625c9e93690e5d7ab4b3d6f</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/schematic.pdf" rel="noopener noreferrer" target="_blank">pdf · Author schematic PDF</a>
+<br><small>SHA-256 <code>48205202b3c7ec92a9dab850f9e9ca5161c0ebf7809355c52cdb5d052a0b1bf6</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/len-vco2131-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/len-vco2131-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vco2131-intake-508.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vco2131-intake-508.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vco2131-drc-509.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vco2131-drc-509.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vco2131-topology-510.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vco2131-topology-510.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vco2131-parts-511.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vco2131-parts-511.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vco2131-board-partition-512.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vco2131-board-partition-512.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vco2131-drc-attribution-513.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vco2131-drc-attribution-513.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vco2131-output-dc-514.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vco2131-output-dc-514.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vco2131-output-ac-515.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vco2131-output-ac-515.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vco2131-pitch-current-516.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vco2131-pitch-current-516.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vco2131-vendor-availability-517.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vco2131-vendor-availability-517.json</a></li>
+</ul>
+</details>
+<details id="case-len-popp-vcf4p" data-state="observed_blocked" data-source="len-popp-synth"><summary>Len Popp SSI2140 Four-Pole VCF</summary>
+<p><strong>Registered source:</strong> Len Popp Synth · previously audited passive attenuator</p>
+<p><strong>Scope:</strong> Original four-pole SSI2140 low-pass filter with cutoff and resonance CV, optional Eurorack bus CV normalization and source-stated self-oscillation; not substituted with a generic low-pass.</p>
+<p><strong>Observed evidence:</strong> Seven exact original assets pinned by Git blob and SHA-256, two reachable native sheets, 74 components, 48 nets and 198/198 declared electrical contacts in literal fresh XML. Strict schematic and PCB comparison refuse missing or duplicate declared unit pins. Four anonymous NPTH and eight anonymous plated pads retained. Author reports potential R31 variation for scaling, RV9/RV10 trim or 4.7 kΩ fixed alternatives and filter capacitor material choices, not verified installed values. Separate mechanical front-panel project excluded from electrical dependency closure. Original DRC exit 5: 72 general warnings, 8 unconnected and 133 parity warnings, 70 exact net conflicts attributed to literal contacts. 194 common numbered PCB contacts across 48 bijective groups (four source contacts of explicitly excluded C12/C13 decouplers remain absent). Source pin table and primary SSI2140 application limits reviewed; no fitted chip model. Forced translated TL072 output 303 DC observations passed; 21/30 AC observations passed, all nine 20/40/60 kHz phase-limit refusals retained. The exact input schematic has no explicit DC return after C7; original isolated translated input follower failed centered DC in all three cases, while a separate non-source return control passed (not a source repair). Passive forced input network 72 observations passed; translated cutoff/Q control 120 observations agree linearly, only 12/24 cases also satisfy nominal chip port ranges. Conditional fixed documented gm and Q equation diagnostics produced 120 and 600 exact AC comparisons, with nine conditional unstable cases refused before AC. These are ideal equations, not actual SSI2140 or physical self-oscillation evidence. Exact upstream R31 revision c8e5acb intentionally changed 47 kΩ to 33 kΩ for better frequency-CV tracking. Parent/current schematic, PCB and BOM agree; isolated historical resistor comparison is conditional, not measured tracking.</p>
+<p><strong>Remaining gate:</strong> Resolve the original input bias return and explicitly board-excluded decouplers with source or installed measurements. Exact SSI2140 behavior, actual control/temperature calibration, nonlinear resonance/overload, copper and assembled physical circuit remain unqualified.</p>
+<p><strong>Reuse:</strong> Len Popp CC BY 4.0 per pinned module README; no original CAD, artwork or model redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/README.md" rel="noopener noreferrer" target="_blank">project_page · Author notes and adjustment alternatives</a>
+<br><small>SHA-256 <code>1128d02d2509639a7b3fe7b60e7ad4406d61f9ad7fa4a27148e6cd4bc8f1876c</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/PanelPower.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original reachable panel/power child</a>
+<br><small>SHA-256 <code>a602edaccb74615a1d159a8cf0fe80d9c5ba75514ac6549af99d8fd6dc9ff128</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/VCF-4P.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original root schematic</a>
+<br><small>SHA-256 <code>fde3f6c821a4822288122b077bb081b6cba156943ccb2ed5376d75bd2fdaa8a7</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/VCF-4P.kicad_pcb" rel="noopener noreferrer" target="_blank">cad_project · Original same-revision PCB</a>
+<br><small>SHA-256 <code>47bca103a500ea8047ddd74a108450acccf5fb63dd2c52d61f2f8a3731d5c104</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/VCF-4P.kicad_pro" rel="noopener noreferrer" target="_blank">cad_project · Original electrical project configuration</a>
+<br><small>SHA-256 <code>269075fd9b22b128f271040b22e2eae50a941ae6ce418fc581d1460ef7cee93b</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/schematic.pdf" rel="noopener noreferrer" target="_blank">pdf · Author schematic PDF</a>
+<br><small>SHA-256 <code>dc9bd7b21700bf490d21c517bf9f5dfa3dc17e0178768eead15973c78971d79d</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/len-vcf4p-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/len-vcf4p-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vcf4p-intake-519.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vcf4p-intake-519.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vcf4p-drc-520.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vcf4p-drc-520.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vcf4p-topology-521.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vcf4p-topology-521.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vcf4p-parts-522.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vcf4p-parts-522.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vcf4p-board-partition-523.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vcf4p-board-partition-523.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vcf4p-drc-attribution-524.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vcf4p-drc-attribution-524.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vcf4p-output-525.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vcf4p-output-525.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vcf4p-input-bias-526.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vcf4p-input-bias-526.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vcf4p-passive-cells-527.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vcf4p-passive-cells-527.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vcf4p-control-528.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vcf4p-control-528.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vcf4p-ideal-gm-529.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vcf4p-ideal-gm-529.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vcf4p-ideal-q-530.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vcf4p-ideal-q-530.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vcf4p-r31-history-532.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vcf4p-r31-history-532.json</a></li>
+</ul>
+</details>
+<details id="case-len-popp-noise-sh" data-state="observed_blocked" data-source="len-popp-synth"><summary>Len Popp Noise / Sample &amp; Hold</summary>
+<p><strong>Registered source:</strong> Len Popp Synth · previously audited passive attenuator</p>
+<p><strong>Scope:</strong> Original legacy noise, internal/external sample and hold trigger and variable slew module; not synthesized noise or guessed hold circuit.</p>
+<p><strong>Observed evidence:</strong> Thirteen pinned original assets and 3 literal reachable legacy sheets. 123 component-unit declarations, 71 non-power references, 29 local symbol definitions; six external power-symbol references are not author-pinned. KiCad 10.0.8 exact-source export exits 0 but has zero components, nets and contacts; same exact local-library cache alias control also emits empty netlist. Both are refused. Author explicitly identifies PCB as placement guide on external Delptronics boards, not complete fabricated board. Version-matched legacy symbol geometry identifies all 281 literal pin declarations; independent explicit wire route reconstruction gives 78 partitions, 17 explicit no-connects and no missing numbered board contacts. Original placement-guide pad metadata matches 75/78 partitions but three panel jack tips disagree: J9.10 maps to J8.T in schematic and J6.T in guide; J9.15 to J6.T vs J7.T; J9.20 to J7.T vs J8.T. All three source routes witnessed by literal wire endpoints. BOM has 68/71 refs with 68 exact values; three construction-set connectors omitted. Conditional same-number header mapping shows divergent trigger/hold/noise jack roles. Forced white/pink linear transfer 270/270; actual translated TL072 378/540 with 162 high-frequency phase refusals. Fixed-resistance slew 288/288 conditional; translated TL074 530/576 with 46 slew refusals, including direct ideal-short capacitor load. Exact primary InterFET J309 reference corners 72/72 DC, 72/72 small forced acquisition and 36/36 anchored off-state feedthrough, all 108 native transient observations replayed exactly without unlisted SciPy. Original timing RC phases 14/14 conditional, no actual ICM7556 device model. External manufacturer board guide not obtained; no physical mapping or noise generator claim.</p>
+<p><strong>Remaining gate:</strong> Resolve original schematic/placement-guide jack disagreement, external Delptronics controls/mating and legacy original CAD toolchain. Validate actual trigger, stochastic source, installed devices, supply and physical measurements; retain all phase/slew refusals and conditional substage boundaries.</p>
+<p><strong>Reuse:</strong> Item-specific Len Popp CC BY-SA 4.0 per original README; original artifacts not redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH.sch" rel="noopener noreferrer" target="_blank">legacy_schematic · Original legacy root</a>
+<br><small>SHA-256 <code>f17ceee7c550d6df975272053c2ac446f7e8e6620efba1b9f9c755ce101ace68</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Main.sch" rel="noopener noreferrer" target="_blank">legacy_schematic · Original main child</a>
+<br><small>SHA-256 <code>903ca269eaaa1803a04dad7076e5157e4b57ac75aec9bd61f03e84ae81ea7f76</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/PanelMisc.sch" rel="noopener noreferrer" target="_blank">legacy_schematic · Original panel/power child</a>
+<br><small>SHA-256 <code>96d586d2ee53699270771a3c65b28836dc93ada6f226c1d42b930d5a495ea4f9</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH.lib" rel="noopener noreferrer" target="_blank">cad_project · Original local legacy symbol definitions</a>
+<br><small>SHA-256 <code>7c965ff6b8639b081680a7673fcfb3ae8aee8355bc3ac725919004f50cc979f6</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH.dcm" rel="noopener noreferrer" target="_blank">cad_project · Original library metadata</a>
+<br><small>SHA-256 <code>3edaf78b25030c04a69963a154a9b5ce1c45ff102dafa2dd42228ecf049608b3</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH.pro" rel="noopener noreferrer" target="_blank">cad_project · Original legacy project</a>
+<br><small>SHA-256 <code>a4cbdd3071246d47c0c0541b34579691771a9ef34d2dd68db2253bcbc7d35378</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH.kicad_pcb" rel="noopener noreferrer" target="_blank">cad_project · Original placement guide only, not complete fabricated board</a>
+<br><small>SHA-256 <code>9d838341e6b229423c2627f5a94a26f619cf8f0f54a7181baa88bd303ae3d839</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH-BOM.csv" rel="noopener noreferrer" target="_blank">cad_project · Original BOM</a>
+<br><small>SHA-256 <code>1e3fd990fa80be1b17bfe182d5a9b5beafd8973b634404d6121bbc481cbd6e74</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/sym-lib-table" rel="noopener noreferrer" target="_blank">cad_project · Original symbol library references</a>
+<br><small>SHA-256 <code>55702fffc9ae60b17107843e0e9f9b8e06a5dd474458e3c2396bc2bb63efb0fa</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/fp-lib-table" rel="noopener noreferrer" target="_blank">cad_project · Original footprint library references</a>
+<br><small>SHA-256 <code>bf5217c2d31b46fc2b0fdd562ae6d9395b08abf805c7911f651d7375aa39570b</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/README.md" rel="noopener noreferrer" target="_blank">project_page · Author notes and explicit CC BY-SA 4.0</a>
+<br><small>SHA-256 <code>a82842a0abb30fa65253e4eaf37246e6007c1f34f98f7b23622194c558ff642a</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/schematic.pdf" rel="noopener noreferrer" target="_blank">pdf · Original schematic PDF</a>
+<br><small>SHA-256 <code>cbee28fef1c2ea7568ef9c4dfd6d8b5719afa956d6b7bfb608af711ea9bb4578</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/layout-guide.pdf" rel="noopener noreferrer" target="_blank">pdf · Original layout guide</a>
+<br><small>SHA-256 <code>9661aff473d02637768125a31add8046e564888601a88404e26fe923349600fe</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/len-noise-sh-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/len-noise-sh-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-intake-533.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-intake-533.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-literal-pins-534.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-literal-pins-534.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-wire-graph-535.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-wire-graph-535.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-board-partition-536.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-board-partition-536.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-forced-signal-538.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-forced-signal-538.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-tl072-signal-539.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-tl072-signal-539.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-header-boundary-540.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-header-boundary-540.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-slew-541.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-slew-541.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-tl074-slew-542.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-tl074-slew-542.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-j309-543.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-j309-543.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-j309-acquire-544.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-j309-acquire-544.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-j309-hold-545.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-j309-hold-545.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-j309-base-deps-546.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-j309-base-deps-546.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-timer-rc-547.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-timer-rc-547.json</a></li>
+</ul>
+</details>
+<details id="case-len-popp-fx" data-state="observed_blocked" data-source="len-popp-synth"><summary>Len Popp Digital Effects / Accu-Bell ABE-01</summary>
+<p><strong>Registered source:</strong> Len Popp Synth · previously audited passive attenuator</p>
+<p><strong>Scope:</strong> Original effects module, external Accu-Bell Effector; author describes stereo chorus/reverb and mono echo on both outputs.</p>
+<p><strong>Observed evidence:</strong> Seven exact original assets, 2 reachable sheets, 66 components, 42 nets, 206 unit-declared and observed numbered contacts. Strict native schematic and PCB comparison refuse missing or duplicate unit pins; six pinless inventory refs, four board-excluded, two anonymous NPTH and eight anonymous plated pads. ABE-01 has thirteen declared terminals including +8V, input, five controls, VPOT and two differential output pairs; reviewed source contains no internal DSP implementation. Author notes mechanical socket-fit alternative. Exact PCB common contact partition is bijective over all 42 groups (193 contacts); 13 A1 padless external module terminals map by literal net to J9. Native DRC 76 warnings, 15 unconnected, 115 parity; 14 cross-outline anchors, GND unresolved; no copper waiver. Primary onsemi identifies literal BOM MC7805ACTG as 5 V whereas source LM7808/+8V is nominal 8 V; installed regulator unknown. Exact U3 wet feedback routes through external minus port, ideal forced-port DC guard 5 refusals, 3 finite resistance overdrive refusals; 108/108 nonzero conditional AC pass, 25 common-mode refusals. TL072 input/dry 234/243; ideal dual mix 1620/1620, translated TL074 1484/1620 with 136 high-frequency refusals. Forced passive controls 240/240 scalar comparisons; tap/optional diode jumper 16/24 eligible cases pass, 8 forced-drop guard refusals. Original ABE PDF returned 403, external algorithms not inferred.</p>
+<p><strong>Remaining gate:</strong> Resolve actual installed regulator, ABE documentation and port impedance/bias/algorithm behavior, physical socket/mating and DRC. Preserve literal wet topology and all conditional phase/common-mode/tap refusals; no guessed effects or physical equivalence.</p>
+<p><strong>Reuse:</strong> Len Popp CC BY 4.0 per item README; no original CAD, artwork or external DSP implementation redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/README.md" rel="noopener noreferrer" target="_blank">project_page · Author effect and mechanical notes, explicit CC BY 4.0</a>
+<br><small>SHA-256 <code>7f36c0af83e682b7e7b77dd351d0c1db1136a83841f50c9fd667de02ceae3478</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/FX.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original root schematic</a>
+<br><small>SHA-256 <code>3f7a4f8147f459e26062132d54cc77c01c3bce3935480e4d8cce018e27653222</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/PanelPower.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original reachable control and power sheet</a>
+<br><small>SHA-256 <code>63f83da9b5d39f413b1e32db4e9d0b1ec1894c26c77b6fb458074547232ccec8</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/FX.kicad_pcb" rel="noopener noreferrer" target="_blank">cad_project · Original same-revision PCB</a>
+<br><small>SHA-256 <code>4de73a6824cfae36efdfcd07e6ac278475cc520731139970c0478583622be84d</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/FX.kicad_pro" rel="noopener noreferrer" target="_blank">cad_project · Original project configuration</a>
+<br><small>SHA-256 <code>6cefdbf465aeffa86bbea29dcba7c8a0bc8dcb3a18e235809a0218b33f481c9b</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/FX-BOM.csv" rel="noopener noreferrer" target="_blank">cad_project · Original BOM, external ABE-01 part</a>
+<br><small>SHA-256 <code>5473e9ac54056c6dfa49178262372441f0ac6214289dc3cdfa82966fabba488e</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/schematic.pdf" rel="noopener noreferrer" target="_blank">pdf · Original schematic PDF</a>
+<br><small>SHA-256 <code>79703983662fba50313308b43f28c45e8301830e795fc5388a22ca82724af564</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/len-fx-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/len-fx-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-intake-549.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-intake-549.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-board-partition-550.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-board-partition-550.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-drc-551.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-drc-551.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-drc-attribution-552.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-drc-attribution-552.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-topology-553.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-topology-553.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-regulator-evidence-554.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-regulator-evidence-554.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-wet-dc-555.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-wet-dc-555.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-wet-ac-556.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-wet-ac-556.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-input-ac-557.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-input-ac-557.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-mix-ideal-558.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-mix-ideal-558.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-mix-tl074-559.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-mix-tl074-559.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-controls-560.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-controls-560.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-tap-boundary-561.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-tap-boundary-561.json</a></li>
+</ul>
+</details>
+<details id="case-len-popp-digilfo" data-state="observed_blocked" data-source="len-popp-synth"><summary>Len Popp Voltage-Controlled Digital LFO</summary>
+<p><strong>Registered source:</strong> Len Popp Synth · previously audited passive attenuator</p>
+<p><strong>Scope:</strong> Original ATmega328P voltage-controlled digital LFO with three simultaneous switchable waveform outputs, not reconstructed firmware.</p>
+<p><strong>Observed evidence:</strong> Seventeen pinned source/firmware assets, two legacy sheets, 110 component-unit declarations (63 non-power and 47 power), 58 distinct non-power reference strings. Two unannotated 100N C? symbols with different original stamps; no invented annotations. Two external DAC symbol references MCP4821/MCP4822 not author-library pinned. Original KiCad10.0.8 exact export and exact cache alias both exit 0 but emit zero components, nets and contacts; both refused. Author describes external Delptronics placement guide and Arduino IDE1.8.18; original MIT-style firmware/generator source available. Official version-matched DAC aliases, 279 literal pin declarations, 85 wire groups; original guide 222 common contacts across 84 bijective groups, unique conditional stamp candidate match 232/85 but no original annotation edits. Original generator reproduces all 1384 table integers; unchanged historical AVR build repeats identical loadable HEX. Actual simavr three-word sequence 7473 frames, 22419 exact words/7473 LED values; long both-mode full phase wrap 157446 exact words, dynamic ADC/range/wave 19473 words. Primary nominal DAC code equation bound, actual analog loading unverified. Exact original three-lane conditional TL074 DC 180/180; LFO-rate AC 180/180, 117 wideband refusals; exact emulator latch nominal-voltage analog replay 1440/1440 within 30 mV. No installed physical MCS, actual DAC wave or complete physical equivalence.</p>
+<p><strong>Remaining gate:</strong> Resolve original unannotated source and legacy CAD toolchain, verify external MCS assembly, actual ADC calibration/regulator/DAC voltage and hardware clocks; original firmware execution and conditional analog evidence remain separate from physical equivalence. Keep wideband refusals.</p>
+<p><strong>Reuse:</strong> Item design Len Popp CC BY 4.0; original sketch, task header and generator implementation separately state MIT-style permissions. No original artifacts redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/README.md" rel="noopener noreferrer" target="_blank">project_page · Original README.md</a>
+<br><small>SHA-256 <code>c9d1023377c3bb257576b214e6fc7242ad3198a9f08fb195e59282248bf9815b</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.sch" rel="noopener noreferrer" target="_blank">legacy_schematic · Original LFO-DigiVC.sch</a>
+<br><small>SHA-256 <code>b67bc8e90d08d579cc9ff42626b2d4eb9910085db6aed0fe0b237e6bc17e5b5c</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/Main.sch" rel="noopener noreferrer" target="_blank">legacy_schematic · Original Main.sch</a>
+<br><small>SHA-256 <code>6e0fb66ad6aa931f47caa4f4021691156880f79153b47aa76ea16db02b270c2e</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.lib" rel="noopener noreferrer" target="_blank">cad_project · Original LFO-DigiVC.lib</a>
+<br><small>SHA-256 <code>aa568dd3c7edb8d45359aac5880ccac63f36ccfb531ea8503e0ca9d1a2b0c71d</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.dcm" rel="noopener noreferrer" target="_blank">cad_project · Original LFO-DigiVC.dcm</a>
+<br><small>SHA-256 <code>3edaf78b25030c04a69963a154a9b5ce1c45ff102dafa2dd42228ecf049608b3</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.pro" rel="noopener noreferrer" target="_blank">cad_project · Original LFO-DigiVC.pro</a>
+<br><small>SHA-256 <code>5eb1fb22a7bfa129e7c593d7a0a7bafed33a82229a0725ab0e98719928219d83</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.kicad_pcb" rel="noopener noreferrer" target="_blank">cad_project · Original LFO-DigiVC.kicad_pcb</a>
+<br><small>SHA-256 <code>f78e8462394ee39499e1d56d20334a4e18d72fe8a7ee3699a8efcba0ee8fc3d2</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC-BOM.csv" rel="noopener noreferrer" target="_blank">cad_project · Original LFO-DigiVC-BOM.csv</a>
+<br><small>SHA-256 <code>c45958f02018ea617799fa16ad2d1450c9fbf0023a0c42600773ef7bc167d2c0</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/fp-lib-table" rel="noopener noreferrer" target="_blank">cad_project · Original fp-lib-table</a>
+<br><small>SHA-256 <code>d605ba25b00d21477cfbfe7f6de1c2799be4a2dc0157a6d551c3b7ddbf1d2c0d</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/sym-lib-table" rel="noopener noreferrer" target="_blank">cad_project · Original sym-lib-table</a>
+<br><small>SHA-256 <code>b773d8abbd552ceb3dba2b5538fff85b8122c21f20aaefd6b985752b6fce4899</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/schematic.pdf" rel="noopener noreferrer" target="_blank">pdf · Original schematic.pdf</a>
+<br><small>SHA-256 <code>eb31ad875c81add630f28f1179c8cadb21e52a9f16f60a7089645d94feffef20</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/layout-guide.pdf" rel="noopener noreferrer" target="_blank">pdf · Original layout-guide.pdf</a>
+<br><small>SHA-256 <code>2750107bbb0667ce245d3cb692c956d8451f5d7a180a16485fadcf2bb4857a65</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/DigiLFO/DigiLFO.ino" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/DigiLFO/DigiLFO.ino</a>
+<br><small>SHA-256 <code>d69803e6fb1fe029e6efb4f2b946cfd2962120e0d79c2924833f885f4bbb7b75</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/DigiLFO/TimedTask.h" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/DigiLFO/TimedTask.h</a>
+<br><small>SHA-256 <code>027797d9eb80f652d5612efb032317f67c91b39ddd6a9cef3235320decd454dc</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/DigiLFO/numtables.h" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/DigiLFO/numtables.h</a>
+<br><small>SHA-256 <code>5fafbfeee4c55933abcbcde3506448d1b8a15d47e51a163188835a499847c0dd</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/MakeLookupTables/MakeLookupTables.cpp" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/MakeLookupTables/MakeLookupTables.cpp</a>
+<br><small>SHA-256 <code>73c953118fef40ea2c60c961a467aceaa2b5b757fedf9087b3bd547ea7b0bcb6</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/MakeLookupTables/MakeLookupTables.h" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/MakeLookupTables/MakeLookupTables.h</a>
+<br><small>SHA-256 <code>759ad5ffd36d7f171b524b1fd4aa906c1804a939d5388c2139a347c621268bd4</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/len-digilfo-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/len-digilfo-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-digilfo-intake-563.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-digilfo-intake-563.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-digilfo-literal-pins-564.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-digilfo-literal-pins-564.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-digilfo-wire-graph-565.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-digilfo-wire-graph-565.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-digilfo-board-partition-566.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-digilfo-board-partition-566.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-digilfo-table-generator-567.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-digilfo-table-generator-567.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-digilfo-avr-build-568.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-digilfo-avr-build-568.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-digilfo-avr-frames-569.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-digilfo-avr-frames-569.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-digilfo-avr-words-570.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-digilfo-avr-words-570.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-digilfo-avr-rollover-571.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-digilfo-avr-rollover-571.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-digilfo-avr-dynamic-572.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-digilfo-avr-dynamic-572.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-digilfo-analog-topology-573.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-digilfo-analog-topology-573.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-digilfo-dac-codes-574.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-digilfo-dac-codes-574.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-digilfo-output-dc-575.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-digilfo-output-dc-575.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-digilfo-output-ac-576.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-digilfo-output-ac-576.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-digilfo-dac-to-output-577.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-digilfo-dac-to-output-577.json</a></li>
+</ul>
+</details>
+<details id="case-len-popp-wavefolder-v1" data-state="observed_blocked" data-source="len-popp-synth"><summary>Len Popp Simple Wavefolder v1 (historical two-channel)</summary>
+<p><strong>Registered source:</strong> Len Popp Synth · previously audited passive attenuator</p>
+<p><strong>Scope:</strong> Original two separate folding channels and first-output/second-input normal, input attenuators; not the later V2.</p>
+<p><strong>Observed evidence:</strong> Historical V1 independently pinned, not substituted for V2. Seven original assets; one flat sheet, 62 components, 77 nets, 206 contacts all unit-declared; 103 placed symbols, no unresolved annotation. Flat strict schematic inventory succeeds, strict board refuses Anonymous electrical board pad (four anonymous plated pads on RV6/RV8). H1 construction-set board excluded; author PCB is a guide for external Delptronics assembly. All 206 common board contacts and 77 groups correspond, 116 pair-label aliases, native DRC exit 5 with 19 unconnected and 176 parity warnings; actual external mating unresolved. Exact four PNP/NPN pairs and original resistor paths retained; packaged transistor models not obtained in historical search. Conditional translated input 270/270 AC, collector DC 12/14 with two overdrive refusals, interstage and final AC each 40/72 with 64 high-frequency AC refusals total. 432 conditional normal/plug observations and 150 passive emitter KCL observations pass. No nonlinear model or physical equivalence.</p>
+<p><strong>Remaining gate:</strong> Obtain exact packaged transistor models or measured as-built current/voltage and folding reference; verify actual header/jack contact, board construction and physical capture before complete folding or DSP promotion.</p>
+<p><strong>Reuse:</strong> Item-specific CC BY 4.0; original CAD and artwork not redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/README.md" rel="noopener noreferrer" target="_blank">project_page · Original historical README.md</a>
+<br><small>SHA-256 <code>f7da3685b8bd9252014d8e136e935f6d1a1efdbce9119bf7f0d7ceff0aefee65</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/Wavefolder-BOM.csv" rel="noopener noreferrer" target="_blank">cad_project · Original historical Wavefolder-BOM.csv</a>
+<br><small>SHA-256 <code>dbf0b1a29b5a12f8afe2bb9f2d5c1cb60d0d4e6d70519c2d8ce4f357406d426a</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/Wavefolder.kicad_pcb" rel="noopener noreferrer" target="_blank">cad_project · Original historical Wavefolder.kicad_pcb</a>
+<br><small>SHA-256 <code>8f5813da612cbcdcaa004dd3b1877709a3c2b6fb186aeca3f06a1c58c332290b</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/Wavefolder.kicad_pro" rel="noopener noreferrer" target="_blank">cad_project · Original historical Wavefolder.kicad_pro</a>
+<br><small>SHA-256 <code>b28515e3c08950ccf40dd9b648db84488cce82a0b860f8782a609f7fc1a4eba4</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/Wavefolder.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original historical Wavefolder.kicad_sch</a>
+<br><small>SHA-256 <code>6a90f05f6581ebb048c7dcf5e700b8c0ed4d14274867659c6c9d469601db4399</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/layout-guide.pdf" rel="noopener noreferrer" target="_blank">pdf · Original historical layout-guide.pdf</a>
+<br><small>SHA-256 <code>34fc3f0df0ebc78786dcb93b3841fcb2a3ef3e1c5f65db610be43fa1abdd51ad</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder-v1/schematic.pdf" rel="noopener noreferrer" target="_blank">pdf · Original historical schematic.pdf</a>
+<br><small>SHA-256 <code>e05e40c9bb48a011e382477e55a2cadfb3ee48af2b7c844f4c907e1f2a487f19</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/len-wavefolder-v1-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/len-wavefolder-v1-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-wavefolder-v1-intake-579.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-wavefolder-v1-intake-579.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-wavefolder-v1-bjt-evidence-584.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-wavefolder-v1-bjt-evidence-584.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-wavefolder-v1-board-580.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-wavefolder-v1-board-580.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-wavefolder-v1-collector-dc-586.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-wavefolder-v1-collector-dc-586.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-wavefolder-v1-drc-581.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-wavefolder-v1-drc-581.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-wavefolder-v1-drc-attribution-582.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-wavefolder-v1-drc-attribution-582.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-wavefolder-v1-emitter-590.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-wavefolder-v1-emitter-590.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-wavefolder-v1-input-585.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-wavefolder-v1-input-585.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-wavefolder-v1-interstage-587.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-wavefolder-v1-interstage-587.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-wavefolder-v1-normals-589.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-wavefolder-v1-normals-589.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-wavefolder-v1-output-588.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-wavefolder-v1-output-588.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-wavefolder-v1-topology-583.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-wavefolder-v1-topology-583.json</a></li>
+</ul>
+</details>
+<details id="case-ss-scanner-r2" data-state="observed_blocked" data-source="super-synthesis"><summary>SCANNER revision 2 (four-channel CV scanner)</summary>
+<p><strong>Registered source:</strong> Super Synthesis Eurorack</p>
+<p><strong>Scope:</strong> Four-way crossfader CV control, not an actual audio VCA.</p>
+<p><strong>Observed evidence:</strong> Nine exact author assets at pinned revision, CC0 explicit in both README files. Native DipTrace schematic intake/convert 415; two-page vector PDF review needs_review on both pages, graph/convert 422. Full authoritative pin/net export not available. All 98 BOM/placement identities match, 86 bottom/12 top within the board outline. Manual PDF review: 26 root and 18 per instance, 261 visible numbered contacts including explicit NC; five even J2 pins not shown, physical channel suffix mapping unknown. R1 crossfades two summing inputs; R24 goes to J4 normal, not tip. Conditional translated TL072 family DC 60/81 with 21 overdrive refusals; offset ladder 18/18 (144 observations); conditional translated TL074 A/C 24/48 with 24 overdrive refusals. No actual diode or grade model, no hardware/DSP promotion.</p>
+<p><strong>Remaining gate:</strong> Obtain native DipTrace authoritative pin/net export including unshown pins and physical instance mapping, actual diode and op-amp grade data, verify jack contacts, routed continuity, complete CV cascade, and physical measurements before playable DSP.</p>
+<p><strong>Reuse:</strong> Author project CC0 at pinned revision; third-party model/datasheet rights separate.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/README.md" rel="noopener noreferrer" target="_blank">project_page · Original ROOT-README.md</a>
+<br><small>SHA-256 <code>dbf939f3ab56530f294809c5b8628ff82728e0cd8f7bb26f9e06b449c5464927</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/README.md" rel="noopener noreferrer" target="_blank">project_page · Original PRODUCTION-README.md</a>
+<br><small>SHA-256 <code>b73b49967df23d9fa4b02aa2ef76d7831ee2740d893edc7149ab190437d20f7a</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/SCANNER_REV2_SCHEMATIC.pdf" rel="noopener noreferrer" target="_blank">pdf · Original SCANNER_REV2_SCHEMATIC.pdf</a>
+<br><small>SHA-256 <code>d855c897e776f7e40f426f7e235337da8842ff862929d08db3b24612b353c609</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/diptrace/scanner_rev2.dch" rel="noopener noreferrer" target="_blank">diptrace_schematic · Original diptrace/scanner_rev2.dch</a>
+<br><small>SHA-256 <code>868cc45571adf4a29ab131ad771dd348d9ffd40b5a1279c461348791fd0c7706</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/diptrace/scanner_rev2.dip" rel="noopener noreferrer" target="_blank">cad_project · Original diptrace/scanner_rev2.dip</a>
+<br><small>SHA-256 <code>d42050728c8cf8eb24f267166574807e194e86a454d267638330b9ba774f8edd</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/diptrace/scanner_rev2_panel.dip" rel="noopener noreferrer" target="_blank">cad_project · Original diptrace/scanner_rev2_panel.dip</a>
+<br><small>SHA-256 <code>75e3eb31d50354d50f191b69e2fe369c160877a9a1c0914dbee49fe44cd68da6</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/jlcpcb/scanner_REV2_JLCBOM.csv" rel="noopener noreferrer" target="_blank">cad_project · Original jlcpcb/scanner_REV2_JLCBOM.csv</a>
+<br><small>SHA-256 <code>b0db624e2f7320955c0a165b74106b3ee4eaefe0a5d6994bd1036aaf290b4f59</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/jlcpcb/scanner_REV2_JLCXY.csv" rel="noopener noreferrer" target="_blank">cad_project · Original jlcpcb/scanner_REV2_JLCXY.csv</a>
+<br><small>SHA-256 <code>0fa6c9cc4c6b97f3785f66a3d01f4bf39aca88d2e96141aef70a816622e4e107</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/jlcpcb/scanner_REV2_gerber.zip" rel="noopener noreferrer" target="_blank">archive · Original jlcpcb/scanner_REV2_gerber.zip</a>
+<br><small>SHA-256 <code>1ea768b4706655c53d9fc4fd05f6b17c986da0351d68b8eb5c5982b941bbf8e9</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/super-scanner-r2-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/super-scanner-r2-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-intake-592.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-intake-592.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-manufacturing-593.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-manufacturing-593.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-visual-ledger-594.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-visual-ledger-594.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-cv-dc-595.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-cv-dc-595.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-offsets-596.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-offsets-596.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-channel-597.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-channel-597.json</a></li>
 </ul>
 </details>
 </section>

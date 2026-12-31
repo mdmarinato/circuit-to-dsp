@@ -1,0 +1,97 @@
+{
+  "scope": "original_VCF-4P_same_revision_DRC_diagnostic_only",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "result": {
+    "scope": "original_board_DRC_diagnostic_only",
+    "kicad_version": "10.0.8",
+    "exit_code": 5,
+    "groups": {
+      "violations": {
+        "count": 72,
+        "types": [
+          {
+            "type": "lib_footprint_issues",
+            "severity": "warning",
+            "count": 68
+          },
+          {
+            "type": "silk_edge_clearance",
+            "severity": "warning",
+            "count": 4
+          }
+        ]
+      },
+      "unconnected_items": {
+        "count": 8,
+        "types": [
+          {
+            "type": "unconnected_items",
+            "severity": "error",
+            "count": 8
+          }
+        ]
+      },
+      "schematic_parity": {
+        "count": 133,
+        "types": [
+          {
+            "type": "duplicate_footprints",
+            "severity": "warning",
+            "count": 2
+          },
+          {
+            "type": "extra_footprint",
+            "severity": "warning",
+            "count": 4
+          },
+          {
+            "type": "footprint_symbol_field_mismatch",
+            "severity": "warning",
+            "count": 57
+          },
+          {
+            "type": "net_conflict",
+            "severity": "warning",
+            "count": 70
+          }
+        ]
+      }
+    },
+    "ignored_checks": [
+      "footprint_filters_mismatch",
+      "missing_courtyard",
+      "npth_inside_courtyard",
+      "pth_inside_courtyard",
+      "track_not_centered_on_via",
+      "tuning_profile_track_geometries"
+    ],
+    "unconnected_reported_same_net_labels": [
+      "+12V",
+      "-12V",
+      "CV-BUS",
+      "CV-FREQ-BUF",
+      "CV-RES-BUF",
+      "GND",
+      "IN-AUDIO-BUF",
+      "OUT-AUDIO"
+    ],
+    "physical_fidelity": "not_run",
+    "copper_certified": false,
+    "source_sha256": {
+      "PanelPower.kicad_sch": "a602edaccb74615a1d159a8cf0fe80d9c5ba75514ac6549af99d8fd6dc9ff128",
+      "VCF-4P.kicad_pcb": "47bca103a500ea8047ddd74a108450acccf5fb63dd2c52d61f2f8a3731d5c104",
+      "VCF-4P.kicad_pro": "269075fd9b22b128f271040b22e2eae50a941ae6ce418fc581d1460ef7cee93b",
+      "VCF-4P.kicad_sch": "fde3f6c821a4822288122b077bb081b6cba156943ccb2ed5376d75bd2fdaa8a7"
+    },
+    "native_dependencies": {
+      "scope": "literal_native_sheet_dependencies_only",
+      "reachable_file_count": 2,
+      "declared_sheet_instances": 2,
+      "source_certified": false
+    }
+  },
+  "source_certified": false,
+  "original_board_comparison_refusal": "Missing or duplicate declared unit pins.",
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}
