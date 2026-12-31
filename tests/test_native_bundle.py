@@ -56,14 +56,16 @@ class NativeBundleTest(TestCase):
             root=Path(d)
             main=root/"main.kicad_sch"
             child=root/"child.kicad_sch"
-            main.write_bytes(b"root")
-            child.write_bytes(b"child")
+            main_bytes=b'(kicad_sch (sheet (property "Sheetfile" "child.kicad_sch")) (sheet (property "Sheetfile" "child.kicad_sch")))'
+            child_bytes=b'(kicad_sch)'
+            main.write_bytes(main_bytes)
+            child.write_bytes(child_bytes)
             expected={p.name:sha256(p.read_bytes()).hexdigest() for p in (main,child)}
             def fake_cad(args, **kwargs):
                 stage=Path(kwargs["cwd"])
                 self.assertNotEqual(stage,root)
-                self.assertEqual((stage/main.name).read_bytes(),b"root")
-                self.assertEqual((stage/child.name).read_bytes(),b"child")
+                self.assertEqual((stage/main.name).read_bytes(),main_bytes)
+                self.assertEqual((stage/child.name).read_bytes(),child_bytes)
                 self.assertFalse((stage/"extra.kicad_sch").exists())
                 (stage/"export.xml").write_bytes(XML)
                 return CompletedProcess(args,0,b"",b"")
@@ -72,6 +74,10 @@ class NativeBundleTest(TestCase):
                 result=export_verified_hierarchy(root,expected,main.name)
                 self.assertEqual(result["coverage"]["observed_contact_count"],4)
                 self.assertFalse(result["source_certified"])
+                cad.assert_called_once()
+                self.assertEqual(result["native_dependencies"]["declared_sheet_instances"],3)
+                with self.assertRaisesRegex(ValueError,"Referenced child missing from reviewed inventory"):
+                    export_verified_hierarchy(root,{main.name:expected[main.name]},main.name)
                 cad.assert_called_once()
                 child.unlink()
                 with self.assertRaisesRegex(ValueError,"Missing expected source"):

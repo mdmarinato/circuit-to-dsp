@@ -10,14 +10,14 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from circuit2dsp.native_bundle import read_native_bundle
+from circuit2dsp.native_hierarchy_source import verify_hierarchy_dependencies
 from circuit2vult.kicad_hierarchy import audit_hierarchy_contact_coverage
 
 
 def export_verified_hierarchy(directory, inventory, top):
     # Snapshot validated bytes before launching CAD, not a later re-read of source.
     sources = read_native_bundle(directory, inventory)
-    if top not in sources:
-        raise ValueError("Root schematic is not in reviewed inventory.")
+    dependencies = verify_hierarchy_dependencies(sources, top)
     with TemporaryDirectory() as tmp:
         sandbox = Path(tmp)
         for name, data in sources.items():
@@ -35,8 +35,11 @@ def export_verified_hierarchy(directory, inventory, top):
         if proc.stdout.strip() or proc.stderr.strip():
             raise ValueError("CAD export emitted messages; review the source manually.")
         result = audit_hierarchy_contact_coverage((sandbox / "export.xml").read_bytes())
+    if result["sheet_count"] != dependencies["declared_sheet_instances"]:
+        raise ValueError("Export sheet count differs from native dependency instances.")
     return {"scope":"reviewed_inventory_export_only","verified_file_count":len(sources),
             "verified_sha256": dict(inventory), "root":top, "coverage":result,
+            "native_dependencies": dependencies,
             "source_certified":False,"physical_fidelity":"not_run"}
 
 

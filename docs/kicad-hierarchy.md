@@ -106,3 +106,21 @@ and none returned a DSP model. Maximus's omitted-child control has zero
 absent declared contacts, which reproduces why inspecting XML alone cannot
 clear the inventory gate. The client refuses inconsistent counts and any
 claim that this XML-only endpoint verified the original inventory.
+
+A reviewed manifest can itself accidentally omit a referenced child. The
+export entry point now independently parses modern KiCad S-expressions,
+identifies placed sheet records and literal same-directory child filenames,
+walks the dependency closure, and rejects missing, extra, cyclic, ambiguous
+or unsupported source paths before export. Repeated sheet instances count
+separately from unique files. Paths involving parent directories, dynamic
+variables or nested path syntax are explicitly unsupported until their
+resolution semantics are qualified. The exported sheet count must match the
+number of declared instances. This is a bounded dependency inspector, not
+proof of every library definition, electrical connection or device model.
+
+Both original four-file projects were exported through the updated entry
+point. All 366 and 375 contacts were reproduced, respectively. Each of six
+controls removed just one child from its reviewed manifest while leaving all
+original files physically available. All six refused before CAD because
+the referenced dependency was absent from the verified snapshot. See the
+[actual dependency checks](../database/source-revision-audits/hierarchy-dependency-185.json).
