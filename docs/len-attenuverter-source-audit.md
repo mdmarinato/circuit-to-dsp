@@ -91,3 +91,9 @@ Actual causal JS/native 48 kHz host with 8x interpolation, compiled signal kerne
 Frozen actual complex decomposition of the two retained 20 kHz host phase refusals plus 1 and 15 kHz passing controls, both rails. 20 kHz nominal maps to 20180.419 Hz; native measured analog mapped/nominal phase difference -0.05087947 degrees, frozen analog-fit contribution -0.000000771 degrees, remaining host/arithmetic +0.000001173 degrees. Multiplicative complex product closes within 1e-14. Four controls pass and both original refusals remain in each implementation. Frequency mapping dominates these two specific residuals; the remaining term combines actual host filtering and arithmetic, not a separate aliasing measurement. No refit, threshold shift, whole-device claim, or hardware measurement.
 
 [Complex residual receipt](../database/source-revision-audits/len-attenuverter-host-residual-241.json).
+
+## Checkpoint 242
+
+Circuit-independent minimax frequency-warp scale 0.9932857389370564 from equal opposite extrema of frequency mapping error across 0..20 kHz at 384 kHz internal rate: +/-44.923 Hz versus ordinary upper error 180.419 Hz. No optimized circuit response or changed fit/threshold. All 96 fixed basis cases compared frozen rational prediction to actual nominal translated-vendor AC at eight new holdout and three control frequencies, 2,112 observations. Ordinary passes 2,110/2,112; candidate prediction 2,112/2,112 (all 1,536 holdout observations pass both; no lost cases). Candidate max active 0.00002173 dB/0.01267 degrees. This is an analog-fit mapping diagnostic, not a compiled or resampled candidate; the two original actual host refusals remain in their receipt.
+
+[Independent frequency-mapping candidate receipt](../database/source-revision-audits/len-attenuverter-mapping-242.json).
