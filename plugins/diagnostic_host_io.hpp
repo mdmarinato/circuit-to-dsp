@@ -29,17 +29,19 @@ inline unsigned decimal(const char* text) {
     return static_cast<unsigned>(value);
 }
 struct DiagnosticInput {
-    unsigned rate,channels,partition,delay;
+    unsigned rate,channels,outputs,partition,delay;
     bool inplace;
     std::string operation;
     std::vector<float> input;
     size_t frames;
     DiagnosticInput(int argc,char** argv) {
-        require(argc==7||argc==8,"module rate channels partition latency in-place [fresh|cycle|reset]; planar float32 stdin/stdout");
+        require(argc==7||argc==8||argc==9,"module rate inputs partition latency in-place [fresh|cycle|reset [outputs]]; planar float32 stdin/stdout");
         rate=decimal(argv[2]); channels=decimal(argv[3]); partition=decimal(argv[4]); delay=decimal(argv[5]);
         const unsigned ip=decimal(argv[6]); require(ip<=1,"invalid in-place");
-        inplace=ip!=0; operation=argc==8?argv[7]:"fresh";
-        require((channels==1||channels==2)&&partition<=512,"invalid channel/block count");
+        inplace=ip!=0; operation=argc>=8?argv[7]:"fresh";
+        outputs=argc==9?decimal(argv[8]):channels;
+        require((channels==1||channels==2)&&partition<=512&&
+                (outputs==channels||(channels==1&&(outputs==2||outputs==3))),"invalid channel/block count");
         require(rate==44100||rate==48000||rate==96000||rate==192000,"unsupported test rate");
         require(operation=="fresh"||((operation=="cycle"||operation=="reset")&&rate==48000),"invalid operation");
         std::vector<char> bytes((std::istreambuf_iterator<char>(std::cin)),{});
@@ -48,6 +50,11 @@ struct DiagnosticInput {
         input.resize(bytes.size()/sizeof(float)); std::memcpy(input.data(),bytes.data(),bytes.size());
         frames=input.size()/channels;
         for(float x:input) require(std::isfinite(x)&&std::abs(x)<=1.f,"nonfinite or out-of-domain sample");
+    }
+    std::vector<float> bypass() const {
+        std::vector<float> result(frames*outputs,0.f);
+        std::copy(input.begin(),input.end(),result.begin());
+        return result;
     }
     size_t block(size_t pos,size_t index) const {
         constexpr unsigned irregular[]={1,7,31,257,512,19};

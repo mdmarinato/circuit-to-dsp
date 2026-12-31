@@ -95,7 +95,7 @@ int main(int argc,char** argv) {
             require(comp->get_bus_count(component,V3_AUDIO,direction)==1,"audio bus count");
             v3_bus_info bus{};
             require(comp->get_bus_info(component,V3_AUDIO,direction,0,&bus)==V3_OK&&
-                    bus.channel_count==static_cast<int32_t>(d.channels),"channel count");
+                    bus.channel_count==static_cast<int32_t>(direction==V3_INPUT?d.channels:d.outputs),"channel count");
             require(comp->activate_bus(component,V3_AUDIO,direction,0,true)==V3_OK,"activate bus");
         }
         CallbackCost cost;
@@ -111,17 +111,17 @@ int main(int argc,char** argv) {
             require(comp->set_active(component,false)==V3_OK,"deactivate");
         };
         auto render=[&](unsigned delay){
-            auto input=d.input;std::vector<float> output(input.size(),NAN);
+            auto input=d.input;std::vector<float> output(d.frames*d.outputs,NAN);
             OutputParameters parameters;
             for(size_t pos=0,index=0;pos<d.frames;++index) {
                 const size_t count=d.block(pos,index);
-                float* in[2]{};float* out[2]{};
-                for(unsigned c=0;c<d.channels;++c) {
-                    in[c]=input.data()+c*d.frames+pos;
-                    out[c]=d.inplace?in[c]:output.data()+c*d.frames+pos;
+                float* in[2]{};float* out[3]{};
+                for(unsigned c=0;c<d.channels;++c) in[c]=input.data()+c*d.frames+pos;
+                for(unsigned c=0;c<d.outputs;++c) {
+                    out[c]=(d.inplace&&c<d.channels)?in[c]:output.data()+c*d.frames+pos;
                 }
                 v3_audio_bus_buffers ib{},ob{};
-                ib.num_channels=ob.num_channels=d.channels;
+                ib.num_channels=d.channels;ob.num_channels=d.outputs;
                 ib.channel_buffers_32=in;ob.channel_buffers_32=out;
                 v3_process_data block{};
                 block.process_mode=V3_REALTIME;block.symbolic_sample_size=V3_SAMPLE_32;block.nframes=count;
@@ -133,7 +133,8 @@ int main(int argc,char** argv) {
                 pos+=count;
             }
             require(proc->get_latency_samples(processor)==delay,"latency changed during processing");
-            return d.inplace?input:output;
+            if(d.inplace)std::copy(input.begin(),input.end(),output.begin());
+            return output;
         };
         activate(d.rate,d.delay);
         const auto first=render(d.delay);
@@ -141,7 +142,7 @@ int main(int argc,char** argv) {
         if(d.operation=="cycle") {
             for(const unsigned rate:{44100u,96000u,192000u}) {
                 activate(rate,0);
-                require(byte_equal(d.input,render(0)),"cycle bypass not bit exact");
+                require(byte_equal(d.bypass(),render(0)),"cycle bypass not bit exact");
                 deactivate();
             }
         }

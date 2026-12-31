@@ -27,7 +27,7 @@ int main(int argc,char** argv) {
         require(ports&&reported,"ports and latency extensions");
         for(bool is_input:{false,true}) {
             clap_audio_port_info_t info{};
-            require(ports->count(p,is_input)==1&&ports->get(p,0,is_input,&info)&&info.channel_count==d.channels,"channel count");
+            require(ports->count(p,is_input)==1&&ports->get(p,0,is_input,&info)&&info.channel_count==(is_input?d.channels:d.outputs),"channel count");
         }
         CallbackCost cost;
         auto activate=[&](unsigned rate,unsigned delay){
@@ -39,18 +39,18 @@ int main(int argc,char** argv) {
         auto deactivate=[&](){p->stop_processing(p);p->deactivate(p);};
         auto render=[&](unsigned delay){
             auto input=d.input;
-            std::vector<float> output(input.size(),NAN);
+            std::vector<float> output(d.frames*d.outputs,NAN);
             clap_input_events_t events{};events.size=[](const clap_input_events_t*){return 0u;};
             events.get=[](const clap_input_events_t*,uint32_t)->const clap_event_header_t*{return nullptr;};
             clap_output_events_t sent{};sent.try_push=[](const clap_output_events_t*,const clap_event_header_t*){return true;};
             for(size_t pos=0,index=0;pos<d.frames;++index) {
                 const size_t count=d.block(pos,index);
-                float* in[2]{};float* out[2]{};
-                for(unsigned c=0;c<d.channels;++c) {
-                    in[c]=input.data()+c*d.frames+pos;
-                    out[c]=d.inplace?in[c]:output.data()+c*d.frames+pos;
+                float* in[2]{};float* out[3]{};
+                for(unsigned c=0;c<d.channels;++c) in[c]=input.data()+c*d.frames+pos;
+                for(unsigned c=0;c<d.outputs;++c) {
+                    out[c]=(d.inplace&&c<d.channels)?in[c]:output.data()+c*d.frames+pos;
                 }
-                clap_audio_buffer_t ib{in,nullptr,d.channels,0,0},ob{out,nullptr,d.channels,0,0};
+                clap_audio_buffer_t ib{in,nullptr,d.channels,0,0},ob{out,nullptr,d.outputs,0,0};
                 clap_process_t block{};block.frames_count=count;block.steady_time=pos;
                 block.audio_inputs_count=block.audio_outputs_count=1;block.audio_inputs=&ib;block.audio_outputs=&ob;
                 block.in_events=&events;block.out_events=&sent;
@@ -58,7 +58,8 @@ int main(int argc,char** argv) {
                 pos+=count;
             }
             require(reported->get(p)==delay,"latency changed during processing");
-            return d.inplace?input:output;
+            if(d.inplace)std::copy(input.begin(),input.end(),output.begin());
+            return output;
         };
         activate(d.rate,d.delay);
         const auto first=render(d.delay);
@@ -72,7 +73,7 @@ int main(int argc,char** argv) {
         if(d.operation=="cycle") {
             for(const unsigned rate:{44100u,96000u,192000u}) {
                 activate(rate,0);
-                require(byte_equal(d.input,render(0)),"cycle bypass not bit exact");
+                require(byte_equal(d.bypass(),render(0)),"cycle bypass not bit exact");
                 deactivate();
             }
             activate(d.rate,d.delay);

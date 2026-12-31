@@ -116,7 +116,10 @@ retaining the 36/40 original and 40/40 alternative statuses. The
 [preregistered shared raw ABI test](evidence/native-shared-abi-preregister-2026-12-31.md)
 freezes mono-input fan-out to two or three ordered physical
 observations, with explicit unsupported-rate bypass and guarded
-callback compatibility checks.
+callback compatibility checks. The [measured fan-out ABI](evidence/native-shared-abi-2026-12-31.md)
+passes 84/84 actual CLAP/VST3 attempts and the exact previous
+228-row compatibility replay, with zero observed exported
+allocator calls or caller MXCSR changes in the bounded guard.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
