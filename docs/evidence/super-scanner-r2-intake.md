@@ -34,3 +34,24 @@ Gerber archive CRCs pass, with seven through-drill tool
 diameters; both rename and true duplicate controls refuse.
 This compares manufacturing records and centroid bounds only,
 not pin nets, pad correspondence, routed continuity or fabrication.
+
+## Checkpoint 594: manual two-page contact and hierarchy review
+
+[Diagnostic](../../scripts/check_super_scanner_visual_ledger.py) and
+[receipt](../../database/source-revision-audits/super-scanner-visual-ledger-594.json)
+record the visible author PDF pin labels with local review node
+names, not native DipTrace net names. All 26 root components
+and 18 repeated channel components match the expanded 98 BOM
+identities/values. The review has 261 visible numbered contacts
+including explicit jack normals; the five even physical J2
+connector pins are not shown and are not invented. Four visual
+channel instances share IN; each lower NEXT drives the next
+higher LAST, bottom LAST is GND, highest NEXT is unconnected.
+Position-to-manufacturing-suffix mapping is not established.
+
+Important: R1 is a 100 kΩ crossfade between the two TL072
+summing inputs (not a simple ground attenuator), and channel
+R24 goes to J4 normal pin 1, **not** tip pin 2. D6 and the LED
+driver positive input connect to the tip. The physical switch
+state and native graph remain unqualified. Wrong BOM resistor
+control is refused; no automatic native contact claim.
