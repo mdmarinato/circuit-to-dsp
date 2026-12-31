@@ -40,3 +40,18 @@ cancel. Substitution of the documented erroneous 100 kΩ
 silkscreen value for 220 kΩ feedback is detected by 0.300 V.
 Actual fitted resistor, rotary behavior, real op-amp and
 complete physical fidelity remain unknown.
+
+## Checkpoint 657: conditional translated TL074 blend
+
+[Diagnostic](../../scripts/check_bmc062_loaded_tl074.py)
+and [receipt](../../database/source-revision-audits/bmc062-loaded-tl074-657.json)
+apply the pinned translated TI TL074 family model to the
+same visible loaded blend boundary with ±12/±15 V rails,
+two hypothetical output loads, electrical endpoints/center
+and four independent/signed input vectors. 360/432 cases
+(1972/2160 individual observations) meet 0.1 dB/2° or
+1 mV/V absolute null limits. 748/756 null observations pass,
+and the 72 case refusals occur at 40 and 60 kHz.
+The actual fitted feedback resistance, rotary travel,
+installed op-amp and complete physical response remain
+unqualified.
