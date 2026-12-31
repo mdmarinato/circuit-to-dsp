@@ -61,3 +61,9 @@ Full source population ledger: 33 signal-partial, 5 indicator-unmodeled, 12 powe
 Actual causal 48 kHz six-input/two-output host with 1x/2x/4x/8x and both rails: 384 response observations. At fixed bounds, JS/native absolute and wire-relative verdicts agree: 60/96, 60/96, 84/96, 96/96 respectively. Causal extra latency 64 base samples for 2x/4x/8x, zero cross-bus and partition difference. The 8x result still applies only to all-plugged small-signal fixed boundaries, not a full device.
 
 [Measured receipt](../database/source-revision-audits/len-adder-host-208.json).
+
+## Checkpoint 209
+
+Actual causal 8x, all 64 fixed jack masks, six simultaneous distinct 0.05 V sine stimuli and both rails: 1,536 active/idle comparisons each JS/native, all pass; 384 active and worst native idle below 9.1e-10 V. Maximum native gain/phase error 0.000225 dB / 0.01068 degrees. Mask boundary is external explicit zeroing, not dynamic jack insertion, high amplitude or physical transient qualification.
+
+[Measured receipt](../database/source-revision-audits/len-adder-multitone-209.json).
