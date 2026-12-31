@@ -1,16 +1,75 @@
 // Local performance audio stays separate from voltage measurements and validation.
-window.music = (() => {
+// Input enumeration is permission-free. An unavailable explicit selection is
+// preserved, never silently replaced by a different microphone.
+function audioInputChoices(devices,selected='') {
+  const seen=new Set(['default','']);
+  const choices=[{label:'System default',value:''}];
+  for (const d of devices) {
+    if (d.kind!=='audioinput'||typeof d.deviceId!=='string'||seen.has(d.deviceId)) continue;
+    seen.add(d.deviceId);
+    choices.push({label:d.label||'Audio input '+choices.length,value:d.deviceId});
+  }
+  const unavailable=Boolean(selected)&&!choices.some(d=>d.value===selected);
+  if (unavailable) choices.push({label:'Previously selected input (unavailable)',value:selected});
+  return {choices,selected,unavailable};
+}
+function audioInputConstraints(channels,deviceId='') {
+  if (![1,2].includes(channels)||typeof deviceId!=='string') throw Error('Invalid audio input.');
+  return {audio:{echoCancellation:false,autoGainControl:false,noiseSuppression:false,channelCount:channels,
+    ...(deviceId?{deviceId:{exact:deviceId}}:{})}};
+}
+function createAudioInputPicker({devices,isOpen,selected,onList,onError}) {
+  let version=0;
+  return {
+    invalidate(){version++;},
+    async refresh() {
+      const request=++version;
+      if(!isOpen())return;
+      try {
+        const media=devices();
+        if(!media?.enumerateDevices)throw Error('Input listing requires HTTPS or localhost.');
+        const list=await media.enumerateDevices();
+        if(request!==version||!isOpen())return;
+        onList(audioInputChoices(list,selected()));
+      } catch(error) {
+        if(request===version&&isOpen())onError(error);
+      }
+    }
+  };
+}
+if (typeof module!=='undefined' && module.exports) module.exports={audioInputChoices,audioInputConstraints,createAudioInputPicker};
+
+if (typeof window!=='undefined') window.music = (() => {
   const panel=$('#music'), mode=$('#music-mode'), message=$('#music-status'), midiStatus=$('#midi-status');
   const startButton=$('#music-start'), stopButton=$('#music-stop'), record=$('#music-record');
   const monitorInput=$('#monitor-input');
+  const audioDevice=$('#audio-input-device'), audioInputStatus=$('#audio-input-status');
+  const devicePicker=createAudioInputPicker({
+    devices:()=>navigator.mediaDevices,
+    isOpen:()=>!panel.hidden&&mode.value==='line',
+    selected:()=>audioDevice.value,
+    onList:({choices,selected,unavailable})=>{
+      audioDevice.replaceChildren(...choices.map(d=>new Option(d.label,d.value)));
+      audioDevice.value=selected;
+      if (unavailable && active?.mode==='line' && active.stream && active.inputDevice===selected) stop();
+      audioInputStatus.textContent=unavailable?'Selected input is unavailable. Choose another device or System default.'
+        :choices.length>1?'Choose an input, then Enable mic.':'Choose System default; device names may appear after permission.';
+    },
+    onError:error=>{audioInputStatus.textContent=error.message;}
+  });
+  const refreshAudioInputs=()=>devicePicker.refresh();
+  $('#refresh-audio-inputs').onclick=refreshAudioInputs;
+  audioDevice.onchange=()=>{stop();audioInputStatus.textContent='Input selected. Enable mic to connect.';};
+  navigator.mediaDevices?.addEventListener?.('devicechange',refreshAudioInputs);
   const save=$('#music-save'), device=$('#midi-device'), rate=48000, limit=120*rate;
   let context, active, version=0, localFile, take, recording=false, length=0;
   const midiButton=$('#music-midi');
   let midi, port, midiRequest, bend=0;
   const held=new Map(), buttons=new Map();
   const tips={
+    test:'Choose a reproducible local test signal. Sine and multitone probe steady-state response; sweep, impulses and noise reveal different behavior. Press Start to listen.',
     file:'Choose or drop a browser-readable audio file up to 24 MB and 3 minutes. Choose Stereo to keep both channels.',
-    line:'Enable mic requests access to your input. Record captures the Output mix even with monitoring off. Stop releases the input.',
+    line:'Choose the input device, then Enable mic requests permission. AUX is a line/audio-interface input, not automatic desktop capture. Record captures the Output mix even with monitoring off. Stop releases the input.',
     keys:'Press Start, then play the on-screen keys or use A W S E D F T G Y H U J K. MIDI uses the last held note.'
   };
 
@@ -231,7 +290,7 @@ window.music = (() => {
     return {listenB,values:liveSession?.values.slice(),probe:liveSession?.probe??probe,
       wet:bypass?0:+$('#wet').value/100,
       volume:s.mode==='line' && !s.monitoring?0:+$('#monitor').value/100,
-      key:(s.note?.pitch??60)+bend, velocity:s.note?.velocity||0,loop:$('#music-loop').checked,
+      key:(s.note?.pitch??60)+bend, velocity:s.note?.velocity||0,loop:s.mode==='test'?$('#music-test-loop').checked:$('#music-loop').checked,
       gain:10**(+$('#drive').value/20),first:$('#fx1').value,second:$('#fx2').value,
       part:$('#part').value,tempo:+$('#tempo').value,drums:$('#drums').value,
       drumLevel:+$('#kit').value/100,route:$('#drum-route').value};
@@ -506,7 +565,7 @@ window.music = (() => {
     pauseGeneratedSynth();
     stopProbeListening();
     stopLive();stopComparison();referenceAudio.pause();stop();
-    const s=active={mode:mode.value,channels:+$('#channels').value,cursor:0};
+    const s=active={mode:mode.value,channels:+$('#channels').value,cursor:0,inputDevice:audioDevice.value};
     const token=version;
     startButton.disabled=true;
     stopButton.disabled=false;
@@ -520,11 +579,10 @@ window.music = (() => {
       if (s.mode==='line') {
         if (!navigator.mediaDevices?.getUserMedia) throw Error('Audio input requires HTTPS or localhost.');
         message.textContent='Waiting for microphone permission…';
-        const stream=await navigator.mediaDevices.getUserMedia({audio:{
-          echoCancellation:false,autoGainControl:false,noiseSuppression:false,channelCount:s.channels
-        }});
+        const stream=await navigator.mediaDevices.getUserMedia(audioInputConstraints(s.channels,s.inputDevice));
         if (version!==token) {stream.getTracks().forEach(t=>t.stop());return;}
         s.stream=stream;
+        void refreshAudioInputs();
         $('#mic-live').hidden=false;
         if (!stream.getAudioTracks().some(t=>t.readyState==='live')) throw Error('No active microphone. Check the input and try again.');
         s.input=context.createMediaStreamSource(stream);
@@ -535,6 +593,7 @@ window.music = (() => {
         };
       }
       if (s.mode==='file') s.samples=await decode(localFile,context);
+      if (s.mode==='test') s.samples=[testInputSamples($('#music-test-signal').value,rate)];
       if (version!==token) return;
       await connect(s);
       if (version!==token) return;
@@ -551,7 +610,8 @@ window.music = (() => {
       const inputErrors={
         NotAllowedError:'Microphone access denied. Check site permissions and try again.',
         NotFoundError:'No microphone found. Connect an input and try again.',
-        NotReadableError:'Microphone unavailable. Check whether another app is using it.'
+        NotReadableError:'Microphone unavailable. Check whether another app is using it.',
+        OverconstrainedError:'Selected audio input is unavailable. Refresh inputs and choose another device or System default.'
       };
       message.textContent=(s.mode==='line' && inputErrors[error.name]) || error.message;
     }
@@ -577,7 +637,7 @@ window.music = (() => {
       else tip=muted?'Bass and plucks. Drums are muted.':'Bass and plucks. '+route;
     }
     const description=tip+(liveSession?.mode==='instrument'?
-      (['line','file'].includes(mode.value)?' Monotron uses line input with the ribbon off.':' Notes play the Monotron ribbon.'):'');
+      (['line','file','test'].includes(mode.value)?' Monotron uses line input with the ribbon off.':' Notes play the Monotron ribbon.'):'');
     if ($('#music-tip').textContent!==description) $('#music-tip').textContent=description;
   }
   function open() {
@@ -589,21 +649,26 @@ window.music = (() => {
     $('#perform').setAttribute('aria-expanded','true');
     labels();
     mode.focus();
+    if (mode.value==='line') void refreshAudioInputs();
   }
   function close() {
     stop();disconnect();
+    devicePicker.invalidate();
     panel.hidden=true;
     $('#perform').setAttribute('aria-expanded','false');
     $('#perform').focus();
   }
   mode.onchange=()=>{
     stop();disconnect();
+    devicePicker.invalidate();
+    if (mode.value==='line') void refreshAudioInputs();
     startButton.textContent=mode.value==='line'?'Enable mic':'Start';
     $('#music-line-row').hidden=mode.value!=='line';
     message.textContent='Ready';
     for (const selector of ['#groove-row','#part-label','#tempo-label','.beat-meter'])
       $(selector).hidden=mode.value!=='riff';
     $('#music-file-row').hidden=mode.value!=='file';
+    $('#music-test-row').hidden=mode.value!=='test';
     $('#music-key-row').hidden=mode.value!=='keys';
     update();
   };
@@ -613,12 +678,17 @@ window.music = (() => {
     message.textContent=file.name;
     return true;
   }
+  $('#music-test-signal').onchange=()=>{stop();message.textContent='Test signal selected. Press Start.';};
+  $('#music-test-loop').onchange=sendControls;
   $('#music-file').onchange=e=>{
     stop();
     localFile=e.target.files[0];
     message.textContent=localFile?.name||'';
   };
   for (const id of ids) field(id).oninput=()=>{labels();sendControls();};
+  function openLine() {open();mode.value='line';mode.onchange();audioDevice.focus();}
+  $('#probe-mic-aux').onclick=openLine;
+  $('#live-mic-aux').onclick=openLine;
   $('#perform').onclick=()=>panel.hidden?open():close();
   $('#music-close').onclick=close;
   const observer=new MutationObserver(()=>{if (!panel.hidden) update();});

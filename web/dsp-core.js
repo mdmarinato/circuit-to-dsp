@@ -129,13 +129,54 @@ function polyBlep(phase, dt) {
   return 0;
 }
 function stimulusMetadata(wave) {
+  if (wave === 'triangle') return {method:'odd-harmonic additive triangle',harmonic_ceiling:31,nyquist_exclusion:true};
+  if (wave === 'multitone') return {harmonics:[1,2,3],relative_amplitudes:[1,.5,.25],nyquist_exclusion:true};
   return wave === 'saw' || wave === 'square' ? {edge_smoothing:'PolyBLEP'} : {};
 }
 function studioTone(wave, phase, dt) {
+  if (wave === 'triangle') {
+    let signal=0,scale=0;
+    for (let h=1;h<=31 && h*dt<.5;h+=2) {
+      const a=1/(h*h);
+      signal-=a*Math.cos(2*Math.PI*h*phase);scale+=a;
+    }
+    return scale?signal/scale:0;
+  }
+  if (wave === 'multitone') {
+    let signal=0,scale=0;
+    for (const [h,a] of [[1,1],[2,.5],[3,.25]]) {
+      if (h*dt>=.5) continue;
+      signal+=a*Math.sin(2*Math.PI*h*phase);scale+=a;
+    }
+    return scale?signal/scale:0;
+  }
   if (wave === 'saw') return 2*phase - 1 - polyBlep(phase, dt);
   if (wave === 'square') return (phase < .5 ? 1 : -1)
     + polyBlep(phase, dt) - polyBlep((phase + .5) % 1, dt);
   return Math.sin(2*Math.PI*phase);
+}
+// Bounded, deterministic diagnostic input, not a recording or a musical work.
+// The 48 kHz samples are created locally and use the same playback engine.
+function testInputSamples(kind, sampleRate=48000) {
+  if (sampleRate!==48000 || !['sine','multitone','sweep','impulse','noise'].includes(kind))
+    throw Error('Unsupported test signal or sample rate.');
+  const frames=2*sampleRate, output=new Float32Array(frames);
+  let seed=41;
+  const fadeFrames=480;
+  for (let i=0;i<frames;i++) {
+    const t=i/sampleRate;
+    let v;
+    if (kind==='sine') v=Math.sin(2*Math.PI*1000*t);
+    else if (kind==='multitone') v=(Math.sin(2*Math.PI*125*t)+Math.sin(2*Math.PI*1000*t)+Math.sin(2*Math.PI*8000*t))/3;
+    else if (kind==='sweep') {
+      const k=Math.log(1000)/2;
+      v=Math.sin(2*Math.PI*20*Math.expm1(k*t)/k);
+    } else if (kind==='impulse') v=i%sampleRate===2400 || i%sampleRate===26400?1:0;
+    else v=(seed=Math.imul(seed,1664525)+1013904223|0)/2147483648;
+    const edge=Math.min(1,i/fadeFrames,(frames-1-i)/fadeFrames);
+    output[i]=.25*v*(kind==='sine'||kind==='multitone'?1:edge);
+  }
+  return output;
 }
 function solvePort({a,b,z,resistance,terms},x,M){
   const drive=(x[a-1]||0)-(x[b-1]||0);
@@ -161,4 +202,4 @@ function solveSample(u,C,N,M,Ainv,probe,x,R_){
   return x[probe-1];
 }
 
-Object.assign(globalThis,{liveModels,monitorVoltage,oversample2x,studioTone,solveSample});
+Object.assign(globalThis,{liveModels,monitorVoltage,oversample2x,studioTone,testInputSamples,solveSample});
