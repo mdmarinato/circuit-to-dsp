@@ -73,3 +73,19 @@ Manufacturer open MODE denotes class AB; the original PDF
 shows MODE unconnected, not actual installed bias. Manufacturer
 electrical table default ±15 V differs from source ±12 V.
 No chip simulation, native pin pairing or physical claim.
+
+## Checkpoint 617: visible VCA input passive compensation
+
+[Diagnostic](../../scripts/check_super_svfs_vca_input.py) and
+[receipt](../../database/source-revision-audits/super-svfs-vca-input-617.json)
+retain 30 kΩ∥10 pF into the signal current input and the
+original 510 Ω/560 pF series shunt. Four explicitly imposed
+signal-port resistances (100 Ω…100 kΩ) and nine frequencies
+yield 36/36 native passive AC cases matching independent
+complex impedance relations (maximum 7.11e−15 V).
+Replacing the source 510 Ω with the manufacturer example
+500 Ω differs by 0.2131 mV in the selected control case.
+The manufacturer 5 kΩ specification is for the **control**
+port and is not assumed to be the actual signal input
+impedance. No numbered pin, actual chip nonlinearity,
+filter dynamics or physical equivalence inferred.
