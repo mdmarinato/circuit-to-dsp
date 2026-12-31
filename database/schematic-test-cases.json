@@ -113,8 +113,8 @@
         }
       ],
       "application": "Controlled gain and offset plugin or two-output utility emulation.",
-      "observed": "Original manual verified; native CAD and physical control calibration not established. Channel 1 fixed full-gain, centered-offset ideal positive and negative signal paths passed independent SPICE and compiled Vult checks; these are scoped references, not two independently verified physical modules. Independent 25-position loaded-potential sweep of both ideal signed paths passed 10,050 DC and 400 PWL comparisons vs compiled Vult affine diagnostics; wrong offset sign and wrong summing resistance disagree. Existing centered/full-gain catalog entries retain their scope. Whole ideal two-channel affine callback: all 625 control combinations, 20,000 signed outputs, actual JS passes 1e-7 V with 3.143e-8 V worst. Native binary32 refused: 7,000 misses, 6,200 nearest-binary32 floor misses, 3.452e-7 V worst. Full source population ledger36, jack/fitted connector/reference identities and physical model unresolved.",
-      "next_gate": "Separate native binary64 implementation from actual Vult compiler; preserve binary32 refusal and missing physical pin evidence.",
+      "observed": "Original manual verified; native CAD and physical control calibration not established. Channel 1 fixed full-gain, centered-offset ideal positive and negative signal paths passed independent SPICE and compiled Vult checks; these are scoped references, not two independently verified physical modules. Independent 25-position loaded-potential sweep of both ideal signed paths passed 10,050 DC and 400 PWL comparisons vs compiled Vult affine diagnostics; wrong offset sign and wrong summing resistance disagree. Existing centered/full-gain catalog entries retain their scope. Whole ideal two-channel affine callback: all 625 control combinations, 20,000 signed outputs, actual JS passes 1e-7 V with 3.143e-8 V worst. Native binary32 refused: 7,000 misses, 6,200 nearest-binary32 floor misses, 3.452e-7 V worst. Full source population ledger36, jack/fitted connector/reference identities and physical model unresolved. Separate handwritten IEEE binary64 C++ ideal evaluator (not generated Vult) matches same 20,000 SPICE outputs within 3.143e-8V, JS difference 5.33e-14V, invalid control/input/overflow no output mutation; generated binary32 refusal retained.",
+      "next_gate": "Actual qualified plugin/host I/O and complete original physical pin/BOM and finite TL074 evidence; standalone binary64 diagnostic is not a plugin.",
       "reuse": "External reference; no redistribution permission established.",
       "repo_evidence": [
         "docs/source-catalog-scoped-utilities.md",
@@ -123,7 +123,8 @@
         "tests/test_bmc074_affine_controls.py",
         "database/circuits/bmc074-positive/source-audit.json",
         "tests/test_bmc074_joint_affine.py",
-        "docs/source-completeness.md"
+        "docs/source-completeness.md",
+        "tests/test_bmc074_binary64.py"
       ]
     },
     {
