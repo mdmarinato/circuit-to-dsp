@@ -113,6 +113,6 @@ scoring window. Worst errors were 1.020 µV and 0.465 µV against a fixed 30 µV
 transport or model shifts fell outside; swapped headers refused. This is not
 an actual hardware transient or calibrated physical capture.
 
-For new capture work, see the [three fixed model workflow and strict version 2
+For new capture work, see the [fixed multiport model workflow and strict version 2
 frozen setup option](scoped-multiport-capture-workflow.md). The compatible
 version 1 instructions above do not bind setup metadata to the frozen limits.

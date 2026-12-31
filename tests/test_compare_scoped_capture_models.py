@@ -10,7 +10,7 @@ from unittest.mock import patch
 import test_physical_capture_evidence
 from test_scoped_capture_models import plan_doc
 from test_scoped_capture_model_calibration import calibration_doc
-from scripts.scoped_capture_models import ADDER, BUS_DRIVER
+from scripts.scoped_capture_models import ADDER, BUS_DRIVER, FILTER2_Q02, FILTER2_Q08
 from scripts.scoped_capture_plan import load_plan
 from scripts.scoped_capture_native import digest
 from scripts.compare_scoped_physical_capture import compare
@@ -44,8 +44,8 @@ class ScopedCaptureModelDispatchTests(TestCase):
         put(data["model"], model.identity_bytes())
         put(data["predeclared_limits"]["record"], json.dumps(doc).encode())
         put(data["calibration"]["record"], json.dumps(cal).encode())
-        put(pair["input"], zero_trace(model.input_channels))
-        put(pair["output"], zero_trace(model.output_channels))
+        put(pair["input"], zero_trace(model.input_channels, plan.frames))
+        put(pair["output"], zero_trace(model.output_channels, plan.frames))
         f.write(data)
         return f, data, pair, put
 
@@ -63,6 +63,23 @@ class ScopedCaptureModelDispatchTests(TestCase):
                 self.assertFalse(r["hardware_verified"])
                 self.assertEqual(r["input_sha256"], pair["input"]["sha256"])
                 self.assertEqual(r["output_sha256"], pair["output"]["sha256"])
+
+    def test_filter2_full_settle_actual_dispatch_and_short_plan_refusal(self):
+        for model in (FILTER2_Q02, FILTER2_Q08):
+            f, data, pair, put = self.fixture(model)
+            result = compare(f.receipt, "held-out")
+            self.assertEqual(result["model_schema"], model.schema)
+            self.assertEqual(result["score"]["score_start"], 48000)
+            self.assertTrue(all(row["voltage_verdict"] == "matched" for row in result["score"]["lanes"].values()))
+            self.assertFalse(result["hardware_verified"])
+            d = plan_doc(model)
+            d["window"]["start"] = 47999
+            put(data["predeclared_limits"]["record"], json.dumps(d).encode())
+            f.write(data)
+            with patch("scripts.compare_scoped_physical_capture.predict") as runner:
+                with self.assertRaisesRegex(ValueError, "settling"):
+                    compare(f.receipt, "held-out")
+                runner.assert_not_called()
 
     def test_swapped_header_and_cross_profile_only_refuse(self):
         for model, other in ((ADDER, BUS_DRIVER), (BUS_DRIVER, ADDER)):
