@@ -162,3 +162,17 @@ observations at 10/20/40/60 kHz refuse, with worst 0.2022 dB
 and 12.845°. The doubled capacitor counterexample differs
 by 0.613 V. Real BJT voltage/current loading and nonlinear
 fold behavior remain unknown.
+
+## Actual translated final output AC boundary (checkpoint 588)
+
+[Diagnostic](../../scripts/check_len_wavefolder_v1_output_ac.py)
+and [receipt](../../database/source-revision-audits/len-wavefolder-v1-output-588.json)
+retain the original TL072 final inversion 200 kΩ/10 kΩ,
+1 kΩ series, 10 µF coupling and 100 kΩ jack return. The
+collector voltage is imposed; four declared jack loading
+conditions keep the original DC return in every case.
+Forty of 72 complex observations satisfy 0.1 dB/2°;
+all 32 observations at 10/20/40/60 kHz are refusals
+(worst 0.5351 dB/20.433°). The doubled-capacitor control
+differs 0.7098 V at 20 Hz. No actual transistor, capacitor
+ESR, physical jack contact, or whole folded transfer is certified.
