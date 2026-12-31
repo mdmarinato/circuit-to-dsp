@@ -78,3 +78,20 @@ meet the null bound. The 24 refusals at 20 kHz remain explicit.
 No fourth-channel native assignment, actual audio-taper
 physical travel, actual fitted op-amp, capacitor bias or
 connector/phantom tolerance is qualified.
+
+## Checkpoint 676: matched ideal differential transient
+
+[Diagnostic](../../scripts/check_bmc047_differential_transient.py)
+and [receipt](../../database/source-revision-audits/bmc047-differential-transient-676.json)
+apply a synthetic 0.1 V differential-driver pulse via PWL
+at 48 kHz to both original nominal idealized series-capacitor
+pairs. Four hypothetical loads, 19,200 samples each, are
+compared to an independent exact first-order-hold
+half-circuit recurrence. All four pass (largest error
+1.68 nV vs 20 µV limit), with nearly zero common mode
+under the forced symmetry. A single-capacitor substitute
+is detected by approximately 25 mV transient difference.
+The 100 kΩ load retains a finite approximately −0.136 mV
+differential tail at the final sample: it is not turned
+into an invented zero. Actual polarized electrolyte charge,
+driver slew and complete circuit response remain unqualified.
