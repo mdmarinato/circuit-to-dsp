@@ -1,0 +1,3185 @@
+{
+  "scope": "continuous_load_correction_stability_audit_not_DSP",
+  "load_grid": {
+    "1": [
+      5600,
+      8200,
+      10000,
+      12000,
+      15000,
+      22000,
+      33000,
+      47000,
+      100000,
+      220000,
+      1000000
+    ],
+    "2": [
+      6800,
+      10000,
+      12000,
+      15000,
+      18000,
+      22000,
+      33000,
+      47000,
+      68000,
+      82000,
+      100000,
+      220000,
+      1000000
+    ]
+  },
+  "cases": 96,
+  "results": [
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 5600,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999992169700368,
+          0.029113941791664995
+        ],
+        "denominator": [
+          1.0,
+          0.03124515606334175,
+          1.2257550478863746e-07
+        ],
+        "normalized_poles": [
+          [
+            -254873.37458069713,
+            0.0
+          ],
+          [
+            -32.008980392012745,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 8200,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999994988311585,
+          0.029113949997759712
+        ],
+        "denominator": [
+          1.0,
+          0.03047800787295567,
+          7.845296685326456e-08
+        ],
+        "normalized_poles": [
+          [
+            -388454.8257817407,
+            0.0
+          ],
+          [
+            -32.813314949860796,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 10000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999996081065897,
+          0.02911395317920075
+        ],
+        "denominator": [
+          1.0,
+          0.03018059030435198,
+          6.134699160908362e-08
+        ],
+        "normalized_poles": [
+          [
+            -491932.1504140967,
+            0.0
+          ],
+          [
+            -33.136109964048956,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 12000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999996910749889,
+          0.029113955594739782
+        ],
+        "denominator": [
+          1.0,
+          0.0299547732181113,
+          4.835911901944044e-08
+        ],
+        "normalized_poles": [
+          [
+            -619390.0826565563,
+            0.0
+          ],
+          [
+            -33.38546058279462,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 15000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999997740434017,
+          0.029113958010279214
+        ],
+        "denominator": [
+          1.0,
+          0.02972895609439924,
+          3.537124427463024e-08
+        ],
+        "normalized_poles": [
+          [
+            -840450.113232367,
+            0.0
+          ],
+          [
+            -33.63858526723925,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 22000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999998796395833,
+          0.029113961084602707
+        ],
+        "denominator": [
+          1.0,
+          0.029441552428207902,
+          1.8841218755166592e-08
+        ],
+        "normalized_poles": [
+          [
+            -1562580.0455673642,
+            0.0
+          ],
+          [
+            -33.966338554397225,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 33000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.999999955065441,
+          0.02911396328054846
+        ],
+        "denominator": [
+          1.0,
+          0.029236264058052373,
+          7.034055532478556e-09
+        ],
+        "normalized_poles": [
+          [
+            -4156353.8029469843,
+            0.0
+          ],
+          [
+            -34.20437807729468,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 47000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "identity",
+        "numerator": [
+          1.0
+        ],
+        "denominator": [
+          1.0
+        ],
+        "normalized_poles": []
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 100000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          1.0000000561361082,
+          0.029113966223116284
+        ],
+        "denominator": [
+          1.0,
+          0.02896117759349216,
+          -8.78754597838094e-09
+        ],
+        "normalized_poles": [
+          [
+            -34.52862094528973,
+            0.0
+          ],
+          [
+            3295741.6196270413,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 220000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          1.0000000832894254,
+          0.029113967013656997
+        ],
+        "denominator": [
+          1.0,
+          0.02888727375771616,
+          -1.303812603378737e-08
+        ],
+        "normalized_poles": [
+          [
+            -34.61677915742621,
+            0.0
+          ],
+          [
+            2215634.7484895624,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 1000000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          1.0000001009390822,
+          0.029113967527508482
+        ],
+        "denominator": [
+          1.0,
+          0.028839236262309536,
+          -1.580100319358665e-08
+        ],
+        "normalized_poles": [
+          [
+            -34.67432331503369,
+            0.0
+          ],
+          [
+            1825186.9073166528,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 5600,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999992169913205,
+          0.06762912585943444,
+          0.0011023870193023438
+        ],
+        "denominator": [
+          1.0,
+          0.06976037029518051,
+          0.0011845928089476653,
+          -3.5614873724112374e-08
+        ],
+        "normalized_poles": [
+          [
+            -34.09641830965952,
+            0.0
+          ],
+          [
+            -24.714676118221647,
+            0.0
+          ],
+          [
+            33319.9934342563,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 8200,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999994988447809,
+          0.06762914492095251,
+          0.0011023873300141831
+        ],
+        "denominator": [
+          1.0,
+          0.06899322210228516,
+          0.001155002149763547,
+          -2.2794868457262856e-08
+        ],
+        "normalized_poles": [
+          [
+            -34.907706525898035,
+            0.0
+          ],
+          [
+            -24.773345390982925,
+            0.0
+          ],
+          [
+            50729.074118563105,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 10000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999996081172419,
+          0.06762915231095931,
+          0.00110238745047482
+        ],
+        "denominator": [
+          1.0,
+          0.06869580453271179,
+          0.0011435300743312914,
+          -1.7824649086748035e-08
+        ],
+        "normalized_poles": [
+          [
+            -35.236537291242236,
+            0.0
+          ],
+          [
+            -24.79436529588307,
+            0.0
+          ],
+          [
+            64214.45373391588,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 12000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999996910833859,
+          0.0676291579218915,
+          0.0011023875419356917
+        ],
+        "denominator": [
+          1.0,
+          0.06846998744573606,
+          0.0011348197931619782,
+          -1.4050963283686613e-08
+        ],
+        "normalized_poles": [
+          [
+            -35.491707971924065,
+            0.0
+          ],
+          [
+            -24.809731325795767,
+            0.0
+          ],
+          [
+            80824.85617125135,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 15000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999997740495434,
+          0.06762916353282461,
+          0.0011023876333965785
+        ],
+        "denominator": [
+          1.0,
+          0.06824417032128995,
+          0.001126109510547347,
+          -1.027727685444857e-08
+        ],
+        "normalized_poles": [
+          [
+            -35.751719695462455,
+            0.0
+          ],
+          [
+            -24.824608464305555,
+            0.0
+          ],
+          [
+            109633.32857525963,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 22000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999998796428549,
+          0.06762917067401356,
+          0.0011023877498013656
+        ],
+        "denominator": [
+          1.0,
+          0.06795676665416588,
+          0.0011150236942202082,
+          -5.474402311608937e-09
+        ],
+        "normalized_poles": [
+          [
+            -36.08978333099624,
+            0.0
+          ],
+          [
+            -24.84286762214981,
+            0.0
+          ],
+          [
+            203740.46344753078,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 33000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999999550666625,
+          0.06762917577486373,
+          0.001102387832947657
+        ],
+        "denominator": [
+          1.0,
+          0.06775147828334512,
+          0.0011071052525531643,
+          -2.0437770171501214e-09
+        ],
+        "normalized_poles": [
+          [
+            -36.33625016333751,
+            0.0
+          ],
+          [
+            -24.855466885393064,
+            0.0
+          ],
+          [
+            541756.9066913426,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 47000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "identity",
+        "numerator": [
+          1.0
+        ],
+        "denominator": [
+          1.0
+        ],
+        "normalized_poles": []
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 100000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          1.0000000561345823,
+          0.06762918261000414,
+          0.0011023879443637073
+        ],
+        "denominator": [
+          1.0,
+          0.06747639181789479,
+          0.0010964945388466218,
+          2.553261688763949e-09
+        ],
+        "normalized_poles": [
+          [
+            -429387.008481137,
+            0.0
+          ],
+          [
+            -36.673181867649745,
+            0.0
+          ],
+          [
+            -24.8717978206249,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 220000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          1.0000000832871614,
+          0.06762918444631076,
+          0.0011023879742963812
+        ],
+        "denominator": [
+          1.0,
+          0.06740248798187992,
+          0.001093643898977861,
+          3.7882871710964345e-09
+        ],
+        "normalized_poles": [
+          [
+            -288629.22354896396,
+            0.0
+          ],
+          [
+            -36.76502299684237,
+            0.0
+          ],
+          [
+            -24.876081082456658,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 1000000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          1.0000001009363384,
+          0.06762918563991012,
+          0.0011023879937526204
+        ],
+        "denominator": [
+          1.0,
+          0.06735445048631808,
+          0.0010917909829801526,
+          4.591053770577899e-09
+        ],
+        "normalized_poles": [
+          [
+            -237746.65942925971,
+            0.0
+          ],
+          [
+            -36.82502355649696,
+            0.0
+          ],
+          [
+            -24.878842115014265,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 6800,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999993177068792,
+          0.028961461860816332
+        ],
+        "denominator": [
+          1.0,
+          0.03081849531430815,
+          1.0737074607382187e-07
+        ],
+        "normalized_poles": [
+          [
+            -286996.33816558396,
+            0.0
+          ],
+          [
+            -32.451716523617506,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 10000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999995519705067,
+          0.02896146864543807
+        ],
+        "denominator": [
+          1.0,
+          0.030180894331896052,
+          7.050527037646191e-08
+        ],
+        "normalized_poles": [
+          [
+            -428032.65486975654,
+            0.0
+          ],
+          [
+            -33.13610935158795,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 12000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999996349389011,
+          0.028961471048325704
+        ],
+        "denominator": [
+          1.0,
+          0.029955077245655333,
+          5.744874359169701e-08
+        ],
+        "normalized_poles": [
+          [
+            -521389.2840862053,
+            0.0
+          ],
+          [
+            -33.385459951648954,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 15000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999997179073093,
+          0.02896147345121373
+        ],
+        "denominator": [
+          1.0,
+          0.029729260121943227,
+          4.439221464037285e-08
+        ],
+        "normalized_poles": [
+          [
+            -669661.7204503821,
+            0.0
+          ],
+          [
+            -33.63858461671043,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 18000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.999999773219589,
+          0.028961475053139302
+        ],
+        "denominator": [
+          1.0,
+          0.02957871535198438,
+          3.568786080251242e-08
+        ],
+        "normalized_poles": [
+          [
+            -828783.4602324093,
+            0.0
+          ],
+          [
+            -33.8094735420309,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 22000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999998235034852,
+          0.028961476509435435
+        ],
+        "denominator": [
+          1.0,
+          0.02944185645575184,
+          2.7774811023415e-08
+        ],
+        "normalized_poles": [
+          [
+            -1059986.0795566365,
+            0.0
+          ],
+          [
+            -33.966337878257036,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 33000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999998989293384,
+          0.0289614786938799
+        ],
+        "denominator": [
+          1.0,
+          0.029236568085596267,
+          1.5905234862647273e-08
+        ],
+        "normalized_poles": [
+          [
+            -1838138.468838342,
+            0.0
+          ],
+          [
+            -34.204377382295206,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 47000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999999438638949,
+          0.028961479995251234
+        ],
+        "denominator": [
+          1.0,
+          0.029114268616315494,
+          8.833997149816194e-09
+        ],
+        "normalized_poles": [
+          [
+            -3295672.920695049,
+            0.0
+          ],
+          [
+            -34.34777755383402,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 68000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999999765736113,
+          0.02896148094257308
+        ],
+        "denominator": [
+          1.0,
+          0.02902524178985309,
+          3.686551650365072e-09
+        ],
+        "normalized_poles": [
+          [
+            -7873242.403779774,
+            0.0
+          ],
+          [
+            -34.4529214669019,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 82000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999999890724466,
+          0.02896148130455787
+        ],
+        "denominator": [
+          1.0,
+          0.02899122340747181,
+          1.719641492547955e-09
+        ],
+        "normalized_poles": [
+          [
+            -16858841.925511423,
+            0.0
+          ],
+          [
+            -34.49326825141907,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 100000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "identity",
+        "numerator": [
+          1.0
+        ],
+        "denominator": [
+          1.0
+        ],
+        "normalized_poles": []
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 220000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          1.0000000271533156,
+          0.02896148240743626
+        ],
+        "denominator": [
+          1.0,
+          0.028887577785259994,
+          -4.273048719961778e-09
+        ],
+        "normalized_poles": [
+          [
+            -34.61677842773497,
+            0.0
+          ],
+          [
+            6760448.475462068,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 1000000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          1.0000000448029716,
+          0.028961482918596442
+        ],
+        "denominator": [
+          1.0,
+          0.028839540289853364,
+          -7.0505305123763655e-09
+        ],
+        "normalized_poles": [
+          [
+            -34.67432258045301,
+            0.0
+          ],
+          [
+            4090441.805988629,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 6800,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999993177254248,
+          0.06747437920927009,
+          0.0010963483670488198
+        ],
+        "denominator": [
+          1.0,
+          0.06933143894466491,
+          0.0011679747258485074,
+          -3.119751955491803e-08
+        ],
+        "normalized_poles": [
+          [
+            -34.54130482129192,
+            0.0
+          ],
+          [
+            -24.74802710024216,
+            0.0
+          ],
+          [
+            37497.353079024324,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 10000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999995519826848,
+          0.06747439501564406,
+          0.0010963486238765594
+        ],
+        "denominator": [
+          1.0,
+          0.06869383796017196,
+          0.001143382252475444,
+          -2.0485929656930368e-08
+        ],
+        "normalized_poles": [
+          [
+            -35.23635425966616,
+            0.0
+          ],
+          [
+            -24.794235643315517,
+            0.0
+          ],
+          [
+            55873.082358761276,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 12000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.999999634948824,
+          0.06747440061373662,
+          0.001096348714836413
+        ],
+        "denominator": [
+          1.0,
+          0.06846802087319623,
+          0.0011346724153928525,
+          -1.6692240364612286e-08
+        ],
+        "normalized_poles": [
+          [
+            -35.4915237601194,
+            0.0
+          ],
+          [
+            -24.80960035364349,
+            0.0
+          ],
+          [
+            68036.34212328182,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 15000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.999999717914977,
+          0.06747440621183011,
+          0.001096348805796281
+        ],
+        "denominator": [
+          1.0,
+          0.06824220374875012,
+          0.0011259625768650168,
+          -1.2898550442798359e-08
+        ],
+        "normalized_poles": [
+          [
+            -35.75153417884374,
+            0.0
+          ],
+          [
+            -24.82447621237337,
+            0.0
+          ],
+          [
+            87354.30578711005,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 18000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999997732257532,
+          0.06747440994389295,
+          0.0010963488664362017
+        ],
+        "denominator": [
+          1.0,
+          0.0680916589783025,
+          0.0011201560170435462,
+          -1.0369423478535751e-08
+        ],
+        "normalized_poles": [
+          [
+            -35.92760674815339,
+            0.0
+          ],
+          [
+            -24.834131855072833,
+            0.0
+          ],
+          [
+            108085.66971562043,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 22000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999998235082824,
+          0.0674744133366777,
+          0.001096348921563408
+        ],
+        "denominator": [
+          1.0,
+          0.06795480008162602,
+          0.0011148773257393602,
+          -8.07021690460706e-09
+        ],
+        "normalized_poles": [
+          [
+            -36.08959596960388,
+            0.0
+          ],
+          [
+            -24.842733796927803,
+            0.0
+          ],
+          [
+            138208.0650422601,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 33000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999998989320857,
+          0.06747441842585548,
+          0.0010963490042542282
+        ],
+        "denominator": [
+          1.0,
+          0.06774951171080523,
+          0.0011069592877877336,
+          -4.621406610176688e-09
+        ],
+        "normalized_poles": [
+          [
+            -36.336061355144686,
+            0.0
+          ],
+          [
+            -24.855331973125665,
+            0.0
+          ],
+          [
+            239589.84168567113,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 47000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999999438654208,
+          0.06747442145770645,
+          0.0010963490535168504
+        ],
+        "denominator": [
+          1.0,
+          0.06762721224112857,
+          0.0011022421582275353,
+          -2.5667959747183332e-09
+        ],
+        "normalized_poles": [
+          [
+            -36.48490388203721,
+            0.0
+          ],
+          [
+            -24.862668344397214,
+            0.0
+          ],
+          [
+            429484.71003814647,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 68000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999999765742481,
+          0.06747442366471576,
+          0.001096349089377144
+        ],
+        "denominator": [
+          1.0,
+          0.06753818541437816,
+          0.0010988083651193128,
+          -1.0711601754293941e-09
+        ],
+        "normalized_poles": [
+          [
+            -36.59420872723767,
+            0.0
+          ],
+          [
+            -24.867931468325054,
+            0.0
+          ],
+          [
+            1025872.9050262563,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 82000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999999890727437,
+          0.06747442450804457,
+          0.0010963491030798588
+        ],
+        "denominator": [
+          1.0,
+          0.06750416703188687,
+          0.0010974962652544155,
+          -4.996570392958677e-10
+        ],
+        "normalized_poles": [
+          [
+            -36.63618989697878,
+            0.0
+          ],
+          [
+            -24.869925633820017,
+            0.0
+          ],
+          [
+            2196560.662418905,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 100000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "identity",
+        "numerator": [
+          1.0
+        ],
+        "denominator": [
+          1.0
+        ],
+        "normalized_poles": []
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 220000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          1.0000000271525775,
+          0.06747442707745947,
+          0.0010963491448286507
+        ],
+        "denominator": [
+          1.0,
+          0.06740052140934003,
+          0.0010934986205287805,
+          1.2415720843170745e-09
+        ],
+        "normalized_poles": [
+          [
+            -880675.4781891276,
+            0.0
+          ],
+          [
+            -36.76483147507544,
+            0.0
+          ],
+          [
+            -24.875944389532137,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 1000000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          1.0000000448017536,
+          0.06747442826832749,
+          0.0010963491641783096
+        ],
+        "denominator": [
+          1.0,
+          0.0673524839137782,
+          0.0010916457990005131,
+          2.048593975279167e-09
+        ],
+        "normalized_poles": [
+          [
+            -532813.9234413144,
+            0.0
+          ],
+          [
+            -36.8248316356249,
+            0.0
+          ],
+          [
+            -24.8787051834232,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 5600,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999992169700366,
+          0.029113941796543138
+        ],
+        "denominator": [
+          1.0,
+          0.031245156068220054,
+          1.225755148469372e-07
+        ],
+        "normalized_poles": [
+          [
+            -254873.3537034781,
+            0.0
+          ],
+          [
+            -32.00898038732703,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 8200,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999994988311582,
+          0.029113950002637858
+        ],
+        "denominator": [
+          1.0,
+          0.03047800787783392,
+          7.845297329095746e-08
+        ],
+        "normalized_poles": [
+          [
+            -388454.7939654134,
+            0.0
+          ],
+          [
+            -32.81331494479673,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 10000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999996081065897,
+          0.0291139531840789
+        ],
+        "denominator": [
+          1.0,
+          0.030180590309230215,
+          6.134699664309457e-08
+        ],
+        "normalized_poles": [
+          [
+            -491932.11012394034,
+            0.0
+          ],
+          [
+            -33.13610995892668,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 12000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999996910749889,
+          0.029113955599617932
+        ],
+        "denominator": [
+          1.0,
+          0.029954773222989513,
+          4.835912298769264e-08
+        ],
+        "normalized_poles": [
+          [
+            -619390.0319287946,
+            0.0
+          ],
+          [
+            -33.38546057755593,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 15000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999997740434017,
+          0.029113958015157367
+        ],
+        "denominator": [
+          1.0,
+          0.029728956099277434,
+          3.537124717712352e-08
+        ],
+        "normalized_poles": [
+          [
+            -840450.0444018833,
+            0.0
+          ],
+          [
+            -33.63858526176773,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 22000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999998796395833,
+          0.02911396108948086
+        ],
+        "denominator": [
+          1.0,
+          0.02944155243308608,
+          1.8841220301239165e-08
+        ],
+        "normalized_poles": [
+          [
+            -1562579.9176013223,
+            0.0
+          ],
+          [
+            -33.96633854880929,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 33000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.999999955065441,
+          0.029113963285426613
+        ],
+        "denominator": [
+          1.0,
+          0.029236264062930537,
+          7.034056109679028e-09
+        ],
+        "normalized_poles": [
+          [
+            -4156353.462575671,
+            0.0
+          ],
+          [
+            -34.2043780721724,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 47000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "identity",
+        "numerator": [
+          1.0
+        ],
+        "denominator": [
+          1.0
+        ],
+        "normalized_poles": []
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 100000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          1.0000000561361082,
+          0.029113966227994437
+        ],
+        "denominator": [
+          1.0,
+          0.028961177598370302,
+          -8.787546699469316e-09
+        ],
+        "normalized_poles": [
+          [
+            -34.528620939701796,
+            0.0
+          ],
+          [
+            3295741.3497430715,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 220000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          1.0000000832894254,
+          0.02911396701853515
+        ],
+        "denominator": [
+          1.0,
+          0.028887273762594295,
+          -1.303812710366981e-08
+        ],
+        "normalized_poles": [
+          [
+            -34.61677915137261,
+            0.0
+          ],
+          [
+            2215634.5670560184,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 1000000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          1.0000001009390822,
+          0.029113967532386636
+        ],
+        "denominator": [
+          1.0,
+          0.02883923626718767,
+          -1.580100449018524e-08
+        ],
+        "normalized_poles": [
+          [
+            -34.67432330898009,
+            0.0
+          ],
+          [
+            1825186.7578570552,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 5600,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999992169913205,
+          0.06762658457712822,
+          0.0011023128283584355
+        ],
+        "denominator": [
+          1.0,
+          0.0697578290108843,
+          0.0011845132019717133,
+          -3.561562008998475e-08
+        ],
+        "normalized_poles": [
+          [
+            -34.0969451353654,
+            0.0
+          ],
+          [
+            -24.71595003524061,
+            0.0
+          ],
+          [
+            33317.06303875868,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 8200,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999994988447807,
+          0.06762660363793001,
+          0.0011023131390493636
+        ],
+        "denominator": [
+          1.0,
+          0.06899068081798897,
+          0.0011549244923330323,
+          -2.2795346159697333e-08
+        ],
+        "normalized_poles": [
+          [
+            -34.908209613091216,
+            0.0
+          ],
+          [
+            -24.774650653009424,
+            0.0
+          ],
+          [
+            50724.60736906624,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 10000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999996081172419,
+          0.06762661102765913,
+          0.0011023132595018937
+        ],
+        "denominator": [
+          1.0,
+          0.06869326324841564,
+          0.0011434531727248425,
+          -1.7825022630393547e-08
+        ],
+        "normalized_poles": [
+          [
+            -35.23703239811028,
+            0.0
+          ],
+          [
+            -24.795681664669125,
+            0.0
+          ],
+          [
+            64208.79686626834,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 12000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999996910833859,
+          0.06762661663838047,
+          0.00110231335095661
+        ],
+        "denominator": [
+          1.0,
+          0.06846744616143993,
+          0.0011347434654220593,
+          -1.4051257743791965e-08
+        ],
+        "normalized_poles": [
+          [
+            -35.49219745037053,
+            0.0
+          ],
+          [
+            -24.811055767485584,
+            0.0
+          ],
+          [
+            80817.73337888788,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 15000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999997740495434,
+          0.06762662224910274,
+          0.0011023134424113414
+        ],
+        "denominator": [
+          1.0,
+          0.06824162903699385,
+          0.001126033756674054,
+          -1.027749223100064e-08
+        ],
+        "normalized_poles": [
+          [
+            -35.752203905385315,
+            0.0
+          ],
+          [
+            -24.825940682452234,
+            0.0
+          ],
+          [
+            109623.66331798532,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 22000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999998796428549,
+          0.06762662939002334,
+          0.0011023135588082943
+        ],
+        "denominator": [
+          1.0,
+          0.0679542253698698,
+          0.001114948670722758,
+          -5.47451703634694e-09
+        ],
+        "normalized_poles": [
+          [
+            -36.09026134009365,
+            0.0
+          ],
+          [
+            -24.84420932843821,
+            0.0
+          ],
+          [
+            203722.49279997568,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 33000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999999550666625,
+          0.06762663449068185,
+          0.0011023136419489902
+        ],
+        "denominator": [
+          1.0,
+          0.06774893699904903,
+          0.001107030750752839,
+          -2.0438198477222056e-09
+        ],
+        "normalized_poles": [
+          [
+            -36.33672407925464,
+            0.0
+          ],
+          [
+            -24.856815100902338,
+            0.0
+          ],
+          [
+            541709.1044284895,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 47000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "identity",
+        "numerator": [
+          1.0
+        ],
+        "denominator": [
+          1.0
+        ],
+        "normalized_poles": []
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 100000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          1.0000000561345823,
+          0.06762664132556542,
+          0.001102313753357542
+        ],
+        "denominator": [
+          1.0,
+          0.06747385053359874,
+          0.0010964207361205674,
+          2.5533151963911973e-09
+        ],
+        "normalized_poles": [
+          [
+            -429349.10240503226,
+            0.0
+          ],
+          [
+            -36.673650724614035,
+            0.0
+          ],
+          [
+            -24.873154425096224,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 220000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          1.0000000832871614,
+          0.06762664316180304,
+          0.0011023137832882016
+        ],
+        "denominator": [
+          1.0,
+          0.06739994669758385,
+          0.001093570284062829,
+          3.7883665606313e-09
+        ],
+        "normalized_poles": [
+          [
+            -288603.7400415134,
+            0.0
+          ],
+          [
+            -36.765490576084645,
+            0.0
+          ],
+          [
+            -24.877439877884385,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 1000000,
+      "baseline_ohm": 47000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          1.0000001009363384,
+          0.06762664435535755,
+          0.0011023138027431312
+        ],
+        "denominator": [
+          1.0,
+          0.06735190920202203,
+          0.0010917174901422908,
+          4.591149983353469e-09
+        ],
+        "normalized_poles": [
+          [
+            -237725.66655627516,
+            0.0
+          ],
+          [
+            -36.82549032343892,
+            0.0
+          ],
+          [
+            -24.88020232066212,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 6800,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999993177068792,
+          0.028961461857939824
+        ],
+        "denominator": [
+          1.0,
+          0.030818495311431354,
+          1.073707414111914e-07
+        ],
+        "normalized_poles": [
+          [
+            -286996.35060316295,
+            0.0
+          ],
+          [
+            -32.4517165265861,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 10000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999995519705067,
+          0.028961468642561567
+        ],
+        "denominator": [
+          1.0,
+          0.030180894329019353,
+          7.05052673147339e-08
+        ],
+        "normalized_poles": [
+          [
+            -428032.67341793264,
+            0.0
+          ],
+          [
+            -33.136109354614746,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 12000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999996349389011,
+          0.028961471045449196
+        ],
+        "denominator": [
+          1.0,
+          0.029955077242778665,
+          5.744874109695546e-08
+        ],
+        "normalized_poles": [
+          [
+            -521389.30667917995,
+            0.0
+          ],
+          [
+            -33.38545995479217,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 15000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999997179073093,
+          0.028961473448337223
+        ],
+        "denominator": [
+          1.0,
+          0.029729260119066597,
+          4.439221271261785e-08
+        ],
+        "normalized_poles": [
+          [
+            -669661.749467449,
+            0.0
+          ],
+          [
+            -33.638584619853646,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 18000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.999999773219589,
+          0.028961475050262794
+        ],
+        "denominator": [
+          1.0,
+          0.029578715349107776,
+          3.568785925274851e-08
+        ],
+        "normalized_poles": [
+          [
+            -828783.4961436238,
+            0.0
+          ],
+          [
+            -33.809473545174114,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 22000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999998235034852,
+          0.028961476506558927
+        ],
+        "denominator": [
+          1.0,
+          0.029441856452875257,
+          2.7774809817279394e-08
+        ],
+        "normalized_poles": [
+          [
+            -1059986.1254849888,
+            0.0
+          ],
+          [
+            -33.966337881516665,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 33000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999998989293386,
+          0.0289614786910034
+        ],
+        "denominator": [
+          1.0,
+          0.029236568082719724,
+          1.5905234171954184e-08
+        ],
+        "normalized_poles": [
+          [
+            -1838138.5484810905,
+            0.0
+          ],
+          [
+            -34.204377385554835,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 47000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999999438638949,
+          0.028961479992374726
+        ],
+        "denominator": [
+          1.0,
+          0.02911426861343896,
+          8.833996766195275e-09
+        ],
+        "normalized_poles": [
+          [
+            -3295673.063487233,
+            0.0
+          ],
+          [
+            -34.34777755755931,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 68000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999999765736113,
+          0.028961480939696575
+        ],
+        "denominator": [
+          1.0,
+          0.02902524178697657,
+          3.6865514902746505e-09
+        ],
+        "normalized_poles": [
+          [
+            -7873242.744900652,
+            0.0
+          ],
+          [
+            -34.45292147062719,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 82000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          0.9999999890724466,
+          0.02896148130168136
+        ],
+        "denominator": [
+          1.0,
+          0.028991223404595298,
+          1.7196414178716293e-09
+        ],
+        "normalized_poles": [
+          [
+            -16858842.655944183,
+            0.0
+          ],
+          [
+            -34.49326825886965,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 100000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "identity",
+        "numerator": [
+          1.0
+        ],
+        "denominator": [
+          1.0
+        ],
+        "normalized_poles": []
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 220000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          1.0000000271533156,
+          0.02896148240455975
+        ],
+        "denominator": [
+          1.0,
+          0.028887577782383496,
+          -4.273048534402416e-09
+        ],
+        "normalized_poles": [
+          [
+            -34.61677843146026,
+            0.0
+          ],
+          [
+            6760448.768363398,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 1,
+      "load_ohm": 1000000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          1.0000000448029716,
+          0.028961482915719934
+        ],
+        "denominator": [
+          1.0,
+          0.028839540286976873,
+          -7.0505302062034126e-09
+        ],
+        "normalized_poles": [
+          [
+            -34.6743225841783,
+            0.0
+          ],
+          [
+            4090441.983208714,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 6800,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999993177254248,
+          0.06748354545532541,
+          0.0010966140433363004
+        ],
+        "denominator": [
+          1.0,
+          0.06934060519697495,
+          0.0011682574241829958,
+          -3.119614768394337e-08
+        ],
+        "normalized_poles": [
+          [
+            -34.53950816564279,
+            0.0
+          ],
+          [
+            -24.743340980918973,
+            0.0
+          ],
+          [
+            37508.05492251051,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 10000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999995519826848,
+          0.06748356126384664,
+          0.0010966143002262767
+        ],
+        "denominator": [
+          1.0,
+          0.06870300421248172,
+          0.0011436591063951284,
+          -2.0485028814405503e-08
+        ],
+        "normalized_poles": [
+          [
+            -35.23462321321609,
+            0.0
+          ],
+          [
+            -24.789461849466257,
+            0.0
+          ],
+          [
+            55889.04520857134,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 12000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.999999634948824,
+          0.0674835668626997,
+          0.0010966143912081723
+        ],
+        "denominator": [
+          1.0,
+          0.06847718712550589,
+          0.0011349471994149703,
+          -1.669150634471631e-08
+        ],
+        "normalized_poles": [
+          [
+            -35.48981338525883,
+            0.0
+          ],
+          [
+            -24.804797691240758,
+            0.0
+          ],
+          [
+            68055.78740698207,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 15000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.999999717914977,
+          0.06748357246155366,
+          0.0010966144821900827
+        ],
+        "denominator": [
+          1.0,
+          0.06825137000105967,
+          0.0011262352909892246,
+          -1.2897983245558958e-08
+        ],
+        "normalized_poles": [
+          [
+            -35.749843198567845,
+            0.0
+          ],
+          [
+            -24.819645747041633,
+            0.0
+          ],
+          [
+            87379.28199983452,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 18000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999997732257532,
+          0.0674835761941235,
+          0.001096614542844698
+        ],
+        "denominator": [
+          1.0,
+          0.06810082523061199,
+          0.001120427351235623,
+          -1.0368967496416109e-08
+        ],
+        "normalized_poles": [
+          [
+            -35.92592800668539,
+            0.0
+          ],
+          [
+            -24.82928342419048,
+            0.0
+          ],
+          [
+            108116.58156278972,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 22000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999998235082824,
+          0.06748357958736916,
+          0.0010966145979852634
+        ],
+        "denominator": [
+          1.0,
+          0.06796396633393544,
+          0.0011151474054475496,
+          -8.069862027152421e-09
+        ],
+        "normalized_poles": [
+          [
+            -36.0879278851628,
+            0.0
+          ],
+          [
+            -24.837869416464464,
+            0.0
+          ],
+          [
+            138247.60131857407,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 33000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999998989320857,
+          0.06748358467723829,
+          0.0010966146806961217
+        ],
+        "denominator": [
+          1.0,
+          0.06775867796311458,
+          0.0011072274857698548,
+          -4.6212033897386185e-09
+        ],
+        "normalized_poles": [
+          [
+            -36.33440843561079,
+            0.0
+          ],
+          [
+            -24.850444330508758,
+            0.0
+          ],
+          [
+            239658.4049682999,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 47000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999999438654208,
+          0.06748358770950112,
+          0.0010966147299706817
+        ],
+        "denominator": [
+          1.0,
+          0.06763637849343786,
+          0.0011025092351812254,
+          -2.5666831031520725e-09
+        ],
+        "normalized_poles": [
+          [
+            -36.48325953768,
+            0.0
+          ],
+          [
+            -24.857767210086323,
+            0.0
+          ],
+          [
+            429607.64295520337,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 68000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999999765742481,
+          0.06748358991681025,
+          0.0010966147658396654
+        ],
+        "denominator": [
+          1.0,
+          0.0675473516666874,
+          0.0010990746260301852,
+          -1.0711130725322774e-09
+        ],
+        "normalized_poles": [
+          [
+            -36.59257041303492,
+            0.0
+          ],
+          [
+            -24.86302068044587,
+            0.0
+          ],
+          [
+            1026166.5925882568,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 82000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "unstable",
+        "numerator": [
+          0.9999999890727437,
+          0.06748359076025362,
+          0.0010966147795457004
+        ],
+        "denominator": [
+          1.0,
+          0.0675133332841961,
+          0.0010977622143440342,
+          -4.996350675173649e-10
+        ],
+        "normalized_poles": [
+          [
+            -36.63455384025289,
+            0.0
+          ],
+          [
+            -24.86501119387995,
+            0.0
+          ],
+          [
+            2197189.5350304013,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": false
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 100000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "identity",
+        "numerator": [
+          1.0
+        ],
+        "denominator": [
+          1.0
+        ],
+        "normalized_poles": []
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 220000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          1.0000000271525775,
+          0.06748359333001758,
+          0.0010966148213046095
+        ],
+        "denominator": [
+          1.0,
+          0.06740968766164922,
+          0.0010937636195759346,
+          1.2415174877744733e-09
+        ],
+        "normalized_poles": [
+          [
+            -880927.6634299698,
+            0.0
+          ],
+          [
+            -36.763202138435176,
+            0.0
+          ],
+          [
+            -24.871018945950084,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "numerator_order": 3,
+      "denominator_order": 2,
+      "load_ohm": 1000000,
+      "baseline_ohm": 100000,
+      "correction": {
+        "status": "stable",
+        "numerator": [
+          1.0000000448017536,
+          0.06748359452104737,
+          0.0010966148406589573
+        ],
+        "denominator": [
+          1.0,
+          0.06736165016608736,
+          0.0010919103577236133,
+          2.048503890982285e-09
+        ],
+        "normalized_poles": [
+          [
+            -532966.5108404668,
+            0.0
+          ],
+          [
+            -36.823205333538226,
+            0.0
+          ],
+          [
+            -24.87377470210221,
+            0.0
+          ]
+        ]
+      },
+      "eligible_for_discrete_study": true
+    }
+  ],
+  "stable_or_identity": 52,
+  "unstable_or_refused": 44,
+  "whole_circuit_DSP_qualified": false,
+  "original_vendor_model_qualified": false,
+  "physical_fidelity": "not_run"
+}

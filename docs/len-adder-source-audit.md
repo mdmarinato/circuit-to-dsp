@@ -103,3 +103,9 @@ Independent signed-port AC frequency grids (7 training, 8 disjoint holdout), 120
 Independent new source/load/frequency combinations, 36 basis cases, 432 actual translated-vendor AC values. Frozen 0/36, source-only 30/36, load-only 0/36, composed source ratio and independently fitted 2/1 loaded impedance 36/36 without refit (max gain 1.80e-7 dB, phase 1.28e-8 degrees). Both boundary corrections matter; no compiled or physical claim.
 
 [Measured receipt](../database/source-revision-audits/len-adder-combined-boundary-215.json).
+
+## Checkpoint 216
+
+Continuous composition stability audit over all observed per-output load values, 96 cases. Despite accurate AC fits, 44 corrections have positive poles: 2/1 34 stable, 10 unstable, 4 identity; 3/2 10 stable, 34 unstable, 4 identity. Tiny leading coefficient preserved and fails closed. 52 stable/identity are eligible only for a future discrete study; no DSP export, no arbitrary pole cancellation or physical claim.
+
+[Measured receipt](../database/source-revision-audits/len-adder-load-stability-216.json).
