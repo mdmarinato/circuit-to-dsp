@@ -4,7 +4,6 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import numpy as np
-from scipy.optimize import brentq
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from circuit2dsp.spice_runtime import load_spice
 from scripts.check_len_noise_sh_j309 import audit,source_models,numeric,PDF_SHA
@@ -32,7 +31,13 @@ def charge(vdg,p):
 def independent(h0,g0,g,p):
     q0=charge(h0-g0,p)
     def balance(h):return CAP*(h-h0)+charge(h-g,p)-q0
-    return float(brentq(balance,h0-.01,h0+.01,xtol=1e-15))
+    lo,hi=h0-.01,h0+.01
+    if not (balance(lo)<0<balance(hi)):raise ValueError("Independent charge root not bracketed")
+    for _ in range(48):
+        mid=(lo+hi)/2
+        if balance(mid)>0:hi=mid
+        else:lo=mid
+    return (lo+hi)/2
 
 def worker(data):
     lib=load_spice();lib.ngSpice_Init(*([None]*7))

@@ -253,3 +253,18 @@ The observed gate-release shift before the baseline spans approximately
 recorded without independent qualification. The true diode/R15
 driver, downstream TL074 loading, physical leakage/hold time,
 and source panel remain unqualified; no source repairs.
+
+## Base-install numerical replay (checkpoint 546)
+
+The base requirements do not include SciPy. An import-blocked
+focused test failed at CP545; the two new reference solvers now use
+explicit bounded-step RK4 and bracketed bisection rather than that
+unlisted dependency. The import-blocked focused tests pass.
+[Replay diagnostic](../../scripts/check_len_noise_sh_j309_base_deps.py)
+and [receipt](../../database/source-revision-audits/len-noise-sh-j309-base-deps-546.json)
+re-execute the native experiments and retain all 108 exact native
+trace hashes and actual observations from CP544/545; 108/108
+continue to meet their original predeclared limits. The independent
+acquisition reference differs at most 2.22×10⁻¹⁰ V and off-state
+charge increment at most 1.98×10⁻¹⁶ V. No base dependency was added,
+historical receipts were not overwritten, and no scope was promoted.

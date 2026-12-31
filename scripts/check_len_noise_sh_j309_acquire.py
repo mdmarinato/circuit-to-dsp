@@ -4,7 +4,6 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import numpy as np
-from scipy.integrate import solve_ivp
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from circuit2dsp.spice_runtime import load_spice
 from scripts.check_len_noise_sh_intake import pinned,inventory
@@ -28,16 +27,24 @@ def stimulus(t,a):
     return a*min(1.,max(0.,(t-1e-6)/1e-6))
 
 def independent(params,amplitude):
-    b=numeric(params["BETA"]);l=numeric(params["LAMBDA"]);vto=numeric(params["VTO"])
+    beta=numeric(params["BETA"]);l=numeric(params["LAMBDA"]);vto=numeric(params["VTO"])
     def rate(t,y):
-        src=stimulus(t,amplitude);hold=float(y[0]);d=abs(src-hold);vgs=src-min(src,hold)
+        src=stimulus(t,amplitude);hold=float(y);d=abs(src-hold);vgs=src-min(src,hold)
         vov=vgs-vto;core=vov*vov if d>=vov else d*(2*vov-d)
-        current=(1 if src>=hold else -1)*b*core*(1+l*d)
-        return [current/CAP]
-    t=np.asarray(TIMES_US)*1e-6
-    s=solve_ivp(rate,(0,DURATION),[0.],t_eval=t,rtol=1e-10,atol=1e-12,max_step=STEP)
-    if not s.success:raise ValueError("Independent acquisition integration refused")
-    return s.y[0]
+        current=(1 if src>=hold else -1)*beta*core*(1+l*d)
+        return current/CAP
+    current=0.;t=0.;values=[]
+    for target in (us*1e-6 for us in TIMES_US):
+        count=max(1,int(np.ceil((target-t)/STEP)))
+        h=(target-t)/count
+        for k in range(count):
+            t0=t+k*h
+            a=rate(t0,current);b=rate(t0+h/2,current+h*a/2)
+            c=rate(t0+h/2,current+h*b/2);d=rate(t0+h,current+h*c)
+            current+=h*(a+2*b+2*c+d)/6
+        t=target;values.append(current)
+    if not np.isfinite(values).all():raise ValueError("Independent acquisition integration refused")
+    return np.asarray(values)
 
 def worker(data):
     lib=load_spice();lib.ngSpice_Init(*([None]*7))
