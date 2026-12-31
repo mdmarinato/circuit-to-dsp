@@ -213,3 +213,15 @@ Receipt SHA256 ac4a2fdb6d8d6c0c99fb1eadd1e1ad3e1b45f70e7e3144de1c3440e59b25fc4f.
 Limited to two independently patched fixed low-pass configurations
 with the translated model, gain/boundary/rail as above. Not evidence
 for moving controls, arbitrary waveforms, complete device or hardware.
+
+## Checkpoint 369
+
+Freeze only the two exact low-pass source/harness identities that were
+observed at the original and extended settling conditions. The fail-closed
+source bank pins the original DRC and mathematical fit receipts, all
+three causal receipts, complete independent input/output tone coverage,
+exact original host identities, extended settling passes and fresh
+holdout passes. All eight short-settle implementation refusals remain.
+Source, harness and population mutations refuse. This is an exact
+source identity gate, not a new signal measurement, dynamic control
+qualification, export activation, or physical claim.
