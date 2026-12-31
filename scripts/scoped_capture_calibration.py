@@ -10,7 +10,7 @@ from scripts.check_daw_session_evidence import keys, no_duplicate_keys, nonempty
 from scripts.check_physical_capture_evidence import instant
 from scripts.compare_physical_voltage import require
 from scripts.scoped_capture_plan import bind_criteria, PLAN_BYTES
-from scripts.scoped_capture_attenuverter import INPUT_HEADER, OUTPUT_HEADER, digest
+from scripts.scoped_capture_native import digest
 
 KIND = "scoped_attenuverter_calibration_declaration"
 
@@ -25,7 +25,7 @@ def bind_calibration(raw, plan, calibration, criteria):
     keys(d, {"version", "kind", "instrument", "performed_utc", "clock_id",
              "channel_mapping", "transport_delay_samples", "transport_basis",
              "voltage_semantics", "baseline_method", "uncertainty"}, "calibration declaration")
-    require(type(d["version"]) is int and d["version"] == 1 and d["kind"] == KIND,
+    require(type(d["version"]) is int and d["version"] == 1 and d["kind"] == plan.model.calibration_kind,
             "Unexpected calibration schema or kind.")
     require(nonempty(d, "instrument") == nonempty(calibration, "instrument") and
             instant(d["performed_utc"], "calibration timestamp") ==
@@ -40,7 +40,7 @@ def bind_calibration(raw, plan, calibration, criteria):
             d["transport_delay_samples"] == plan.window.transport_delay,
             "Calibration transport delay differs from predeclared plan.")
     mapping = d["channel_mapping"]
-    lanes = set(INPUT_HEADER + OUTPUT_HEADER)
+    lanes = set(plan.model.input_channels + plan.model.output_channels)
     require(isinstance(mapping, dict) and set(mapping) == lanes,
             "Calibration needs every named input and output lane.")
     channels = [nonempty(mapping, lane) for lane in lanes]
