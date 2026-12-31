@@ -521,7 +521,17 @@ async function main() {
     assert.equal(await page.locator("#net").inputValue(), originalNetlist);
     await page.click("#pre");
     await page.fill("#search","Barton");
-    assert.equal(await page.locator("#entries button").count(),1);
+    // The expanded source catalogue now exposes seven Barton entries.
+    // Assert their exact identities, the multiple-result announcement, and
+    // that Enter does not silently select a circuit from ambiguous results.
+    const bartonIds = await page.locator("#entries button").evaluateAll(items => items.map(item => item.dataset.id));
+    assert.deepEqual([...bartonIds].sort(), [
+      "bmc011", "bmc037-follower", "bmc067-inverter", "bmc068-negative",
+      "bmc068-positive", "bmc074-negative", "bmc074-positive"
+    ]);
+    assert.equal(await page.locator("#library-search-status").innerText(), "7 circuit results.");
+    await page.keyboard.press("Enter");
+    assert.ok(await page.locator("#library").evaluate(el => el.open));
     await page.getByRole("button",{name:/Wave Animator/}).click();
     await page.locator("#reference-result").waitFor({ state: "visible" });
     assert.equal(await page.locator("#bench #circuit-name").textContent(), "BMC011 Wave Animator");
