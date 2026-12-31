@@ -84,3 +84,14 @@ python scripts/check_native_hierarchy_bundle.py --directory /path/to/source \
 The [repeat through the actual CLI](../database/source-revision-audits/eddy-maximus-182.json)
 observed all 366 declared contacts again and refused the missing-child
 control before launching CAD. This is still an inspection-only path.
+
+The same preflight was applied to BleepSound's pinned CD40106 VCO native
+project: four exact files, 127 components, 93 nets, all 375 declared contacts.
+Each of three temporary copies omitted one distinct child. All three bare
+KiCad exports returned zero; the resulting incomplete component/net/contact
+counts were Power 111/86/313, WaveConverter 98/68/286, octave switch 105/72/301.
+Unlike the Maximus example, they also left 22, 26, and 12 declared contacts
+absent, respectively. The inventory gate rejected all three before export.
+[Measured receipts](../database/source-revision-audits/bleepsound-183.json).
+This verifies the source-file inventory and exported declarations only; no
+CD40106 oscillator timing or physical equivalence is claimed.

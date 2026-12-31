@@ -77,3 +77,16 @@ class NativeBundleTest(TestCase):
                 with self.assertRaisesRegex(ValueError,"Missing expected source"):
                     export_verified_hierarchy(root,expected,main.name)
                 cad.assert_called_once()
+
+    def test_three_independent_child_omissions_remain_blocked(self):
+        import json
+        path=Path(__file__).resolve().parents[1]/"database/source-revision-audits/bleepsound-183.json"
+        r=json.loads(path.read_text())
+        self.assertEqual(r["full"]["coverage"]["observed_contact_count"],375)
+        self.assertFalse(r["full"]["source_certified"])
+        for case, expected in zip(r["omitted_child_controls"], [(111,86,313,22),(98,68,286,26),(105,72,301,12)]):
+            self.assertEqual((case["export_exit"],case["guard_exit"]),(0,1))
+            self.assertIn("Missing expected source file",case["guard_message"])
+            c=case["coverage"]
+            self.assertEqual((c["components"],c["net_count"],c["observed_contact_count"],len(c["absent_declared_contacts"])),expected)
+            self.assertFalse(c["source_certified"])
