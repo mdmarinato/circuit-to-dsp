@@ -1,0 +1,149 @@
+{
+  "scope": "translated_signal_macros_ideal_rail_perturbation_only",
+  "frequency_hz": [
+    20,
+    125,
+    1000,
+    5000,
+    10000,
+    20000,
+    40000
+  ],
+  "drives": [
+    "supply_positive",
+    "supply_negative",
+    "signal_1",
+    "signal_4"
+  ],
+  "AC_vector_observations": 448,
+  "results": [
+    {
+      "rail_v": 12,
+      "drive": "supply_positive",
+      "max_output_with_without_caps_v": 0.0,
+      "max_cap_admittance_delta_error_a": 8.881784197001252e-16,
+      "max_output_v_by_port": [
+        1.5928412266282162e-05,
+        1.5928483627700235e-05
+      ],
+      "max_signal_macro_rail_current_a": [
+        0.004666355596294752,
+        0.004671221504137074
+      ],
+      "ideal_cap_delta_pass": true
+    },
+    {
+      "rail_v": 12,
+      "drive": "supply_negative",
+      "max_output_with_without_caps_v": 0.0,
+      "max_cap_admittance_delta_error_a": 8.881784197001252e-16,
+      "max_output_v_by_port": [
+        1.5931314527303715e-05,
+        1.5931385901702504e-05
+      ],
+      "max_signal_macro_rail_current_a": [
+        0.0046663555862950686,
+        0.004661489698480897
+      ],
+      "ideal_cap_delta_pass": true
+    },
+    {
+      "rail_v": 12,
+      "drive": "signal_1",
+      "max_output_with_without_caps_v": 0.0,
+      "max_cap_admittance_delta_error_a": 0.0,
+      "max_output_v_by_port": [
+        0.9989413083039588,
+        0.0
+      ],
+      "max_signal_macro_rail_current_a": [
+        1.0316699130829983e-12,
+        9.722082434110496e-07
+      ],
+      "ideal_cap_delta_pass": true
+    },
+    {
+      "rail_v": 12,
+      "drive": "signal_4",
+      "max_output_with_without_caps_v": 0.0,
+      "max_cap_admittance_delta_error_a": 0.0,
+      "max_output_v_by_port": [
+        0.0,
+        0.9989413643802183
+      ],
+      "max_signal_macro_rail_current_a": [
+        1.0286285125976028e-12,
+        9.722082600961396e-07
+      ],
+      "ideal_cap_delta_pass": true
+    },
+    {
+      "rail_v": 15,
+      "drive": "supply_positive",
+      "max_output_with_without_caps_v": 0.0,
+      "max_cap_admittance_delta_error_a": 8.881784197001252e-16,
+      "max_output_v_by_port": [
+        1.592841226489812e-05,
+        1.5928483626033264e-05
+      ],
+      "max_signal_macro_rail_current_a": [
+        0.004666355596294752,
+        0.004671221504137075
+      ],
+      "ideal_cap_delta_pass": true
+    },
+    {
+      "rail_v": 15,
+      "drive": "supply_negative",
+      "max_output_with_without_caps_v": 0.0,
+      "max_cap_admittance_delta_error_a": 8.881784197001252e-16,
+      "max_output_v_by_port": [
+        1.5931314524228385e-05,
+        1.5931385898760745e-05
+      ],
+      "max_signal_macro_rail_current_a": [
+        0.0046663555862950686,
+        0.004661489698480897
+      ],
+      "ideal_cap_delta_pass": true
+    },
+    {
+      "rail_v": 15,
+      "drive": "signal_1",
+      "max_output_with_without_caps_v": 0.0,
+      "max_cap_admittance_delta_error_a": 0.0,
+      "max_output_v_by_port": [
+        0.9989413083039581,
+        0.0
+      ],
+      "max_signal_macro_rail_current_a": [
+        1.0316699130788995e-12,
+        9.722082434111124e-07
+      ],
+      "ideal_cap_delta_pass": true
+    },
+    {
+      "rail_v": 15,
+      "drive": "signal_4",
+      "max_output_with_without_caps_v": 0.0,
+      "max_cap_admittance_delta_error_a": 0.0,
+      "max_output_v_by_port": [
+        0.0,
+        0.9989413643802174
+      ],
+      "max_signal_macro_rail_current_a": [
+        1.0286285125935152e-12,
+        9.722082600962647e-07
+      ],
+      "ideal_cap_delta_pass": true
+    }
+  ],
+  "ideal_voltage_sources": true,
+  "indicator_branch_included": false,
+  "shared_package_coupling_qualified": false,
+  "real_supply_impedance_qualified": false,
+  "physical_PSRR_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "original_vendor_model_qualified": false,
+  "physical_fidelity": "not_run"
+}

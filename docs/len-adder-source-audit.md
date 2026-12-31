@@ -157,3 +157,9 @@ Exact power ledger confirms all 10 capacitor values and polarity plus four packa
 Actual causal 48 kHz host at three exact source/load boundaries, four factors, both rails, 24 hosts and 1,152 AC observations. JS/native absolute and wire-relative: 1x 180/288, 2x 180/288, 4x 252/288, 8x 288/288; 64 samples latency at factor >1, zero cross-bus/partition difference. Peak JS/native impulse difference 6.87e-6 V retained (not bit-identical); only all-plugged small-signal bench AC qualification, no physical or plugin.
 
 [Measured receipt](../database/source-revision-audits/len-adder-boundary-host-224.json).
+
+## Checkpoint 225
+
+448 actual translated signal macro AC vectors for explicit independent ideal rail and two signal-drive controls, with/without original decoupling. Rail cap-current differences agree with independent ideal capacitance within 8.89e-16 A; output unchanged by caps on ideal rail. Supply-drive output response observed up to 15.94 µV per 1 V AC perturbation in this macro scope, not real device PSRR. U3 LED, common package/supply impedance/ESR/cable and hardware remain unqualified.
+
+[Measured receipt](../database/source-revision-audits/len-adder-supply-perturbation-225.json).
