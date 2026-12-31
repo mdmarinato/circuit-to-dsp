@@ -107,3 +107,13 @@ TL074 AC. Exact 32 fixed profiles, six observations, 768 comparisons: all
 alias/open-zero exact; selected compiler witness enforced. No qualification
 of gate thresholds, dynamic switches, power, interaction with actual bus
 devices, original vendor model, or physical hardware.
+
+## Checkpoint 333
+
+Explicit opt-in exact fixed two-input/six-observation source/native host bundle,
+e.g. `python scripts/export_scoped_bus_driver.py --rail 12 --jacks 1 1 --switch 0 --source-ohm 1000 --out build/bus-driver-reference`.
+Separate CV/gate input and six named observation columns, fixed original switch
+state, four bench loads, and independent terminal/buffer semantics in the manifest.
+Exact source, simultaneous receipt and actual compiler trace gate before atomic
+publication. Original power-current refusal and bus interaction/threshold/hardware
+limits remain; no default profile, plugin or whole circuit qualification.
