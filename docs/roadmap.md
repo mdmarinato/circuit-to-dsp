@@ -198,7 +198,10 @@ finds a feasible pointwise binary32 code on every captured sample,
 but unconditional nearest rounding fails inductor coherence. The
 [preregistered constrained feedback comparison](evidence/native-bounded-output-feedback-preregister-2026-12-31.md)
 freezes six causal bounded-state candidates on two targets and
-twelve controls at unchanged qualification limits.
+twelve controls at unchanged qualification limits. The
+[measured constrained feedback comparison](evidence/native-bounded-output-feedback-2026-12-31.md)
+recovers both targets under all three bounded carry modes while
+resetting debt introduces an inductor coherence refusal.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
