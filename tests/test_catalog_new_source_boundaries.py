@@ -1,0 +1,37 @@
+"""Ensure new source-backed catalog cases do not acquire playback by evidence alone."""
+import json
+from pathlib import Path
+from urllib.parse import unquote,urlsplit
+from unittest import TestCase
+from scripts.build_source_catalog_page import ROOT,TARGET,SCOPED_PAGES
+
+CASES={
+ "len-popp-dual-analog-lfo":("len-lfo-analog-intake-438.json",("len-lfo-analog-core-449.json",)),
+ "len-popp-envelope2":("len-envelope2-intake-450.json",("len-envelope2-core-reference-456.json","len-envelope2-code-to-output-464.json")),
+ "len-popp-vcf-sv":("len-vcf-sv-intake-466.json",("len-vcf-sv-board-partition-477.json","len-vcf-sv-drc-attribution-478.json")),
+ "len-popp-vca4":("len-vca4-intake-481.json",("len-vca4-output-normals-486.json","len-vca4-board-partition-491.json","len-vca4-output-transient-496.json","len-vca4-nominal-boundary-bridge-497.json")),
+}
+class NewSourceBoundaryTests(TestCase):
+    def test_new_source_assets_link_exact_original_receipts(self):
+        registry=json.loads((ROOT/"database/schematic-test-cases.json").read_text())
+        cases={v["id"]:v for v in registry["cases"]}
+        self.assertGreaterEqual(len(cases),40)
+        for key,(intake,evidence) in CASES.items():
+            case=cases[key];self.assertEqual(case["state"],"observed_blocked")
+            self.assertNotIn(key,SCOPED_PAGES)
+            root=ROOT/"database/source-revision-audits"
+            original=json.loads((root/intake).read_text())
+            for asset in case["assets"]:
+                url=unquote(urlsplit(asset["url"]).path)
+                relative=url.split("/modules/",1)[1].split("/",1)[1]
+                self.assertEqual(asset["sha256"],original["source_sha256"][relative],(key,relative))
+                self.assertIn(original["source_revision"],url)
+            for name in (intake,*evidence):
+                self.assertIn("database/source-revision-audits/"+name,case["repo_evidence"])
+                r=json.loads((root/name).read_text())
+                self.assertFalse(r["whole_circuit_DSP_qualified"])
+                self.assertEqual(r["physical_fidelity"],"not_run")
+            card=TARGET.read_text().split(f'id="case-{key}"',1)[1].split("</details>",1)[0]
+            self.assertIn('data-state="observed_blocked"',card)
+            self.assertNotIn('class="scoped-reference"',card)
+            for name in evidence:self.assertIn(name,card)

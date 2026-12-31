@@ -1,0 +1,66 @@
+# Filter2: separate high-rate compensated-state investigation
+
+This investigation retains the original source, board, switch/bridge, short-settle,
+DC/startup and physical refusals. It does not change the existing two fixed
+low-pass reference descriptors or default Studio DSP.
+
+## Diagnostic sequence
+
+- CP424: same frozen training and two independent holdouts, higher direct
+  digital-coordinate fit rates 768 kHz, 1.536 MHz, 3.072 MHz, 6.144 MHz:
+  0/8/16/24 of 24 fixed channel/mode/resistance conditions admitted. These
+  were mathematical fits, not compiled results. The 768 kHz refusal and
+  earlier 8x population remain.
+- CP425: ordinary SOS binary32 coefficient rounding admits only 2/0/0 of the
+  8/16/24 mathematical populations at 1.536/3.072/6.144 MHz, despite
+  stable poles. CP426 scaled delta state coefficients admit 8/16/16;
+  the eight high-pass conditions still refuse. CP427 separate exact delta
+  numerator coefficients admit 8/16/24 mathematically. No coefficients
+  were removed or refitted on holdout.
+- CP428 direct high-rate actual native selected LP/BP/HP state execution:
+  all 12 active and 12 idle observations passed. CP429 actual compiled
+  32x/64x/128x causal FIR wire checks match the independent impulse oracle
+  within 6.89e-15 V, all at 64 base samples delay. CP430 combines the
+  exact selected three kernels with actual causal FIR at 48 kHz; same 24
+  observations passed absolute and wire-relative criteria.
+- CP431 fresh low frequency holdout retained two failures: LP 90 Hz idle
+  1.079e-8 V/unit versus 1e-8 limit; HP 40 Hz gain 0.001834 dB versus
+  0.001 dB limit. CP432 direct-state comparison retains LP idle refusal
+  and HP near-limit pass (0.000890 dB). CP433 isolated drives show exact
+  zero absent-lane output; the LP spectral residue arises in the driven
+  channel, not measured cross-input coupling. CP434 isolated 40 Hz HP tone
+  passes; this demonstrates multitone sensitivity, not a complete cause.
+- CP435 separate compensated state additions only: same coefficients, FIR,
+  rate, settle, limits and previous failed stimuli. LP residue 4.11e-11
+  V/unit and HP gain error 0.0000581 dB; all 24 verdicts pass. Original
+  refusals retained. CP436 new disjoint 30/19990 and 100/18970 Hz holdout:
+  12 active + 12 idle pass in both absolute and wire-relative criteria,
+  worst absolute 0.0002741 dB and 0.0010793 degrees; identical repeat and
+  exact compiled kernels.
+
+The actual candidate is limited to one dual-patched condition per mode, nominal
+±12 V, frequency resistance fraction 0.8, Q fraction 0.2, input gain fraction
+0.25, explicit 1 kΩ source and 100 kΩ load. The actual 48 kHz native host uses
+32x for LP, 64x for BP, 128x for HP and a fixed 3-second warm-up. No additional
+control conditions, startup, original vendor whole-device behavior or
+equivalence of real hardware have been qualified.
+
+CP437 measures the same executable workload with compile time excluded, three
+runs on one Linux machine, median process wall time for 3.1 s synthetic input:
+0.664 s LP (~4.67x audio duration throughput), 1.316 s BP (~2.36x), 2.596 s HP
+(~1.19x). The benchmark includes signal generation, actual causal processing
+and spectral measurement; no callback deadline or audio-device test. HP has
+little processing margin. These observations do **not** qualify real-time,
+plugin, other CPU, browser or multi-instance use.
+
+Key receipts:
+[mathematical rate](../../database/source-revision-audits/len-filter2-high-rate-fit-424.json),
+[ordinary precision](../../database/source-revision-audits/len-filter2-high-rate-precision-425.json),
+[delta numerator](../../database/source-revision-audits/len-filter2-delta-numerator-427.json),
+[causal original](../../database/source-revision-audits/len-filter2-high-rate-causal-430.json),
+[retained fresh refusals](../../database/source-revision-audits/len-filter2-high-rate-causal-holdout-431.json),
+[LP isolation](../../database/source-revision-audits/len-filter2-high-rate-lane-isolation-433.json),
+[HP isolation](../../database/source-revision-audits/len-filter2-high-rate-hp-isolation-434.json),
+[compensated repeat](../../database/source-revision-audits/len-filter2-high-rate-compensated-435.json),
+[fresh compensated holdout](../../database/source-revision-audits/len-filter2-compensated-holdout-436.json),
+[performance](../../database/source-revision-audits/len-filter2-compensated-performance-437.json).

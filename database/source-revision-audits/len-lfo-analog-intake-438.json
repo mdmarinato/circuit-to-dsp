@@ -1,0 +1,83 @@
+{
+  "scope": "pinned_original_dual_analog_LFO_hierarchy_intake_not_certified",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "source_sha256": {
+    "LFO-Analog.kicad_pcb": "5f86ecd44098c82a394d5b44676d932cb91fb05ea7f58d857b9b7ed288c5c024",
+    "LFO-Analog.kicad_pro": "71dc1fd21ae7fbb35970eb8f810c4fdcf1c8537022577f541b4414ceba919771",
+    "LFO-Analog.kicad_sch": "8b763529755088796b7fd41a375cad2fc8e5f29cd3af5a5c803bdf722aea73e2",
+    "PanelPower.kicad_sch": "b4fdad1d380480be5a86dd520fd4bada580939af5bf86208e0772c3126e469bb",
+    "README.md": "5a15d75d0c049bc7964ca1dbc5ae42285764b3c248e41895108c59152272b748",
+    "bom.csv": "855579b14cbf6a197326a587e43306b2e11133127ad4210b577283aa43ae9121",
+    "schematic.pdf": "050e945b7a36607dad6fa9b5b117203ba02d51bbf7c90399c2538ea0df084bb6"
+  },
+  "source_git_blob_sha1": {
+    "LFO-Analog.kicad_pcb": "a5f719c564e0744c66cc486e59e6ec53bdb255c2",
+    "LFO-Analog.kicad_pro": "2c31be6a84d8cb7cd2587320d2db5be5b7a06b3b",
+    "LFO-Analog.kicad_sch": "90a18ecc88d8e9b78d4c8a4b16c2fc4203b68b79",
+    "PanelPower.kicad_sch": "8350cc38ddd19efa434c9b1acd6191843f480123",
+    "README.md": "49401fe7b453e07036c5ab8ee4fbe4e638d72359",
+    "bom.csv": "7641c2c63a818848d8942988ebe21bee4cb6021b",
+    "schematic.pdf": "f073dcfa1822319875414310fe1f6ddb555f7042"
+  },
+  "native_dependencies": {
+    "scope": "literal_native_sheet_dependencies_only",
+    "reachable_file_count": 2,
+    "declared_sheet_instances": 2,
+    "source_certified": false
+  },
+  "cad_export_diagnostic": "",
+  "review_XML_sha256": "53a595e079be1f47cc7e41690ec1674a49484a9fc2a88cbad50d81acf27d9057",
+  "literal_unique_contact_inventory": {
+    "components": 80,
+    "nets": 51,
+    "contacts": 234,
+    "declared_unit_contacts": 234,
+    "declared_missing_from_xml": [],
+    "observed_without_unit_declaration": [],
+    "explicitly_excluded_refs": [
+      "A1"
+    ]
+  },
+  "pinless_components": [
+    {
+      "reference": "A1",
+      "value": "Cable_Eurorack_10",
+      "library": "-lmp-synth",
+      "part": "Cable_Eurorack_10",
+      "footprint": "-lmp-misc:NoFootprint",
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    }
+  ],
+  "strict_schematic": {
+    "status": "observed",
+    "coverage": {
+      "scope": "hierarchical_declared_contact_coverage_only",
+      "source_sha256": "53a595e079be1f47cc7e41690ec1674a49484a9fc2a88cbad50d81acf27d9057",
+      "sheet_count": 2,
+      "components": 80,
+      "net_count": 51,
+      "cross_instance_net_count": 19,
+      "declared_contact_count": 234,
+      "pinless_component_refs": [
+        "A1"
+      ],
+      "observed_contact_count": 234,
+      "absent_declared_contacts": [],
+      "all_declared_contacts_represented": true,
+      "source_certified": false,
+      "physical_fidelity": "not_run"
+    }
+  },
+  "strict_board": {
+    "status": "refused",
+    "reason": "Expected a quoted sheet file property."
+  },
+  "anonymous_board_pads": {
+    "status": "refused",
+    "reason": "Expected a quoted sheet file property."
+  },
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

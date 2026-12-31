@@ -1,0 +1,46 @@
+{
+  "scope": "exact_pinned_lfo_legacy_metadata_copy_diagnostic_only",
+  "original_board_sha256": "5f86ecd44098c82a394d5b44676d932cb91fb05ea7f58d857b9b7ed288c5c024",
+  "diagnostic_board_sha256": "632e0084dc6c192ba5dc7b40503c0f46b1d3e2e1db9a8cb3e86f2af5214c2916",
+  "metadata_keys_quoted": 77,
+  "metadata_key": "ki_fp_filters",
+  "strict_original": {
+    "status": "refused",
+    "reason": "Expected a quoted sheet file property."
+  },
+  "diagnostic_comparison": {
+    "status": "refused",
+    "reason": "Anonymous electrical board pad."
+  },
+  "diagnostic_anonymous_pads": {
+    "status": "observed",
+    "inventory": [
+      {
+        "reference": "RV3",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV3",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV4",
+        "type": "thru_hole",
+        "net_declaration": false
+      },
+      {
+        "reference": "RV4",
+        "type": "thru_hole",
+        "net_declaration": false
+      }
+    ]
+  },
+  "default_gate_unchanged": true,
+  "original_file_modified": false,
+  "copper_continuity_verified": false,
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}
