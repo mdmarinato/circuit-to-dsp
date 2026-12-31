@@ -176,3 +176,23 @@ reference, fixed resistance fractions and zero-voltage input
 remain authored boundaries, not installed taper, actual SSI2131
 current, oscillator frequency or complete calibration evidence.
 [Receipt](../../database/source-revision-audits/len-vco2131-pitch-current-516.json).
+
+## Exact vendor reference and sub-oscillator model availability (checkpoint 517)
+
+TI's [LM4040 product](https://www.ti.com/product/LM4040) lists the
+exact source part-family LM4040C25 transient PSpice and TINA model
+archives (SLOM256 and SLOM290); both contain encrypted library
+members. These were identified by exact archive/member hashes and
+left unexecuted; no decryption or substitute part model.
+
+TI's [SN74HCS74 product](https://www.ti.com/product/SN74HCS74) provides
+a readable behavioral SPICE model (SCEM774). A small isolated
+conditional B-lane feedback/startup test attempts the unchanged
+vendor text in native ngspice and its PSpice compatibility mode.
+Both executions refuse a required threshold-table transfer model
+and produce no circuit or trace. The startup clear stimulus is
+an authored diagnostic, not the original fixed-high clear/preset
+wiring. The [receipt](../../database/source-revision-audits/len-vco2131-vendor-availability-517.json)
+pins both TI primary datasheets and all three exact public archives.
+No encrypted model bypass, no vendor source redistributed, no
+inferred measured logic or reference transfer.
