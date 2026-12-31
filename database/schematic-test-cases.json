@@ -1170,13 +1170,14 @@
         }
       ],
       "application": "Two wavefolding channels with author-described channel-1-to-channel-2 normal; fixed topology and nonlinear signal behavior require independent review.",
-      "observed": "Exact pinned KiCad source/board/project/README Git blob identities and SHA-256 verified. One reachable source, 97 placed symbols with no unresolved references; actual CAD netlist 60 components, 43 nets, 172/172 declared unit contacts represented, strict flat inventory agrees; A101 explicitly pinless/excluded from board. Original same-revision PCB comparator refuses 4 anonymous unassigned plated pads on RV1/RV2; retained. Source not certified; no simulation, compiled DSP or physical qualification. Actual original project DRC exit 5: 90 general warnings, 5 unconnected errors and 59 parity field warnings; copper not certified, original pad refusal unchanged.",
-      "next_gate": "Review literal normal and exact component contacts, nonlinear diode and op-amp part identities independently without waiving original DRC/pad refusal.",
+      "observed": "Exact pinned KiCad source/board/project/README Git blob identities and SHA-256 verified. One reachable source, 97 placed symbols with no unresolved references; actual CAD netlist 60 components, 43 nets, 172/172 declared unit contacts represented, strict flat inventory agrees; A101 explicitly pinless/excluded from board. Original same-revision PCB comparator refuses 4 anonymous unassigned plated pads on RV1/RV2; retained. Source not certified; no simulation, compiled DSP or physical qualification. Actual original project DRC exit 5: 90 general warnings, 5 unconnected errors and 59 parity field warnings; copper not certified, original pad refusal unchanged. Literal complete 60-component/172-contact source ledger; two 100 kΩ gain pots, four complementary 2N3906TAR/2N3904 PBFREE pairs shared base and collector, separated emitters, TL074BCN/TL072BCP pin mapping, J3.TN normal OUT-1, 9 mating contacts, six contact mutations refused. No nonlinear model or physical qualification.",
+      "next_gate": "Exercise actual bounded input resistance divider and independently identify exact manufacturer BJT/op-amp models for complementary nonlinear cells; do not invent missing electrical model or waive PCB/DRC refusals.",
       "reuse": "Len Popp CC BY 4.0 per pinned README; no original CAD/artwork redistributed.",
       "repo_evidence": [
         "docs/len-wavefolder-source-audit.md",
         "database/source-revision-audits/len-wavefolder-intake-346.json",
-        "database/source-revision-audits/len-wavefolder-drc-347.json"
+        "database/source-revision-audits/len-wavefolder-drc-347.json",
+        "database/source-revision-audits/len-wavefolder-topology-348.json"
       ]
     }
   ]

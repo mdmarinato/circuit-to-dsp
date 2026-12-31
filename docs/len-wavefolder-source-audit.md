@@ -29,3 +29,15 @@ unchanged source snapshot: exit 5, 90 general warnings, 5 unconnected errors
 field warnings. Seven original ignored checks recorded without changing
 settings. Anonymous plated-pad comparator refusal remains independent.
 No copper or physical certificate.
+
+## Checkpoint 348
+
+Reviewed full 60-component/172-contact literal ledger, all 30 signal
+resistors and four coupling capacitors, two 100 kΩ pot tracks, four pairs
+of complementary 2N3906TAR and 2N3904 PBFREE sharing base and collector
+but separate emitter paths, exact TL074BCN/TL072BCP numbered pins,
+power and 9-pin mating interface. J3.TN is OUT-1; J1 normal ground.
+All six targeted mutated contacts (normal, pot wiper, shared collector,
+op-amp feedback, output coupling and mating connector) refused. This
+does not imply ideal diode substitution or actual transistor/op-amp
+behavior; original PCB and DRC refusals remain.
