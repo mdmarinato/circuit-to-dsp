@@ -169,7 +169,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
             return
         scoped_assets = {
             "/ideal-loaded-blend-source.zip": ("e50cd26d30f6b0db39652181d7c34b7309e41936ba86c5501a0ddb5aecb173fc", "application/zip", "ideal-loaded-blend-source.zip"),
-            "/ideal-loaded-blend.html": ("320fcff182ccd3a73d5dbf10752657853390ff00401d87530f536365b63df77f", "text/html; charset=utf-8", None),
+            "/ideal-loaded-blend.html": ("77eb1e3a654f16b45d9006ff8c6e4f0ee10116242e6b2a638636a438a8bbfcd3", "text/html; charset=utf-8", None),
             "/ideal-loaded-blend.js": ("b4b51f4c7639fe94056adebf69f24f3faa5edc1826214c106ded6388289b03b2", "text/javascript; charset=utf-8", None),
             "/ideal-loaded-blend-kernel.js": ("0f71c11cdd957dd561d49d3170bab04056bb6bffcfe4b1bbfc25f3567d2b85d4", "text/javascript; charset=utf-8", None),
             "/ideal-loaded-blend-runtime.js": ("f4af6602e04ebc27221281e76282b0a30deb8a40599d3be9138748ced456b812", "text/javascript; charset=utf-8", None),

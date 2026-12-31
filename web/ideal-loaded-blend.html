@@ -11,7 +11,7 @@ a{color:#8ed7df}h1{line-height:1.15}
 fieldset{border:1px solid #667a89;padding:1rem;margin:1rem 0;min-width:0}
 label{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}
 input,button{font:inherit;padding:.6rem;background:#243340;color:#fff;border:1px solid #8ba0ad;border-radius:.35rem;max-width:100%}
-input[type=number]{width:7rem}button{min-height:44px;cursor:pointer}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}input[type=number]{width:7rem}button{min-height:44px;cursor:pointer}
 :focus-visible{outline:3px solid #8ed7df;outline-offset:3px}
 #blend-output{min-height:2rem}
 </style>
@@ -38,6 +38,9 @@ input[type=number]{width:7rem}button{min-height:44px;cursor:pointer}
 </fieldset>
 <p id="blend-output" role="status">Reading exact ideal reference…</p>
 <p><button id="blend-output-csv" disabled>Download two-output CSV</button></p>
+<h2>Run locally from the complete repository package</h2>
+<p>Requires the repository toolchain (Vult and C++). The native runner accepts the same confirmed four-column CSV and writes only a new output file.</p>
+<pre><code>python scripts/run_ideal_loaded_blend.py --input input.csv --out output.csv --rate 48000 --positions 0.5 0.5</code></pre>
 <noscript>No runtime or output is loaded without JavaScript.</noscript>
 <script src="ideal-loaded-blend-kernel.js"></script>
 <script src="ideal-loaded-blend-runtime.js"></script>

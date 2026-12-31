@@ -145,3 +145,20 @@ The current package contract requires the archive and its
 builder. The existing real-browser CI gate now additionally
 checks the exact download hash. The four-input route is not
 a mono plugin and the real browser still requires CI.
+
+## Checkpoint 667: bounded actual native local CSV runner
+
+[Runner](../../scripts/run_ideal_loaded_blend.py) compiles
+the exact original generic Vult source and invokes its
+four-input/two-output native route. It accepts only a regular
+bounded local ASCII CSV with the exact four-input header,
+confirmed 48 kHz, ±0.1 V and two electrical fractions. It
+validates the complete input before compiling, checks every
+native output and publishes the complete output in a new
+CSV using atomic no-replace creation. Invalid rate, voltage
+and control are refused before compiler invocation, and an
+existing output file remains unchanged. Actual native
+two-channel isolation and exact arithmetic pass in tests.
+The page exposes the command for the complete repository
+toolchain, not the source-only ZIP. No audio capture,
+plugin binary, device or physical certification is implied.
