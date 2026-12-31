@@ -78,3 +78,17 @@ matches. No performance or deadline claim from a concurrent
 test run. This establishes exact replay for these historical
 observations, not general signal equivalence, measured hardware
 or realtime plugin qualification.
+
+## Further diagnostic: disjoint raw phase-major sample-bit replay
+
+Two fresh 4,096-frame passes per host exercise impulses, separate
+lane PRBS, dual-lane PRBS, fixed/alternating small steps, silence
+and resets without musical material. At all selected 32x/64x/128x
+rates, raw double output words of original and phase-major
+native hosts are exactly identical in both filter and wire
+mode: 98,304 scalar bit comparisons. Reset bytes repeat
+exactly, absent lane is exactly zero in the first interval,
+and generated Vult core identities are unchanged. This is
+stronger than spectral equality on these particular inputs,
+not a proof for all inputs/controls/hardware or a callback
+deadline qualification.
