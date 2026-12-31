@@ -76,3 +76,25 @@ two C?, one FTDI J?, and two #PWR? instances. They are not
 renumbered and non-power electrical identities use their stamps.
 The actual original CAD export remains unqualified; no board
 assembly, firmware execution or physical fidelity is asserted.
+
+## Original guide partitions and documentary annotation candidates (checkpoint 566)
+
+[Diagnostic](../../scripts/check_len_digilfo_board_partition.py) and
+[receipt](../../database/source-revision-audits/len-digilfo-board-partition-566.json).
+The original placement guide has 86 net codes (including zero),
+58 footprints, four anonymous plated pads and 232 numbered contacts.
+With source stamp identities retained, all 222 common contacts
+match bijectively across 84 groups; ten source pins belong to the
+two unannotated C? and the J? connector, while ten board-only pin
+numbers belong to C7, C8 and J1. No source reference is invented.
+
+Exhaustive value-compatible candidate assignments between just those
+three original unannotated stamp declarations and board references
+yield two possible permutations. Only one preserves the entire
+232-contact/85-group partition: C?@610DAFA9→C7, C?@610DB012→C8,
+J?@610DB006→J1. Swapping the capacitor assignment splits four
+source groups and merges four board codes. This is independent
+documentary evidence of the compatible annotation, not a source
+edit or proof of physical installed parts. The exact original
+unannotated references and external MCS placement-guide limitation
+remain visible; no source or hardware claim promoted.
