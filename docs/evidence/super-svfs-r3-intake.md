@@ -144,3 +144,29 @@ are outside the manufacturer nominal −100…+20 dB interval
 24/27; doubling the original 30 kΩ changes the comparison
 by 1.8 V. Actual diode I–V, control input loading, V2164
 law/temperature and assembled filter remain unqualified.
+
+## Checkpoint 621: separate conditional linear full channel-A loop
+
+[Diagnostic](../../scripts/check_super_svfs_fixed_ideal_loop.py)
+and [receipt](../../database/source-revision-audits/super-svfs-fixed-ideal-loop-621.json)
+connect the visible HP/BP/LP loop, input inversion, 30 kΩ∥10 pF
+VCA feeds, 510 Ω/560 pF shunts, 220 pF integrators, 1 MΩ/100 kΩ
+feedback paths, 10 kΩ resonance wiper return and 1 kΩ jack
+series resistors. VCA current gains are explicitly fixed at
+−40/−20/0 dB with ideal signal-input virtual ground; the
+resonance 100 kΩ total is a conditional repeated-BOM value,
+not a native reference assignment. The two 4.7 V zeners are
+assumed open for this separate linear diagnostic; op-amps
+are ideal finite gain 1e9, not physical macros, and each jack
+has an explicit 100 kΩ load.
+
+An independent closed-form two-stage transfer and analytic
+poles agree with all 135 frequency cases (six probes each;
+maximum 6.35e−8 V). Twelve of 15 gain/resonance cases are
+stable within the conditional model; all three zero-resonance
+electrical-fraction cases are unstable and refused even though
+the formal AC algebra matches. Doubling the first 10 pF
+capacitance changes the comparison by 0.464 mV.
+This is not a real oscillation prediction, device law, actual
+closed-loop circuit equivalence or playable DSP. Native
+numbered pins, installed parts and U6 discrepancy remain open.
