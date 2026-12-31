@@ -1,0 +1,87 @@
+{
+  "scope": "pinned_original_wavefolder_v2_native_and_declared_pads_only",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "source_sha256": {
+    "Wavefolder.kicad_sch": "acf4e83332b9876e119ebfc520d006cc06a30022349256e834cad8c3c3dba8cc",
+    "Wavefolder.kicad_pcb": "7d354fd4662dae915ce54fa84446a5e2cebb66a83f70adea14a0eb4cbdd696ad",
+    "Wavefolder.kicad_pro": "41208c5fc8fb36375542bfaa61aa42fc3ba1c87cb0e66083c9bec122a539e97e",
+    "README.md": "29981d1abca45deee72673a9c9281aa1d69e29d5ce5ee0fa6947bec0af9322b8"
+  },
+  "source_git_blob_sha1": {
+    "README.md": "e4b8ed425683ed6f937555502c6a5a888d0894c6",
+    "Wavefolder.kicad_sch": "605726ebbd642a2594c4460a7e26921bc2ea8fe3",
+    "Wavefolder.kicad_pcb": "f3d0f1ff43abac21e995033803f9b9addd85423e",
+    "Wavefolder.kicad_pro": "3748ff3379153c84dcca4b1e33e238d2ecabd609"
+  },
+  "native_dependencies": {
+    "scope": "literal_native_sheet_dependencies_only",
+    "reachable_file_count": 1,
+    "declared_sheet_instances": 1,
+    "source_certified": false
+  },
+  "annotation": {
+    "placed_symbol_count": 97,
+    "unresolved_reference_properties": []
+  },
+  "cad_export_diagnostic": "",
+  "review_XML_sha256": "51f60ce11b8527d94039032b7b482172ada511f924ee64904a187d7bc07af411",
+  "review_XML": {
+    "components": 60,
+    "nets": 43,
+    "contacts": 172,
+    "declared_unit_contacts": 172,
+    "declared_missing_from_xml": [],
+    "observed_without_unit_declaration": [],
+    "explicitly_excluded_refs": [
+      "A101"
+    ]
+  },
+  "anonymous_board_pads": [
+    {
+      "reference": "RV1",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV1",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV2",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV2",
+      "type": "thru_hole",
+      "net_declaration": false
+    }
+  ],
+  "strict_board": {
+    "status": "refused",
+    "reason": "Anonymous electrical board pad."
+  },
+  "strict_schematic": {
+    "status": "observed",
+    "coverage": {
+      "components": 60,
+      "nets": 43,
+      "pin_contacts": 172
+    }
+  },
+  "pinless_components": [
+    {
+      "reference": "A101",
+      "value": "Cable_Eurorack_10",
+      "library": "-lmp-synth",
+      "part": "Cable_Eurorack_10",
+      "footprint": "-lmp-misc:NoFootprint",
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    }
+  ],
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

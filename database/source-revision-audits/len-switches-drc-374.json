@@ -1,0 +1,101 @@
+{
+  "scope": "original_switches_same_revision_DRC_diagnostic_only",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "result": {
+    "scope": "original_board_DRC_diagnostic_only",
+    "kicad_version": "10.0.8",
+    "exit_code": 5,
+    "groups": {
+      "violations": {
+        "count": 126,
+        "types": [
+          {
+            "type": "courtyards_overlap",
+            "severity": "error",
+            "count": 2
+          },
+          {
+            "type": "lib_footprint_issues",
+            "severity": "warning",
+            "count": 106
+          },
+          {
+            "type": "silk_overlap",
+            "severity": "warning",
+            "count": 12
+          },
+          {
+            "type": "text_thickness",
+            "severity": "warning",
+            "count": 6
+          }
+        ]
+      },
+      "unconnected_items": {
+        "count": 16,
+        "types": [
+          {
+            "type": "unconnected_items",
+            "severity": "error",
+            "count": 16
+          }
+        ]
+      },
+      "schematic_parity": {
+        "count": 102,
+        "types": [
+          {
+            "type": "footprint_symbol_field_mismatch",
+            "severity": "warning",
+            "count": 102
+          }
+        ]
+      }
+    },
+    "ignored_checks": [
+      "footprint_filters_mismatch",
+      "missing_courtyard",
+      "npth_inside_courtyard",
+      "pth_inside_courtyard",
+      "track_not_centered_on_via",
+      "tuning_profile_track_geometries"
+    ],
+    "unconnected_reported_same_net_labels": [
+      "+12V",
+      "+5V",
+      "-12V",
+      "GND",
+      "LED-1",
+      "LED-2",
+      "LED-3",
+      "LED-4",
+      "MUTE-1",
+      "MUTE-2",
+      "MUTE-3",
+      "MUTE-4",
+      "SWITCH-1",
+      "SWITCH-2",
+      "SWITCH-3",
+      "SWITCH-4"
+    ],
+    "physical_fidelity": "not_run",
+    "copper_certified": false,
+    "source_sha256": {
+      "Channels34.kicad_sch": "3aa3e87927dc0bb1f4d979ba67ab1bd6218ba7a830b8653e2fcf8aa10948b2fa",
+      "PanelPower.kicad_sch": "c69b67365566e84069895e9da523187fef050d1814f1c9d7d77d9c50274b14d3",
+      "Switches.kicad_pcb": "719cd065ff49e7f107bd2eb5a228b65ba0fe109c529f828552d5c1807dca227e",
+      "Switches.kicad_pro": "d65a1ba0145fbf6a1a490ba3717ac1b3ea97e42d41db0577194b158f36bb37d6",
+      "Switches.kicad_sch": "bda5689cb1fd3acc739f0c7aae78e7a5d9066f02592d88ae17abc10f79b33447"
+    },
+    "native_dependencies": {
+      "scope": "literal_native_sheet_dependencies_only",
+      "reachable_file_count": 3,
+      "declared_sheet_instances": 3,
+      "source_certified": false
+    }
+  },
+  "source_certified": false,
+  "original_board_comparison_refusal": "Missing or duplicate declared unit pins.",
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

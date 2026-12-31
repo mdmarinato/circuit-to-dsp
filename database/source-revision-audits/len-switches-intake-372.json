@@ -1,0 +1,179 @@
+{
+  "scope": "pinned_original_switches_hierarchy_intake_not_certified",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "source_sha256": {
+    "Channels34.kicad_sch": "3aa3e87927dc0bb1f4d979ba67ab1bd6218ba7a830b8653e2fcf8aa10948b2fa",
+    "PanelPower.kicad_sch": "c69b67365566e84069895e9da523187fef050d1814f1c9d7d77d9c50274b14d3",
+    "README.md": "8f705f770e0febfbf271d66e633836de2a2a9ae5d882677ab4fb00b832a445ca",
+    "Switches.kicad_pcb": "719cd065ff49e7f107bd2eb5a228b65ba0fe109c529f828552d5c1807dca227e",
+    "Switches.kicad_pro": "d65a1ba0145fbf6a1a490ba3717ac1b3ea97e42d41db0577194b158f36bb37d6",
+    "Switches.kicad_sch": "bda5689cb1fd3acc739f0c7aae78e7a5d9066f02592d88ae17abc10f79b33447"
+  },
+  "source_git_blob_sha1": {
+    "Channels34.kicad_sch": "a605cc9555654450c0ef989c6351ac36a6c73bf2",
+    "PanelPower.kicad_sch": "5c148f6094488c4cd6b9510e634ef5ea19f5ccd3",
+    "README.md": "3adead0640a442f826b063b7c7d9aa9f8863c1c3",
+    "Switches.kicad_pcb": "365951c3e6d944488213cc8f3b30b70f859d7eef",
+    "Switches.kicad_pro": "d7b0abb0de1a9a383542c4e84e8945dd405de3d3",
+    "Switches.kicad_sch": "d79fbb7cff40728042524f7beadd1ade7113d5fb"
+  },
+  "native_dependencies": {
+    "scope": "literal_native_sheet_dependencies_only",
+    "reachable_file_count": 3,
+    "declared_sheet_instances": 3,
+    "source_certified": false
+  },
+  "cad_export_diagnostic": "",
+  "review_XML_sha256": "71270e2ecab94e91e59ae5caca1ab09bda9f9a5cf533a24ec590d530e05302fd",
+  "literal_unique_contact_inventory": {
+    "components": 109,
+    "nets": 72,
+    "contacts": 326,
+    "declared_unit_contacts": 326,
+    "declared_missing_from_xml": [],
+    "observed_without_unit_declaration": [],
+    "explicitly_excluded_refs": [
+      "A1",
+      "H1",
+      "H3",
+      "H5",
+      "H6",
+      "H8",
+      "H10"
+    ]
+  },
+  "pinless_components": [
+    {
+      "reference": "A1",
+      "value": "Cable_Eurorack_16",
+      "library": "-lmp-synth",
+      "part": "Cable_Eurorack_16",
+      "footprint": "-lmp-misc:NoFootprint",
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H1",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H2",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H3",
+      "value": "HW_Standoff_F-F_11mm_M3x0.50",
+      "library": "",
+      "part": "HW_Standoff_F-F_11mm_M3x0.50_1",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H4",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H5",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H6",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H7",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H8",
+      "value": "HW_Standoff_F-F_11mm_M3x0.50",
+      "library": "",
+      "part": "HW_Standoff_F-F_11mm_M3x0.50_1",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H9",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H10",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    }
+  ],
+  "strict_schematic": {
+    "status": "refused",
+    "reason": "Missing or duplicate declared unit pins."
+  },
+  "strict_board": {
+    "status": "refused",
+    "reason": "Missing or duplicate declared unit pins."
+  },
+  "anonymous_board_pads": [
+    {
+      "reference": "H2",
+      "type": "np_thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "H4",
+      "type": "np_thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "H7",
+      "type": "np_thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "H9",
+      "type": "np_thru_hole",
+      "net_declaration": false
+    }
+  ],
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

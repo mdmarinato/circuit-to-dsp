@@ -1,0 +1,117 @@
+{
+  "scope": "exact_current_hierarchy_gate_component_attribution_only",
+  "rows": [
+    {
+      "source": "Switches",
+      "strict_gate": {
+        "status": "refused",
+        "reason": "Missing or duplicate declared unit pins."
+      },
+      "per_component_refused": [
+        {
+          "ref": "A1",
+          "reason": "Missing or duplicate declared unit pins.",
+          "pinless": {
+            "reference": "A1",
+            "value": "Cable_Eurorack_16",
+            "library": "-lmp-synth",
+            "part": "Cable_Eurorack_16",
+            "footprint": "-lmp-misc:NoFootprint",
+            "exclude_from_board": true,
+            "exclude_from_bom": false
+          }
+        },
+        {
+          "ref": "H3",
+          "reason": "Missing or duplicate declared unit pins.",
+          "pinless": {
+            "reference": "H3",
+            "value": "HW_Standoff_F-F_11mm_M3x0.50",
+            "library": "",
+            "part": "HW_Standoff_F-F_11mm_M3x0.50_1",
+            "footprint": null,
+            "exclude_from_board": true,
+            "exclude_from_bom": false
+          }
+        },
+        {
+          "ref": "H8",
+          "reason": "Missing or duplicate declared unit pins.",
+          "pinless": {
+            "reference": "H8",
+            "value": "HW_Standoff_F-F_11mm_M3x0.50",
+            "library": "",
+            "part": "HW_Standoff_F-F_11mm_M3x0.50_1",
+            "footprint": null,
+            "exclude_from_board": true,
+            "exclude_from_bom": false
+          }
+        }
+      ],
+      "per_component_accepted_count": 106,
+      "per_component_accepted_contacts": 326,
+      "literal_coverage": {
+        "components": 109,
+        "nets": 72,
+        "contacts": 326,
+        "declared_unit_contacts": 326,
+        "declared_missing_from_xml": [],
+        "observed_without_unit_declaration": [],
+        "explicitly_excluded_refs": [
+          "A1",
+          "H1",
+          "H3",
+          "H5",
+          "H6",
+          "H8",
+          "H10"
+        ]
+      },
+      "source_certified": false,
+      "physical_fidelity": "not_run"
+    },
+    {
+      "source": "Filter2",
+      "strict_gate": {
+        "status": "refused",
+        "reason": "Missing or duplicate declared unit pins."
+      },
+      "per_component_refused": [
+        {
+          "ref": "H103",
+          "reason": "Missing or duplicate declared unit pins.",
+          "pinless": {
+            "reference": "H103",
+            "value": "HW_Standoff_F-F_11mm_M3x0.50",
+            "library": "",
+            "part": "HW_Standoff_F-F_11mm_M3x0.50_1",
+            "footprint": null,
+            "exclude_from_board": true,
+            "exclude_from_bom": false
+          }
+        }
+      ],
+      "per_component_accepted_count": 75,
+      "per_component_accepted_contacts": 238,
+      "literal_coverage": {
+        "components": 76,
+        "nets": 56,
+        "contacts": 238,
+        "declared_unit_contacts": 238,
+        "declared_missing_from_xml": [],
+        "observed_without_unit_declaration": [],
+        "explicitly_excluded_refs": [
+          "A101",
+          "H101",
+          "H103",
+          "H105"
+        ]
+      },
+      "source_certified": false,
+      "physical_fidelity": "not_run"
+    }
+  ],
+  "general_pinless_waiver": false,
+  "source_certified": false,
+  "physical_fidelity": "not_run"
+}

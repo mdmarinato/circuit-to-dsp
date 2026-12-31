@@ -1,0 +1,37 @@
+{
+  "scope": "exact_local_archive_catalog_members_only_no_release_or_deployment",
+  "version": "0.10.1",
+  "rows": [
+    {
+      "format": "zip",
+      "offline_regeneration_check": true,
+      "required_sha256": {
+        "web/source-catalog.html": "df326cdd5c8c1aa378dc62db0038a48522460085fa12105ab476604399c8a862",
+        "web/source-catalog-filter.js": "2a7f99dc8760f6390449bffdcba920e15631db7e0dfd7393b3578bc9c571b57d",
+        "web/circuit-studio.html": "95b625c8d6c9d96dcdf3fd85375f84000d1c8aefd5ae9394256efb27171ee207",
+        "scripts/build_source_catalog_page.py": "22c85f63ddd09677ece81072b036577092d405daa1b148cae7de9d6d5281f26c",
+        "scripts/check_schematic_test_cases.py": "391266251435d1beaf972e79ea467ae4a0e101a250bdaa481339e7ab3d44222f",
+        "database/schematic-test-cases.json": "8615e1cc11bbfb23172a9360b41b36c470884f9fffcfd64a4bc44d595e1fe4ba",
+        "database/schematic-sources.json": "4758810444779a6aa5bf00dfc9668127fc06ead707d084e50de7dd9183cd3bb3"
+      },
+      "evidence_paths": 211,
+      "case_count": 36
+    },
+    {
+      "format": "tar",
+      "offline_regeneration_check": true,
+      "required_sha256": {
+        "web/source-catalog.html": "df326cdd5c8c1aa378dc62db0038a48522460085fa12105ab476604399c8a862",
+        "web/source-catalog-filter.js": "2a7f99dc8760f6390449bffdcba920e15631db7e0dfd7393b3578bc9c571b57d",
+        "web/circuit-studio.html": "95b625c8d6c9d96dcdf3fd85375f84000d1c8aefd5ae9394256efb27171ee207",
+        "scripts/build_source_catalog_page.py": "22c85f63ddd09677ece81072b036577092d405daa1b148cae7de9d6d5281f26c",
+        "scripts/check_schematic_test_cases.py": "391266251435d1beaf972e79ea467ae4a0e101a250bdaa481339e7ab3d44222f",
+        "database/schematic-test-cases.json": "8615e1cc11bbfb23172a9360b41b36c470884f9fffcfd64a4bc44d595e1fe4ba",
+        "database/schematic-sources.json": "4758810444779a6aa5bf00dfc9668127fc06ead707d084e50de7dd9183cd3bb3"
+      },
+      "evidence_paths": 211,
+      "case_count": 36
+    }
+  ],
+  "packaged_commit": "dc8bc946a3d4cd9056b8c00abc879b0824485173"
+}

@@ -74,3 +74,162 @@ Exact original MBR150RLG and [manufacturer MBR150/D June 2025 Rev. 9](https://ww
 Actual simultaneous independent synthetic AC multitone through 48 kHz causal 8x host, three disjoint tones per input, all 32 fixed configurations. Each implementation passes all 240 active and 912 idle spectral comparisons under both absolute and wire-relative criteria; max absolute 0.000269 dB / 0.002069 degrees, idle peak 2.22e-9 V/unit. Joint versus isolated sum and JS partition differences zero for these test inputs, native reset and bus-terminal relation exact, JS/native peak 1.74e-8 V (not exact bits), final 64 samples below 1.31e-49 V. This is AC signal superposition, not a gate threshold, dynamic switch, rail behavior or hardware result.
 
 [Simultaneous multitone host receipt](../database/source-revision-audits/len-bus-driver-nonimpulse-255.json).
+
+## Checkpoint 330
+
+Freeze all 32 exact source-derived fixed rail, two input normal states, switch
+states and source-impedance configurations, with original source, generated
+code and host identities from CP251 and CP255. Verify every prior basis
+gate and simultaneous observation (240 active / 912 idle, both absolute and
+wire-relative JS/native) against their pinned receipts, separately retain the
+CP254 actual power refusal and open-bus/interaction limitations. Six outputs
+are observations, not six independent real drivers. No new execution, actual
+power, original vendor model, dynamic switch or physical qualification.
+
+## Checkpoint 331
+
+Reproduce exact original compiler generated code/source/harness for all 32
+fixed profiles. Actual two basis and wire captures, simultaneous bounded
+dyadic input with six observations, exact reset and closed-bus alias/open
+loaded-zero relation. Wire paths remain CV and gate distinct at 64 samples.
+Alternate compiler admission requires exact generated identities and the
+same actual trace hashes, with its compiler label retained. Original
+compiler captures are not a claim of actual alternate compiler execution.
+No actual power, bus-device interaction, original model or physical claim.
+
+## Checkpoint 332
+
+Actual simultaneous independent bounded two-channel AC-deviation holdout at
+610/19,270 Hz and 1,870/16,430 Hz against independently measured translated
+TL074 AC. Exact 32 fixed profiles, six observations, 768 comparisons: all
+160 active and 608 idle pass original gates, worst 0.000247944 dB /
+0.00279338 degrees, idle 1.36669e-9 V/unit. Native reset and terminal
+alias/open-zero exact; selected compiler witness enforced. No qualification
+of gate thresholds, dynamic switches, power, interaction with actual bus
+devices, original vendor model, or physical hardware.
+
+## Checkpoint 333
+
+Explicit opt-in exact fixed two-input/six-observation source/native host bundle,
+e.g. `python scripts/export_scoped_bus_driver.py --rail 12 --jacks 1 1 --switch 0 --source-ohm 1000 --out build/bus-driver-reference`.
+Separate CV/gate input and six named observation columns, fixed original switch
+state, four bench loads, and independent terminal/buffer semantics in the manifest.
+Exact source, simultaneous receipt and actual compiler trace gate before atomic
+publication. Original power-current refusal and bus interaction/threshold/hardware
+limits remain; no default profile, plugin or whole circuit qualification.
+
+## Checkpoint 334
+
+Bounded plain numeric two-input CSV runner (in1=CV, in2=gate AC deviation)
+requires explicit 48 kHz and ±0.1 V, up to 65,536 frames / 8 MiB. All six
+observation columns are named in their exact order, retaining 64 samples of
+latency. Actual compiled trace witness, exact open loaded-zero/closed alias
+relation, file identities and six separate peaks in report; invalid input
+does not publish output. Tests exercise both real compiled open and closed
+profiles. No gate threshold, power or connected bus-device claim.
+
+## Checkpoint 335
+
+Independent actual file-runner holdout with disjoint 830/18,370 Hz and
+2,390/15,730 Hz inputs, 4,096 settling samples, 4,800 coherent samples
+and 512 zero tail. Across the exact 32 fixed conditions, all 160 active
+and 608 idle signal observations pass unchanged limits; max error
+0.000435960 dB / 0.00241781 degrees, idle 2.66570e-9 V/unit. Every
+actual CSV file identity, selected host and known terminal relation captured.
+This is bounded signal evidence only, not power, logic threshold or hardware.
+
+## Checkpoint 336
+
+Deterministic source-only archive with the 32 fixed conditions of one Bus
+Driver circuit, per-choice exact compiler/source/trace and actual file-runner
+evidence, six named observations, and four explicit bench loads. Idle-only
+conditions have null gain and phase, not invented measurements. No
+executable or original CAD/vendor model included; trusted compiler admission
+is separate. Original power refusal and bus interaction/hardware limitations
+remain explicit.
+
+## Checkpoint 337
+
+Generate deterministic static metadata and a single 32-condition source-only ZIP
+for offline use, with actual SHA-256 and byte length in the inventory. The
+mandatory fast Studio check verifies reproduction from pinned receipts; no
+compiler or executable on the download path.
+
+## Checkpoint 338
+
+Separate fixed Bus Driver reference Studio page, selectable rail, CV/gate
+patch, fixed DPDT condition and source impedance. It labels six observations
+and exact bench loads, power-current refusal and no actual bus interaction.
+Per-choice runner evidence and idle-only unknown gain/phase; exact local
+commands and a source-only archive. HTTP root/prefixed service mounts
+verify exact static asset digests and refuse tampering. No live audio or
+browser numerical runtime yet. Node and actual HTTP checks passed.
+
+## Checkpoint 339
+
+All 32 exact frozen Vult profiles compiled as static JavaScript factories,
+using the original pinned FIR literals. Actual two-input/six-observation
+48 kHz causal 8x Node runtime validates finite bounded frames, retains
+separate CV/gate wire paths and 64-sample latency, and enforces the exact
+fixed closed alias/open loaded-zero terminal relation. All profile basis
+and disconnected-input controls, repeat reset and partition tests pass.
+Separate independent implementation and analog holdout required before
+Studio numerical execution. Original power/physical refusals remain.
+
+## Checkpoint 340
+
+Independent earlier causal JS interpolation/decimation oracle, with Python
+polyphase and separately compiled Vult JavaScript, compared against the new
+fixed browser-compatible runtime for all 32 conditions. Across all six
+observations and 512 dyadic independent input frames, difference stays below
+1e-12 V. This qualifies implementation agreement, not new analog or hardware.
+
+## Checkpoint 341
+
+Actual browser-compatible fixed JS runtime evaluated at new disjoint 1,130/17,930
+Hz and 2,570/15,170 Hz simultaneous tones, compared to independently measured
+nominal translated TL074 AC. All 160 active and 608 idle observations for
+32 exact fixed profiles meet original gates (max 0.000153928 dB / 0.00224711
+degrees, idle 1.51225e-14 V/unit). Actual source and JS identities, exact repeat,
+block continuity and fixed terminal relation retained. Node numerical execution,
+not live browser audio, power, gate threshold or hardware qualification.
+
+## Checkpoint 342
+
+Extend the shared strict local CSV utility to the exact six named Bus Driver
+observation header and a deterministic two-input bounded fixture, preserving
+the prior two-output default and signed-zero numeric serialization. Actual
+runtime tests check open loaded-zero versus closed alias, all six separate
+peak/RMS and output columns, and refuse a reordered or incorrect observation
+header. Attenuverter regression and HTTP asset gate pass after helper update.
+
+## Checkpoint 343
+
+Generate exact per-choice local static JS evidence from CP341 receipt with
+source/JS identities, active/idle counts and finite errors or null gain/phase
+for idle-only cases. Selector admission refuses changed identities, gains
+or missing evidence, or false expansion of actual power/interaction/hardware
+qualification. Mandatory Studio build check verifies generated evidence.
+
+## Checkpoint 344
+
+Expose the separately admitted local numerical reference in Studio: two-input
+synthetic CSV download/run or explicit bounded 48 kHz local file; all six
+named peak/RMS observations and CSV retain exactly 64 samples of delay.
+Changing the fixed choice, file or confirmation invalidates previous and
+pending results. An unavailable numerical runtime leaves the source-only
+reference available, without substitution. Root/prefixed HTTP routes enforce
+pinned runtime and evidence bytes. Actual Node, VM stale-result/refusal and
+HTTP tests pass; new browser gate remains separate. No audio device, logic
+control, power or physical claim.
+
+## Checkpoint 345
+
+Mandatory actual Chromium gate for the separate Bus Driver numerical page,
+HTTP root, prefixed mount and standalone file, at 390 and 1,000 px. Checks
+source-only ZIP hash, example/local-file equivalence, all six named observation
+columns, exact open-zero/closed-alias and idle-only cases, profile change,
+invalid input recovery, no outbound HTTP after source download, no audio
+capture and responsive width. Fast Studio 62 Node tests and asset reproduction
+passed; real Chromium locally unavailable, so actual browser remains pending
+a future exact CI run.

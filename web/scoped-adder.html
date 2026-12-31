@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Precision Adder · scoped signal reference</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2}
+body{max-width:52rem;margin:0 auto;padding:1.2rem;line-height:1.5}
+a{color:#8ed7df} h1{line-height:1.15}
+fieldset{border:1px solid #667a89;padding:1rem;margin:1rem 0;min-width:0}
+label{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+select,button{font:inherit;padding:.6rem;background:#243340;color:#fff;border:1px solid #8ba0ad;border-radius:.35rem;max-width:100%}
+button{cursor:pointer;min-height:44px}
+#scoped-download{display:inline-block;background:#243340;border:1px solid #8ba0ad;padding:.6rem;border-radius:.35rem}
+#scoped-download[hidden]{display:none}
+pre{background:#202b35;padding:.65rem;white-space:pre-wrap;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}
+#scoped-status{min-height:1.5rem}
+</style>
+</head>
+<body>
+<p><a href="circuit-studio.html">Circuit library / Studio</a> · Scoped joint signal reference</p>
+<h1>Len Popp Precision Adder</h1>
+<p>Six independent inputs and two outputs, 48 kHz external rate, 384 kHz internal rate, 64-sample latency.
+<a href="https://github.com/Len42/Synth/tree/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Adder" target="_blank" rel="noopener">Original project, Len Popp CC BY 4.0.</a></p>
+<p><strong>Reference only:</strong> fixed translated-model small-signal boundary, all input jacks plugged. This is not a complete circuit model, a mono effect, plugin or verified hardware. Power, LED, PCB and physical gates remain separate. The ±15 V condition is a diagnostic alternative, not the nominal ±12 V source condition.</p>
+<fieldset><legend>Exact verified signal boundary</legend>
+<label for="scoped-profile">Rail, source impedance and output loads
+<select id="scoped-profile" disabled><option>No profile loaded</option></select></label>
+<p id="scoped-status" role="status">Reading fixed reference evidence…</p>
+<p id="scoped-evidence" aria-live="polite"></p>
+<a id="scoped-download" hidden download>Download source-only ZIP</a>
+</fieldset>
+<h2>Run locally</h2>
+<p><button id="scoped-test-csv" type="button">Download six-channel test CSV</button> · 0.2-second synthetic input fixture at 48 kHz, ±0.025 V per input; no capture.</p>
+<p><button id="scoped-render" type="button" disabled>Run local numerical test</button> <button id="scoped-output-csv" type="button" disabled>Download two-output CSV</button></p>
+<fieldset><legend>Use your own local six-channel voltage CSV</legend>
+<label for="scoped-file">Local CSV <input id="scoped-file" type="file" accept=".csv,text/csv"></label>
+<label><input id="scoped-rate" type="checkbox"> I confirm the file uses 48,000 samples/s, six independent voltage channels.</label>
+<p>Plain ASCII CSV, exact header in1,in2,in3,in4,in5,in6; 1–65,536 rows, ±0.1 V per value, at most 8 MiB. No quoted fields, normalization or resampling. Arbitrary waveforms are not independently certified.</p>
+<button id="scoped-render-file" type="button" disabled>Run selected local CSV</button></fieldset>
+<p id="scoped-render-status" role="status">Select a verified profile first.</p>
+<p>The browser runs only the fixed translated signal reference; no microphone, audio playback, upload, or physical validation. Output retains the 64-sample latency.</p>
+<p>The archive contains source and exact observation witness hashes, no executable. The repository commands compile and validate the local toolchain before output. CSV input uses six independent voltage columns, explicit 48 kHz and ±0.1 V. No hidden mixing or resampling.</p>
+<h3>Export admitted local host</h3><pre id="scoped-export-command" aria-label="Export command"></pre>
+<h3>Run supplied six-channel CSV</h3><pre id="scoped-run-command" aria-label="Run command"></pre>
+<noscript>JavaScript is required to load the fixed reference inventory. No download or circuit change is inferred.</noscript>
+<script src="scoped-reference-data.js"></script>
+<script src="scoped-adder-kernels.js"></script>
+<script src="scoped-adder-runtime.js"></script>
+<script src="scoped-adder.js"></script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "scope": "exact_manufacturer_behavioral_model_original_execution_attempt_only",
+  "manufacturer_url": "https://www.ti.com/lit/zip/SCEM774",
+  "archive_sha256": "b2bda1e76811512fe2b71da4f56501b55354d3dcf5e58fe3a97508135803fc02",
+  "model_sha256": "302980315bc7b7530ba1f3ae3592f2ceb7a2d52c35791770e0ca9c1f6f27cad1",
+  "model_pin_order": [
+    "Data",
+    "CLK",
+    "CLR",
+    "PRE",
+    "Q",
+    "Q_N",
+    "VCC",
+    "GND"
+  ],
+  "source_logic_units": [
+    "U2A",
+    "U2B",
+    "U4A",
+    "U4B"
+  ],
+  "status": "original_execution_refused",
+  "failure": {
+    "returncode": 1,
+    "diagnostic": "requested transient output absent"
+  },
+  "observed_trace": null,
+  "translated_or_substituted": false,
+  "actual_logic_timing_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

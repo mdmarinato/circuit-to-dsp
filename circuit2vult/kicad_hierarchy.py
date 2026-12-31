@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
+from xml.etree.ElementTree import tostring
 
 from circuit2vult.kicad import parse_kicad_xml
 
@@ -18,6 +19,26 @@ _REVIEWED_MECHANICAL = {
     ("-lmp-synth", "HW_Standoff_F-F_11mm_M3x0.50"): ("HW_Standoff_F-F_11mm_M3x0.50", None, "exclude_from_board"),
     ("-lmp-holes", "MountingHole_PCB_M3"): ("MountingHole_M3", "-lmp-holes:MountingHole_PCB_3.2mm_M3", "exclude_from_bom"),
 }
+
+
+# Exact fresh KiCad 10.0.8 version-E exports of two pinned author sources.
+# Only volatile export path/date text is normalized; all other XML retained.
+_PINNED_PINLESS_EXPORTS = {
+    "bd4646639a9744c9aa95e66012752b30d186a720b28704feb74f0714af63f7c3":
+        ("Switches", frozenset(("A1", "H3", "H8"))),
+    "4f349889164e2971af30571d02591e63ba226fbdaf70f72833b3e6b95c39ac69":
+        ("Filter2", frozenset(("H103",))),
+}
+
+
+def _pinned_export_fingerprint(data):
+    root = parse_kicad_xml(data)
+    for name in ("source", "date"):
+        nodes = root.findall("design/" + name)
+        if len(nodes) != 1 or nodes[0].attrib or list(nodes[0]):
+            raise ValueError("Expected exact volatile export metadata.")
+        nodes[0].text = ""
+    return sha256(tostring(root, encoding="utf-8")).hexdigest()
 
 
 def _reviewed_mechanical_libraries(root):
@@ -89,7 +110,7 @@ def _sheets(root):
     return paths
 
 
-def _component_binding(part, paths, allow_mounting_hole, allow_excluded_cable, reviewed_mechanical):
+def _component_binding(part, paths, allow_mounting_hole, allow_excluded_cable, reviewed_mechanical, pinned_refs=frozenset()):
     bindings = part.findall("sheetpath")
     if len(bindings) != 1:
         raise ValueError("Missing or duplicate component sheet binding.")
@@ -128,6 +149,17 @@ def _component_binding(part, paths, allow_mounting_hole, allow_excluded_cable, r
         # A declared pinless hardware/BOM position, never an electrical contact.
         # The normal net validator still rejects any contact tied to this ref.
         return path, set()
+    if part.get("ref") in pinned_refs:
+        # The caller can reach this only via a hard-coded exact full-export
+        # fingerprint. Keep the BOM position and bind its sheet; never add a pin.
+        flags = [v for v in part.findall("property") if v.get("name") in ("exclude_from_board", "exclude_from_bom")]
+        if (len(flags) != 1 or flags[0].attrib != {"name": "exclude_from_board"} or list(flags[0])
+                or (flags[0].text or "").strip()
+                or len(part.findall("units")) != 1 or len(units) != 1 or units[0].get("name") != "A"
+                or len(units[0]) != 1 or units[0][0].tag != "pins" or len(units[0][0])
+                or units[0][0].attrib or (units[0][0].text or "").strip()):
+            raise ValueError("Pinned reviewed position is not a pinless excluded BOM instance.")
+        return path, set()
     resolved = set()
     for unit in units:
         pins = [_token(pin.get("num"), "unit pin") for pin in unit.findall("pins/pin")]
@@ -139,9 +171,15 @@ def _component_binding(part, paths, allow_mounting_hole, allow_excluded_cable, r
     return path, resolved
 
 
-def _inspect_hierarchy(data):
+def _inspect_hierarchy(data, *, pinned_review=False):
     if not 0 < len(data) <= _LIMIT:
         raise ValueError("Use KiCad XML up to 10 MiB.")
+    pinned_refs = frozenset()
+    if pinned_review:
+        fingerprint = _pinned_export_fingerprint(data)
+        if fingerprint not in _PINNED_PINLESS_EXPORTS:
+            raise ValueError("Not an exact pinned reviewed hierarchy export.")
+        _, pinned_refs = _PINNED_PINLESS_EXPORTS[fingerprint]
     root = parse_kicad_xml(data)
     if (root.tag != "export" or root.get("version") != "E"
             or any(len(root.findall(t)) != 1 for t in ("design", "components", "nets"))):
@@ -168,7 +206,7 @@ def _inspect_hierarchy(data):
         ref = _token(part.get("ref"), "component reference")
         if ref.casefold() in refs:
             raise ValueError("Ambiguous repeated component reference.")
-        path, pins = _component_binding(part, paths, allow_mounting_hole, allow_excluded_cable, reviewed_mechanical)
+        path, pins = _component_binding(part, paths, allow_mounting_hole, allow_excluded_cable, reviewed_mechanical, pinned_refs)
         refs[ref.casefold()] = (ref, path, pins)
     codes, used, rows = set(), set(), []
     for net in nets:
@@ -212,7 +250,11 @@ def inspect_hierarchy_with_coverage(data):
     could be intentionally unconnected, omitted by export, or lost wiring;
     this audit never infers that distinction or certifies the physical source.
     """
-    topology, declared, observed, pinless = _inspect_hierarchy(data)
+    return _coverage(_inspect_hierarchy(data))
+
+
+def _coverage(result):
+    topology, declared, observed, pinless = result
     missing = sorted(declared - observed)
     return topology, {
         "scope": "hierarchical_declared_contact_coverage_only",
@@ -229,6 +271,21 @@ def inspect_hierarchy_with_coverage(data):
         "source_certified": False,
         "physical_fidelity": "not_run",
     }
+
+
+def inspect_pinned_reviewed_hierarchy(data):
+    """Opt-in exact source-derived topology audit, not source certification.
+
+    The default hierarchy inspector and PCB comparator retain their prior
+    strict policy. No arbitrary caller-supplied reference exception.
+    """
+    topology, coverage = _coverage(_inspect_hierarchy(data, pinned_review=True))
+    fingerprint = _pinned_export_fingerprint(data)
+    name, refs = _PINNED_PINLESS_EXPORTS[fingerprint]
+    coverage.update(scope="exact_pinned_reviewed_hierarchy_contact_coverage_only",
+                    reviewed_source=name, normalized_export_sha256=fingerprint,
+                    reviewed_pinless_refs=sorted(refs), default_gate_unchanged=True)
+    return topology, coverage
 
 
 def audit_hierarchy_contact_coverage(data):

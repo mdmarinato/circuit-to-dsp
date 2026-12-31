@@ -1,0 +1,349 @@
+{
+  "scope": "documented_fixed_switch_states_and_literal_custom_pad_only",
+  "manufacturer": "NKK",
+  "part": "A24JP",
+  "manufacturer_product_url": "https://www.nkkswitches.com/products/toggle-switches/a-series/a24jp",
+  "manufacturer_datasheet_url": "https://www.nkkswitches.com/pdf/Atoggles.pdf",
+  "manufacturer_catalog_page": "A7",
+  "pdf_page": 4,
+  "local_pdf_retrieval_status": "HTTP 403; official page visually reviewed via web rendering",
+  "manufacturer_connected_terminal_pairs": {
+    "up": [
+      [
+        2,
+        3
+      ],
+      [
+        5,
+        6
+      ]
+    ],
+    "center": [
+      [
+        2,
+        3
+      ],
+      [
+        5,
+        4
+      ]
+    ],
+    "down": [
+      [
+        2,
+        1
+      ],
+      [
+        5,
+        4
+      ]
+    ]
+  },
+  "external_bridge_required": [
+    3,
+    5
+  ],
+  "derived_fixed_mode_if_bridge_present": {
+    "up": [
+      "HP"
+    ],
+    "center": [
+      "BP"
+    ],
+    "down": [
+      "LP"
+    ]
+  },
+  "missing_bridge_control": {
+    "up": [],
+    "center": [],
+    "down": [
+      "LP"
+    ]
+  },
+  "wrong_bridge_control": {
+    "up": [
+      "HP"
+    ],
+    "center": [
+      "BP"
+    ],
+    "down": [
+      "LP",
+      "BP"
+    ]
+  },
+  "original_footprints": [
+    {
+      "ref": "SW1",
+      "original_note": "Pins 3 & 5 must be connected",
+      "literal_pad_assignments": [
+        {
+          "literal_pad": "1",
+          "type": "thru_hole",
+          "shape": "rect",
+          "local_at": [
+            0.0,
+            0.0
+          ],
+          "size_mm": [
+            1.3,
+            1.3
+          ],
+          "layers": [
+            "*.Cu",
+            "*.Mask"
+          ],
+          "net": "LP-1"
+        },
+        {
+          "literal_pad": "2",
+          "type": "thru_hole",
+          "shape": "circle",
+          "local_at": [
+            0.0,
+            2.54
+          ],
+          "size_mm": [
+            1.3,
+            1.3
+          ],
+          "layers": [
+            "*.Cu",
+            "*.Mask"
+          ],
+          "net": "Net-(RV1-Pad6)"
+        },
+        {
+          "literal_pad": "3",
+          "type": "thru_hole",
+          "shape": "circle",
+          "local_at": [
+            -5.08,
+            2.54
+          ],
+          "size_mm": [
+            1.3,
+            1.3
+          ],
+          "layers": [
+            "*.Cu",
+            "*.Mask"
+          ],
+          "net": "unconnected-(SW1-Pad3)"
+        },
+        {
+          "literal_pad": "3",
+          "type": "smd",
+          "shape": "custom",
+          "local_at": [
+            -2.1082,
+            3.8354,
+            333.0
+          ],
+          "size_mm": [
+            4.572,
+            0.4064
+          ],
+          "layers": [
+            "F.Cu"
+          ],
+          "net": "unconnected-(SW1-Pad3)"
+        },
+        {
+          "literal_pad": "3",
+          "type": "thru_hole",
+          "shape": "circle",
+          "local_at": [
+            0.0,
+            5.08
+          ],
+          "size_mm": [
+            1.3,
+            1.3
+          ],
+          "layers": [
+            "*.Cu",
+            "*.Mask"
+          ],
+          "net": "unconnected-(SW1-Pad3)"
+        },
+        {
+          "literal_pad": "4",
+          "type": "thru_hole",
+          "shape": "circle",
+          "local_at": [
+            -5.08,
+            0.0
+          ],
+          "size_mm": [
+            1.3,
+            1.3
+          ],
+          "layers": [
+            "*.Cu",
+            "*.Mask"
+          ],
+          "net": "BP-1"
+        },
+        {
+          "literal_pad": "6",
+          "type": "thru_hole",
+          "shape": "circle",
+          "local_at": [
+            -5.08,
+            5.08
+          ],
+          "size_mm": [
+            1.3,
+            1.3
+          ],
+          "layers": [
+            "*.Cu",
+            "*.Mask"
+          ],
+          "net": "HP-1"
+        }
+      ],
+      "physical_terminal_5_uses_repeated_pad3_declaration": true
+    },
+    {
+      "ref": "SW2",
+      "original_note": "Pins 3 & 5 must be connected",
+      "literal_pad_assignments": [
+        {
+          "literal_pad": "1",
+          "type": "thru_hole",
+          "shape": "rect",
+          "local_at": [
+            0.0,
+            0.0
+          ],
+          "size_mm": [
+            1.3,
+            1.3
+          ],
+          "layers": [
+            "*.Cu",
+            "*.Mask"
+          ],
+          "net": "LP-2"
+        },
+        {
+          "literal_pad": "2",
+          "type": "thru_hole",
+          "shape": "circle",
+          "local_at": [
+            0.0,
+            2.54
+          ],
+          "size_mm": [
+            1.3,
+            1.3
+          ],
+          "layers": [
+            "*.Cu",
+            "*.Mask"
+          ],
+          "net": "Net-(RV4-Pad6)"
+        },
+        {
+          "literal_pad": "3",
+          "type": "thru_hole",
+          "shape": "circle",
+          "local_at": [
+            -5.08,
+            2.54
+          ],
+          "size_mm": [
+            1.3,
+            1.3
+          ],
+          "layers": [
+            "*.Cu",
+            "*.Mask"
+          ],
+          "net": "unconnected-(SW2-Pad3)"
+        },
+        {
+          "literal_pad": "3",
+          "type": "smd",
+          "shape": "custom",
+          "local_at": [
+            -2.1082,
+            3.8354,
+            333.0
+          ],
+          "size_mm": [
+            4.572,
+            0.4064
+          ],
+          "layers": [
+            "F.Cu"
+          ],
+          "net": "unconnected-(SW2-Pad3)"
+        },
+        {
+          "literal_pad": "3",
+          "type": "thru_hole",
+          "shape": "circle",
+          "local_at": [
+            0.0,
+            5.08
+          ],
+          "size_mm": [
+            1.3,
+            1.3
+          ],
+          "layers": [
+            "*.Cu",
+            "*.Mask"
+          ],
+          "net": "unconnected-(SW2-Pad3)"
+        },
+        {
+          "literal_pad": "4",
+          "type": "thru_hole",
+          "shape": "circle",
+          "local_at": [
+            -5.08,
+            0.0
+          ],
+          "size_mm": [
+            1.3,
+            1.3
+          ],
+          "layers": [
+            "*.Cu",
+            "*.Mask"
+          ],
+          "net": "BP-2"
+        },
+        {
+          "literal_pad": "6",
+          "type": "thru_hole",
+          "shape": "circle",
+          "local_at": [
+            -5.08,
+            5.08
+          ],
+          "size_mm": [
+            1.3,
+            1.3
+          ],
+          "layers": [
+            "*.Cu",
+            "*.Mask"
+          ],
+          "net": "HP-2"
+        }
+      ],
+      "physical_terminal_5_uses_repeated_pad3_declaration": true
+    }
+  ],
+  "actual_bridge_copper_continuity_qualified": false,
+  "dynamic_switch_qualified": false,
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

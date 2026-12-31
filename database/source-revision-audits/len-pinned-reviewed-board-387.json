@@ -1,0 +1,95 @@
+{
+  "scope": "exact_opt_in_board_pad_metadata_diagnostic_only",
+  "rows": [
+    {
+      "source": "Switches",
+      "default_refusal": "Missing or duplicate declared unit pins.",
+      "opt_in": {
+        "status": "observed",
+        "result": {
+          "scope": "exact_pinned_reviewed_schematic_xml_vs_board_declared_pad_nets_only",
+          "schematic_sha256": "69a9a315153925e51d6a1fc55083b17532358aef69b31b5809e775a85b063cfb",
+          "pcb_sha256": "719cd065ff49e7f107bd2eb5a228b65ba0fe109c529f828552d5c1807dca227e",
+          "schematic_components": 109,
+          "schematic_nets": 72,
+          "schematic_contacts": 326,
+          "pcb_numbered_pad_identities": 326,
+          "pcb_electrical_refs": 98,
+          "pcb_footprints": 106,
+          "explicitly_excluded_schematic_refs": [
+            "A1",
+            "H1",
+            "H10",
+            "H3",
+            "H5",
+            "H6",
+            "H8"
+          ],
+          "padless_board_footprints": [
+            "G1",
+            "G3",
+            "G5",
+            "G6"
+          ],
+          "same_net_duplicate_pads": 0,
+          "anonymous_mechanical_pads": 4,
+          "declared_facts_match": false,
+          "differences": {
+            "schematic_contacts_without_pads": [],
+            "board_pads_without_schematic_contacts": [],
+            "changed_net_labels": [],
+            "value_changes": [],
+            "unexplained_schematic_refs_without_board_pads": [
+              "H2",
+              "H4",
+              "H7",
+              "H9"
+            ],
+            "declared_schematic_pin_contacts_missing_from_xml": [],
+            "unexplained_refs_without_explicit_units": [
+              "H2",
+              "H4",
+              "H7",
+              "H9"
+            ],
+            "excluded_refs_with_board_pads": [],
+            "schematic_contacts_without_explicit_unit_declarations": []
+          },
+          "connectivity_partition_match": true,
+          "partition_differences": {
+            "missing_schematic_partitions": [],
+            "additional_board_partitions": [],
+            "unassigned_board_pads": [],
+            "renamed_unchanged_partitions": []
+          },
+          "source_certified": false,
+          "physical_fidelity": "not_run",
+          "copper_continuity_verified": false,
+          "reviewed_source": "Switches",
+          "normalized_export_sha256": "bd4646639a9744c9aa95e66012752b30d186a720b28704feb74f0714af63f7c3",
+          "default_gate_unchanged": true
+        }
+      },
+      "changed_board_control": {
+        "refused": true,
+        "reason": "Not the exact pinned reviewed board."
+      }
+    },
+    {
+      "source": "Filter2",
+      "default_refusal": "Missing or duplicate declared unit pins.",
+      "opt_in": {
+        "status": "refused",
+        "reason": "Anonymous electrical board pad."
+      },
+      "changed_board_control": {
+        "refused": true,
+        "reason": "Not the exact pinned reviewed board."
+      }
+    }
+  ],
+  "default_gate_changed": false,
+  "source_certified": false,
+  "copper_continuity_verified": false,
+  "physical_fidelity": "not_run"
+}

@@ -103,3 +103,184 @@ Circuit-independent minimax frequency-warp scale 0.9932857389370564 from equal o
 Separate opt-in minimax_20k_8x mapping at 384 kHz internal rate, 48 kHz external. Stable poles and nonminimum-phase zero retained; 48 prior ordinary generated-source identities unchanged. Actual causal candidate host compiled in Vult JS/native for all 48 combinations and both basis drivers at 14 frequencies (eight original, six new holdout). All 924 active observations pass both absolute delay-aligned and wire-relative criteria in each implementation; all 1,764 idle observations pass. Max absolute error 0.0003661 dB/0.012675 degrees, max wire-relative 0.0000218 dB/0.012675 degrees, measured wire delay 64 samples, JS partition difference zero, peak JS/native impulse difference 3.60e-8 V (not bit identity). Original ordinary 8x host refusals remain recorded. No default migration, plugin, DC/reference/LED/dynamic contacts, or physical qualification.
 
 [Compiled minimax causal-host receipt](../database/source-revision-audits/len-attenuverter-minimax-host-243.json).
+
+## Checkpoint 314
+
+Freeze exact emitted Vult source texts and causal native harness for all 48 observed
+CP243 minimax fixed rail/normal/gain profiles, preserving original source and compiler
+identities, all 924 active and 1,764 idle verdicts and the 64-sample latency. Four
+original fit, mask, mapping and host receipts are pinned by SHA-256; verify every
+per-profile driver/output/frequency row and both absolute/wire-relative criteria.
+The frozen verification mode does not regenerate coefficients on a different
+numerical platform. No new compiled execution, reference/offset DC, dynamic switch,
+original model or physical qualification is claimed.
+
+[Frozen fixed-source receipt](../database/source-revision-audits/len-attenuverter-scoped-sources-314.json).
+
+## Checkpoint 315
+
+Original pinned Debian GCC 14.2.0 and exact generated C++/header/source/harness
+identities were reproduced for all 48 profiles. Actual native traces capture
+both 2,048-frame basis outputs/wire responses and a two-channel dyadic simultaneous
+input/output, with repeat-exact output and 64-sample wire peak. Disconnected inputs
+produce zero; the wire diagnostic remains separate. An alternate compiler must
+match every non-compiler generated identity and all exact trace hashes, with its
+actual compiler identified separately. This is an original-compiler observation
+and a fail-closed alternate gate, not proof of a different compiler yet.
+No new vendor-reference or physical qualification.
+
+[Exact native trace witness](../database/source-revision-audits/len-attenuverter-scoped-portability-315.json).
+
+## Checkpoint 316
+
+Independent simultaneous two-input bounded multitone excitation (340/19,730 Hz
+and 1,230/15,770 Hz), 48 kHz causal 8x host, 4,096 settle samples and 4,800 coherent
+measurement samples. Actual independent translated TL074 AC observations use
+the pinned source and model; all 48 fixed profiles use exact native trace witness
+and repeat-exact output. Original 0.001 dB / 0.05 degree and 1e-8 V/unit gates
+unchanged: 132/132 active and 252/252 idle observations pass. Max active error
+0.000530743 dB / 0.0111473 degrees, idle 5.37468e-9 V/unit.
+Fixed AC-deviation paths only: no DC reference, actual vendor reference,
+dynamic switch/pot, PCB, plugin or physical qualification.
+
+[Actual simultaneous receipt](../database/source-revision-audits/len-attenuverter-scoped-simultaneous-316.json).
+
+## Checkpoint 317
+
+Explicit opt-in native source/host export for the 48 exact qualified fixed signal
+profiles, e.g. `python scripts/export_scoped_attenuverter.py --rail 12 --jacks 1 1 0 --gain-fractions 0.1 0.9 --out build/attenuverter-reference`.
+The fixed J1/J3/J2 order is explicit; 0 means unpatched. An unpatched J2 observes
+the normalled output-1 node, not a separate 100 kΩ external load, and input voltages
+are AC deviations. Receipt identity, actual selected compiler trace witness and
+the complete simultaneous gate are required before an atomic new bundle appears.
+The manifest retains all reference/DC and whole-device limitations and exact file
+hashes. No default migration, plugin, arbitrary waveform or hardware claim.
+
+## Checkpoint 318
+
+Bounded explicit two-input 48 kHz CSV local runner, with exact `in1,in2` header,
+maximum 65,536 frames/8 MiB, ±0.1 V AC deviations, no mixing, resampling or inferred
+offset, and two complete output columns retaining 64-sample latency.
+Actual compiler and profile witnesses checked each run, report includes file hashes,
+fixed jack states and missing output load (not numerical zero). Invalid input
+cannot create partial output. Test with disconnected J3 verifies actual input-2
+excitation yields exact zero while its disconnected path stays disconnected.
+Arbitrary input waveform itself is not separately certified.
+
+## Checkpoint 319
+
+A separate actual CSV runner holdout uses new independent 420/19,830 Hz and
+1,780/14,970 Hz tones at a bounded 0.04 V combined peak, 4,096 settling samples,
+4,800 coherent samples and 512 zero tail. Across all 48 fixed profiles, every
+file input/output hash and actual host identity is recorded; output retains two
+columns and 64 samples of latency. All 132 active and 252 idle observations
+meet unchanged gates; worst 0.000492765 dB / 0.0117045 degrees and
+2.17646e-9 V/unit idle. This validates the actual bounded file runner at these
+independent stimuli, not arbitrary input, DC offset, original reference,
+PCB, plugin or physical equivalence.
+
+[Actual CSV runner holdout](../database/source-revision-audits/len-attenuverter-scoped-runner-319.json).
+
+## Checkpoint 320
+
+A deterministic single source-only ZIP packages the 48 exact fixed configurations
+of this one Attenuverter circuit. Each has its source path, original compiler
+identity, exact trace witness, and independently observed CSV-runner verdicts.
+The aggregate archive contains the causal host source and no executable, and
+manual compilation alone does not confer execution admission. Idle-only
+profiles report null active gain/phase errors, not invented zero measurements.
+The output-1 normal observation retains null external load when J2 is unpatched.
+The whole original device and physical circuit remain unqualified.
+
+## Checkpoint 321
+
+Generate the exact 48-choice offline inventory and a single 48-source ZIP in
+the web package, with archive SHA-256 and size bound to the inventory. The
+mandatory fast Studio check reproduces and verifies both assets from pinned
+receipts. No compiler or executable is needed for the static source download.
+
+## Checkpoint 322
+
+Separate Studio reference page for the 48 fixed conditions, on HTTP root and
+prefixed service mount as well as standalone static files. Explicit selectors
+for rail, J1/J3/J2 and gain resistance fractions show per-choice runner evidence,
+idle-only null gain/phase and the exact trusted local commands. Read-only
+HTTP download routes verify exact static inventory/archive hashes and fail
+closed when bytes differ. No live audio or browser numerical runner yet.
+Node inventory validation and actual HTTP routing/tamper tests pass; real
+browser interaction remains a separate gate.
+
+## Checkpoint 323
+
+Compile all 48 exact frozen Vult signal sources to static JavaScript factories,
+using the original exact causal FIR literals, and implement a fixed two-input /
+two-output 8x numerical runtime at 48 kHz. No runtime evaluation or network
+source, no real-time audio claim. Actual Node checks exercise every fixed
+condition with basis/wire, disconnected inputs, reset and arbitrary block
+partition; measured wire peak at 64 samples. Unknown profiles, malformed or
+out-of-bound inputs and incomplete block cover are refused. A separate
+independent numerical oracle and analog holdout are required before exposing
+the runtime in Studio.
+
+## Checkpoint 324
+
+Independent earlier causal JS interpolation/decimation oracle (Python polyphase
+and separately compiled Vult JS) compared to the new fixed browser-compatible
+runtime on 512 dyadic two-input samples for every one of the 48 conditions.
+Both output channels agree within 1e-12 V throughout. This is independent
+implementation agreement, not new analog or physical qualification.
+
+## Checkpoint 325
+
+Actual static browser-compatible JS runtime evaluated at new disjoint simultaneous
+570/19,130 Hz and 1,930/16,870 Hz tones against independently measured nominal
+translated TL074 AC for all 48 fixed conditions. All 132 active and 252 idle
+observations pass unchanged limits; max error 0.000361329 dB / 0.00796373 degrees,
+idle 1.56409e-11 V/unit. Exact repeat and partition, actual compiled JS identity,
+48 kHz/8x, 64-sample latency. Node execution, not actual live audio or browser
+device validation. No expanded voltage range, DC, original reference, PCB,
+plugin or physical qualification.
+
+[Independent actual JS holdout](../database/source-revision-audits/len-attenuverter-scoped-js-runtime-325.json).
+
+## Checkpoint 326
+
+Bounded local numerical data helper for two or six fixed voltage channels.
+A 9,600-frame deterministic independent two-channel synthetic example uses
+two separate tones per channel; strict plain ASCII CSV roundtrips exact
+numeric values including signed zero. It requires explicit 48 kHz, refuses
+all out-of-bound/malformed or mixed-channel data, summarizes two actual
+output peaks/RMS and exports all samples with 64-sample delay retained.
+Actual fixed runtime tests include active and idle-only zero-output cases.
+No audio playback, input capture, normalization or network request.
+
+## Checkpoint 327
+
+Generate per-choice local static-runtime evidence from exact CP325 receipt:
+source and Vult JavaScript identities, active/idle counts, separate finite
+errors or null for idle-only cases. Browser selector validation binds each
+fixed runtime factory to its exact observed profile and unchanged limits,
+refusing changed identity, missing evidence, invented idle-only gain or a
+hardware claim. The mandatory fast Studio check verifies generated evidence.
+
+## Checkpoint 328
+
+Expose the qualified local numerical runtime on the separate fixed-reference page.
+Download/run the two-channel bounded synthetic fixture or strictly parse an
+explicit 48 kHz local CSV, then report two peak/RMS values and download all
+two-output samples retaining the 64-sample delay. Profile, file or confirmation
+changes invalidate old and pending results. An unavailable numerical runtime
+leaves the source-only reference available without substitution. Static runtime
+assets are HTTP byte-hash gated. Node actual runtime, VM stale-file/refusal
+recovery, and both HTTP mounts with tamper refusal passed. Real Chromium
+interaction remains a separate gate; no capture, audio playback or physical claim.
+
+## Checkpoint 329
+
+Mandatory actual Chromium gate for the separate Attenuverter numerical page
+at HTTP root, prefixed mount and standalone file (390 and 1,000 px).
+Checks source-only ZIP hash, actual example/selected-file equality, idle-only
+topology, output invalidation and invalid-input recovery, no outbound HTTP
+after loading, no audio context/capture, responsive width and no page errors.
+Fast Studio checks pass locally; the actual Chromium binary is unavailable
+locally, so this new browser gate remains pending a future exact CI run.

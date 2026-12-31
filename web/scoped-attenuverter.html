@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dual Attenuverter · scoped signal reference</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2}
+body{max-width:52rem;margin:0 auto;padding:1.2rem;line-height:1.5}
+a{color:#8ed7df}h1{line-height:1.15}fieldset{border:1px solid #667a89;padding:1rem;margin:1rem 0;min-width:0}
+label{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}
+select,button{font:inherit;padding:.6rem;background:#243340;color:#fff;border:1px solid #8ba0ad;border-radius:.35rem;max-width:100%}
+pre{background:#202b35;padding:.65rem;white-space:pre-wrap;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}
+</style>
+</head>
+<body>
+<p><a href="circuit-studio.html">Circuit library / Studio</a> · Scoped joint signal reference</p>
+<h1>Len Popp Dual Attenuverter</h1>
+<p><strong>AC-deviation reference only.</strong> Two inputs, two output observations, 48 kHz external,
+384 kHz internal, 64 samples latency. These are 48 fixed conditions of one circuit, not distinct full circuits.
+<a href="https://github.com/Len42/Synth/tree/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Attenuverter" target="_blank" rel="noopener">Original project, Len Popp CC BY 4.0.</a></p>
+<p>Reference/DC offset, LM4040, LED, changing contacts or pot settings, PCB, plugin and physical behavior remain unqualified.
+The ±15 V condition is diagnostic, not the nominal ±12 V source. No audio capture or playback is initiated here.</p>
+<fieldset><legend>Fixed reviewed condition</legend>
+<label>Rail <select id="atten-rail" disabled><option value="12">±12 V nominal</option><option value="15">±15 V diagnostic</option></select></label>
+<label>J1 input <select id="atten-j1" disabled><option value="1">Patched</option><option value="0">Normalled reference (AC input 1 ignored)</option></select></label>
+<label>J3 input <select id="atten-j3" disabled><option value="1">Patched</option><option value="0">Normalled to input 1 (AC input 2 ignored)</option></select></label>
+<label>J2 output <select id="atten-j2" disabled><option value="1">Patched, 100 kΩ output load</option><option value="0">Normalled output-1 observation, no external load</option></select></label>
+<label>Gain-pot resistance fractions <select id="atten-fractions" disabled><option value="1-9">0.1 / 0.9</option><option value="5-5">0.5 / 0.5</option><option value="9-1">0.9 / 0.1</option></select></label>
+<p id="atten-status" role="status">Reading exact fixed inventory…</p>
+<p id="atten-evidence" aria-live="polite"></p>
+<a id="atten-download" hidden download>Download all 48 source-only conditions (ZIP)</a>
+</fieldset>
+<h2>Run a local numerical example</h2>
+<p>0.2-second synthetic two-channel voltage example, 48 kHz and bounded ±0.04 V.
+The selected fixed topology controls which input contributes; no automatic mixing.</p>
+<p><button id="atten-test-csv" type="button" disabled>Download two-input CSV</button>
+<button id="atten-render" type="button" disabled>Run local numerical example</button></p>
+<fieldset><legend>Use your own local two-input voltage CSV</legend>
+<label>Local CSV <input id="atten-file" type="file" accept=".csv,text/csv"></label>
+<label><input id="atten-rate" type="checkbox"> I confirm 48,000 samples/s and two independent AC-deviation voltage columns.</label>
+<p>Plain ASCII numeric CSV, header <code>in1,in2</code>, 1–65,536 rows, ±0.1 V, max 8 MiB.
+No resampling, normalization, audio device or upload. Arbitrary waveforms are not separately certified.</p>
+<button id="atten-file-render" type="button" disabled>Run selected local CSV</button>
+</fieldset>
+<p id="atten-js-evidence" aria-live="polite"></p>
+<p id="atten-render-status" role="status">Reading exact numerical runtime…</p>
+<p><button id="atten-output-csv" type="button" disabled>Download two-output CSV</button></p>
+<h2>Run the selected condition locally</h2>
+<p>The archive contains source only, no executable. Use the repository's trusted exporter and bounded
+runner to enforce the selected exact compiler trace witness. The input file contains the exact header
+<code>in1,in2</code>, 48,000 voltage-deviation frames/s, up to 65,536 frames and ±0.1 V per input.
+An idle-only diagnostic is not a measured active gain.</p>
+<h3>Export admitted local host</h3><pre id="atten-export"></pre>
+<h3>Run local CSV</h3><pre id="atten-run"></pre>
+<noscript>JavaScript is required to select and verify the fixed reference inventory.</noscript>
+<script src="scoped-attenuverter-data.js"></script>
+<script src="scoped-attenuverter-kernels.js"></script>
+<script src="scoped-attenuverter-runtime.js"></script>
+<script src="scoped-attenuverter-runtime-evidence.js"></script>
+<script src="scoped-signal-csv.js"></script>
+<script src="scoped-attenuverter.js"></script>
+</body></html>

@@ -121,6 +121,22 @@ if __name__ == "__main__":
                             origin + "/", origin + "/circuit2vult/",
                             (ROOT / "web/circuit-studio.html").as_uri()],
                            cwd=ROOT, check=True, timeout=120)
+            subprocess.run(["node", ROOT / "scripts/check_scoped_adder_browser.cjs",
+                            origin + "/scoped-adder.html", origin + "/circuit2vult/scoped-adder.html",
+                            (ROOT / "web/scoped-adder.html").as_uri()],
+                           cwd=ROOT, check=True, timeout=180)
+            subprocess.run(["node", ROOT / "scripts/check_scoped_attenuverter_browser.cjs",
+                            origin + "/scoped-attenuverter.html", origin + "/circuit2vult/scoped-attenuverter.html",
+                            (ROOT / "web/scoped-attenuverter.html").as_uri()],
+                           cwd=ROOT, check=True, timeout=180)
+            subprocess.run(["node", ROOT / "scripts/check_scoped_bus_driver_browser.cjs",
+                            origin + "/scoped-bus-driver.html", origin + "/circuit2vult/scoped-bus-driver.html",
+                            (ROOT / "web/scoped-bus-driver.html").as_uri()],
+                           cwd=ROOT, check=True, timeout=180)
+            subprocess.run(["node", ROOT / "scripts/check_source_catalog_browser.cjs",
+                            origin + "/source-catalog.html", origin + "/circuit2vult/source-catalog.html",
+                            (ROOT / "web/source-catalog.html").as_uri()],
+                           cwd=ROOT, check=True, timeout=120)
         finally:
             server.shutdown()
             worker.join()

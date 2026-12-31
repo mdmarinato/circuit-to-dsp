@@ -149,6 +149,48 @@ class ConverterHandler(BaseHTTPRequestHandler):
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/circuit-studio.html").read_bytes())
             return
         asset = self.route.partition("?")[0]
+        if asset == "/source-catalog-filter.js":
+            self.reply(200, "text/javascript; charset=utf-8", (ROOT / "web/source-catalog-filter.js").read_bytes())
+            return
+        if asset == "/source-catalog.html":
+            self.reply(200, "text/html; charset=utf-8", (ROOT / "web/source-catalog.html").read_bytes())
+            return
+        if asset == "/scoped-adder.html":
+            self.reply(200, "text/html; charset=utf-8", (ROOT / "web/scoped-adder.html").read_bytes())
+            return
+        if asset in ("/scoped-adder.js", "/scoped-reference-data.js", "/scoped-adder-kernels.js", "/scoped-adder-runtime.js"):
+            self.reply(200, "text/javascript; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
+            return
+        # Static scoped Attenuverter inventory and source-only ZIP: fixed paths
+        # and pinned bytes, never a compiler invocation or uploaded source.
+        if asset in ("/scoped-attenuverter.html", "/scoped-attenuverter.js", "/scoped-bus-driver.html", "/scoped-bus-driver.js"):
+            mime = "text/html" if asset.endswith(".html") else "text/javascript"
+            self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
+            return
+        scoped_assets = {
+            "/scoped-bus-driver-kernels.js": ("a34c1ca7c193999b0f1c8fce2775bb9f833d7ea724448f9b0565077e31b942af", "text/javascript; charset=utf-8", None),
+            "/scoped-bus-driver-runtime.js": ("f73638cdc9469f0b9cbdf67a40543c1b167f6d047ed200895f945f64a3b8cd88", "text/javascript; charset=utf-8", None),
+            "/scoped-bus-driver-runtime-evidence.js": ("ccb7644d932f66f55433d91326291b99c85a3ec7d285ecf29dc3adc4e73cc05d", "text/javascript; charset=utf-8", None),
+            "/scoped-bus-driver-data.js": ("efbd85fa566e5c8467a870b51e521c9d9aee8a6c743b9cb6fb8f3f9c2dc7470f", "text/javascript; charset=utf-8", None),
+            "/scoped-bus-driver-sources.zip": ("239900d0ce0a3dd671d132d613ad12e99a59b922e889f724a7f1822e038de681", "application/zip", "scoped-bus-driver-sources.zip"),
+            "/scoped-attenuverter-data.js": ("fca9847fb6bb5532e8e0cc8e55f28017bca6f30b68c5007241c7e6bbca2c0c67", "text/javascript; charset=utf-8", None),
+            "/scoped-attenuverter-sources.zip": ("0f06435386b2880e1865f6bfdbf314234209fac83fa25893edef4beabd3346f4", "application/zip", "scoped-attenuverter-sources.zip"),
+            "/scoped-attenuverter-kernels.js": ("312445ca08392f1402db133e0db6a6947b7c4b0a795aa895f709597e0fb87768", "text/javascript; charset=utf-8", None),
+            "/scoped-attenuverter-runtime.js": ("53e57b261749de8b583b49a3fb8624e11f337074ce07776ffcf06de32137da51", "text/javascript; charset=utf-8", None),
+            "/scoped-signal-csv.js": ("79ad123a0e9dc8c141408ea67388f458f30595e47a44877c489c8ddfc65b945d", "text/javascript; charset=utf-8", None),
+            "/scoped-attenuverter-runtime-evidence.js": ("c5e379029db00ce9792dc7d6e4c104a979b309e4f3da4fbd22cee5b9f6c379ba", "text/javascript; charset=utf-8", None),
+        }
+        if asset in scoped_assets:
+            expected, mime, filename = scoped_assets[asset]
+            try:
+                data = (ROOT / "web" / asset[1:]).read_bytes()
+                if hashlib.sha256(data).hexdigest() != expected:
+                    raise ValueError("Scoped asset differs.")
+            except (OSError, ValueError):
+                self.reply_json(503, {"error": "Scoped reference evidence is unavailable."})
+                return
+            self.reply(200, mime, data, filename)
+            return
         if asset == "/harald-710a.html":
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/harald-710a.html").read_bytes())
             return
@@ -162,6 +204,34 @@ class ConverterHandler(BaseHTTPRequestHandler):
             return
         if self.route == "/studio/circuits":
             self.reply_json(200, [item for item in listed_examples() if item["id"] in self.circuit_examples])
+            return
+        # Read-only fixed scoped references are separate from playable/validated
+        # examples. No uploaded circuit, compiler invocation or capture here.
+        if self.route == "/studio/scoped-profiles":
+            from scripts.export_scoped_adder_source import profiles
+            try:
+                self.reply_json(200, profiles())
+            except (ValueError, OSError):
+                self.reply_json(503, {"error": "Scoped reference evidence is unavailable."})
+            return
+        if self.route.startswith("/studio/scoped-profiles/"):
+            from scripts.export_scoped_adder_source import archive, parse_profile
+            suffix = self.route.removeprefix("/studio/scoped-profiles/")
+            if not suffix.endswith("/source.zip"):
+                self.send_error(404)
+                return
+            identifier = suffix.removesuffix("/source.zip")
+            try:
+                parse_profile(identifier)
+            except ValueError:
+                self.send_error(404)
+                return
+            try:
+                data = archive(identifier)
+            except (ValueError, OSError):
+                self.reply_json(503, {"error": "Scoped reference evidence is unavailable."})
+                return
+            self.reply(200, "application/zip", data, identifier + "-source.zip")
             return
         if self.route in self.studio_sources:
             source = self.studio_sources[self.route]

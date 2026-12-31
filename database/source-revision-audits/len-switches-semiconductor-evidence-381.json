@@ -1,0 +1,492 @@
+{
+  "scope": "actual_exact_manufacturer_datasheet_and_local_numbered_pads_only",
+  "pdf_sha256": {
+    "J109-D.pdf": "9344ba314a07916ab76cc763d210ccf089b7b53d0b159ef0e10a8fc24927b87d",
+    "onsemi-2n3906.pdf": "907fbb89066450f3c208a32b359f7a05a47125350978727c5d3a2244aa5aedcf"
+  },
+  "model_index_sha256": {
+    "J109-model-index.html": "1a74e682dc4d2b590abe192c0a45a5197e5c87b44965962fe0419627eb8ee40e",
+    "2N3906T-model-index.html": "1f25d07f715ebb61eddd3129a39d8f88149d79fd17e4f0d27ce3936991ba554f"
+  },
+  "manufacturer_sources": {
+    "JFET": "https://www.onsemi.com/download/data-sheet/pdf/j109-d.pdf",
+    "PNP": "https://www.onsemi.com/download/data-sheet/pdf/2n3906-d.pdf",
+    "JFET_model_index": "https://www.onsemi.com/design/technical-documentation?rpn=J109&type=models",
+    "PNP_model_index": "https://www.onsemi.com/design/technical-documentation?rpn=2N3906T&type=models"
+  },
+  "manufacturer_fields": {
+    "Q1": {
+      "part": "2N3906TAR",
+      "manufacturer": "ON Semiconductor / Fairchild",
+      "literal_datasheet_url": "https://www.onsemi.com/pub/Collateral/2N3906-D.PDF"
+    },
+    "Q2": {
+      "part": "2N3906TAR",
+      "manufacturer": "ON Semiconductor / Fairchild",
+      "literal_datasheet_url": "https://www.onsemi.com/pub/Collateral/2N3906-D.PDF"
+    },
+    "Q3": {
+      "part": "J109-D26Z",
+      "manufacturer": "onsemi / Fairchild",
+      "literal_datasheet_url": "https://www.mouser.ca/datasheet/2/308/1/J109_D-2314410.pdf"
+    },
+    "Q4": {
+      "part": "J109-D26Z",
+      "manufacturer": "onsemi / Fairchild",
+      "literal_datasheet_url": "https://www.mouser.ca/datasheet/2/308/1/J109_D-2314410.pdf"
+    },
+    "Q5": {
+      "part": "J109-D26Z",
+      "manufacturer": "onsemi / Fairchild",
+      "literal_datasheet_url": "https://www.mouser.ca/datasheet/2/308/1/J109_D-2314410.pdf"
+    },
+    "Q6": {
+      "part": "J109-D26Z",
+      "manufacturer": "onsemi / Fairchild",
+      "literal_datasheet_url": "https://www.mouser.ca/datasheet/2/308/1/J109_D-2314410.pdf"
+    },
+    "Q7": {
+      "part": "2N3906TAR",
+      "manufacturer": "ON Semiconductor / Fairchild",
+      "literal_datasheet_url": "https://www.onsemi.com/pub/Collateral/2N3906-D.PDF"
+    },
+    "Q8": {
+      "part": "2N3906TAR",
+      "manufacturer": "ON Semiconductor / Fairchild",
+      "literal_datasheet_url": "https://www.onsemi.com/pub/Collateral/2N3906-D.PDF"
+    },
+    "Q9": {
+      "part": "J109-D26Z",
+      "manufacturer": "onsemi / Fairchild",
+      "literal_datasheet_url": "https://www.mouser.ca/datasheet/2/308/1/J109_D-2314410.pdf"
+    },
+    "Q10": {
+      "part": "J109-D26Z",
+      "manufacturer": "onsemi / Fairchild",
+      "literal_datasheet_url": "https://www.mouser.ca/datasheet/2/308/1/J109_D-2314410.pdf"
+    },
+    "Q11": {
+      "part": "J109-D26Z",
+      "manufacturer": "onsemi / Fairchild",
+      "literal_datasheet_url": "https://www.mouser.ca/datasheet/2/308/1/J109_D-2314410.pdf"
+    },
+    "Q12": {
+      "part": "J109-D26Z",
+      "manufacturer": "onsemi / Fairchild",
+      "literal_datasheet_url": "https://www.mouser.ca/datasheet/2/308/1/J109_D-2314410.pdf"
+    }
+  },
+  "datasheet_pin_review": {
+    "J109-D26Z": {
+      "pin_functions": {
+        "1": "D",
+        "2": "S",
+        "3": "G"
+      },
+      "page": 1
+    },
+    "2N3906TAR": {
+      "pin_functions": {
+        "1": "E",
+        "2": "B",
+        "3": "C"
+      },
+      "page": 2
+    }
+  },
+  "board_pads": [
+    {
+      "ref": "Q1",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+5V",
+          "shape": "rect",
+          "local_xy_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "pin": "2",
+          "net": "Net-(Q1-B)",
+          "shape": "circle",
+          "local_xy_mm": [
+            2.54,
+            0.0
+          ]
+        },
+        {
+          "pin": "3",
+          "net": "Net-(Q1-C)",
+          "shape": "circle",
+          "local_xy_mm": [
+            5.08,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "Q10",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "Net-(Q10-D)",
+          "shape": "rect",
+          "local_xy_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "pin": "2",
+          "net": "GND",
+          "shape": "circle",
+          "local_xy_mm": [
+            2.54,
+            0.0
+          ]
+        },
+        {
+          "pin": "3",
+          "net": "MUTE-4",
+          "shape": "circle",
+          "local_xy_mm": [
+            5.08,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "Q11",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "Net-(Q11-D)",
+          "shape": "rect",
+          "local_xy_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "pin": "2",
+          "net": "GND",
+          "shape": "circle",
+          "local_xy_mm": [
+            2.54,
+            0.0
+          ]
+        },
+        {
+          "pin": "3",
+          "net": "MUTE-3",
+          "shape": "circle",
+          "local_xy_mm": [
+            5.08,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "Q12",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "Net-(Q12-D)",
+          "shape": "rect",
+          "local_xy_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "pin": "2",
+          "net": "GND",
+          "shape": "circle",
+          "local_xy_mm": [
+            2.54,
+            0.0
+          ]
+        },
+        {
+          "pin": "3",
+          "net": "MUTE-4",
+          "shape": "circle",
+          "local_xy_mm": [
+            5.08,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "Q2",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+5V",
+          "shape": "rect",
+          "local_xy_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "pin": "2",
+          "net": "Net-(Q2-B)",
+          "shape": "circle",
+          "local_xy_mm": [
+            2.54,
+            0.0
+          ]
+        },
+        {
+          "pin": "3",
+          "net": "Net-(Q2-C)",
+          "shape": "circle",
+          "local_xy_mm": [
+            5.08,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "Q3",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "Net-(Q3-D)",
+          "shape": "rect",
+          "local_xy_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "pin": "2",
+          "net": "GND",
+          "shape": "circle",
+          "local_xy_mm": [
+            2.54,
+            0.0
+          ]
+        },
+        {
+          "pin": "3",
+          "net": "MUTE-1",
+          "shape": "circle",
+          "local_xy_mm": [
+            5.08,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "Q4",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "Net-(Q4-D)",
+          "shape": "rect",
+          "local_xy_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "pin": "2",
+          "net": "GND",
+          "shape": "circle",
+          "local_xy_mm": [
+            2.54,
+            0.0
+          ]
+        },
+        {
+          "pin": "3",
+          "net": "MUTE-2",
+          "shape": "circle",
+          "local_xy_mm": [
+            5.08,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "Q5",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "Net-(Q5-D)",
+          "shape": "rect",
+          "local_xy_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "pin": "2",
+          "net": "GND",
+          "shape": "circle",
+          "local_xy_mm": [
+            2.54,
+            0.0
+          ]
+        },
+        {
+          "pin": "3",
+          "net": "MUTE-1",
+          "shape": "circle",
+          "local_xy_mm": [
+            5.08,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "Q6",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "Net-(Q6-D)",
+          "shape": "rect",
+          "local_xy_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "pin": "2",
+          "net": "GND",
+          "shape": "circle",
+          "local_xy_mm": [
+            2.54,
+            0.0
+          ]
+        },
+        {
+          "pin": "3",
+          "net": "MUTE-2",
+          "shape": "circle",
+          "local_xy_mm": [
+            5.08,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "Q7",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+5V",
+          "shape": "rect",
+          "local_xy_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "pin": "2",
+          "net": "Net-(Q7-B)",
+          "shape": "circle",
+          "local_xy_mm": [
+            2.54,
+            0.0
+          ]
+        },
+        {
+          "pin": "3",
+          "net": "Net-(Q7-C)",
+          "shape": "circle",
+          "local_xy_mm": [
+            5.08,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "Q8",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "+5V",
+          "shape": "rect",
+          "local_xy_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "pin": "2",
+          "net": "Net-(Q8-B)",
+          "shape": "circle",
+          "local_xy_mm": [
+            2.54,
+            0.0
+          ]
+        },
+        {
+          "pin": "3",
+          "net": "Net-(Q8-C)",
+          "shape": "circle",
+          "local_xy_mm": [
+            5.08,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "ref": "Q9",
+      "pads": [
+        {
+          "pin": "1",
+          "net": "Net-(Q9-D)",
+          "shape": "rect",
+          "local_xy_mm": [
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "pin": "2",
+          "net": "GND",
+          "shape": "circle",
+          "local_xy_mm": [
+            2.54,
+            0.0
+          ]
+        },
+        {
+          "pin": "3",
+          "net": "MUTE-3",
+          "shape": "circle",
+          "local_xy_mm": [
+            5.08,
+            0.0
+          ]
+        }
+      ]
+    }
+  ],
+  "exact_model_downloads": {
+    "J109-D26Z": "not_obtained",
+    "2N3906TAR": "not_obtained"
+  },
+  "absence_of_model_not_proven": true,
+  "actual_semiconductor_models_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "source_certified": false,
+  "physical_fidelity": "not_run"
+}

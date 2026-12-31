@@ -103,3 +103,19 @@ Each ladder has four nominal ngspice comparisons. The nine linear reference circ
 For a 50% potentiometer setting, inspect `process(x)` in **Vult source**. It should call `filter_sample(x, 0.5)`. If a hosted export shows `1.0` instead, [run Studio locally](install.md#run-locally) and export again. The browser validation passes the setting directly to the compiled filter. It can pass even when the default in `process(x)` is wrong. A proxy must [forward the setting on both routes](deployment.md#check-a-public-deployment).
 
 [Measure the output](validation.md) · [Import your own circuit](import.md)
+
+## Registered source case catalog
+
+Open **Source case catalog** from Studio to see all registered
+source-backed cases, including cases that are blocked or require review.
+Filter by source, status or local text search; all records remain
+available without JavaScript, and no audio or upload is required.
+A known scoped profile does not certify a whole circuit or hardware.
+The catalog records observed evidence and remaining gates separately.
+
+The reviewed Adder, Attenuverter and Bus Driver records link to their
+explicit fixed numerical references. These links do not make other
+circuits playable or enable any unqualified export. Repository receipt
+links refer to main after integration; local ZIP/TAR packages contain
+the evidence paths and generated catalog. The offline catalog can be
+regenerated with `python scripts/build_source_catalog_page.py`.

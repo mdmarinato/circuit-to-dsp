@@ -1,0 +1,120 @@
+{
+  "scope": "conditional_linear_resistor_upper_screen_not_actual_JFET_mute_model",
+  "datasheet_sha256": "9344ba314a07916ab76cc763d210ccf089b7b53d0b159ef0e10a8fc24927b87d",
+  "datasheet_test_condition": {
+    "VGS_v": 0,
+    "VDS_max_v": 0.1,
+    "on_resistance_max_ohm": 12.0
+  },
+  "series_ohm": 10000,
+  "explicit_shunt_ohm": 12.0,
+  "frequencies_hz": [
+    20,
+    1000,
+    20000
+  ],
+  "output_gain_v_per_v": 1.434832536708995e-06,
+  "output_gain_db": -116.86397567375246,
+  "limit_v_per_unit": 1e-12,
+  "rows": [
+    {
+      "case": "1",
+      "max_complex_error_v_per_unit": 2.117582368135751e-22,
+      "pass": true,
+      "actual_complex_v_per_unit": [
+        [
+          1.4348325367089948e-06,
+          0.0
+        ],
+        [
+          1.4348325367089948e-06,
+          0.0
+        ],
+        [
+          1.4348325367089948e-06,
+          0.0
+        ]
+      ]
+    },
+    {
+      "case": "2",
+      "max_complex_error_v_per_unit": 2.117582368135751e-22,
+      "pass": true,
+      "actual_complex_v_per_unit": [
+        [
+          1.4348325367089948e-06,
+          0.0
+        ],
+        [
+          1.4348325367089948e-06,
+          0.0
+        ],
+        [
+          1.4348325367089948e-06,
+          0.0
+        ]
+      ]
+    },
+    {
+      "case": "3",
+      "max_complex_error_v_per_unit": 2.117582368135751e-22,
+      "pass": true,
+      "actual_complex_v_per_unit": [
+        [
+          1.4348325367089948e-06,
+          0.0
+        ],
+        [
+          1.4348325367089948e-06,
+          0.0
+        ],
+        [
+          1.4348325367089948e-06,
+          0.0
+        ]
+      ]
+    },
+    {
+      "case": "4",
+      "max_complex_error_v_per_unit": 2.117582368135751e-22,
+      "pass": true,
+      "actual_complex_v_per_unit": [
+        [
+          1.4348325367089948e-06,
+          0.0
+        ],
+        [
+          1.4348325367089948e-06,
+          0.0
+        ],
+        [
+          1.4348325367089948e-06,
+          0.0
+        ]
+      ]
+    },
+    {
+      "case": "wrong_R",
+      "max_complex_error_v_per_unit": 1.2611009971940904e-05,
+      "pass": false,
+      "actual_complex_v_per_unit": [
+        [
+          1.40458425086499e-05,
+          0.0
+        ],
+        [
+          1.40458425086499e-05,
+          0.0
+        ],
+        [
+          1.40458425086499e-05,
+          0.0
+        ]
+      ]
+    }
+  ],
+  "actual_JFET_transfer_qualified": false,
+  "actual_mute_depth_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

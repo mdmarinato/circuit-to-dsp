@@ -1,0 +1,588 @@
+{
+  "scope": "isolated_original_input_series_and_pot_resistance_divider_only",
+  "pot_total_ohm": 100000,
+  "series_ohm": 499000,
+  "fixed_resistance_fractions": [
+    0.1,
+    0.5,
+    0.9
+  ],
+  "source_ohms": [
+    0,
+    1000,
+    10000
+  ],
+  "explicit_bench_load_ohms": [
+    null,
+    100000,
+    1000000
+  ],
+  "frequencies_hz": [
+    20,
+    1000,
+    20000
+  ],
+  "probe_nodes": [
+    "pot_top",
+    "pot_wiper"
+  ],
+  "max_error_limit_v": 2e-07,
+  "rows": [
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.01669449081803005,
+      "expected_wiper_gain": 0.01669449081803005,
+      "max_complex_error_v": 0.0,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.015199878400972793,
+      "expected_wiper_gain": 0.015199878400972791,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.016531931425548447,
+      "expected_wiper_gain": 0.016531931425548447,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.01666666666666667,
+      "expected_wiper_gain": 0.016666666666666666,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.015174506828528075,
+      "expected_wiper_gain": 0.015174506828528072,
+      "max_complex_error_v": 3.469446951953614e-18,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.016504373659019644,
+      "expected_wiper_gain": 0.01650437365901964,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.016420361247947452,
+      "expected_wiper_gain": 0.016420361247947456,
+      "max_complex_error_v": 3.469446951953614e-18,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.014949917775452232,
+      "expected_wiper_gain": 0.014949917775452234,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.016260426998812985,
+      "expected_wiper_gain": 0.01626042699881299,
+      "max_complex_error_v": 3.469446951953614e-18,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.08347245409015025,
+      "expected_wiper_gain": 0.08347245409015025,
+      "max_complex_error_v": 0.0,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.057240984544934176,
+      "expected_wiper_gain": 0.05724098454493416,
+      "max_complex_error_v": 1.3877787807814457e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.0798148295953388,
+      "expected_wiper_gain": 0.07981482959533881,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.08333333333333333,
+      "expected_wiper_gain": 0.08333333333333333,
+      "max_complex_error_v": 0.0,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.057142857142857134,
+      "expected_wiper_gain": 0.057142857142857134,
+      "max_complex_error_v": 0.0,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.07968127490039839,
+      "expected_wiper_gain": 0.0796812749003984,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.08210180623973724,
+      "expected_wiper_gain": 0.08210180623973727,
+      "max_complex_error_v": 8.326672684688674e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.05627462014631397,
+      "expected_wiper_gain": 0.056274620146314,
+      "max_complex_error_v": 5.551115123125783e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.07849909726038146,
+      "expected_wiper_gain": 0.0784990972603815,
+      "max_complex_error_v": 8.326672684688674e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.15025041736227035,
+      "expected_wiper_gain": 0.15025041736227046,
+      "max_complex_error_v": 1.3877787807814457e-16,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.08513858669946076,
+      "expected_wiper_gain": 0.0851385866994608,
+      "max_complex_error_v": 5.551115123125783e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.13957599913152705,
+      "expected_wiper_gain": 0.1395759991315271,
+      "max_complex_error_v": 8.326672684688674e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.1499999999999999,
+      "expected_wiper_gain": 0.15,
+      "max_complex_error_v": 8.326672684688674e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.08498583569405097,
+      "expected_wiper_gain": 0.08498583569405099,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.1393404551788202,
+      "expected_wiper_gain": 0.13934045517882024,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.1477832512315269,
+      "expected_wiper_gain": 0.1477832512315271,
+      "max_complex_error_v": 1.942890293094024e-16,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.0836353498745469,
+      "expected_wiper_gain": 0.08363534987454697,
+      "max_complex_error_v": 8.326672684688674e-17,
+      "pass": true
+    },
+    {
+      "channel": 1,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.13725579905751004,
+      "expected_wiper_gain": 0.13725579905751017,
+      "max_complex_error_v": 1.3877787807814457e-16,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.01669449081803005,
+      "expected_wiper_gain": 0.01669449081803005,
+      "max_complex_error_v": 0.0,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.015199878400972793,
+      "expected_wiper_gain": 0.015199878400972791,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.016531931425548447,
+      "expected_wiper_gain": 0.016531931425548447,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.01666666666666667,
+      "expected_wiper_gain": 0.016666666666666666,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.015174506828528075,
+      "expected_wiper_gain": 0.015174506828528072,
+      "max_complex_error_v": 3.469446951953614e-18,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.016504373659019644,
+      "expected_wiper_gain": 0.01650437365901964,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.016420361247947452,
+      "expected_wiper_gain": 0.016420361247947456,
+      "max_complex_error_v": 3.469446951953614e-18,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.014949917775452232,
+      "expected_wiper_gain": 0.014949917775452234,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.1,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.016260426998812985,
+      "expected_wiper_gain": 0.01626042699881299,
+      "max_complex_error_v": 3.469446951953614e-18,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.08347245409015025,
+      "expected_wiper_gain": 0.08347245409015025,
+      "max_complex_error_v": 0.0,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.057240984544934176,
+      "expected_wiper_gain": 0.05724098454493416,
+      "max_complex_error_v": 1.3877787807814457e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.0798148295953388,
+      "expected_wiper_gain": 0.07981482959533881,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.08333333333333333,
+      "expected_wiper_gain": 0.08333333333333333,
+      "max_complex_error_v": 0.0,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.057142857142857134,
+      "expected_wiper_gain": 0.057142857142857134,
+      "max_complex_error_v": 0.0,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.07968127490039839,
+      "expected_wiper_gain": 0.0796812749003984,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.08210180623973724,
+      "expected_wiper_gain": 0.08210180623973727,
+      "max_complex_error_v": 8.326672684688674e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.05627462014631397,
+      "expected_wiper_gain": 0.056274620146314,
+      "max_complex_error_v": 5.551115123125783e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.5,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.07849909726038146,
+      "expected_wiper_gain": 0.0784990972603815,
+      "max_complex_error_v": 8.326672684688674e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.15025041736227035,
+      "expected_wiper_gain": 0.15025041736227046,
+      "max_complex_error_v": 1.3877787807814457e-16,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.08513858669946076,
+      "expected_wiper_gain": 0.0851385866994608,
+      "max_complex_error_v": 5.551115123125783e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 0,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.13957599913152705,
+      "expected_wiper_gain": 0.1395759991315271,
+      "max_complex_error_v": 8.326672684688674e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.1499999999999999,
+      "expected_wiper_gain": 0.15,
+      "max_complex_error_v": 8.326672684688674e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.08498583569405097,
+      "expected_wiper_gain": 0.08498583569405099,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 1000,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.1393404551788202,
+      "expected_wiper_gain": 0.13934045517882024,
+      "max_complex_error_v": 2.7755575615628914e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": null,
+      "measured_wiper_gain": 0.1477832512315269,
+      "expected_wiper_gain": 0.1477832512315271,
+      "max_complex_error_v": 1.942890293094024e-16,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": 100000,
+      "measured_wiper_gain": 0.0836353498745469,
+      "expected_wiper_gain": 0.08363534987454697,
+      "max_complex_error_v": 8.326672684688674e-17,
+      "pass": true
+    },
+    {
+      "channel": 2,
+      "fraction_from_ground": 0.9,
+      "source_ohm": 10000,
+      "explicit_bench_wiper_load_ohm": 1000000,
+      "measured_wiper_gain": 0.13725579905751004,
+      "expected_wiper_gain": 0.13725579905751017,
+      "max_complex_error_v": 1.3877787807814457e-16,
+      "pass": true
+    }
+  ],
+  "negative_controls": [
+    {
+      "control": "series_mutation",
+      "max_complex_error_v": 0.4779523927773243,
+      "refused": true
+    },
+    {
+      "control": "wiper_mutation",
+      "max_complex_error_v": 0.0698113288655229,
+      "refused": true
+    }
+  ],
+  "opamp_input_load_qualified": false,
+  "pot_taper_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

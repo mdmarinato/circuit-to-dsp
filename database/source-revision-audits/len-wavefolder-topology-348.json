@@ -1,0 +1,674 @@
+{
+  "scope": "pinned_wavefolder_v2_declared_contact_ledger_only",
+  "coverage": {
+    "components": 60,
+    "nets": 43,
+    "contacts": 172,
+    "declared_unit_contacts": 172,
+    "declared_missing_from_xml": [],
+    "observed_without_unit_declaration": [],
+    "explicitly_excluded_refs": [
+      "A101"
+    ]
+  },
+  "ledger": [
+    {
+      "ref": "A101",
+      "value": "Cable_Eurorack_10",
+      "manufacturer_part": null,
+      "contacts": {}
+    },
+    {
+      "ref": "C1",
+      "value": "680N",
+      "manufacturer_part": "R82DC3680AA60K",
+      "contacts": {
+        "1": "Net-(C1-Pad1)",
+        "2": "Net-(C1-Pad2)"
+      }
+    },
+    {
+      "ref": "C2",
+      "value": "680N",
+      "manufacturer_part": "R82DC3680AA60K",
+      "contacts": {
+        "1": "Net-(C2-Pad1)",
+        "2": "Net-(C2-Pad2)"
+      }
+    },
+    {
+      "ref": "C3",
+      "value": "10U",
+      "manufacturer_part": "ECE-A1EN100UI",
+      "contacts": {
+        "1": "Net-(C3-Pad1)",
+        "2": "OUT-1"
+      }
+    },
+    {
+      "ref": "C4",
+      "value": "10U",
+      "manufacturer_part": "ECE-A1EN100UI",
+      "contacts": {
+        "1": "Net-(C4-Pad1)",
+        "2": "OUT-2"
+      }
+    },
+    {
+      "ref": "C101",
+      "value": "10U",
+      "manufacturer_part": "ECE-A1VKS100I",
+      "contacts": {
+        "1": "+12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C102",
+      "value": "10U",
+      "manufacturer_part": "ECE-A1VKS100I",
+      "contacts": {
+        "2": "-12V",
+        "1": "GND"
+      }
+    },
+    {
+      "ref": "C103",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "1": "+12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C104",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "2": "-12V",
+        "1": "GND"
+      }
+    },
+    {
+      "ref": "C105",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "1": "+12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C106",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "2": "-12V",
+        "1": "GND"
+      }
+    },
+    {
+      "ref": "J1",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "TN": "GND",
+        "T": "Net-(J1-PadT)"
+      }
+    },
+    {
+      "ref": "J2",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "T": "OUT-1",
+        "TN": "unconnected-(J2-PadTN)"
+      }
+    },
+    {
+      "ref": "J3",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "T": "Net-(J3-PadT)",
+        "TN": "OUT-1"
+      }
+    },
+    {
+      "ref": "J4",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "T": "OUT-2",
+        "TN": "unconnected-(J4-PadTN)"
+      }
+    },
+    {
+      "ref": "J101",
+      "value": "Conn_Eurorack_10",
+      "manufacturer_part": "61201021621",
+      "contacts": {
+        "10": "+12V",
+        "9": "+12V",
+        "1": "-12V",
+        "2": "-12V",
+        "3": "GND",
+        "4": "GND",
+        "5": "GND",
+        "6": "GND",
+        "7": "GND",
+        "8": "GND"
+      }
+    },
+    {
+      "ref": "J102",
+      "value": "Conn_Front",
+      "manufacturer_part": null,
+      "contacts": {
+        "1": "GND",
+        "3": "GND",
+        "5": "GND",
+        "7": "GND",
+        "9": "GND",
+        "2": "IN-ATTEN-1",
+        "4": "IN-ATTEN-2",
+        "6": "OUT-1",
+        "8": "OUT-2"
+      }
+    },
+    {
+      "ref": "J103",
+      "value": "Conn_Back",
+      "manufacturer_part": null,
+      "contacts": {
+        "1": "GND",
+        "3": "GND",
+        "5": "GND",
+        "7": "GND",
+        "9": "GND",
+        "2": "IN-ATTEN-1",
+        "4": "IN-ATTEN-2",
+        "6": "OUT-1",
+        "8": "OUT-2"
+      }
+    },
+    {
+      "ref": "Q1",
+      "value": "2N3906",
+      "manufacturer_part": "2N3906TAR",
+      "contacts": {
+        "2": "Net-(Q1-B)",
+        "3": "Net-(Q1-C)",
+        "1": "Net-(Q1-E)"
+      }
+    },
+    {
+      "ref": "Q2",
+      "value": "2N3904",
+      "manufacturer_part": "2N3904 PBFREE",
+      "contacts": {
+        "2": "Net-(Q1-B)",
+        "3": "Net-(Q1-C)",
+        "1": "Net-(Q2-E)"
+      }
+    },
+    {
+      "ref": "Q3",
+      "value": "2N3906",
+      "manufacturer_part": "2N3906TAR",
+      "contacts": {
+        "2": "Net-(Q3-B)",
+        "3": "Net-(Q3-C)",
+        "1": "Net-(Q3-E)"
+      }
+    },
+    {
+      "ref": "Q4",
+      "value": "2N3904",
+      "manufacturer_part": "2N3904 PBFREE",
+      "contacts": {
+        "2": "Net-(Q3-B)",
+        "3": "Net-(Q3-C)",
+        "1": "Net-(Q4-E)"
+      }
+    },
+    {
+      "ref": "Q5",
+      "value": "2N3906",
+      "manufacturer_part": "2N3906TAR",
+      "contacts": {
+        "2": "Net-(Q5-B)",
+        "3": "Net-(Q5-C)",
+        "1": "Net-(Q5-E)"
+      }
+    },
+    {
+      "ref": "Q6",
+      "value": "2N3904",
+      "manufacturer_part": "2N3904 PBFREE",
+      "contacts": {
+        "2": "Net-(Q5-B)",
+        "3": "Net-(Q5-C)",
+        "1": "Net-(Q6-E)"
+      }
+    },
+    {
+      "ref": "Q7",
+      "value": "2N3906",
+      "manufacturer_part": "2N3906TAR",
+      "contacts": {
+        "2": "Net-(Q7-B)",
+        "3": "Net-(Q7-C)",
+        "1": "Net-(Q7-E)"
+      }
+    },
+    {
+      "ref": "Q8",
+      "value": "2N3904",
+      "manufacturer_part": "2N3904 PBFREE",
+      "contacts": {
+        "2": "Net-(Q7-B)",
+        "3": "Net-(Q7-C)",
+        "1": "Net-(Q8-E)"
+      }
+    },
+    {
+      "ref": "R1",
+      "value": "499K",
+      "manufacturer_part": "MFR-25FTE52-499K",
+      "contacts": {
+        "1": "Net-(J1-PadT)",
+        "2": "Net-(R1-Pad2)"
+      }
+    },
+    {
+      "ref": "R2",
+      "value": "100K",
+      "manufacturer_part": "MFR-12FTF52-100K",
+      "contacts": {
+        "2": "GND",
+        "1": "Net-(U1B--)"
+      }
+    },
+    {
+      "ref": "R3",
+      "value": "18K",
+      "manufacturer_part": "MFR-12FTF52-18K",
+      "contacts": {
+        "2": "Net-(Q1-B)",
+        "1": "Net-(U1B--)"
+      }
+    },
+    {
+      "ref": "R4",
+      "value": "15K",
+      "manufacturer_part": "MFR-12FTF52-15K",
+      "contacts": {
+        "1": "+12V",
+        "2": "Net-(Q1-E)"
+      }
+    },
+    {
+      "ref": "R5",
+      "value": "15K",
+      "manufacturer_part": "MFR-12FTF52-15K",
+      "contacts": {
+        "2": "-12V",
+        "1": "Net-(Q2-E)"
+      }
+    },
+    {
+      "ref": "R6",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "1": "Net-(Q1-C)",
+        "2": "Net-(U1A--)"
+      }
+    },
+    {
+      "ref": "R7",
+      "value": "120K",
+      "manufacturer_part": "MFR-12FTF52-120K",
+      "contacts": {
+        "2": "Net-(C1-Pad1)",
+        "1": "Net-(U1A--)"
+      }
+    },
+    {
+      "ref": "R8",
+      "value": "27K",
+      "manufacturer_part": "MFR-12FTF52-27K",
+      "contacts": {
+        "1": "Net-(C1-Pad2)",
+        "2": "Net-(Q3-B)"
+      }
+    },
+    {
+      "ref": "R9",
+      "value": "68K",
+      "manufacturer_part": "MFR-12FTF52-68K",
+      "contacts": {
+        "2": "GND",
+        "1": "Net-(Q3-B)"
+      }
+    },
+    {
+      "ref": "R10",
+      "value": "15K",
+      "manufacturer_part": "MFR-12FTF52-15K",
+      "contacts": {
+        "1": "+12V",
+        "2": "Net-(Q3-E)"
+      }
+    },
+    {
+      "ref": "R11",
+      "value": "15K",
+      "manufacturer_part": "MFR-12FTF52-15K",
+      "contacts": {
+        "2": "-12V",
+        "1": "Net-(Q4-E)"
+      }
+    },
+    {
+      "ref": "R12",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "1": "Net-(Q3-C)",
+        "2": "Net-(U2B--)"
+      }
+    },
+    {
+      "ref": "R13",
+      "value": "200K",
+      "manufacturer_part": "MFR-12FTF52-200K",
+      "contacts": {
+        "2": "Net-(R13-Pad2)",
+        "1": "Net-(U2B--)"
+      }
+    },
+    {
+      "ref": "R14",
+      "value": "1K",
+      "manufacturer_part": "CCF071K00JKE36",
+      "contacts": {
+        "2": "Net-(C3-Pad1)",
+        "1": "Net-(R13-Pad2)"
+      }
+    },
+    {
+      "ref": "R15",
+      "value": "100K",
+      "manufacturer_part": "MFR-12FTF52-100K",
+      "contacts": {
+        "2": "GND",
+        "1": "OUT-1"
+      }
+    },
+    {
+      "ref": "R16",
+      "value": "499K",
+      "manufacturer_part": "MFR-25FTE52-499K",
+      "contacts": {
+        "1": "Net-(J3-PadT)",
+        "2": "Net-(R16-Pad2)"
+      }
+    },
+    {
+      "ref": "R17",
+      "value": "100K",
+      "manufacturer_part": "MFR-12FTF52-100K",
+      "contacts": {
+        "2": "GND",
+        "1": "Net-(U1C--)"
+      }
+    },
+    {
+      "ref": "R18",
+      "value": "18K",
+      "manufacturer_part": "MFR-12FTF52-18K",
+      "contacts": {
+        "2": "Net-(Q5-B)",
+        "1": "Net-(U1C--)"
+      }
+    },
+    {
+      "ref": "R19",
+      "value": "15K",
+      "manufacturer_part": "MFR-12FTF52-15K",
+      "contacts": {
+        "1": "+12V",
+        "2": "Net-(Q5-E)"
+      }
+    },
+    {
+      "ref": "R20",
+      "value": "15K",
+      "manufacturer_part": "MFR-12FTF52-15K",
+      "contacts": {
+        "2": "-12V",
+        "1": "Net-(Q6-E)"
+      }
+    },
+    {
+      "ref": "R21",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "1": "Net-(Q5-C)",
+        "2": "Net-(U1D--)"
+      }
+    },
+    {
+      "ref": "R22",
+      "value": "120K",
+      "manufacturer_part": "MFR-12FTF52-120K",
+      "contacts": {
+        "2": "Net-(C2-Pad1)",
+        "1": "Net-(U1D--)"
+      }
+    },
+    {
+      "ref": "R23",
+      "value": "27K",
+      "manufacturer_part": "MFR-12FTF52-27K",
+      "contacts": {
+        "1": "Net-(C2-Pad2)",
+        "2": "Net-(Q7-B)"
+      }
+    },
+    {
+      "ref": "R24",
+      "value": "68K",
+      "manufacturer_part": "MFR-12FTF52-68K",
+      "contacts": {
+        "2": "GND",
+        "1": "Net-(Q7-B)"
+      }
+    },
+    {
+      "ref": "R25",
+      "value": "15K",
+      "manufacturer_part": "MFR-12FTF52-15K",
+      "contacts": {
+        "1": "+12V",
+        "2": "Net-(Q7-E)"
+      }
+    },
+    {
+      "ref": "R26",
+      "value": "15K",
+      "manufacturer_part": "MFR-12FTF52-15K",
+      "contacts": {
+        "2": "-12V",
+        "1": "Net-(Q8-E)"
+      }
+    },
+    {
+      "ref": "R27",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "1": "Net-(Q7-C)",
+        "2": "Net-(U2A--)"
+      }
+    },
+    {
+      "ref": "R28",
+      "value": "200K",
+      "manufacturer_part": "MFR-12FTF52-200K",
+      "contacts": {
+        "2": "Net-(R28-Pad2)",
+        "1": "Net-(U2A--)"
+      }
+    },
+    {
+      "ref": "R29",
+      "value": "1K",
+      "manufacturer_part": "CCF071K00JKE36",
+      "contacts": {
+        "2": "Net-(C4-Pad1)",
+        "1": "Net-(R28-Pad2)"
+      }
+    },
+    {
+      "ref": "R30",
+      "value": "100K",
+      "manufacturer_part": "MFR-12FTF52-100K",
+      "contacts": {
+        "2": "GND",
+        "1": "OUT-2"
+      }
+    },
+    {
+      "ref": "RV1",
+      "value": "100K",
+      "manufacturer_part": "RD901F-*",
+      "contacts": {
+        "1": "GND",
+        "2": "IN-ATTEN-1",
+        "3": "Net-(R1-Pad2)"
+      }
+    },
+    {
+      "ref": "RV2",
+      "value": "100K",
+      "manufacturer_part": "RD901F-*",
+      "contacts": {
+        "1": "GND",
+        "2": "IN-ATTEN-2",
+        "3": "Net-(R16-Pad2)"
+      }
+    },
+    {
+      "ref": "U1",
+      "value": "TL074",
+      "manufacturer_part": "TL074BCN",
+      "contacts": {
+        "4": "+12V",
+        "11": "-12V",
+        "12": "GND",
+        "3": "GND",
+        "5": "IN-ATTEN-1",
+        "10": "IN-ATTEN-2",
+        "1": "Net-(C1-Pad1)",
+        "14": "Net-(C2-Pad1)",
+        "7": "Net-(Q1-B)",
+        "8": "Net-(Q5-B)",
+        "2": "Net-(U1A--)",
+        "6": "Net-(U1B--)",
+        "9": "Net-(U1C--)",
+        "13": "Net-(U1D--)"
+      }
+    },
+    {
+      "ref": "U2",
+      "value": "TL072",
+      "manufacturer_part": "TL072BCP",
+      "contacts": {
+        "8": "+12V",
+        "4": "-12V",
+        "3": "GND",
+        "5": "GND",
+        "7": "Net-(R13-Pad2)",
+        "1": "Net-(R28-Pad2)",
+        "2": "Net-(U2A--)",
+        "6": "Net-(U2B--)"
+      }
+    }
+  ],
+  "complementary_cells": [
+    {
+      "pnp": "Q1",
+      "npn": "Q2",
+      "shared_base": "Net-(Q1-B)",
+      "shared_collector": "Net-(Q1-C)",
+      "emitter_pins_separate": true
+    },
+    {
+      "pnp": "Q3",
+      "npn": "Q4",
+      "shared_base": "Net-(Q3-B)",
+      "shared_collector": "Net-(Q3-C)",
+      "emitter_pins_separate": true
+    },
+    {
+      "pnp": "Q5",
+      "npn": "Q6",
+      "shared_base": "Net-(Q5-B)",
+      "shared_collector": "Net-(Q5-C)",
+      "emitter_pins_separate": true
+    },
+    {
+      "pnp": "Q7",
+      "npn": "Q8",
+      "shared_base": "Net-(Q7-B)",
+      "shared_collector": "Net-(Q7-C)",
+      "emitter_pins_separate": true
+    }
+  ],
+  "channel_2_input_normal": "J3.TN -> OUT-1",
+  "mating_pin_pairs": 9,
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run",
+  "negative_controls": [
+    {
+      "control": "wrong_input_normal",
+      "refused": true,
+      "reason": "Reviewed normal, gain or op-amp contacts differ: J3"
+    },
+    {
+      "control": "wrong_pot_wiper",
+      "refused": true,
+      "reason": "Reviewed normal, gain or op-amp contacts differ: RV1"
+    },
+    {
+      "control": "shared_collector_broken",
+      "refused": true,
+      "reason": "Reviewed complementary transistor cell differs."
+    },
+    {
+      "control": "wrong_opamp_feedback",
+      "refused": true,
+      "reason": "Reviewed normal, gain or op-amp contacts differ: U1"
+    },
+    {
+      "control": "wrong_coupling",
+      "refused": true,
+      "reason": "Exact signal component differs: C3"
+    },
+    {
+      "control": "wrong_mating",
+      "refused": true,
+      "reason": "Mating connector differs."
+    }
+  ]
+}
