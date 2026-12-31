@@ -208,7 +208,10 @@ with every original, extended and sustained gate preserved. The
 [measured wider bounded replay](evidence/native-bounded-wider-2026-12-31.md)
 recovers both new sustained refusals across the complete known
 cohort: 60/60 sustained lane/stimuli, all selected/extended gates
-preserved, no original-horizon or physical-guard promotion.
+preserved, no original-horizon or physical-guard promotion. The
+[preregistered new amplitude sweep](evidence/native-bounded-amplitude-sweep-preregister-2026-12-31.md)
+freezes six genuinely new synthetic amplitudes and distinguishes
+cap impossibility from external waveform representability.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
