@@ -234,3 +234,19 @@ difference was below 5.60e-8. This is still a restricted six-follower
 signal approximation, excluding LED feedback branches and physical
 package, power and cable behavior. No original macro or whole-device
 qualification. [Actual reference summary](../database/source-revision-audits/len-buff-mult-external-195.json).
+
+### Nonimpulse simultaneous technical signal
+
+The same fixed-mask 4x host was exercised with two independent coherent
+small-signal multitones (six frequencies disjoint from the earlier
+impulse comparison grid, below 0.15 V). Actual settled output phasors
+were compared against the translated macro's independently calculated
+small-signal AC response. This is not a full nonlinear transient
+reference. All 90 active and 198 idle comparisons passed for both
+implementations; peak native active error was 0.000268 dB / 0.011776
+degrees, idle error below 8.71e-11 V, and raw JS/native error below
+1.57e-8 V. All eight mask/rail runs repeated exactly on native reset,
+JS partitioning matched continuous processing, and the silence tail
+was below 1e-10 V. This does not qualify the missing LED paths, actual
+package or measured hardware.
+[Nonimpulse receipt](../database/source-revision-audits/len-buff-mult-nonimpulse-196.json).

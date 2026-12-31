@@ -1,0 +1,199 @@
+{
+  "scope": "coherent_technical_multitone_translated_macro_small_signal_only",
+  "tones_hz": [
+    310,
+    1730,
+    5790,
+    8730,
+    13450,
+    19550
+  ],
+  "settled_frames": 4800,
+  "startup_frames": 1024,
+  "tail_frames": 1024,
+  "factor": 4,
+  "extra_latency_samples": 64,
+  "active_limits_db_deg": [
+    0.001,
+    0.05
+  ],
+  "idle_limit_v": 1e-07,
+  "waveform_limit_v": 1e-07,
+  "hosts": [
+    {
+      "rail": 12,
+      "mask": [
+        false,
+        false
+      ],
+      "JS_native_raw_peak_v": 0.0,
+      "JS_partition_peak_v": 0.0,
+      "native_reset_exact": true,
+      "tail_peak_v": 0.0,
+      "identities": {
+        "source_sha256": "1097064abe8a60b8b04e03105d294ceb9df3398656e6e00119eb738cc08cf4c1",
+        "generated_cpp_sha256": "da3fce4c3d9214778988c5b015eca93557ebe4c78b64667165a4b03c1aa8c23b",
+        "generated_header_sha256": "f9aaad3559a062c641645548f8defc874487b8662c4bed7c2dfa2a0c92e20f2c",
+        "harness_sha256": "28a190bac65ea3ce692c135f27f1776ad149411dd88d98d8e20f9dc9447ea6a4",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "rail": 12,
+      "mask": [
+        false,
+        true
+      ],
+      "JS_native_raw_peak_v": 1.0482594708927095e-08,
+      "JS_partition_peak_v": 0.0,
+      "native_reset_exact": true,
+      "tail_peak_v": 2.6580110348093835e-50,
+      "identities": {
+        "source_sha256": "2b7f92bddd412fba0f1c43b86dd785d0f5080df3c0a539e0d8cface8cd68f5db",
+        "generated_cpp_sha256": "a5d8c3634485aaf3ad8d664e0a84a9452e935c0516b5ae25427f0a39b98a3f4a",
+        "generated_header_sha256": "f9aaad3559a062c641645548f8defc874487b8662c4bed7c2dfa2a0c92e20f2c",
+        "harness_sha256": "28a190bac65ea3ce692c135f27f1776ad149411dd88d98d8e20f9dc9447ea6a4",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "rail": 12,
+      "mask": [
+        true,
+        false
+      ],
+      "JS_native_raw_peak_v": 1.4003247256200169e-08,
+      "JS_partition_peak_v": 0.0,
+      "native_reset_exact": true,
+      "tail_peak_v": 2.6580110348093835e-50,
+      "identities": {
+        "source_sha256": "20b53e91ca9d6bff3e6a56d568947f9d2d6e258f6c30ec7719b75d8c8aa4e4d0",
+        "generated_cpp_sha256": "92d154e2aaa9fca8c71ff99ce8ebea2f4377e2be23737544e595904f6788d307",
+        "generated_header_sha256": "f9aaad3559a062c641645548f8defc874487b8662c4bed7c2dfa2a0c92e20f2c",
+        "harness_sha256": "28a190bac65ea3ce692c135f27f1776ad149411dd88d98d8e20f9dc9447ea6a4",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "rail": 12,
+      "mask": [
+        true,
+        true
+      ],
+      "JS_native_raw_peak_v": 1.5657642918331938e-08,
+      "JS_partition_peak_v": 0.0,
+      "native_reset_exact": true,
+      "tail_peak_v": 2.6580110348093835e-50,
+      "identities": {
+        "source_sha256": "617013ef4199dbff14c0a07621780f6af4429edbf257a3f12b911a7205e98773",
+        "generated_cpp_sha256": "d6c194ec535bd5d13a5f145307674bfee2488602775d8b9a368c80a905ac4ecf",
+        "generated_header_sha256": "f9aaad3559a062c641645548f8defc874487b8662c4bed7c2dfa2a0c92e20f2c",
+        "harness_sha256": "28a190bac65ea3ce692c135f27f1776ad149411dd88d98d8e20f9dc9447ea6a4",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "rail": 15,
+      "mask": [
+        false,
+        false
+      ],
+      "JS_native_raw_peak_v": 0.0,
+      "JS_partition_peak_v": 0.0,
+      "native_reset_exact": true,
+      "tail_peak_v": 0.0,
+      "identities": {
+        "source_sha256": "2ef1bfe734b5af7c9aeb8e699cf9b664dd7f09167c6cd4750211fb6992e705be",
+        "generated_cpp_sha256": "3640bd7f61a9f8375e2dd0b17f8ef5e7db6a8fb921911edd134ac8ffa715a356",
+        "generated_header_sha256": "f9aaad3559a062c641645548f8defc874487b8662c4bed7c2dfa2a0c92e20f2c",
+        "harness_sha256": "28a190bac65ea3ce692c135f27f1776ad149411dd88d98d8e20f9dc9447ea6a4",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "rail": 15,
+      "mask": [
+        false,
+        true
+      ],
+      "JS_native_raw_peak_v": 1.0482658990840221e-08,
+      "JS_partition_peak_v": 0.0,
+      "native_reset_exact": true,
+      "tail_peak_v": 2.6580110348093835e-50,
+      "identities": {
+        "source_sha256": "3a3bd6546ea9fcfb53d9d7ebc9a8c546cf8ee11a3c1fe65e064eeffe41be7e8c",
+        "generated_cpp_sha256": "6939affa3e43cb57a406ff34bbbaf73f29ad445c03eaebc9655337f513d45f8e",
+        "generated_header_sha256": "f9aaad3559a062c641645548f8defc874487b8662c4bed7c2dfa2a0c92e20f2c",
+        "harness_sha256": "28a190bac65ea3ce692c135f27f1776ad149411dd88d98d8e20f9dc9447ea6a4",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "rail": 15,
+      "mask": [
+        true,
+        false
+      ],
+      "JS_native_raw_peak_v": 1.4003200141110561e-08,
+      "JS_partition_peak_v": 0.0,
+      "native_reset_exact": true,
+      "tail_peak_v": 2.6580110348093835e-50,
+      "identities": {
+        "source_sha256": "b6260af0ace76703cd291424f8ea1d7058ee537d103a47e169ce357f6207e936",
+        "generated_cpp_sha256": "e9789e1c372643ad258388063f4edaa60dd127f11fde64bd4be63374daad39f9",
+        "generated_header_sha256": "f9aaad3559a062c641645548f8defc874487b8662c4bed7c2dfa2a0c92e20f2c",
+        "harness_sha256": "28a190bac65ea3ce692c135f27f1776ad149411dd88d98d8e20f9dc9447ea6a4",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "rail": 15,
+      "mask": [
+        true,
+        true
+      ],
+      "JS_native_raw_peak_v": 1.565756395371931e-08,
+      "JS_partition_peak_v": 0.0,
+      "native_reset_exact": true,
+      "tail_peak_v": 2.6580110348093835e-50,
+      "identities": {
+        "source_sha256": "fd46d958405065111661457bb0281b62384cb83bd17c9de11255bfe49ada1da7",
+        "generated_cpp_sha256": "bd39e2848868be65b2af9dfbeb312f512f5e37c996a2b9793c8cd5cd29881f0e",
+        "generated_header_sha256": "f9aaad3559a062c641645548f8defc874487b8662c4bed7c2dfa2a0c92e20f2c",
+        "harness_sha256": "28a190bac65ea3ce692c135f27f1776ad149411dd88d98d8e20f9dc9447ea6a4",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    }
+  ],
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run",
+  "observation_count": 288,
+  "summary": [
+    {
+      "active": true,
+      "count": 90,
+      "JS_passed": 90,
+      "native_passed": 90,
+      "JS_max_error": [
+        0.00026758800193428707,
+        0.01177533213591879
+      ],
+      "native_max_error": [
+        0.00026781300126128165,
+        0.011775031347268292
+      ]
+    },
+    {
+      "active": false,
+      "count": 198,
+      "JS_passed": 198,
+      "native_passed": 198,
+      "JS_max_error": [
+        1.037629261535377e-15
+      ],
+      "native_max_error": [
+        8.704963124747662e-11
+      ]
+    }
+  ]
+}
