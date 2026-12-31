@@ -14,3 +14,9 @@ Original board has 20 anonymous pads: 16 unassigned plated pot pads and four non
 The original strict schematic refusal is retained in its receipt. Separate narrow parser recognition of three exact reviewed mechanical symbols requires unique pinless library declaration, correct H reference/value/footprint, exact board/BOM exclusion and an empty single unit. It does not assign a net to any of them. Replayed exact original source now yields strict declared contact coverage: 82 components, 44 nets, 20 cross-sheet nets, all 226 declared contacts represented, 11 explicit pinless refs. Same PCB still refuses anonymous electrical pad. Six copied actual XML mutations (removed exclusion, wrong mounting footprint, added library pin, contact on pinless, unknown identity, duplicate library) refused. No arbitrary missing-pin exemption, PCB or source certification.
 
 [Same-original narrow mechanical replay](../database/source-revision-audits/len-mixer2-mechanical-257.json).
+
+## Checkpoint 258
+
+Complete literal 82-component/226-contact ledger: eight 100 kΩ level pots (resistance positions only), six grounded input jack normals, J4 output normal through R15 to second summing node and J8 explicitly unconnected normal, 18 mating pin identities. Four literal 5.6 pF feedback compensation capacitors, two 51 Ω output resistors, exact 1N4148 detector branches with 100 nF / 100 kΩ, two original WP59SURKCGKW indicators, TL074BCN and TL072BCP parts, 75 kΩ / 11 kΩ / 36 kΩ / 200 Ω reference divider. Preserve every path; no guessed detector conduction, LED threshold, pot taper or actual rail. Five copied XML controls (pot wiper, output normal, compensation, LED polarity, mating) refused. Original PCB and physical claims remain blocked.
+
+[Literal full contact ledger and mutations](../database/source-revision-audits/len-mixer2-topology-258.json).
