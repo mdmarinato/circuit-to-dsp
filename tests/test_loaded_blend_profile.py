@@ -30,3 +30,8 @@ class LoadedBlendProfileTest(TestCase):
         self.assertEqual(TARGET.read_text(),build())
         self.assertEqual(sha256(TARGET.read_bytes()).hexdigest(),"0f71c11cdd957dd561d49d3170bab04056bb6bffcfe4b1bbfc25f3567d2b85d4")
         subprocess.run(["node","--test","tests/test_ideal_loaded_blend_runtime.cjs"],cwd=ROOT,check=True,capture_output=True,timeout=30)
+
+    def test_four_input_csv_adapter(self):
+        import subprocess
+        subprocess.run(["node","--test","tests/test_ideal_loaded_blend_csv.cjs","tests/test_scoped_signal_csv.cjs"],
+                       cwd=ROOT,check=True,capture_output=True,timeout=30)

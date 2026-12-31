@@ -44,3 +44,20 @@ arithmetic and verify exact partition/repeat and isolation.
 The generated factory is checked byte-for-byte by Python suite
 tests. This is a static runtime only; no browser page, DAW
 plugin, or physical model is implied.
+
+## Checkpoint 661: four independent example inputs and local CSV
+
+The shared [scoped CSV utility](../../web/scoped-signal-csv.js)
+adds an explicit four-channel numerical fixture with distinct
+coherent sine-probe pairs (not a recording or music track).
+The [ideal blend adapter](../../web/ideal-loaded-blend-csv.js)
+requires the exact four-input ASCII CSV header, explicit
+48 kHz, bounded ±0.1 V and two finite electrical controls.
+It uses the actual static runtime and returns two outputs,
+peak/RMS and two-column CSV; the ideal memoryless kernel has
+zero algorithmic latency, not the 64-sample translated-model
+latency of other scoped references. This narrower CSV
+boundary does not change the generic raw kernel bounds.
+Six actual Node tests pass, including prior two- and six-output
+reference cases, independent channel isolation, refusal
+of incorrect rate/header/control and exact repeat.
