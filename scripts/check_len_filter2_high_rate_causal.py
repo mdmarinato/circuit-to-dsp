@@ -29,11 +29,12 @@ NATIVE_SHA="f171cb4eba3ce920af9ce0f6a0afea457bb14f9b49a17e25d09a7bf52a96c0db"
 WIRE_SHA="50606d69d556cf0c41d8f4b96918c4142777d98d2af49b4805b4bf3417d749de"
 SETTLE=BASE*SETTLE_SECONDS
 WINDOW=int(BASE*WINDOW_SECONDS)
+HOLDOUT_TONES=((40,19870),(90,17990))
 
 
-def harness(factor):
-    if factor not in FACTORS:raise ValueError("Unreviewed factor.")
-    freqs=tuple(f for fs in TONES for f in fs)
+def harness(factor,tones=TONES):
+    if factor not in FACTORS or tones not in (TONES,HOLDOUT_TONES):raise ValueError("Unreviewed factor or test tones.")
+    freqs=tuple(f for fs in tones for f in fs)
     return host_header(factor)+f"""
 constexpr int RATE={BASE},SETTLE={SETTLE},WINDOW={WINDOW};
 constexpr double PI=3.14159265358979323846,F[4]={{{','.join(map(str,freqs))}}};
@@ -69,7 +70,8 @@ def parse(raw):
     return (parsed[:16,0]+1j*parsed[:16,1]).reshape(4,4),parsed[-1].tolist()
 
 
-def measure(directory,model_path):
+def measure(directory,model_path,*,tones=TONES):
+    if tones not in (TONES,HOLDOUT_TONES):raise ValueError("Unreviewed test tones.")
     def verified(name,sha):
         raw=(ROOT/"database/source-revision-audits"/name).read_bytes()
         if sha256(raw).hexdigest()!=sha:raise ValueError("Exact prior execution receipt differs.")
@@ -77,7 +79,7 @@ def measure(directory,model_path):
     prior=verified("len-filter2-high-rate-native-428.json",NATIVE_SHA)
     wires=verified("len-filter2-high-rate-resampler-429.json",WIRE_SHA)
     switch_review(directory); model=translate_linear_poly(model_bytes(model_path,TL074_SHA))
-    sections=selected();freqs=tuple(f for fs in TONES for f in fs);sorted_freq=sorted(freqs)
+    sections=selected();freqs=tuple(f for fs in tones for f in fs);sorted_freq=sorted(freqs)
     refs=ac_responses({f"{mode}-{d}":finite_deck(model,(True,True),d,
               ((mode,FRACTION,Q,.25),(mode,FRACTION,Q,.25)),1000,100000,12)
               for mode,_ in CASES for d in (0,1)},sorted_freq,probes=("out1","out2"))
@@ -89,7 +91,7 @@ def measure(directory,model_path):
             raise ValueError("Exact prior kernel differs.")
         wctrl=next(v for v in wires["rows"] if v["factor"]==factor)
         if wctrl["wire_delay_samples"]!=DELAY or wctrl["peak_reference_error"]>1e-12:raise ValueError("Wire gate differs.")
-        with compile_exact(src,harness(factor),rate) as (exe,identity):
+        with compile_exact(src,harness(factor,tones),rate) as (exe,identity):
             raw=subprocess.check_output([str(exe)],timeout=240)
             wire_raw=subprocess.check_output([str(exe),"--wire"],timeout=240)
             repeat=subprocess.check_output([str(exe)],timeout=240)
@@ -112,7 +114,7 @@ def measure(directory,model_path):
                              "wire_relative":verdict(relative,ref[j],d==j)})
     return {"scope":"actual_causal_high_factor_native_selected_Filter2_delta_signal_only",
             "direct_native_sha256":NATIVE_SHA,"wire_receipt_sha256":WIRE_SHA,
-            "base_rate_hz":BASE,"latency_samples":DELAY,"tones_hz":TONES,"settle_samples":SETTLE,
+            "base_rate_hz":BASE,"latency_samples":DELAY,"tones_hz":tones,"settle_samples":SETTLE,
             "window_samples":WINDOW,"frequency_resistance_fraction":FRACTION,"Q_resistance_fraction":Q,
             "hosts":hosts,"observations":rows,"real_time_qualified":False,"whole_circuit_DSP_qualified":False,
             "physical_fidelity":"not_run"}
