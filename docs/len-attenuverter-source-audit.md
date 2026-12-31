@@ -55,3 +55,9 @@ Frozen simplest passing 1/2 direct/cross basis fit (no refit) measured against i
 Actual Vult JS/native 48 compiled rate/rail/gain/output-normal combinations, 8,192 sample impulses. 1,440 nominal observations, 1,134/1,440 pass each implementation; 1,200/1,200 bilinear-mapped within frequency coverage pass, 240 mapped beyond 40 kHz refused (plus explicit Nyquist exclusions). Max JS/native impulse difference 2.32e-6 V retained, not bit-identical. Stable separate biquads preserve non-minimum-phase zeros. AC-deviation kernels only, both inputs patched in this measurement; no DC reference, plugin, dynamic switches or physical qualification.
 
 [Compiled discrete receipt](../database/source-revision-audits/len-attenuverter-discrete-235.json).
+
+## Checkpoint 236
+
+Exact manufacturer LM4040-NB5P0 unencrypted transient model SNOM508 and official LM4040-N datasheet for original LM4040BIZ-5.0/NOPB. Pin functions TO-92 physical 1 float/anode, 2 cathode, 3 anode; original custom PCB labels anonymous/1/2 and flat-side geometry consistent with intended correspondence, not verified assembly. Both original electrical-model attempts (native ngspice and explicit PSpice compatibility) refused unsupported IF; no operating point invented. Original 10 anonymous pad comparator refusal retained.
+
+[Official reference/model and board receipt](../database/source-revision-audits/len-attenuverter-reference-236.json).

@@ -1,0 +1,124 @@
+{
+  "scope": "exact_TI_LM4040_NB5P0_original_model_standalone_DC_and_footprint_evidence_only",
+  "part": "LM4040BIZ-5.0/NOPB",
+  "datasheet": "SNOS633N August 2025",
+  "datasheet_url": "https://www.ti.com/lit/ds/symlink/lm4040-n.pdf",
+  "datasheet_sha256": "c06c6337438bd950ee514ddd863070ab505f5d90e2dabf9ffc4c4a0843058ff6",
+  "model_archive_url": "https://www.ti.com/lit/zip/SNOM508",
+  "model_archive_sha256": "3e28d84e3f1f420f22b60b555215ed96fe4c66de935081f22ce517d44fc98bc6",
+  "model_member_sha256": "56c5fa10de473668e72f68819d973db68552e1cceaa2ec82051f38ada5bec278",
+  "transport_normalization": "line endings normalized; only non-ASCII datasheet citation comment line 23 omitted; electrical statements unchanged",
+  "datasheet_TO92_pin_functions": {
+    "1": "float_or_anode",
+    "2": "cathode",
+    "3": "anode"
+  },
+  "datasheet_B_initial_25C_100uA_v": 5,
+  "datasheet_B_initial_25C_tolerance_v": 0.01,
+  "datasheet_recommended_reverse_current_a": [
+    7.4e-05,
+    0.015
+  ],
+  "board_reference_geometry": [
+    {
+      "ref": "U3",
+      "source_symbol_cathode_label": "1",
+      "source_symbol_anode_label": "2",
+      "board_pads": [
+        {
+          "label": "",
+          "type": "thru_hole",
+          "local_x_mm": -0.0762,
+          "local_y_mm": 0.0,
+          "net": null
+        },
+        {
+          "label": "1",
+          "type": "thru_hole",
+          "local_x_mm": 1.27,
+          "local_y_mm": 0.0,
+          "net": "+5VREF"
+        },
+        {
+          "label": "2",
+          "type": "thru_hole",
+          "local_x_mm": 2.6162,
+          "local_y_mm": 0.0,
+          "net": "GND"
+        }
+      ],
+      "local_flat_side_y_mm": 1.6,
+      "intended_geometry_consistent_with_TO92_bottom_view_reoriented": true,
+      "physical_orientation_verified": false
+    },
+    {
+      "ref": "U4",
+      "source_symbol_cathode_label": "1",
+      "source_symbol_anode_label": "2",
+      "board_pads": [
+        {
+          "label": "",
+          "type": "thru_hole",
+          "local_x_mm": -0.0762,
+          "local_y_mm": 0.0,
+          "net": null
+        },
+        {
+          "label": "1",
+          "type": "thru_hole",
+          "local_x_mm": 1.27,
+          "local_y_mm": 0.0,
+          "net": "GND"
+        },
+        {
+          "label": "2",
+          "type": "thru_hole",
+          "local_x_mm": 2.6162,
+          "local_y_mm": 0.0,
+          "net": "-5VREF"
+        }
+      ],
+      "local_flat_side_y_mm": 1.6,
+      "intended_geometry_consistent_with_TO92_bottom_view_reoriented": true,
+      "physical_orientation_verified": false
+    }
+  ],
+  "native_attempt": {
+    "status": "refused",
+    "reason": "operating point failed",
+    "diagnostics": [
+      "stdout Note: No compatibility mode selected!",
+      "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+      "stderr Netlist line no. 88:",
+      "stderr Undefined parameter [if]",
+      "stderr Netlist line no. 88:",
+      "stderr Expression err: if((tol)==0,162223.6,if((tol)>0,161865.5,162581.7))}",
+      "stderr Netlist line no. 88:",
+      "stderr Cannot compute substitute",
+      "stderr Please check your input netlist.",
+      "stderr Error: ngspice.dll cannot recover and awaits to be reset or detached"
+    ]
+  },
+  "explicit_ps_compatibility_attempt": {
+    "status": "refused",
+    "reason": "operating point failed",
+    "diagnostics": [
+      "stdout Note: Compatibility modes selected: ps",
+      "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+      "stderr Netlist line no. 88:",
+      "stderr Undefined parameter [if]",
+      "stderr Netlist line no. 88:",
+      "stderr Expression err: if((tol)==0,162223.6,if((tol)>0,161865.5,162581.7))}",
+      "stderr Netlist line no. 88:",
+      "stderr Cannot compute substitute",
+      "stderr Please check your input netlist.",
+      "stderr Error: ngspice.dll cannot recover and awaits to be reset or detached"
+    ]
+  },
+  "selected_compatibility_mode": null,
+  "operating_points": [],
+  "source_certified": false,
+  "actual_reference_in_circuit_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}
