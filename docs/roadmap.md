@@ -84,7 +84,10 @@ The [measured resource probe](evidence/native-plugin-callback-resources-2026-12-
 replays all 228 ABI attempts, reports zero observed exported allocator
 calls and zero caller-control changes over 468,816 process and five
 explicit CLAP reset callbacks; all fresh binary receipts and output
-traces match the prior evidence.
+traces match the prior evidence. A
+[preregistered adaptive nominal-rate study](evidence/native-adaptive-rate-preregister-2026-12-31.md)
+freezes all 40 physical observations and prospectively chooses one
+common causal rate/mapping per deck before actual native validation.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
