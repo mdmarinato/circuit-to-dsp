@@ -80,6 +80,11 @@ actual DAW verification and any product admission remain open. The
 [preregistered callback resource probe](evidence/native-plugin-callback-resources-preregister-2026-12-31.md)
 checks bounded allocator interposition and caller floating-point
 control preservation separately from short timing measurements.
+The [measured resource probe](evidence/native-plugin-callback-resources-2026-12-31.md)
+replays all 228 ABI attempts, reports zero observed exported allocator
+calls and zero caller-control changes over 468,816 process and five
+explicit CLAP reset callbacks; all fresh binary receipts and output
+traces match the prior evidence.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.

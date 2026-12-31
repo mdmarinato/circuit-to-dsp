@@ -64,7 +64,7 @@ int main(int argc,char** argv) {
         const auto first=render(d.delay);
         if(d.operation=="reset") {
             restart=false; // Attribute only a request made by reset, not activation.
-            p->reset(p);
+            cost.measure_reset([&]{p->reset(p);});
             require(!restart,"reset requested host restart instead of clearing state");
             require(byte_equal(first,render(d.delay)),"reset not bit exact");
         }

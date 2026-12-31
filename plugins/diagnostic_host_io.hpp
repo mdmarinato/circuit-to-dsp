@@ -1,6 +1,10 @@
 // Shared planar float32 input/output and bounded callback test partitioning.
 #pragma once
+#include "diagnostic_resource_guard.h"
 #include <algorithm>
+#include <array>
+#include <cstdlib>
+#include <dlfcn.h>
 #include <chrono>
 #include <cmath>
 #include <cstdint>
@@ -50,18 +54,64 @@ struct DiagnosticInput {
         return std::min<size_t>(partition?partition:irregular[index%6],frames-pos);
     }
 };
+// Optional process-local guard. It is resolved before audio callbacks and
+// is required explicitly by the resource experiment, never by normal ABI tests.
+struct GuardCounts {
+    uint64_t callbacks=0,mode_changes=0,first_alloc=0,first_mode=0;
+    uint32_t before=0,after=0;
+    std::array<uint64_t,C2_ALLOC_API_COUNT> counts{};
+    void append(const c2_guard_report& row) {
+        ++callbacks;bool alloc=false;
+        for(unsigned i=0;i<C2_ALLOC_API_COUNT;++i){counts[i]+=row.calls[i];alloc|=row.calls[i]!=0;}
+        if(alloc&&!first_alloc)first_alloc=callbacks;
+        if(row.control_before!=row.control_after){
+            ++mode_changes;
+            if(!first_mode){first_mode=callbacks;before=row.control_before;after=row.control_after;}
+        }
+    }
+    void report(const char* label) const {
+        std::cerr<<"guard "<<label<<" "<<callbacks<<" "<<mode_changes<<" "<<first_alloc<<" "<<first_mode<<" "<<before<<" "<<after;
+        for(auto n:counts)std::cerr<<" "<<n;
+        std::cerr<<"\n";
+    }
+};
+struct ResourceGuard {
+    int(*enter)()=nullptr;
+    int(*leave)(c2_guard_report*)=nullptr;
+    bool enabled=false;
+    GuardCounts process,reset;
+    ResourceGuard() {
+        auto abi=reinterpret_cast<uint32_t(*)()>(dlsym(RTLD_DEFAULT,"c2_guard_abi"));
+        enter=reinterpret_cast<int(*)()>(dlsym(RTLD_DEFAULT,"c2_guard_enter"));
+        leave=reinterpret_cast<int(*)(c2_guard_report*)>(dlsym(RTLD_DEFAULT,"c2_guard_leave"));
+        enabled=abi&&enter&&leave&&abi()==C2_GUARD_MAGIC;
+        require(enabled||std::getenv("C2_DIAG_GUARD_REQUIRED")==nullptr,"required resource guard missing");
+    }
+    void begin() {if(enabled)require(enter(),"nested resource guard");}
+    void end(GuardCounts& counts) {
+        if(enabled){c2_guard_report row{};require(leave(&row),"unbalanced resource guard");counts.append(row);}
+    }
+    void report() const {if(enabled){process.report("process");reset.report("reset");}}
+};
 struct CallbackCost {
     uint64_t calls=0, nanoseconds=0, frames=0;
+    ResourceGuard resource;
     template<class F> auto measure(size_t count,F call) {
         const auto start=std::chrono::steady_clock::now();
+        resource.begin();
         auto result=call();
+        resource.end(resource.process);
         nanoseconds+=std::chrono::duration_cast<std::chrono::nanoseconds>(
             std::chrono::steady_clock::now()-start).count();
         ++calls;frames+=count;
         return result;
     }
+    template<class F> void measure_reset(F call) {
+        resource.begin();call();resource.end(resource.reset);
+    }
     void report() const {
         std::cerr<<"cost "<<calls<<" "<<frames<<" "<<nanoseconds<<"\n";
+        resource.report();
     }
 };
 inline void write_trace(const std::vector<float>& trace) {
