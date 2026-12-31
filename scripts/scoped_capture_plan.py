@@ -1,0 +1,96 @@
+"""Validate a hashed, predeclared scoped capture window plan, not provenance."""
+from dataclasses import dataclass
+from decimal import Decimal
+from fractions import Fraction
+import json
+import re
+
+from scripts.compare_physical_voltage import exact_number, require
+from scripts.check_daw_session_evidence import keys, no_duplicate_keys
+from scripts.scoped_capture_trace import RATE, MAX_ROWS
+from scripts.scoped_capture_score import ScoreWindow
+from scripts.scoped_capture_attenuverter import INPUT_HEADER, OUTPUT_HEADER, LATENCY, identity_bytes, digest
+
+PLAN_KIND = "scoped_attenuverter_capture_window_plan"
+CLOCK = "time_grid_error_s"
+VOLTAGE = tuple(lane + "_max_abs_voltage_error" for lane in OUTPUT_HEADER)
+PLAN_BYTES = 262144
+
+
+@dataclass(frozen=True)
+class CapturePlan:
+    model_sha256: str
+    frames: int
+    window: ScoreWindow
+    criteria: dict
+    clock_limit: Fraction
+    voltage_limits: dict
+    sha256: str
+
+
+def decimal(value):
+    require(type(value) in (int, Decimal), "Require explicit JSON number.")
+    return exact_number(str(value))
+
+
+def criteria_values(criteria):
+    require(isinstance(criteria, dict) and set(criteria) == {CLOCK, *VOLTAGE},
+            "Require exactly the clock and two named voltage criteria.")
+    values = {}
+    for name, rule in criteria.items():
+        keys(rule, {"operator", "value", "unit"}, "scope criterion")
+        unit = "s" if name == CLOCK else "V"
+        require(rule["operator"] == "<=" and rule["unit"] == unit, "Invalid scope criterion unit/operator.")
+        val = decimal(rule["value"])
+        require(0 <= val <= 10**6, "Invalid criterion bound.")
+        values[name] = val
+    require(values[CLOCK] < Fraction(1, 2 * RATE), "Clock limit must be below half a sample.")
+    return values
+
+
+def load_plan(raw):
+    require(isinstance(raw, bytes) and 0 < len(raw) <= PLAN_BYTES, "Require bounded plan bytes.")
+    data = json.loads(raw, object_pairs_hook=no_duplicate_keys, parse_float=Decimal)
+    keys(data, {"version", "kind", "model_sha256", "sample_rate_hz", "frames",
+                "input_channels", "output_channels", "voltage_semantics", "window", "criteria"}, "capture plan")
+    require(type(data["version"]) is int and data["version"] == 1 and data["kind"] == PLAN_KIND,
+            "Unexpected capture plan schema or kind.")
+    model = data["model_sha256"]
+    require(isinstance(model, str) and re.fullmatch("[a-f0-9]{64}", model) and
+            model == digest(identity_bytes()), "Exact declared model differs.")
+    require(type(data["sample_rate_hz"]) is int and data["sample_rate_hz"] == RATE,
+            "Exact capture rate differs.")
+    require(data["input_channels"] == list(INPUT_HEADER) and data["output_channels"] == list(OUTPUT_HEADER),
+            "Exact ordered named channels required.")
+    require(data["voltage_semantics"] == "declared_ac_deviation_v",
+            "AC-deviation voltage semantics must be explicit; no DC correction.")
+    frames = data["frames"]
+    require(type(frames) is int and 2 <= frames <= MAX_ROWS, "Invalid declared full frame count.")
+    w = data["window"]
+    keys(w, {"start", "count", "transport_delay_samples", "model_delay_samples"}, "frozen window")
+    require(all(type(v) is int for v in w.values()), "Frozen window needs integer indices.")
+    window = ScoreWindow(w["start"], w["count"], w["transport_delay_samples"], w["model_delay_samples"])
+    require(window.start >= 0 and window.count >= 1 and 0 <= window.transport_delay < frames and
+            window.model_delay == LATENCY and
+            window.start + window.count + max(window.transport_delay, window.model_delay) <= frames,
+            "Frozen window/delay exceeds declared frame count or model latency differs.")
+    values = criteria_values(data["criteria"])
+    return CapturePlan(model, frames, window, data["criteria"], values[CLOCK],
+                       dict(zip(OUTPUT_HEADER, (values[k] for k in VOLTAGE))), digest(raw))
+
+
+def bind_criteria(plan, criteria, uncertainties):
+    """Require exact matching receipt criteria and explicit uncertainty units."""
+    declared, receipt = criteria_values(plan.criteria), criteria_values(criteria)
+    require(declared == receipt, "Receipt criteria differ from hashed plan.")
+    require(isinstance(uncertainties, dict) and set(uncertainties) == set(declared),
+            "Missing or extra calibration uncertainty.")
+    values = {}
+    for name, item in uncertainties.items():
+        keys(item, {"value", "unit"}, "calibration uncertainty")
+        require(item["unit"] == ("s" if name == CLOCK else "V"), "Calibration uncertainty unit differs.")
+        value = decimal(item["value"])
+        require(0 <= value <= 10**6, "Invalid calibration uncertainty.")
+        values[name] = value
+    require(values[CLOCK] <= plan.clock_limit, "Clock uncertainty alone exceeds declared limit.")
+    return values[CLOCK], dict(zip(OUTPUT_HEADER, (values[k] for k in VOLTAGE)))
