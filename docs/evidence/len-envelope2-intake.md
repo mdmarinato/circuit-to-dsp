@@ -228,3 +228,20 @@ even though the observed code sequence agrees. Gate entry latencies
 166, 350, 206, 418, 178 and 192 cycles are distinct from model sample
 ordering. No physical SCK edge observation or hardware fidelity claim.
 [Exact receipt](../../database/source-revision-audits/len-envelope2-avr-holdout-503.json).
+
+### Deadline refusal attribution on identical AVR holdout (checkpoint 504)
+
+A [single extra pending-IRQ observer](../../scripts/check_len_envelope2_avr_deadline.py)
+in the CP503 harness leaves its existing trace byte-identical after
+filtering the added observation lines. Two executions repeat exactly.
+There are 4,991 pending/start/end Timer1 callbacks after the startup
+pending event (cycle 3,246). 208 pending callbacks have nonzero delay to
+ISR entry, up to 110 cycles. One timer ISR at cycles 2,011,563–2,012,431
+lasts 868 cycles; next compare pending at 2,012,362 precedes its exit,
+and next ISR starts 75 cycles after pending. Two further pending
+callbacks overlap actual gate ISR execution (lane 0), with delays 110
+and 97 cycles. Equal callback counts do not prove absence of missed
+hardware interrupts; no physical timing or all-deadline qualification
+is asserted. The [receipt](../../database/source-revision-audits/len-envelope2-avr-deadline-504.json)
+retains the timing refusal without changing the sketch or relaxing
+the independent code-equality observations.
