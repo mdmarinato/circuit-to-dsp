@@ -44,6 +44,7 @@ comparison-playback-check:
 	$(NODE) --test tests/test_comparison_playback.cjs
 
 catalog-check: netlist-report
+	$(PYTHON) scripts/build_source_catalog_page.py --check
 	$(PYTHON) scripts/build_library.py --check
 	$(PYTHON) scripts/check_examples.py
 	$(PYTHON) scripts/build_lab.py --check --compiler node_modules/.bin/vultc

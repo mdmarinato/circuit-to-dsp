@@ -149,6 +149,9 @@ class ConverterHandler(BaseHTTPRequestHandler):
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/circuit-studio.html").read_bytes())
             return
         asset = self.route.partition("?")[0]
+        if asset == "/source-catalog.html":
+            self.reply(200, "text/html; charset=utf-8", (ROOT / "web/source-catalog.html").read_bytes())
+            return
         if asset == "/scoped-adder.html":
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/scoped-adder.html").read_bytes())
             return
