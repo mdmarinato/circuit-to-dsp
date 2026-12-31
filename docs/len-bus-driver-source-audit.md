@@ -20,3 +20,9 @@ Complete literal source ledger, 24 components / all 84 declared contacts. R1/R2 
 Actual isolated ideal reference, four input jack masks, both fixed DPDT positions, both independent basis drivers, 0/1 kΩ external source, four external loads (10/22/47/100 kΩ), literal 1 MΩ input shunts, 270 Ω post-resistor feedback. 32/32 cases match independent analytic transfer across seven frequencies and 2,688 complex input/output/raw probe observations, max 1.76e-8 V (1e-6 V boundary). Wrong pre-resistor feedback controls refused (0.0263 and 0.00571 V output errors). An open switch explicitly disconnects the bus drive; its zero bench voltage is from the defined ground-referenced load, not a driven-zero assumption. No finite TL074, supply or actual bus interaction/physical certification.
 
 [Ideal signal receipt](../database/source-revision-audits/len-bus-driver-ideal-246.json).
+
+## Checkpoint 247
+
+Actual isolated parser diagnostics for the exact manufacturer TL074 model: MIF-ERROR undefined POLY model and circuit not parsed, despite zero library command status. No original voltage inferred. Separate exact linear-POLY translation of four amplifiers, nominal +/-12 V and diagnostic +/-15 V ideal supplies. 64 fixed basis cases, seven frequencies and six output probes: 2,688 actual AC observations. All 80 active transfer verdicts fail the strict ideal 0.001 dB/0.05-degree gate (max 0.000279 dB / 0.693 degrees); all 304 idle verdicts pass (observed zero). This identifies real finite-macro/ideal difference, not original vendor, package, diode power, bus contention, switched transient, or physical qualification.
+
+[Translated vendor AC receipt](../database/source-revision-audits/len-bus-driver-vendor-247.json).
