@@ -23,7 +23,7 @@ AMPS = (.006, .004)
 PHASES = (.17, -.43)
 
 
-def compare_phasors(adapter, tones, refs):
+def compare_phasors(adapter, tones, refs, *, extra_swapped_order=None):
     freqs = sorted(f for fs in tones for f in fs)
     if len(freqs) != len(set(freqs)) or len(tones) != len(adapter.input_channels):
         raise ValueError("Require disjoint named input tones.")
@@ -57,6 +57,12 @@ def compare_phasors(adapter, tones, refs):
         "swapped_values": score(parse_trace(trace_bytes(adapter.output_channels, y[:, ::-1]),
                                              adapter.output_channels))["lanes"],
     }
+    if extra_swapped_order is not None:
+        order = tuple(extra_swapped_order)
+        if sorted(order) != list(range(len(adapter.output_channels))):
+            raise ValueError("Invalid additional synthetic lane permutation.")
+        altered = parse_trace(trace_bytes(adapter.output_channels, y[:, order]), adapter.output_channels)
+        controls["cross_bus_swapped_values"] = score(altered)["lanes"]
     original = "time_s," + ",".join(k+"_v" for k in adapter.output_channels)
     reversed_header = "time_s," + ",".join(k+"_v" for k in adapter.output_channels[::-1])
     try:
