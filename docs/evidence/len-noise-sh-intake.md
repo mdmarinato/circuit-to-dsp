@@ -69,3 +69,30 @@ overlap, unsupported bus/hierarchical marker and ambiguous-anchor
 controls exercise the graph rules. This is a literal reconstruction
 diagnostic, not a successful original CAD export, external construction
 set board model, verified physical circuit, or playable DSP.
+
+## Independent placement-guide and BOM partition discrepancy (checkpoint 536)
+
+The unchanged original PCB placement-guide pad assignments provide an
+independent comparison of the reconstructed literal geometry. The
+[diagnostic](../../scripts/check_len_noise_sh_board_partition.py) and
+[receipt](../../database/source-revision-audits/len-noise-sh-board-partition-536.json)
+read 79 net codes (including zero), 70 footprint references, four
+anonymous plated pads and all 234 unique numbered contacts. Both
+the schematic and board have 78 contact partitions, but only 75 are
+bijective. Three panel jack tips are cyclically different:
+
+| Header | Literal schematic | Placement-guide pad assignment |
+| --- | --- | --- |
+| J9.10 | J8.T | J6.T |
+| J9.15 | J6.T | J7.T |
+| J9.20 | J7.T | J8.T |
+
+All three literal schematic routes are independently witnessed using
+three exact consecutive wire endpoint segments, not by labels or
+an inferred crossing. This is an observed documentary disagreement,
+not evidence of how the author's physical board was wired. The BOM
+lists 68 of the 71 schematic references, with 68 matching literal
+values; J9, J10 and J11 (construction-set connectors) are absent.
+The placement guide omits the pinless H1 (the construction-set board).
+No substitutions, inferred board wiring or jack reassignment are
+made. An exact full-circuit assurance is refused.
