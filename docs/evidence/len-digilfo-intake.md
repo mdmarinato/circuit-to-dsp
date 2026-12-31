@@ -161,3 +161,27 @@ chip select and wrong CTC compare mutations are refused.
 The actual independent numerical waveform/word oracle remains a
 separate next gate, as do electrical SPI edges, analog DAC,
 source board and physical fidelity.
+
+## Independent integer oracle against actual AVR words (checkpoint 570)
+
+[Diagnostic](../../scripts/check_len_digilfo_avr_words.py) and
+[receipt](../../database/source-revision-audits/len-digilfo-avr-words-570.json).
+The three actual emulator captures repeat CP569's exact raw hashes,
+and compare each frame independently against the original published
+tables and integer arithmetic. Phase increments before rendering;
+sine interpolation uses integer bins 0/170/341 and three-bit
+integer weights, not ideal 0/120/240-degree phase. Alternate
+saw/triangle/square uses exactly the source word/bit interpretation.
+All 22,419 DAC SPI words and 7473 LED values match exactly; all
+frame-to-frame phase transitions and timer counter increments match.
+The two maximum-CV scenarios observe 52 lower-24-bit wraps and six
+actual sine bin-511 interpolation frames. CV 0 and CV 1227 yield
+increments 49 and 183969; the latter accesses both entries 613/614.
+Replacing the final frequency-table lookahead with its first
+entry changes the increment by 92576. Phase-before-render and
+swapped-channel counterexamples produce substantial word mismatches.
+The 92 foreground/startup transition frames are retained, rather
+than assuming the saved CV and phase increment update atomically.
+No actual full 32-bit phase rollover was observed yet. Physical
+DAC, analog chain, installed timer clock and whole source remain
+unqualified.
