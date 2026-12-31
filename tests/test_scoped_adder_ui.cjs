@@ -21,3 +21,9 @@ test('unexpected identity, scope and duplicate refused rather than fallback',()=
   const duplicate=entries();duplicate[1]=duplicate[0];assert.throws(()=>profiles(duplicate));
   assert.throws(()=>commands({id:'../../secret',rail:12,b:[470,5600,100000]}));
 });
+test('offline archive path fixed and identical scope',()=>{
+  const v=profiles(entries())[0];
+  assert.equal(commands(v,true).download,'scoped-references/adder-12-470-5600-100000-source.zip');
+  require('../web/scoped-reference-data.js');
+  assert.equal(profiles(globalThis.scopedReferenceDownloads).length,6);
+});

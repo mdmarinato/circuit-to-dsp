@@ -24,12 +24,12 @@
     }
     return result;
   }
-  function commands(item) {
+  function commands(item,offline=false) {
     const checked=allowed.get(item?.id);
     if (!checked || item.rail!==checked.rail || item.b?.join(',')!==checked.b.join(',')) throw Error('Unknown profile.');
     const args=' --rail '+checked.rail+' --boundary '+checked.b.join(' ');
     return {
-      download:'studio/scoped-profiles/'+item.id+'/source.zip',
+      download:offline?'scoped-references/'+item.id+'-source.zip':'studio/scoped-profiles/'+item.id+'/source.zip',
       export:'python scripts/export_scoped_adder.py'+args+' --out build/adder-reference',
       run:'python scripts/run_scoped_adder.py'+args+' --rate 48000 --input build/input.csv --out build/adder-run'
     };
@@ -49,22 +49,22 @@
   function update() {
     const item=items.find(v=>v.id===selector.value);
     if (!item) {disable('Reference unavailable.');return;}
-    const c=commands(item);
+    const c=commands(item,window.location.protocol==='file:');
     link.href=c.download;link.hidden=false;
     exportCommand.textContent=c.export;runCommand.textContent=c.run;
-    state.textContent='Source archive available. No executable, capture or physical validation.';
+    state.textContent=(window.location.protocol==='file:'?'Offline source archive available. ':'Source archive available. ')+'No executable, capture or physical validation.';
   }
   selector.addEventListener('change',update);
   async function load() {
     disable('Reading fixed reference evidence…');
-    if (!['http:','https:'].includes(window.location.protocol)) {
-      disable('Open this page using the local Circuit2DSP service to download a source reference. The repository CLI remains available.');
-      return;
-    }
     try {
-      const response=await fetch('studio/scoped-profiles',{cache:'no-store',credentials:'same-origin'});
-      if(!response.ok)throw Error('Reference evidence unavailable.');
-      items=profiles(await response.json());
+      if (window.location.protocol==='file:') {
+        items=profiles(globalThis.scopedReferenceDownloads);
+      } else if (['http:','https:'].includes(window.location.protocol)) {
+        const response=await fetch('studio/scoped-profiles',{cache:'no-store',credentials:'same-origin'});
+        if(!response.ok)throw Error('Reference evidence unavailable.');
+        items=profiles(await response.json());
+      } else throw Error('Unsupported reference origin.');
       selector.replaceChildren(...items.map(v=>new Option('±'+v.rail+' V · source '+v.b[0]+' Ω · loads '+v.b[1]+' / '+v.b[2]+' Ω',v.id)));
       selector.disabled=false;update();
     } catch(error) {disable('Reference unavailable. No substitute profile was selected.');}
