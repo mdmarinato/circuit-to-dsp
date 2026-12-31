@@ -50,3 +50,19 @@ mutations are each refused. This is exact board pad metadata, not
 actual external mating, copper, mechanical fit, internal DSP
 implementation or physical fidelity. Default strict gate remains
 unchanged.
+
+## Original DRC and parity observations (checkpoint 551)
+
+[Diagnostic](../../scripts/check_len_fx_drc.py) and
+[receipt](../../database/source-revision-audits/len-fx-drc-551.json).
+The unmodified original source and same-revision project/board run
+KiCad 10.0.8's native DRC with schematic parity. Exit 5; 76 general
+warnings (66 footprint-library and 10 silk-edge clearance), 15
+unconnected errors, and 115 parity warnings (4 extra footprints,
+60 symbol-field mismatches, 51 net conflicts). The 15 unconnected
+reports name distinct same-net labels, including ABE controls,
+audio input, ground, dry/wet mixer nodes and both outputs.
+All existing ignored checks are enumerated in the receipt, not
+changed. Their attribution to actual header endpoints requires
+independent evidence; no DRC waiver, copper certification, or
+physical claim follows from CP550's common pad-label bijection.
