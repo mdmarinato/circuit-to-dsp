@@ -56,3 +56,20 @@ schematic explicitly notes the bridge. Derived **fixed diagnostic** modes
 with intended bridge are HP/BP/LP; missing or incorrect bridge controls
 differ. No actual copper continuity, switch transient, orientation or
 hardware qualification, original board/DRC refusal retained.
+
+## Checkpoint 357
+
+Exact fixed single-channel ideal state-variable diagnostic, manually derived
+complex nodal equations including input/output AC coupling, both gain
+tracks, Q rheostat, loaded frequency-pot tracks and post-51 Ω output
+feedback / 22 pF branch. Actual ngspice 192 fixed cases across two
+independently patched channels, HP/BP/LP, two electrical fractions
+per gain/Q/frequency, two source and load conditions; seven frequencies
+and seven probes, 9,408 actual complex comparisons. All cases pass
+independent ideal equation, max 1.59e-7 V against 1e-5 V gate. The
+first authored bench was rejected because KiCad 1M means megohm whereas
+SPICE M means milli; corrected to explicit 1meg, retained incorrect unit as
+actual negative control alongside mode and frequency mutations. All
+three controls refused. Equal ganged resistance fractions are a fixed
+diagnostic, not actual shaft taper. Intended bridge, finite op-amp,
+input normal coupling, PCB and hardware remain unqualified.
