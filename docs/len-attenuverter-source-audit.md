@@ -180,3 +180,14 @@ independent stimuli, not arbitrary input, DC offset, original reference,
 PCB, plugin or physical equivalence.
 
 [Actual CSV runner holdout](../database/source-revision-audits/len-attenuverter-scoped-runner-319.json).
+
+## Checkpoint 320
+
+A deterministic single source-only ZIP packages the 48 exact fixed configurations
+of this one Attenuverter circuit. Each has its source path, original compiler
+identity, exact trace witness, and independently observed CSV-runner verdicts.
+The aggregate archive contains the causal host source and no executable, and
+manual compilation alone does not confer execution admission. Idle-only
+profiles report null active gain/phase errors, not invented zero measurements.
+The output-1 normal observation retains null external load when J2 is unpatched.
+The whole original device and physical circuit remain unqualified.
