@@ -13,3 +13,9 @@ Exact two-sheet native KiCad hierarchy exported without diagnostic; 47 component
 Exact four-file original DRC exit 5: 93 general issues (92 warnings and one starved thermal error), 18 unconnected errors, 74 schematic parity warnings (4 extra footprint, 42 field, 28 net). Original anonymous plated pad refusal remains unwaived. No copper continuity, fabrication or physical qualification.
 
 [Observed DRC receipt](../database/source-revision-audits/len-new-source-drc-228.json).
+
+## Checkpoint 229
+
+Full declared source contact ledger 47/160; four literal 100 kΩ pots, J1 normal +5VREF, J3 normal IN1, J2 normal OUT1-NORMAL into R13, J4 normal intentionally unconnected. U3/U4 exact LM4040BIZ-5.0/NOPB, pot vendor field only RD901F-*. Both mating connector pairs agree on 18 numbered contacts. Three copied XML contact mutations (input normal, offset wiper, mating pin) refused. No numerical reference regulation, switch dynamics, DSP or physical qualification.
+
+[Observed ledger](../database/source-revision-audits/len-attenuverter-topology-229.json).
