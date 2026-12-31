@@ -133,3 +133,9 @@ Actual Vult JS/native for three exact independently qualified boundaries, 24 rat
 Pinned official Kingbright WP937GYW V.11B datasheet page 3 vector chart: 13 selected factual typical 25 C forward-voltage observations, each with conservative graphic-stroke reading interval (not actual component tolerance). Page 1 visually reviewed anti-parallel polarity: green anode pin2/cathode pin1, yellow anode pin1/cathode pin2. 20 mA readings consistent with data-sheet table; no invented vendor SPICE, reverse current, dynamic capacitance or physical behavior.
 
 [Measured receipt](../database/source-revision-audits/len-adder-led-curve-220.json).
+
+## Checkpoint 221
+
+Exact TL072 indicator pickup/polarity, 1 kΩ current feedback and original ±12 V supply verified. Ideal static feedback calculation using only the sampled/interpolated typical forward graph: 34 rail/signal scenarios, 20 within ideal rail ceiling (not real swing), 10 outside observed current graph refused, 3 exceed ceiling, 1 crosses graphical interval. +10 V at ±12 V demands 12.015-12.045 V output magnitude; -10 V graph interval crosses 12 V; ±15 V is an explicit diagnostic alternative. No clamp threshold, nonlinear macro, physical or LED behavioral certificate.
+
+[Measured receipt](../database/source-revision-audits/len-adder-led-compliance-221.json).
