@@ -18,7 +18,7 @@ class SourceCatalogPageTests(TestCase):
         p=CatalogParser();p.feed(raw)
         self.assertEqual(set(p.cards),{("case-"+v["id"],v["state"]) for v in r["cases"]})
         self.assertEqual(len(p.cards),len(r["cases"]))
-        self.assertNotIn("script",p.tags);self.assertNotIn("audio",p.tags);self.assertNotIn("form",p.tags)
+        self.assertEqual(p.tags.count("script"),1);self.assertIn('src="source-catalog-filter.js"',raw);self.assertNotIn("audio",p.tags);self.assertNotIn("form",p.tags)
         self.assertTrue(all(x.startswith(("https://","#")) or x=="circuit-studio.html" for x in p.links))
         self.assertIn("Physical equivalence is not implied",raw)
     def test_escape_and_unsafe_url_refused(self):

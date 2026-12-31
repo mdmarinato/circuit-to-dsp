@@ -22,4 +22,5 @@ class HttpSourceCatalogTests(TestCase):
             self.assertEqual(page,exact)
             self.assertIn(b"Registered source case catalog",page)
             self.assertIn(b'href="circuit-studio.html"',page)
-            self.assertNotIn(b"<script",page)
+            self.assertEqual(page.count(b"<script"),1)
+            self.assertIn(b'src="source-catalog-filter.js"',page)

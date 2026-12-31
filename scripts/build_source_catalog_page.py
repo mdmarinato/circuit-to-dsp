@@ -19,20 +19,30 @@ def render(registry,catalog,root=ROOT):
     counts=Counter(c["state"] for c in cases)
     html=['<!doctype html>','<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
           '<title>Circuit2DSP · Source case catalog</title>',
-          '<style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2}body{max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5}a{color:#8ed7df;overflow-wrap:anywhere}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}code{overflow-wrap:anywhere}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}</style></head><body>',
+          '<style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2}body{max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5}a{color:#8ed7df;overflow-wrap:anywhere}label{display:inline-flex;flex-wrap:wrap;gap:.35rem;margin:.4rem .8rem .4rem 0}input,select,button{font:inherit;color:inherit;background:#243340;border:1px solid #8ba0ad;border-radius:.3rem;padding:.4rem;max-width:100%}[hidden]{display:none!important}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0;overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}code{overflow-wrap:anywhere}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}</style></head><body>',
           '<a href="circuit-studio.html">Circuit library / Studio</a><h1>Registered source case catalog</h1>',
           f'<p id="catalog-totals"><strong>{len(cases)} registered cases across {len(src)} sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>',
           '<p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>',
           '<nav aria-label="Case status"><ul>']
     for state in ORDER:
         if counts[state]:html.append(f'<li><a href="#{state}">{escape(LABELS[state])}: {counts[state]}</a></li>')
-    html+=['</ul></nav>','<main>']
+    html+=['</ul></nav>', '<div id="catalog-filter" hidden role="group" aria-label="Filter registered cases">',
+           '<label>Search <input id="catalog-query" type="search" autocomplete="off" placeholder="Title or evidence"></label>',
+           '<label>Source <select id="catalog-source"><option value="">All sources</option>']
+    for key,source in src.items():
+        html.append(f'<option value="{escape(key,quote=True)}">{escape(source["title"])}</option>')
+    html+=['</select></label>', '<label>Status <select id="catalog-state"><option value="">All statuses</option>']
+    for state in ORDER:
+        if counts[state]:html.append(f'<option value="{state}">{escape(LABELS[state])}</option>')
+    html+=['</select></label><button id="catalog-clear" type="button">Clear filters</button>',
+           '<p id="catalog-selection" role="status"></p></div>',
+           '<p id="catalog-empty" hidden>No registered cases match these filters.</p><main>']
     for state in ORDER:
         if not counts[state]:continue
         html.append(f'<section aria-labelledby="{state}"><h2 id="{state}">{escape(LABELS[state])} ({counts[state]})</h2>')
         for c in cases:
             if c["state"]!=state:continue
-            html.append(f'<details id="case-{escape(c["id"])}" data-state="{state}"><summary>{escape(c["title"])}</summary>')
+            html.append(f'<details id="case-{escape(c["id"])}" data-state="{state}" data-source="{escape(c["source_id"],quote=True)}"><summary>{escape(c["title"])}</summary>')
             html.append(f'<p><strong>Registered source:</strong> {escape(src[c["source_id"]]["title"])}</p>')
             for field,label in (("application","Scope"),("observed","Observed evidence"),("next_gate","Remaining gate"),("reuse","Reuse")):
                 html.append(f'<p><strong>{label}:</strong> {escape(c[field])}</p>')
@@ -55,7 +65,7 @@ def render(registry,catalog,root=ROOT):
                 html.append('</ul>')
             html.append('</details>')
         html.append('</section>')
-    html.append('</main><p><a href="circuit-studio.html">Return to Studio</a></p></body></html>')
+    html.append('</main><p><a href="circuit-studio.html">Return to Studio</a></p><script src="source-catalog-filter.js" defer></script></body></html>')
     return "\n".join(html)+"\n"
 def build():
     r=json.loads((ROOT/"database/schematic-sources.json").read_bytes())

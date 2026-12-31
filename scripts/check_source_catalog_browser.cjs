@@ -14,6 +14,16 @@ async function check(browser,target,width){
   const cards=await page.locator('details[data-state]').evaluateAll(ds=>ds.map(d=>[d.id,d.dataset.state]));
   assert.deepEqual(cards.sort(),catalog.map(c=>['case-'+c.id,c.state]).sort());
   assert.match(await page.locator('#catalog-totals').textContent(),new RegExp(catalog.length+' registered cases'));
+  await page.locator('#catalog-filter').waitFor({state:'visible'});
+  await page.selectOption('#catalog-state','observed_blocked');
+  assert.equal(await page.locator('details[data-state]:visible').count(),catalog.filter(c=>c.state==='observed_blocked').length);
+  await page.selectOption('#catalog-source','len-popp-synth');
+  assert.equal(await page.locator('details[data-state]:visible').count(),catalog.filter(c=>c.state==='observed_blocked'&&c.source_id==='len-popp-synth').length);
+  await page.fill('#catalog-query','absolutely-no-such-case');
+  await page.locator('#catalog-empty').waitFor({state:'visible'});
+  assert.equal(await page.locator('details[data-state]:visible').count(),0);
+  await page.click('#catalog-clear');
+  assert.equal(await page.locator('details[data-state]:visible').count(),catalog.length);
   const blocked=catalog.find(c=>c.id==='len-popp-switches');
   assert.equal(blocked.state,'observed_blocked');
   const card=page.locator('#case-'+blocked.id);
