@@ -235,3 +235,21 @@ explicit times through 20 µs, 72 observations total. All are within
 changes the acquisition by 23.817 mV, detected independently.
 No actual gate-driver pulse, large-signal source, hold leakage,
 installed part, or subsequent circuit dynamics are qualified.
+
+## Conditional off-state incremental gate feedthrough (checkpoint 545)
+
+[Diagnostic](../../scripts/check_len_noise_sh_j309_hold.py) and
+[receipt](../../database/source-revision-audits/len-noise-sh-j309-hold-545.json).
+The reproduced primary J309 reference models and C15 10 nF are
+retained. An explicitly forced gate falls to VGS=−5 V over
+10–11 µs, then the independent source moves ±100 mV over
+50–51 µs. The native hold voltage after release at 49 µs anchors
+a separate independent depletion-capacitance charge-conservation
+comparison (not a prediction of the release or absolute leakage).
+All 36 incremental observations pass 2 µV, maximum 3.06 nV;
+zeroing the two gate capacitances misses a 44.53 µV increment.
+The observed gate-release shift before the baseline spans approximately
+−2.59 to −2.46 mV across three reference models, explicitly
+recorded without independent qualification. The true diode/R15
+driver, downstream TL074 loading, physical leakage/hold time,
+and source panel remain unqualified; no source repairs.
