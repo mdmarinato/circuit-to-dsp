@@ -30,10 +30,11 @@ WIRE_SHA="50606d69d556cf0c41d8f4b96918c4142777d98d2af49b4805b4bf3417d749de"
 SETTLE=BASE*SETTLE_SECONDS
 WINDOW=int(BASE*WINDOW_SECONDS)
 HOLDOUT_TONES=((40,19870),(90,17990))
+FRESH_COMP_TONES=((30,19990),(100,18970))
 
 
 def harness(factor,tones=TONES):
-    if factor not in FACTORS or tones not in (TONES,HOLDOUT_TONES):raise ValueError("Unreviewed factor or test tones.")
+    if factor not in FACTORS or tones not in (TONES,HOLDOUT_TONES,FRESH_COMP_TONES):raise ValueError("Unreviewed factor or test tones.")
     freqs=tuple(f for fs in tones for f in fs)
     return host_header(factor)+f"""
 constexpr int RATE={BASE},SETTLE={SETTLE},WINDOW={WINDOW};

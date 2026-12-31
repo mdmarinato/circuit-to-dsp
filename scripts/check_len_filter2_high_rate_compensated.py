@@ -15,7 +15,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 
 from scripts.check_len_filter2_high_rate_native import CASES,FRACTION,Q,selected,source,compile_exact
-from scripts.check_len_filter2_high_rate_causal import BASE,DELAY,HOLDOUT_TONES,harness,parse
+from scripts.check_len_filter2_high_rate_causal import BASE,DELAY,HOLDOUT_TONES,FRESH_COMP_TONES,harness,parse
 from scripts.check_len_filter2_joint_finite import finite_deck
 from scripts.check_len_filter2_switch import measure as switch_review
 from scripts.check_len_adder_signal_reference import model_bytes,TL074_SHA
@@ -44,24 +44,25 @@ def compensated_source(sections,mode,rate):
     return text
 
 
-def measure(directory,model_path):
+def measure(directory,model_path,*,tones=HOLDOUT_TONES):
+    if tones not in (HOLDOUT_TONES,FRESH_COMP_TONES):raise ValueError("Unreviewed compensation test tones.")
     raw=(ROOT/"database/source-revision-audits/len-filter2-high-rate-causal-holdout-431.json").read_bytes()
     if sha256(raw).hexdigest()!=PRIOR_SHA:raise ValueError("Exact prior refusal receipt differs.")
     prior=json.loads(raw)["result"]
     switch_review(directory);model=translate_linear_poly(model_bytes(model_path,TL074_SHA))
-    sections=selected();freqs=tuple(f for fs in HOLDOUT_TONES for f in fs);sorted_freq=sorted(freqs)
+    sections=selected();freqs=tuple(f for fs in tones for f in fs);sorted_freq=sorted(freqs)
     refs=ac_responses({f"{mode}-{d}":finite_deck(model,(True,True),d,
               ((mode,FRACTION,Q,.25),(mode,FRACTION,Q,.25)),1000,100000,12)
               for mode,_ in CASES for d in (0,1)},sorted_freq,probes=("out1","out2"))
     rows=[];hosts=[]
     for mode,rate in CASES:
-        factor=rate//BASE;host=harness(factor,HOLDOUT_TONES);prior_host=next(v for v in prior["hosts"] if v["mode"]==mode)
-        if sha256(host.encode()).hexdigest()!=prior_host["identity"]["harness_sha256"]:raise ValueError("Prior FIR/test harness changed.")
+        factor=rate//BASE;host=harness(factor,tones);prior_host=next(v for v in prior["hosts"] if v["mode"]==mode)
+        if tones==HOLDOUT_TONES and sha256(host.encode()).hexdigest()!=prior_host["identity"]["harness_sha256"]:raise ValueError("Prior FIR/test harness changed.")
         src=compensated_source(sections,mode,rate)
         with compile_exact(src,host,rate) as (exe,identity):
             raw=subprocess.check_output([str(exe)],timeout=240)
             wire=subprocess.check_output([str(exe),"--wire"],timeout=240)
-            if sha256(wire).hexdigest()!=prior_host["wire_observations_sha256"]:
+            if tones==HOLDOUT_TONES and sha256(wire).hexdigest()!=prior_host["wire_observations_sha256"]:
                 raise ValueError("Wire control changed.")
         values,peak=parse(raw);wire_v,_=parse(wire)
         hosts.append({"mode":mode,"factor":factor,"identity":identity,"peak_v":peak,
@@ -74,8 +75,8 @@ def measure(directory,model_path):
                 rows.append({"mode":mode,"factor":factor,"driver":d+1,"output":j+1,"hz":f,"active":d==j,
                              "absolute":verdict(actual*np.exp(2j*np.pi*f*DELAY/BASE),ref[j],d==j),
                              "wire_relative":verdict(actual/wr,ref[j],d==j)})
-    return {"scope":"actual_causal_compensated_state_candidate_repeat_of_prior_refusal_stimuli",
-            "prior_receipt_sha256":PRIOR_SHA,"original_refusals_retained":True,"fresh_holdout":False,
+    return {"scope":("actual_causal_compensated_state_candidate_repeat_of_prior_refusal_stimuli" if tones==HOLDOUT_TONES else "actual_causal_compensated_state_candidate_fresh_nominal_stimuli"),
+            "prior_receipt_sha256":PRIOR_SHA,"original_refusals_retained":True,"fresh_holdout":tones!=HOLDOUT_TONES,
             "real_time_qualified":False,"whole_circuit_DSP_qualified":False,"physical_fidelity":"not_run",
             "hosts":hosts,"observations":rows}
 
