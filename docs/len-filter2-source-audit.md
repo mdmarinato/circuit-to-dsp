@@ -19,3 +19,12 @@ or mounting holes as literally exported); 12 anonymous plated pads,
 two explicitly non-plated mounting pads. No logical/physical source
 completeness claim, no unrestricted imported or playable model. Do not
 silently exclude missing/duplicate pins or waive original comparator refusal.
+
+## Checkpoint 354
+
+Actual same-revision original project DRC, KiCad 10.0.8 exit 5:
+96 general warnings, 18 unconnected errors and 72 schematic parity
+field warnings. Original ignored checks and 18 reported same-net
+labels retained verbatim in receipt. No copper continuity certificate,
+no project repair or waiver. Strict hierarchy/board comparator
+refusal unchanged.

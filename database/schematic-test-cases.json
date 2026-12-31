@@ -1220,12 +1220,13 @@
         }
       ],
       "application": "Two author-described manually controlled state-variable multimode filters; normalled channel input; actual topology and switch behavior pending.",
-      "observed": "Exact five pinned source bytes match registered revision Git blob SHA-1 and SHA-256. Native export two sheets no diagnostic: 76 components, 56 nets, 238/238 unique declared contacts represented. Strict hierarchy and board comparator refuse missing or duplicate declared unit pins. Six literal pinless components, 12 anonymous plated pads and two non-plated mounting pads retained. No source completeness, simulation, DSP or physical qualification.",
+      "observed": "Exact five pinned source bytes match registered revision Git blob SHA-1 and SHA-256. Native export two sheets no diagnostic: 76 components, 56 nets, 238/238 unique declared contacts represented. Strict hierarchy and board comparator refuse missing or duplicate declared unit pins. Six literal pinless components, 12 anonymous plated pads and two non-plated mounting pads retained. No source completeness, simulation, DSP or physical qualification. Actual original DRC exit5: 96 general warnings, 18 unconnected errors and 72 parity warnings. Copper, strict source and physical refusals remain.",
       "next_gate": "Audit exact pinless/duplicate unit declarations and original board DRC without modifying source, then independently verify state-variable and switch contacts.",
       "reuse": "Len Popp CC BY 4.0 per pinned README, no original CAD/artwork redistributed.",
       "repo_evidence": [
         "docs/len-filter2-source-audit.md",
-        "database/source-revision-audits/len-filter2-intake-353.json"
+        "database/source-revision-audits/len-filter2-intake-353.json",
+        "database/source-revision-audits/len-filter2-drc-354.json"
       ]
     }
   ]
