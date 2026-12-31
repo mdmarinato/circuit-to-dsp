@@ -127,3 +127,15 @@ refusals retained, worst phase 0.370719 degrees. Incorrectly moving
 feedback ahead of the original 1 k output resistor refuses all six
 control points. JFET source/load, package interactions, nonlinear
 timing and hardware remain unqualified.
+
+## Checkpoint 384
+
+Conditional passive resistor screen only: manufacturer J109 data
+specifies maximum on-resistance 12 Ω at VGS=0 and VDS≤0.1 V.
+Use two explicit 12 Ω linear shunts with the two authored 10 kΩ
+series stages and unloaded output; independent resistance divider
+predicts 1.43483254e-6 V/V (−116.864 dB), actual ngspice 12/12
+frequency/channel observations pass, wrong-shunt control refuses.
+This is not measured JFET operation, an actual mute-depth claim,
+pulsed transition, DC gate current, off-state transfer or full model.
+No semiconductor model is invented.
