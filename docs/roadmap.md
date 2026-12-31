@@ -133,6 +133,10 @@ impulses without promoting the original refusals. The [measured tail audit](evid
 finds no feasible common pair for either originally blocked deck,
 replays all 24 old prefix hashes, and settles every extended tail,
 while retaining the moderate capacitor relative-frequency refusal.
+The [preregistered spectral residual study](evidence/native-holdout-spectral-attribution-preregister-2026-12-31.md)
+freezes the three remaining relative-frequency refusals and four
+matched passing controls to isolate the actual input/kernel/FIR/output
+rounding layers without changing the pass gate.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
