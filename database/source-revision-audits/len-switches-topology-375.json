@@ -1,0 +1,1340 @@
+{
+  "scope": "pinned_Switches_literal_contact_ledger_only",
+  "coverage": {
+    "components": 109,
+    "nets": 72,
+    "contacts": 326,
+    "declared_unit_contacts": 326,
+    "declared_missing_from_xml": [],
+    "observed_without_unit_declaration": [],
+    "explicitly_excluded_refs": [
+      "A1",
+      "H1",
+      "H3",
+      "H5",
+      "H6",
+      "H8",
+      "H10"
+    ]
+  },
+  "ledger": [
+    {
+      "ref": "C1",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "2": "GND",
+        "1": "Net-(U2A-~{S})"
+      }
+    },
+    {
+      "ref": "C2",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "2": "GND",
+        "1": "Net-(U2B-~{S})"
+      }
+    },
+    {
+      "ref": "C3",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "2": "GND",
+        "1": "MUTE-1"
+      }
+    },
+    {
+      "ref": "C4",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "2": "GND",
+        "1": "MUTE-2"
+      }
+    },
+    {
+      "ref": "Q1",
+      "value": "2N3906",
+      "manufacturer_part": "2N3906TAR",
+      "contacts": {
+        "1": "+5V",
+        "2": "Net-(Q1-B)",
+        "3": "Net-(Q1-C)"
+      }
+    },
+    {
+      "ref": "Q2",
+      "value": "2N3906",
+      "manufacturer_part": "2N3906TAR",
+      "contacts": {
+        "1": "+5V",
+        "2": "Net-(Q2-B)",
+        "3": "Net-(Q2-C)"
+      }
+    },
+    {
+      "ref": "Q3",
+      "value": "J109",
+      "manufacturer_part": "J109-D26Z",
+      "contacts": {
+        "2": "GND",
+        "3": "MUTE-1",
+        "1": "Net-(Q3-D)"
+      }
+    },
+    {
+      "ref": "Q4",
+      "value": "J109",
+      "manufacturer_part": "J109-D26Z",
+      "contacts": {
+        "2": "GND",
+        "3": "MUTE-2",
+        "1": "Net-(Q4-D)"
+      }
+    },
+    {
+      "ref": "Q5",
+      "value": "J109",
+      "manufacturer_part": "J109-D26Z",
+      "contacts": {
+        "2": "GND",
+        "3": "MUTE-1",
+        "1": "Net-(Q5-D)"
+      }
+    },
+    {
+      "ref": "Q6",
+      "value": "J109",
+      "manufacturer_part": "J109-D26Z",
+      "contacts": {
+        "2": "GND",
+        "3": "MUTE-2",
+        "1": "Net-(Q6-D)"
+      }
+    },
+    {
+      "ref": "R1",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "2": "GND",
+        "1": "SWITCH-1"
+      }
+    },
+    {
+      "ref": "R2",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "2": "GND",
+        "1": "SWITCH-2"
+      }
+    },
+    {
+      "ref": "R3",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "1": "+5V",
+        "2": "Net-(U2A-~{S})"
+      }
+    },
+    {
+      "ref": "R4",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "1": "+5V",
+        "2": "Net-(U2B-~{S})"
+      }
+    },
+    {
+      "ref": "R5",
+      "value": "1K",
+      "manufacturer_part": "MFR-12FTF52-1K",
+      "contacts": {
+        "2": "Net-(U2A-C)",
+        "1": "SWITCH-1"
+      }
+    },
+    {
+      "ref": "R6",
+      "value": "1K",
+      "manufacturer_part": "MFR-12FTF52-1K",
+      "contacts": {
+        "2": "Net-(U2B-C)",
+        "1": "SWITCH-2"
+      }
+    },
+    {
+      "ref": "R7",
+      "value": "330R",
+      "manufacturer_part": "MFR-12FTF52-330R",
+      "contacts": {
+        "2": "LED-1",
+        "1": "Net-(U2A-Q)"
+      }
+    },
+    {
+      "ref": "R8",
+      "value": "330R",
+      "manufacturer_part": "MFR-12FTF52-330R",
+      "contacts": {
+        "2": "LED-2",
+        "1": "Net-(U2B-Q)"
+      }
+    },
+    {
+      "ref": "R9",
+      "value": "100k",
+      "manufacturer_part": "MFR-12FTF52-100K",
+      "contacts": {
+        "1": "GND",
+        "2": "IN-1"
+      }
+    },
+    {
+      "ref": "R10",
+      "value": "100k",
+      "manufacturer_part": "MFR-12FTF52-100K",
+      "contacts": {
+        "1": "GND",
+        "2": "IN-2"
+      }
+    },
+    {
+      "ref": "R11",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "2": "Net-(Q1-B)",
+        "1": "Net-(U2A-Q)"
+      }
+    },
+    {
+      "ref": "R12",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "2": "Net-(Q2-B)",
+        "1": "Net-(U2B-Q)"
+      }
+    },
+    {
+      "ref": "R13",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "2": "-12V",
+        "1": "Net-(Q1-C)"
+      }
+    },
+    {
+      "ref": "R14",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "2": "-12V",
+        "1": "Net-(Q2-C)"
+      }
+    },
+    {
+      "ref": "R15",
+      "value": "240K",
+      "manufacturer_part": "MFR-12FTF52-240K",
+      "contacts": {
+        "2": "MUTE-1",
+        "1": "Net-(Q1-C)"
+      }
+    },
+    {
+      "ref": "R16",
+      "value": "240K",
+      "manufacturer_part": "MFR-12FTF52-240K",
+      "contacts": {
+        "2": "MUTE-2",
+        "1": "Net-(Q2-C)"
+      }
+    },
+    {
+      "ref": "R17",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "2": "Net-(Q3-D)",
+        "1": "Net-(U1B--)"
+      }
+    },
+    {
+      "ref": "R18",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "2": "Net-(Q4-D)",
+        "1": "Net-(U1C--)"
+      }
+    },
+    {
+      "ref": "R19",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "1": "Net-(Q3-D)",
+        "2": "Net-(Q5-D)"
+      }
+    },
+    {
+      "ref": "R20",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "1": "Net-(Q4-D)",
+        "2": "Net-(Q6-D)"
+      }
+    },
+    {
+      "ref": "R21",
+      "value": "1K",
+      "manufacturer_part": "CCF071K00JKE36",
+      "contacts": {
+        "1": "Net-(R21-Pad1)",
+        "2": "OUT-1"
+      }
+    },
+    {
+      "ref": "R22",
+      "value": "1K",
+      "manufacturer_part": "CCF071K00JKE36",
+      "contacts": {
+        "1": "Net-(R22-Pad1)",
+        "2": "OUT-2"
+      }
+    },
+    {
+      "ref": "U1",
+      "value": "TL074",
+      "manufacturer_part": "TL074BCN",
+      "contacts": {
+        "4": "+12V",
+        "11": "-12V",
+        "5": "IN-1",
+        "10": "IN-2",
+        "3": "Net-(Q5-D)",
+        "12": "Net-(Q6-D)",
+        "1": "Net-(R21-Pad1)",
+        "14": "Net-(R22-Pad1)",
+        "6": "Net-(U1B--)",
+        "7": "Net-(U1B--)",
+        "8": "Net-(U1C--)",
+        "9": "Net-(U1C--)",
+        "2": "OUT-1",
+        "13": "OUT-2"
+      }
+    },
+    {
+      "ref": "U2",
+      "value": "SN74HCS74",
+      "manufacturer_part": "SN74HCS74DR",
+      "contacts": {
+        "1": "+5V",
+        "13": "+5V",
+        "14": "+5V",
+        "7": "GND",
+        "3": "Net-(U2A-C)",
+        "2": "Net-(U2A-D)",
+        "6": "Net-(U2A-D)",
+        "5": "Net-(U2A-Q)",
+        "4": "Net-(U2A-~{S})",
+        "11": "Net-(U2B-C)",
+        "12": "Net-(U2B-D)",
+        "8": "Net-(U2B-D)",
+        "9": "Net-(U2B-Q)",
+        "10": "Net-(U2B-~{S})"
+      }
+    },
+    {
+      "ref": "C5",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "2": "GND",
+        "1": "Net-(U4A-~{S})"
+      }
+    },
+    {
+      "ref": "C6",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "2": "GND",
+        "1": "Net-(U4B-~{S})"
+      }
+    },
+    {
+      "ref": "C7",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "2": "GND",
+        "1": "MUTE-3"
+      }
+    },
+    {
+      "ref": "C8",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "2": "GND",
+        "1": "MUTE-4"
+      }
+    },
+    {
+      "ref": "Q7",
+      "value": "2N3906",
+      "manufacturer_part": "2N3906TAR",
+      "contacts": {
+        "1": "+5V",
+        "2": "Net-(Q7-B)",
+        "3": "Net-(Q7-C)"
+      }
+    },
+    {
+      "ref": "Q8",
+      "value": "2N3906",
+      "manufacturer_part": "2N3906TAR",
+      "contacts": {
+        "1": "+5V",
+        "2": "Net-(Q8-B)",
+        "3": "Net-(Q8-C)"
+      }
+    },
+    {
+      "ref": "Q9",
+      "value": "J109",
+      "manufacturer_part": "J109-D26Z",
+      "contacts": {
+        "2": "GND",
+        "3": "MUTE-3",
+        "1": "Net-(Q9-D)"
+      }
+    },
+    {
+      "ref": "Q10",
+      "value": "J109",
+      "manufacturer_part": "J109-D26Z",
+      "contacts": {
+        "2": "GND",
+        "3": "MUTE-4",
+        "1": "Net-(Q10-D)"
+      }
+    },
+    {
+      "ref": "Q11",
+      "value": "J109",
+      "manufacturer_part": "J109-D26Z",
+      "contacts": {
+        "2": "GND",
+        "3": "MUTE-3",
+        "1": "Net-(Q11-D)"
+      }
+    },
+    {
+      "ref": "Q12",
+      "value": "J109",
+      "manufacturer_part": "J109-D26Z",
+      "contacts": {
+        "2": "GND",
+        "3": "MUTE-4",
+        "1": "Net-(Q12-D)"
+      }
+    },
+    {
+      "ref": "R23",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "2": "GND",
+        "1": "SWITCH-3"
+      }
+    },
+    {
+      "ref": "R24",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "2": "GND",
+        "1": "SWITCH-4"
+      }
+    },
+    {
+      "ref": "R25",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "1": "+5V",
+        "2": "Net-(U4A-~{S})"
+      }
+    },
+    {
+      "ref": "R26",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "1": "+5V",
+        "2": "Net-(U4B-~{S})"
+      }
+    },
+    {
+      "ref": "R27",
+      "value": "1K",
+      "manufacturer_part": "MFR-12FTF52-1K",
+      "contacts": {
+        "2": "Net-(U4A-C)",
+        "1": "SWITCH-3"
+      }
+    },
+    {
+      "ref": "R28",
+      "value": "1K",
+      "manufacturer_part": "MFR-12FTF52-1K",
+      "contacts": {
+        "2": "Net-(U4B-C)",
+        "1": "SWITCH-4"
+      }
+    },
+    {
+      "ref": "R29",
+      "value": "330R",
+      "manufacturer_part": "MFR-12FTF52-330R",
+      "contacts": {
+        "2": "LED-3",
+        "1": "Net-(U4A-Q)"
+      }
+    },
+    {
+      "ref": "R30",
+      "value": "330R",
+      "manufacturer_part": "MFR-12FTF52-330R",
+      "contacts": {
+        "2": "LED-4",
+        "1": "Net-(U4B-Q)"
+      }
+    },
+    {
+      "ref": "R31",
+      "value": "100k",
+      "manufacturer_part": "MFR-12FTF52-100K",
+      "contacts": {
+        "1": "GND",
+        "2": "IN-3"
+      }
+    },
+    {
+      "ref": "R32",
+      "value": "100k",
+      "manufacturer_part": "MFR-12FTF52-100K",
+      "contacts": {
+        "1": "GND",
+        "2": "IN-4"
+      }
+    },
+    {
+      "ref": "R33",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "2": "Net-(Q7-B)",
+        "1": "Net-(U4A-Q)"
+      }
+    },
+    {
+      "ref": "R34",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "2": "Net-(Q8-B)",
+        "1": "Net-(U4B-Q)"
+      }
+    },
+    {
+      "ref": "R35",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "2": "-12V",
+        "1": "Net-(Q7-C)"
+      }
+    },
+    {
+      "ref": "R36",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "2": "-12V",
+        "1": "Net-(Q8-C)"
+      }
+    },
+    {
+      "ref": "R37",
+      "value": "240K",
+      "manufacturer_part": "MFR-12FTF52-240K",
+      "contacts": {
+        "2": "MUTE-3",
+        "1": "Net-(Q7-C)"
+      }
+    },
+    {
+      "ref": "R38",
+      "value": "240K",
+      "manufacturer_part": "MFR-12FTF52-240K",
+      "contacts": {
+        "2": "MUTE-4",
+        "1": "Net-(Q8-C)"
+      }
+    },
+    {
+      "ref": "R39",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "2": "Net-(Q9-D)",
+        "1": "Net-(U3B--)"
+      }
+    },
+    {
+      "ref": "R40",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "2": "Net-(Q10-D)",
+        "1": "Net-(U3C--)"
+      }
+    },
+    {
+      "ref": "R41",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "1": "Net-(Q9-D)",
+        "2": "Net-(Q11-D)"
+      }
+    },
+    {
+      "ref": "R42",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FTF52-10K",
+      "contacts": {
+        "1": "Net-(Q10-D)",
+        "2": "Net-(Q12-D)"
+      }
+    },
+    {
+      "ref": "R43",
+      "value": "1K",
+      "manufacturer_part": "CCF071K00JKE36",
+      "contacts": {
+        "1": "Net-(R43-Pad1)",
+        "2": "OUT-3"
+      }
+    },
+    {
+      "ref": "R44",
+      "value": "1K",
+      "manufacturer_part": "CCF071K00JKE36",
+      "contacts": {
+        "1": "Net-(R44-Pad1)",
+        "2": "OUT-4"
+      }
+    },
+    {
+      "ref": "U3",
+      "value": "TL074",
+      "manufacturer_part": "TL074BCN",
+      "contacts": {
+        "4": "+12V",
+        "11": "-12V",
+        "5": "IN-3",
+        "10": "IN-4",
+        "3": "Net-(Q11-D)",
+        "12": "Net-(Q12-D)",
+        "1": "Net-(R43-Pad1)",
+        "14": "Net-(R44-Pad1)",
+        "6": "Net-(U3B--)",
+        "7": "Net-(U3B--)",
+        "8": "Net-(U3C--)",
+        "9": "Net-(U3C--)",
+        "2": "OUT-3",
+        "13": "OUT-4"
+      }
+    },
+    {
+      "ref": "U4",
+      "value": "SN74HCS74",
+      "manufacturer_part": "SN74HCS74DR",
+      "contacts": {
+        "1": "+5V",
+        "13": "+5V",
+        "14": "+5V",
+        "7": "GND",
+        "3": "Net-(U4A-C)",
+        "2": "Net-(U4A-D)",
+        "6": "Net-(U4A-D)",
+        "5": "Net-(U4A-Q)",
+        "4": "Net-(U4A-~{S})",
+        "11": "Net-(U4B-C)",
+        "12": "Net-(U4B-D)",
+        "8": "Net-(U4B-D)",
+        "9": "Net-(U4B-Q)",
+        "10": "Net-(U4B-~{S})"
+      }
+    },
+    {
+      "ref": "A1",
+      "value": "Cable_Eurorack_16",
+      "manufacturer_part": null,
+      "contacts": {}
+    },
+    {
+      "ref": "C9",
+      "value": "10U",
+      "manufacturer_part": "ECE-A1VKS100I",
+      "contacts": {
+        "1": "+12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C10",
+      "value": "10U",
+      "manufacturer_part": "ECE-A1VKS100I",
+      "contacts": {
+        "2": "-12V",
+        "1": "GND"
+      }
+    },
+    {
+      "ref": "C11",
+      "value": "1N",
+      "manufacturer_part": "TDK",
+      "contacts": {
+        "1": "+5V",
+        "2": "SWITCH-1"
+      }
+    },
+    {
+      "ref": "C12",
+      "value": "1N",
+      "manufacturer_part": "TDK",
+      "contacts": {
+        "1": "+5V",
+        "2": "SWITCH-2"
+      }
+    },
+    {
+      "ref": "C13",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "1": "+12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C14",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "2": "-12V",
+        "1": "GND"
+      }
+    },
+    {
+      "ref": "C15",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "1": "+12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C16",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "2": "-12V",
+        "1": "GND"
+      }
+    },
+    {
+      "ref": "C17",
+      "value": "10U",
+      "manufacturer_part": "ECE-A1VKS100I",
+      "contacts": {
+        "1": "+5V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C18",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "1": "+5V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C19",
+      "value": "1N",
+      "manufacturer_part": "TDK",
+      "contacts": {
+        "1": "+5V",
+        "2": "SWITCH-3"
+      }
+    },
+    {
+      "ref": "C20",
+      "value": "1N",
+      "manufacturer_part": "TDK",
+      "contacts": {
+        "1": "+5V",
+        "2": "SWITCH-4"
+      }
+    },
+    {
+      "ref": "C21",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "1": "+5V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "H1",
+      "value": "HW_Screw_M3x0.50x6",
+      "manufacturer_part": null,
+      "contacts": {}
+    },
+    {
+      "ref": "H2",
+      "value": "MountingHole_M3",
+      "manufacturer_part": null,
+      "contacts": {}
+    },
+    {
+      "ref": "H3",
+      "value": "HW_Standoff_F-F_11mm_M3x0.50",
+      "manufacturer_part": "05.03.111",
+      "contacts": {}
+    },
+    {
+      "ref": "H4",
+      "value": "MountingHole_M3",
+      "manufacturer_part": null,
+      "contacts": {}
+    },
+    {
+      "ref": "H5",
+      "value": "HW_Screw_M3x0.50x6",
+      "manufacturer_part": null,
+      "contacts": {}
+    },
+    {
+      "ref": "H6",
+      "value": "HW_Screw_M3x0.50x6",
+      "manufacturer_part": null,
+      "contacts": {}
+    },
+    {
+      "ref": "H7",
+      "value": "MountingHole_M3",
+      "manufacturer_part": null,
+      "contacts": {}
+    },
+    {
+      "ref": "H8",
+      "value": "HW_Standoff_F-F_11mm_M3x0.50",
+      "manufacturer_part": "05.03.111",
+      "contacts": {}
+    },
+    {
+      "ref": "H9",
+      "value": "MountingHole_M3",
+      "manufacturer_part": null,
+      "contacts": {}
+    },
+    {
+      "ref": "H10",
+      "value": "HW_Screw_M3x0.50x6",
+      "manufacturer_part": null,
+      "contacts": {}
+    },
+    {
+      "ref": "J1",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "TN": "GND",
+        "T": "IN-1"
+      }
+    },
+    {
+      "ref": "J2",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "T": "OUT-1",
+        "TN": "unconnected-(J2-PadTN)"
+      }
+    },
+    {
+      "ref": "J3",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "TN": "IN-1",
+        "T": "IN-2"
+      }
+    },
+    {
+      "ref": "J4",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "T": "OUT-2",
+        "TN": "unconnected-(J4-PadTN)"
+      }
+    },
+    {
+      "ref": "J5",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "TN": "IN-2",
+        "T": "IN-3"
+      }
+    },
+    {
+      "ref": "J6",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "T": "OUT-3",
+        "TN": "unconnected-(J6-PadTN)"
+      }
+    },
+    {
+      "ref": "J7",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "TN": "IN-3",
+        "T": "IN-4"
+      }
+    },
+    {
+      "ref": "J8",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "T": "OUT-4",
+        "TN": "unconnected-(J8-PadTN)"
+      }
+    },
+    {
+      "ref": "J9",
+      "value": "Conn_Eurorack_16",
+      "manufacturer_part": "61201621621",
+      "contacts": {
+        "11": "+5V",
+        "12": "+5V",
+        "10": "+12V",
+        "9": "+12V",
+        "1": "-12V",
+        "2": "-12V",
+        "3": "GND",
+        "4": "GND",
+        "5": "GND",
+        "6": "GND",
+        "7": "GND",
+        "8": "GND",
+        "13": "unconnected-(J9-CV-Pad13)",
+        "15": "unconnected-(J9-GATE-Pad15)",
+        "14": "unconnected-(J9-Pad14)",
+        "16": "unconnected-(J9-Pad16)"
+      }
+    },
+    {
+      "ref": "J10",
+      "value": "Conn_Front_Top",
+      "manufacturer_part": null,
+      "contacts": {
+        "5": "+5V",
+        "9": "+12V",
+        "6": "-12V",
+        "10": "GND",
+        "4": "LED-1",
+        "2": "LED-2",
+        "8": "MUTE-1",
+        "1": "MUTE-2",
+        "7": "SWITCH-1",
+        "3": "SWITCH-2"
+      }
+    },
+    {
+      "ref": "J11",
+      "value": "Conn_Front_Bottom",
+      "manufacturer_part": null,
+      "contacts": {
+        "5": "+5V",
+        "9": "+12V",
+        "6": "-12V",
+        "10": "GND",
+        "4": "LED-3",
+        "2": "LED-4",
+        "8": "MUTE-3",
+        "1": "MUTE-4",
+        "7": "SWITCH-3",
+        "3": "SWITCH-4"
+      }
+    },
+    {
+      "ref": "J12",
+      "value": "Conn_Back_Top",
+      "manufacturer_part": null,
+      "contacts": {
+        "5": "+5V",
+        "9": "+12V",
+        "6": "-12V",
+        "10": "GND",
+        "4": "LED-1",
+        "2": "LED-2",
+        "8": "MUTE-1",
+        "1": "MUTE-2",
+        "7": "SWITCH-1",
+        "3": "SWITCH-2"
+      }
+    },
+    {
+      "ref": "J13",
+      "value": "Conn_Back_Bottom",
+      "manufacturer_part": null,
+      "contacts": {
+        "5": "+5V",
+        "9": "+12V",
+        "6": "-12V",
+        "10": "GND",
+        "4": "LED-3",
+        "2": "LED-4",
+        "8": "MUTE-3",
+        "1": "MUTE-4",
+        "7": "SWITCH-3",
+        "3": "SWITCH-4"
+      }
+    },
+    {
+      "ref": "SW1",
+      "value": "D6RLxxF1",
+      "manufacturer_part": "D6RLBUF1 LFS",
+      "contacts": {
+        "1": "+5V",
+        "2": "+5V",
+        "6": "GND",
+        "5": "LED-1",
+        "3": "SWITCH-1",
+        "4": "SWITCH-1"
+      }
+    },
+    {
+      "ref": "SW2",
+      "value": "D6RLxxF1",
+      "manufacturer_part": "D6RLBUF1 LFS",
+      "contacts": {
+        "1": "+5V",
+        "2": "+5V",
+        "6": "GND",
+        "5": "LED-2",
+        "3": "SWITCH-2",
+        "4": "SWITCH-2"
+      }
+    },
+    {
+      "ref": "SW3",
+      "value": "D6RLxxF1",
+      "manufacturer_part": "D6RLBUF1 LFS",
+      "contacts": {
+        "1": "+5V",
+        "2": "+5V",
+        "6": "GND",
+        "5": "LED-3",
+        "3": "SWITCH-3",
+        "4": "SWITCH-3"
+      }
+    },
+    {
+      "ref": "SW4",
+      "value": "D6RLxxF1",
+      "manufacturer_part": "D6RLBUF1 LFS",
+      "contacts": {
+        "1": "+5V",
+        "2": "+5V",
+        "6": "GND",
+        "5": "LED-4",
+        "3": "SWITCH-4",
+        "4": "SWITCH-4"
+      }
+    }
+  ],
+  "channels": [
+    {
+      "channel": 1,
+      "input_normal": "GND",
+      "input_buffer": "U1B",
+      "output_buffer": "U1A",
+      "logic_unit": "U2A",
+      "PNP": "Q1",
+      "JFETs": [
+        "Q3",
+        "Q5"
+      ],
+      "mute_RC": [
+        "R15",
+        "C3"
+      ],
+      "shunt_resistance_ohm": 10000
+    },
+    {
+      "channel": 2,
+      "input_normal": "IN-1",
+      "input_buffer": "U1C",
+      "output_buffer": "U1D",
+      "logic_unit": "U2B",
+      "PNP": "Q2",
+      "JFETs": [
+        "Q4",
+        "Q6"
+      ],
+      "mute_RC": [
+        "R16",
+        "C4"
+      ],
+      "shunt_resistance_ohm": 10000
+    },
+    {
+      "channel": 3,
+      "input_normal": "IN-2",
+      "input_buffer": "U3B",
+      "output_buffer": "U3A",
+      "logic_unit": "U4A",
+      "PNP": "Q7",
+      "JFETs": [
+        "Q9",
+        "Q11"
+      ],
+      "mute_RC": [
+        "R37",
+        "C7"
+      ],
+      "shunt_resistance_ohm": 10000
+    },
+    {
+      "channel": 4,
+      "input_normal": "IN-3",
+      "input_buffer": "U3C",
+      "output_buffer": "U3D",
+      "logic_unit": "U4B",
+      "PNP": "Q8",
+      "JFETs": [
+        "Q10",
+        "Q12"
+      ],
+      "mute_RC": [
+        "R38",
+        "C8"
+      ],
+      "shunt_resistance_ohm": 10000
+    }
+  ],
+  "pinless_components": [
+    {
+      "reference": "A1",
+      "value": "Cable_Eurorack_16",
+      "library": "-lmp-synth",
+      "part": "Cable_Eurorack_16",
+      "footprint": "-lmp-misc:NoFootprint",
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H1",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H2",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H3",
+      "value": "HW_Standoff_F-F_11mm_M3x0.50",
+      "library": "",
+      "part": "HW_Standoff_F-F_11mm_M3x0.50_1",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H4",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H5",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H6",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H7",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H8",
+      "value": "HW_Standoff_F-F_11mm_M3x0.50",
+      "library": "",
+      "part": "HW_Standoff_F-F_11mm_M3x0.50_1",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    },
+    {
+      "reference": "H9",
+      "value": "MountingHole_M3",
+      "library": "-lmp-holes",
+      "part": "MountingHole_PCB_M3",
+      "footprint": "-lmp-holes:MountingHole_PCB_3.2mm_M3",
+      "exclude_from_board": false,
+      "exclude_from_bom": true
+    },
+    {
+      "reference": "H10",
+      "value": "HW_Screw_M3x0.50x6",
+      "library": "-lmp-synth",
+      "part": "HW_Screw_M3x0.50x6",
+      "footprint": null,
+      "exclude_from_board": true,
+      "exclude_from_bom": false
+    }
+  ],
+  "mating_pin_pairs": 20,
+  "strict_hierarchy_refusal_retained": "Missing or duplicate declared unit pins.",
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run",
+  "negative_controls": [
+    {
+      "control": "normal",
+      "refused": true,
+      "reason": "Original contact/value differs: J3"
+    },
+    {
+      "control": "JFET_gate",
+      "refused": true,
+      "reason": "Original contact/value differs: Q3"
+    },
+    {
+      "control": "JFET_drain",
+      "refused": true,
+      "reason": "Original contact/value differs: Q5"
+    },
+    {
+      "control": "logic_feedback",
+      "refused": true,
+      "reason": "Original contact/value differs: U2"
+    },
+    {
+      "control": "mute_RC",
+      "refused": true,
+      "reason": "Original contact/value differs: R15"
+    },
+    {
+      "control": "output_feedback",
+      "refused": true,
+      "reason": "Original contact/value differs: U1"
+    },
+    {
+      "control": "button",
+      "refused": true,
+      "reason": "Original contact/value differs: SW1"
+    },
+    {
+      "control": "mating",
+      "refused": true,
+      "reason": "Mating contacts differ."
+    }
+  ],
+  "nonplated_mounting_pad_review": [
+    {
+      "reference": "H2",
+      "type": "np_thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "H4",
+      "type": "np_thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "H7",
+      "type": "np_thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "H9",
+      "type": "np_thru_hole",
+      "net_declaration": false
+    }
+  ]
+}

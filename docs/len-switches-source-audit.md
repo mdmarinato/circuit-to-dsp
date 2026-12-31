@@ -30,3 +30,18 @@ and exact reported nets; no repair, assumed connector continuity or
 waiver. Original CAD board is split across boards and author describes
 interconnections, but these measurements do not establish installed
 bridge continuity or physical fidelity.
+
+## Checkpoint 375
+
+Complete literal 109-component / 326-contact ledger independently
+reviewed: four input buffers and four closed-feedback output buffers
+(TL074BCN), 2N3906TAR PNP level interfaces, paired J109-D26Z shunts per
+channel with two 10 k resistive series stages, 240 k/100 n mute RC,
+SN74HCS74DR exact inverted-output feedback and preset/clock pins,
+D6RLBUF1 LFS labelled switch/LED contacts, jack normals GND→IN1→IN2→IN3
+and two ten-contact mating connectors. Four NPTH declarations separate.
+Eight changed contact controls refused (normal, JFET gate/drain,
+logic feedback, mute RC, output feedback, button, mating).
+Manufacturer-specific device transfer, digital timing, installed
+copper and the physical device remain unqualified. No ideal closed
+switch, guessed JFET model or assumed installed board connection.
