@@ -88,6 +88,10 @@ traces match the prior evidence. A
 [preregistered adaptive nominal-rate study](evidence/native-adaptive-rate-preregister-2026-12-31.md)
 freezes all 40 physical observations and prospectively chooses one
 common causal rate/mapping per deck before actual native validation.
+The [measured common-rate cohort](evidence/native-adaptive-rate-2026-12-31.md)
+retains 40/40 native waveform, implementation and nominal passes,
+15/15 conservation checks, but only 36/40 full qualifications:
+four independent compiled-JS agreement refusals remain.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
