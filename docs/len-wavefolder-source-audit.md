@@ -41,3 +41,16 @@ All six targeted mutated contacts (normal, pot wiper, shared collector,
 op-amp feedback, output coupling and mating connector) refused. This
 does not imply ideal diode substitution or actual transistor/op-amp
 behavior; original PCB and DRC refusals remain.
+
+## Checkpoint 349
+
+Isolated exact original 499 kΩ input series resistor and 100 kΩ gain-pot
+resistance divider. Actual ngspice 54 fixed cases (two channels, three
+resistance fractions, three explicit external source impedances, three
+explicit wiper-load conditions including unloaded) at three frequencies,
+two observed nodes, 324 complex comparisons. All pass independent
+analytic divider equation; max 1.95e-16 V, measured wiper gain 0.014950–0.150251
+V/unit across these bench conditions. Changed 499 kΩ→49.9 kΩ and changed
+wiper fraction controls refused, errors 0.478 and 0.0698 V. The chosen
+loads are explicit diagnostics, not actual TL074 input load or pot taper.
+No nonlinear folding, full circuit, PCB or hardware qualification.
