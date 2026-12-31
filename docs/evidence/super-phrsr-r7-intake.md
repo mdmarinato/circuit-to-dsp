@@ -151,3 +151,20 @@ point and rejects that mutation; those invalid observations
 are not treated as circuit failures. The actual switched
 ADC sampling load, aperture, physical control orientation
 and end resistance remain unqualified.
+
+## Checkpoint 645: isolated original step state
+
+[Diagnostic](../../scripts/check_super_phrsr_step_state.py)
+and [receipt](../../database/source-revision-audits/super-phrsr-step-state-645.json)
+extract only the pinned author CC0 step_increment function
+into a temporary host C fixture with mock DAC writes and
+fixed-width original state types. No firmware ELF, MMIO,
+startup or IRQ handler is executed. An independently written
+state oracle matches all 2048 successive observations in
+128 seeded 16-step traces, including synthetic uint16 wrap,
+length clamps, active-low write inputs and DAC sequence order.
+The mutated ring mask diverges in 1489 observations, and
+wrong DAC sequence in 1931. The fixtures deliberately
+challenge boundary states; actual hardware reachability,
+interrupt ordering, timer/ADC timing and source-to-binary
+reproducibility are not qualified.
