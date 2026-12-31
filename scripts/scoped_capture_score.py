@@ -1,9 +1,10 @@
 """Experimental per-lane numerical window scoring, not physical qualification."""
 from dataclasses import dataclass
+from decimal import Decimal
 from fractions import Fraction
 from hashlib import sha256
 
-from scripts.compare_physical_voltage import exact_number, require
+from scripts.compare_physical_voltage import exact_number, require, NUMBER
 from scripts.scoped_capture_trace import Trace, MAX_BYTES, MAX_ROWS
 
 
@@ -13,6 +14,19 @@ class ScoreWindow:
     count: int
     transport_delay: int
     model_delay: int
+
+
+def runner_number(token):
+    # The native runner serializes binary64 with .17g. Its startup/tail
+    # values can be below the measurement decimal range; retain these
+    # rather than treating them as zero or changing measured tolerances.
+    require(len(token) <= 48 and NUMBER.fullmatch(token), "Invalid runner decimal.")
+    value = Decimal(token)
+    rep = value.as_tuple()
+    require(len(rep.digits) <= 17 and -340 <= rep.exponent <= 24 and
+            (value.is_zero() or -324 <= value.adjusted() <= 9),
+            "Runner numeric precision or exponent outside binary64 bounds.")
+    return Fraction(value)
 
 
 def parse_prediction(raw, lanes, frames):
@@ -32,7 +46,7 @@ def parse_prediction(raw, lanes, frames):
     for line in lines[1:]:
         cells = line.removesuffix("\r").split(",")
         require(len(cells) == len(lanes), "Prediction lane count differs.")
-        values = tuple(map(exact_number, cells))
+        values = tuple(map(runner_number, cells))
         require(all(abs(v) <= 10**6 for v in values), "Prediction outside voltage bound.")
         rows.append(values)
     return tuple(rows)

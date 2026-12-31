@@ -4,7 +4,7 @@ from fractions import Fraction
 import unittest
 
 from scripts.scoped_capture_trace import parse_trace
-from scripts.scoped_capture_score import ScoreWindow, score_window
+from scripts.scoped_capture_score import ScoreWindow, score_window, runner_number
 
 
 class ScopedCaptureScoreTests(unittest.TestCase):
@@ -30,6 +30,14 @@ class ScopedCaptureScoreTests(unittest.TestCase):
                     limits=self.limits, uncertainties=self.uncertainties)
         args.update(kwargs)
         return score_window(**args)
+
+    def test_tiny_runner_decimal_is_not_coerced_to_zero(self):
+        token = "4.9406564584124654e-324"
+        self.assertGreater(runner_number(token), 0)
+        self.assertEqual(runner_number(token), Fraction(Decimal(token)))
+        for text in ("1e-9999", "1e309", "0.123456789012345678", "nan"):
+            with self.assertRaises(ValueError):
+                runner_number(text)
 
     def test_exact_window_and_distinct_locked_delays(self):
         r = self.score()
