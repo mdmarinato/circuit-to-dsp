@@ -1,0 +1,91 @@
+{
+  "scope": "pinned_original_dual_attenuverter_hierarchy_review_only",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "source_sha256": {
+    "Attenuverter.kicad_sch": "ad6dd7ba74a6d26c11cef16fd6b546bcda097471831e09b2ff95f0d723d03b8d",
+    "PanelPower.kicad_sch": "57a6043cda8a0fcc64ecf89cc7cd1231e359908287e0a0f2454bc627dd7b4cc7",
+    "Attenuverter.kicad_pcb": "85d87426a766ed11b8a1c09a65c8e1e2ba689bc653ff970f50ffa7be26563470",
+    "Attenuverter.kicad_pro": "5f2ff072a57c2c1fb0e22a27b57a7433855c10c0213288d7def94264c62cc83f",
+    "README.md": "fddb18fed27aa90b03fad10a3dd0687066932ee105d9898593b30b3e16ce1d52"
+  },
+  "native_dependencies": {
+    "scope": "literal_native_sheet_dependencies_only",
+    "reachable_file_count": 2,
+    "declared_sheet_instances": 2,
+    "source_certified": false
+  },
+  "coverage": {
+    "scope": "hierarchical_declared_contact_coverage_only",
+    "source_sha256": "9699e8e43959fc07e7a06b2d1f4bd4fcfd9d25cf705aff155f0b4198de31381d",
+    "sheet_count": 2,
+    "components": 47,
+    "net_count": 32,
+    "cross_instance_net_count": 18,
+    "declared_contact_count": 160,
+    "pinless_component_refs": [
+      "A1"
+    ],
+    "observed_contact_count": 160,
+    "absent_declared_contacts": [],
+    "all_declared_contacts_represented": true,
+    "source_certified": false,
+    "physical_fidelity": "not_run"
+  },
+  "cad_export_diagnostic": "",
+  "anonymous_board_pads": [
+    {
+      "reference": "RV1",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV1",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV2",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV2",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV3",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV3",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV4",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV4",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "U3",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "U4",
+      "type": "thru_hole",
+      "net_declaration": false
+    }
+  ],
+  "board_comparison_refusal": "Anonymous electrical board pad.",
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

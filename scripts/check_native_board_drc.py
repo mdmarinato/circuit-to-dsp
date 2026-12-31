@@ -1,4 +1,4 @@
-"""Run KiCad DRC on an exact original three-file snapshot, preserving refusals."""
+"""Run KiCad DRC on an exact reviewed source project snapshot, preserving refusals."""
 import argparse
 from collections import Counter
 from hashlib import sha256
@@ -7,7 +7,12 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from circuit2dsp.native_hierarchy_source import verify_hierarchy_dependencies
 
 
 def summarize_drc(report, returncode):
@@ -53,15 +58,21 @@ def summarize_drc(report, returncode):
 def run(directory, stem, expected):
     if not re.fullmatch(r"[A-Za-z0-9_-]+",stem):
         raise ValueError("Unsupported source basename.")
-    names=[stem+suffix for suffix in (".kicad_sch",".kicad_pcb",".kicad_pro")]
-    if set(names)!=set(expected):
-        raise ValueError("Require exactly the original schematic, board and project configuration.")
+    main={stem+suffix for suffix in (".kicad_sch",".kicad_pcb",".kicad_pro")}
+    if (not isinstance(expected,dict) or not main<=set(expected)
+            or any(not isinstance(name,str) or not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_. -]*\.kicad_sch",name)
+                   for name in set(expected)-main)):
+        raise ValueError("Require the original root schematic, PCB, project configuration and literal child schematic inventory.")
+    names=sorted(expected)
     snapshots={}
     for name in names:
-        data=(Path(directory)/name).read_bytes()
+        path=Path(directory)/name
+        if path.is_symlink() or not path.is_file():raise ValueError(f"Missing or linked original project source: {name}")
+        data=path.read_bytes()
         if sha256(data).hexdigest()!=expected[name]:
             raise ValueError(f"Original project hash mismatch: {name}")
         snapshots[name]=data
+    dependencies=verify_hierarchy_dependencies({n:data for n,data in snapshots.items() if n.endswith(".kicad_sch")},stem+".kicad_sch")
     with TemporaryDirectory() as tmp:
         root=Path(tmp)
         for name,data in snapshots.items():
@@ -76,6 +87,7 @@ def run(directory, stem, expected):
         if any((root/name).read_bytes()!=data for name,data in snapshots.items()):
             raise ValueError("CAD tool changed a source snapshot.")
     result["source_sha256"]=dict(expected)
+    result["native_dependencies"]=dependencies
     return result
 
 

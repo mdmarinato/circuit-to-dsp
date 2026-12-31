@@ -1,0 +1,530 @@
+{
+  "scope": "frozen_fixed_mask_host_complex_residual_attribution",
+  "mask": [
+    true,
+    false,
+    false
+  ],
+  "gain_fraction": [
+    0.1,
+    0.9
+  ],
+  "driver": 1,
+  "output": 2,
+  "base_rate": 48000,
+  "factor": 8,
+  "limits_db_deg": [
+    0.001,
+    0.05
+  ],
+  "results": [
+    {
+      "rail_v": 12,
+      "nominal_hz": 1000,
+      "mapped_hz": 1000.0223114435205,
+      "JS": {
+        "mapping": {
+          "complex": [
+            0.9999999999987836,
+            -1.0988256789473932e-07
+          ],
+          "signed_db": -1.0513098040370299e-11,
+          "signed_deg": -6.295807382435915e-06
+        },
+        "frozen_analog_fit": {
+          "complex": [
+            0.9999998221825095,
+            2.714046193921525e-10
+          ],
+          "signed_db": -1.544503235605857e-06,
+          "signed_deg": 1.555034199664759e-08
+        },
+        "remaining_host_and_arithmetic": {
+          "complex": [
+            1.0000000000030351,
+            -1.4658927708677103e-12
+          ],
+          "signed_db": 2.6362784280593756e-11,
+          "signed_deg": -8.398946898920272e-11
+        },
+        "total": {
+          "complex": [
+            0.9999998221843281,
+            -1.0961260962940094e-07
+          ],
+          "signed_db": -1.5444873868811258e-06,
+          "signed_deg": -6.280341029922755e-06
+        },
+        "closure_abs": 1.1102259078916445e-16,
+        "original_pass": true
+      },
+      "native": {
+        "mapping": {
+          "complex": [
+            0.9999999999987836,
+            -1.0988256789473932e-07
+          ],
+          "signed_db": -1.0513098040370299e-11,
+          "signed_deg": -6.295807382435915e-06
+        },
+        "frozen_analog_fit": {
+          "complex": [
+            0.9999998221825095,
+            2.714046193921525e-10
+          ],
+          "signed_db": -1.544503235605857e-06,
+          "signed_deg": 1.555034199664759e-08
+        },
+        "remaining_host_and_arithmetic": {
+          "complex": [
+            0.9999999652115804,
+            2.342964156111476e-09
+          ],
+          "signed_db": -3.021683784929214e-07,
+          "signed_deg": 1.3424196236568383e-07
+        },
+        "total": {
+          "complex": [
+            0.99999978739288,
+            -1.07268176183082e-07
+          ],
+          "signed_db": -1.8466821269275375e-06,
+          "signed_deg": -6.146015078042877e-06
+        },
+        "closure_abs": 5.359336275955568e-19,
+        "original_pass": true
+      },
+      "identities": {
+        "source_sha256": "eb81fdedc2859b27a4e6ad1578a647e5483e2d6c970098457d6c3108dcafe44d",
+        "generated_cpp_sha256": "e3a1857a3dabb862fcc155197d5cea60d542dedca048338167fa6b2623735bdc",
+        "generated_header_sha256": "a2f3bbdbf4be3244fc55204fb24b55ac6de5c003de82332bcc61a0c895fd816b",
+        "harness_sha256": "d5912c63d561a65f7016f7ea1b74d4f6f99e3c80477d6fe4cbbe477a847a4434",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "rail_v": 12,
+      "nominal_hz": 15000,
+      "mapped_hz": 15075.7554842092,
+      "JS": {
+        "mapping": {
+          "complex": [
+            0.9999998675545743,
+            -0.0003729646006976672
+          ],
+          "signed_db": -5.462914218700032e-07,
+          "signed_deg": -0.021369299367182532
+        },
+        "frozen_analog_fit": {
+          "complex": [
+            1.0000003961396706,
+            -5.274576622861636e-09
+          ],
+          "signed_db": 3.440824778758747e-06,
+          "signed_deg": -3.0221085949062837e-07
+        },
+        "remaining_host_and_arithmetic": {
+          "complex": [
+            1.0000000000020661,
+            3.8474693497118935e-12
+          ],
+          "signed_db": 1.7946134152538135e-11,
+          "signed_deg": 2.204437555439794e-10
+        },
+        "total": {
+          "complex": [
+            1.000000263694293,
+            -0.0003729700191729747
+          ],
+          "signed_db": 2.894551306308242e-06,
+          "signed_deg": -0.021369601357598772
+        },
+        "closure_abs": 4.441792806846192e-16,
+        "original_pass": true
+      },
+      "native": {
+        "mapping": {
+          "complex": [
+            0.9999998675545743,
+            -0.0003729646006976672
+          ],
+          "signed_db": -5.462914218700032e-07,
+          "signed_deg": -0.021369299367182532
+        },
+        "frozen_analog_fit": {
+          "complex": [
+            1.0000003961396706,
+            -5.274576622861636e-09
+          ],
+          "signed_db": 3.440824778758747e-06,
+          "signed_deg": -3.0221085949062837e-07
+        },
+        "remaining_host_and_arithmetic": {
+          "complex": [
+            0.999999976600952,
+            1.8699866752379592e-08
+          ],
+          "signed_db": -2.0324154929526898e-07,
+          "signed_deg": 1.071423467438649e-06
+        },
+        "total": {
+          "complex": [
+            1.0000002403001456,
+            -0.0003729513144208354
+          ],
+          "signed_db": 2.6912918072539053e-06,
+          "signed_deg": -0.021368530154574395
+        },
+        "closure_abs": 2.220684264488553e-16,
+        "original_pass": true
+      },
+      "identities": {
+        "source_sha256": "eb81fdedc2859b27a4e6ad1578a647e5483e2d6c970098457d6c3108dcafe44d",
+        "generated_cpp_sha256": "e3a1857a3dabb862fcc155197d5cea60d542dedca048338167fa6b2623735bdc",
+        "generated_header_sha256": "a2f3bbdbf4be3244fc55204fb24b55ac6de5c003de82332bcc61a0c895fd816b",
+        "harness_sha256": "d5912c63d561a65f7016f7ea1b74d4f6f99e3c80477d6fe4cbbe477a847a4434",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "rail_v": 12,
+      "nominal_hz": 20000,
+      "mapped_hz": 20180.41916203233,
+      "JS": {
+        "mapping": {
+          "complex": [
+            0.9999994028150231,
+            -0.0008880139305452842
+          ],
+          "signed_db": -1.7623710843734162e-06,
+          "signed_deg": -0.05087946737953074
+        },
+        "frozen_analog_fit": {
+          "complex": [
+            1.0000006835068378,
+            -1.3448487860059987e-08
+          ],
+          "signed_db": 5.936862931009632e-06,
+          "signed_deg": -7.705410685442721e-07
+        },
+        "remaining_host_and_arithmetic": {
+          "complex": [
+            1.0000000000026716,
+            3.142070251245913e-12
+          ],
+          "signed_db": 2.3205576155107304e-11,
+          "signed_deg": 1.8002736432952e-10
+        },
+        "total": {
+          "complex": [
+            1.0000000863121847,
+            -0.0008880279828490143
+          ],
+          "signed_db": 4.174515054277431e-06,
+          "signed_deg": -0.050880237740572244
+        },
+        "closure_abs": 5.854691731421724e-18,
+        "original_pass": false
+      },
+      "native": {
+        "mapping": {
+          "complex": [
+            0.9999994028150231,
+            -0.0008880139305452842
+          ],
+          "signed_db": -1.7623710843734162e-06,
+          "signed_deg": -0.05087946737953074
+        },
+        "frozen_analog_fit": {
+          "complex": [
+            1.0000006835068378,
+            -1.3448487860059987e-08
+          ],
+          "signed_db": 5.936862931009632e-06,
+          "signed_deg": -7.705410685442721e-07
+        },
+        "remaining_host_and_arithmetic": {
+          "complex": [
+            0.9999999787885527,
+            2.046669528742148e-08
+          ],
+          "signed_db": -1.8424029003539045e-07,
+          "signed_deg": 1.1726552854232578e-06
+        },
+        "total": {
+          "complex": [
+            1.0000000651162362,
+            -0.0008880075004552948
+          ],
+          "signed_db": 3.990251558505945e-06,
+          "signed_deg": -0.05087906526531391
+        },
+        "closure_abs": 1.0842021724855044e-18,
+        "original_pass": false
+      },
+      "identities": {
+        "source_sha256": "eb81fdedc2859b27a4e6ad1578a647e5483e2d6c970098457d6c3108dcafe44d",
+        "generated_cpp_sha256": "e3a1857a3dabb862fcc155197d5cea60d542dedca048338167fa6b2623735bdc",
+        "generated_header_sha256": "a2f3bbdbf4be3244fc55204fb24b55ac6de5c003de82332bcc61a0c895fd816b",
+        "harness_sha256": "d5912c63d561a65f7016f7ea1b74d4f6f99e3c80477d6fe4cbbe477a847a4434",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "rail_v": 15,
+      "nominal_hz": 1000,
+      "mapped_hz": 1000.0223114435205,
+      "JS": {
+        "mapping": {
+          "complex": [
+            0.9999999999987821,
+            -1.0988256792000563e-07
+          ],
+          "signed_db": -1.0526598624902062e-11,
+          "signed_deg": -6.2958073838835775e-06
+        },
+        "frozen_analog_fit": {
+          "complex": [
+            0.9999998221825098,
+            2.714046420422435e-10
+          ],
+          "signed_db": -1.544503232712874e-06,
+          "signed_deg": 1.555034329440243e-08
+        },
+        "remaining_host_and_arithmetic": {
+          "complex": [
+            1.0000000000009108,
+            -1.4759502809822723e-12
+          ],
+          "signed_db": 7.911342535599564e-12,
+          "signed_deg": -8.456572187135515e-11
+        },
+        "total": {
+          "complex": [
+            0.9999998221822027,
+            -1.0961261968865431e-07
+          ],
+          "signed_db": -1.5445058479694285e-06,
+          "signed_deg": -6.280341606288969e-06
+        },
+        "closure_abs": 3.8532058166190156e-19,
+        "original_pass": true
+      },
+      "native": {
+        "mapping": {
+          "complex": [
+            0.9999999999987821,
+            -1.0988256792000563e-07
+          ],
+          "signed_db": -1.0526598624902062e-11,
+          "signed_deg": -6.2958073838835775e-06
+        },
+        "frozen_analog_fit": {
+          "complex": [
+            0.9999998221825098,
+            2.714046420422435e-10
+          ],
+          "signed_db": -1.544503232712874e-06,
+          "signed_deg": 1.555034329440243e-08
+        },
+        "remaining_host_and_arithmetic": {
+          "complex": [
+            0.9999999652116068,
+            2.342984873972563e-09
+          ],
+          "signed_db": -3.0216814898297635e-07,
+          "signed_deg": 1.3424314941172242e-07
+        },
+        "total": {
+          "complex": [
+            0.9999997873929051,
+            -1.0726815546784079e-07
+          ],
+          "signed_db": -1.8466819089894836e-06,
+          "signed_deg": -6.146013891146577e-06
+        },
+        "closure_abs": 1.110236103511074e-16,
+        "original_pass": true
+      },
+      "identities": {
+        "source_sha256": "6656623853fb16d52e66a90d3ac09e21006e128c345855cc4f1043d85bddf4d7",
+        "generated_cpp_sha256": "010864428a6667bb74426133a436825b17cf97a76b5cf5c2b68eaa80eab3a03c",
+        "generated_header_sha256": "a2f3bbdbf4be3244fc55204fb24b55ac6de5c003de82332bcc61a0c895fd816b",
+        "harness_sha256": "d5912c63d561a65f7016f7ea1b74d4f6f99e3c80477d6fe4cbbe477a847a4434",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "rail_v": 15,
+      "nominal_hz": 15000,
+      "mapped_hz": 15075.7554842092,
+      "JS": {
+        "mapping": {
+          "complex": [
+            0.9999998675545755,
+            -0.0003729646006993497
+          ],
+          "signed_db": -5.462914112624004e-07,
+          "signed_deg": -0.021369299367278907
+        },
+        "frozen_analog_fit": {
+          "complex": [
+            1.000000396139668,
+            -5.274576789665939e-09
+          ],
+          "signed_db": 3.4408247556148975e-06,
+          "signed_deg": -3.0221086904780795e-07
+        },
+        "remaining_host_and_arithmetic": {
+          "complex": [
+            1.0000000000000189,
+            3.6997779246887735e-12
+          ],
+          "signed_db": 1.6393566931405724e-13,
+          "signed_deg": 2.1198166022033329e-10
+        },
+        "total": {
+          "complex": [
+            1.0000002636922443,
+            -0.0003729700193217411
+          ],
+          "signed_db": 2.8945335106151045e-06,
+          "signed_deg": -0.021369601366166238
+        },
+        "closure_abs": 4.440899543119899e-16,
+        "original_pass": true
+      },
+      "native": {
+        "mapping": {
+          "complex": [
+            0.9999998675545755,
+            -0.0003729646006993497
+          ],
+          "signed_db": -5.462914112624004e-07,
+          "signed_deg": -0.021369299367278907
+        },
+        "frozen_analog_fit": {
+          "complex": [
+            1.000000396139668,
+            -5.274576789665939e-09
+          ],
+          "signed_db": 3.4408247556148975e-06,
+          "signed_deg": -3.0221086904780795e-07
+        },
+        "remaining_host_and_arithmetic": {
+          "complex": [
+            0.9999999766009405,
+            1.8700178343059728e-08
+          ],
+          "signed_db": -2.0324164862100036e-07,
+          "signed_deg": 1.0714413202699864e-06
+        },
+        "total": {
+          "complex": [
+            1.0000002403001327,
+            -0.0003729513141110853
+          ],
+          "signed_db": 2.6912916953919535e-06,
+          "signed_deg": -0.021368530136827303
+        },
+        "closure_abs": 6.613633252161577e-18,
+        "original_pass": true
+      },
+      "identities": {
+        "source_sha256": "6656623853fb16d52e66a90d3ac09e21006e128c345855cc4f1043d85bddf4d7",
+        "generated_cpp_sha256": "010864428a6667bb74426133a436825b17cf97a76b5cf5c2b68eaa80eab3a03c",
+        "generated_header_sha256": "a2f3bbdbf4be3244fc55204fb24b55ac6de5c003de82332bcc61a0c895fd816b",
+        "harness_sha256": "d5912c63d561a65f7016f7ea1b74d4f6f99e3c80477d6fe4cbbe477a847a4434",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "rail_v": 15,
+      "nominal_hz": 20000,
+      "mapped_hz": 20180.41916203233,
+      "JS": {
+        "mapping": {
+          "complex": [
+            0.9999994028150228,
+            -0.0008880139305494959
+          ],
+          "signed_db": -1.7623710872663994e-06,
+          "signed_deg": -0.050879467379772066
+        },
+        "frozen_analog_fit": {
+          "complex": [
+            1.0000006835068371,
+            -1.3448487665877738e-08
+          ],
+          "signed_db": 5.936862925223671e-06,
+          "signed_deg": -7.705410574184569e-07
+        },
+        "remaining_host_and_arithmetic": {
+          "complex": [
+            1.0000000000006846,
+            2.9485272899243523e-12
+          ],
+          "signed_db": 5.946043158765533e-12,
+          "signed_deg": 1.689381694916962e-10
+        },
+        "total": {
+          "complex": [
+            1.0000000863101963,
+            -0.0008880279830447887
+          ],
+          "signed_db": 4.174497783180806e-06,
+          "signed_deg": -0.050880237751890454
+        },
+        "closure_abs": 2.2255543992415827e-16,
+        "original_pass": false
+      },
+      "native": {
+        "mapping": {
+          "complex": [
+            0.9999994028150228,
+            -0.0008880139305494959
+          ],
+          "signed_db": -1.7623710872663994e-06,
+          "signed_deg": -0.050879467379772066
+        },
+        "frozen_analog_fit": {
+          "complex": [
+            1.0000006835068371,
+            -1.3448487665877738e-08
+          ],
+          "signed_db": 5.936862925223671e-06,
+          "signed_deg": -7.705410574184569e-07
+        },
+        "remaining_host_and_arithmetic": {
+          "complex": [
+            0.999999978788511,
+            2.0467111542100315e-08
+          ],
+          "signed_db": -1.8424065262252554e-07,
+          "signed_deg": 1.1726791350601125e-06
+        },
+        "total": {
+          "complex": [
+            1.0000000651161935,
+            -0.0008880075000430208
+          ],
+          "signed_db": 3.99025118434706e-06,
+          "signed_deg": -0.050879065241694534
+        },
+        "closure_abs": 4.440930347167435e-16,
+        "original_pass": false
+      },
+      "identities": {
+        "source_sha256": "6656623853fb16d52e66a90d3ac09e21006e128c345855cc4f1043d85bddf4d7",
+        "generated_cpp_sha256": "010864428a6667bb74426133a436825b17cf97a76b5cf5c2b68eaa80eab3a03c",
+        "generated_header_sha256": "a2f3bbdbf4be3244fc55204fb24b55ac6de5c003de82332bcc61a0c895fd816b",
+        "harness_sha256": "d5912c63d561a65f7016f7ea1b74d4f6f99e3c80477d6fe4cbbe477a847a4434",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    }
+  ],
+  "retuned": false,
+  "whole_circuit_DSP_qualified": false,
+  "actual_reference_qualified": false,
+  "physical_fidelity": "not_run"
+}

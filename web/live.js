@@ -114,6 +114,7 @@ function configureLive(mode) {
   }
   model.controls.forEach((row,i)=>slider(row,value=>session.values[i]=value));
   $('#live-wave').parentElement.hidden=mode==='player';
+  $('#live-mic-aux').hidden=mode==='player';
   $('#live-wave').value='sine';
   $('#live-wave').onchange=()=>{session.wave=$('#live-wave').value;refresh();};
   if (mode!=='player') slider(['Input pitch','Hz',20,2000,1,110],value=>session.pitch=value);

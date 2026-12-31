@@ -1,0 +1,1135 @@
+{
+  "scope": "frozen_translated_vendor_signal_fit_boundary_holdout_only",
+  "frequency_hz": [
+    125,
+    500,
+    1000,
+    5000,
+    10000,
+    20000,
+    40000
+  ],
+  "boundaries": [
+    [
+      1000,
+      47000,
+      100000
+    ],
+    [
+      100,
+      47000,
+      100000
+    ],
+    [
+      10000,
+      47000,
+      100000
+    ],
+    [
+      1000,
+      10000,
+      10000
+    ],
+    [
+      1000,
+      1000000,
+      1000000
+    ],
+    [
+      1000,
+      100000,
+      47000
+    ]
+  ],
+  "limits_db_deg": [
+    0.001,
+    0.05
+  ],
+  "AC_output_observations": 1008,
+  "basis_cases": 72,
+  "results": [
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.39190738339906e-13,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": true
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.407812714913512e-13,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": true
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.586747694451094e-13,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": true
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.507235352605814e-13,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": true
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 2.364530947988338e-12,
+      "max_phase_error_deg": 5.264678416498274e-13,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": true
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.073813942184128e-13,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": true
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 2.4088900114497773e-12,
+      "max_phase_error_deg": 5.499268371121614e-13,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": true
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.586747694451106e-13,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": true
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.586747694451106e-13,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": true
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.773650348002634e-13,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": true
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.348181624010705e-13,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": true
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.348181624010705e-13,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": true
+    },
+    {
+      "source_ohm": 100,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 0.007813011884549012,
+      "max_phase_error_deg": 5.998870188500237e-10,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 100,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 0.007813011884549012,
+      "max_phase_error_deg": 5.998806738690544e-10,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 100,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 0.007813011884550945,
+      "max_phase_error_deg": 5.999282612263229e-10,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 100,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 0.007813011884540326,
+      "max_phase_error_deg": 5.999044771080689e-10,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 100,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 0.007813011884536465,
+      "max_phase_error_deg": 5.998957526668218e-10,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 100,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 0.007813011884538396,
+      "max_phase_error_deg": 5.999076496321586e-10,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 100,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 0.007813011884549012,
+      "max_phase_error_deg": 5.9539318607863e-10,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 100,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 0.007813011884556735,
+      "max_phase_error_deg": 5.95380496116692e-10,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 100,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 0.007813011884556735,
+      "max_phase_error_deg": 5.95380496116692e-10,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 100,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 0.007813011884553838,
+      "max_phase_error_deg": 5.953971135074675e-10,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 100,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 0.007813011884544188,
+      "max_phase_error_deg": 5.953749058388382e-10,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 100,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 0.007813011884544188,
+      "max_phase_error_deg": 5.953749058388382e-10,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 10000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 0.0777460036527527,
+      "max_phase_error_deg": 5.940144217073357e-09,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 10000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 0.07774600365275078,
+      "max_phase_error_deg": 5.940151355176946e-09,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 10000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 0.0777460036527527,
+      "max_phase_error_deg": 5.940111699045888e-09,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 10000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 0.0777460036527527,
+      "max_phase_error_deg": 5.940132584928013e-09,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 10000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 0.07774600365276416,
+      "max_phase_error_deg": 5.940175414003223e-09,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 10000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 12,
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 0.07774600365276225,
+      "max_phase_error_deg": 5.940156378858686e-09,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 10000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 0.07774600365267241,
+      "max_phase_error_deg": 5.895228889916442e-09,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 10000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 0.07774600365266285,
+      "max_phase_error_deg": 5.895250304227217e-09,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 10000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 0.07774600365266285,
+      "max_phase_error_deg": 5.895235234897415e-09,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 10000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 0.07774600365266285,
+      "max_phase_error_deg": 5.895212816341362e-09,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 10000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 0.07774600365267814,
+      "max_phase_error_deg": 5.895219954520557e-09,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 10000,
+      "load_ohm": [
+        47000,
+        100000
+      ],
+      "rail_v": 15,
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 0.07774600365268197,
+      "max_phase_error_deg": 5.895241369058163e-09,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        10000,
+        10000
+      ],
+      "rail_v": 12,
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 0.0002772991787387649,
+      "max_phase_error_deg": 0.061059583766506755,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        10000,
+        10000
+      ],
+      "rail_v": 12,
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 0.0002772991787387649,
+      "max_phase_error_deg": 0.0610595837665115,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        10000,
+        10000
+      ],
+      "rail_v": 12,
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 0.00027729917874069347,
+      "max_phase_error_deg": 0.06105958376647184,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        10000,
+        10000
+      ],
+      "rail_v": 12,
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 0.0003162133867724063,
+      "max_phase_error_deg": 0.0698062733757272,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        10000,
+        10000
+      ],
+      "rail_v": 12,
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 0.0003162133867743349,
+      "max_phase_error_deg": 0.06980627337573908,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        10000,
+        10000
+      ],
+      "rail_v": 12,
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 0.0003162133867704777,
+      "max_phase_error_deg": 0.06980627337573593,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        10000,
+        10000
+      ],
+      "rail_v": 15,
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 0.0002772991787349077,
+      "max_phase_error_deg": 0.06105958376647,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        10000,
+        10000
+      ],
+      "rail_v": 15,
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 0.00027729917872912195,
+      "max_phase_error_deg": 0.06105958376646764,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        10000,
+        10000
+      ],
+      "rail_v": 15,
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 0.00027729917872912195,
+      "max_phase_error_deg": 0.06105958376646764,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        10000,
+        10000
+      ],
+      "rail_v": 15,
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 0.0003162133867685492,
+      "max_phase_error_deg": 0.0698062733756509,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        10000,
+        10000
+      ],
+      "rail_v": 15,
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 0.0003162133867801207,
+      "max_phase_error_deg": 0.06980627337568569,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        10000,
+        10000
+      ],
+      "rail_v": 15,
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 0.0003162133867801207,
+      "max_phase_error_deg": 0.06980627337568569,
+      "max_idle_v": 0.0,
+      "pass": false,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        1000000,
+        1000000
+      ],
+      "rail_v": 12,
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 6.982702757440076e-05,
+      "max_phase_error_deg": 0.015727594219083964,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        1000000,
+        1000000
+      ],
+      "rail_v": 12,
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 6.982702756090008e-05,
+      "max_phase_error_deg": 0.015727594219065718,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        1000000,
+        1000000
+      ],
+      "rail_v": 12,
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 6.982702756282874e-05,
+      "max_phase_error_deg": 0.015727594219114894,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        1000000,
+        1000000
+      ],
+      "rail_v": 12,
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 3.0912819527606006e-05,
+      "max_phase_error_deg": 0.00698090460983027,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        1000000,
+        1000000
+      ],
+      "rail_v": 12,
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 3.091281952374868e-05,
+      "max_phase_error_deg": 0.0069809046097858525,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        1000000,
+        1000000
+      ],
+      "rail_v": 12,
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 3.091281952567734e-05,
+      "max_phase_error_deg": 0.00698090460980489,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        1000000,
+        1000000
+      ],
+      "rail_v": 15,
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 6.982702756765041e-05,
+      "max_phase_error_deg": 0.015727594219072192,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        1000000,
+        1000000
+      ],
+      "rail_v": 15,
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 6.982702757150776e-05,
+      "max_phase_error_deg": 0.015727594219058717,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        1000000,
+        1000000
+      ],
+      "rail_v": 15,
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 6.98270275753651e-05,
+      "max_phase_error_deg": 0.01572759421905951,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        1000000,
+        1000000
+      ],
+      "rail_v": 15,
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 3.0912819528570336e-05,
+      "max_phase_error_deg": 0.0069809046098557115,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        1000000,
+        1000000
+      ],
+      "rail_v": 15,
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 3.09128195150697e-05,
+      "max_phase_error_deg": 0.0069809046098128725,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        1000000,
+        1000000
+      ],
+      "rail_v": 15,
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 3.09128195150697e-05,
+      "max_phase_error_deg": 0.0069809046098128725,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        100000,
+        47000
+      ],
+      "rail_v": 12,
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 3.891420803221022e-05,
+      "max_phase_error_deg": 0.008746689609232418,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        100000,
+        47000
+      ],
+      "rail_v": 12,
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 3.891420803799622e-05,
+      "max_phase_error_deg": 0.008746689609247484,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        100000,
+        47000
+      ],
+      "rail_v": 12,
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 3.8914208036067553e-05,
+      "max_phase_error_deg": 0.008746689609277623,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        100000,
+        47000
+      ],
+      "rail_v": 12,
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 3.891420802226919e-05,
+      "max_phase_error_deg": 0.00874668960925408,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        100000,
+        47000
+      ],
+      "rail_v": 12,
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 3.891420802805512e-05,
+      "max_phase_error_deg": 0.008746689609285008,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        100000,
+        47000
+      ],
+      "rail_v": 12,
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 3.891420802612648e-05,
+      "max_phase_error_deg": 0.00874668960926677,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        100000,
+        47000
+      ],
+      "rail_v": 15,
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 3.8914208036067553e-05,
+      "max_phase_error_deg": 0.008746689609234866,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        100000,
+        47000
+      ],
+      "rail_v": 15,
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 3.891420803992488e-05,
+      "max_phase_error_deg": 0.008746689609238837,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        100000,
+        47000
+      ],
+      "rail_v": 15,
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 3.891420803992488e-05,
+      "max_phase_error_deg": 0.008746689609236455,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        100000,
+        47000
+      ],
+      "rail_v": 15,
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 3.891420802226919e-05,
+      "max_phase_error_deg": 0.008746689609204189,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        100000,
+        47000
+      ],
+      "rail_v": 15,
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 3.891420803962701e-05,
+      "max_phase_error_deg": 0.00874668960922559,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    },
+    {
+      "source_ohm": 1000,
+      "load_ohm": [
+        100000,
+        47000
+      ],
+      "rail_v": 15,
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 3.891420803962701e-05,
+      "max_phase_error_deg": 0.00874668960922559,
+      "max_idle_v": 0.0,
+      "pass": true,
+      "exact_fitted_boundary": false
+    }
+  ],
+  "whole_circuit_DSP_qualified": false,
+  "original_vendor_model_qualified": false,
+  "physical_fidelity": "not_run"
+}

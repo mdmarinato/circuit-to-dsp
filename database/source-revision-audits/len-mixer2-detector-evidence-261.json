@@ -1,0 +1,378 @@
+{
+  "scope": "official_detector_and_indicator_typical_graph_readings_only",
+  "diode_part": "1N4148-T50R",
+  "diode_url": "https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf",
+  "diode_sha256": "6d11482db69bc6a7f3fb7418f35c5eee4d14aed0d75c472f7f944cb5fa7902a7",
+  "led_part": "WP59SURKCGKW",
+  "led_url": "https://www.kingbrightusa.com/images/catalog/SPEC/WP59SURKCGKW.pdf",
+  "led_sha256": "ff122b836dfe7eb645c4803b80213e0299d43f4b8e7a4ff40372a91ed72e4891",
+  "led_revision": "V20A 03/25/2025",
+  "manufacturer_LED_pin_functions": {
+    "1": "red_anode",
+    "2": "common_cathode",
+    "3": "green_anode"
+  },
+  "source_symbol_pin_functions": {
+    "1N4148": {
+      "1": "K",
+      "2": "A"
+    },
+    "LED_Dual_5mm_Red_Green_ACA": {
+      "1": "A1",
+      "2": "K",
+      "3": "A2"
+    }
+  },
+  "original_numbered_pad_observations": [
+    {
+      "reference": "D1",
+      "manufacturer_part": "WP59SURKCGKW",
+      "source_contacts": {
+        "1": "LED-RED-1",
+        "2": "GND",
+        "3": "LED-GREEN-1"
+      },
+      "board_numbered_pads": {
+        "1": {
+          "shape": "rect",
+          "net": "LED-RED-1"
+        },
+        "2": {
+          "shape": "circle",
+          "net": "GND"
+        },
+        "3": {
+          "shape": "circle",
+          "net": "LED-GREEN-1"
+        }
+      },
+      "physical_assembly_verified": false
+    },
+    {
+      "reference": "D2",
+      "manufacturer_part": "WP59SURKCGKW",
+      "source_contacts": {
+        "1": "LED-RED-2",
+        "2": "GND",
+        "3": "LED-GREEN-2"
+      },
+      "board_numbered_pads": {
+        "1": {
+          "shape": "rect",
+          "net": "LED-RED-2"
+        },
+        "2": {
+          "shape": "circle",
+          "net": "GND"
+        },
+        "3": {
+          "shape": "circle",
+          "net": "LED-GREEN-2"
+        }
+      },
+      "physical_assembly_verified": false
+    },
+    {
+      "reference": "D3",
+      "manufacturer_part": "1N4148-T50R",
+      "source_contacts": {
+        "1": "Net-(D3-K)",
+        "2": "Net-(D3-A)"
+      },
+      "board_numbered_pads": {
+        "1": {
+          "shape": "rect",
+          "net": "Net-(C11-Pad1)"
+        },
+        "2": {
+          "shape": "oval",
+          "net": "Net-(C10-Pad2)"
+        }
+      },
+      "physical_assembly_verified": false
+    },
+    {
+      "reference": "D4",
+      "manufacturer_part": "1N4148-T50R",
+      "source_contacts": {
+        "1": "LED-RED-1",
+        "2": "GND"
+      },
+      "board_numbered_pads": {
+        "1": {
+          "shape": "rect",
+          "net": "LED-RED-1"
+        },
+        "2": {
+          "shape": "oval",
+          "net": "GND"
+        }
+      },
+      "physical_assembly_verified": false
+    },
+    {
+      "reference": "D5",
+      "manufacturer_part": "1N4148-T50R",
+      "source_contacts": {
+        "1": "Net-(D5-K)",
+        "2": "Net-(D5-A)"
+      },
+      "board_numbered_pads": {
+        "1": {
+          "shape": "rect",
+          "net": "Net-(C14-Pad1)"
+        },
+        "2": {
+          "shape": "oval",
+          "net": "Net-(C13-Pad2)"
+        }
+      },
+      "physical_assembly_verified": false
+    },
+    {
+      "reference": "D6",
+      "manufacturer_part": "1N4148-T50R",
+      "source_contacts": {
+        "1": "LED-RED-2",
+        "2": "GND"
+      },
+      "board_numbered_pads": {
+        "1": {
+          "shape": "rect",
+          "net": "LED-RED-2"
+        },
+        "2": {
+          "shape": "oval",
+          "net": "GND"
+        }
+      },
+      "physical_assembly_verified": false
+    }
+  ],
+  "diode_family_typical_low_current_graph": [
+    {
+      "current_a": 1e-06,
+      "typical_forward_v": 0.27308869978230754,
+      "graph_reading_interval_v": [
+        0.27049475559073816,
+        0.2771534268919474
+      ]
+    },
+    {
+      "current_a": 2e-06,
+      "typical_forward_v": 0.3075521244954768,
+      "graph_reading_interval_v": [
+        0.30348739738583697,
+        0.31161685160511665
+      ]
+    },
+    {
+      "current_a": 3e-06,
+      "typical_forward_v": 0.3277119355991076,
+      "graph_reading_interval_v": [
+        0.3236472084894679,
+        0.33177666270874745
+      ]
+    },
+    {
+      "current_a": 4.9999999999999996e-06,
+      "typical_forward_v": 0.3531102938698507,
+      "graph_reading_interval_v": [
+        0.34904556676021087,
+        0.35717502097949055
+      ]
+    },
+    {
+      "current_a": 9.999999999999999e-06,
+      "typical_forward_v": 0.38757371858302,
+      "graph_reading_interval_v": [
+        0.38350899147338013,
+        0.3916384456926598
+      ]
+    },
+    {
+      "current_a": 1.9999999999999998e-05,
+      "typical_forward_v": 0.42203714329618924,
+      "graph_reading_interval_v": [
+        0.4179724161865494,
+        0.4261018704058291
+      ]
+    },
+    {
+      "current_a": 2.9999999999999997e-05,
+      "typical_forward_v": 0.44219695439982004,
+      "graph_reading_interval_v": [
+        0.4381322272901803,
+        0.44626168150945983
+      ]
+    },
+    {
+      "current_a": 4.9999999999999996e-05,
+      "typical_forward_v": 0.46759531267056315,
+      "graph_reading_interval_v": [
+        0.4635305855609233,
+        0.471660039780203
+      ]
+    },
+    {
+      "current_a": 9.999999999999999e-05,
+      "typical_forward_v": 0.5020587373837324,
+      "graph_reading_interval_v": [
+        0.49799401027409257,
+        0.5046526815753017
+      ]
+    }
+  ],
+  "diode_forward_max_v_at_10mA": 1.0,
+  "diode_capacitance_max_F_at_zero_reverse_1MHz": 4e-12,
+  "led_typical_forward_graph": {
+    "red": [
+      {
+        "current_a": 0.002,
+        "typical_forward_v": 1.7689569405975305,
+        "graph_reading_interval_v": [
+          1.7523006960217309,
+          1.78561318517333
+        ]
+      },
+      {
+        "current_a": 0.003,
+        "typical_forward_v": 1.7994003788449107,
+        "graph_reading_interval_v": [
+          1.783302117648816,
+          1.8118926201899497
+        ]
+      },
+      {
+        "current_a": 0.005,
+        "typical_forward_v": 1.8305851099267059,
+        "graph_reading_interval_v": [
+          1.82017496120345,
+          1.8409952586499616
+        ]
+      },
+      {
+        "current_a": 0.01,
+        "typical_forward_v": 1.8837601285448864,
+        "graph_reading_interval_v": [
+          1.8743909847660711,
+          1.8931292723237017
+        ]
+      },
+      {
+        "current_a": 0.015,
+        "typical_forward_v": 1.921319459096664,
+        "graph_reading_interval_v": [
+          1.9129620081600318,
+          1.9295752955825252
+        ]
+      },
+      {
+        "current_a": 0.02,
+        "typical_forward_v": 1.947428701477525,
+        "graph_reading_interval_v": [
+          1.939447580224944,
+          1.9551534597944171
+        ]
+      },
+      {
+        "current_a": 0.025,
+        "typical_forward_v": 1.9682958282631553,
+        "graph_reading_interval_v": [
+          1.960677924778345,
+          1.9758656044121128
+        ]
+      },
+      {
+        "current_a": 0.029,
+        "typical_forward_v": 1.984063507307711,
+        "graph_reading_interval_v": [
+          1.9764937311587536,
+          1.9916332834566686
+        ]
+      }
+    ],
+    "green": [
+      {
+        "current_a": 0.002,
+        "typical_forward_v": 1.9135665937651862,
+        "graph_reading_interval_v": [
+          1.8932356747437313,
+          1.93230458423669
+        ]
+      },
+      {
+        "current_a": 0.003,
+        "typical_forward_v": 1.9393129001515272,
+        "graph_reading_interval_v": [
+          1.9268206334904243,
+          1.95180516681263
+        ]
+      },
+      {
+        "current_a": 0.005,
+        "typical_forward_v": 1.96862389542565,
+        "graph_reading_interval_v": [
+          1.9582137297425146,
+          1.9790340611087855
+        ]
+      },
+      {
+        "current_a": 0.01,
+        "typical_forward_v": 2.023228458419089,
+        "graph_reading_interval_v": [
+          2.0137447106075888,
+          2.032250599682385
+        ]
+      },
+      {
+        "current_a": 0.015,
+        "typical_forward_v": 2.0643497627581895,
+        "graph_reading_interval_v": [
+          2.055541627934181,
+          2.073125919666035
+        ]
+      },
+      {
+        "current_a": 0.02,
+        "typical_forward_v": 2.1017738471490817,
+        "graph_reading_interval_v": [
+          2.09302930863709,
+          2.1103618611243133
+        ]
+      },
+      {
+        "current_a": 0.025,
+        "typical_forward_v": 2.1362910323691313,
+        "graph_reading_interval_v": [
+          2.1277285022326025,
+          2.144898554935949
+        ]
+      },
+      {
+        "current_a": 0.029,
+        "typical_forward_v": 2.1646847179496485,
+        "graph_reading_interval_v": [
+          2.156052967497967,
+          2.17331646840133
+        ]
+      }
+    ]
+  },
+  "led_forward_typical_v_at_20mA": {
+    "red": 1.95,
+    "green": 2.1
+  },
+  "led_forward_max_v_at_20mA": {
+    "red": 2.5,
+    "green": 2.5
+  },
+  "typical_graph_temperature_c": 25,
+  "interval_scope": "graph reading uncertainty only, not production tolerance",
+  "outside_graph_extrapolated": false,
+  "exact_vendor_electrical_models_obtained": false,
+  "actual_detector_qualified": false,
+  "actual_indicator_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

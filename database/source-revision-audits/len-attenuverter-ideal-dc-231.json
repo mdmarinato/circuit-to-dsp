@@ -1,0 +1,1111 @@
+{
+  "scope": "dual_attenuverter_ideal_fixed_offset_and_gain_DC_only",
+  "probes": [
+    "in1",
+    "in2",
+    "off1",
+    "off2",
+    "out1",
+    "out2",
+    "raw1",
+    "raw2"
+  ],
+  "ideal_reference_v": [
+    -5,
+    5
+  ],
+  "nominal_rail_v": 12,
+  "absolute_limit_v": 2e-06,
+  "cases": 24,
+  "DC_observations": 192,
+  "passed": 24,
+  "outside_nominal_rail_cases": 5,
+  "max_error_v": 1.277946734212776e-06,
+  "results": [
+    {
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "offset_fraction": [
+        0.1,
+        0.9
+      ],
+      "external_inputs_v": [
+        -2.0,
+        1.5
+      ],
+      "expected_v": [
+        5.0,
+        5.0,
+        -3.827751196172249,
+        3.8277511961722492,
+        12.319966511749756,
+        4.976163958445187,
+        12.326249694670748,
+        4.978701802063994
+      ],
+      "measured_v": [
+        5.0,
+        5.0,
+        -3.827751201480203,
+        3.8277511940283118,
+        12.319965846490893,
+        4.976162868211261,
+        12.326249029009771,
+        4.978700711274048
+      ],
+      "max_error_v": 1.0907899463674653e-06,
+      "ideal_raw_exceeds_nominal_rail": true,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "offset_fraction": [
+        0.25,
+        0.5
+      ],
+      "external_inputs_v": [
+        3.0,
+        -1.25
+      ],
+      "expected_v": [
+        5.0,
+        5.0,
+        -2.285714285714286,
+        0.0,
+        4.7757711349279655,
+        7.264558702482192,
+        4.778206778206779,
+        7.268263627420458
+      ],
+      "measured_v": [
+        5.0,
+        5.0,
+        -2.285714289809891,
+        -8.075847776224586e-09,
+        4.77577095248753,
+        7.264558073984395,
+        4.778206595648943,
+        7.268262998602126
+      ],
+      "max_error_v": 6.288183316272011e-07,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        false,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "offset_fraction": [
+        0.9,
+        0.1
+      ],
+      "external_inputs_v": [
+        -1.0,
+        2.0
+      ],
+      "expected_v": [
+        5.0,
+        5.0,
+        3.8277511961722492,
+        -3.827751196172249,
+        -7.337522573173444,
+        4.986184167571842,
+        -7.341264709685762,
+        4.988727121497305
+      ],
+      "measured_v": [
+        5.0,
+        5.0,
+        3.8277511993335596,
+        -3.8277511983205046,
+        -7.337522215244818,
+        4.986184247003326,
+        -7.341264351537172,
+        4.988727200969297
+      ],
+      "max_error_v": 3.5814859078442396e-07,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "offset_fraction": [
+        0.1,
+        0.9
+      ],
+      "external_inputs_v": [
+        -2.0,
+        1.5
+      ],
+      "expected_v": [
+        5.0,
+        5.0,
+        -3.827751196172249,
+        3.8277511961722492,
+        12.319966511749756,
+        -7.337522573173444,
+        12.326249694670748,
+        -7.341264709685762
+      ],
+      "measured_v": [
+        5.0,
+        5.0,
+        -3.827751201480203,
+        3.8277511993335596,
+        12.319965846428094,
+        -7.337522141832198,
+        12.326249029009771,
+        -7.341264278124532
+      ],
+      "max_error_v": 6.65660977006155e-07,
+      "ideal_raw_exceeds_nominal_rail": true,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "offset_fraction": [
+        0.25,
+        0.5
+      ],
+      "external_inputs_v": [
+        3.0,
+        -1.25
+      ],
+      "expected_v": [
+        5.0,
+        5.0,
+        -2.285714285714286,
+        0.0,
+        4.7757711349279655,
+        2.491221969288156,
+        4.778206778206779,
+        2.492492492492493
+      ],
+      "measured_v": [
+        5.0,
+        5.0,
+        -2.285714289809891,
+        -2.7694359723468147e-09,
+        4.775770952463187,
+        2.4912218519676297,
+        4.778206595648943,
+        2.492492375112133
+      ],
+      "max_error_v": 1.825578364034186e-07,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        false,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "offset_fraction": [
+        0.9,
+        0.1
+      ],
+      "external_inputs_v": [
+        -1.0,
+        2.0
+      ],
+      "expected_v": [
+        5.0,
+        5.0,
+        3.8277511961722492,
+        -3.827751196172249,
+        -7.337522573173444,
+        12.319966511749756,
+        -7.341264709685762,
+        12.326249694670748
+      ],
+      "measured_v": [
+        5.0,
+        5.0,
+        3.8277511993335596,
+        -3.827751201480203,
+        -7.337522215207416,
+        12.31996572322844,
+        -7.341264351537172,
+        12.326248905747287
+      ],
+      "max_error_v": 7.889234616698104e-07,
+      "ideal_raw_exceeds_nominal_rail": true,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "offset_fraction": [
+        0.1,
+        0.9
+      ],
+      "external_inputs_v": [
+        -2.0,
+        1.5
+      ],
+      "expected_v": [
+        5.0,
+        1.5,
+        -3.827751196172249,
+        3.8277511961722492,
+        12.319966511749756,
+        7.434369732959643,
+        12.326249694670748,
+        7.438161261523453
+      ],
+      "measured_v": [
+        5.0,
+        1.5,
+        -3.827751201480203,
+        3.827751192969214,
+        12.319965846490893,
+        7.43436845566433,
+        12.326249029009771,
+        7.4381599835767185
+      ],
+      "max_error_v": 1.277946734212776e-06,
+      "ideal_raw_exceeds_nominal_rail": true,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "offset_fraction": [
+        0.25,
+        0.5
+      ],
+      "external_inputs_v": [
+        3.0,
+        -1.25
+      ],
+      "expected_v": [
+        5.0,
+        -1.25,
+        -2.285714285714286,
+        0.0,
+        4.7757711349279655,
+        4.150531240871998,
+        4.778206778206779,
+        4.1526480118048426
+      ],
+      "measured_v": [
+        5.0,
+        -1.25,
+        -2.285714289809891,
+        -4.614052810791068e-09,
+        4.77577095248753,
+        4.150530759024858,
+        4.778206595648943,
+        4.1526475297119605
+      ],
+      "max_error_v": 4.820928820592485e-07,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        false,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "offset_fraction": [
+        0.9,
+        0.1
+      ],
+      "external_inputs_v": [
+        -1.0,
+        2.0
+      ],
+      "expected_v": [
+        5.0,
+        2.0,
+        3.8277511961722492,
+        -3.827751196172249,
+        -7.337522573173444,
+        -0.11031571658633581,
+        -7.341264709685762,
+        -0.11037197760179485
+      ],
+      "measured_v": [
+        5.0,
+        2.0,
+        3.8277511993335596,
+        -3.8277511961247206,
+        -7.337522215244818,
+        -0.11031527335950604,
+        -7.341264351537172,
+        -0.11037153414891938
+      ],
+      "max_error_v": 4.4345287546210255e-07,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "offset_fraction": [
+        0.1,
+        0.9
+      ],
+      "external_inputs_v": [
+        -2.0,
+        1.5
+      ],
+      "expected_v": [
+        5.0,
+        1.5,
+        -3.827751196172249,
+        3.8277511961722492,
+        12.319966511749756,
+        -4.879316798658987,
+        12.326249694670748,
+        -4.881805250226304
+      ],
+      "measured_v": [
+        5.0,
+        1.5,
+        -3.827751201480203,
+        3.8277511982744623,
+        12.319965846428094,
+        -4.8793165543791295,
+        12.326249029009771,
+        -4.881805005821862
+      ],
+      "max_error_v": 6.65660977006155e-07,
+      "ideal_raw_exceeds_nominal_rail": true,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "offset_fraction": [
+        0.25,
+        0.5
+      ],
+      "external_inputs_v": [
+        3.0,
+        -1.25
+      ],
+      "expected_v": [
+        5.0,
+        -1.25,
+        -2.285714285714286,
+        0.0,
+        4.7757711349279655,
+        -0.622805492322039,
+        4.778206778206779,
+        -0.6231231231231232
+      ],
+      "measured_v": [
+        5.0,
+        -1.25,
+        -2.285714289809891,
+        6.923589930867037e-10,
+        4.775770952463187,
+        -0.6228054629919074,
+        4.778206595648943,
+        -0.6231230937780332
+      ],
+      "max_error_v": 1.825578364034186e-07,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        false,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "offset_fraction": [
+        0.9,
+        0.1
+      ],
+      "external_inputs_v": [
+        -1.0,
+        2.0
+      ],
+      "expected_v": [
+        5.0,
+        2.0,
+        3.8277511961722492,
+        -3.827751196172249,
+        -7.337522573173444,
+        7.223466627591577,
+        -7.341264709685762,
+        7.227150595571649
+      ],
+      "measured_v": [
+        5.0,
+        2.0,
+        3.8277511993335596,
+        -3.827751199284419,
+        -7.337522215207416,
+        7.22346620286561,
+        -7.341264351537172,
+        7.227150170629071
+      ],
+      "max_error_v": 4.2494257801450885e-07,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "offset_fraction": [
+        0.1,
+        0.9
+      ],
+      "external_inputs_v": [
+        -2.0,
+        1.5
+      ],
+      "expected_v": [
+        -2.0,
+        -2.0,
+        -3.827751196172249,
+        3.8277511961722492,
+        0.42813344871400505,
+        -1.9931958121886229,
+        0.4283517967728492,
+        -1.994212342052839
+      ],
+      "measured_v": [
+        -2.0,
+        -2.0,
+        -3.8277511963567066,
+        3.8277511970310014,
+        0.4281334984384526,
+        -1.993195735040847,
+        0.42835184652047276,
+        -1.9942122648657177
+      ],
+      "max_error_v": 7.718712136117745e-08,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "offset_fraction": [
+        0.25,
+        0.5
+      ],
+      "external_inputs_v": [
+        3.0,
+        -1.25
+      ],
+      "expected_v": [
+        3.0,
+        3.0,
+        -2.285714285714286,
+        0.0,
+        3.7792823472127033,
+        5.272089077278786,
+        3.781209781209782,
+        5.274777842708199
+      ],
+      "measured_v": [
+        3.0,
+        3.0,
+        -2.2857142889553224,
+        -5.860863674567648e-09,
+        3.7792821721964596,
+        5.272088541954487,
+        3.7812096060850053,
+        5.274777307110883
+      ],
+      "max_error_v": 5.355973158316374e-07,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        true,
+        false,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "offset_fraction": [
+        0.9,
+        0.1
+      ],
+      "external_inputs_v": [
+        -1.0,
+        2.0
+      ],
+      "expected_v": [
+        -1.0,
+        -1.0,
+        3.8277511961722492,
+        -3.827751196172249,
+        -3.1234555311486605,
+        -0.9948966373910421,
+        -3.1250484934695466,
+        -0.9954040346761115
+      ],
+      "measured_v": [
+        -1.0,
+        -1.0,
+        3.8277511975179643,
+        -3.827751195743606,
+        -3.1234554389686395,
+        -0.9948964001727276,
+        -3.125048401226584,
+        -0.9954037973368156
+      ],
+      "max_error_v": 2.373392958832099e-07,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "offset_fraction": [
+        0.1,
+        0.9
+      ],
+      "external_inputs_v": [
+        -2.0,
+        1.5
+      ],
+      "expected_v": [
+        -2.0,
+        -2.0,
+        -3.827751196172249,
+        3.8277511961722492,
+        0.42813344871400505,
+        -2.42111102414453,
+        0.4283517967728492,
+        -2.422345790766844
+      ],
+      "measured_v": [
+        -2.0,
+        -2.0,
+        -3.8277511963567066,
+        3.827751197215365,
+        0.4281334984362703,
+        -2.421110966926058,
+        0.42835184652047276,
+        -2.4223457335191902
+      ],
+      "max_error_v": 5.7247653728609293e-08,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "offset_fraction": [
+        0.25,
+        0.5
+      ],
+      "external_inputs_v": [
+        3.0,
+        -1.25
+      ],
+      "expected_v": [
+        3.0,
+        3.0,
+        -2.285714285714286,
+        0.0,
+        3.7792823472127033,
+        1.4947331815728935,
+        3.781209781209782,
+        1.4954954954954958
+      ],
+      "measured_v": [
+        3.0,
+        3.0,
+        -2.2857142889553224,
+        -1.6616615502943987e-09,
+        3.7792821721771954,
+        1.4947330813934483,
+        3.7812096060850053,
+        1.4954953952649588
+      ],
+      "max_error_v": 1.75124776458091e-07,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        true,
+        false,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "offset_fraction": [
+        0.9,
+        0.1
+      ],
+      "external_inputs_v": [
+        -1.0,
+        2.0
+      ],
+      "expected_v": [
+        -1.0,
+        -1.0,
+        3.8277511961722492,
+        -3.827751196172249,
+        -3.1234555311486605,
+        2.126966743433398,
+        -3.1250484934695466,
+        2.128051496472549
+      ],
+      "measured_v": [
+        -1.0,
+        -1.0,
+        3.8277511975179643,
+        -3.8277511970886344,
+        -3.1234554389527185,
+        2.1269666713326036,
+        -3.125048401226584,
+        2.1280514243349833
+      ],
+      "max_error_v": 9.224296260157416e-08,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "offset_fraction": [
+        0.1,
+        0.9
+      ],
+      "external_inputs_v": [
+        -2.0,
+        1.5
+      ],
+      "expected_v": [
+        -2.0,
+        1.5,
+        -3.827751196172249,
+        3.8277511961722492,
+        0.42813344871400505,
+        -4.45140158670308,
+        0.4283517967728492,
+        -4.453671801512298
+      ],
+      "measured_v": [
+        -2.0,
+        1.5,
+        -3.8277511963567066,
+        3.8277511980900987,
+        0.4281334984384526,
+        -4.4514013224939175,
+        0.42835184652047276,
+        -4.453671537168389
+      ],
+      "max_error_v": 2.643439094285327e-07,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "offset_fraction": [
+        0.25,
+        0.5
+      ],
+      "external_inputs_v": [
+        3.0,
+        -1.25
+      ],
+      "expected_v": [
+        3.0,
+        -1.25,
+        -2.285714285714286,
+        0.0,
+        3.7792823472127033,
+        3.1545504033838543,
+        3.781209781209782,
+        3.15615922408958
+      ],
+      "measured_v": [
+        3.0,
+        -1.25,
+        -2.2857142889553224,
+        -3.5068431311865455e-09,
+        3.7792821721964596,
+        3.1545499975691307,
+        3.7812096060850053,
+        3.156158818067891
+      ],
+      "max_error_v": 4.0602168915881975e-07,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        true,
+        true,
+        false
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "offset_fraction": [
+        0.9,
+        0.1
+      ],
+      "external_inputs_v": [
+        -1.0,
+        2.0
+      ],
+      "expected_v": [
+        -1.0,
+        2.0,
+        3.8277511961722492,
+        -3.827751196172249,
+        -3.1234555311486605,
+        4.101603246767136,
+        -3.1250484934695466,
+        4.103695064422988
+      ],
+      "measured_v": [
+        -1.0,
+        2.0,
+        3.8277511975179643,
+        -3.8277511979393903,
+        -3.1234554389686395,
+        4.101603131360278,
+        -3.125048401226584,
+        4.103694948957272
+      ],
+      "max_error_v": 1.1546571609954981e-07,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.1,
+        0.9
+      ],
+      "offset_fraction": [
+        0.1,
+        0.9
+      ],
+      "external_inputs_v": [
+        -2.0,
+        1.5
+      ],
+      "expected_v": [
+        -2.0,
+        1.5,
+        -3.827751196172249,
+        3.8277511961722492,
+        0.42813344871400505,
+        -4.879316798658987,
+        0.4283517967728492,
+        -4.881805250226304
+      ],
+      "measured_v": [
+        -2.0,
+        1.5,
+        -3.8277511963567066,
+        3.8277511982744623,
+        0.4281334984362703,
+        -4.8793165543791295,
+        0.42835184652047276,
+        -4.881805005821862
+      ],
+      "max_error_v": 2.4440444157391994e-07,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.5,
+        0.5
+      ],
+      "offset_fraction": [
+        0.25,
+        0.5
+      ],
+      "external_inputs_v": [
+        3.0,
+        -1.25
+      ],
+      "expected_v": [
+        3.0,
+        -1.25,
+        -2.285714285714286,
+        0.0,
+        3.7792823472127033,
+        -0.622805492322039,
+        3.781209781209782,
+        -0.6231231231231232
+      ],
+      "measured_v": [
+        3.0,
+        -1.25,
+        -2.2857142889553224,
+        6.923589930867037e-10,
+        3.7792821721771954,
+        -0.6228054629919074,
+        3.7812096060850053,
+        -0.6231230937780332
+      ],
+      "max_error_v": 1.75124776458091e-07,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    },
+    {
+      "mask": [
+        true,
+        true,
+        true
+      ],
+      "gain_fraction": [
+        0.9,
+        0.1
+      ],
+      "offset_fraction": [
+        0.9,
+        0.1
+      ],
+      "external_inputs_v": [
+        -1.0,
+        2.0
+      ],
+      "expected_v": [
+        -1.0,
+        2.0,
+        3.8277511961722492,
+        -3.827751196172249,
+        -3.1234555311486605,
+        7.223466627591577,
+        -3.1250484934695466,
+        7.227150595571649
+      ],
+      "measured_v": [
+        -1.0,
+        2.0,
+        3.8277511975179643,
+        -3.827751199284419,
+        -3.1234554389527185,
+        7.22346620286561,
+        -3.125048401226584,
+        7.227150170629071
+      ],
+      "max_error_v": 4.2494257801450885e-07,
+      "ideal_raw_exceeds_nominal_rail": false,
+      "diagnostic_warnings": [
+        "stderr Warning: can't find the initialization file spinit."
+      ],
+      "pass": true
+    }
+  ],
+  "actual_reference_qualified": false,
+  "actual_TL074_qualified": false,
+  "clipping_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

@@ -1,0 +1,76 @@
+{
+  "scope": "pinned_original_audiout_hierarchy_intake_not_certified",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "source_sha256": {
+    "Audiout.kicad_sch": "5c843d20f730b7c98d44407ca9d932149042f52dd38d7cf61064b2c6871cc878",
+    "PanelPower.kicad_sch": "90a5f808e4c9a2f7f2dc0590a8a247b28e335d0f442951ad6b7f312a972dea66",
+    "Audiout.kicad_pcb": "b71b63a3e4d5e6865409f5d456964bfeec818c7697f4cb8ea516b9b4ed999765",
+    "Audiout.kicad_pro": "b4c5120ac94f1716a579c54d83e592896aed8573042f36a91ecd8367433f501b",
+    "README.md": "af605c23fd1ed7cae61ba5cf7753936cb2a0da513e91f640e4e02c515427c044"
+  },
+  "native_dependencies": {
+    "scope": "literal_native_sheet_dependencies_only",
+    "reachable_file_count": 2,
+    "declared_sheet_instances": 2,
+    "source_certified": false
+  },
+  "cad_export_diagnostic": "",
+  "review_XML_sha256": "987085da18574c17edc6efcf84eb6d024e0c79d9131a1a285e15cc0d4b09730c",
+  "literal_unique_contact_inventory": {
+    "components": 58,
+    "nets": 47,
+    "contacts": 199,
+    "declared_unit_contacts": 199,
+    "declared_missing_from_xml": [],
+    "observed_without_unit_declaration": [],
+    "explicitly_excluded_refs": []
+  },
+  "pinless_components": [],
+  "strict_schematic": {
+    "status": "observed",
+    "coverage": {
+      "scope": "hierarchical_declared_contact_coverage_only",
+      "source_sha256": "987085da18574c17edc6efcf84eb6d024e0c79d9131a1a285e15cc0d4b09730c",
+      "sheet_count": 2,
+      "components": 58,
+      "net_count": 47,
+      "cross_instance_net_count": 20,
+      "declared_contact_count": 199,
+      "pinless_component_refs": [],
+      "observed_contact_count": 199,
+      "absent_declared_contacts": [],
+      "all_declared_contacts_represented": true,
+      "source_certified": false,
+      "physical_fidelity": "not_run"
+    }
+  },
+  "strict_board": {
+    "status": "refused",
+    "reason": "Anonymous electrical board pad."
+  },
+  "anonymous_board_pads": [
+    {
+      "reference": "RV1",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV1",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV2",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV2",
+      "type": "thru_hole",
+      "net_declaration": false
+    }
+  ],
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

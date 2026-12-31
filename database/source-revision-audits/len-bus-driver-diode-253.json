@@ -1,0 +1,190 @@
+{
+  "scope": "official_MBR150RLG_polarity_and_typical_forward_graph_only",
+  "pdf_url": "https://www.onsemi.com/download/data-sheet/pdf/mbr150-d.pdf",
+  "pdf_sha256": "a45f34980dfa177514accef9bcf37849079b1c5e502ae2520266a850168a02a1",
+  "datasheet_revision": "MBR150/D June 2025 Rev. 9",
+  "manufacturer_model_index_url": "https://www.onsemi.com/design/technical-documentation?rpn=MBR150&type=models",
+  "manufacturer_index_snapshot_sha256": "9dffc7f36f7af5ced1aef2b108e477b1687d58b337e65e2f9003e2e6b5b95189",
+  "exact_vendor_electrical_model_obtained": false,
+  "index_observation": "static filtered document index, no exact model document retrieved; not proof of nonexistence",
+  "datasheet_style1_pin_functions": {
+    "1": "cathode_band",
+    "2": "anode"
+  },
+  "original_symbol_pin_functions": {
+    "1": "K",
+    "2": "A"
+  },
+  "board": [
+    {
+      "reference": "D1",
+      "manufacturer_part": "MBR150RLG",
+      "schematic_contacts": {
+        "1": "+12V",
+        "2": "Net-(D1-A)"
+      },
+      "board_pads": {
+        "1": {
+          "shape": "rect",
+          "net": "+12V"
+        },
+        "2": {
+          "shape": "oval",
+          "net": "Net-(D1-Pad2)"
+        }
+      },
+      "physical_assembly_verified": false
+    },
+    {
+      "reference": "D2",
+      "manufacturer_part": "MBR150RLG",
+      "schematic_contacts": {
+        "1": "Net-(D2-K)",
+        "2": "-12V"
+      },
+      "board_pads": {
+        "1": {
+          "shape": "rect",
+          "net": "Net-(D2-Pad1)"
+        },
+        "2": {
+          "shape": "oval",
+          "net": "-12V"
+        }
+      },
+      "physical_assembly_verified": false
+    }
+  ],
+  "forward_max_pulse_v_at_a": [
+    [
+      0.1,
+      0.55
+    ],
+    [
+      1.0,
+      0.75
+    ],
+    [
+      3.0,
+      1.0
+    ]
+  ],
+  "typical_graph_temperature_c": 25,
+  "typical_graph_observations": [
+    {
+      "typical_current_a": 0.02,
+      "typical_forward_v": 0.31883879978159646,
+      "graph_reading_interval_v": [
+        0.31128847119303676,
+        0.3262272681582984
+      ],
+      "grid_y_pt": 537.5619506835938
+    },
+    {
+      "typical_current_a": 0.03,
+      "typical_forward_v": 0.32892510137252595,
+      "graph_reading_interval_v": [
+        0.32152788632286944,
+        0.33632894875833674
+      ],
+      "grid_y_pt": 517.6629638671875
+    },
+    {
+      "typical_current_a": 0.05,
+      "typical_forward_v": 0.34829151875685843,
+      "graph_reading_interval_v": [
+        0.3404402374395141,
+        0.3559949963155076
+      ],
+      "grid_y_pt": 490.2799072265625
+    },
+    {
+      "typical_current_a": 0.07,
+      "typical_forward_v": 0.36497160243269167,
+      "graph_reading_interval_v": [
+        0.3571015964698707,
+        0.37277555992015543
+      ],
+      "grid_y_pt": 471.68701171875
+    },
+    {
+      "typical_current_a": 0.1,
+      "typical_forward_v": 0.38577884828757175,
+      "graph_reading_interval_v": [
+        0.3779403529430059,
+        0.39373473961080774
+      ],
+      "grid_y_pt": 450.48089599609375
+    },
+    {
+      "typical_current_a": 0.2,
+      "typical_forward_v": 0.4333744966608047,
+      "graph_reading_interval_v": [
+        0.4249630304177695,
+        0.44189561025241086
+      ],
+      "grid_y_pt": 415.616943359375
+    },
+    {
+      "typical_current_a": 0.3,
+      "typical_forward_v": 0.47429179127961,
+      "graph_reading_interval_v": [
+        0.4655556663737184,
+        0.4831616653605807
+      ],
+      "grid_y_pt": 393.221923828125
+    },
+    {
+      "typical_current_a": 0.5,
+      "typical_forward_v": 0.5298590175803739,
+      "graph_reading_interval_v": [
+        0.5204403814185453,
+        0.5391879377931103
+      ],
+      "grid_y_pt": 367.1429138183594
+    },
+    {
+      "typical_current_a": 0.7,
+      "typical_forward_v": 0.5814452067899345,
+      "graph_reading_interval_v": [
+        0.5717655855072334,
+        0.5913326320737031
+      ],
+      "grid_y_pt": 348.4349365234375
+    },
+    {
+      "typical_current_a": 1.0,
+      "typical_forward_v": 0.6426741403226699,
+      "graph_reading_interval_v": [
+        0.6326854065210036,
+        0.652677342918077
+      ],
+      "grid_y_pt": 328.534912109375
+    },
+    {
+      "typical_current_a": 2.0,
+      "typical_forward_v": 0.7857443255394081,
+      "graph_reading_interval_v": [
+        0.7739208204786461,
+        0.797492432540545
+      ],
+      "grid_y_pt": 291.1759948730469
+    },
+    {
+      "typical_current_a": 3.0,
+      "typical_forward_v": 0.8989047720516015,
+      "graph_reading_interval_v": [
+        0.8856008442122634,
+        0.9119983050053719
+      ],
+      "grid_y_pt": 271.2760009765625
+    }
+  ],
+  "minimum_labeled_graph_current_a": 0.02,
+  "below_minimum_graph_extrapolated": false,
+  "interval_scope": "graph reading uncertainty only, not device tolerance",
+  "actual_diode_model_qualified": false,
+  "actual_power_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

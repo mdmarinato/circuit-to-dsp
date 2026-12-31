@@ -1,0 +1,617 @@
+{
+  "scope": "source_revision_component_and_contact_ledger_only",
+  "counts": {
+    "scope": "hierarchical_declared_contact_coverage_only",
+    "source_sha256": "26842beb5e05c0ee33eae576c6571a7fac97df38992c80bb180bb2bc7f909e49",
+    "sheet_count": 2,
+    "components": 52,
+    "net_count": 31,
+    "cross_instance_net_count": 15,
+    "declared_contact_count": 176,
+    "pinless_component_refs": [
+      "A1"
+    ],
+    "observed_contact_count": 176,
+    "absent_declared_contacts": [],
+    "all_declared_contacts_represented": true,
+    "source_certified": false,
+    "physical_fidelity": "not_run"
+  },
+  "component_groups": {
+    "signal_partial": 33,
+    "indicator_unmodeled": 5,
+    "power_and_cable_unmodeled": 12,
+    "mating_connectors_logical_only": 2
+  },
+  "ledger": [
+    {
+      "ref": "C1",
+      "value": "5P6",
+      "scope": "signal_partial",
+      "contacts": {
+        "2": "Net-(C1-Pad2)",
+        "1": "Net-(U2A--)"
+      }
+    },
+    {
+      "ref": "C2",
+      "value": "5P6",
+      "scope": "signal_partial",
+      "contacts": {
+        "2": "Net-(C2-Pad2)",
+        "1": "Net-(U2B--)"
+      }
+    },
+    {
+      "ref": "R1",
+      "value": "1M",
+      "scope": "signal_partial",
+      "contacts": {
+        "2": "GND",
+        "1": "IN-1-1"
+      }
+    },
+    {
+      "ref": "R2",
+      "value": "1M",
+      "scope": "signal_partial",
+      "contacts": {
+        "2": "GND",
+        "1": "IN-1-2"
+      }
+    },
+    {
+      "ref": "R3",
+      "value": "1M",
+      "scope": "signal_partial",
+      "contacts": {
+        "2": "GND",
+        "1": "IN-1-3"
+      }
+    },
+    {
+      "ref": "R4",
+      "value": "10K",
+      "scope": "signal_partial",
+      "contacts": {
+        "2": "Net-(U1C--)",
+        "1": "Net-(U1D--)"
+      }
+    },
+    {
+      "ref": "R5",
+      "value": "10K",
+      "scope": "signal_partial",
+      "contacts": {
+        "1": "Net-(U1A--)",
+        "2": "Net-(U1C--)"
+      }
+    },
+    {
+      "ref": "R6",
+      "value": "10K",
+      "scope": "signal_partial",
+      "contacts": {
+        "1": "Net-(U1B--)",
+        "2": "Net-(U1C--)"
+      }
+    },
+    {
+      "ref": "R7",
+      "value": "10K",
+      "scope": "signal_partial",
+      "contacts": {
+        "2": "Net-(R7-Pad2)",
+        "1": "Net-(U1C--)"
+      }
+    },
+    {
+      "ref": "R8",
+      "value": "10K",
+      "scope": "signal_partial",
+      "contacts": {
+        "1": "Net-(R7-Pad2)",
+        "2": "Net-(U2A--)"
+      }
+    },
+    {
+      "ref": "R9",
+      "value": "10K",
+      "scope": "signal_partial",
+      "contacts": {
+        "1": "Net-(U2A--)",
+        "2": "OUT-1"
+      }
+    },
+    {
+      "ref": "R10",
+      "value": "270R",
+      "scope": "signal_partial",
+      "contacts": {
+        "1": "Net-(C1-Pad2)",
+        "2": "OUT-1"
+      }
+    },
+    {
+      "ref": "R11",
+      "value": "1M",
+      "scope": "signal_partial",
+      "contacts": {
+        "2": "GND",
+        "1": "IN-2-1"
+      }
+    },
+    {
+      "ref": "R12",
+      "value": "1M",
+      "scope": "signal_partial",
+      "contacts": {
+        "2": "GND",
+        "1": "IN-2-2"
+      }
+    },
+    {
+      "ref": "R13",
+      "value": "1M",
+      "scope": "signal_partial",
+      "contacts": {
+        "2": "GND",
+        "1": "IN-2-3"
+      }
+    },
+    {
+      "ref": "R14",
+      "value": "10K",
+      "scope": "signal_partial",
+      "contacts": {
+        "1": "Net-(U4B--)",
+        "2": "Net-(U4C--)"
+      }
+    },
+    {
+      "ref": "R15",
+      "value": "10K",
+      "scope": "signal_partial",
+      "contacts": {
+        "1": "Net-(U4A--)",
+        "2": "Net-(U4C--)"
+      }
+    },
+    {
+      "ref": "R16",
+      "value": "10K",
+      "scope": "signal_partial",
+      "contacts": {
+        "2": "Net-(U4C--)",
+        "1": "Net-(U4D--)"
+      }
+    },
+    {
+      "ref": "R17",
+      "value": "10K",
+      "scope": "signal_partial",
+      "contacts": {
+        "2": "Net-(R17-Pad2)",
+        "1": "Net-(U4C--)"
+      }
+    },
+    {
+      "ref": "R18",
+      "value": "10K",
+      "scope": "signal_partial",
+      "contacts": {
+        "1": "Net-(R17-Pad2)",
+        "2": "Net-(U2B--)"
+      }
+    },
+    {
+      "ref": "R19",
+      "value": "10K",
+      "scope": "signal_partial",
+      "contacts": {
+        "1": "Net-(U2B--)",
+        "2": "OUT-2"
+      }
+    },
+    {
+      "ref": "R20",
+      "value": "270R",
+      "scope": "signal_partial",
+      "contacts": {
+        "1": "Net-(C2-Pad2)",
+        "2": "OUT-2"
+      }
+    },
+    {
+      "ref": "R21",
+      "value": "1K",
+      "scope": "indicator_unmodeled",
+      "contacts": {
+        "2": "GND",
+        "1": "LED-1-2"
+      }
+    },
+    {
+      "ref": "R22",
+      "value": "1K",
+      "scope": "indicator_unmodeled",
+      "contacts": {
+        "2": "GND",
+        "1": "LED-2-2"
+      }
+    },
+    {
+      "ref": "U1",
+      "value": "TL074",
+      "scope": "signal_partial",
+      "contacts": {
+        "4": "+12V",
+        "11": "-12V",
+        "10": "GND",
+        "12": "IN-1-1",
+        "3": "IN-1-2",
+        "5": "IN-1-3",
+        "8": "Net-(R7-Pad2)",
+        "1": "Net-(U1A--)",
+        "2": "Net-(U1A--)",
+        "6": "Net-(U1B--)",
+        "7": "Net-(U1B--)",
+        "9": "Net-(U1C--)",
+        "13": "Net-(U1D--)",
+        "14": "Net-(U1D--)"
+      }
+    },
+    {
+      "ref": "U2",
+      "value": "TL072",
+      "scope": "signal_partial",
+      "contacts": {
+        "8": "+12V",
+        "4": "-12V",
+        "3": "GND",
+        "5": "GND",
+        "1": "Net-(C1-Pad2)",
+        "7": "Net-(C2-Pad2)",
+        "2": "Net-(U2A--)",
+        "6": "Net-(U2B--)"
+      }
+    },
+    {
+      "ref": "U3",
+      "value": "TL072",
+      "scope": "indicator_unmodeled",
+      "contacts": {
+        "8": "+12V",
+        "4": "-12V",
+        "1": "LED-1-1",
+        "2": "LED-1-2",
+        "7": "LED-2-1",
+        "6": "LED-2-2",
+        "3": "OUT-1",
+        "5": "OUT-2"
+      }
+    },
+    {
+      "ref": "U4",
+      "value": "TL074",
+      "scope": "signal_partial",
+      "contacts": {
+        "4": "+12V",
+        "11": "-12V",
+        "10": "GND",
+        "5": "IN-2-1",
+        "3": "IN-2-2",
+        "12": "IN-2-3",
+        "8": "Net-(R17-Pad2)",
+        "1": "Net-(U4A--)",
+        "2": "Net-(U4A--)",
+        "6": "Net-(U4B--)",
+        "7": "Net-(U4B--)",
+        "9": "Net-(U4C--)",
+        "13": "Net-(U4D--)",
+        "14": "Net-(U4D--)"
+      }
+    },
+    {
+      "ref": "A1",
+      "value": "Cable_Eurorack_10",
+      "scope": "power_and_cable_unmodeled",
+      "contacts": {}
+    },
+    {
+      "ref": "C3",
+      "value": "10U",
+      "scope": "power_and_cable_unmodeled",
+      "contacts": {
+        "1": "+12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C4",
+      "value": "10U",
+      "scope": "power_and_cable_unmodeled",
+      "contacts": {
+        "2": "-12V",
+        "1": "GND"
+      }
+    },
+    {
+      "ref": "C5",
+      "value": "100N",
+      "scope": "power_and_cable_unmodeled",
+      "contacts": {
+        "1": "+12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C6",
+      "value": "100N",
+      "scope": "power_and_cable_unmodeled",
+      "contacts": {
+        "2": "-12V",
+        "1": "GND"
+      }
+    },
+    {
+      "ref": "C7",
+      "value": "100N",
+      "scope": "power_and_cable_unmodeled",
+      "contacts": {
+        "1": "+12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C8",
+      "value": "100N",
+      "scope": "power_and_cable_unmodeled",
+      "contacts": {
+        "2": "-12V",
+        "1": "GND"
+      }
+    },
+    {
+      "ref": "C9",
+      "value": "100N",
+      "scope": "power_and_cable_unmodeled",
+      "contacts": {
+        "1": "+12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C10",
+      "value": "100N",
+      "scope": "power_and_cable_unmodeled",
+      "contacts": {
+        "2": "-12V",
+        "1": "GND"
+      }
+    },
+    {
+      "ref": "C11",
+      "value": "100N",
+      "scope": "power_and_cable_unmodeled",
+      "contacts": {
+        "1": "+12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C12",
+      "value": "100N",
+      "scope": "power_and_cable_unmodeled",
+      "contacts": {
+        "2": "-12V",
+        "1": "GND"
+      }
+    },
+    {
+      "ref": "D1",
+      "value": "LED_Bidi",
+      "scope": "indicator_unmodeled",
+      "contacts": {
+        "2": "LED-1-1",
+        "1": "LED-1-2"
+      }
+    },
+    {
+      "ref": "D2",
+      "value": "LED_Bidi",
+      "scope": "indicator_unmodeled",
+      "contacts": {
+        "2": "LED-2-1",
+        "1": "LED-2-2"
+      }
+    },
+    {
+      "ref": "J1",
+      "value": "WQP-PJ398",
+      "scope": "signal_partial",
+      "contacts": {
+        "S": "GND",
+        "TN": "GND",
+        "T": "IN-1-1"
+      }
+    },
+    {
+      "ref": "J2",
+      "value": "WQP-PJ398",
+      "scope": "signal_partial",
+      "contacts": {
+        "S": "GND",
+        "TN": "GND",
+        "T": "IN-1-2"
+      }
+    },
+    {
+      "ref": "J3",
+      "value": "WQP-PJ398",
+      "scope": "signal_partial",
+      "contacts": {
+        "S": "GND",
+        "TN": "GND",
+        "T": "IN-1-3"
+      }
+    },
+    {
+      "ref": "J4",
+      "value": "WQP-PJ398",
+      "scope": "signal_partial",
+      "contacts": {
+        "S": "GND",
+        "T": "OUT-1",
+        "TN": "unconnected-(J4-PadTN)"
+      }
+    },
+    {
+      "ref": "J5",
+      "value": "WQP-PJ398",
+      "scope": "signal_partial",
+      "contacts": {
+        "S": "GND",
+        "TN": "GND",
+        "T": "IN-2-1"
+      }
+    },
+    {
+      "ref": "J6",
+      "value": "WQP-PJ398",
+      "scope": "signal_partial",
+      "contacts": {
+        "S": "GND",
+        "TN": "GND",
+        "T": "IN-2-2"
+      }
+    },
+    {
+      "ref": "J7",
+      "value": "WQP-PJ398",
+      "scope": "signal_partial",
+      "contacts": {
+        "S": "GND",
+        "TN": "GND",
+        "T": "IN-2-3"
+      }
+    },
+    {
+      "ref": "J8",
+      "value": "WQP-PJ398",
+      "scope": "signal_partial",
+      "contacts": {
+        "S": "GND",
+        "T": "OUT-2",
+        "TN": "unconnected-(J8-PadTN)"
+      }
+    },
+    {
+      "ref": "J9",
+      "value": "Conn_Eurorack_10",
+      "scope": "power_and_cable_unmodeled",
+      "contacts": {
+        "10": "+12V",
+        "9": "+12V",
+        "1": "-12V",
+        "2": "-12V",
+        "3": "GND",
+        "4": "GND",
+        "5": "GND",
+        "6": "GND",
+        "7": "GND",
+        "8": "GND"
+      }
+    },
+    {
+      "ref": "J10",
+      "value": "Conn_Front",
+      "scope": "mating_connectors_logical_only",
+      "contacts": {
+        "13": "GND",
+        "1": "IN-1-1",
+        "2": "IN-1-2",
+        "3": "IN-1-3",
+        "9": "IN-2-1",
+        "8": "IN-2-2",
+        "7": "IN-2-3",
+        "6": "LED-1-1",
+        "5": "LED-1-2",
+        "12": "LED-2-1",
+        "11": "LED-2-2",
+        "4": "OUT-1",
+        "10": "OUT-2"
+      }
+    },
+    {
+      "ref": "J11",
+      "value": "Conn_Back",
+      "scope": "mating_connectors_logical_only",
+      "contacts": {
+        "13": "GND",
+        "1": "IN-1-1",
+        "2": "IN-1-2",
+        "3": "IN-1-3",
+        "9": "IN-2-1",
+        "8": "IN-2-2",
+        "7": "IN-2-3",
+        "6": "LED-1-1",
+        "5": "LED-1-2",
+        "12": "LED-2-1",
+        "11": "LED-2-2",
+        "4": "OUT-1",
+        "10": "OUT-2"
+      }
+    }
+  ],
+  "mating_pin_pairs": 13,
+  "unconnected_output_jack_contacts": [
+    "J4.TN",
+    "J8.TN"
+  ],
+  "pinless_original_components": [
+    "A1"
+  ],
+  "complete_declared_component_ledger": true,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run",
+  "negative_controls": [
+    {
+      "control": "indicator_feedback",
+      "refused": true,
+      "reason": "Indicator signal pickup or topology differs."
+    },
+    {
+      "control": "connector_mating",
+      "refused": true,
+      "reason": "Mating connectors differ."
+    },
+    {
+      "control": "power_header",
+      "refused": true,
+      "reason": "Power header differs."
+    }
+  ],
+  "led_datasheet": {
+    "part": "WP937GYW",
+    "manufacturer": "Kingbright",
+    "revision": "V.11B",
+    "date": "2019-06-15",
+    "url": "https://www.kingbrightusa.com/images/catalog/spec/wp937gyw.pdf",
+    "sha256": "e76a674b2a250e80b18253ae57cb58bedd2bc67cdc4d8ad1202a2c9678a67c90",
+    "observed_typical_forward_v_at_20mA_25C": {
+      "green": 2.2,
+      "yellow": 2.1
+    },
+    "observed_max_forward_v_at_20mA_25C": {
+      "green": 2.5,
+      "yellow": 2.5
+    },
+    "observed_typical_capacitance_pF": {
+      "green": 15,
+      "yellow": 20
+    },
+    "manufacturer_SPICE_model_available_in_reviewed_document": false,
+    "LED_behavior_qualified": false
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "scope": "manufacturer_typical_forward_graph_selected_factual_points_only",
+  "part": "WP937GYW",
+  "manufacturer": "Kingbright",
+  "url": "https://www.kingbrightusa.com/images/catalog/spec/wp937gyw.pdf",
+  "sha256": "e76a674b2a250e80b18253ae57cb58bedd2bc67cdc4d8ad1202a2c9678a67c90",
+  "revision": "V.11B",
+  "graph_page": 3,
+  "polarity_page": 1,
+  "curves": {
+    "green": {
+      "anode_pin": 2,
+      "cathode_pin": 1,
+      "temperature_c": 25,
+      "axis_voltage_v": [
+        1.7,
+        1.9,
+        2.1,
+        2.3,
+        2.5,
+        2.7
+      ],
+      "axis_current_mA": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50
+      ],
+      "curve_stroke_pt": 0.9559999704360962,
+      "axis_stroke_pt": 0.4779999852180481,
+      "reading_margin_pt": 0.7169999778270721,
+      "table_typical_v_at_20mA": 2.2,
+      "sampled_points": [
+        {
+          "current_mA": 2,
+          "typical_graph_v": 1.873,
+          "graphical_reading_interval_v": [
+            1.851,
+            1.892
+          ]
+        },
+        {
+          "current_mA": 5,
+          "typical_graph_v": 1.942,
+          "graphical_reading_interval_v": [
+            1.926,
+            1.957
+          ]
+        },
+        {
+          "current_mA": 10,
+          "typical_graph_v": 2.03,
+          "graphical_reading_interval_v": [
+            2.015,
+            2.045
+          ]
+        },
+        {
+          "current_mA": 15,
+          "typical_graph_v": 2.117,
+          "graphical_reading_interval_v": [
+            2.103,
+            2.132
+          ]
+        },
+        {
+          "current_mA": 20,
+          "typical_graph_v": 2.203,
+          "graphical_reading_interval_v": [
+            2.188,
+            2.216
+          ]
+        },
+        {
+          "current_mA": 24,
+          "typical_graph_v": 2.265,
+          "graphical_reading_interval_v": [
+            2.25,
+            2.28
+          ]
+        }
+      ],
+      "graph_origin": "manufacturer PDF page 3 vector chart; polarity visually reviewed page 1"
+    },
+    "yellow": {
+      "anode_pin": 1,
+      "cathode_pin": 2,
+      "temperature_c": 25,
+      "axis_voltage_v": [
+        1.5,
+        1.7,
+        1.9,
+        2.1,
+        2.3,
+        2.5
+      ],
+      "axis_current_mA": [
+        0,
+        10,
+        20,
+        30,
+        40,
+        50
+      ],
+      "curve_stroke_pt": 0.9559999704360962,
+      "axis_stroke_pt": 0.4779999852180481,
+      "reading_margin_pt": 0.7169999778270721,
+      "table_typical_v_at_20mA": 2.1,
+      "sampled_points": [
+        {
+          "current_mA": 2,
+          "typical_graph_v": 1.854,
+          "graphical_reading_interval_v": [
+            1.835,
+            1.873
+          ]
+        },
+        {
+          "current_mA": 5,
+          "typical_graph_v": 1.922,
+          "graphical_reading_interval_v": [
+            1.907,
+            1.937
+          ]
+        },
+        {
+          "current_mA": 10,
+          "typical_graph_v": 2.003,
+          "graphical_reading_interval_v": [
+            1.99,
+            2.016
+          ]
+        },
+        {
+          "current_mA": 15,
+          "typical_graph_v": 2.061,
+          "graphical_reading_interval_v": [
+            2.049,
+            2.072
+          ]
+        },
+        {
+          "current_mA": 20,
+          "typical_graph_v": 2.105,
+          "graphical_reading_interval_v": [
+            2.093,
+            2.116
+          ]
+        },
+        {
+          "current_mA": 25,
+          "typical_graph_v": 2.148,
+          "graphical_reading_interval_v": [
+            2.137,
+            2.159
+          ]
+        },
+        {
+          "current_mA": 28,
+          "typical_graph_v": 2.174,
+          "graphical_reading_interval_v": [
+            2.162,
+            2.185
+          ]
+        }
+      ],
+      "graph_origin": "manufacturer PDF page 3 vector chart; polarity visually reviewed page 1"
+    }
+  },
+  "vendor_spice_model_verified": false,
+  "reverse_current_verified": false,
+  "dynamic_capacitance_verified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

@@ -10,7 +10,14 @@ module.exports=async function checkMusic(browser, url) {
   try {
     await page.goto(url+"/");
     await require("./check_groove.cjs")(page);
-    await page.click("#perform");
+    await page.evaluate(()=>{
+      window.unrequestedCapture=0;
+      navigator.mediaDevices.getUserMedia=async()=>{unrequestedCapture++;throw new DOMException("Unexpected capture","NotAllowedError");};
+    });
+    await page.click("#probe-mic-aux");
+    assert.equal(await page.inputValue("#music-mode"),"line");
+    assert.ok(await page.isVisible("#music-line-row"));
+    assert.equal(await page.evaluate(()=>unrequestedCapture),0,"Opening Mic/AUX must never capture automatically");
     assert.ok(await page.isDisabled("#freeze-traces"));
     for(const id of ["trace-a","trace-b","music-trace-a","music-trace-b"])
       assert.equal(await page.locator("#"+id).count(),1,"Comparison and music need separate canvases");
@@ -18,6 +25,16 @@ module.exports=async function checkMusic(browser, url) {
       await page.click("#music-start");
       await page.waitForFunction(()=>!document.querySelector("#music-record").disabled);
     }
+    await page.selectOption("#music-mode","test");
+    assert.ok(await page.isVisible("#music-test-row"));
+    await page.selectOption("#music-test-signal","multitone");
+    await start();
+    await page.waitForFunction(()=>parseFloat(document.getElementById("peak-a").textContent)>-60);
+    await page.selectOption("#music-test-signal","sweep");
+    assert.ok(await page.isDisabled("#music-record"));
+    await page.selectOption("#music-mode","riff");
+    assert.ok(await page.isHidden("#music-test-row"));
+    assert.equal(await page.evaluate(()=>unrequestedCapture),0,"Local test signals must never capture input");
     await page.selectOption("#drums","off");
     await page.selectOption("#part","drums");
     assert.equal(await page.inputValue("#drums"),"break");
@@ -276,7 +293,14 @@ async function checkMicrophone(page,start) {
     tone.connect(source);
     tone.start();
     window.requests=0;
-    navigator.mediaDevices.getUserMedia=async()=>{
+    window.inputRequests=[];
+    navigator.mediaDevices.enumerateDevices=async()=>[
+      {kind:'audioinput',deviceId:'mic-test',label:'Test microphone'},
+      {kind:'audioinput',deviceId:'aux-test',label:'Test USB line input'},
+      {kind:'audiooutput',deviceId:'ignore-speaker',label:'Speaker'}
+    ];
+    navigator.mediaDevices.getUserMedia=async constraints=>{
+      inputRequests.push(constraints);
       if (++requests===1) throw new DOMException("Blocked","NotAllowedError");
       const stream=source.stream.clone();
       if (requests===2) {
@@ -292,9 +316,14 @@ async function checkMicrophone(page,start) {
   await page.selectOption("#music-mode","line");
   assert.equal(await page.evaluate(()=>portMock.onmidimessage),null);
   assert.equal(await page.evaluate(()=>requests),0);
+  await page.waitForFunction(()=>document.querySelector('#audio-input-device option[value="aux-test"]'));
+  assert.deepEqual(await page.locator('#audio-input-device option').evaluateAll(nodes=>nodes.map(n=>n.value)),['','mic-test','aux-test']);
+  await page.selectOption('#audio-input-device','aux-test');
+  assert.equal(await page.evaluate(()=>requests),0);
   assert.ok(await monitor.isDisabled());
   await enable.press("Enter");
   await page.waitForFunction(()=>document.getElementById("music-status").textContent.includes("access denied"));
+  assert.deepEqual(await page.evaluate(()=>inputRequests[0].audio.deviceId),{exact:'aux-test'});
   assert.ok(await page.isDisabled("#music-record"));
   await enable.click();
   await page.waitForFunction(()=>window.grant!==undefined);
@@ -336,6 +365,14 @@ async function checkMicrophone(page,start) {
   assert.ok(await page.isDisabled("#music-record"));
   assert.equal(await page.evaluate(()=>trackMock.readyState),"ended");
   await start();
+  const requestsBeforeChange=await page.evaluate(()=>requests);
+  await page.selectOption('#audio-input-device','mic-test');
+  assert.equal(await page.evaluate(()=>trackMock.readyState),"ended");
+  assert.equal(await page.evaluate(()=>requests),requestsBeforeChange,"Selecting another input must not capture automatically");
+  assert.ok(await monitor.isDisabled());
+  await start();
+  assert.deepEqual(await page.evaluate(()=>inputRequests.at(-1).audio.deviceId),{exact:'mic-test'});
+  assert.ok(!await monitor.isChecked());
   await page.click("#music-close");
   assert.equal(await page.evaluate(()=>trackMock.readyState),"ended");
   await page.evaluate(()=>testAudio.close());

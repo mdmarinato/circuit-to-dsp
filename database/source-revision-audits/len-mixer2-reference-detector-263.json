@@ -1,0 +1,313 @@
+{
+  "scope": "unloaded_reference_divider_actual_DC_and_bounded_family_typical_detector_equation_only",
+  "source_resistors_ohm": [
+    75000.0,
+    11000.0,
+    36000.0,
+    200.0
+  ],
+  "detector_resistor_ohm": 100000.0,
+  "graph_current_domain_a": [
+    1e-06,
+    9.999999999999999e-05
+  ],
+  "divider": [
+    {
+      "rail_v": 12,
+      "expected_nodes_v": {
+        "vref5": 4.635024549918167,
+        "vref4": 3.5548281505728316,
+        "vreflo": 0.019639934533551555
+      },
+      "observed": {
+        "status": "observed",
+        "values": {
+          "vref5": 4.635024549918167,
+          "vref4": 3.554828150572831,
+          "vreflo": 0.01963993453355156,
+          "vp#branch": -9.819967266775777e-05
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "max_node_error_v": 4.440892098500626e-16,
+      "pass_divider": true,
+      "reference_crossing_equations": [
+        {
+          "reference": "vref5",
+          "reference_v": 4.635024549918167,
+          "required_current_a": 4.635024549918167e-05,
+          "status": "bounded_graph_equation",
+          "raw_voltage_interval_v": [
+            5.094786521572976,
+            5.102915975792255
+          ]
+        },
+        {
+          "reference": "vref4",
+          "reference_v": 3.554828150572831,
+          "required_current_a": 3.5548281505728314e-05,
+          "status": "bounded_graph_equation",
+          "raw_voltage_interval_v": [
+            4.001397621045036,
+            4.009527075264315
+          ]
+        },
+        {
+          "reference": "vreflo",
+          "reference_v": 0.01963993453355156,
+          "required_current_a": 1.963993453355156e-07,
+          "status": "outside_graph"
+        }
+      ]
+    },
+    {
+      "rail_v": 15,
+      "expected_nodes_v": {
+        "vref5": 5.7937806873977085,
+        "vref4": 4.443535188216039,
+        "vreflo": 0.024549918166939442
+      },
+      "observed": {
+        "status": "observed",
+        "values": {
+          "vref5": 5.793780687397709,
+          "vref4": 4.44353518821604,
+          "vreflo": 0.02454991816693945,
+          "vp#branch": -0.0001227495908346972
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "max_node_error_v": 8.881784197001252e-16,
+      "pass_divider": true,
+      "reference_crossing_equations": [
+        {
+          "reference": "vref5",
+          "reference_v": 5.793780687397709,
+          "required_current_a": 5.7937806873977095e-05,
+          "status": "bounded_graph_equation",
+          "raw_voltage_interval_v": [
+            6.264637403713723,
+            6.272454203341655
+          ]
+        },
+        {
+          "reference": "vref4",
+          "reference_v": 4.44353518821604,
+          "required_current_a": 4.44353518821604e-05,
+          "status": "bounded_graph_equation",
+          "raw_voltage_interval_v": [
+            4.901199403349449,
+            4.909328857568728
+          ]
+        },
+        {
+          "reference": "vreflo",
+          "reference_v": 0.02454991816693945,
+          "required_current_a": 2.454991816693945e-07,
+          "status": "outside_graph"
+        }
+      ]
+    }
+  ],
+  "detector": [
+    {
+      "raw_drive_v": -5.0,
+      "status": "outside_graph",
+      "solutions": null
+    },
+    {
+      "raw_drive_v": 0.0,
+      "status": "outside_graph",
+      "solutions": null
+    },
+    {
+      "raw_drive_v": 0.25,
+      "status": "outside_graph",
+      "solutions": null
+    },
+    {
+      "raw_drive_v": 0.5,
+      "status": "bounded_graph_equation",
+      "solutions": {
+        "lower": {
+          "current_a": 1.9718685956199606e-06,
+          "forward_v": 0.30281314043800395,
+          "detector_v": 0.19718685956199605,
+          "kvl_error_v": 0.0
+        },
+        "typical": {
+          "current_a": 1.9397000242202933e-06,
+          "forward_v": 0.30602999757797067,
+          "detector_v": 0.19397000242202933,
+          "kvl_error_v": 0.0
+        },
+        "upper": {
+          "current_a": 1.9074015138541883e-06,
+          "forward_v": 0.3092598486145811,
+          "detector_v": 0.19074015138541883,
+          "kvl_error_v": 5.551115123125783e-17
+        }
+      }
+    },
+    {
+      "raw_drive_v": 1.0,
+      "status": "bounded_graph_equation",
+      "solutions": {
+        "lower": {
+          "current_a": 6.38775701995826e-06,
+          "forward_v": 0.36122429800417394,
+          "detector_v": 0.638775701995826,
+          "kvl_error_v": 0.0
+        },
+        "typical": {
+          "current_a": 6.350053187323374e-06,
+          "forward_v": 0.3649946812676623,
+          "detector_v": 0.6350053187323375,
+          "kvl_error_v": 2.220446049250313e-16
+        },
+        "upper": {
+          "current_a": 6.312365603794021e-06,
+          "forward_v": 0.3687634396205979,
+          "detector_v": 0.6312365603794021,
+          "kvl_error_v": 0.0
+        }
+      }
+    },
+    {
+      "raw_drive_v": 2.0,
+      "status": "bounded_graph_equation",
+      "solutions": {
+        "lower": {
+          "current_a": 1.5933300318494714e-05,
+          "forward_v": 0.4066699681505282,
+          "detector_v": 1.5933300318494714,
+          "kvl_error_v": 4.440892098500626e-16
+        },
+        "typical": {
+          "current_a": 1.5893884548973996e-05,
+          "forward_v": 0.4106115451025999,
+          "detector_v": 1.5893884548973995,
+          "kvl_error_v": 6.661338147750939e-16
+        },
+        "upper": {
+          "current_a": 1.5854471744310452e-05,
+          "forward_v": 0.41455282556895434,
+          "detector_v": 1.5854471744310452,
+          "kvl_error_v": 4.440892098500626e-16
+        }
+      }
+    },
+    {
+      "raw_drive_v": 4.0,
+      "status": "bounded_graph_equation",
+      "solutions": {
+        "lower": {
+          "current_a": 3.5534498116394664e-05,
+          "forward_v": 0.44655018836053273,
+          "detector_v": 3.5534498116394664,
+          "kvl_error_v": 8.881784197001252e-16
+        },
+        "typical": {
+          "current_a": 3.5494412050003e-05,
+          "forward_v": 0.4505587949996993,
+          "detector_v": 3.5494412050003,
+          "kvl_error_v": 4.440892098500626e-16
+        },
+        "upper": {
+          "current_a": 3.5454326609002935e-05,
+          "forward_v": 0.45456733909970704,
+          "detector_v": 3.5454326609002935,
+          "kvl_error_v": 4.440892098500626e-16
+        }
+      }
+    },
+    {
+      "raw_drive_v": 6.0,
+      "status": "bounded_graph_equation",
+      "solutions": {
+        "lower": {
+          "current_a": 5.5314470987473854e-05,
+          "forward_v": 0.4685529012526144,
+          "detector_v": 5.531447098747385,
+          "kvl_error_v": 0.0
+        },
+        "typical": {
+          "current_a": 5.527418595612967e-05,
+          "forward_v": 0.47258140438703244,
+          "detector_v": 5.527418595612967,
+          "kvl_error_v": 8.881784197001252e-16
+        },
+        "upper": {
+          "current_a": 5.52359955640899e-05,
+          "forward_v": 0.47640044359100886,
+          "detector_v": 5.52359955640899,
+          "kvl_error_v": 8.881784197001252e-16
+        }
+      }
+    },
+    {
+      "raw_drive_v": 8.0,
+      "status": "bounded_graph_equation",
+      "solutions": {
+        "lower": {
+          "current_a": 7.516202308229143e-05,
+          "forward_v": 0.48379769177085696,
+          "detector_v": 7.516202308229143,
+          "kvl_error_v": 0.0
+        },
+        "typical": {
+          "current_a": 7.512164300008462e-05,
+          "forward_v": 0.4878356999915376,
+          "detector_v": 7.512164300008462,
+          "kvl_error_v": 8.881784197001252e-16
+        },
+        "upper": {
+          "current_a": 7.508983522675665e-05,
+          "forward_v": 0.49101647732433285,
+          "detector_v": 7.508983522675665,
+          "kvl_error_v": 1.7763568394002505e-15
+        }
+      }
+    },
+    {
+      "raw_drive_v": 10.0,
+      "status": "bounded_graph_equation",
+      "solutions": {
+        "lower": {
+          "current_a": 9.504532586622383e-05,
+          "forward_v": 0.49546741337761674,
+          "detector_v": 9.504532586622382,
+          "kvl_error_v": 1.7763568394002505e-15
+        },
+        "typical": {
+          "current_a": 9.500489016779149e-05,
+          "forward_v": 0.49951098322084864,
+          "detector_v": 9.500489016779149,
+          "kvl_error_v": 3.552713678800501e-15
+        },
+        "upper": {
+          "current_a": 9.497799818058227e-05,
+          "forward_v": 0.5022001819417724,
+          "detector_v": 9.497799818058226,
+          "kvl_error_v": 1.7763568394002505e-15
+        }
+      }
+    },
+    {
+      "raw_drive_v": 11.0,
+      "status": "outside_graph",
+      "solutions": null
+    }
+  ],
+  "interpolation": "linear voltage against log current, graph reading interval only",
+  "actual_diode_qualified": false,
+  "actual_comparator_threshold_qualified": false,
+  "actual_indicator_qualified": false,
+  "actual_power_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

@@ -40,6 +40,16 @@ class NativePCBPairTest(TestCase):
         self.assertFalse(r["declared_facts_match"])
         self.assertEqual(r["differences"]["schematic_contacts_without_explicit_unit_declarations"],[["R1","1"]])
 
+    def test_net_label_rename_does_not_hide_connectivity_change(self):
+        renamed=compare_schematic_pcb(XML,PCB.replace(b'"IN"',b'"INPUT"'))
+        self.assertFalse(renamed["declared_facts_match"])
+        self.assertTrue(renamed["connectivity_partition_match"])
+        self.assertEqual(len(renamed["partition_differences"]["renamed_unchanged_partitions"]),1)
+        joined=compare_schematic_pcb(XML,PCB.replace(b'(pad "1" thru_hole (net 1 "IN"))',
+                                                    b'(pad "1" thru_hole (net 2 "GND"))'))
+        self.assertFalse(joined["connectivity_partition_match"])
+        self.assertFalse(joined["source_certified"])
+
     def test_conflicting_net_code_and_duplicate_pad(self):
         for mutation in (
             PCB.replace(b'(pad "1" thru_hole (net 1 "IN"))',b'(pad "1" thru_hole (net 2 "IN"))'),

@@ -1,0 +1,689 @@
+{
+  "scope": "original_audiout_complete_declared_contact_ledger_only",
+  "coverage": {
+    "scope": "hierarchical_declared_contact_coverage_only",
+    "source_sha256": "f028d10ee8ebf26cb4737a2b1054c365021f4fc40712ebf1d892f1ff7dbf572e",
+    "sheet_count": 2,
+    "components": 58,
+    "net_count": 47,
+    "cross_instance_net_count": 20,
+    "declared_contact_count": 199,
+    "pinless_component_refs": [],
+    "observed_contact_count": 199,
+    "absent_declared_contacts": [],
+    "all_declared_contacts_represented": true,
+    "source_certified": false,
+    "physical_fidelity": "not_run"
+  },
+  "ledger": [
+    {
+      "ref": "C1",
+      "value": "10U",
+      "manufacturer_part": "EEA-FC1E100",
+      "contacts": {
+        "1": "+12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C10",
+      "value": "10U",
+      "manufacturer_part": "ECE-A1EN100UI",
+      "contacts": {
+        "2": "IN-RIGHT",
+        "1": "Net-(C10-Pad1)"
+      }
+    },
+    {
+      "ref": "C11",
+      "value": "47P",
+      "manufacturer_part": "K470K15C0GH53L2",
+      "contacts": {
+        "2": "Net-(U2A--)",
+        "1": "PHONES-LEFT"
+      }
+    },
+    {
+      "ref": "C12",
+      "value": "47P",
+      "manufacturer_part": "K470K15C0GH53L2",
+      "contacts": {
+        "2": "Net-(U2B--)",
+        "1": "PHONES-RIGHT"
+      }
+    },
+    {
+      "ref": "C15",
+      "value": "1U",
+      "manufacturer_part": "50YXJ1M5X11",
+      "contacts": {
+        "2": "GND",
+        "1": "Net-(U4A-+)"
+      }
+    },
+    {
+      "ref": "C16",
+      "value": "4U7",
+      "manufacturer_part": "ECE-A1EKA4R7I",
+      "contacts": {
+        "1": "Net-(C16-Pad1)",
+        "2": "PHONES-ATTEN-LEFT"
+      }
+    },
+    {
+      "ref": "C17",
+      "value": "4U7",
+      "manufacturer_part": "ECE-A1EKA4R7I",
+      "contacts": {
+        "1": "Net-(C17-Pad1)",
+        "2": "PHONES-ATTEN-RIGHT"
+      }
+    },
+    {
+      "ref": "C18",
+      "value": "220U",
+      "manufacturer_part": "EEU-EB1E221SJ",
+      "contacts": {
+        "1": "Net-(C18-Pad1)",
+        "2": "OUT-PHONES-LEFT"
+      }
+    },
+    {
+      "ref": "C19",
+      "value": "220U",
+      "manufacturer_part": "EEU-EB1E221SJ",
+      "contacts": {
+        "1": "Net-(C19-Pad1)",
+        "2": "OUT-PHONES-RIGHT"
+      }
+    },
+    {
+      "ref": "C2",
+      "value": "10U",
+      "manufacturer_part": "EEA-FC1E100",
+      "contacts": {
+        "2": "-12V",
+        "1": "GND"
+      }
+    },
+    {
+      "ref": "C3",
+      "value": "10U",
+      "manufacturer_part": "EEA-FC1E100",
+      "contacts": {
+        "1": "+5V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C4",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "1": "+12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C5",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "2": "-12V",
+        "1": "GND"
+      }
+    },
+    {
+      "ref": "C6",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "1": "+5V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C7",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "1": "+12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C8",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "2": "-12V",
+        "1": "GND"
+      }
+    },
+    {
+      "ref": "C9",
+      "value": "10U",
+      "manufacturer_part": "ECE-A1EN100UI",
+      "contacts": {
+        "2": "IN-LEFT",
+        "1": "Net-(C9-Pad1)"
+      }
+    },
+    {
+      "ref": "J1",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "TN": "GND",
+        "T": "IN-LEFT"
+      }
+    },
+    {
+      "ref": "J2",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "TN": "IN-LEFT",
+        "T": "IN-RIGHT"
+      }
+    },
+    {
+      "ref": "J3",
+      "value": "WQP419GR",
+      "manufacturer_part": "PJ366ST / WQP419GR",
+      "contacts": {
+        "S": "GND",
+        "T": "OUT-PHONES-LEFT",
+        "R": "OUT-PHONES-RIGHT"
+      }
+    },
+    {
+      "ref": "J4",
+      "value": "WQP419GR",
+      "manufacturer_part": "PJ366ST / WQP419GR",
+      "contacts": {
+        "S": "GND",
+        "R": "OUT-LINE-LEFT-NEG",
+        "T": "OUT-LINE-LEFT-POS"
+      }
+    },
+    {
+      "ref": "J5",
+      "value": "WQP419GR",
+      "manufacturer_part": "PJ366ST / WQP419GR",
+      "contacts": {
+        "S": "GND",
+        "R": "OUT-LINE-RIGHT-NEG",
+        "T": "OUT-LINE-RIGHT-POS"
+      }
+    },
+    {
+      "ref": "J6",
+      "value": "Conn_Front",
+      "manufacturer_part": null,
+      "contacts": {
+        "18": "GND",
+        "17": "IN-LEFT",
+        "16": "IN-RIGHT",
+        "9": "LINE-ATTEN-LEFT",
+        "8": "LINE-ATTEN-RIGHT",
+        "15": "LINE-LEFT",
+        "14": "LINE-RIGHT",
+        "13": "OUT-LINE-LEFT-NEG",
+        "12": "OUT-LINE-LEFT-POS",
+        "11": "OUT-LINE-RIGHT-NEG",
+        "10": "OUT-LINE-RIGHT-POS",
+        "7": "OUT-PHONES-LEFT",
+        "6": "OUT-PHONES-RIGHT",
+        "1": "PHONES-ATTEN-LEFT",
+        "2": "PHONES-ATTEN-RIGHT",
+        "4": "PHONES-LEFT",
+        "3": "PHONES-RIGHT",
+        "5": "unconnected-(J6-Pin_5-Pad5)"
+      }
+    },
+    {
+      "ref": "J7",
+      "value": "Conn_Rear",
+      "manufacturer_part": null,
+      "contacts": {
+        "18": "GND",
+        "17": "IN-LEFT",
+        "16": "IN-RIGHT",
+        "9": "LINE-ATTEN-LEFT",
+        "8": "LINE-ATTEN-RIGHT",
+        "15": "LINE-LEFT",
+        "14": "LINE-RIGHT",
+        "13": "OUT-LINE-LEFT-NEG",
+        "12": "OUT-LINE-LEFT-POS",
+        "11": "OUT-LINE-RIGHT-NEG",
+        "10": "OUT-LINE-RIGHT-POS",
+        "7": "OUT-PHONES-LEFT",
+        "6": "OUT-PHONES-RIGHT",
+        "1": "PHONES-ATTEN-LEFT",
+        "2": "PHONES-ATTEN-RIGHT",
+        "4": "PHONES-LEFT",
+        "3": "PHONES-RIGHT",
+        "5": "unconnected-(J7-Pin_5-Pad5)"
+      }
+    },
+    {
+      "ref": "J8",
+      "value": "Conn_Eurorack_16",
+      "manufacturer_part": "61201621621",
+      "contacts": {
+        "11": "+5V",
+        "12": "+5V",
+        "10": "+12V",
+        "9": "+12V",
+        "1": "-12V",
+        "2": "-12V",
+        "3": "GND",
+        "4": "GND",
+        "5": "GND",
+        "6": "GND",
+        "7": "GND",
+        "8": "GND",
+        "13": "unconnected-(J8-CV-Pad13)",
+        "15": "unconnected-(J8-GATE-Pad15)",
+        "14": "unconnected-(J8-Pad14)",
+        "16": "unconnected-(J8-Pad16)"
+      }
+    },
+    {
+      "ref": "R1",
+      "value": "150K",
+      "manufacturer_part": "MFR-12FTF52-150K",
+      "contacts": {
+        "2": "Net-(C9-Pad1)",
+        "1": "Net-(U2A--)"
+      }
+    },
+    {
+      "ref": "R10",
+      "value": "43K2",
+      "manufacturer_part": "RN55D4322FRE6",
+      "contacts": {
+        "1": "Net-(R10-Pad1)",
+        "2": "Net-(U3C--)"
+      }
+    },
+    {
+      "ref": "R11",
+      "value": "100K",
+      "manufacturer_part": "MFR-12FTF52-100K",
+      "contacts": {
+        "2": "GND",
+        "1": "IN-LEFT"
+      }
+    },
+    {
+      "ref": "R12",
+      "value": "100K",
+      "manufacturer_part": "MFR-12FTF52-100K",
+      "contacts": {
+        "2": "GND",
+        "1": "IN-RIGHT"
+      }
+    },
+    {
+      "ref": "R15",
+      "value": "100R",
+      "manufacturer_part": "MFR-25FTF52-100R",
+      "contacts": {
+        "2": "Net-(R15-Pad2)",
+        "1": "OUT-LINE-RIGHT-POS"
+      }
+    },
+    {
+      "ref": "R16",
+      "value": "100R",
+      "manufacturer_part": "MFR-25FTF52-100R",
+      "contacts": {
+        "2": "Net-(R16-Pad2)",
+        "1": "OUT-LINE-RIGHT-NEG"
+      }
+    },
+    {
+      "ref": "R17",
+      "value": "100R",
+      "manufacturer_part": "MFR-25FTF52-100R",
+      "contacts": {
+        "2": "Net-(R10-Pad1)",
+        "1": "OUT-LINE-LEFT-POS"
+      }
+    },
+    {
+      "ref": "R18",
+      "value": "100R",
+      "manufacturer_part": "MFR-25FTF52-100R",
+      "contacts": {
+        "2": "Net-(R18-Pad2)",
+        "1": "OUT-LINE-LEFT-NEG"
+      }
+    },
+    {
+      "ref": "R19",
+      "value": "100K",
+      "manufacturer_part": "MFR-12FTF52-100K",
+      "contacts": {
+        "1": "+5V",
+        "2": "Net-(U4A-+)"
+      }
+    },
+    {
+      "ref": "R2",
+      "value": "150K",
+      "manufacturer_part": "MFR-12FTF52-150K",
+      "contacts": {
+        "2": "Net-(C10-Pad1)",
+        "1": "Net-(U2B--)"
+      }
+    },
+    {
+      "ref": "R20",
+      "value": "100K",
+      "manufacturer_part": "MFR-12FTF52-100K",
+      "contacts": {
+        "2": "GND",
+        "1": "Net-(U4A-+)"
+      }
+    },
+    {
+      "ref": "R21",
+      "value": "3K9",
+      "manufacturer_part": "MFR-12FTF52-3K9",
+      "contacts": {
+        "2": "Net-(C16-Pad1)",
+        "1": "Net-(U4A--)"
+      }
+    },
+    {
+      "ref": "R22",
+      "value": "3K9",
+      "manufacturer_part": "MFR-12FTF52-3K9",
+      "contacts": {
+        "2": "Net-(C17-Pad1)",
+        "1": "Net-(U4B--)"
+      }
+    },
+    {
+      "ref": "R23",
+      "value": "3K9",
+      "manufacturer_part": "MFR-12FTF52-3K9",
+      "contacts": {
+        "1": "Net-(C18-Pad1)",
+        "2": "Net-(U4A--)"
+      }
+    },
+    {
+      "ref": "R24",
+      "value": "3K9",
+      "manufacturer_part": "MFR-12FTF52-3K9",
+      "contacts": {
+        "1": "Net-(C19-Pad1)",
+        "2": "Net-(U4B--)"
+      }
+    },
+    {
+      "ref": "R29",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FRF52-10K",
+      "contacts": {
+        "1": "LINE-LEFT",
+        "2": "PHONES-LEFT"
+      }
+    },
+    {
+      "ref": "R3",
+      "value": "47K",
+      "manufacturer_part": "MFR-12FTF52-47K",
+      "contacts": {
+        "2": "Net-(U2A--)",
+        "1": "PHONES-LEFT"
+      }
+    },
+    {
+      "ref": "R30",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FRF52-10K",
+      "contacts": {
+        "1": "LINE-RIGHT",
+        "2": "PHONES-RIGHT"
+      }
+    },
+    {
+      "ref": "R31",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FRF52-10K",
+      "contacts": {
+        "2": "GND",
+        "1": "Net-(U3B--)"
+      }
+    },
+    {
+      "ref": "R32",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FRF52-10K",
+      "contacts": {
+        "2": "GND",
+        "1": "Net-(U3D--)"
+      }
+    },
+    {
+      "ref": "R33",
+      "value": "33K2",
+      "manufacturer_part": "RN55D3322FRE6",
+      "contacts": {
+        "1": "Net-(R16-Pad2)",
+        "2": "Net-(U3B--)"
+      }
+    },
+    {
+      "ref": "R34",
+      "value": "33K2",
+      "manufacturer_part": "RN55D3322FRE6",
+      "contacts": {
+        "1": "Net-(R18-Pad2)",
+        "2": "Net-(U3D--)"
+      }
+    },
+    {
+      "ref": "R4",
+      "value": "47K",
+      "manufacturer_part": "MFR-12FTF52-47K",
+      "contacts": {
+        "2": "Net-(U2B--)",
+        "1": "PHONES-RIGHT"
+      }
+    },
+    {
+      "ref": "R5",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FRF52-10K",
+      "contacts": {
+        "2": "LINE-ATTEN-RIGHT",
+        "1": "Net-(U3A--)"
+      }
+    },
+    {
+      "ref": "R6",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FRF52-10K",
+      "contacts": {
+        "2": "LINE-ATTEN-RIGHT",
+        "1": "Net-(U3B-+)"
+      }
+    },
+    {
+      "ref": "R7",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FRF52-10K",
+      "contacts": {
+        "2": "LINE-ATTEN-LEFT",
+        "1": "Net-(U3C--)"
+      }
+    },
+    {
+      "ref": "R8",
+      "value": "10K",
+      "manufacturer_part": "MFR-12FRF52-10K",
+      "contacts": {
+        "2": "LINE-ATTEN-LEFT",
+        "1": "Net-(U3D-+)"
+      }
+    },
+    {
+      "ref": "R9",
+      "value": "43K2",
+      "manufacturer_part": "RN55D4322FRE6",
+      "contacts": {
+        "1": "Net-(R15-Pad2)",
+        "2": "Net-(U3A--)"
+      }
+    },
+    {
+      "ref": "RV1",
+      "value": "100K",
+      "manufacturer_part": "RD902F-*",
+      "contacts": {
+        "1": "GND",
+        "4": "GND",
+        "2": "PHONES-ATTEN-LEFT",
+        "5": "PHONES-ATTEN-RIGHT",
+        "3": "PHONES-LEFT",
+        "6": "PHONES-RIGHT"
+      }
+    },
+    {
+      "ref": "RV2",
+      "value": "100K",
+      "manufacturer_part": "RD902F-*",
+      "contacts": {
+        "1": "GND",
+        "4": "GND",
+        "2": "LINE-ATTEN-LEFT",
+        "5": "LINE-ATTEN-RIGHT",
+        "3": "LINE-LEFT",
+        "6": "LINE-RIGHT"
+      }
+    },
+    {
+      "ref": "U2",
+      "value": "TL072",
+      "manufacturer_part": "TL072BCP",
+      "contacts": {
+        "8": "+12V",
+        "4": "-12V",
+        "3": "GND",
+        "5": "GND",
+        "2": "Net-(U2A--)",
+        "6": "Net-(U2B--)",
+        "1": "PHONES-LEFT",
+        "7": "PHONES-RIGHT"
+      }
+    },
+    {
+      "ref": "U3",
+      "value": "TL074",
+      "manufacturer_part": "TL074BCN",
+      "contacts": {
+        "4": "+12V",
+        "11": "-12V",
+        "10": "GND",
+        "3": "GND",
+        "8": "Net-(R10-Pad1)",
+        "1": "Net-(R15-Pad2)",
+        "7": "Net-(R16-Pad2)",
+        "14": "Net-(R18-Pad2)",
+        "2": "Net-(U3A--)",
+        "5": "Net-(U3B-+)",
+        "6": "Net-(U3B--)",
+        "9": "Net-(U3C--)",
+        "12": "Net-(U3D-+)",
+        "13": "Net-(U3D--)"
+      }
+    },
+    {
+      "ref": "U4",
+      "value": "LM4808",
+      "manufacturer_part": "LM4808MX/NOPB",
+      "contacts": {
+        "8": "+5V",
+        "4": "GND",
+        "1": "Net-(C18-Pad1)",
+        "7": "Net-(C19-Pad1)",
+        "3": "Net-(U4A-+)",
+        "5": "Net-(U4A-+)",
+        "2": "Net-(U4A--)",
+        "6": "Net-(U4B--)"
+      }
+    }
+  ],
+  "input_normal": "J2.TN -> IN-LEFT, J1.TN -> GND",
+  "mating_pin_pairs": 18,
+  "connected_mating_pin_pairs": 17,
+  "line_output_terminal_polarity": {
+    "J4": {
+      "S": "GND",
+      "T": "OUT-LINE-LEFT-POS",
+      "R": "OUT-LINE-LEFT-NEG"
+    },
+    "J5": {
+      "S": "GND",
+      "T": "OUT-LINE-RIGHT-POS",
+      "R": "OUT-LINE-RIGHT-NEG"
+    }
+  },
+  "headphone_output_terminals": {
+    "S": "GND",
+    "T": "OUT-PHONES-LEFT",
+    "R": "OUT-PHONES-RIGHT"
+  },
+  "required_supply_nodes": [
+    "+12V",
+    "-12V",
+    "+5V",
+    "GND"
+  ],
+  "pot_tracks": 4,
+  "pot_resistance_ohm": 100000,
+  "pot_taper_verified": false,
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run",
+  "negative_controls": [
+    {
+      "control": "right_normal",
+      "refused": true,
+      "reason": "Reviewed contact identity differs: J2"
+    },
+    {
+      "control": "balanced_left_ring",
+      "refused": true,
+      "reason": "Reviewed contact identity differs: J4"
+    },
+    {
+      "control": "headphone_left_coupling",
+      "refused": true,
+      "reason": "Reviewed contact identity differs: C18"
+    },
+    {
+      "control": "headphone_supply",
+      "refused": true,
+      "reason": "Reviewed contact identity differs: U4"
+    },
+    {
+      "control": "changing_line_wiper",
+      "refused": true,
+      "reason": "Reviewed contact identity differs: RV2"
+    },
+    {
+      "control": "mating_pin",
+      "refused": true,
+      "reason": "Reviewed contact identity differs: J7"
+    }
+  ]
+}

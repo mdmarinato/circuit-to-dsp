@@ -71,8 +71,9 @@
       <h3 id="source-title">Input <span class="beat-meter" aria-hidden="true"></span><span id="mic-live" hidden>Mic live</span></h3>
       <label>Source <select id="music-mode">
         <option value="riff">Groove</option>
+        <option value="test">Test signals</option>
         <option value="file">Audio file</option>
-        <option value="line">Mic / line in</option>
+        <option value="line">Mic / AUX (line in)</option>
         <option value="keys">Keys / MIDI</option>
       </select></label>
       <label id="part-label">Part <select id="part"><option value="band">Full groove</option><option value="bass">Bass only</option><option value="drums">Drums only</option></select></label>
@@ -84,11 +85,24 @@
       <label>Routing <select id="drum-route"><option value="send">Through circuit</option><option value="parallel">Alongside</option></select></label>
       <label class="music-control">Drum level <output id="kit-value" for="kit">48%</output><input type="range" id="kit" value="48" min="0" max="100"></label>
     </div>
+    <div id="music-test-row" hidden>
+      <label>Example <select id="music-test-signal">
+        <option value="sine">1 kHz sine</option>
+        <option value="multitone">125 Hz / 1 kHz / 8 kHz</option>
+        <option value="sweep">20 Hz–20 kHz sweep</option>
+        <option value="impulse">Impulse train</option>
+        <option value="noise">Seeded white noise</option>
+      </select></label>
+      <label><input id="music-test-loop" type="checkbox" checked> Loop test</label>
+    </div>
     <div id="music-file-row" hidden>
       <label>Local audio <input id="music-file" type="file" accept="audio/*"></label>
       <label><input type="checkbox" id="music-loop"> Loop</label>
     </div>
     <div id="music-line-row" hidden>
+      <label>Audio input <select id="audio-input-device" aria-label="Audio input device"><option value="">System default</option></select></label>
+      <button type="button" id="refresh-audio-inputs">Refresh inputs</button>
+      <span id="audio-input-status" role="status">Select a microphone, line input, or audio interface.</span>
       <label><input id="monitor-input" type="checkbox" aria-describedby="monitor-warning" disabled> Monitor input</label>
       <span id="monitor-warning">Use headphones and set Monitor low to avoid feedback.</span>
     </div>
@@ -363,7 +377,8 @@
 <canvas id="live-trace" width="1024" height="140" role="img" aria-label="Live probe voltage"></canvas>
 <p id="live-meter"></p>
 <div class="bar" id="osc-probe">
-<label>Input <select id="live-wave"><option>sine</option><option>saw</option><option>square</option></select></label>
+<label>Input <select id="live-wave"><option>sine</option><option>saw</option><option>square</option><option>triangle</option><option value="multitone">multitone (1× / 2× / 3×)</option></select></label>
+<button type="button" id="live-mic-aux">Mic / AUX</button>
 <label>Listening probe <select id="osc-output"></select></label>
 </div>
 <div id="live-controls"></div>
@@ -408,7 +423,8 @@
 <div><dt>Peak</dt><dd id="probe-peak">—</dd></div>
 <div><dt>Rate</dt><dd id="sample-rate"></dd></div>
 </dl></div>
-<div class="bar"><label>Input <select id="wave"><option>saw</option><option>square</option><option>sine</option><option>noise</option></select></label>
+<div class="bar"><label>Input <select id="wave"><option>saw</option><option>square</option><option>sine</option><option>noise</option><option>triangle</option><option value="multitone">multitone (1× / 2× / 3×)</option></select></label>
+<button type="button" id="probe-mic-aux">Mic / AUX</button>
 <label>Pitch <input id="freq" type="range" min="0" max="1" step=".005" value=".45"><output id="fo"></output></label>
 <label>Volume <input id="vol" type="range" min="0" max="1" step=".01" value=".4"></label>
 <label>Listening probe <select id="probe-node"></select></label>

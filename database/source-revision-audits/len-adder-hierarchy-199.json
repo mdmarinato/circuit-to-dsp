@@ -1,0 +1,34 @@
+{
+  "scope": "reviewed_inventory_export_only",
+  "verified_file_count": 2,
+  "verified_sha256": {
+    "Adder.kicad_sch": "70f3d1078f667aeaa9fe07c7d629a9a103c2cfdb4c0bb86e3b0812742e70cb17",
+    "PanelPower.kicad_sch": "91124b6e98711c313d6131774a38d78cef0703050fc877348cf64788a15e5569"
+  },
+  "root": "Adder.kicad_sch",
+  "coverage": {
+    "scope": "hierarchical_declared_contact_coverage_only",
+    "source_sha256": "a5e407416ec02013279237b8783a1dc4c688d4f65f0ba865b5a93935dee713c6",
+    "sheet_count": 2,
+    "components": 52,
+    "net_count": 31,
+    "cross_instance_net_count": 15,
+    "declared_contact_count": 176,
+    "pinless_component_refs": [
+      "A1"
+    ],
+    "observed_contact_count": 176,
+    "absent_declared_contacts": [],
+    "all_declared_contacts_represented": true,
+    "source_certified": false,
+    "physical_fidelity": "not_run"
+  },
+  "native_dependencies": {
+    "scope": "literal_native_sheet_dependencies_only",
+    "reachable_file_count": 2,
+    "declared_sheet_instances": 2,
+    "source_certified": false
+  },
+  "source_certified": false,
+  "physical_fidelity": "not_run"
+}

@@ -1,0 +1,395 @@
+{
+  "scope": "fixed_25C_zero_cap_TC_normalization_diagnostic_only",
+  "model_member_sha256": "56c5fa10de473668e72f68819d973db68552e1cceaa2ec82051f38ada5bec278",
+  "original_native_ps_and_constant_IF_attempts_refused": true,
+  "zero_capacitor_annotations_removed": 5,
+  "temperature_c": 25,
+  "operating_points": [
+    {
+      "current_a": 0.0001,
+      "model_TOL": -1,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 4.983650340050886,
+          "vtest#branch": 0.0001
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "within_datasheet_B_initial_25C_100uA": false,
+      "initial_corner_matches_datasheet_B": false,
+      "DC_delta_vs_baseline_v": 0.0,
+      "datasheet_pulse_delta_limit_v": 0.001,
+      "DC_delta_within_pulse_limit_diagnostic": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "current_a": 0.0001,
+      "model_TOL": 0,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 4.991926674960737,
+          "vtest#branch": 0.0001
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "within_datasheet_B_initial_25C_100uA": true,
+      "initial_corner_matches_datasheet_B": true,
+      "DC_delta_vs_baseline_v": 0.0,
+      "datasheet_pulse_delta_limit_v": 0.001,
+      "DC_delta_within_pulse_limit_diagnostic": true,
+      "diagnostic_consistent": true
+    },
+    {
+      "current_a": 0.0001,
+      "model_TOL": 1,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 5.000239629624289,
+          "vtest#branch": 0.0001
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "within_datasheet_B_initial_25C_100uA": true,
+      "initial_corner_matches_datasheet_B": true,
+      "DC_delta_vs_baseline_v": 0.0,
+      "datasheet_pulse_delta_limit_v": 0.001,
+      "DC_delta_within_pulse_limit_diagnostic": true,
+      "diagnostic_consistent": true
+    },
+    {
+      "current_a": 0.0005,
+      "model_TOL": -1,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 4.984252010865589,
+          "vtest#branch": 0.0005
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "initial_corner_matches_datasheet_B": false,
+      "DC_delta_vs_baseline_v": 0.0006016708147029703,
+      "datasheet_pulse_delta_limit_v": 0.001,
+      "DC_delta_within_pulse_limit_diagnostic": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "current_a": 0.0005,
+      "model_TOL": 0,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 4.992522643989446,
+          "vtest#branch": 0.0005
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "initial_corner_matches_datasheet_B": true,
+      "DC_delta_vs_baseline_v": 0.0005959690287085095,
+      "datasheet_pulse_delta_limit_v": 0.001,
+      "DC_delta_within_pulse_limit_diagnostic": true,
+      "diagnostic_consistent": true
+    },
+    {
+      "current_a": 0.0005,
+      "model_TOL": 1,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 5.000836746708629,
+          "vtest#branch": 0.0005
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "initial_corner_matches_datasheet_B": true,
+      "DC_delta_vs_baseline_v": 0.0005971170843395157,
+      "datasheet_pulse_delta_limit_v": 0.001,
+      "DC_delta_within_pulse_limit_diagnostic": true,
+      "diagnostic_consistent": true
+    },
+    {
+      "current_a": 0.001,
+      "model_TOL": -1,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 4.98453627663497,
+          "vtest#branch": 0.001
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "initial_corner_matches_datasheet_B": false,
+      "DC_delta_vs_baseline_v": 0.0008859365840843125,
+      "datasheet_pulse_delta_limit_v": 0.001,
+      "DC_delta_within_pulse_limit_diagnostic": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "current_a": 0.001,
+      "model_TOL": 0,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 4.992814129531396,
+          "vtest#branch": 0.001
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "initial_corner_matches_datasheet_B": true,
+      "DC_delta_vs_baseline_v": 0.0008874545706589743,
+      "datasheet_pulse_delta_limit_v": 0.001,
+      "DC_delta_within_pulse_limit_diagnostic": true,
+      "diagnostic_consistent": true
+    },
+    {
+      "current_a": 0.001,
+      "model_TOL": 1,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 5.0011286090838505,
+          "vtest#branch": 0.001
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "initial_corner_matches_datasheet_B": true,
+      "DC_delta_vs_baseline_v": 0.0008889794595612344,
+      "datasheet_pulse_delta_limit_v": 0.001,
+      "DC_delta_within_pulse_limit_diagnostic": true,
+      "diagnostic_consistent": true
+    },
+    {
+      "current_a": 0.0015,
+      "model_TOL": -1,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 4.984732479776582,
+          "vtest#branch": 0.0015
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "initial_corner_matches_datasheet_B": false,
+      "DC_delta_vs_baseline_v": 0.00019620314161183927,
+      "datasheet_pulse_delta_limit_v": 0.008,
+      "DC_delta_within_pulse_limit_diagnostic": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "current_a": 0.0015,
+      "model_TOL": 0,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 4.993010659020995,
+          "vtest#branch": 0.0015
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "initial_corner_matches_datasheet_B": true,
+      "DC_delta_vs_baseline_v": 0.00019652948959869576,
+      "datasheet_pulse_delta_limit_v": 0.008,
+      "DC_delta_within_pulse_limit_diagnostic": true,
+      "diagnostic_consistent": true
+    },
+    {
+      "current_a": 0.0015,
+      "model_TOL": 1,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 5.001326596872133,
+          "vtest#branch": 0.0015
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "initial_corner_matches_datasheet_B": true,
+      "DC_delta_vs_baseline_v": 0.00019798778828228336,
+      "datasheet_pulse_delta_limit_v": 0.008,
+      "DC_delta_within_pulse_limit_diagnostic": true,
+      "diagnostic_consistent": true
+    },
+    {
+      "current_a": 0.003,
+      "model_TOL": -1,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 4.985149773332694,
+          "vtest#branch": 0.003
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "initial_corner_matches_datasheet_B": false,
+      "DC_delta_vs_baseline_v": 0.0006134966977233702,
+      "datasheet_pulse_delta_limit_v": 0.008,
+      "DC_delta_within_pulse_limit_diagnostic": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "current_a": 0.003,
+      "model_TOL": 0,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 4.993428644627742,
+          "vtest#branch": 0.003
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "initial_corner_matches_datasheet_B": true,
+      "DC_delta_vs_baseline_v": 0.0006145150963456913,
+      "datasheet_pulse_delta_limit_v": 0.008,
+      "DC_delta_within_pulse_limit_diagnostic": true,
+      "diagnostic_consistent": true
+    },
+    {
+      "current_a": 0.003,
+      "model_TOL": 1,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 5.0017441471074875,
+          "vtest#branch": 0.003
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "initial_corner_matches_datasheet_B": true,
+      "DC_delta_vs_baseline_v": 0.0006155380236370078,
+      "datasheet_pulse_delta_limit_v": 0.008,
+      "DC_delta_within_pulse_limit_diagnostic": true,
+      "diagnostic_consistent": true
+    },
+    {
+      "current_a": 0.01,
+      "model_TOL": -1,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 1375.0801730596795,
+          "vtest#branch": 0.01
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "initial_corner_matches_datasheet_B": false,
+      "DC_delta_vs_baseline_v": 1370.0956367830445,
+      "datasheet_pulse_delta_limit_v": 0.008,
+      "DC_delta_within_pulse_limit_diagnostic": false,
+      "diagnostic_consistent": false
+    },
+    {
+      "current_a": 0.01,
+      "model_TOL": 0,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 1378.7144638635577,
+          "vtest#branch": 0.01
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "initial_corner_matches_datasheet_B": true,
+      "DC_delta_vs_baseline_v": 1373.7216497340264,
+      "datasheet_pulse_delta_limit_v": 0.008,
+      "DC_delta_within_pulse_limit_diagnostic": false,
+      "diagnostic_consistent": false
+    },
+    {
+      "current_a": 0.01,
+      "model_TOL": 1,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "observed",
+        "values": {
+          "ref": 5.0030209609262375,
+          "vtest#branch": 0.01
+        },
+        "warnings": [
+          "stderr Warning: can't find the initialization file spinit."
+        ]
+      },
+      "current_matches_bench": true,
+      "initial_corner_matches_datasheet_B": true,
+      "DC_delta_vs_baseline_v": 0.0018923518423870078,
+      "datasheet_pulse_delta_limit_v": 0.008,
+      "DC_delta_within_pulse_limit_diagnostic": true,
+      "diagnostic_consistent": true
+    }
+  ],
+  "observed_count": 18,
+  "actual_reference_in_circuit_qualified": false,
+  "original_vendor_model_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

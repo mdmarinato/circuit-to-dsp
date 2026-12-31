@@ -1,0 +1,110 @@
+{
+  "scope": "same_revision_original_audiout_DRC_only",
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run",
+  "result": {
+    "scope": "original_board_DRC_diagnostic_only",
+    "kicad_version": "10.0.8",
+    "exit_code": 5,
+    "groups": {
+      "violations": {
+        "count": 82,
+        "types": [
+          {
+            "type": "lib_footprint_issues",
+            "severity": "warning",
+            "count": 62
+          },
+          {
+            "type": "silk_edge_clearance",
+            "severity": "warning",
+            "count": 11
+          },
+          {
+            "type": "silk_overlap",
+            "severity": "warning",
+            "count": 7
+          },
+          {
+            "type": "track_dangling",
+            "severity": "warning",
+            "count": 2
+          }
+        ]
+      },
+      "unconnected_items": {
+        "count": 18,
+        "types": [
+          {
+            "type": "unconnected_items",
+            "severity": "error",
+            "count": 18
+          }
+        ]
+      },
+      "schematic_parity": {
+        "count": 105,
+        "types": [
+          {
+            "type": "extra_footprint",
+            "severity": "warning",
+            "count": 4
+          },
+          {
+            "type": "footprint_symbol_field_mismatch",
+            "severity": "warning",
+            "count": 58
+          },
+          {
+            "type": "net_conflict",
+            "severity": "warning",
+            "count": 43
+          }
+        ]
+      }
+    },
+    "ignored_checks": [
+      "footprint_filters_mismatch",
+      "missing_courtyard",
+      "npth_inside_courtyard",
+      "pth_inside_courtyard",
+      "track_not_centered_on_via",
+      "tuning_profile_track_geometries"
+    ],
+    "unconnected_reported_same_net_labels": [
+      "GND",
+      "IN-LEFT",
+      "IN-RIGHT",
+      "LINE-ATTEN-LEFT",
+      "LINE-ATTEN-RIGHT",
+      "LINE-LEFT",
+      "LINE-RIGHT",
+      "Net-(C18-Pad1)",
+      "OUT-LINE-LEFT-NEG",
+      "OUT-LINE-LEFT-POS",
+      "OUT-LINE-RIGHT-NEG",
+      "OUT-LINE-RIGHT-POS",
+      "OUT-PHONES-LEFT",
+      "OUT-PHONES-RIGHT",
+      "PHONES-ATTEN-LEFT",
+      "PHONES-ATTEN-RIGHT",
+      "PHONES-LEFT",
+      "PHONES-RIGHT"
+    ],
+    "physical_fidelity": "not_run",
+    "copper_certified": false,
+    "source_sha256": {
+      "Audiout.kicad_sch": "5c843d20f730b7c98d44407ca9d932149042f52dd38d7cf61064b2c6871cc878",
+      "PanelPower.kicad_sch": "90a5f808e4c9a2f7f2dc0590a8a247b28e335d0f442951ad6b7f312a972dea66",
+      "Audiout.kicad_pcb": "b71b63a3e4d5e6865409f5d456964bfeec818c7697f4cb8ea516b9b4ed999765",
+      "Audiout.kicad_pro": "b4c5120ac94f1716a579c54d83e592896aed8573042f36a91ecd8367433f501b"
+    },
+    "native_dependencies": {
+      "scope": "literal_native_sheet_dependencies_only",
+      "reachable_file_count": 2,
+      "declared_sheet_instances": 2,
+      "source_certified": false
+    }
+  }
+}

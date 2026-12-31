@@ -1,0 +1,538 @@
+{
+  "scope": "schematic_xml_vs_board_declared_pad_nets_only",
+  "schematic_sha256": "696dbd0c0c63499a7fa9419866d744381ff791e2c4a633d8e56de2d2cb9b0429",
+  "pcb_sha256": "8e505d51eaf3b27d1d5f2a1d17a3cfed10d890b0e72a1ca215ab0b14515ef64f",
+  "schematic_components": 52,
+  "schematic_nets": 31,
+  "schematic_contacts": 176,
+  "pcb_numbered_pad_identities": 176,
+  "pcb_electrical_refs": 51,
+  "pcb_footprints": 55,
+  "explicitly_excluded_schematic_refs": [
+    "A1"
+  ],
+  "padless_board_footprints": [
+    "G1",
+    "G2",
+    "G3",
+    "G4"
+  ],
+  "same_net_duplicate_pads": 0,
+  "anonymous_mechanical_pads": 0,
+  "declared_facts_match": false,
+  "differences": {
+    "schematic_contacts_without_pads": [],
+    "board_pads_without_schematic_contacts": [],
+    "changed_net_labels": [
+      {
+        "contact": [
+          "C1",
+          "1"
+        ],
+        "schematic": "Net-(U2A--)",
+        "board": "Net-(C1-Pad1)"
+      },
+      {
+        "contact": [
+          "C2",
+          "1"
+        ],
+        "schematic": "Net-(U2B--)",
+        "board": "Net-(C2-Pad1)"
+      },
+      {
+        "contact": [
+          "R14",
+          "1"
+        ],
+        "schematic": "Net-(U4B--)",
+        "board": "Net-(R14-Pad1)"
+      },
+      {
+        "contact": [
+          "R14",
+          "2"
+        ],
+        "schematic": "Net-(U4C--)",
+        "board": "Net-(R14-Pad2)"
+      },
+      {
+        "contact": [
+          "R15",
+          "1"
+        ],
+        "schematic": "Net-(U4A--)",
+        "board": "Net-(R15-Pad1)"
+      },
+      {
+        "contact": [
+          "R15",
+          "2"
+        ],
+        "schematic": "Net-(U4C--)",
+        "board": "Net-(R14-Pad2)"
+      },
+      {
+        "contact": [
+          "R16",
+          "1"
+        ],
+        "schematic": "Net-(U4D--)",
+        "board": "Net-(R16-Pad1)"
+      },
+      {
+        "contact": [
+          "R16",
+          "2"
+        ],
+        "schematic": "Net-(U4C--)",
+        "board": "Net-(R14-Pad2)"
+      },
+      {
+        "contact": [
+          "R17",
+          "1"
+        ],
+        "schematic": "Net-(U4C--)",
+        "board": "Net-(R14-Pad2)"
+      },
+      {
+        "contact": [
+          "R18",
+          "2"
+        ],
+        "schematic": "Net-(U2B--)",
+        "board": "Net-(C2-Pad1)"
+      },
+      {
+        "contact": [
+          "R19",
+          "1"
+        ],
+        "schematic": "Net-(U2B--)",
+        "board": "Net-(C2-Pad1)"
+      },
+      {
+        "contact": [
+          "R4",
+          "1"
+        ],
+        "schematic": "Net-(U1D--)",
+        "board": "Net-(R4-Pad1)"
+      },
+      {
+        "contact": [
+          "R4",
+          "2"
+        ],
+        "schematic": "Net-(U1C--)",
+        "board": "Net-(R4-Pad2)"
+      },
+      {
+        "contact": [
+          "R5",
+          "1"
+        ],
+        "schematic": "Net-(U1A--)",
+        "board": "Net-(R5-Pad1)"
+      },
+      {
+        "contact": [
+          "R5",
+          "2"
+        ],
+        "schematic": "Net-(U1C--)",
+        "board": "Net-(R4-Pad2)"
+      },
+      {
+        "contact": [
+          "R6",
+          "1"
+        ],
+        "schematic": "Net-(U1B--)",
+        "board": "Net-(R6-Pad1)"
+      },
+      {
+        "contact": [
+          "R6",
+          "2"
+        ],
+        "schematic": "Net-(U1C--)",
+        "board": "Net-(R4-Pad2)"
+      },
+      {
+        "contact": [
+          "R7",
+          "1"
+        ],
+        "schematic": "Net-(U1C--)",
+        "board": "Net-(R4-Pad2)"
+      },
+      {
+        "contact": [
+          "R8",
+          "2"
+        ],
+        "schematic": "Net-(U2A--)",
+        "board": "Net-(C1-Pad1)"
+      },
+      {
+        "contact": [
+          "R9",
+          "1"
+        ],
+        "schematic": "Net-(U2A--)",
+        "board": "Net-(C1-Pad1)"
+      },
+      {
+        "contact": [
+          "U1",
+          "1"
+        ],
+        "schematic": "Net-(U1A--)",
+        "board": "Net-(R5-Pad1)"
+      },
+      {
+        "contact": [
+          "U1",
+          "13"
+        ],
+        "schematic": "Net-(U1D--)",
+        "board": "Net-(R4-Pad1)"
+      },
+      {
+        "contact": [
+          "U1",
+          "14"
+        ],
+        "schematic": "Net-(U1D--)",
+        "board": "Net-(R4-Pad1)"
+      },
+      {
+        "contact": [
+          "U1",
+          "2"
+        ],
+        "schematic": "Net-(U1A--)",
+        "board": "Net-(R5-Pad1)"
+      },
+      {
+        "contact": [
+          "U1",
+          "6"
+        ],
+        "schematic": "Net-(U1B--)",
+        "board": "Net-(R6-Pad1)"
+      },
+      {
+        "contact": [
+          "U1",
+          "7"
+        ],
+        "schematic": "Net-(U1B--)",
+        "board": "Net-(R6-Pad1)"
+      },
+      {
+        "contact": [
+          "U1",
+          "9"
+        ],
+        "schematic": "Net-(U1C--)",
+        "board": "Net-(R4-Pad2)"
+      },
+      {
+        "contact": [
+          "U2",
+          "2"
+        ],
+        "schematic": "Net-(U2A--)",
+        "board": "Net-(C1-Pad1)"
+      },
+      {
+        "contact": [
+          "U2",
+          "6"
+        ],
+        "schematic": "Net-(U2B--)",
+        "board": "Net-(C2-Pad1)"
+      },
+      {
+        "contact": [
+          "U4",
+          "1"
+        ],
+        "schematic": "Net-(U4A--)",
+        "board": "Net-(R15-Pad1)"
+      },
+      {
+        "contact": [
+          "U4",
+          "13"
+        ],
+        "schematic": "Net-(U4D--)",
+        "board": "Net-(R16-Pad1)"
+      },
+      {
+        "contact": [
+          "U4",
+          "14"
+        ],
+        "schematic": "Net-(U4D--)",
+        "board": "Net-(R16-Pad1)"
+      },
+      {
+        "contact": [
+          "U4",
+          "2"
+        ],
+        "schematic": "Net-(U4A--)",
+        "board": "Net-(R15-Pad1)"
+      },
+      {
+        "contact": [
+          "U4",
+          "6"
+        ],
+        "schematic": "Net-(U4B--)",
+        "board": "Net-(R14-Pad1)"
+      },
+      {
+        "contact": [
+          "U4",
+          "7"
+        ],
+        "schematic": "Net-(U4B--)",
+        "board": "Net-(R14-Pad1)"
+      },
+      {
+        "contact": [
+          "U4",
+          "9"
+        ],
+        "schematic": "Net-(U4C--)",
+        "board": "Net-(R14-Pad2)"
+      }
+    ],
+    "value_changes": [],
+    "unexplained_schematic_refs_without_board_pads": [],
+    "declared_schematic_pin_contacts_missing_from_xml": [],
+    "unexplained_refs_without_explicit_units": [],
+    "excluded_refs_with_board_pads": [],
+    "schematic_contacts_without_explicit_unit_declarations": []
+  },
+  "connectivity_partition_match": true,
+  "partition_differences": {
+    "missing_schematic_partitions": [],
+    "additional_board_partitions": [],
+    "unassigned_board_pads": [],
+    "renamed_unchanged_partitions": [
+      {
+        "schematic": "Net-(U2A--)",
+        "board": "Net-(C1-Pad1)",
+        "contacts": [
+          [
+            "C1",
+            "1"
+          ],
+          [
+            "R8",
+            "2"
+          ],
+          [
+            "R9",
+            "1"
+          ],
+          [
+            "U2",
+            "2"
+          ]
+        ]
+      },
+      {
+        "schematic": "Net-(U2B--)",
+        "board": "Net-(C2-Pad1)",
+        "contacts": [
+          [
+            "C2",
+            "1"
+          ],
+          [
+            "R18",
+            "2"
+          ],
+          [
+            "R19",
+            "1"
+          ],
+          [
+            "U2",
+            "6"
+          ]
+        ]
+      },
+      {
+        "schematic": "Net-(U4B--)",
+        "board": "Net-(R14-Pad1)",
+        "contacts": [
+          [
+            "R14",
+            "1"
+          ],
+          [
+            "U4",
+            "6"
+          ],
+          [
+            "U4",
+            "7"
+          ]
+        ]
+      },
+      {
+        "schematic": "Net-(U4C--)",
+        "board": "Net-(R14-Pad2)",
+        "contacts": [
+          [
+            "R14",
+            "2"
+          ],
+          [
+            "R15",
+            "2"
+          ],
+          [
+            "R16",
+            "2"
+          ],
+          [
+            "R17",
+            "1"
+          ],
+          [
+            "U4",
+            "9"
+          ]
+        ]
+      },
+      {
+        "schematic": "Net-(U4A--)",
+        "board": "Net-(R15-Pad1)",
+        "contacts": [
+          [
+            "R15",
+            "1"
+          ],
+          [
+            "U4",
+            "1"
+          ],
+          [
+            "U4",
+            "2"
+          ]
+        ]
+      },
+      {
+        "schematic": "Net-(U4D--)",
+        "board": "Net-(R16-Pad1)",
+        "contacts": [
+          [
+            "R16",
+            "1"
+          ],
+          [
+            "U4",
+            "13"
+          ],
+          [
+            "U4",
+            "14"
+          ]
+        ]
+      },
+      {
+        "schematic": "Net-(U1D--)",
+        "board": "Net-(R4-Pad1)",
+        "contacts": [
+          [
+            "R4",
+            "1"
+          ],
+          [
+            "U1",
+            "13"
+          ],
+          [
+            "U1",
+            "14"
+          ]
+        ]
+      },
+      {
+        "schematic": "Net-(U1C--)",
+        "board": "Net-(R4-Pad2)",
+        "contacts": [
+          [
+            "R4",
+            "2"
+          ],
+          [
+            "R5",
+            "2"
+          ],
+          [
+            "R6",
+            "2"
+          ],
+          [
+            "R7",
+            "1"
+          ],
+          [
+            "U1",
+            "9"
+          ]
+        ]
+      },
+      {
+        "schematic": "Net-(U1A--)",
+        "board": "Net-(R5-Pad1)",
+        "contacts": [
+          [
+            "R5",
+            "1"
+          ],
+          [
+            "U1",
+            "1"
+          ],
+          [
+            "U1",
+            "2"
+          ]
+        ]
+      },
+      {
+        "schematic": "Net-(U1B--)",
+        "board": "Net-(R6-Pad1)",
+        "contacts": [
+          [
+            "R6",
+            "1"
+          ],
+          [
+            "U1",
+            "6"
+          ],
+          [
+            "U1",
+            "7"
+          ]
+        ]
+      }
+    ]
+  },
+  "source_certified": false,
+  "physical_fidelity": "not_run",
+  "copper_continuity_verified": false
+}

@@ -1,0 +1,814 @@
+{
+  "scope": "translated_vendor_adder_analog_fit_only",
+  "training_hz": [
+    20,
+    100,
+    400,
+    1600,
+    6400,
+    16000,
+    40000
+  ],
+  "heldout_hz": [
+    125,
+    500,
+    1000,
+    2000,
+    5000,
+    10000,
+    20000,
+    30000
+  ],
+  "scale_hz": 40000,
+  "fixed_limits_db_deg": [
+    0.001,
+    0.05
+  ],
+  "nominal_rails_v": [
+    12,
+    15
+  ],
+  "output_loads_ohm": [
+    47000,
+    100000
+  ],
+  "external_source_ohm": 1000,
+  "active_input_masks": "all_six_plugged_only",
+  "measured_AC_outputs": 360,
+  "max_idle_cross_output_v": 0.0,
+  "results": [
+    {
+      "rail_v": 12,
+      "driver": 1,
+      "output": 1,
+      "numerator_order": 0,
+      "denominator_order": 1,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.999547635248718
+        ],
+        "denominator": [
+          1.0,
+          0.09852628700949405
+        ],
+        "normalized_poles": [
+          [
+            -10.1495756143093,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": false,
+      "max_holdout_gain_error_db": 0.012219741762430136,
+      "max_holdout_phase_error_deg": 0.0068094509774933335
+    },
+    {
+      "rail_v": 12,
+      "driver": 1,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 3,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.9989413086189349,
+          -0.01674624396421112,
+          0.00010667773919639204
+        ],
+        "denominator": [
+          1.0,
+          0.08175901128275555,
+          0.0020473400295735857,
+          1.5671524898336692e-05
+        ],
+        "normalized_poles": [
+          [
+            -66.9587801242987,
+            0.0
+          ],
+          [
+            -39.64320518048131,
+            0.0
+          ],
+          [
+            -24.038781490727036,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": true,
+      "max_holdout_gain_error_db": 1.37570956378383e-11,
+      "max_holdout_phase_error_deg": 4.603392600150519e-12
+    },
+    {
+      "rail_v": 12,
+      "driver": 2,
+      "output": 1,
+      "numerator_order": 0,
+      "denominator_order": 1,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.999547635248718
+        ],
+        "denominator": [
+          1.0,
+          0.09852628700949405
+        ],
+        "normalized_poles": [
+          [
+            -10.1495756143093,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": false,
+      "max_holdout_gain_error_db": 0.012219741762419514,
+      "max_holdout_phase_error_deg": 0.006809450977471856
+    },
+    {
+      "rail_v": 12,
+      "driver": 2,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 3,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.9989413086189347,
+          -0.01674624427230813,
+          0.00010667774487766519
+        ],
+        "denominator": [
+          1.0,
+          0.08175901097433237,
+          0.0020473400048744354,
+          1.5671524351062034e-05
+        ],
+        "normalized_poles": [
+          [
+            -66.95878416336056,
+            0.0
+          ],
+          [
+            -39.64320405669901,
+            0.0
+          ],
+          [
+            -24.03878156157884,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": true,
+      "max_holdout_gain_error_db": 1.376866756743692e-11,
+      "max_holdout_phase_error_deg": 4.631990034767502e-12
+    },
+    {
+      "rail_v": 12,
+      "driver": 3,
+      "output": 1,
+      "numerator_order": 0,
+      "denominator_order": 1,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.9995476352487183
+        ],
+        "denominator": [
+          1.0,
+          0.09852628700949437
+        ],
+        "normalized_poles": [
+          [
+            -10.149575614309267,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": false,
+      "max_holdout_gain_error_db": 0.012219741762420478,
+      "max_holdout_phase_error_deg": 0.006809450977470263
+    },
+    {
+      "rail_v": 12,
+      "driver": 3,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 3,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.9989413086189353,
+          -0.016746251651811588,
+          0.00010667788070437314
+        ],
+        "denominator": [
+          1.0,
+          0.08175900358700791,
+          0.002047339413017663,
+          1.5671511206144256e-05
+        ],
+        "normalized_poles": [
+          [
+            -66.95888144069927,
+            0.0
+          ],
+          [
+            -39.643176860594075,
+            0.0
+          ],
+          [
+            -24.038783292526393,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": true,
+      "max_holdout_gain_error_db": 1.3755166982905196e-11,
+      "max_holdout_phase_error_deg": 4.668531201222542e-12
+    },
+    {
+      "rail_v": 12,
+      "driver": 4,
+      "output": 2,
+      "numerator_order": 0,
+      "denominator_order": 1,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.9995459071295234
+        ],
+        "denominator": [
+          1.0,
+          0.09837343972040623
+        ],
+        "normalized_poles": [
+          [
+            -10.165345471726589,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": false,
+      "max_holdout_gain_error_db": 0.012183747476668259,
+      "max_holdout_phase_error_deg": 0.006779533279492007
+    },
+    {
+      "rail_v": 12,
+      "driver": 4,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 3,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.9989413646940883,
+          -0.016741479324647965,
+          0.00010659821730303478
+        ],
+        "denominator": [
+          1.0,
+          0.08161099491694748,
+          0.002039677507023407,
+          1.5601686277824715e-05
+        ],
+        "normalized_poles": [
+          [
+            -66.7666689033662,
+            0.0
+          ],
+          [
+            -39.91949402486744,
+            0.0
+          ],
+          [
+            -24.048263511457048,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": true,
+      "max_holdout_gain_error_db": 1.3662591546116225e-11,
+      "max_holdout_phase_error_deg": 4.566084114981097e-12
+    },
+    {
+      "rail_v": 12,
+      "driver": 5,
+      "output": 2,
+      "numerator_order": 0,
+      "denominator_order": 1,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.9995459071295241
+        ],
+        "denominator": [
+          1.0,
+          0.09837343972040616
+        ],
+        "normalized_poles": [
+          [
+            -10.165345471726596,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": false,
+      "max_holdout_gain_error_db": 0.01218374747665474,
+      "max_holdout_phase_error_deg": 0.006779533279505525
+    },
+    {
+      "rail_v": 12,
+      "driver": 5,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 3,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.9989413646940891,
+          -0.016741468773533157,
+          0.00010659802898277949
+        ],
+        "denominator": [
+          1.0,
+          0.08161100547924446,
+          0.0020396783575055933,
+          1.5601705568492868e-05
+        ],
+        "normalized_poles": [
+          [
+            -66.76652049659907,
+            0.0
+          ],
+          [
+            -39.91953817551312,
+            0.0
+          ],
+          [
+            -24.048260633634584,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": true,
+      "max_holdout_gain_error_db": 1.3647162306651398e-11,
+      "max_holdout_phase_error_deg": 4.491412593267779e-12
+    },
+    {
+      "rail_v": 12,
+      "driver": 6,
+      "output": 2,
+      "numerator_order": 0,
+      "denominator_order": 1,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.9995459071295237
+        ],
+        "denominator": [
+          1.0,
+          0.09837343972040624
+        ],
+        "normalized_poles": [
+          [
+            -10.165345471726587,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": false,
+      "max_holdout_gain_error_db": 0.012183747476661498,
+      "max_holdout_phase_error_deg": 0.006779533279486436
+    },
+    {
+      "rail_v": 12,
+      "driver": 6,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 3,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.9989413646940887,
+          -0.016741462542417814,
+          0.00010659791282590111
+        ],
+        "denominator": [
+          1.0,
+          0.08161101171696332,
+          0.002039678854841443,
+          1.5601716473754632e-05
+        ],
+        "normalized_poles": [
+          [
+            -66.76643972762002,
+            0.0
+          ],
+          [
+            -39.91956076958086,
+            0.0
+          ],
+          [
+            -24.04825930508512,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": true,
+      "max_holdout_gain_error_db": 1.3660662891183123e-11,
+      "max_holdout_phase_error_deg": 4.490618215377202e-12
+    },
+    {
+      "rail_v": 15,
+      "driver": 1,
+      "output": 1,
+      "numerator_order": 0,
+      "denominator_order": 1,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.9995476352487174
+        ],
+        "denominator": [
+          1.0,
+          0.0985262870094065
+        ],
+        "normalized_poles": [
+          [
+            -10.14957561431832,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": false,
+      "max_holdout_gain_error_db": 0.012219741762389578,
+      "max_holdout_phase_error_deg": 0.006809450977467086
+    },
+    {
+      "rail_v": 15,
+      "driver": 1,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 3,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.998941308618936,
+          -0.016746252659921718,
+          0.00010667789747297604
+        ],
+        "denominator": [
+          1.0,
+          0.08175900257774038,
+          0.0020473393303747783,
+          1.5671509233367103e-05
+        ],
+        "normalized_poles": [
+          [
+            -66.95889718634444,
+            0.0
+          ],
+          [
+            -39.643171914497884,
+            0.0
+          ],
+          [
+            -24.038783664995403,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": true,
+      "max_holdout_gain_error_db": 1.376866756743692e-11,
+      "max_holdout_phase_error_deg": 4.631195661583715e-12
+    },
+    {
+      "rail_v": 15,
+      "driver": 2,
+      "output": 1,
+      "numerator_order": 0,
+      "denominator_order": 1,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.999547635248717
+        ],
+        "denominator": [
+          1.0,
+          0.0985262870094064
+        ],
+        "normalized_poles": [
+          [
+            -10.14957561431833,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": false,
+      "max_holdout_gain_error_db": 0.01221974176238668,
+      "max_holdout_phase_error_deg": 0.006809450977456748
+    },
+    {
+      "rail_v": 15,
+      "driver": 2,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 3,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.998941308618936,
+          -0.01674625573928694,
+          0.00010667795578298942
+        ],
+        "denominator": [
+          1.0,
+          0.08175899949511203,
+          0.0020473390850282566,
+          1.5671503909924346e-05
+        ],
+        "normalized_poles": [
+          [
+            -66.95893553296288,
+            0.0
+          ],
+          [
+            -39.64316169179051,
+            0.0
+          ],
+          [
+            -24.03878426280642,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": true,
+      "max_holdout_gain_error_db": 1.3755166982905196e-11,
+      "max_holdout_phase_error_deg": 4.659793096200709e-12
+    },
+    {
+      "rail_v": 15,
+      "driver": 3,
+      "output": 1,
+      "numerator_order": 0,
+      "denominator_order": 1,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.999547635248717
+        ],
+        "denominator": [
+          1.0,
+          0.0985262870094064
+        ],
+        "normalized_poles": [
+          [
+            -10.14957561431833,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": false,
+      "max_holdout_gain_error_db": 0.01221974176238668,
+      "max_holdout_phase_error_deg": 0.006809450977456748
+    },
+    {
+      "rail_v": 15,
+      "driver": 3,
+      "output": 1,
+      "numerator_order": 2,
+      "denominator_order": 3,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.998941308618936,
+          -0.01674625573928694,
+          0.00010667795578298942
+        ],
+        "denominator": [
+          1.0,
+          0.08175899949511203,
+          0.0020473390850282566,
+          1.5671503909924346e-05
+        ],
+        "normalized_poles": [
+          [
+            -66.95893553296288,
+            0.0
+          ],
+          [
+            -39.64316169179051,
+            0.0
+          ],
+          [
+            -24.03878426280642,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": true,
+      "max_holdout_gain_error_db": 1.3755166982905196e-11,
+      "max_holdout_phase_error_deg": 4.659793096200709e-12
+    },
+    {
+      "rail_v": 15,
+      "driver": 4,
+      "output": 2,
+      "numerator_order": 0,
+      "denominator_order": 1,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.9995459071295226
+        ],
+        "denominator": [
+          1.0,
+          0.09837343972031942
+        ],
+        "normalized_poles": [
+          [
+            -10.16534547173556,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": false,
+      "max_holdout_gain_error_db": 0.01218374747662577,
+      "max_holdout_phase_error_deg": 0.006779533279472126
+    },
+    {
+      "rail_v": 15,
+      "driver": 4,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 3,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.9989413646940888,
+          -0.016741507887487454,
+          0.0001065987355456424
+        ],
+        "denominator": [
+          1.0,
+          0.08161096632374853,
+          0.002039675213101854,
+          1.560163488653848e-05
+        ],
+        "normalized_poles": [
+          [
+            -66.767058938173,
+            0.0
+          ],
+          [
+            -39.91938043528263,
+            0.0
+          ],
+          [
+            -24.04827067040917,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": true,
+      "max_holdout_gain_error_db": 1.3679949440514157e-11,
+      "max_holdout_phase_error_deg": 4.653465682943522e-12
+    },
+    {
+      "rail_v": 15,
+      "driver": 5,
+      "output": 2,
+      "numerator_order": 0,
+      "denominator_order": 1,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.9995459071295228
+        ],
+        "denominator": [
+          1.0,
+          0.09837343972031898
+        ],
+        "normalized_poles": [
+          [
+            -10.165345471735606,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": false,
+      "max_holdout_gain_error_db": 0.01218374747662577,
+      "max_holdout_phase_error_deg": 0.006779533279478486
+    },
+    {
+      "rail_v": 15,
+      "driver": 5,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 3,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.99894136469409,
+          -0.016741488389814284,
+          0.00010659838283693865
+        ],
+        "denominator": [
+          1.0,
+          0.08161098584208556,
+          0.0020396767800353317,
+          1.560167007089224e-05
+        ],
+        "normalized_poles": [
+          [
+            -66.76679123193956,
+            0.0
+          ],
+          [
+            -39.9194587121975,
+            0.0
+          ],
+          [
+            -24.048265704974156,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": true,
+      "max_holdout_gain_error_db": 1.3672234820781745e-11,
+      "max_holdout_phase_error_deg": 4.567672870762251e-12
+    },
+    {
+      "rail_v": 15,
+      "driver": 6,
+      "output": 2,
+      "numerator_order": 0,
+      "denominator_order": 1,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.9995459071295228
+        ],
+        "denominator": [
+          1.0,
+          0.09837343972031898
+        ],
+        "normalized_poles": [
+          [
+            -10.165345471735606,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": false,
+      "max_holdout_gain_error_db": 0.01218374747662577,
+      "max_holdout_phase_error_deg": 0.006779533279478486
+    },
+    {
+      "rail_v": 15,
+      "driver": 6,
+      "output": 2,
+      "numerator_order": 2,
+      "denominator_order": 3,
+      "fit": {
+        "status": "fit",
+        "numerator": [
+          0.99894136469409,
+          -0.016741488389814284,
+          0.00010659838283693865
+        ],
+        "denominator": [
+          1.0,
+          0.08161098584208556,
+          0.0020396767800353317,
+          1.560167007089224e-05
+        ],
+        "normalized_poles": [
+          [
+            -66.76679123193956,
+            0.0
+          ],
+          [
+            -39.9194587121975,
+            0.0
+          ],
+          [
+            -24.048265704974156,
+            0.0
+          ]
+        ]
+      },
+      "holdout_pass": true,
+      "max_holdout_gain_error_db": 1.3672234820781745e-11,
+      "max_holdout_phase_error_deg": 4.567672870762251e-12
+    }
+  ],
+  "total": 24,
+  "passed": 12,
+  "whole_circuit_DSP_qualified": false,
+  "original_vendor_model_qualified": false,
+  "physical_fidelity": "not_run"
+}

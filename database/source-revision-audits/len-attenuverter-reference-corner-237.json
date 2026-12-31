@@ -1,0 +1,805 @@
+{
+  "scope": "exact_fixed_IF_corner_diagnostic_not_original_vendor_execution",
+  "model_member_sha256": "56c5fa10de473668e72f68819d973db68552e1cceaa2ec82051f38ada5bec278",
+  "original_native_and_ps_refused": true,
+  "electrical_change": "only select the exact original constant R_R19 IF branch at each fixed TOL value",
+  "operating_points": [
+    {
+      "current_a": 0.0001,
+      "model_TOL": -1,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0001,
+      "model_TOL": -1,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0001,
+      "model_TOL": 0,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0001,
+      "model_TOL": 0,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0001,
+      "model_TOL": 1,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0001,
+      "model_TOL": 1,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0005,
+      "model_TOL": -1,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0005,
+      "model_TOL": -1,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0005,
+      "model_TOL": 0,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0005,
+      "model_TOL": 0,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0005,
+      "model_TOL": 1,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0005,
+      "model_TOL": 1,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.001,
+      "model_TOL": -1,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.001,
+      "model_TOL": -1,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.001,
+      "model_TOL": 0,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.001,
+      "model_TOL": 0,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.001,
+      "model_TOL": 1,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.001,
+      "model_TOL": 1,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0015,
+      "model_TOL": -1,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0015,
+      "model_TOL": -1,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0015,
+      "model_TOL": 0,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0015,
+      "model_TOL": 0,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0015,
+      "model_TOL": 1,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.0015,
+      "model_TOL": 1,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.003,
+      "model_TOL": -1,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.003,
+      "model_TOL": -1,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.003,
+      "model_TOL": 0,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.003,
+      "model_TOL": 0,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.003,
+      "model_TOL": 1,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.003,
+      "model_TOL": 1,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.01,
+      "model_TOL": -1,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.01,
+      "model_TOL": -1,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 162581.7,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.01,
+      "model_TOL": 0,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.01,
+      "model_TOL": 0,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 162223.6,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.01,
+      "model_TOL": 1,
+      "explicit_ps_compatibility": false,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: No compatibility mode selected!",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    },
+    {
+      "current_a": 0.01,
+      "model_TOL": 1,
+      "explicit_ps_compatibility": true,
+      "exact_selected_resistance_ohm": 161865.5,
+      "observation": {
+        "status": "refused",
+        "reason": "missing real operating point",
+        "diagnostics": [
+          "stdout ** ngspice-44.2 shared library",
+          "stdout ** Creation Date: Sun Jan 12 08:19:15 UTC 2025",
+          "stdout ******",
+          "stdout Note: Compatibility modes selected: ps",
+          "stdout Circuit: ti unencrypted lm4040-nb5p0 shunt dc diagnostic",
+          "stderr Error on line 39 or its substitute:",
+          "stderr c.xref.c_cstart 0 xref.start 400nf tc=0 0",
+          "stderr unknown parameter (tc) ",
+          "stderr Error: circuit not parsed.",
+          "stderr Error: vector ref not found!"
+        ]
+      }
+    }
+  ],
+  "observed_count": 0,
+  "original_vendor_model_qualified": false,
+  "actual_reference_in_circuit_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}
