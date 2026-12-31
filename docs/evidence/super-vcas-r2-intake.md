@@ -128,3 +128,24 @@ the physical remap blocker from the other original module,
 not a claim that the intended mixer is incorrect. Different
 slider taper, rotary nominal resistance, and jack orderable
 controls are refused. Third-party PDFs are not redistributed.
+
+## Checkpoint 634: loaded slider and required current balance
+
+[Diagnostic](../../scripts/check_super_vcas_slider_cv.py)
+and [receipt](../../database/source-revision-audits/super-vcas-slider-cv-634.json)
+force the ±5 V references, panel CV and virtual-ground nodes.
+Actual ngspice confirms all 45 passive cases using the
+10 kΩ slider ±20% total-resistance alternatives, R15/R16/R17
+100 kΩ and R20 10 MΩ (and their other-lane counterparts).
+The slider midpoint is 2.439 V instead of an unloaded
+2.5 V. A wrong 10 kΩ R16 is detected.
+
+A separately calculated ideal positive VCA current multiplier
+needed to cancel the forced −50 µA reference cell is in the
+candidate manufacturer's nominal gain range for 42/45 cases.
+Only 24/45 lie in the portion with a nonnegative nominal
+control voltage. This uses the previously pinned V2164 family
+−33 mV/dB nominal scale, not a solved nonlinear diode or VCA
+control loop. No impossible multiplier is turned into a
+valid gain; no physical end resistance, orientation or
+complete circuit is qualified.
