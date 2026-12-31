@@ -6,7 +6,7 @@ from unittest import TestCase
 from scripts.build_source_catalog_page import ROOT,TARGET,SCOPED_PAGES
 
 CASES={
- "len-popp-vco2131":("len-vco2131-intake-508.json",()),
+ "len-popp-vco2131":("len-vco2131-intake-508.json",("len-vco2131-drc-509.json","len-vco2131-topology-510.json","len-vco2131-parts-511.json","len-vco2131-board-partition-512.json","len-vco2131-drc-attribution-513.json","len-vco2131-output-dc-514.json","len-vco2131-output-ac-515.json","len-vco2131-pitch-current-516.json","len-vco2131-vendor-availability-517.json")),
  "len-popp-dual-analog-lfo":("len-lfo-analog-intake-438.json",("len-lfo-analog-core-449.json",)),
  "len-popp-envelope2":("len-envelope2-intake-450.json",("len-envelope2-core-reference-456.json","len-envelope2-code-to-output-464.json","len-envelope2-avr-build-499.json","len-envelope2-avr-idle-500.json","len-envelope2-avr-mux-501.json","len-envelope2-avr-active-502.json","len-envelope2-avr-holdout-503.json","len-envelope2-avr-deadline-504.json","len-envelope2-avr-dynamic-505.json","len-envelope2-avr-to-output-506.json")),
  "len-popp-vcf-sv":("len-vcf-sv-intake-466.json",("len-vcf-sv-board-partition-477.json","len-vcf-sv-drc-attribution-478.json")),
@@ -41,3 +41,8 @@ class NewSourceBoundaryTests(TestCase):
         self.assertIn("868-cycle",envelope["observed"])
         self.assertIn("physical",envelope["next_gate"])
         self.assertNotIn("no AVR compile/emulation",envelope["observed"])
+        osc=cases["len-popp-vco2131"]
+        self.assertIn("40/60 kHz",osc["observed"])
+        self.assertIn("encrypted",osc["observed"])
+        self.assertIn("J4.S",osc["observed"])
+        self.assertIn("measured",osc["next_gate"])
