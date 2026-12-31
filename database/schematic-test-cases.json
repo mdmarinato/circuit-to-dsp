@@ -1170,12 +1170,13 @@
         }
       ],
       "application": "Two wavefolding channels with author-described channel-1-to-channel-2 normal; fixed topology and nonlinear signal behavior require independent review.",
-      "observed": "Exact pinned KiCad source/board/project/README Git blob identities and SHA-256 verified. One reachable source, 97 placed symbols with no unresolved references; actual CAD netlist 60 components, 43 nets, 172/172 declared unit contacts represented, strict flat inventory agrees; A101 explicitly pinless/excluded from board. Original same-revision PCB comparator refuses 4 anonymous unassigned plated pads on RV1/RV2; retained. Source not certified; no simulation, compiled DSP or physical qualification.",
-      "next_gate": "Run original board DRC, review literal normal and component pins/diodes and independent signal topology without repairing or waiving original pad refusal. Compare actual nonlinear model only when exact part evidence available.",
+      "observed": "Exact pinned KiCad source/board/project/README Git blob identities and SHA-256 verified. One reachable source, 97 placed symbols with no unresolved references; actual CAD netlist 60 components, 43 nets, 172/172 declared unit contacts represented, strict flat inventory agrees; A101 explicitly pinless/excluded from board. Original same-revision PCB comparator refuses 4 anonymous unassigned plated pads on RV1/RV2; retained. Source not certified; no simulation, compiled DSP or physical qualification. Actual original project DRC exit 5: 90 general warnings, 5 unconnected errors and 59 parity field warnings; copper not certified, original pad refusal unchanged.",
+      "next_gate": "Review literal normal and exact component contacts, nonlinear diode and op-amp part identities independently without waiving original DRC/pad refusal.",
       "reuse": "Len Popp CC BY 4.0 per pinned README; no original CAD/artwork redistributed.",
       "repo_evidence": [
         "docs/len-wavefolder-source-audit.md",
-        "database/source-revision-audits/len-wavefolder-intake-346.json"
+        "database/source-revision-audits/len-wavefolder-intake-346.json",
+        "database/source-revision-audits/len-wavefolder-drc-347.json"
       ]
     }
   ]

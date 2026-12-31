@@ -20,3 +20,12 @@ audited topology or DSP claim. No complete source, simulation or hardware
 qualification.
 
 [Actual source intake receipt](../database/source-revision-audits/len-wavefolder-intake-346.json).
+
+## Checkpoint 347
+
+Actual KiCad 10.0.8 original same-revision DRC with project configuration,
+unchanged source snapshot: exit 5, 90 general warnings, 5 unconnected errors
+(GND, IN-ATTEN-1/2, OUT-1/2 reported as same-net labels), 59 schematic parity
+field warnings. Seven original ignored checks recorded without changing
+settings. Anonymous plated-pad comparator refusal remains independent.
+No copper or physical certificate.

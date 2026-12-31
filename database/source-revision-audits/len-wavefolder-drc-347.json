@@ -1,0 +1,84 @@
+{
+  "scope": "original_wavefolder_v2_same_revision_DRC_diagnostic_only",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "result": {
+    "scope": "original_board_DRC_diagnostic_only",
+    "kicad_version": "10.0.8",
+    "exit_code": 5,
+    "groups": {
+      "violations": {
+        "count": 90,
+        "types": [
+          {
+            "type": "lib_footprint_issues",
+            "severity": "warning",
+            "count": 63
+          },
+          {
+            "type": "silk_edge_clearance",
+            "severity": "warning",
+            "count": 21
+          },
+          {
+            "type": "text_thickness",
+            "severity": "warning",
+            "count": 6
+          }
+        ]
+      },
+      "unconnected_items": {
+        "count": 5,
+        "types": [
+          {
+            "type": "unconnected_items",
+            "severity": "error",
+            "count": 5
+          }
+        ]
+      },
+      "schematic_parity": {
+        "count": 59,
+        "types": [
+          {
+            "type": "footprint_symbol_field_mismatch",
+            "severity": "warning",
+            "count": 59
+          }
+        ]
+      }
+    },
+    "ignored_checks": [
+      "footprint_filters_mismatch",
+      "missing_courtyard",
+      "npth_inside_courtyard",
+      "pth_inside_courtyard",
+      "starved_thermal",
+      "track_not_centered_on_via",
+      "tuning_profile_track_geometries"
+    ],
+    "unconnected_reported_same_net_labels": [
+      "GND",
+      "IN-ATTEN-1",
+      "IN-ATTEN-2",
+      "OUT-1",
+      "OUT-2"
+    ],
+    "physical_fidelity": "not_run",
+    "copper_certified": false,
+    "source_sha256": {
+      "Wavefolder.kicad_sch": "acf4e83332b9876e119ebfc520d006cc06a30022349256e834cad8c3c3dba8cc",
+      "Wavefolder.kicad_pcb": "7d354fd4662dae915ce54fa84446a5e2cebb66a83f70adea14a0eb4cbdd696ad",
+      "Wavefolder.kicad_pro": "41208c5fc8fb36375542bfaa61aa42fc3ba1c87cb0e66083c9bec122a539e97e"
+    },
+    "native_dependencies": {
+      "scope": "literal_native_sheet_dependencies_only",
+      "reachable_file_count": 1,
+      "declared_sheet_instances": 1,
+      "source_certified": false
+    }
+  },
+  "source_certified": false,
+  "original_board_comparison_refusal": "Anonymous electrical board pad.",
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}
