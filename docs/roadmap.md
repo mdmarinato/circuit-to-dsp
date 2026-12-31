@@ -218,7 +218,10 @@ with explicit higher-amplitude binary32 impossibility and
 independent-reference precision refusals retained. The
 [preregistered binary64 output diagnostic](evidence/native-binary64-output-preregister-2026-12-31.md)
 freezes actual raw 64-bit return on the same upstream path and
-keeps historical binary32 outcomes separately.
+keeps historical binary32 outcomes separately. The
+[measured raw binary64 return](evidence/native-binary64-output-2026-12-31.md)
+recovers all four high-amplitude binary32 waveform refusals while
+retaining both separate independent-reference precision refusals.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
