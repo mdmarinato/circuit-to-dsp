@@ -49,3 +49,9 @@ All 64 input jack masks, six basis drivers, two rails: 768 basis cases and 10,75
 Vult JavaScript and standalone native six-input/two-output callbacks compiled at 48/96/192/384 kHz. Of 360 nominal observations, 228 pass both implementations; 300/300 mapped within-coverage observations pass, 60 outside fitted range refused. 48 kHz 30/40 kHz Nyquist observations explicitly excluded. Independent reset and cross-bus zero. No plugin/DAW or physical qualification.
 
 [Measured receipt](../database/source-revision-audits/len-adder-discrete-206.json).
+
+## Checkpoint 207
+
+Full source population ledger: 33 signal-partial, 5 indicator-unmodeled, 12 power/cable-unmodeled and two logical mating connector components. 13 mating contact pairs; J4.TN/J8.TN explicit no-connects; A1 pinless. Actual copied-source indicator feedback, mating contact and power-header mutations all refuse. Official Kingbright WP937GYW V.11B datasheet identifies the LED and typical values, not a verified SPICE model; no LED behavior, package coupling, connector physics or full DSP claimed.
+
+[Measured receipt](../database/source-revision-audits/len-adder-scope-207.json).
