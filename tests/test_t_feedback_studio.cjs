@@ -24,7 +24,7 @@ function harness(mount, reply, httpStatus = 200, native = false) {
   const previous = {netlist: 'previous RC netlist', graph: {id:'previous RC graph'}};
   const state = {...previous};
   const nodes = new Map();
-  let loads = 0, exportRequests = 0, directExports = 0, graphDownload;
+  let loads = 0, exportRequests = 0, directExports = 0, graphDownload, coverageClears = 0;
   function $(id) {
     if (!nodes.has(id)) nodes.set(id, {
       hidden: true, dataset: {}, textContent: '', contains: () => false,
@@ -41,6 +41,7 @@ function harness(mount, reply, httpStatus = 200, native = false) {
     activeFile: undefined, interruptedFile: undefined, pendingUpload: undefined, pendingUploadFile: undefined,
     schematicInspection: {reset() {}},
     clearPortBinding() {}, clearAttenuatorChoice() {}, clearGeneratedSynth() {},
+    clearSourceCompleteness() { ++coverageClears; },
     showPdfIntake() {}, clearReferenceResult() {}, stopLive() {}, stopComparison() {},
     C: [1], nm: () => 'OUT', probe: 0, selectTab() {}, showOriginalSource() {},
     load(netlist, graph) { ++loads; Object.assign(state, {netlist, graph}); return true; },
@@ -61,7 +62,7 @@ function harness(mount, reply, httpStatus = 200, native = false) {
   });
   vm.runInContext(code, context, {filename: 'circuit-studio.html: import control flow'});
   return {$, file, previous, state, open: () => context.openFile(file),
-    calls: () => ({loads, exportRequests, directExports}), download: () => graphDownload};
+    calls: () => ({loads, exportRequests, directExports}), download: () => graphDownload, coverageClears: () => coverageClears};
 }
 
 for (const mount of ['', '/circuit2vult']) {
@@ -75,6 +76,7 @@ for (const mount of ['', '/circuit2vult']) {
     };
     const h = harness(mount, reply);
     await h.open();
+    assert.ok(h.coverageClears()>0, "Unverified import must clear old completeness evidence.");
     assert.deepEqual(h.state, h.previous);
     assert.deepEqual(h.calls(), {loads: 0, exportRequests: 0, directExports: 0});
     assert.equal(h.$('#import-status').dataset.state, 'unsupported');
@@ -91,6 +93,7 @@ for (const mount of ['', '/circuit2vult']) {
     const reply = {graph: {components: [{id: 'R1', kind:'r'}]}, netlist: 'recognized RC', pages: []};
     const h = harness(mount, reply);
     await h.open();
+    assert.ok(h.coverageClears()>0, "New graph must not retain catalog completeness.");
     assert.deepEqual(h.state, {netlist: reply.netlist, graph: reply.graph});
     assert.deepEqual(h.calls(), {loads: 1, exportRequests: 1, directExports: 0});
     assert.equal(h.$('#import-status').dataset.state, 'recognized');

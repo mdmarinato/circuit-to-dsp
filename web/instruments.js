@@ -230,7 +230,7 @@ async function loadEntry(item) {
   clearReferenceResult();
   selectTab('overview-tab');
   $('#measure-tab').click();
-  load(item.netlist, null, null, item.name, configureContacts(item));
+  load(item.netlist, null, null, item.name, configureContacts(item), false, item);
 }
 
 // Use fresh solver state for offline tests. Never disturb the listening probe or live history.
@@ -420,6 +420,7 @@ function plot(points) {
 }
 new ResizeObserver(()=>{ if(analysis?.ramp_transfer)plotTransfer(analysis.ramp_transfer);else if(analysis?.dc_transfer)plotTransfer(analysis.dc_transfer);else if(analysis)plot(analysis.response); }).observe($('#response'));
 function invalidateAnalysis({preserveSavedRuns=false}={}) {
+  refreshSourceCompleteness(circuitReady);
   // Saved runs replay their own netlists, probe and stimulus.
   const keepPair = preserveSavedRuns && modePicker.value==='runs';
   revision++;

@@ -781,6 +781,20 @@ async function main() {
     assert.ok(!await page.locator("#library").evaluate(el => el.open));
     assert.equal(await page.evaluate(() => document.activeElement.id), "pre");
     assert.equal(await page.innerText("#current"), "RC low-pass");
+    assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"verified");
+    await page.evaluate(()=>{
+      const slider=document.querySelector('input[data-n="R1"]');
+      slider.value="0.5";slider.dispatchEvent(new Event('input'));
+    });
+    assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"modified");
+    await page.evaluate(()=>openEntry(library.find(i=>i.id==="rc-low-pass")));
+    assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"verified");
+    await page.evaluate(()=>{
+      const field=document.querySelector('#net');field.value+='\n';field.dispatchEvent(new Event('input'));
+    });
+    assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"unverified");
+    await page.evaluate(()=>openEntry(library.find(i=>i.id==="rc-low-pass")));
+    assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"verified");
     const convertRoute = "**/convert";
     let resumeConvert;
     const proceedConvert = new Promise(resolve => { resumeConvert = resolve; });

@@ -486,6 +486,7 @@
 <div role="tabpanel" id="overview" aria-labelledby="overview-tab">
 <dl id="metadata" class="readings"></dl>
 <p id="scope-note"></p>
+<p id="source-completeness-status" role="status" data-state="unverified">Original-source completeness not certified for this circuit.</p>
 <div class="actions">
 <button id="inspect-checks">View validation →</button>
 <a id="original-source" class="btn" target="_blank" rel="noopener" hidden>Open source file</a>
@@ -732,6 +733,7 @@
   </form>
 </dialog>
 <script src="library.js?v=0.10.1"></script>
+<script src="source-completeness.js?v=0.10.1"></script>
 <script src="compressor-wav.js?v=0.10.1"></script>
 <script src="drive-wav-client.js?v=0.10.1"></script>
 <script src="schmitt-keys.js"></script>
@@ -779,6 +781,17 @@ const hostedStudio=['/', '/studio'].includes(location.pathname.slice(mount.lengt
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const $=s=>document.querySelector(s),SI={g:1e9,meg:1e6,k:1e3,m:1e-3,u:1e-6,n:1e-9,p:1e-12};
 let C=[],nodes,NI,N,M,Ainv,fs=48000,probe,pos={},x=new Float64Array(1),ctx,proc,playing=0,ph=0,ring=new Float32Array(300),rin=new Float32Array(300),rw=0,dirty=0,ES=[];
+const sourceCompletenessTracker=createSourceCompletenessTracker();
+function refreshSourceCompleteness(ready=true){
+  const status=sourceCompletenessTracker.update(modelSourceFingerprint(C,nodes),ready);
+  const note=$('#source-completeness-status');
+  note.dataset.state=status.state;
+  if(note.textContent!==status.text)note.textContent=status.text;
+}
+function clearSourceCompleteness(){
+  sourceCompletenessTracker.reset();
+  refreshSourceCompleteness(false);
+}
 const fmt=v=>{const a=Math.abs(v);for(const[s,u]of[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']])if(a>=s*.9995)return+(v/s).toPrecision(3)+u;return v.toPrecision(3)};
 function engineeringValue(text,kind){
   const unit={R:'ohm',C:'f',L:'h'}[kind];
@@ -1274,7 +1287,8 @@ function changeContacts(state){
     $('#pick-another-file').hidden=false;
   }
 }
-function load(t,graph,preview,title="Edited netlist",contacts=null,retainAttenuator=false){
+function load(t,graph,preview,title="Edited netlist",contacts=null,retainAttenuator=false,catalogEntry=null){
+  clearSourceCompleteness();
   if(!retainAttenuator && attenuatorChoice){
     clearAttenuatorChoice();
     cancelPendingUpload();
@@ -1324,6 +1338,10 @@ function load(t,graph,preview,title="Edited netlist",contacts=null,retainAttenua
   $('#msg').textContent='';
   $('#net').value=t.replace(/^\s+/,'');
   showGraphSources(graph,preview);
+  if(!graph&&!contacts&&!retainAttenuator){
+    sourceCompletenessTracker.bind(catalogEntry,library,t,modelSourceFingerprint(C,nodes));
+  }
+  refreshSourceCompleteness(circuitReady);
   return true;
 }
 function frame(){
@@ -1360,6 +1378,7 @@ $('#svg').addEventListener('keydown',event=>{
 const hl=n=>{document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));n.forEach(a=>a&&document.querySelectorAll(`[data-c~="${a}"]`).forEach(e=>e.classList.add('hl')))};
 document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-c]');hl(t?t.dataset.c.split(' '):[])});
 $('#net').addEventListener('input',()=>{
+  clearSourceCompleteness();
   const text=$('#net').value;
   cancelPendingUpload();
   uploadVersion++;
@@ -1392,6 +1411,7 @@ $('#download-vult').onclick=()=>{
   if(downloadableVult)downloadVult(downloadableVult,'circuit.vult');
 };
 function invalidateVult(){
+  refreshSourceCompleteness(circuitReady);
   vultRevision++;
   setVultDownload();
   clearTimeout(vultTimer);
@@ -2093,6 +2113,7 @@ const referenceAudio=$('#reference-result audio');
 referenceAudio.addEventListener('play',()=>{pauseGeneratedSynth();stopLive();window.music?.stop();});
 let referenceAudioUrl;
 function clearReferenceResult(){
+  clearSourceCompleteness();
   window.music?.stopForChange();
   stopLive();
   liveSession=null;
@@ -2730,6 +2751,7 @@ const importTitles={
   canceled:'Upload canceled'
 };
 function clearImportState(preserveGenerated=false){
+  clearSourceCompleteness();
   clearPortBinding();
   clearAttenuatorChoice();
   if(!preserveGenerated)clearGeneratedSynth();

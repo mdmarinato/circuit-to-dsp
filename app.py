@@ -153,7 +153,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
             skill = ROOT / "skills/circuit2dsp-stock/SKILL.md"
             self.reply(200, "text/markdown; charset=utf-8", skill.read_bytes(), "SKILL.md")
             return
-        if asset in ("/studio.css", "/stock.js", "/live.js", "/live-kernels.js", "/audit.js", "/music.js", "/drawing-editor.js", "/music-worklet.js", "/performance.js", "/dsp-core.js", "/library.js", "/inspection.js", "/ac-review.js", "/instruments.js", "/comparison.js", "/compressor-wav.js", "/drive-wav-client.js", "/drive-wav-worker.js", "/schmitt-keys.js"):
+        if asset in ("/studio.css", "/stock.js", "/live.js", "/live-kernels.js", "/audit.js", "/music.js", "/drawing-editor.js", "/music-worklet.js", "/performance.js", "/dsp-core.js", "/library.js", "/source-completeness.js", "/inspection.js", "/ac-review.js", "/instruments.js", "/comparison.js", "/compressor-wav.js", "/drive-wav-client.js", "/drive-wav-worker.js", "/schmitt-keys.js"):
             mime = "text/css" if asset.endswith(".css") else "text/javascript"
             self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
             return

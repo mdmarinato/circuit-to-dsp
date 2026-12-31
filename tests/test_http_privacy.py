@@ -32,7 +32,7 @@ class HttpPrivacyTest(unittest.TestCase):
         return response.headers
 
     def test_public_assets(self):
-        for path in ("/", "/circuit2vult/", "/studio.css?v=070"):
+        for path in ("/", "/circuit2vult/", "/studio.css?v=070", "/source-completeness.js?v=0.10.1", "/circuit2vult/source-completeness.js?v=0.10.1"):
             with self.subTest(path=path):
                 headers = self.request("GET", path, 200)
                 self.assertNotEqual(headers.get("Cache-Control"), "no-store")
