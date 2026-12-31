@@ -224,7 +224,10 @@ recovers all four high-amplitude binary32 waveform refusals while
 retaining both separate independent-reference precision refusals. The
 [preregistered shared raw binary64 and capability audit](evidence/native-shared-binary64-preregister-2026-12-31.md)
 requires exact scalar/shared raw return and actual supported
-precision negotiation from existing owned modules.
+precision negotiation from existing owned modules. The
+[measured shared binary64 and capability audit](evidence/native-shared-binary64-2026-12-31.md)
+replays all 91 scalar/shared returns exactly; all six existing
+DPF diagnostic binaries lack advertised 64-bit support.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
