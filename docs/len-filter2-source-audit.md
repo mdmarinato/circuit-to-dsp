@@ -253,3 +253,18 @@ startup/transient equivalence. The PWL analog reconstruction and DSP
 FIR are different, so the remaining discrepancy cannot be attributed
 solely to the fitted transfer or finite model. Next measure the same
 burst through an explicitly FIR-matched analog sample boundary.
+
+## Checkpoint 373
+
+Repeated the exact CP371 two-input waveform and candidate traces.
+Actual translated ngspice transient at 384 kHz PWL knots of the exact
+causal FIR-interpolated input, followed by the same causal decimation
+filter. The analog DC operating point is retained as constant prehistory;
+independently report the baseline-subtracted perturbation. Both original
+DSP output hashes are unchanged in each profile. Worst AC perturbation
+peak difference fell from 4.96073 microvolts to 0.07870 microvolts, while
+raw peak difference remains 26.94763 microvolts. This strongly implicates
+reconstruction boundary differences in the prior AC residual, not a
+physical circuit offset correction. Continuous PWL is still not an exact
+band-limited analog reconstruction; zero-state DSP and translated model
+offset differ. No transient, short-settle or whole-device qualification.

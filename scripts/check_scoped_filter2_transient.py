@@ -20,20 +20,20 @@ def stimulus():
     # Compact raised-cosine envelope; distinct carriers and amplitudes.
     w=np.where((n>=128)&(n<1408),np.sin(np.pi*(n-128)/1280)**2,0.)
     return np.column_stack((.03*w*np.sin(2*np.pi*730*t),.02*w*np.sin(2*np.pi*2110*t)))
-def deck_for(model,q,x):
+def deck_for(model,q,x,rate=BASE):
     s=finite_deck(model,(True,True),0,(("lp",.8,q,.25),("lp",.8,q,.25)),1000,100000,12)
     # Exact source seams; existing worker independently verifies first PWL.
     s=s.replace("external1","in")
     for d,(node,old) in enumerate((("in","Vdrive0 in 0 AC 1"),("external2","Vdrive1 external2 0 AC 0"))):
         if s.count(old)!=1:raise ValueError("Exact drive seam differs.")
-        pwl="\n".join([f"Vdrive{d} {node} 0 DC 0 PWL(",*(f"+ {i/BASE:.17g} {v:.17g}" for i,v in enumerate(x[:,d])),"+ )"])
+        pwl="\n".join([f"Vdrive{d} {node} 0 DC 0 PWL(",*(f"+ {i/rate:.17g} {v:.17g}" for i,v in enumerate(x[:,d])),"+ )"])
         s=s.replace(old,pwl)
     return "Filter2 fixed translated transient\n"+s.split("\n",1)[1].replace(".end\n",".temp 27\n.options tnom=27 reltol=1e-8 abstol=1e-14 vntol=1e-10\n.end\n")
-def reference(model,q,x):
-    request={"deck":deck_for(model,q,x),"stimulus":x[:,0].tolist(),"sample_rate":BASE,
+def reference(model,q,x,rate=BASE):
+    request={"deck":deck_for(model,q,x,rate),"stimulus":x[:,0].tolist(),"sample_rate":rate,
              "probes":["external2","out1","out2"],"sweep":False}
     r=subprocess.run([sys.executable,"-m","scripts.spice_transient_worker"],input=json.dumps(request),
-                     check=True,capture_output=True,text=True,cwd=ROOT,timeout=180)
+                     check=True,capture_output=True,text=True,cwd=ROOT,timeout=300)
     values=json.loads(r.stdout)["audio"]
     if not np.allclose(values["external2"],x[:,1],atol=1e-7,rtol=0):raise ValueError("Second PWL does not match.")
     y=np.column_stack((values["out1"],values["out2"]))
