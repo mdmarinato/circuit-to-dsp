@@ -179,3 +179,21 @@ would change a conditional 1 kHz differential response by 0.35136 V,
 so such a conventionalized topology is detectable and not assumed.
 Neither the forced port resistance nor the measured response is
 the original Accu-Bell DSP or its actual common-mode rejection.
+
+## Original input attenuator and dry buffer (checkpoint 557)
+
+[Diagnostic](../../scripts/check_len_fx_input_ac.py) and
+[receipt](../../database/source-revision-audits/len-fx-input-ac-557.json)
+isolate the exact TL072 input, R6 100 kΩ/R5 20 kΩ with C8 5.6 pF
+feedback, unity dry buffer and two source coupling capacitors C9/C10
+10 µF. The ABE input and dry pot are replaced only at the explicit
+diagnostic boundary by separately selected 10 kΩ, 100 kΩ and 1 MΩ
+loads, not asserted to be their actual impedances or DC biases.
+The pinned TI TL072.301 unmodified invocation was refused; the
+documented translated macro executes with ±12 V forced rails.
+Nine load pairs, nine frequencies and three outputs yield
+243 complex observations; 234 pass fixed 0.1 dB/2° limits, all
+nine 60 kHz dry-output phase cases refuse (max 2.236°).
+Maximum gain deviation 0.001722 dB. No changes to the source, no
+ABE input-bias or actual dual-gang load claim, no internal DSP or
+physical fidelity.
