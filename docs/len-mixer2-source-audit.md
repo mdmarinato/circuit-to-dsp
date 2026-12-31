@@ -44,3 +44,9 @@ Actual independent analytic replay of the 48 previously untested complementary f
 Actual unloaded source divider at ideal +12 and diagnostic +15 V, 75k/11k/36k/200Ω, agrees with independent node equations (max residual below 8.9e-16 V). At +12 V VREF-5/4/LO measure 4.635025/3.554828/0.019640 V, not the literal label values. Separate family-typical detector DC graph equation with 100k resistor and DC-open capacitor; explicit comparator input omitted. Seven of 11 raw-drive cases within the measured graph domain, four outside refused (−5, 0, 0.25, 11 V). 12 V low reference would require 0.1964 µA, outside 1–100 µA graph: no crossing inferred. The high/intermediate reference raw-voltage graph equations are 5.0948–5.1029 V and 4.0014–4.0095 V, graph-reading uncertainty only. No actual comparator threshold, LED level, power, diode dynamic behavior or physical equivalence claimed.
 
 [Unloaded divider and bounded graph equations](../database/source-revision-audits/len-mixer2-reference-detector-263.json).
+
+## Checkpoint 264
+
+Actual original pinned TL074 macro parser refusal (undefined POLY, circuit not parsed despite zero command status). Separate exact linear-POLY translation for the four signal stages only with explicit open detector, ideal +/-12 V and diagnostic +/-15 V. 768 selected fixed basis cases, 32,256 actual AC probe observations. All 1,440 active path verdicts fail strict ideal 0.001 dB/0.05-degree gate (max 0.121744 dB / 7.64728 degrees). 2,976/3,168 idle verdicts pass. All 192 idle refusals are first raw/output from second channel input drivers with J4 normal connected; max 3.661e-6 V. Finite reverse normal-path coupling is not zero, unlike the ideal virtual-ground case. Original-model refusal and finite difference retained; no actual detector, power, full circuit or hardware claim.
+
+[Actual translated finite open-detector signal receipt](../database/source-revision-audits/len-mixer2-vendor-open-264.json).
