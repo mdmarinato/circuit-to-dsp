@@ -88,3 +88,15 @@ HP 0; BP 0; LP 576; output 160. Largest output error 0.067680 dB /
 later independent fitting, not ideal equivalence or completed DSP;
 original vendor, actual switch, pot, package, normal coupling, PCB and
 physical gates remain.
+
+## Checkpoint 359
+
+Actual joint two-channel ideal fixed signal diagnostic covers all four input
+jack masks, two separate drivers, three paired mode/resistance settings
+and two source/load conditions, seven independent frequencies and fourteen
+nodes: 48 cases, 4,704 complex observations. Independent equation derives
+parallel identical AC input impedances when J103.TN is normalled to IN-1,
+rather than duplicating output or substituting mono. All 48 cases pass
+unchanged 1e-5 V gate (max 1.07e-7 V), wrong-normal substitution rejected
+(error 0.978 V). Ideal fixed bridge/contact/rail only; finite model,
+actual potentiometer, source/PCB/copper and physical remain unqualified.
