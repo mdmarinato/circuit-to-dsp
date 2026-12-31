@@ -740,17 +740,30 @@
           "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Adder/Adder.kicad_pro",
           "sha256": "a4a940751bbf0ec61db98871c84968f0a4d4caffc3e1c4d965f8a498e8b9361e",
           "selector": "Original project configuration"
+        },
+        {
+          "format": "archive",
+          "url": "https://www.ti.com/lit/zip/SLOJ067",
+          "sha256": "db3af55a18021e1a8d30ef4ca324c388e734fa3d9c3cf20a631fead224440d8e",
+          "selector": "TL072.301 model SHA-256 74e89d558163615ac7a19f0c783101a6f8af77fb6d80bd3c20c6ab66426561cd; original POLY execution refused"
+        },
+        {
+          "format": "archive",
+          "url": "https://www.ti.com/lit/zip/SLOJ068",
+          "sha256": "c20622bd9f4eb6e5fd2277ecab9810b7979574e194b10393807db964369960ef",
+          "selector": "TL074.301 SHA-256 a5f384a32ed660490d7ad57b82ddad836dfcf3b462d9dd8987e8fd4de603b1f3; original POLY execution refused"
         }
       ],
       "application": "Two independent 3:1 signal paths, original panel/power/LED structure; no mono replacement.",
-      "observed": "Pinned original two-sheet source: 52 components, 31 nets and 176 declared contacts; the original excluded A1 cable is explicitly pinless, not reconstructed. All observed declared contacts represented; native hierarchy closure two files. Source topology only, not device certification. Same-revision board contains all 176 numbered pad identities, 51 electrical reference values and four separate padless graphics. Every contact partition matches (31/31), but 10 net partitions are renamed, yielding 36 contact-label differences. Exact declared facts are not equal. No copper continuity certificate. DRC with the original pinned four-file project closure reports 84 general warnings, 13 unconnected errors and 89 schematic parity warnings (49 field, 36 label and 4 extra footprint). Dependencies two of two. Findings never waived; no physical or fabrication approval.",
-      "next_gate": "Qualify actual stated signal parts while retaining DRC findings.",
+      "observed": "Pinned original two-sheet source: 52 components, 31 nets and 176 declared contacts; the original excluded A1 cable is explicitly pinless, not reconstructed. All observed declared contacts represented; native hierarchy closure two files. Source topology only, not device certification. Same-revision board contains all 176 numbered pad identities, 51 electrical reference values and four separate padless graphics. Every contact partition matches (31/31), but 10 net partitions are renamed, yielding 36 contact-label differences. Exact declared facts are not equal. No copper continuity certificate. DRC with the original pinned four-file project closure reports 84 general warnings, 13 unconnected errors and 89 schematic parity warnings (49 field, 36 label and 4 extra footprint). Dependencies two of two. Findings never waived; no physical or fabrication approval. Exact native six unity input buffers, two inverting summing stages and two remote-sense inverters use TL074BCN and TL072BCP. Their official single-op-amp macro originals refuse on ngspice POLY; a separate exact algebraic translation produces 1,344 AC observations per variant with eight masks and two rail levels. Maximum deviation from independent high-gain ideal is 0.0105481 dB and 4.810475 degrees; idle output zero. Nominal fixed external source 1 kΩ, outputs 47 kΩ / 100 kΩ. No package, LED, rail impedance or physical qualification.",
+      "next_gate": "Discriminate exact compensation placement and fit source small-signal behavior.",
       "reuse": "Len Popp CC BY 4.0 per pinned README; no native CAD, artwork or vendor model redistributed.",
       "repo_evidence": [
         "docs/len-adder-source-audit.md",
         "database/source-revision-audits/len-adder-hierarchy-199.json",
         "database/source-revision-audits/len-adder-pcb-partition-200.json",
-        "database/source-revision-audits/len-adder-drc-hierarchy-201.json"
+        "database/source-revision-audits/len-adder-drc-hierarchy-201.json",
+        "database/source-revision-audits/len-adder-signal-202.json"
       ]
     }
   ]

@@ -1,0 +1,671 @@
+{
+  "scope": "Len_Adder_translated_vendor_vs_independent_ideal_signal_only",
+  "frequency_hz": [
+    20,
+    125,
+    1000,
+    5000,
+    10000,
+    20000,
+    40000
+  ],
+  "tested_masks": 8,
+  "output_AC_observations_per_variant": 1344,
+  "nominal_rails_v": [
+    12,
+    15
+  ],
+  "loads_ohm": [
+    47000,
+    100000
+  ],
+  "external_source_resistors_ohm": 1000,
+  "active_basis_cases": 40,
+  "idle_basis_cases": 152,
+  "max_gain_error_db": 0.01054808753730245,
+  "max_phase_error_deg": 4.81047470825934,
+  "max_idle_voltage": 0.0,
+  "active": [
+    {
+      "rail": 12,
+      "mask": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537299557,
+      "max_phase_error_deg": 4.810474708259307
+    },
+    {
+      "rail": 12,
+      "mask": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537299557,
+      "max_phase_error_deg": 4.810474708259304
+    },
+    {
+      "rail": 12,
+      "mask": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537299557,
+      "max_phase_error_deg": 4.810474708259325
+    },
+    {
+      "rail": 12,
+      "mask": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839521559,
+      "max_phase_error_deg": 4.804182732127793
+    },
+    {
+      "rail": 12,
+      "mask": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839517697,
+      "max_phase_error_deg": 4.804182732127787
+    },
+    {
+      "rail": 12,
+      "mask": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839521559,
+      "max_phase_error_deg": 4.804182732127793
+    },
+    {
+      "rail": 12,
+      "mask": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 0.0105480875372619,
+      "max_phase_error_deg": 4.810474708259303
+    },
+    {
+      "rail": 12,
+      "mask": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537258038,
+      "max_phase_error_deg": 4.810474708259329
+    },
+    {
+      "rail": 12,
+      "mask": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839498388,
+      "max_phase_error_deg": 4.804182732127827
+    },
+    {
+      "rail": 12,
+      "mask": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+      ],
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537258038,
+      "max_phase_error_deg": 4.810474708259322
+    },
+    {
+      "rail": 12,
+      "mask": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+      ],
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 0.01051457483950418,
+      "max_phase_error_deg": 4.804182732127823
+    },
+    {
+      "rail": 12,
+      "mask": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839495491,
+      "max_phase_error_deg": 4.804182732127845
+    },
+    {
+      "rail": 12,
+      "mask": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        true
+      ],
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537287969,
+      "max_phase_error_deg": 4.81047470825934
+    },
+    {
+      "rail": 12,
+      "mask": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        true
+      ],
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537284105,
+      "max_phase_error_deg": 4.810474708259333
+    },
+    {
+      "rail": 12,
+      "mask": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        true
+      ],
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839522523,
+      "max_phase_error_deg": 4.804182732127845
+    },
+    {
+      "rail": 12,
+      "mask": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        true
+      ],
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839518662,
+      "max_phase_error_deg": 4.80418273212783
+    },
+    {
+      "rail": 12,
+      "mask": [
+        false,
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537287969,
+      "max_phase_error_deg": 4.810474708259324
+    },
+    {
+      "rail": 12,
+      "mask": [
+        false,
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537287969,
+      "max_phase_error_deg": 4.81047470825931
+    },
+    {
+      "rail": 12,
+      "mask": [
+        false,
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839507077,
+      "max_phase_error_deg": 4.804182732127807
+    },
+    {
+      "rail": 12,
+      "mask": [
+        false,
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839507077,
+      "max_phase_error_deg": 4.804182732127807
+    },
+    {
+      "rail": 15,
+      "mask": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537295693,
+      "max_phase_error_deg": 4.8104747082542865
+    },
+    {
+      "rail": 15,
+      "mask": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 0.01054808753730245,
+      "max_phase_error_deg": 4.810474708254274
+    },
+    {
+      "rail": 15,
+      "mask": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537300521,
+      "max_phase_error_deg": 4.810474708254273
+    },
+    {
+      "rail": 15,
+      "mask": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839521559,
+      "max_phase_error_deg": 4.804182732122818
+    },
+    {
+      "rail": 15,
+      "mask": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839519626,
+      "max_phase_error_deg": 4.804182732122791
+    },
+    {
+      "rail": 15,
+      "mask": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839519626,
+      "max_phase_error_deg": 4.804182732122791
+    },
+    {
+      "rail": 15,
+      "mask": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537256107,
+      "max_phase_error_deg": 4.810474708254283
+    },
+    {
+      "rail": 15,
+      "mask": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 0.0105480875372619,
+      "max_phase_error_deg": 4.810474708254301
+    },
+    {
+      "rail": 15,
+      "mask": [
+        false,
+        true,
+        false,
+        false,
+        true,
+        false
+      ],
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839481972,
+      "max_phase_error_deg": 4.804182732122781
+    },
+    {
+      "rail": 15,
+      "mask": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+      ],
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537254176,
+      "max_phase_error_deg": 4.810474708254297
+    },
+    {
+      "rail": 15,
+      "mask": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        true
+      ],
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839481972,
+      "max_phase_error_deg": 4.8041827321227855
+    },
+    {
+      "rail": 15,
+      "mask": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false
+      ],
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839479075,
+      "max_phase_error_deg": 4.804182732122768
+    },
+    {
+      "rail": 15,
+      "mask": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        true
+      ],
+      "driver": 1,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537278313,
+      "max_phase_error_deg": 4.810474708254279
+    },
+    {
+      "rail": 15,
+      "mask": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        true
+      ],
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537282176,
+      "max_phase_error_deg": 4.810474708254272
+    },
+    {
+      "rail": 15,
+      "mask": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        true
+      ],
+      "driver": 4,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839509006,
+      "max_phase_error_deg": 4.804182732122787
+    },
+    {
+      "rail": 15,
+      "mask": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        true
+      ],
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839509974,
+      "max_phase_error_deg": 4.804182732122771
+    },
+    {
+      "rail": 15,
+      "mask": [
+        false,
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "driver": 2,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537274452,
+      "max_phase_error_deg": 4.810474708254259
+    },
+    {
+      "rail": 15,
+      "mask": [
+        false,
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "driver": 3,
+      "output": 1,
+      "max_gain_error_db": 0.010548087537278313,
+      "max_phase_error_deg": 4.8104747082542545
+    },
+    {
+      "rail": 15,
+      "mask": [
+        false,
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "driver": 5,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839505145,
+      "max_phase_error_deg": 4.804182732122788
+    },
+    {
+      "rail": 15,
+      "mask": [
+        false,
+        true,
+        true,
+        false,
+        true,
+        true
+      ],
+      "driver": 6,
+      "output": 2,
+      "max_gain_error_db": 0.010514574839505145,
+      "max_phase_error_deg": 4.804182732122788
+    }
+  ],
+  "TL072_original_qualified": false,
+  "TL074_original_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run",
+  "source_counts": {
+    "scope": "hierarchical_declared_contact_coverage_only",
+    "source_sha256": "12ec5d1c36b70c7faa485ae144f82217ac4df355f8d5e84bdf2a671dac3cf8d8",
+    "sheet_count": 2,
+    "components": 52,
+    "net_count": 31,
+    "cross_instance_net_count": 15,
+    "declared_contact_count": 176,
+    "pinless_component_refs": [
+      "A1"
+    ],
+    "observed_contact_count": 176,
+    "absent_declared_contacts": [],
+    "all_declared_contacts_represented": true,
+    "source_certified": false,
+    "physical_fidelity": "not_run"
+  },
+  "manufacturer_models": {
+    "TL072": {
+      "archive": "https://www.ti.com/lit/zip/SLOJ067",
+      "archive_sha256": "db3af55a18021e1a8d30ef4ca324c388e734fa3d9c3cf20a631fead224440d8e",
+      "model_sha256": "74e89d558163615ac7a19f0c783101a6f8af77fb6d80bd3c20c6ab66426561cd"
+    },
+    "TL074": {
+      "archive": "https://www.ti.com/lit/zip/SLOJ068",
+      "model_sha256": "a5f384a32ed660490d7ad57b82ddad836dfcf3b462d9dd8987e8fd4de603b1f3"
+    },
+    "normalized_text_differences": "Header and subcircuit name differ; other model text identical in these exact files. Both single-channel translated POLY diagnostic, original execution not qualified."
+  },
+  "unmodified_TL072_observed": {
+    "status": "refused",
+    "engine": "ngspice-44.2 shared library",
+    "diagnostics": [
+      "stderr MIF-ERROR - unable to find definition of model a$poly$e.x1.egnd",
+      "stderr Error: circuit not parsed."
+    ]
+  }
+}

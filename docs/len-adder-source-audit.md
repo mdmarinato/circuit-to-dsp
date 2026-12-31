@@ -19,3 +19,9 @@ Same-revision board contains all 176 numbered pad identities, 51 electrical refe
 DRC with the original pinned four-file project closure reports 84 general warnings, 13 unconnected errors and 89 schematic parity warnings (49 field, 36 label and 4 extra footprint). Dependencies two of two. Findings never waived; no physical or fabrication approval.
 
 [Measured receipt](../database/source-revision-audits/len-adder-drc-hierarchy-201.json).
+
+## Checkpoint 202
+
+Exact native six unity input buffers, two inverting summing stages and two remote-sense inverters use TL074BCN and TL072BCP. Their official single-op-amp macro originals refuse on ngspice POLY; a separate exact algebraic translation produces 1,344 AC observations per variant with eight masks and two rail levels. Maximum deviation from independent high-gain ideal is 0.0105481 dB and 4.810475 degrees; idle output zero. Nominal fixed external source 1 kΩ, outputs 47 kΩ / 100 kΩ. No package, LED, rail impedance or physical qualification.
+
+[Measured receipt](../database/source-revision-audits/len-adder-signal-202.json).
