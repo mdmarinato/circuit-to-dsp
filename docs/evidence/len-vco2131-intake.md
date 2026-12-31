@@ -44,3 +44,19 @@ net conflicts. Six original ignored checks remain unchanged. These
 are unmodified original-board observations, not inferred faults in
 a specific assembled board. The [receipt](../../database/source-revision-audits/len-vco2131-drc-509.json)
 preserves all refusal gates; no copper certification or board repair.
+
+## Literal signal and connector ledger (checkpoint 510)
+
+The [topology review](../../scripts/check_len_vco2131_topology.py) binds
+all 360 electrical contacts, including all 16 SSI2131 and all 14
+SN74HCS74 pins. Explicit seams include the pitch current node,
+PWM diode clamps, soft-sync capacitor, timing capacitor, hard-sync
+grounded pin, flip-flop inverted feedback and triangle-derived clock,
+separate output gain/offset networks and power/reference devices.
+It retains the R29 display value 270 Ω versus the literal 470 Ω
+manufacturer part code, installed value unknown. Four declared
+connector comparisons give 7/4, 10/0, 8/3 and 5/5 matched/unused or
+one-sided contacts; these are logical pin comparisons, not copper.
+Seven altered critical contact controls were all refused.
+[Contact ledger receipt](../../database/source-revision-audits/len-vco2131-topology-510.json).
+No source repair or claimed oscillator model.
