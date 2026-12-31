@@ -29,3 +29,20 @@ def joint_source(fits,rate):
         "fun noteOff(note:int, channel:int) {}",
         "fun controlChange(control:int, value:int, channel:int) {}"]
     return "\n".join(lines)+"\n"
+
+
+def external_source(fits,rate,mask):
+    """Fixed jack mask with explicit ideal normal contacts and 1k/1M loading.
+
+    The 1 kΩ external sources and source's 1 MΩ input resistors are modeled;
+    active input impedance, LED paths, and all package effects are omitted.
+    """
+    if not isinstance(mask,(list,tuple)) or len(mask)!=2 or any(type(x) is not bool for x in mask):
+        raise ValueError("Require two explicit boolean insertion states.")
+    underlying=joint_source(fits,rate)
+    # If J5 is normalled, the two 1 MΩ input resistors are in parallel.
+    a_gain=500000/501000 if not mask[1] else 1000000/1001000
+    a=f"{a_gain:.17e} * external_a" if mask[0] else "0.0"
+    b=f"{1000000/1001000:.17e} * external_b" if mask[1] else "a"
+    return underlying.replace("fun route(a:real,b:real) {",
+            f"fun route(external_a:real,external_b:real) {{\n  val a = {a};\n  val b = {b};")

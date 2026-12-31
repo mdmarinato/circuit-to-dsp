@@ -214,3 +214,23 @@ external jack or physical equivalence is made.
 python scripts/check_len_buff_mult_host.py --schematic /path/to/Buff-Mult.kicad_sch \
   --model /path/to/TL074.301
 ```
+
+### Fixed jack normalization and external signal inputs
+
+A new approximation includes the drawing's grounded J1 normal, the J5
+normal connection to IN-1, both 1 MΩ input bias resistors and declared
+1 kΩ external source resistances. Two normalled branches present 500 kΩ
+to the source; when J5 is externally driven, each source sees 1 MΩ in this
+approximation. These are ideal normal contacts, not claims about measured
+active input impedance or physical insertion behavior.
+
+Actual compiled six-output callbacks in the causal 4x host were tested
+for all four fixed jack masks, two rails, two independent source impulses
+and seven frequencies against the translated TL074 reference. 210 active
+comparisons and 462 idle comparisons passed in both JS and native.
+Maximum active native error was 0.000260 dB / 0.012917 degrees and idle
+error was zero, within the same limits; peak raw JS/native impulse
+difference was below 5.60e-8. This is still a restricted six-follower
+signal approximation, excluding LED feedback branches and physical
+package, power and cable behavior. No original macro or whole-device
+qualification. [Actual reference summary](../database/source-revision-audits/len-buff-mult-external-195.json).
