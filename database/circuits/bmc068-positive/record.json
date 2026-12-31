@@ -44,6 +44,10 @@
       "status": "pending"
     }
   },
-  "limitations": "Single driven input, other four open; their paired 100 kΩ resistors reduce to 50 kΩ. Independent multi-input operation and nonideal TL072 not qualified.",
-  "source_completeness": {"status": "partial", "note": "Scoped reference, not certified full source graph."}
+  "limitations": "Catalog example is single driven input with four inputs open. Separate joint ideal prototype covers five input masks and both outputs; nonideal TL072, exact native source pin graph and conflicting bypass values remain unqualified.",
+  "source_completeness": {
+    "status": "partial",
+    "note": "Scoped reference, not certified full source graph.",
+    "audit": "database/circuits/bmc068-positive/source-audit.json"
+  }
 }

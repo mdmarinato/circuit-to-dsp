@@ -591,14 +591,17 @@
         }
       ],
       "application": "Ideal scoped voltage utility reference.",
-      "observed": "Exact official source selected from registered Barton master index. The declared ideal single-input scope passed independent SPICE and compiled Vult checks; not whole-module or automatic extraction. An ideal explicit jack-arm oracle covered all 32 patch masks, 80 active-input bases and all-unplugged zero, both outputs at three frequencies (486 observations). The aggregate compiled mono models matched; a shipping multiport callback remains unverified.",
-      "next_gate": "Build and test an actual five-input/two-output host, verify finite TL072 behavior, automatic pin extraction and paired physical captures.",
+      "observed": "Exact official source selected from registered Barton master index. The declared ideal single-input scope passed independent SPICE and compiled Vult checks; not whole-module or automatic extraction. An ideal explicit jack-arm oracle covered all 32 patch masks, 80 active-input bases and all-unplugged zero, both outputs at three frequencies (486 observations). The aggregate compiled mono models matched; a shipping multiport callback remains unverified. One joint ideal five-input/two-output Vult tuple executed all 32 masks in JS and native binary32 against independently wired unequal output loads. Page 2 bypass 0.01u conflicts with page 3 BOM 0.1u; exact physical jack pin numbers and source reference designators unresolved.",
+      "next_gate": "Resolve authoritative original pin/BOM graph, finite TL072 and paired hardware; actual standalone ideal simultaneous I/O is not a shipping multiport Studio/DAW plugin.",
       "reuse": "External reference; no redistribution permission established.",
       "repo_evidence": [
         "docs/source-catalog-scoped-utilities.md",
         "database/circuits/bmc068-negative/record.json",
         "database/circuits/bmc068-positive/record.json",
-        "tests/test_bmc068_mixer_inputs.py"
+        "tests/test_bmc068_mixer_inputs.py",
+        "database/circuits/bmc068-positive/source-audit.json",
+        "tests/test_bmc068_joint_mixer.py",
+        "docs/source-completeness.md"
       ]
     },
     {

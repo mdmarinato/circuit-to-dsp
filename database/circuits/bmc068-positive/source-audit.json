@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "source": {
+    "url": "https://www.bartonmusicalcircuits.com/4hp/unitymix/documentation.pdf",
+    "sha256": "862be51ea92ebdd8753a811b399872aaf42606aba51f6d57439b7208c4bb26fd",
+    "selector": "Page 2 schematic and text; page 3 parts list."
+  },
+  "status": "partial",
+  "population": [
+    {"locator": "TL072 dual package", "count": 1, "drawing_value": "TL072 per text", "bom_value": "TL072"},
+    {"locator": "Five 100k shunt/series pairs and three signal feedback/series arms", "count": 13, "drawing_value": "100k", "bom_value": "100k"},
+    {"locator": "Two output resistors", "count": 2, "drawing_value": "1k", "bom_value": "1k"},
+    {"locator": "Two supply feed resistors", "count": 2, "drawing_value": "10", "bom_value": "10"},
+    {"locator": "Two supply bulk capacitors", "count": 2, "drawing_value": "10u", "bom_value": "10u"},
+    {"locator": "Two supply bypass capacitors", "count": 2, "drawing_value": "0.01u", "bom_value": "0.1u", "status": "conflict"},
+    {"locator": "Five input jacks, two output jacks", "count": 7, "drawing_value": "jack symbols", "bom_value": "PJ-323M-compatible"},
+    {"locator": "X1 power connector", "count": 1, "drawing_value": "2510-", "bom_value": "2x5 2.54mm"}
+  ],
+  "visible_amplifier_pins": {
+    "1": "inverting_sum_output",
+    "2": "five_arm_inverting_sum",
+    "3": "ground",
+    "4": "negative_supply_after_feed",
+    "5": "ground",
+    "6": "second_inverting_sum",
+    "7": "positive_output_before_1k",
+    "8": "positive_supply_after_feed"
+  },
+  "visible_X1_pins": {
+    "1": "negative_supply_before_feed",
+    "2": "negative_supply_before_feed",
+    "3": "ground",
+    "4": "ground",
+    "5": "ground",
+    "6": "ground",
+    "7": "ground",
+    "8": "ground",
+    "9": "positive_supply_before_feed",
+    "10": "positive_supply_before_feed"
+  },
+  "unresolved": [
+    "Page 2 schematic/text specifies 0.01u for supply bypass while page 3 BOM specifies 0.1u; neither is selected as the physical value.",
+    "Numbered physical jack contacts, signal component reference designators and original native pin graph are not fully established from this document.",
+    "No paired physical measurement or finite TL072, power or headroom qualification."
+  ]
+}
