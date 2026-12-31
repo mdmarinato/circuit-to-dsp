@@ -155,3 +155,14 @@ are AC deviations. Receipt identity, actual selected compiler trace witness and
 the complete simultaneous gate are required before an atomic new bundle appears.
 The manifest retains all reference/DC and whole-device limitations and exact file
 hashes. No default migration, plugin, arbitrary waveform or hardware claim.
+
+## Checkpoint 318
+
+Bounded explicit two-input 48 kHz CSV local runner, with exact `in1,in2` header,
+maximum 65,536 frames/8 MiB, ±0.1 V AC deviations, no mixing, resampling or inferred
+offset, and two complete output columns retaining 64-sample latency.
+Actual compiler and profile witnesses checked each run, report includes file hashes,
+fixed jack states and missing output load (not numerical zero). Invalid input
+cannot create partial output. Test with disconnected J3 verifies actual input-2
+excitation yields exact zero while its disconnected path stays disconnected.
+Arbitrary input waveform itself is not separately certified.
