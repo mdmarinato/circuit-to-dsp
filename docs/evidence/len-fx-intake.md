@@ -66,3 +66,21 @@ All existing ignored checks are enumerated in the receipt, not
 changed. Their attribution to actual header endpoints requires
 independent evidence; no DRC waiver, copper certification, or
 physical claim follows from CP550's common pad-label bijection.
+
+## Board-outline and parity attribution (checkpoint 552)
+
+[Diagnostic](../../scripts/check_len_fx_drc_attribution.py) and
+[receipt](../../database/source-revision-audits/len-fx-drc-attribution-552.json).
+The original two board outlines and same-number declarations give
+nine J4/J6 and six J5/J7 candidate stack contacts. Fourteen of
+the fifteen unconnected DRC reports have exact same-net anchors
+in opposite outlines, matching those candidate mating labels.
+GND's two zone anchors fall outside the outline bounds and are
+explicitly unresolved. Two repeat DRC runs have the same semantic
+label/region multiset, although representative anchors vary.
+All 51 net parity warnings have exact subjects: 38 literal label
+renames on common contacts and thirteen missing A1 footprint pins
+from the source declaration. The 60 fields are Datasheet fields;
+four other warnings are the four original artwork footprints.
+No report is suppressed or waived, no copper connectivity assumed,
+and no physical mating is certified.
