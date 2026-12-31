@@ -207,3 +207,26 @@ measured oscillation threshold. Wrong feedback polarity produces a
 0.024 complex difference and is refused. [Receipt](../../database/source-revision-audits/len-vcf4p-ideal-q-530.json).
 No actual SSI2140 chip model, nonlinear limiting, frequency drift,
 or physically measured resonance.
+
+## Author-backed R31 revision comparison (checkpoint 532)
+
+The upstream [change c8e5acb, #47](https://github.com/Len42/Synth/commit/c8e5acbb14fe52fd78cfb99738d86c90d62429c7)
+explicitly changed R31 for improved frequency-CV tracking. GitHub
+ancestry reports the current pinned source is 34 commits ahead, with
+that change as merge base; the revised root, panel/power, BOM and
+PCB blobs match the currently pinned assets. Four parent-revision
+assets were independently verified by Git blob and SHA-256. Fresh
+parent/current schematic XML, BOM and PCB each confirm 47 kΩ→33 kΩ
+and identical R31 contacts. This establishes the intentional nominal
+33 kΩ, not a typo to repair toward an application example.
+
+The [paired isolated diagnostic](../../scripts/check_len_vcf4p_r31_history.py)
+uses the CP528 control deck and substitutes only the historical
+R31 47 kΩ, not the entire older board. All 24 historical ideal-linear
+control cases agree with the independent divider; the current
+33 kΩ retains 12 nominal-port-eligible cases and historical 47 kΩ
+also has 12 on the same stimuli. The actual conditional EXPO
+magnitude ratio current/historical spans 1.32558–1.39074.
+No actual octave tracking, installed value, thermal compensation
+or physical calibration inferred. The other 27 kΩ synthetic guard
+and original C7 bias refusal remain separate. [Receipt](../../database/source-revision-audits/len-vcf4p-r31-history-532.json).
