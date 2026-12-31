@@ -1,0 +1,357 @@
+{
+  "scope": "pinned_bus_driver_complete_declared_contact_ledger_only",
+  "coverage": {
+    "components": 24,
+    "nets": 22,
+    "contacts": 84,
+    "declared_unit_contacts": 84,
+    "declared_missing_from_xml": [],
+    "observed_without_unit_declaration": [],
+    "explicitly_excluded_refs": [
+      "A1"
+    ]
+  },
+  "ledger": [
+    {
+      "ref": "A1",
+      "value": "Cable_Eurorack_16",
+      "manufacturer_part": null,
+      "contacts": {}
+    },
+    {
+      "ref": "C1",
+      "value": "10U",
+      "manufacturer_part": "ECE-A1VKS100I",
+      "contacts": {
+        "1": "+12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C2",
+      "value": "10U",
+      "manufacturer_part": "ECE-A1VKS100I",
+      "contacts": {
+        "2": "-12V",
+        "1": "GND"
+      }
+    },
+    {
+      "ref": "C3",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "1": "+12V",
+        "2": "GND"
+      }
+    },
+    {
+      "ref": "C4",
+      "value": "100N",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": {
+        "2": "-12V",
+        "1": "GND"
+      }
+    },
+    {
+      "ref": "D1",
+      "value": "MBR150",
+      "manufacturer_part": "MBR150RLG",
+      "contacts": {
+        "1": "+12V",
+        "2": "Net-(D1-A)"
+      }
+    },
+    {
+      "ref": "D2",
+      "value": "MBR150",
+      "manufacturer_part": "MBR150RLG",
+      "contacts": {
+        "2": "-12V",
+        "1": "Net-(D2-K)"
+      }
+    },
+    {
+      "ref": "J1",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "TN": "GND",
+        "T": "IN-CV"
+      }
+    },
+    {
+      "ref": "J2",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "T": "OUT-CV-FRONT",
+        "TN": "unconnected-(J2-PadTN)"
+      }
+    },
+    {
+      "ref": "J3",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "TN": "GND",
+        "T": "IN-GATE"
+      }
+    },
+    {
+      "ref": "J4",
+      "value": "WQP-PJ398",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": {
+        "S": "GND",
+        "T": "OUT-GATE-FRONT",
+        "TN": "unconnected-(J4-PadTN)"
+      }
+    },
+    {
+      "ref": "J5",
+      "value": "Conn_01x08",
+      "manufacturer_part": null,
+      "contacts": {
+        "7": "BUS-CV",
+        "8": "BUS-GATE",
+        "2": "GND",
+        "3": "GND",
+        "4": "GND",
+        "5": "Net-(D1-A)",
+        "1": "Net-(D2-K)",
+        "6": "unconnected-(J5-+5V-Pad6)"
+      }
+    },
+    {
+      "ref": "J6",
+      "value": "Conn_Front",
+      "manufacturer_part": null,
+      "contacts": {
+        "5": "BUS-CV",
+        "1": "GND",
+        "2": "IN-CV",
+        "4": "OUT-CV-BUS",
+        "3": "OUT-CV-FRONT"
+      }
+    },
+    {
+      "ref": "J7",
+      "value": "Conn_Front",
+      "manufacturer_part": null,
+      "contacts": {
+        "4": "BUS-GATE",
+        "5": "GND",
+        "1": "IN-GATE",
+        "3": "OUT-GATE-BUS",
+        "2": "OUT-GATE-FRONT"
+      }
+    },
+    {
+      "ref": "J8",
+      "value": "Conn_Back",
+      "manufacturer_part": null,
+      "contacts": {
+        "5": "BUS-CV",
+        "1": "GND",
+        "2": "IN-CV",
+        "4": "OUT-CV-BUS",
+        "3": "OUT-CV-FRONT"
+      }
+    },
+    {
+      "ref": "J9",
+      "value": "Conn_Back",
+      "manufacturer_part": null,
+      "contacts": {
+        "4": "BUS-GATE",
+        "5": "GND",
+        "1": "IN-GATE",
+        "3": "OUT-GATE-BUS",
+        "2": "OUT-GATE-FRONT"
+      }
+    },
+    {
+      "ref": "R1",
+      "value": "1M",
+      "manufacturer_part": "MFR-12FTF52-1M",
+      "contacts": {
+        "2": "GND",
+        "1": "IN-CV"
+      }
+    },
+    {
+      "ref": "R2",
+      "value": "1M",
+      "manufacturer_part": "MFR-12FTF52-1M",
+      "contacts": {
+        "2": "GND",
+        "1": "IN-GATE"
+      }
+    },
+    {
+      "ref": "R3",
+      "value": "270R",
+      "manufacturer_part": "MFR-25FRF52-270R",
+      "contacts": {
+        "1": "Net-(R3-Pad1)",
+        "2": "OUT-CV-FRONT"
+      }
+    },
+    {
+      "ref": "R4",
+      "value": "270R",
+      "manufacturer_part": "MFR-25FRF52-270R",
+      "contacts": {
+        "1": "Net-(R4-Pad1)",
+        "2": "OUT-CV-BUS"
+      }
+    },
+    {
+      "ref": "R5",
+      "value": "270R",
+      "manufacturer_part": "MFR-25FRF52-270R",
+      "contacts": {
+        "1": "Net-(R5-Pad1)",
+        "2": "OUT-GATE-FRONT"
+      }
+    },
+    {
+      "ref": "R6",
+      "value": "270R",
+      "manufacturer_part": "MFR-25FRF52-270R",
+      "contacts": {
+        "1": "Net-(R6-Pad1)",
+        "2": "OUT-GATE-BUS"
+      }
+    },
+    {
+      "ref": "SW1",
+      "value": "SW_DPDT",
+      "manufacturer_part": "2S1-MDP1-T1-B1-M2QE",
+      "contacts": {
+        "2": "BUS-CV",
+        "5": "BUS-GATE",
+        "1": "OUT-CV-BUS",
+        "4": "OUT-GATE-BUS",
+        "3": "unconnected-(SW1-C-Pad3)",
+        "6": "unconnected-(SW1-C-Pad6)"
+      }
+    },
+    {
+      "ref": "U1",
+      "value": "TL074",
+      "manufacturer_part": "TL074BCN",
+      "contacts": {
+        "4": "+12V",
+        "11": "-12V",
+        "10": "IN-CV",
+        "12": "IN-CV",
+        "3": "IN-GATE",
+        "5": "IN-GATE",
+        "8": "Net-(R3-Pad1)",
+        "14": "Net-(R4-Pad1)",
+        "7": "Net-(R5-Pad1)",
+        "1": "Net-(R6-Pad1)",
+        "13": "OUT-CV-BUS",
+        "9": "OUT-CV-FRONT",
+        "2": "OUT-GATE-BUS",
+        "6": "OUT-GATE-FRONT"
+      }
+    }
+  ],
+  "post_resistor_feedback": [
+    {
+      "path": "cv_front",
+      "resistor": "R3",
+      "resistance_ohm": 270,
+      "positive_pin": "10",
+      "negative_pin": "9",
+      "output_pin": "8",
+      "feedback_net": "OUT-CV-FRONT"
+    },
+    {
+      "path": "cv_bus",
+      "resistor": "R4",
+      "resistance_ohm": 270,
+      "positive_pin": "12",
+      "negative_pin": "13",
+      "output_pin": "14",
+      "feedback_net": "OUT-CV-BUS"
+    },
+    {
+      "path": "gate_front",
+      "resistor": "R5",
+      "resistance_ohm": 270,
+      "positive_pin": "5",
+      "negative_pin": "6",
+      "output_pin": "7",
+      "feedback_net": "OUT-GATE-FRONT"
+    },
+    {
+      "path": "gate_bus",
+      "resistor": "R6",
+      "resistance_ohm": 270,
+      "positive_pin": "3",
+      "negative_pin": "2",
+      "output_pin": "1",
+      "feedback_net": "OUT-GATE-BUS"
+    }
+  ],
+  "mating_pin_pairs": 10,
+  "grounded_input_normals": [
+    "J1",
+    "J3"
+  ],
+  "explicit_unconnected_output_normals": [
+    "J2",
+    "J4"
+  ],
+  "switch_common_contacts": [
+    "2",
+    "5"
+  ],
+  "switch_connected_contacts": [
+    "1",
+    "4"
+  ],
+  "switch_open_contacts": [
+    "3",
+    "6"
+  ],
+  "bus_connector_unused_5v_pin": "6",
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run",
+  "negative_controls": [
+    {
+      "control": "feedback_before_resistor",
+      "refused": true,
+      "reason": "Original component or contact differs: U1"
+    },
+    {
+      "control": "input_normal",
+      "refused": true,
+      "reason": "Original component or contact differs: J1"
+    },
+    {
+      "control": "bus_switch_bypass",
+      "refused": true,
+      "reason": "Original component or contact differs: SW1"
+    },
+    {
+      "control": "mating_order",
+      "refused": true,
+      "reason": "Original component or contact differs: J8"
+    },
+    {
+      "control": "unused_5v",
+      "refused": true,
+      "reason": "Original component or contact differs: J5"
+    }
+  ]
+}

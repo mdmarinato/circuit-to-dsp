@@ -8,3 +8,9 @@ Original same-revision DRC exit 5: 67 general warnings, nine unconnected errors,
 
 - [Native source and PCB declared-partition receipt](../database/source-revision-audits/len-bus-driver-intake-244.json)
 - [Original DRC receipt](../database/source-revision-audits/len-bus-driver-drc-244.json)
+
+## Checkpoint 245
+
+Complete literal source ledger, 24 components / all 84 declared contacts. R1/R2 1 MΩ input shunts, R3-R6 270 Ω, four independent TL074 post-resistor feedback sense paths (not before the series resistors). J1/J3 grounded normal, J2/J4 explicit unconnected output normals. J5 +5V contact 6 explicitly unconnected. DPDT commons 2/5 are CV/gate bus, throws 1/4 connect separate buffered paths and 3/6 are explicit unconnected. Both front/back 5-pin connector pairs agree. Five independently copied contact mutations (feedback sense, normal, bypass, mating, unused +5V) refused. This is topology only, not the finite amplifier, actual switch, power or physical circuit.
+
+[Literal contact ledger and negative controls](../database/source-revision-audits/len-bus-driver-topology-245.json).

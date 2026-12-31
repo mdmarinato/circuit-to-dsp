@@ -942,13 +942,14 @@
         }
       ],
       "application": "Four independently buffered CV/gate outputs, front jacks and switch-isolated Eurorack bus; no mono substitute.",
-      "observed": "Exact original single-sheet source exported without diagnostic: 24 components, 22 nets, 84/84 declared unit contacts, pinless excluded A1; board 84 numbered pad identities across 23 electrical refs, padless G2/G4. Literal seven contact labels differ across five unchanged connectivity partitions; partition equality only, not full literal or copper equality. Original exact DRC exit 5: 67 general warnings, 9 unconnected errors, 32 parity warnings (2 extra footprints, 23 field mismatch, 7 net conflict). No source/whole-device or physical certification.",
-      "next_gate": "Complete literal contact ledger, verify four independent post-resistor TL074 feedback paths, jack normal and DPDT contacts, mating connector order, and explicit bus disconnect; preserve observed DRC and label differences.",
+      "observed": "Exact original single-sheet source exported without diagnostic: 24 components, 22 nets, 84/84 declared unit contacts, pinless excluded A1; board 84 numbered pad identities across 23 electrical refs, padless G2/G4. Literal seven contact labels differ across five unchanged connectivity partitions; partition equality only, not full literal or copper equality. Original exact DRC exit 5: 67 general warnings, 9 unconnected errors, 32 parity warnings (2 extra footprints, 23 field mismatch, 7 net conflict). No source/whole-device or physical certification. Complete literal 24-component/84-contact LED-free source ledger: R1/R2 1 MΩ input shunts, R3-R6 270 Ω and four TL074 post-resistor feedback paths, J1/J3 grounded input normals, J2/J4 explicit unconnected output normals, J5 +5V pad 6 unconnected, switch commons 2/5 bus CV/gate, throw contacts 1/4 corresponding buffered outputs and 3/6 explicit unconnected. Both mating connector pairs agree on 10 pin identities. Five copied XML mutations (feedback sense, normal, bus bypass, mating, unused 5V) refused. No switch dynamics, bus load, actual op-amp/rails, DSP or physical certification.",
+      "next_gate": "Independently simulate four separate ideal followers with exact post-resistor feedback, source impedance, explicit 4 load ports, four input jack states and both fixed DPDT positions; floating/disconnected bus must not be inferred as driven zero. Preserve board and power blockers.",
       "reuse": "Len Popp CC BY 4.0 per pinned module README. No original CAD or artwork redistributed.",
       "repo_evidence": [
         "docs/len-bus-driver-source-audit.md",
         "database/source-revision-audits/len-bus-driver-intake-244.json",
-        "database/source-revision-audits/len-bus-driver-drc-244.json"
+        "database/source-revision-audits/len-bus-driver-drc-244.json",
+        "database/source-revision-audits/len-bus-driver-topology-245.json"
       ]
     }
   ]
