@@ -85,3 +85,14 @@ wire-relative JS/native) against their pinned receipts, separately retain the
 CP254 actual power refusal and open-bus/interaction limitations. Six outputs
 are observations, not six independent real drivers. No new execution, actual
 power, original vendor model, dynamic switch or physical qualification.
+
+## Checkpoint 331
+
+Reproduce exact original compiler generated code/source/harness for all 32
+fixed profiles. Actual two basis and wire captures, simultaneous bounded
+dyadic input with six observations, exact reset and closed-bus alias/open
+loaded-zero relation. Wire paths remain CV and gate distinct at 64 samples.
+Alternate compiler admission requires exact generated identities and the
+same actual trace hashes, with its compiler label retained. Original
+compiler captures are not a claim of actual alternate compiler execution.
+No actual power, bus-device interaction, original model or physical claim.
