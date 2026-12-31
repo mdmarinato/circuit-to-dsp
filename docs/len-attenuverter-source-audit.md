@@ -144,3 +144,14 @@ Fixed AC-deviation paths only: no DC reference, actual vendor reference,
 dynamic switch/pot, PCB, plugin or physical qualification.
 
 [Actual simultaneous receipt](../database/source-revision-audits/len-attenuverter-scoped-simultaneous-316.json).
+
+## Checkpoint 317
+
+Explicit opt-in native source/host export for the 48 exact qualified fixed signal
+profiles, e.g. `python scripts/export_scoped_attenuverter.py --rail 12 --jacks 1 1 0 --gain-fractions 0.1 0.9 --out build/attenuverter-reference`.
+The fixed J1/J3/J2 order is explicit; 0 means unpatched. An unpatched J2 observes
+the normalled output-1 node, not a separate 100 kΩ external load, and input voltages
+are AC deviations. Receipt identity, actual selected compiler trace witness and
+the complete simultaneous gate are required before an atomic new bundle appears.
+The manifest retains all reference/DC and whole-device limitations and exact file
+hashes. No default migration, plugin, arbitrary waveform or hardware claim.
