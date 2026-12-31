@@ -185,7 +185,11 @@ including five separate extensions, without changing old short
 horizon or physical guard decisions. The
 [preregistered shared sustained study](evidence/native-second-holdout-shared-preregister-2026-12-31.md)
 freezes all eleven feasible new decks and two synthetic amplitude
-stresses with exact scalar/shared identity and unchanged gates.
+stresses with exact scalar/shared identity and unchanged gates. The
+[measured shared sustained study](evidence/native-second-holdout-shared-2026-12-31.md)
+reproduces all 250 lane/stimulus witnesses and preserves prior
+short/selected dispositions, but refuses two new full-amplitude
+waveforms under the unchanged absolute limit.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
