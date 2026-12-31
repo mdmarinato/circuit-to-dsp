@@ -96,14 +96,14 @@ int main(int argc,char**argv){{
 
 
 @contextmanager
-def native_executable(source, rate):
+def native_executable(source, rate, *, harness=None):
     if rate not in rates.RATES:
         raise ValueError("Unknown internal rate.")
     factor = rate // direct.BASE_RATE
     compiler = shutil.which("c++")
     if not compiler or not COMPILER.is_file():
         raise ValueError("Native compiler and pinned Vult required.")
-    harness = host_source(factor)
+    harness = host_source(factor) if harness is None else harness
     with TemporaryDirectory(prefix="c2d-native-host-") as tmp:
         folder = Path(tmp)
         (folder / "Circuit.vult").write_text(source)
@@ -122,7 +122,7 @@ def native_executable(source, rate):
         yield folder / "host", identity
 
 
-def native_render(exe, values, blocks=None, *, reset=False, wire=False):
+def native_render(exe, values, blocks=None, *, reset=False, wire=False, kernel_only=False):
     values = poly.finite_vector(values)
     if len(values) > 65536:
         raise ValueError("Bounded input required.")
@@ -133,7 +133,9 @@ def native_render(exe, values, blocks=None, *, reset=False, wire=False):
         tokens.append("!" if reset else "|")
         tokens.extend(format(v, ".17g") for v in values[offset:offset + length])
         offset += length
-    cmd = [str(exe)] + (["--wire"] if wire else [])
+    if wire and kernel_only:
+        raise ValueError("Select one native diagnostic mode.")
+    cmd = [str(exe)] + (["--wire"] if wire else ["--kernel-only"] if kernel_only else [])
     result = subprocess.run(cmd, input="\n".join(tokens) + "\n", text=True, capture_output=True, timeout=30)
     if result.returncode != 0:
         raise ValueError("Native host returned nonzero " + str(result.returncode))
@@ -159,7 +161,7 @@ def floor_metrics(js, native):
             "js_sha256": direct.trace_hash(js), "native_sha256": direct.trace_hash(native)}
 
 
-def attempt(case, output, rate, mode, frequencies, reference, ratio):
+def attempt(case, output, rate, mode, frequencies, reference, ratio, *, executable=native_executable):
     if ratio > 1.:
         raise ValueError("Incomplete nominal reference.")
     source = rates.diagnostic_source(case, output, rate, mode)
@@ -171,7 +173,7 @@ def attempt(case, output, rate, mode, frequencies, reference, ratio):
     nonimpulse_js, compiler_nonimpulse = js_render(source, nonimpulse, factor)
     if compiler_js != compiler_nonimpulse:
         raise ValueError("Compiled JS identity changed.")
-    with native_executable(source, rate) as (exe, identity):
+    with executable(source, rate) as (exe, identity):
         n_impulse = native_render(exe, impulse)
         n_nonimpulse = native_render(exe, nonimpulse)
     impulse_metrics = floor_metrics(impulse_js, n_impulse)
@@ -203,11 +205,11 @@ def attempt(case, output, rate, mode, frequencies, reference, ratio):
                                     aligned["max_phase_deg"] <= rates.BAND_LIMIT[1]}
 
 
-def wire_witness(case, factor):
+def wire_witness(case, factor, *, executable=native_executable):
     impulse = np.zeros(direct.IMPULSE_SAMPLES)
     impulse[0] = 1.
     source = rates.diagnostic_source(case, "C", direct.BASE_RATE * factor, "ordinary")
-    with native_executable(source, direct.BASE_RATE * factor) as (exe, identity):
+    with executable(source, direct.BASE_RATE * factor) as (exe, identity):
         wire = native_render(exe, impulse, wire=True)
     previous = poly.decimate(poly.interpolate(impulse, factor), factor)
     f = np.linspace(20., 20000., 1025)
@@ -221,11 +223,11 @@ def wire_witness(case, factor):
             "prior_js_wire_difference": poly.peak(wire, previous), "wire_sha256": direct.trace_hash(wire)}
 
 
-def state_witness(case, output, factor, mode):
+def state_witness(case, output, factor, mode, *, executable=native_executable):
     source = rates.diagnostic_source(case, output, factor * direct.BASE_RATE, mode)
     values = direct.series_nonimpulse_stimulus()
     blocks = direct.partition(len(values))
-    with native_executable(source, factor * direct.BASE_RATE) as (exe, identity):
+    with executable(source, factor * direct.BASE_RATE) as (exe, identity):
         whole = native_render(exe, values)
         block = native_render(exe, values, blocks)
         fresh = native_render(exe, values)
