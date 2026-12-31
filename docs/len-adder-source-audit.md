@@ -109,3 +109,9 @@ Independent new source/load/frequency combinations, 36 basis cases, 432 actual t
 Continuous composition stability audit over all observed per-output load values, 96 cases. Despite accurate AC fits, 44 corrections have positive poles: 2/1 34 stable, 10 unstable, 4 identity; 3/2 10 stable, 34 unstable, 4 identity. Tiny leading coefficient preserved and fails closed. 52 stable/identity are eligible only for a future discrete study; no DSP export, no arbitrary pole cancellation or physical claim.
 
 [Measured receipt](../database/source-revision-audits/len-adder-load-stability-216.json).
+
+## Checkpoint 217
+
+Extended translated-vendor small-signal injection observations (15 training, 15 disjoint heldout, through 10.24 MHz simulated only); 240 measured outputs, four proper orders and four rail/ports. All load compositions stable for proper fits, but orders 1-3 0/12 holdout pass; 4/4 4/4 pass (max absolute 0.000319 Ω extended, 3.28e-6 Ω audio, relative 1.19e-6). Qualified only for discrete study of enumerated load bounds; no high-frequency physical qualification or DSP yet.
+
+[Measured receipt](../database/source-revision-audits/len-adder-proper-impedance-217.json).
