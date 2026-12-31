@@ -2372,12 +2372,20 @@
         }
       ],
       "application": "Four voltage-controlled amplifiers with flexible mixer routing, separate from Len Popp Quad VCA.",
-      "observed": "Nine exact original assets, CC0 explicit in both README files; native DCH graph/convert 415, two-page vector PDF both review needs_review, graph/convert 422. Placement CSV filename rev1 versus rev2 BOM/main Gerber; no silent revision equivalence.",
-      "next_gate": "Audit exact manufacturing identities and visible two-VCA hierarchy with native pin numbers where shown; obtain original native pin/net export, actual device behavior and physical measurements before whole-circuit/playable DSP.",
+      "observed": "Nine exact original assets, CC0 explicit in both README files; native DCH graph/convert 415, two-page vector PDF both review needs_review, graph/convert 422. Placement CSV filename rev1 versus rev2 BOM/main Gerber; no silent revision equivalence. 157/157 BOM/placement identities and exact outline, but revision labels differ. Original PDF R1 2 kΩ versus BOM 1 kΩ; installed value unknown. D5/D9 visible symbols are four DNP BOM instances. All 16 V2164 visible pin roles agree with the candidate family, actual native mapping unknown. Forced reference 90/90 numeric, only 57 positive residual budgets; conditional mixer 64/64 across eight masks with author routing 4/4 and conditional OUT2 break isolation. Exact author slider, rotary and jack documents; WQP switch pair 2/3 versus source 1/2 and ground 3, no footprint remap inferred. Loaded slider 45/45 numeric, 42 nominal candidate gain and 24 nonnegative-control range; attenuverter 75/75 DC, translated TL074 AC 84/90, six 60 kHz refusals, center null 18/18. No playable or physical qualification.",
+      "next_gate": "Resolve the original R1/revision mismatch and DNP configuration, obtain authentic complete native DipTrace pin/net and physical footprint correspondence, qualify exact CJ431/TL072/TL074/V2164 device laws and measurements before complete/playable DSP.",
       "reuse": "Author project CC0, separate third-party datasheet and model rights.",
       "repo_evidence": [
         "docs/evidence/super-vcas-r2-intake.md",
         "database/source-revision-audits/super-vcas-intake-628.json",
+        "database/source-revision-audits/super-vcas-manufacturing-629.json",
+        "database/source-revision-audits/super-vcas-visual-630.json",
+        "database/source-revision-audits/super-vcas-reference-budget-631.json",
+        "database/source-revision-audits/super-vcas-mixer-routing-632.json",
+        "database/source-revision-audits/super-vcas-parts-633.json",
+        "database/source-revision-audits/super-vcas-slider-cv-634.json",
+        "database/source-revision-audits/super-vcas-attenuverter-635.json",
+        "database/source-revision-audits/super-vcas-attenuverter-ac-636.json",
         "docs/evidence/diptrace-schematic-xml-review.md"
       ]
     }

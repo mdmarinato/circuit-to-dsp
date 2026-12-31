@@ -27,3 +27,16 @@ class SuperVCAsIntakeTest(TestCase):
         self.assertEqual(len(c["assets"]),9)
         self.assertEqual({a["sha256"]for a in c["assets"]},set(HASHES.values()))
         self.assertNotIn('class="scoped-reference"',(ROOT/"web/source-catalog.html").read_text().split('id="case-ss-vcas-r2"',1)[1].split("</details>",1)[0])
+        card=(ROOT/"web/source-catalog.html").read_text().split('id="case-ss-vcas-r2"',1)[1].split("</details>",1)[0]
+        further=("manufacturing-629","visual-630","reference-budget-631","mixer-routing-632",
+                 "parts-633","slider-cv-634","attenuverter-635","attenuverter-ac-636")
+        for name in further:
+            path="database/source-revision-audits/super-vcas-"+name+".json"
+            self.assertIn(path,c["repo_evidence"])
+            self.assertIn(path,card)
+            receipt=json.loads((ROOT/path).read_text())
+            self.assertFalse(receipt["whole_circuit_DSP_qualified"])
+            self.assertEqual(receipt["physical_fidelity"],"not_run")
+        for evidence in ("157/157","R1 2 kΩ versus BOM 1 kΩ","six 60 kHz refusals","DNP","WQP"):
+            self.assertIn(evidence,c["observed"])
+            self.assertIn(evidence,card)
