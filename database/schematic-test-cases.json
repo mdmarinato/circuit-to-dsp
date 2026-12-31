@@ -2146,6 +2146,76 @@
         "database/source-revision-audits/len-wavefolder-v1-output-588.json",
         "database/source-revision-audits/len-wavefolder-v1-topology-583.json"
       ]
+    },
+    {
+      "id": "ss-scanner-r2",
+      "source_id": "super-synthesis",
+      "title": "SCANNER revision 2 (four-channel CV scanner)",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/README.md",
+          "sha256": "dbf939f3ab56530f294809c5b8628ff82728e0cd8f7bb26f9e06b449c5464927",
+          "selector": "Original ROOT-README.md"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/README.md",
+          "sha256": "b73b49967df23d9fa4b02aa2ef76d7831ee2740d893edc7149ab190437d20f7a",
+          "selector": "Original PRODUCTION-README.md"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/SCANNER_REV2_SCHEMATIC.pdf",
+          "sha256": "d855c897e776f7e40f426f7e235337da8842ff862929d08db3b24612b353c609",
+          "selector": "Original SCANNER_REV2_SCHEMATIC.pdf"
+        },
+        {
+          "format": "diptrace_schematic",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/diptrace/scanner_rev2.dch",
+          "sha256": "868cc45571adf4a29ab131ad771dd348d9ffd40b5a1279c461348791fd0c7706",
+          "selector": "Original diptrace/scanner_rev2.dch"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/diptrace/scanner_rev2.dip",
+          "sha256": "d42050728c8cf8eb24f267166574807e194e86a454d267638330b9ba774f8edd",
+          "selector": "Original diptrace/scanner_rev2.dip"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/diptrace/scanner_rev2_panel.dip",
+          "sha256": "75e3eb31d50354d50f191b69e2fe369c160877a9a1c0914dbee49fe44cd68da6",
+          "selector": "Original diptrace/scanner_rev2_panel.dip"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/jlcpcb/scanner_REV2_JLCBOM.csv",
+          "sha256": "b0db624e2f7320955c0a165b74106b3ee4eaefe0a5d6994bd1036aaf290b4f59",
+          "selector": "Original jlcpcb/scanner_REV2_JLCBOM.csv"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/jlcpcb/scanner_REV2_JLCXY.csv",
+          "sha256": "0fa6c9cc4c6b97f3785f66a3d01f4bf39aca88d2e96141aef70a816622e4e107",
+          "selector": "Original jlcpcb/scanner_REV2_JLCXY.csv"
+        },
+        {
+          "format": "archive",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SCANNER/jlcpcb/scanner_REV2_gerber.zip",
+          "sha256": "1ea768b4706655c53d9fc4fd05f6b17c986da0351d68b8eb5c5982b941bbf8e9",
+          "selector": "Original jlcpcb/scanner_REV2_gerber.zip"
+        }
+      ],
+      "application": "Four-way crossfader CV control, not an actual audio VCA.",
+      "observed": "Nine exact author assets at pinned revision, CC0 explicit in both README files. Native DipTrace schematic intake/convert 415; two-page vector PDF review needs_review on both pages, graph/convert 422. Full authoritative pin/net export not available.",
+      "next_gate": "Review PDF hierarchy and manufacturing BOM/placement without inferring missing contacts; obtain authoritative native pin/net export and physical evidence before whole-circuit DSP.",
+      "reuse": "Author project CC0 at pinned revision; third-party model/datasheet rights separate.",
+      "repo_evidence": [
+        "docs/evidence/super-scanner-r2-intake.md",
+        "database/source-revision-audits/super-scanner-intake-592.json"
+      ]
     }
   ]
 }
