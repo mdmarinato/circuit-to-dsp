@@ -1631,6 +1631,70 @@
         "database/source-revision-audits/len-vca4-output-transient-496.json",
         "database/source-revision-audits/len-vca4-nominal-boundary-bridge-497.json"
       ]
+    },
+    {
+      "id": "len-popp-vco2131",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp SSI2131 Analog VCO",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/README.md",
+          "sha256": "de88ebd92ce0c0a4411718fbe5c33be7a285040fa18285d0b9f50afb789aa48a",
+          "selector": "Author module notes and old middle-board refusal"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/calibration.md",
+          "sha256": "c17a047e5cd1762f07bed0d2aebf7738a9f4520fce70b13b9a051fa84edb7b5b",
+          "selector": "Author calibration procedure; not independently measured"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/Panel.kicad_sch",
+          "sha256": "77d8748e909322a8a2d8eea8f72f5896b7b7b3ed828d77874068790d056215ff",
+          "selector": "Original panel child schematic"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/Power.kicad_sch",
+          "sha256": "c06a653974e4cc120ae3a2b94a76dd77400ab72008b8b8e0ff60b5b82fe35264",
+          "selector": "Original power child schematic"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/VCO-2131.kicad_sch",
+          "sha256": "c57a6b9f2e9040a4cf3d2f4cd73c71ba1933d53bf348cc0cb4d8edd7a9fdc651",
+          "selector": "Original root schematic"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/VCO-2131.kicad_pcb",
+          "sha256": "808703d9cd2d56d4df69a41bded883b32372f2d86cd4854c6c46d1c41b6275e1",
+          "selector": "Original same-revision PCB"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/VCO-2131.kicad_pro",
+          "sha256": "6ca11eaa964223f945689d0ba01c2554b46f59956625c9e93690e5d7ab4b3d6f",
+          "selector": "Original project configuration"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/schematic.pdf",
+          "sha256": "48205202b3c7ec92a9dab850f9e9ca5161c0ebf7809355c52cdb5d052a0b1bf6",
+          "selector": "Author schematic PDF"
+        }
+      ],
+      "application": "Source-backed analog VCO with saw, triangle, pulse and sub-oscillator outputs; pitch, FM, PWM and sync paths. No invented oscillator core.",
+      "observed": "Nine exact original assets pinned by Git blob and SHA-256; three reachable schematic sheets, 111 components, 87 nets and 360/360 declared electrical contacts in literal XML. Strict schematic and PCB matching refuse missing or duplicate declared unit pins. Four anonymous NPTH and eleven anonymous plated pads remain. The author warns that an older middle board has a nonworking sub-oscillator; README 10-octave description and author calibration observation of nine octaves are not independent physical evidence.",
+      "next_gate": "Original DRC and literal board partition review; SSI2131 pin roles and model availability, source-controlled calibration, output/control stage diagnostics and measured assembled circuit remain required.",
+      "reuse": "Len Popp CC BY 4.0 per pinned module README; no original CAD, artwork or model redistributed.",
+      "repo_evidence": [
+        "docs/evidence/len-vco2131-intake.md",
+        "database/source-revision-audits/len-vco2131-intake-508.json"
+      ]
     }
   ]
 }

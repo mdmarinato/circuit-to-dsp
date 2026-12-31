@@ -3,12 +3,12 @@
 <title>Circuit2DSP · Source case catalog</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2;overflow-wrap:anywhere}*,*::before,*::after{box-sizing:border-box}body{width:100%;max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5;min-width:0}a{color:#8ed7df;overflow-wrap:anywhere;word-break:break-word}#catalog-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;min-width:0;max-width:100%;align-items:end}#catalog-filter p{grid-column:1/-1;margin:.25rem 0}label{display:flex;flex-direction:column;gap:.35rem;margin:0;min-width:0;max-width:100%}input,select,button{font:inherit;color:inherit;background:#243340;border:1px solid #8ba0ad;border-radius:.3rem;padding:.4rem;width:100%;min-width:0;max-width:100%}[hidden]{display:none!important}main,section,details,summary,nav,ul,li,p,h1,h2,h3{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}nav li{flex:0 1 auto;min-width:0;max-width:100%}code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}@media(max-width:600px){body{padding:.85rem}#catalog-filter{grid-template-columns:minmax(0,1fr)}nav ul{gap:.45rem .85rem}}</style></head><body>
 <a href="circuit-studio.html">Circuit library / Studio</a><h1>Registered source case catalog</h1>
-<p id="catalog-totals"><strong>40 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
+<p id="catalog-totals"><strong>41 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
 <p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>
 <nav aria-label="Case status"><ul>
 <li><a href="#known_profile">Known scoped profile: 8</a></li>
 <li><a href="#observed_review">Observed, review required: 9</a></li>
-<li><a href="#observed_blocked">Observed, blocked: 21</a></li>
+<li><a href="#observed_blocked">Observed, blocked: 22</a></li>
 <li><a href="#planned">Planned: 2</a></li>
 </ul></nav>
 <div id="catalog-filter" hidden role="group" aria-label="Filter registered cases">
@@ -481,7 +481,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (21)</h2>
+<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (22)</h2>
 <details id="case-bmc055-vcf" data-state="observed_blocked" data-source="barton"><summary>BMC055 Sallen-Key VCF</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Filter VCF candidate, not the authored ideal Sallen-Key.</p>
@@ -1126,6 +1126,43 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vca4-output-holdout-495.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vca4-output-holdout-495.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vca4-output-transient-496.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vca4-output-transient-496.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vca4-nominal-boundary-bridge-497.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vca4-nominal-boundary-bridge-497.json</a></li>
+</ul>
+</details>
+<details id="case-len-popp-vco2131" data-state="observed_blocked" data-source="len-popp-synth"><summary>Len Popp SSI2131 Analog VCO</summary>
+<p><strong>Registered source:</strong> Len Popp Synth · previously audited passive attenuator</p>
+<p><strong>Scope:</strong> Source-backed analog VCO with saw, triangle, pulse and sub-oscillator outputs; pitch, FM, PWM and sync paths. No invented oscillator core.</p>
+<p><strong>Observed evidence:</strong> Nine exact original assets pinned by Git blob and SHA-256; three reachable schematic sheets, 111 components, 87 nets and 360/360 declared electrical contacts in literal XML. Strict schematic and PCB matching refuse missing or duplicate declared unit pins. Four anonymous NPTH and eleven anonymous plated pads remain. The author warns that an older middle board has a nonworking sub-oscillator; README 10-octave description and author calibration observation of nine octaves are not independent physical evidence.</p>
+<p><strong>Remaining gate:</strong> Original DRC and literal board partition review; SSI2131 pin roles and model availability, source-controlled calibration, output/control stage diagnostics and measured assembled circuit remain required.</p>
+<p><strong>Reuse:</strong> Len Popp CC BY 4.0 per pinned module README; no original CAD, artwork or model redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/README.md" rel="noopener noreferrer" target="_blank">project_page · Author module notes and old middle-board refusal</a>
+<br><small>SHA-256 <code>de88ebd92ce0c0a4411718fbe5c33be7a285040fa18285d0b9f50afb789aa48a</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/calibration.md" rel="noopener noreferrer" target="_blank">project_page · Author calibration procedure; not independently measured</a>
+<br><small>SHA-256 <code>c17a047e5cd1762f07bed0d2aebf7738a9f4520fce70b13b9a051fa84edb7b5b</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/Panel.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original panel child schematic</a>
+<br><small>SHA-256 <code>77d8748e909322a8a2d8eea8f72f5896b7b7b3ed828d77874068790d056215ff</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/Power.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original power child schematic</a>
+<br><small>SHA-256 <code>c06a653974e4cc120ae3a2b94a76dd77400ab72008b8b8e0ff60b5b82fe35264</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/VCO-2131.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original root schematic</a>
+<br><small>SHA-256 <code>c57a6b9f2e9040a4cf3d2f4cd73c71ba1933d53bf348cc0cb4d8edd7a9fdc651</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/VCO-2131.kicad_pcb" rel="noopener noreferrer" target="_blank">cad_project · Original same-revision PCB</a>
+<br><small>SHA-256 <code>808703d9cd2d56d4df69a41bded883b32372f2d86cd4854c6c46d1c41b6275e1</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/VCO-2131.kicad_pro" rel="noopener noreferrer" target="_blank">cad_project · Original project configuration</a>
+<br><small>SHA-256 <code>6ca11eaa964223f945689d0ba01c2554b46f59956625c9e93690e5d7ab4b3d6f</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCO-2131/schematic.pdf" rel="noopener noreferrer" target="_blank">pdf · Author schematic PDF</a>
+<br><small>SHA-256 <code>48205202b3c7ec92a9dab850f9e9ca5161c0ebf7809355c52cdb5d052a0b1bf6</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/len-vco2131-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/len-vco2131-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vco2131-intake-508.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vco2131-intake-508.json</a></li>
 </ul>
 </details>
 </section>
