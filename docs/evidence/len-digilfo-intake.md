@@ -268,3 +268,21 @@ Wrong gain, shutdown and wrong channel-bit controls refuse.
 This establishes the nominal mathematical conversion, not
 the actual DAC's code-dependent INL, offset, settling, reference
 tolerance, actual supply or physical voltage.
+
+## Exact three analog output DC paths with nominal DAC forcing (checkpoint 575)
+
+[Diagnostic](../../scripts/check_len_digilfo_output_dc.py) and
+[receipt](../../database/source-revision-audits/len-digilfo-output-dc-575.json)
+bind the source's three 47 kΩ/3.3 nF input paths, TL074 reference
+buffer (10 kΩ and 20 kΩ divider), non-inverting 30 kΩ/20 kΩ
+gain/offset and 1 kΩ series outputs. The established translated TI
+TL074.301 macro runs with forced ±12 V supplies, explicitly
+forced 4.9/5/5.1 V regulator boundary, 10 kΩ/100 kΩ/1 MΩ loads
+and five simultaneous nominal DAC-code triplets. All 180 actual
+DC observations across 45 cases agree with independent affine
+equations within 20 mV, maximum 0.22832 mV. Doubling the first
+feedback resistor changes one reading by 4.95 V.
+At nominal 5 V regulator, the ideal **unloaded** output endpoints
+are −5.000 and +5.2375 V, not symmetric ±5 V by assumption.
+No actual DAC reference/INL, regulator tolerance/loading, TL074BCN
+package, physical jack mating or final hardware output is verified.
