@@ -127,3 +127,12 @@ Rank-deficient/unstable and held-out failures retained. Fixed stable 5/6 is
 first universally passing candidate, max 4.96e-7 dB / 7.42e-5 degrees on
 the disjoint grid. Frozen coefficients require a new independent holdout
 and actual compiled/causal tests; no default or physical qualification.
+
+## Checkpoint 362
+
+Freeze exact CP361 5/6 stable candidate receipt and evaluate nine new
+independently measured translated finite output frequencies, disjoint from
+both original grids. All 24 fixed conditions pass without refit, max
+1.153e-6 dB / 0.000132863 degrees. No expansion of selected fixed
+source/load/gain/rail/mode boundaries. Still analog fitted transfer,
+not compiled DSP or actual switch/board/hardware qualification.
