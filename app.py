@@ -162,6 +162,9 @@ class ConverterHandler(BaseHTTPRequestHandler):
             self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
             return
         scoped_assets = {
+            "/scoped-bus-driver-kernels.js": ("a34c1ca7c193999b0f1c8fce2775bb9f833d7ea724448f9b0565077e31b942af", "text/javascript; charset=utf-8", None),
+            "/scoped-bus-driver-runtime.js": ("f73638cdc9469f0b9cbdf67a40543c1b167f6d047ed200895f945f64a3b8cd88", "text/javascript; charset=utf-8", None),
+            "/scoped-bus-driver-runtime-evidence.js": ("ccb7644d932f66f55433d91326291b99c85a3ec7d285ecf29dc3adc4e73cc05d", "text/javascript; charset=utf-8", None),
             "/scoped-bus-driver-data.js": ("efbd85fa566e5c8467a870b51e521c9d9aee8a6c743b9cb6fb8f3f9c2dc7470f", "text/javascript; charset=utf-8", None),
             "/scoped-bus-driver-sources.zip": ("239900d0ce0a3dd671d132d613ad12e99a59b922e889f724a7f1822e038de681", "application/zip", "scoped-bus-driver-sources.zip"),
             "/scoped-attenuverter-data.js": ("fca9847fb6bb5532e8e0cc8e55f28017bca6f30b68c5007241c7e6bbca2c0c67", "text/javascript; charset=utf-8", None),

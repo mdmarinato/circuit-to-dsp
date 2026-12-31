@@ -210,3 +210,15 @@ source/JS identities, active/idle counts and finite errors or null gain/phase
 for idle-only cases. Selector admission refuses changed identities, gains
 or missing evidence, or false expansion of actual power/interaction/hardware
 qualification. Mandatory Studio build check verifies generated evidence.
+
+## Checkpoint 344
+
+Expose the separately admitted local numerical reference in Studio: two-input
+synthetic CSV download/run or explicit bounded 48 kHz local file; all six
+named peak/RMS observations and CSV retain exactly 64 samples of delay.
+Changing the fixed choice, file or confirmation invalidates previous and
+pending results. An unavailable numerical runtime leaves the source-only
+reference available, without substitution. Root/prefixed HTTP routes enforce
+pinned runtime and evidence bytes. Actual Node, VM stale-result/refusal and
+HTTP tests pass; new browser gate remains separate. No audio device, logic
+control, power or physical claim.

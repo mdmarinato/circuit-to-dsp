@@ -32,6 +32,21 @@ buffer; an open terminal is loaded-zero, not an independent driver or physical i
 <p id="bus-evidence" aria-live="polite"></p>
 <a id="bus-download" hidden download>Download all 32 source-only conditions (ZIP)</a>
 </fieldset>
+<h2>Run a local numerical example</h2>
+<p>0.2-second independent synthetic CV and gate voltage-deviation inputs, 48 kHz, ±0.04 V.
+This is not a logic gate generator or hardware control.</p>
+<p><button id="bus-test-csv" type="button" disabled>Download two-input CSV</button>
+<button id="bus-render" type="button" disabled>Run local numerical example</button></p>
+<fieldset><legend>Use your own local two-input voltage CSV</legend>
+<label>Local CSV <input id="bus-file" type="file" accept=".csv,text/csv"></label>
+<label><input id="bus-rate" type="checkbox"> I confirm 48,000 samples/s, CV and gate AC-deviation voltage columns.</label>
+<p>Plain ASCII numeric CSV, exact header <code>in1,in2</code>, 1–65,536 rows, ±0.1 V, max 8 MiB.
+No upload, normalization, resampling, capture or arbitrary waveform certification.</p>
+<button id="bus-file-render" type="button" disabled>Run selected local CSV</button></fieldset>
+<p id="bus-js-evidence" aria-live="polite"></p>
+<p id="bus-render-status" role="status">Reading exact numerical runtime…</p>
+<pre id="bus-results" aria-label="Peak and RMS voltage deviations at six observation nodes"></pre>
+<p><button id="bus-output-csv" type="button" disabled>Download six-observation CSV</button></p>
 <h2>Run the selected condition locally</h2>
 <p>Source-only archive, no executable. Use the trusted repository exporter and bounded CSV runner.
 Exact header <code>in1,in2</code> (CV, gate AC deviations); 48,000 frames/s, up to 65,536 frames, ±0.1 V each.
@@ -39,5 +54,10 @@ Output columns retain all six named observations. No arbitrary waveform or actua
 <h3>Export admitted local host</h3><pre id="bus-export"></pre>
 <h3>Run local CSV</h3><pre id="bus-run"></pre>
 <noscript>JavaScript is required to select the fixed source reference.</noscript>
-<script src="scoped-bus-driver-data.js"></script><script src="scoped-bus-driver.js"></script>
+<script src="scoped-bus-driver-data.js"></script>
+<script src="scoped-bus-driver-kernels.js"></script>
+<script src="scoped-bus-driver-runtime.js"></script>
+<script src="scoped-bus-driver-runtime-evidence.js"></script>
+<script src="scoped-signal-csv.js"></script>
+<script src="scoped-bus-driver.js"></script>
 </body></html>
