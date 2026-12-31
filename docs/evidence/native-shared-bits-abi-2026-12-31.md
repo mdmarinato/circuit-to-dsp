@@ -12,7 +12,7 @@ the independent candidate, stable and original JS reference hashes.
 Actual callback lanes are decoded directly from little-endian
 binary32. No decimal approximation is used for the callback gates.
 
-| Selection | Raw ABI/bit/resource checks | Full numeric rows |
+| Selection | Raw ABI/bit/resource checks | Full row gate (numeric at 48 kHz) |
 | --- | ---: | ---: |
 | rc:0 | 42/42 | 42/42 |
 | High moderate RLC | 42/42 | 42/42 |
@@ -29,6 +29,8 @@ remain refused, including the unchanged terminal-tail and independent
 reference gates. The six separately extended impulse rows pass
 all three lanes. No original-horizon decision is overwritten.
 
+Of the 96 supported-rate rows, 90 pass the numeric gate; the
+other 36 rows are bypass checks, not numerical measurements.
 Across 258 native lane numeric checks, 240 qualify under the new
 diagnostic gates. The maximum waveform deviation against candidate
 or stable JS is 6.248e-8 V/V. All 96 sustained multitone lane

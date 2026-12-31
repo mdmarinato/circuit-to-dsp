@@ -178,7 +178,11 @@ freezes new component values, guard-aware common selection and a
 bounded prospective modal-decay horizon without weakening gates. The
 [frozen prediction plan](evidence/native-guard-horizon-holdout-plan-2026-12-31.md)
 selects 11/13 feasible decks and two 16384-frame horizons. Both
-physical-guard refused decks remain uncompiled.
+physical-guard refused decks remain uncompiled. The
+[measured second holdout](evidence/native-guard-horizon-holdout-2026-12-31.md)
+passes all 30 feasible observations at the frozen selected horizon,
+including five separate extensions, without changing old short
+horizon or physical guard decisions.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
