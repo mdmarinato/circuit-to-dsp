@@ -1094,13 +1094,14 @@
         }
       ],
       "application": "Stereo Eurorack input with left normalling to right, separately controlled balanced line and stereo headphone outputs; preserve all ports and +5 V supply.",
-      "observed": "Exact pinned two-file native hierarchy export without diagnostic: 58 components, 47 nets, 199/199 declared contacts, 20 cross-instance nets, no pinless/absent contacts. Same PCB comparator refuses four anonymous unassigned plated pads, two each RV1/RV2. No source certification, DSP or physical equivalence. Exact original four-file KiCad 10.0.8 DRC exit5: 82 general warnings,18 unconnected errors including balanced/headphone output labels,105 schematic parity warnings (4 extra footprints,58 field mismatch,43 net conflict). No copper certification.",
-      "next_gate": "Build literal component/power/output/normal ledger and verify signal/load roles with original electrical-model evidence, preserving original DRC and pad refusals.",
+      "observed": "Exact pinned two-file native hierarchy export without diagnostic: 58 components, 47 nets, 199/199 declared contacts, 20 cross-instance nets, no pinless/absent contacts. Same PCB comparator refuses four anonymous unassigned plated pads, two each RV1/RV2. No source certification, DSP or physical equivalence. Exact original four-file KiCad 10.0.8 DRC exit5: 82 general warnings,18 unconnected errors including balanced/headphone output labels,105 schematic parity warnings (4 extra footprints,58 field mismatch,43 net conflict). No copper certification. Complete literal 58-component/199-contact ledger, all 45 passive values, two dual 100k pots (four tracks), J1 grounded normal/J2 IN-LEFT, stereo phones and both balanced TRS pairs, TL072BCP/TL074BCN ±12V and LM4808MX/NOPB +5V, original coupling/feedback/rail decoupling networks, 17 connected and one explicit unconnected mating pair. Six contact mutations rejected; no load, taper, amplifiers or physical equivalence.",
+      "next_gate": "Measure isolated ideal source and output load signal bench without substituting the LM4808; locate exact reviewed amplifier models and actual source rails; preserve DRC/pad refusals.",
       "reuse": "Len Popp item-level CC BY 4.0 per pinned README; original CAD and artwork not redistributed.",
       "repo_evidence": [
         "docs/len-audiout-source-audit.md",
         "database/source-revision-audits/len-audiout-intake-281.json",
-        "database/source-revision-audits/len-audiout-drc-282.json"
+        "database/source-revision-audits/len-audiout-drc-282.json",
+        "database/source-revision-audits/len-audiout-topology-283.json"
       ]
     }
   ]
