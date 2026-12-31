@@ -43,8 +43,8 @@ def intersection(items,y):
 
 
 def forward_graph(pdf):
-    import fitz
     if sha256(Path(pdf).read_bytes()).hexdigest()!=PDF_SHA:raise ValueError("Require exact reviewed official PDF.")
+    import fitz
     with fitz.open(pdf) as doc:
         p=doc[1];draw=p.get_drawings()
         if "Typical Forward Voltage" not in p.get_text() or "25" not in p.get_text():raise ValueError("Reviewed graph labels not found.")

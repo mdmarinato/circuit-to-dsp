@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 from unittest import TestCase
+from unittest.mock import patch
 from scripts.check_len_bus_driver_diode import PDF_SHA,TICKS,forward_graph
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -28,4 +29,7 @@ class BusDriverDiodeTests(TestCase):
         self.assertFalse(r["exact_vendor_electrical_model_obtained"])
         self.assertFalse(r["actual_power_qualified"])
         self.assertFalse(r["whole_circuit_DSP_qualified"])
-        with self.assertRaises(ValueError):forward_graph(__file__)
+        # The wrong-source guard must work without the optional PDF vector parser.
+        with patch.dict("sys.modules", {"fitz": None}):
+            with self.assertRaisesRegex(ValueError, "exact reviewed official PDF"):
+                forward_graph(__file__)
