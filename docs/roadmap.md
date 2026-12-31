@@ -142,7 +142,12 @@ three remaining refusals to dominant final-rounding residuals;
 the captured pre-output responses all pass the relative gate. The
 [preregistered output residual-filter comparison](evidence/native-holdout-output-feedback-preregister-2026-12-31.md)
 freezes eight actual native output quantizers on seven observations
-without changing any upstream arithmetic or numerical limits.
+without changing any upstream arithmetic or numerical limits. The
+[measured comparison](evidence/native-holdout-output-feedback-2026-12-31.md)
+recovers the low moderate capacitor using Nyq1 without losing a matched
+control, but neither inductor is recovered by any variant. Isolate the
+scalar decimal transport from the emitted binary32 bits before
+interpreting the remaining relative-frequency error.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
