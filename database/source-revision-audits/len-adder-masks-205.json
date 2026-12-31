@@ -1,0 +1,7719 @@
+{
+  "scope": "all_jack_masks_translated_vendor_small_signal_holdout_only",
+  "nominal_rails_v": [
+    12,
+    15
+  ],
+  "loads_ohm": [
+    47000,
+    100000
+  ],
+  "source_ohm": 1000,
+  "frequency_hz": [
+    125,
+    500,
+    1000,
+    5000,
+    10000,
+    20000,
+    40000
+  ],
+  "limits_db_deg": [
+    0.001,
+    0.05
+  ],
+  "idle_limit_v": 1e-12,
+  "mask_count": 64,
+  "basis_cases": 768,
+  "AC_output_observations": 10752,
+  "active_basis_cases": 384,
+  "pass_basis_cases": 768,
+  "max_active_gain_error_db": 2.4127473213159894e-12,
+  "max_active_phase_error_deg": 5.78954067126035e-13,
+  "max_idle_v": 0.0,
+  "results": [
+    {
+      "rail_v": 12,
+      "mask": "000000",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000000",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000000",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000000",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000000",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000000",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000001",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000001",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000001",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000001",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000001",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000001",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3741742226538684e-12,
+      "max_phase_error_deg": 4.859091408580725e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000010",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000010",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000010",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000010",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000010",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.35874498318902e-12,
+      "max_phase_error_deg": 5.026097823605603e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000010",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000011",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000011",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000011",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000011",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000011",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.356816328255914e-12,
+      "max_phase_error_deg": 5.065861255754382e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000011",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 4.970429018597304e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000100",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000100",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000100",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000100",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3626022930552325e-12,
+      "max_phase_error_deg": 5.300465505432165e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000100",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000100",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000101",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000101",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000101",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000101",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.439637517952891e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000101",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000101",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.085742971828763e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000110",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000110",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000110",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000110",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.439637517952891e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000110",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.360673638122126e-12,
+      "max_phase_error_deg": 5.181175208985839e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000110",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000111",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000111",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000111",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000111",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.37803153252008e-12,
+      "max_phase_error_deg": 5.360110653655334e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000111",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.366459602921444e-12,
+      "max_phase_error_deg": 5.010192450746093e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "000111",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3818888423862926e-12,
+      "max_phase_error_deg": 4.914760213589015e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001000",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001000",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001000",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.590724027329706e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001000",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001000",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001000",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001001",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001001",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001001",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.70603768080948e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001001",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001001",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001001",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3741742226538684e-12,
+      "max_phase_error_deg": 4.930665586448526e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001010",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001010",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001010",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.717966679445319e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001010",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001010",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.35874498318902e-12,
+      "max_phase_error_deg": 5.026097823605603e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001010",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001011",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001011",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001011",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.78954067126035e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001011",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001011",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.356816328255914e-12,
+      "max_phase_error_deg": 5.073813942184137e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001011",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 4.97838170502706e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001100",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001100",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001100",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.78954067126035e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001100",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3626022930552325e-12,
+      "max_phase_error_deg": 5.399874085804112e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001100",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001100",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001101",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001101",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001101",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.674227017780578e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001101",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.439637517952891e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001101",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001101",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.085742971828763e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001110",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001110",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001110",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.769659006867285e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001110",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.439637517952891e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001110",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.360673638122126e-12,
+      "max_phase_error_deg": 5.181175208985839e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001110",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001111",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001111",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001111",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.737848343838382e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001111",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.391921399374356e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001111",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.077790285399016e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "001111",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 4.982358048241939e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010000",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010000",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.495292038242995e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010000",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010000",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010000",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010000",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010001",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010001",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.479386706728544e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010001",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010001",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010001",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010001",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3741742226538684e-12,
+      "max_phase_error_deg": 4.930665586448526e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010010",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010010",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.479386706728544e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010010",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010010",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010010",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.35874498318902e-12,
+      "max_phase_error_deg": 5.026097823605603e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010010",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010011",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010011",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.523126368393286e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010011",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010011",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010011",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.356816328255914e-12,
+      "max_phase_error_deg": 5.220938641134619e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010011",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.125506403977541e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010100",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010100",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.479386706728544e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010100",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010100",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.292512819002409e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010100",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010100",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010101",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010101",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.511197369757446e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010101",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010101",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.431684831523135e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010101",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010101",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.030074166820473e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010110",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010110",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.523126368393286e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010110",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010110",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.419755801878502e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010110",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.360673638122126e-12,
+      "max_phase_error_deg": 5.061884912539504e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010110",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010111",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010111",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.539031699907736e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010111",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010111",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.391921399374356e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010111",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.077790285399016e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "010111",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 4.982358048241939e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011000",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011000",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.443599710821029e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011000",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.670250684901964e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011000",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011000",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011000",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011001",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011001",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.443599710821029e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011001",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.638440021873062e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011001",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011001",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011001",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3741742226538684e-12,
+      "max_phase_error_deg": 4.946570959308037e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011010",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011010",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.443599710821029e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011010",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.638440021873062e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011010",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011010",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.35874498318902e-12,
+      "max_phase_error_deg": 5.042003196465115e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011010",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011011",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011011",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.499268371121607e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011011",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.658321686266125e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011011",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011011",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.356816328255914e-12,
+      "max_phase_error_deg": 5.101648344688282e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011011",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.006216107531205e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011100",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011100",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.443599710821029e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011100",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.678203350659191e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011100",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.36838825785455e-12,
+      "max_phase_error_deg": 5.264678416498264e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011100",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011100",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011101",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011101",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4050327015835652e-12,
+      "max_phase_error_deg": 5.395883716277673e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011101",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.590724027329706e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011101",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.427708488308256e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011101",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011101",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.36838825785455e-12,
+      "max_phase_error_deg": 5.121530060762663e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011110",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011110",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.483363039607156e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011110",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.678203350659191e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011110",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.491329979746302e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011110",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.360673638122126e-12,
+      "max_phase_error_deg": 5.216962297919739e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011110",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011111",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011111",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4050327015835652e-12,
+      "max_phase_error_deg": 5.395883716277673e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011111",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.630487356115836e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011111",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.37803153252008e-12,
+      "max_phase_error_deg": 5.439637517952891e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011111",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.364530947988338e-12,
+      "max_phase_error_deg": 5.193104238630473e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "011111",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.097672001473396e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100000",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.410818666382883e-12,
+      "max_phase_error_deg": 5.260688398404835e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100000",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100000",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100000",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100000",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100000",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100001",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.406961356516671e-12,
+      "max_phase_error_deg": 5.272617397040674e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100001",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100001",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100001",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100001",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100001",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3741742226538684e-12,
+      "max_phase_error_deg": 4.930665586448526e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100010",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.340215055977093e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100010",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100010",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100010",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100010",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.35874498318902e-12,
+      "max_phase_error_deg": 5.026097823605603e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100010",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100011",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.340215055977093e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100011",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100011",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100011",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100011",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.356816328255914e-12,
+      "max_phase_error_deg": 5.220938641134619e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100011",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.125506403977541e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100100",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.387931050520447e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100100",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100100",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100100",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3818888423862926e-12,
+      "max_phase_error_deg": 5.109601031118029e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100100",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100100",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100101",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.344191388855705e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100101",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100101",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100101",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.431684831523135e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100101",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100101",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.030074166820473e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100110",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.393460771984929e-12,
+      "max_phase_error_deg": 5.216948736740093e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100110",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100110",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100110",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.419755801878502e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100110",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.360673638122126e-12,
+      "max_phase_error_deg": 5.061884912539504e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100110",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100111",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.344191388855705e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100111",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100111",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100111",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.391921399374356e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100111",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.077790285399016e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "100111",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 4.982358048241939e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101000",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.332262390219867e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101000",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101000",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.606629358844157e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101000",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101000",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101000",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101001",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.30840439294819e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101001",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101001",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.630487356115836e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101001",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101001",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101001",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3741742226538684e-12,
+      "max_phase_error_deg": 4.946570959308037e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101010",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.244783066890385e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101010",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101010",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.523126368393288e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101010",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101010",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.35874498318902e-12,
+      "max_phase_error_deg": 5.042003196465115e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101010",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101011",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.328286057341254e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101011",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101011",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.614582024601383e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101011",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101011",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.352959018389702e-12,
+      "max_phase_error_deg": 5.205033268275106e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101011",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.36838825785455e-12,
+      "max_phase_error_deg": 5.109601031118029e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101100",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.332262390219867e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101100",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101100",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.586747694451094e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101100",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.36838825785455e-12,
+      "max_phase_error_deg": 5.264678416498264e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101100",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101100",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101101",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.332262390219867e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101101",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101101",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.586747694451094e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101101",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.427708488308256e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101101",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101101",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.36838825785455e-12,
+      "max_phase_error_deg": 5.121530060762663e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101110",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.344191388855706e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101110",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101110",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.586747694451094e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101110",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.491329979746302e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101110",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.360673638122126e-12,
+      "max_phase_error_deg": 5.216962297919739e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101110",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101111",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.272617397040674e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101111",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101111",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.511197369757449e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101111",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.37803153252008e-12,
+      "max_phase_error_deg": 5.439637517952891e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101111",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.364530947988338e-12,
+      "max_phase_error_deg": 5.193104238630473e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "101111",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.097672001473396e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110000",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4088900114497773e-12,
+      "max_phase_error_deg": 5.256712065526222e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110000",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.406961356516671e-12,
+      "max_phase_error_deg": 5.316357058705415e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110000",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110000",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110000",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110000",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110001",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.272617397040674e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110001",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.406961356516671e-12,
+      "max_phase_error_deg": 5.316357058705415e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110001",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110001",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110001",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110001",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3741742226538684e-12,
+      "max_phase_error_deg": 4.946570959308037e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110010",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.244783066890385e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110010",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.328286057341254e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110010",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110010",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110010",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.35874498318902e-12,
+      "max_phase_error_deg": 5.042003196465115e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110010",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110011",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.443599710821028e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110011",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.399860049156285e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110011",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110011",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110011",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3510303634565957e-12,
+      "max_phase_error_deg": 5.280583789357786e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110011",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.366459602921444e-12,
+      "max_phase_error_deg": 5.185151552200708e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110100",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.332262390219867e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110100",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.411789047792125e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110100",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110100",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3741742226538684e-12,
+      "max_phase_error_deg": 5.177198865770953e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110100",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110100",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110101",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.344191388855705e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110101",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.459505042335478e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110101",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110101",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.439637517952891e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110101",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110101",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.085742971828763e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110110",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.332262390219867e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110110",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.406961356516671e-12,
+      "max_phase_error_deg": 5.39190738339906e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110110",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110110",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3626022930552325e-12,
+      "max_phase_error_deg": 5.670265424415806e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110110",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.352959018389702e-12,
+      "max_phase_error_deg": 5.300465505432175e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110110",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110111",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.244783066890385e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110111",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.406961356516671e-12,
+      "max_phase_error_deg": 5.328286057341255e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110111",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110111",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.37803153252008e-12,
+      "max_phase_error_deg": 5.439637517952891e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110111",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.364530947988338e-12,
+      "max_phase_error_deg": 5.193104238630473e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "110111",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.097672001473396e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111000",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.296475394312351e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111000",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.406961356516671e-12,
+      "max_phase_error_deg": 5.423718046427962e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111000",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.406961356516671e-12,
+      "max_phase_error_deg": 5.566866030058029e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111000",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111000",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111000",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111001",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.395883716277674e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111001",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.410818666382883e-12,
+      "max_phase_error_deg": 5.387931050520447e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111001",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.406961356516671e-12,
+      "max_phase_error_deg": 5.582771361572482e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111001",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111001",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111001",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 4.735824768919513e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111010",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.406961356516671e-12,
+      "max_phase_error_deg": 5.336238723098479e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111010",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4127473213159894e-12,
+      "max_phase_error_deg": 5.395883716277673e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111010",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4088900114497773e-12,
+      "max_phase_error_deg": 5.590724027329706e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111010",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111010",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.35874498318902e-12,
+      "max_phase_error_deg": 5.042003196465115e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111010",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111011",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.39190738339906e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111011",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.410818666382883e-12,
+      "max_phase_error_deg": 5.387931050520447e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111011",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.406961356516671e-12,
+      "max_phase_error_deg": 5.582771361572482e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111011",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111011",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.352959018389702e-12,
+      "max_phase_error_deg": 5.260702073283397e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111011",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.36838825785455e-12,
+      "max_phase_error_deg": 5.165269836126319e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111100",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.39190738339906e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111100",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.406961356516671e-12,
+      "max_phase_error_deg": 5.39190738339906e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111100",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.602653025965546e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111100",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3626022930552325e-12,
+      "max_phase_error_deg": 5.300465505432165e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111100",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111100",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111101",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.39190738339906e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111101",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.410818666382883e-12,
+      "max_phase_error_deg": 5.387931050520447e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111101",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.406961356516671e-12,
+      "max_phase_error_deg": 5.582771361572482e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111101",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.491329979746302e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111101",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111101",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.08971931504364e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111110",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.39190738339906e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111110",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.410818666382883e-12,
+      "max_phase_error_deg": 5.387931050520447e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111110",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.406961356516671e-12,
+      "max_phase_error_deg": 5.582771361572482e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111110",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.391921399374356e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111110",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.35874498318902e-12,
+      "max_phase_error_deg": 5.185151552200717e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111110",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111111",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.39190738339906e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111111",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.407812714913512e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111111",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.586747694451094e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111111",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.507235352605814e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111111",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.364530947988338e-12,
+      "max_phase_error_deg": 5.264678416498274e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 12,
+      "mask": "111111",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.073813942184128e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000000",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000000",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000000",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000000",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000000",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000000",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000001",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000001",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000001",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000001",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000001",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000001",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.268654759713149e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000010",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000010",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000010",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000010",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000010",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.268654759713149e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000010",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000011",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000011",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000011",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000011",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000011",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.37803153252008e-12,
+      "max_phase_error_deg": 5.368063340085093e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000011",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.30046550543217e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000100",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000100",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000100",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000100",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3857461522525047e-12,
+      "max_phase_error_deg": 5.694123483705077e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000100",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000100",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000101",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000101",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000101",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000101",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.741839602283611e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000101",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000101",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.407826772233872e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000110",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000110",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000110",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000110",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.721957886209222e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000110",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.399874085804117e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000110",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000111",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000111",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000111",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000111",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.686170797275322e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000111",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.284560132572658e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "000111",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.284560132572658e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001000",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001000",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001000",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.638440021873073e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001000",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001000",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001000",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001001",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001001",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001001",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.650369020508912e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001001",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001001",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001001",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.389603462118717e-12,
+      "max_phase_error_deg": 5.201056925060224e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001010",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001010",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001010",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.654345353387526e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001010",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001010",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.389603462118717e-12,
+      "max_phase_error_deg": 5.201056925060224e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001010",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001011",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001011",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001011",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.638440021873074e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001011",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001011",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.407826772233872e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001011",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.407826772233872e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001100",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001100",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001100",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.598676693086945e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001100",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.590738560118254e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001100",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001100",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001101",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001101",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001101",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.638440021873074e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001101",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3857461522525047e-12,
+      "max_phase_error_deg": 5.757744975143123e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001101",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001101",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.41180311544875e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001110",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001110",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001110",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.60662935884417e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001110",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3857461522525047e-12,
+      "max_phase_error_deg": 5.757744975143123e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001110",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.41180311544875e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001110",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001111",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001111",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001111",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.638440021873073e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001111",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.710028856564589e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001111",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.22889132756437e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "001111",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.22889132756437e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010000",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010000",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.642416354751687e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010000",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010000",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010000",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010000",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010001",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010001",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.638440021873074e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010001",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010001",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010001",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010001",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.389603462118717e-12,
+      "max_phase_error_deg": 5.201056925060224e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010010",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010010",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.61855835748001e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010010",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010010",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010010",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.389603462118717e-12,
+      "max_phase_error_deg": 5.201056925060224e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010010",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010011",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010011",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.638440021873074e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010011",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010011",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010011",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3857461522525047e-12,
+      "max_phase_error_deg": 5.383968712944605e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010011",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3857461522525047e-12,
+      "max_phase_error_deg": 5.383968712944605e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010100",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010100",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.539031699907752e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010100",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010100",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.590738560118254e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010100",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010100",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010101",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010101",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.638440021873074e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010101",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010101",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.721957886209222e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010101",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010101",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.332276251151192e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010110",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010110",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.515173702636074e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010110",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010110",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.721957886209222e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010110",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.332276251151192e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010110",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010111",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010111",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.543008032786364e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010111",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010111",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.710028856564589e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010111",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.22889132756437e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "010111",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.22889132756437e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011000",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011000",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.389603462118717e-12,
+      "max_phase_error_deg": 5.642416354751687e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011000",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.389603462118717e-12,
+      "max_phase_error_deg": 5.674227017780589e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011000",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011000",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011000",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011001",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011001",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.729895678081171e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011001",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.729895678081171e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011001",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011001",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011001",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.312394535076804e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011010",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011010",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.389603462118717e-12,
+      "max_phase_error_deg": 5.753753675352847e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011010",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.389603462118717e-12,
+      "max_phase_error_deg": 5.753753675352847e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011010",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011010",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.336252594366071e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011010",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011011",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011011",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.590724027329719e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011011",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.550960698543589e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011011",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011011",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.407826772233872e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011011",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.407826772233872e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011100",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011100",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.389603462118717e-12,
+      "max_phase_error_deg": 5.753753675352847e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011100",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.389603462118717e-12,
+      "max_phase_error_deg": 5.753753675352847e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011100",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.769674004787756e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011100",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011100",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011101",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011101",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.594700360208331e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011101",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.570842362936654e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011101",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3857461522525047e-12,
+      "max_phase_error_deg": 5.757744975143123e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011101",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011101",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.41180311544875e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011110",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011110",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.60662935884417e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011110",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.598676693086945e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011110",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.721957886209222e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011110",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.332276251151192e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011110",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011111",
+      "driver": 1,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011111",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.389603462118717e-12,
+      "max_phase_error_deg": 5.753753675352847e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011111",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.389603462118717e-12,
+      "max_phase_error_deg": 5.753753675352847e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011111",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3857461522525047e-12,
+      "max_phase_error_deg": 5.702076170134833e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011111",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.37601602651485e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "011111",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.37601602651485e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100000",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.391907383399066e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100000",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100000",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100000",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100000",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100000",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100001",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.391907383399066e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100001",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100001",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100001",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100001",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100001",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.389603462118717e-12,
+      "max_phase_error_deg": 5.201056925060224e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100010",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.50722103687884e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100010",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100010",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100010",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100010",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.389603462118717e-12,
+      "max_phase_error_deg": 5.201056925060224e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100010",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100011",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.379978384763228e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100011",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100011",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100011",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100011",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3857461522525047e-12,
+      "max_phase_error_deg": 5.383968712944605e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100011",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3857461522525047e-12,
+      "max_phase_error_deg": 5.383968712944605e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100100",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.403836382034904e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100100",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100100",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100100",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.590738560118254e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100100",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100100",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100101",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.403836382034904e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100101",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100101",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100101",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.721957886209222e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100101",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100101",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.332276251151192e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100110",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.50722103687884e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100110",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100110",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100110",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.721957886209222e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100110",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.332276251151192e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100110",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100111",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.383954717641841e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100111",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100111",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100111",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.710028856564589e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100111",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.22889132756437e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "100111",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.22889132756437e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101000",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4050327015835652e-12,
+      "max_phase_error_deg": 5.403836382034905e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101000",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101000",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.638440021873074e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101000",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101000",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101000",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101001",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.499268371121614e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101001",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101001",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.682179683537815e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101001",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101001",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101001",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.312394535076804e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101010",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4050327015835652e-12,
+      "max_phase_error_deg": 5.407812714913518e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101010",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101010",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.658321686266138e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101010",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101010",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.336252594366071e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101010",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101011",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.459505042335485e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101011",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101011",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.666274352023364e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101011",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101011",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.383968712944605e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101011",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.383968712944605e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101100",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.503244704000227e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101100",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101100",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.75773000823146e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101100",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.769674004787756e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101100",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101100",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101101",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.487339372485776e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101101",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101101",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.694108682173654e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101101",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3857461522525047e-12,
+      "max_phase_error_deg": 5.757744975143123e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101101",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101101",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.41180311544875e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101110",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.499268371121614e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101110",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101110",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.729895678081171e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101110",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.721957886209222e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101110",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.332276251151192e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101110",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101111",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.410818666382883e-12,
+      "max_phase_error_deg": 5.379978384763228e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101111",
+      "driver": 2,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101111",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.397318081851141e-12,
+      "max_phase_error_deg": 5.682179683537815e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101111",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3857461522525047e-12,
+      "max_phase_error_deg": 5.702076170134833e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101111",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.37601602651485e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "101111",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.37601602651485e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110000",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.523126368393291e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110000",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.729895678081171e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110000",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110000",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110000",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110000",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110001",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4050327015835652e-12,
+      "max_phase_error_deg": 5.455528709456873e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110001",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.694108682173654e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110001",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110001",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110001",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110001",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.312394535076804e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110010",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.410818666382883e-12,
+      "max_phase_error_deg": 5.379978384763228e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110010",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.662298019144751e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110010",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110010",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110010",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.312394535076804e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110010",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110011",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.410818666382883e-12,
+      "max_phase_error_deg": 5.379978384763228e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110011",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.406961356516671e-12,
+      "max_phase_error_deg": 5.531079034150526e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110011",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110011",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110011",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.32034722150656e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110011",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.32034722150656e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110100",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4011753917173527e-12,
+      "max_phase_error_deg": 5.550960698543581e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110100",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3857461522525047e-12,
+      "max_phase_error_deg": 5.78556433838175e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110100",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110100",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3722455677207625e-12,
+      "max_phase_error_deg": 5.769674004787756e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110100",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110100",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110101",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4050327015835652e-12,
+      "max_phase_error_deg": 5.455528709456873e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110101",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.694108682173654e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110101",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110101",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.741839602283611e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110101",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110101",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.395897742589239e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110110",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.393460771984929e-12,
+      "max_phase_error_deg": 5.558913364300807e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110110",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.725919345202557e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110110",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110110",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.721957886209222e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110110",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.332276251151192e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110110",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110111",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4088900114497773e-12,
+      "max_phase_error_deg": 5.435647045063808e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110111",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.598676693086943e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110111",
+      "driver": 3,
+      "expected_active": false,
+      "active_output": 1,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110111",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3857461522525047e-12,
+      "max_phase_error_deg": 5.702076170134833e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110111",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.37601602651485e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "110111",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.37601602651485e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111000",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4127473213159894e-12,
+      "max_phase_error_deg": 5.467457708092711e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111000",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4050327015835652e-12,
+      "max_phase_error_deg": 5.531079034150526e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111000",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4050327015835652e-12,
+      "max_phase_error_deg": 5.527102701271912e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111000",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111000",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111000",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111001",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4050327015835652e-12,
+      "max_phase_error_deg": 5.527102701271904e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111001",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.626511023237235e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111001",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.395389426918035e-12,
+      "max_phase_error_deg": 5.626511023237235e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111001",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111001",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111001",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.137435433622179e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111010",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4127473213159894e-12,
+      "max_phase_error_deg": 5.415765380670744e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111010",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.499268371121623e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111010",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.515173702636074e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111010",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111010",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.336252594366071e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111010",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111011",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4127473213159894e-12,
+      "max_phase_error_deg": 5.467457708092711e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111011",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4050327015835652e-12,
+      "max_phase_error_deg": 5.531079034150526e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111011",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4050327015835652e-12,
+      "max_phase_error_deg": 5.531079034150526e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111011",
+      "driver": 4,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111011",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3838174973193984e-12,
+      "max_phase_error_deg": 5.403850429018994e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111011",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.389603462118717e-12,
+      "max_phase_error_deg": 5.387945056159482e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111100",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.410818666382883e-12,
+      "max_phase_error_deg": 5.570842362936646e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111100",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.618558357480009e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111100",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.650369020508912e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111100",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3857461522525047e-12,
+      "max_phase_error_deg": 5.729910572638978e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111100",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111100",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111101",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4127473213159894e-12,
+      "max_phase_error_deg": 5.467457708092711e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111101",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.51119736975746e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111101",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4050327015835652e-12,
+      "max_phase_error_deg": 5.531079034150526e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111101",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.757744975143123e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111101",
+      "driver": 5,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111101",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3799601874531867e-12,
+      "max_phase_error_deg": 5.383968712944605e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111110",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.410818666382883e-12,
+      "max_phase_error_deg": 5.570842362936646e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111110",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.403104046650459e-12,
+      "max_phase_error_deg": 5.650369020508912e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111110",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4050327015835652e-12,
+      "max_phase_error_deg": 5.690132349295041e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111110",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.7259342294241e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111110",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3761028775869746e-12,
+      "max_phase_error_deg": 5.391921399374361e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111110",
+      "driver": 6,
+      "expected_active": false,
+      "active_output": 2,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111111",
+      "driver": 1,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.4088900114497773e-12,
+      "max_phase_error_deg": 5.499268371121614e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111111",
+      "driver": 2,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.586747694451106e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111111",
+      "driver": 3,
+      "expected_active": true,
+      "active_output": 1,
+      "max_gain_error_db": 2.399246736784247e-12,
+      "max_phase_error_deg": 5.586747694451106e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111111",
+      "driver": 4,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3876748071856106e-12,
+      "max_phase_error_deg": 5.773650348002634e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111111",
+      "driver": 5,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.348181624010705e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    },
+    {
+      "rail_v": 15,
+      "mask": "111111",
+      "driver": 6,
+      "expected_active": true,
+      "active_output": 2,
+      "max_gain_error_db": 2.3915321170518227e-12,
+      "max_phase_error_deg": 5.348181624010705e-13,
+      "max_idle_v": 0.0,
+      "passed": true
+    }
+  ],
+  "whole_circuit_DSP_qualified": false,
+  "original_vendor_model_qualified": false,
+  "physical_fidelity": "not_run"
+}

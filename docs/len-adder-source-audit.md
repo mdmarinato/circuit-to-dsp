@@ -37,3 +37,9 @@ Actual 5.6 pF compensation capacitors C1/C2 connect raw op-amp output before 270
 Disjoint fixed training (7) and held-out (8) frequency grids: 360 actual AC output observations. All twelve one-pole candidates fail the 0.001 dB gain gate. All twelve stable 2/3-order rational fits pass the fixed 0.001 dB / 0.05-degree holdout; largest held-out gain and phase residual below 1.4e-11 dB / 4.7e-12 degrees. All-plugged fixed-boundary fit only.
 
 [Measured receipt](../database/source-revision-audits/len-adder-fit-204.json).
+
+## Checkpoint 205
+
+All 64 input jack masks, six basis drivers, two rails: 768 basis cases and 10,752 measured AC output values. All pass the prior fit without refitting, including 384 active cases and zero idle output. The 0.001 dB / 0.05-degree / 1e-12 V thresholds are not widened. Fixed source/load and small-signal only, not insertion transient or complete device.
+
+[Measured receipt](../database/source-revision-audits/len-adder-masks-205.json).
