@@ -159,3 +159,15 @@ retained. At 6.144 MHz mathematical ordinary max 0.000531152 dB /
 degrees. Neither choice proves actual oversampling, latency or CPU;
 mathematical feasibility only. Investigate direct discrete fitting before
 increasing real host rate or changing default.
+
+## Checkpoint 365
+
+Direct nominal-frequency digital fitting experiment using a stable bilinear
+coordinate basis, actual CP361 training samples and two exact independent
+holdout grids without refit. 576 trials (24 conditions ×4 rates ×6 proper
+orders). No rate/order combination below 384 kHz passes both holdouts;
+at 384 kHz only 4/5 and 5/6 each pass four low-pass conditions (frequency
+fraction .8, both Q fractions and both channels). Remaining trials
+refused, not silently substituted. Selected 5/6 nominal fit has worst
+1.154e-6 dB / 0.000133 degrees across these four conditions on second
+holdout; no actual compiled execution, causal host, or full device claim.
