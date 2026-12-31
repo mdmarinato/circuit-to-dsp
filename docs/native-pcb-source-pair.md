@@ -135,3 +135,24 @@ execution, LED branches, complete DSP and physical gates remain unqualified.
 python scripts/check_len_buff_mult_feedback.py --schematic /path/to/Buff-Mult.kicad_sch \
   --model /path/to/TL074.301
 ```
+
+### Held-out analog one-pole approximation
+
+Before attempting a discrete DSP implementation, a real reciprocal
+one-pole fit of the **translated** macro follower responses used only
+20, 1000 and 20000 Hz for training. The disjoint holdout was
+125, 500, 2000, 5000, 10000, 15000, 30000 and 40000 Hz, with predeclared
+limits 0.001 dB and 0.05 degrees. Twelve separate output/rail fits passed
+all 96 held-out complex response observations, worst gain error
+0.000599 dB and phase error 0.000048 degrees. Fitted poles range from
+approximately 3.3076 to 3.4369 MHz. These are **fitted analog** values for
+the specified loads and translated small-signal macro, not asserted
+manufacturer component specifications or measured hardware. Direct
+digital mapping, roundoff, Nyquist limits, time-domain signals, complete
+LED/power behavior and actual vendor POLY execution remain independent
+qualification gates. [Fit receipt](../database/source-revision-audits/len-buff-mult-fit-192.json).
+
+```sh
+python scripts/check_len_buff_mult_fit.py --schematic /path/to/Buff-Mult.kicad_sch \
+  --model /path/to/TL074.301
+```
