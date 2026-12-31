@@ -67,7 +67,11 @@ joint input, kernel and output realization recovers both remaining
 frequency refusals without a regression (15/15 implementation,
 8/15 separate nominal target). Native spectral/image and plugin
 qualification remain open. The [preregistered spectral and sustained-signal checks](evidence/native-spectral-dynamics-preregister-2026-12-31.md)
-separate isolated native stages from actual kernel multitone probes.
+separate isolated native stages from actual kernel multitone probes. The
+[measured follow-up](evidence/native-spectral-dynamics-2026-12-31.md)
+passes 33/33 images, 13/13 aliases, three wire probes and all 30
+sustained native multitone attempts; real-time plugin contract and
+DAW verification remain open.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
