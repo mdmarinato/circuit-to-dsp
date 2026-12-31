@@ -3,12 +3,12 @@
 <title>Circuit2DSP · Source case catalog</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2;overflow-wrap:anywhere}*,*::before,*::after{box-sizing:border-box}body{width:100%;max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5;min-width:0}a{color:#8ed7df;overflow-wrap:anywhere;word-break:break-word}#catalog-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;min-width:0;max-width:100%;align-items:end}#catalog-filter p{grid-column:1/-1;margin:.25rem 0}label{display:flex;flex-direction:column;gap:.35rem;margin:0;min-width:0;max-width:100%}input,select,button{font:inherit;color:inherit;background:#243340;border:1px solid #8ba0ad;border-radius:.3rem;padding:.4rem;width:100%;min-width:0;max-width:100%}[hidden]{display:none!important}main,section,details,summary,nav,ul,li,p,h1,h2,h3{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}nav li{flex:0 1 auto;min-width:0;max-width:100%}code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}@media(max-width:600px){body{padding:.85rem}#catalog-filter{grid-template-columns:minmax(0,1fr)}nav ul{gap:.45rem .85rem}}</style></head><body>
 <a href="circuit-studio.html">Circuit library / Studio</a><h1>Registered source case catalog</h1>
-<p id="catalog-totals"><strong>36 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
+<p id="catalog-totals"><strong>37 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
 <p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>
 <nav aria-label="Case status"><ul>
 <li><a href="#known_profile">Known scoped profile: 8</a></li>
 <li><a href="#observed_review">Observed, review required: 9</a></li>
-<li><a href="#observed_blocked">Observed, blocked: 17</a></li>
+<li><a href="#observed_blocked">Observed, blocked: 18</a></li>
 <li><a href="#planned">Planned: 2</a></li>
 </ul></nav>
 <div id="catalog-filter" hidden role="group" aria-label="Filter registered cases">
@@ -481,7 +481,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (17)</h2>
+<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (18)</h2>
 <details id="case-bmc055-vcf" data-state="observed_blocked" data-source="barton"><summary>BMC055 Sallen-Key VCF</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Filter VCF candidate, not the authored ideal Sallen-Key.</p>
@@ -923,6 +923,38 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-reviewed-pinless-attribution-385.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-reviewed-pinless-attribution-385.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-pinned-reviewed-hierarchy-386.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-pinned-reviewed-hierarchy-386.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-pinned-reviewed-board-387.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-pinned-reviewed-board-387.json</a></li>
+</ul>
+</details>
+<details id="case-len-popp-dual-analog-lfo" data-state="observed_blocked" data-source="len-popp-synth"><summary>Len Popp Dual Analog LFO</summary>
+<p><strong>Registered source:</strong> Len Popp Synth · previously audited passive attenuator</p>
+<p><strong>Scope:</strong> Two independent hand-controlled analog low-frequency oscillators with separate sine and square outputs and two documented ranges; autonomous waveform source, not a scalar audio filter.</p>
+<p><strong>Observed evidence:</strong> Exact original root and reachable PanelPower child, same-revision PCB/project, README, BOM and author schematic PDF pinned by Git blob and SHA-256. Native dependency closure two sheets; 80 components, 51 nets and all 234 declared electrical contacts represented; excluded A1 pinless. Strict literal PCB and anonymous-pad review refuse existing legacy property syntax. Original exact KiCad DRC exit 5: 126 general warnings, 17 unconnected errors, 0 parity items reported; six checks ignored by original project. No new waiver, no source/board copper, measured oscillator, DSP or physical qualification.</p>
+<p><strong>Remaining gate:</strong> Review full literal component and contact ledger, original legacy board syntax and manufacturer models; separately measure startup, output waveform shape and both range conditions without inferred oscillator behavior.</p>
+<p><strong>Reuse:</strong> Len Popp CC BY 4.0 per pinned README. No original CAD, artwork or model redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-Analog/LFO-Analog.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original root schematic</a>
+<br><small>SHA-256 <code>8b763529755088796b7fd41a375cad2fc8e5f29cd3af5a5c803bdf722aea73e2</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-Analog/PanelPower.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original reachable panel/power child</a>
+<br><small>SHA-256 <code>b4fdad1d380480be5a86dd520fd4bada580939af5bf86208e0772c3126e469bb</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-Analog/LFO-Analog.kicad_pcb" rel="noopener noreferrer" target="_blank">cad_project · Original same-revision PCB</a>
+<br><small>SHA-256 <code>5f86ecd44098c82a394d5b44676d932cb91fb05ea7f58d857b9b7ed288c5c024</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-Analog/LFO-Analog.kicad_pro" rel="noopener noreferrer" target="_blank">cad_project · Original pinned project configuration</a>
+<br><small>SHA-256 <code>71dc1fd21ae7fbb35970eb8f810c4fdcf1c8537022577f541b4414ceba919771</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-Analog/README.md" rel="noopener noreferrer" target="_blank">project_page · Author module notes and CC BY 4.0 license</a>
+<br><small>SHA-256 <code>5a15d75d0c049bc7964ca1dbc5ae42285764b3c248e41895108c59152272b748</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-Analog/schematic.pdf" rel="noopener noreferrer" target="_blank">pdf · Author schematic PDF; no measurement inferred</a>
+<br><small>SHA-256 <code>050e945b7a36607dad6fa9b5b117203ba02d51bbf7c90399c2538ea0df084bb6</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/len-lfo-analog-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/len-lfo-analog-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-lfo-analog-intake-438.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-lfo-analog-intake-438.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-lfo-analog-drc-439.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-lfo-analog-drc-439.json</a></li>
 </ul>
 </details>
 </section>

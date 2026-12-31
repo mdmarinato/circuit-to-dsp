@@ -1326,6 +1326,59 @@
         "database/source-revision-audits/len-pinned-reviewed-hierarchy-386.json",
         "database/source-revision-audits/len-pinned-reviewed-board-387.json"
       ]
+    },
+    {
+      "id": "len-popp-dual-analog-lfo",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Dual Analog LFO",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-Analog/LFO-Analog.kicad_sch",
+          "sha256": "8b763529755088796b7fd41a375cad2fc8e5f29cd3af5a5c803bdf722aea73e2",
+          "selector": "Original root schematic"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-Analog/PanelPower.kicad_sch",
+          "sha256": "b4fdad1d380480be5a86dd520fd4bada580939af5bf86208e0772c3126e469bb",
+          "selector": "Original reachable panel/power child"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-Analog/LFO-Analog.kicad_pcb",
+          "sha256": "5f86ecd44098c82a394d5b44676d932cb91fb05ea7f58d857b9b7ed288c5c024",
+          "selector": "Original same-revision PCB"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-Analog/LFO-Analog.kicad_pro",
+          "sha256": "71dc1fd21ae7fbb35970eb8f810c4fdcf1c8537022577f541b4414ceba919771",
+          "selector": "Original pinned project configuration"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-Analog/README.md",
+          "sha256": "5a15d75d0c049bc7964ca1dbc5ae42285764b3c248e41895108c59152272b748",
+          "selector": "Author module notes and CC BY 4.0 license"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-Analog/schematic.pdf",
+          "sha256": "050e945b7a36607dad6fa9b5b117203ba02d51bbf7c90399c2538ea0df084bb6",
+          "selector": "Author schematic PDF; no measurement inferred"
+        }
+      ],
+      "application": "Two independent hand-controlled analog low-frequency oscillators with separate sine and square outputs and two documented ranges; autonomous waveform source, not a scalar audio filter.",
+      "observed": "Exact original root and reachable PanelPower child, same-revision PCB/project, README, BOM and author schematic PDF pinned by Git blob and SHA-256. Native dependency closure two sheets; 80 components, 51 nets and all 234 declared electrical contacts represented; excluded A1 pinless. Strict literal PCB and anonymous-pad review refuse existing legacy property syntax. Original exact KiCad DRC exit 5: 126 general warnings, 17 unconnected errors, 0 parity items reported; six checks ignored by original project. No new waiver, no source/board copper, measured oscillator, DSP or physical qualification.",
+      "next_gate": "Review full literal component and contact ledger, original legacy board syntax and manufacturer models; separately measure startup, output waveform shape and both range conditions without inferred oscillator behavior.",
+      "reuse": "Len Popp CC BY 4.0 per pinned README. No original CAD, artwork or model redistributed.",
+      "repo_evidence": [
+        "docs/evidence/len-lfo-analog-intake.md",
+        "database/source-revision-audits/len-lfo-analog-intake-438.json",
+        "database/source-revision-audits/len-lfo-analog-drc-439.json"
+      ]
     }
   ]
 }
