@@ -45,3 +45,13 @@ logic feedback, mute RC, output feedback, button, mating).
 Manufacturer-specific device transfer, digital timing, installed
 copper and the physical device remain unqualified. No ideal closed
 switch, guessed JFET model or assumed installed board connection.
+
+## Checkpoint 376
+
+Actual isolated 240 k / 100 n mute RC for each verified identical
+channel. Four fixed ideal collector-boundary decks, six frequencies
+each, 24/24 complex observations agree with independent 1/(1+jωRC),
+maximum 1.15e-16 V. Both wrong R and wrong C controls refused.
+The 24 ms isolated time constant is not an observed mute time,
+gate load, actual PNP collector, JFET transfer or click-free switching.
+Exact semiconductor and logic model qualification still required.
