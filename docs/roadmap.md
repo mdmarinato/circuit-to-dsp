@@ -136,7 +136,10 @@ while retaining the moderate capacitor relative-frequency refusal.
 The [preregistered spectral residual study](evidence/native-holdout-spectral-attribution-preregister-2026-12-31.md)
 freezes the three remaining relative-frequency refusals and four
 matched passing controls to isolate the actual input/kernel/FIR/output
-rounding layers without changing the pass gate.
+rounding layers without changing the pass gate. The [measured residual attribution](evidence/native-holdout-spectral-attribution-2026-12-31.md)
+replays all original raw hashes and quantizers, and localizes the
+three remaining refusals to dominant final-rounding residuals;
+the captured pre-output responses all pass the relative gate.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
