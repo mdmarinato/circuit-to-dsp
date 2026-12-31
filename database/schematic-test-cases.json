@@ -2309,6 +2309,77 @@
         "database/source-revision-audits/super-svfs-v2164-616.json",
         "database/source-revision-audits/super-svfs-vca-input-617.json"
       ]
+    },
+    {
+      "id": "ss-vcas-r2",
+      "source_id": "super-synthesis",
+      "title": "VCAs revision 2 (four VCAs and mixer routing)",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/README.md",
+          "sha256": "dbf939f3ab56530f294809c5b8628ff82728e0cd8f7bb26f9e06b449c5464927",
+          "selector": "Original ROOT-README.md"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/README.md",
+          "sha256": "b73b49967df23d9fa4b02aa2ef76d7831ee2740d893edc7149ab190437d20f7a",
+          "selector": "Original PRODUCTION-README.md"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/VCAs/VCAs_REV2_SCHEMATIC.pdf",
+          "sha256": "c1f85d99b585e7b2a135f281b0db8840bd6d8217e403145b054a5547aa26b16f",
+          "selector": "Original VCAs_REV2_SCHEMATIC.pdf"
+        },
+        {
+          "format": "diptrace_schematic",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/VCAs/diptrace/VCAs_REV2.dch",
+          "sha256": "09c4127f9e54b870ca41f249f5c4fc71751b9f3f5857b3a000b4b4b48c75d119",
+          "selector": "Original diptrace/VCAs_REV2.dch"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/VCAs/diptrace/VCAs_REV2.dip",
+          "sha256": "403ce72ef76dd6f9e83c57751c6e5ec4667de3835f6ccdc9d1a7eba9ce5131d1",
+          "selector": "Original diptrace/VCAs_REV2.dip"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/VCAs/diptrace/VCAs_REV2_PANEL.dip",
+          "sha256": "c7a54609f180cbc3244dcc56cb71cede6cbd46c7965ca8d642cd34c633ee09dc",
+          "selector": "Original diptrace/VCAs_REV2_PANEL.dip"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/VCAs/jlcpcb/VCAS_2022_REV1_JLCXY.csv",
+          "sha256": "54b1f221a171024d228dc75ae7401368881262598f1b1450afaae28736560fd7",
+          "selector": "Original jlcpcb/VCAS_2022_REV1_JLCXY.csv"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/VCAs/jlcpcb/VCAS_2022_REV2_JLCBOM.csv",
+          "sha256": "c6c28a3a308685afefca9b0d5600419ae8eca68b2b89057637db23171100375a",
+          "selector": "Original jlcpcb/VCAS_2022_REV2_JLCBOM.csv"
+        },
+        {
+          "format": "archive",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/VCAs/jlcpcb/VCAs_2022_REV2_gerber.zip",
+          "sha256": "3d46d496dedb6d16c701430901b7d1d3717c2a3bc6c0e83620ebbc26d2b05820",
+          "selector": "Original jlcpcb/VCAs_2022_REV2_gerber.zip"
+        }
+      ],
+      "application": "Four voltage-controlled amplifiers with flexible mixer routing, separate from Len Popp Quad VCA.",
+      "observed": "Nine exact original assets, CC0 explicit in both README files; native DCH graph/convert 415, two-page vector PDF both review needs_review, graph/convert 422. Placement CSV filename rev1 versus rev2 BOM/main Gerber; no silent revision equivalence.",
+      "next_gate": "Audit exact manufacturing identities and visible two-VCA hierarchy with native pin numbers where shown; obtain original native pin/net export, actual device behavior and physical measurements before whole-circuit/playable DSP.",
+      "reuse": "Author project CC0, separate third-party datasheet and model rights.",
+      "repo_evidence": [
+        "docs/evidence/super-vcas-r2-intake.md",
+        "database/source-revision-audits/super-vcas-intake-628.json",
+        "docs/evidence/diptrace-schematic-xml-review.md"
+      ]
     }
   ]
 }
