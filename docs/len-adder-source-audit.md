@@ -55,3 +55,9 @@ Vult JavaScript and standalone native six-input/two-output callbacks compiled at
 Full source population ledger: 33 signal-partial, 5 indicator-unmodeled, 12 power/cable-unmodeled and two logical mating connector components. 13 mating contact pairs; J4.TN/J8.TN explicit no-connects; A1 pinless. Actual copied-source indicator feedback, mating contact and power-header mutations all refuse. Official Kingbright WP937GYW V.11B datasheet identifies the LED and typical values, not a verified SPICE model; no LED behavior, package coupling, connector physics or full DSP claimed.
 
 [Measured receipt](../database/source-revision-audits/len-adder-scope-207.json).
+
+## Checkpoint 208
+
+Actual causal 48 kHz six-input/two-output host with 1x/2x/4x/8x and both rails: 384 response observations. At fixed bounds, JS/native absolute and wire-relative verdicts agree: 60/96, 60/96, 84/96, 96/96 respectively. Causal extra latency 64 base samples for 2x/4x/8x, zero cross-bus and partition difference. The 8x result still applies only to all-plugged small-signal fixed boundaries, not a full device.
+
+[Measured receipt](../database/source-revision-audits/len-adder-host-208.json).
