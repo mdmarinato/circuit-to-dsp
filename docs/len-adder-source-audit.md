@@ -67,3 +67,9 @@ Actual causal 48 kHz six-input/two-output host with 1x/2x/4x/8x and both rails: 
 Actual causal 8x, all 64 fixed jack masks, six simultaneous distinct 0.05 V sine stimuli and both rails: 1,536 active/idle comparisons each JS/native, all pass; 384 active and worst native idle below 9.1e-10 V. Maximum native gain/phase error 0.000225 dB / 0.01068 degrees. Mask boundary is external explicit zeroing, not dynamic jack insertion, high amplitude or physical transient qualification.
 
 [Measured receipt](../database/source-revision-audits/len-adder-multitone-209.json).
+
+## Checkpoint 210
+
+Frozen signal fit tested at six explicit source/load boundaries: 1,008 AC observations, 72 basis cases. Baseline 12/12; 100 Ω and 10 kΩ source each 0/12 (gain), two 10 kΩ loads 0/12 (phase); 1 MΩ two loads and swapped nominal loads each 12/12. No fit or threshold changed. Keep exact qualified source/load boundary until separate modeling and validation; no whole-device promotion.
+
+[Measured receipt](../database/source-revision-audits/len-adder-loading-210.json).

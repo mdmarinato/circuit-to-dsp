@@ -8,6 +8,7 @@ import argparse
 from hashlib import sha256
 import itertools
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -94,11 +95,15 @@ def model_bytes(path,expected):
     return b[:-1].decode("ascii").replace("\r","")
 
 
-def deck(m74,m72,mask,driver,rail,*,ideal=False,cap_omitted=False):
+def deck(m74,m72,mask,driver,rail,*,ideal=False,cap_omitted=False,source_ohm=1000,loads=LOADS):
+    if (type(source_ohm) not in (int,float) or not math.isfinite(source_ohm) or source_ohm<=0
+            or not isinstance(loads,(tuple,list)) or len(loads)!=2
+            or any(type(v) not in (int,float) or not math.isfinite(v) or v<=0 for v in loads)):
+        raise ValueError("Require explicit finite positive external source and loads.")
     rows=[".netlist",f"VP vplus 0 {rail}",f"VN vminus 0 {-rail}"]
     for i,plugged in enumerate(mask,1):
         rows.append(f"RB{i} in{i} 0 1Meg")
-        if plugged:rows.extend((f"VS{i} s{i} 0 AC {int(i==driver)}",f"RS{i} s{i} in{i} 1000"))
+        if plugged:rows.extend((f"VS{i} s{i} 0 AC {int(i==driver)}",f"RS{i} s{i} in{i} {source_ohm}"))
         else:rows.append(f"VNORM{i} in{i} 0 0")
         rows.append(f"EBUF{i} buf{i} 0 in{i} buf{i} 1e8" if ideal else f"XBUF{i} in{i} buf{i} vplus vminus buf{i} TL074")
     for chan in (1,2):
@@ -107,7 +112,7 @@ def deck(m74,m72,mask,driver,rail,*,ideal=False,cap_omitted=False):
                      f"ESUM{chan} neg{chan} 0 0 sum{chan} 1e8" if ideal else f"XSUM{chan} 0 sum{chan} vplus vminus neg{chan} TL074",
                      f"RIN{chan} neg{chan} inv{chan} 10k",f"RF{chan} out{chan} inv{chan} 10k",
                      f"EOUT{chan} raw{chan} 0 0 inv{chan} 1e8" if ideal else f"XOUT{chan} 0 inv{chan} vplus vminus raw{chan} TL072",
-                     f"RISO{chan} raw{chan} out{chan} 270",f"RL{chan} out{chan} 0 {LOADS[chan-1]}"))
+                     f"RISO{chan} raw{chan} out{chan} 270",f"RL{chan} out{chan} 0 {loads[chan-1]}"))
         if not cap_omitted:rows.append(f"CCOMP{chan} raw{chan} inv{chan} 5.6p")
     if not ideal:rows.extend((m74.strip(),m72.strip()))
     return "\n".join([*rows,".end",""])
