@@ -268,7 +268,7 @@
       "id": "cgs304-dc-mixer-v3",
       "source_id": "catgirl-synth",
       "title": "CGS304 DC Mixer 3.0",
-      "state": "planned",
+      "state": "observed_review",
       "assets": [
         {
           "format": "pdf",
@@ -283,17 +283,20 @@
           "selector": "BOM"
         },
         {
-          "format": "photo",
+          "format": "image",
           "url": "https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/cgs304-pcb.jpg",
           "sha256": "d6d9498b5a97cb58d00756e5837f5b8443eefca1294a829ab7176bcdd72c508b",
-          "selector": "Manufacturer board image; population/revision not verified"
+          "selector": "Manufacturer PCB artwork rendering; not a populated photograph"
         }
       ],
       "application": "Six-input audio/CV mixer plugin and panel model.",
-      "observed": "Manufacturer documents verified; no native CAD or export qualified.",
-      "next_gate": "Verify fitted optional capacitor, input roles and output load; compare first inverting and final noninverting stages separately against SPICE; missing junction must refuse.",
+      "observed": "All three earlier manufacturer asset SHA-256s reproduce exactly. Original two mixed PDF pages both review needs_review, graph/convert 422. Two inverting signal stages give overall noninverting polarity; second feedback senses after the 330 Ω series resistor. C1 optional population unknown. PDF supply capacitors rated 50 V, kit BOM 35 V, installed ratings unknown. PCB image is an artwork rendering, not a populated photo. No native source or complete DSP qualified.",
+      "next_gate": "Analyze standard inverting stage transfer and conditional output feedback/load with both optional capacitor states, preserving native pin/net, actual population and device-measurement blockers. No manufacturer drawing or production artifact redistribution.",
       "reuse": "Manufacturer drawing reserves duplication and manufacturing rights; link and metadata only.",
-      "repo_evidence": []
+      "repo_evidence": [
+        "docs/evidence/cgs304-r3-intake.md",
+        "database/source-revision-audits/cgs304-intake-649.json"
+      ]
     },
     {
       "id": "ss-eg-r1",

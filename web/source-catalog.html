@@ -7,9 +7,9 @@
 <p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>
 <nav aria-label="Case status"><ul>
 <li><a href="#known_profile">Known scoped profile: 8</a></li>
-<li><a href="#observed_review">Observed, review required: 9</a></li>
+<li><a href="#observed_review">Observed, review required: 10</a></li>
 <li><a href="#observed_blocked">Observed, blocked: 31</a></li>
-<li><a href="#planned">Planned: 2</a></li>
+<li><a href="#planned">Planned: 1</a></li>
 </ul></nav>
 <div id="catalog-filter" hidden role="group" aria-label="Filter registered cases">
 <label>Search <input id="catalog-query" type="search" autocomplete="off" placeholder="Title or evidence"></label>
@@ -199,7 +199,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="observed_review"><h2 id="observed_review">Observed, review required (9)</h2>
+<section aria-labelledby="observed_review"><h2 id="observed_review">Observed, review required (10)</h2>
 <details id="case-harald-vcoiv-401a" data-state="observed_review" data-source="haraldswerk"><summary>VCO IV 401 A</summary>
 <p><strong>Registered source:</strong> Haralds Werk</p>
 <p><strong>Scope:</strong> Raster review regression for oscillator schematics.</p>
@@ -258,6 +258,28 @@
 </ul>
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/catalog.md" rel="noopener noreferrer" target="_blank">docs/catalog.md</a></li>
+</ul>
+</details>
+<details id="case-cgs304-dc-mixer-v3" data-state="observed_review" data-source="catgirl-synth"><summary>CGS304 DC Mixer 3.0</summary>
+<p><strong>Registered source:</strong> CatGirl Synth (CGS)</p>
+<p><strong>Scope:</strong> Six-input audio/CV mixer plugin and panel model.</p>
+<p><strong>Observed evidence:</strong> All three earlier manufacturer asset SHA-256s reproduce exactly. Original two mixed PDF pages both review needs_review, graph/convert 422. Two inverting signal stages give overall noninverting polarity; second feedback senses after the 330 Ω series resistor. C1 optional population unknown. PDF supply capacitors rated 50 V, kit BOM 35 V, installed ratings unknown. PCB image is an artwork rendering, not a populated photo. No native source or complete DSP qualified.</p>
+<p><strong>Remaining gate:</strong> Analyze standard inverting stage transfer and conditional output feedback/load with both optional capacitor states, preserving native pin/net, actual population and device-measurement blockers. No manufacturer drawing or production artifact redistribution.</p>
+<p><strong>Reuse:</strong> Manufacturer drawing reserves duplication and manufacturing rights; link and metadata only.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/cgs304-schematics.pdf" rel="noopener noreferrer" target="_blank">pdf · 2021-07-27 revision 3.0</a>
+<br><small>SHA-256 <code>4f80be708cacd6ad79bf832a16f3458ab657fb58e28df767d381ca5d20c9e1c4</code></small>
+</li>
+<li><a href="https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/kc-2-cgs304.pdf" rel="noopener noreferrer" target="_blank">pdf · BOM</a>
+<br><small>SHA-256 <code>f6ba76f08b00e0914f743fe3694a7c5d659414a0435fccfaa349d6a23b9699cb</code></small>
+</li>
+<li><a href="https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/cgs304-pcb.jpg" rel="noopener noreferrer" target="_blank">image · Manufacturer PCB artwork rendering; not a populated photograph</a>
+<br><small>SHA-256 <code>d6d9498b5a97cb58d00756e5837f5b8443eefca1294a829ab7176bcdd72c508b</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/cgs304-r3-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/cgs304-r3-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/cgs304-intake-649.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/cgs304-intake-649.json</a></li>
 </ul>
 </details>
 <details id="case-th-vco1-original" data-state="observed_review" data-source="thomas-henry-vco-1"><summary>Thomas Henry VCO-1 original</summary>
@@ -1701,25 +1723,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="planned"><h2 id="planned">Planned (2)</h2>
-<details id="case-cgs304-dc-mixer-v3" data-state="planned" data-source="catgirl-synth"><summary>CGS304 DC Mixer 3.0</summary>
-<p><strong>Registered source:</strong> CatGirl Synth (CGS)</p>
-<p><strong>Scope:</strong> Six-input audio/CV mixer plugin and panel model.</p>
-<p><strong>Observed evidence:</strong> Manufacturer documents verified; no native CAD or export qualified.</p>
-<p><strong>Remaining gate:</strong> Verify fitted optional capacitor, input roles and output load; compare first inverting and final noninverting stages separately against SPICE; missing junction must refuse.</p>
-<p><strong>Reuse:</strong> Manufacturer drawing reserves duplication and manufacturing rights; link and metadata only.</p>
-<h3>Original source references</h3><ul>
-<li><a href="https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/cgs304-schematics.pdf" rel="noopener noreferrer" target="_blank">pdf · 2021-07-27 revision 3.0</a>
-<br><small>SHA-256 <code>4f80be708cacd6ad79bf832a16f3458ab657fb58e28df767d381ca5d20c9e1c4</code></small>
-</li>
-<li><a href="https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/kc-2-cgs304.pdf" rel="noopener noreferrer" target="_blank">pdf · BOM</a>
-<br><small>SHA-256 <code>f6ba76f08b00e0914f743fe3694a7c5d659414a0435fccfaa349d6a23b9699cb</code></small>
-</li>
-<li><a href="https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/cgs304-pcb.jpg" rel="noopener noreferrer" target="_blank">photo · Manufacturer board image; population/revision not verified</a>
-<br><small>SHA-256 <code>d6d9498b5a97cb58d00756e5837f5b8443eefca1294a829ab7176bcdd72c508b</code></small>
-</li>
-</ul>
-</details>
+<section aria-labelledby="planned"><h2 id="planned">Planned (1)</h2>
 <details id="case-eddy-subosc-69" data-state="planned" data-source="eddy-bergman"><summary>Feature Rich Sub-Oscillator #69</summary>
 <p><strong>Registered source:</strong> Eddy Bergman</p>
 <p><strong>Scope:</strong> Logic-based sub-oscillator with selectable mode and a bounded clock emulator.</p>
