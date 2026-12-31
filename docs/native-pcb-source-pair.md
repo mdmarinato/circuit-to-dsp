@@ -113,3 +113,25 @@ archive entry; the manufacturer model is not redistributed:
 python scripts/check_len_buff_mult_tl074.py --schematic /path/to/Buff-Mult.kicad_sch \
   --model /path/to/TL074.301 --translate-linear-poly
 ```
+
+### Feedback-pickup negative control
+
+A separate translated-macro diagnostic held the six 270 Ω output
+resistors and all external loads fixed, and moved only the negative
+feedback pickup to the amplifier-side of each series resistor. The
+original senses the loaded jack-side voltage. Across eight original and
+mutated cases, eight frequencies, and six output observations, 384 AC
+values were recorded. For the 10 kΩ load the wrong pickup causes
+0.231408 dB additional attenuation at 20 Hz, while the full modeled
+passband has a nonzero phase deviation even with correct feedback.
+The low-frequency error agrees with the corresponding ideal local-sense
+resistive divider within 0.002 dB across all six explicit loads and both
+rails. This is an independently discriminating topology control, not a
+change to the actual source or vendor model. The original vendor POLY
+execution, LED branches, complete DSP and physical gates remain unqualified.
+[Receipt](../database/source-revision-audits/len-buff-mult-feedback-191.json).
+
+```sh
+python scripts/check_len_buff_mult_feedback.py --schematic /path/to/Buff-Mult.kicad_sch \
+  --model /path/to/TL074.301
+```
