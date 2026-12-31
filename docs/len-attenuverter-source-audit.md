@@ -130,3 +130,17 @@ and a fail-closed alternate gate, not proof of a different compiler yet.
 No new vendor-reference or physical qualification.
 
 [Exact native trace witness](../database/source-revision-audits/len-attenuverter-scoped-portability-315.json).
+
+## Checkpoint 316
+
+Independent simultaneous two-input bounded multitone excitation (340/19,730 Hz
+and 1,230/15,770 Hz), 48 kHz causal 8x host, 4,096 settle samples and 4,800 coherent
+measurement samples. Actual independent translated TL074 AC observations use
+the pinned source and model; all 48 fixed profiles use exact native trace witness
+and repeat-exact output. Original 0.001 dB / 0.05 degree and 1e-8 V/unit gates
+unchanged: 132/132 active and 252/252 idle observations pass. Max active error
+0.000530743 dB / 0.0111473 degrees, idle 5.37468e-9 V/unit.
+Fixed AC-deviation paths only: no DC reference, actual vendor reference,
+dynamic switch/pot, PCB, plugin or physical qualification.
+
+[Actual simultaneous receipt](../database/source-revision-audits/len-attenuverter-scoped-simultaneous-316.json).
