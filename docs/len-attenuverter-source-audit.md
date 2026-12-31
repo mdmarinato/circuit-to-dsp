@@ -229,3 +229,16 @@ and separately compiled Vult JS) compared to the new fixed browser-compatible
 runtime on 512 dyadic two-input samples for every one of the 48 conditions.
 Both output channels agree within 1e-12 V throughout. This is independent
 implementation agreement, not new analog or physical qualification.
+
+## Checkpoint 325
+
+Actual static browser-compatible JS runtime evaluated at new disjoint simultaneous
+570/19,130 Hz and 1,930/16,870 Hz tones against independently measured nominal
+translated TL074 AC for all 48 fixed conditions. All 132 active and 252 idle
+observations pass unchanged limits; max error 0.000361329 dB / 0.00796373 degrees,
+idle 1.56409e-11 V/unit. Exact repeat and partition, actual compiled JS identity,
+48 kHz/8x, 64-sample latency. Node execution, not actual live audio or browser
+device validation. No expanded voltage range, DC, original reference, PCB,
+plugin or physical qualification.
+
+[Independent actual JS holdout](../database/source-revision-audits/len-attenuverter-scoped-js-runtime-325.json).
