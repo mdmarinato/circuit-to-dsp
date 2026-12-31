@@ -103,3 +103,24 @@ anonymous plated pads remain unassigned. Six wrong-board controls
 were refused. [Receipt](../../database/source-revision-audits/len-vco2131-board-partition-512.json).
 The original strict native refusal, DRC exit 5, and physical/copper
 qualification boundaries remain unchanged.
+
+## Original DRC endpoint and parity attribution (checkpoint 513)
+
+The [attribution diagnostic](../../scripts/check_len_vco2131_drc_attribution.py)
+repeats exact original DRC in isolated copies, matches the previous
+summary, and checks the board's three rectangular outlines. The 30
+logical same-net connector contacts (7/10 on first-to-middle and
+8/5 on middle-to-back pairs) correspond to the 30 DRC unconnected
+items. In 28 reports both endpoint anchors are inside distinct
+outlines; two GND zone-anchor pairs cannot be located inside the
+outlines. Across independent repetitions, the label/region multiset
+is identical while individual representative track descriptions may
+vary; both observed descriptions are retained, not assumed immutable.
+The 106 parity net conflicts bind to 100 exact distinct source/board
+contact identities, including repeated U8 pads, with zero unbound
+label pairs or subjects. The actual two F.Cu thermal errors explicitly
+identify jack sleeves J4.S and J8.S on GND (one spoke, two required).
+These remain local DRC failures, not merely inter-board connectors.
+[Receipt](../../database/source-revision-audits/len-vco2131-drc-attribution-513.json).
+No waiver, source edits, copper certification or physical mating
+claim.
