@@ -175,7 +175,10 @@ passes all 132 ABI/bit/resource rows and 126 numeric rows, retaining
 the six original short-horizon refusals and separate extended passes.
 The [second preregistered independent holdout](evidence/native-guard-horizon-holdout-preregister-2026-12-31.md)
 freezes new component values, guard-aware common selection and a
-bounded prospective modal-decay horizon without weakening gates.
+bounded prospective modal-decay horizon without weakening gates. The
+[frozen prediction plan](evidence/native-guard-horizon-holdout-plan-2026-12-31.md)
+selects 11/13 feasible decks and two 16384-frame horizons. Both
+physical-guard refused decks remain uncompiled.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
