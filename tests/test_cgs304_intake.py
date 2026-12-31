@@ -28,3 +28,12 @@ class CGS304IntakeTest(TestCase):
         self.assertEqual({a["sha256"]for a in c["assets"]},set(HASHES.values()))
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-cgs304-dc-mixer-v3"',1)[1].split("</details>",1)[0]
         self.assertNotIn('class="scoped-reference"',card)
+        for name in ("summer-boundary-650","remote-feedback-651","remote-feedback-tl072-652","summer-tl072-653"):
+            path="database/source-revision-audits/cgs304-"+name+".json"
+            self.assertIn(path,c["repo_evidence"])
+            self.assertIn(path,card)
+            r=json.loads((ROOT/path).read_text())
+            self.assertFalse(r["whole_circuit_DSP_qualified"])
+            self.assertFalse(r["manufacturer_drawing_redistributed"])
+        self.assertIn("84 AC refusals",c["observed"])
+        self.assertIn("0.5003 V/V",card)

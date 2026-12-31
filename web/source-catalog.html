@@ -263,8 +263,8 @@
 <details id="case-cgs304-dc-mixer-v3" data-state="observed_review" data-source="catgirl-synth"><summary>CGS304 DC Mixer 3.0</summary>
 <p><strong>Registered source:</strong> CatGirl Synth (CGS)</p>
 <p><strong>Scope:</strong> Six-input audio/CV mixer plugin and panel model.</p>
-<p><strong>Observed evidence:</strong> All three earlier manufacturer asset SHA-256s reproduce exactly. Original two mixed PDF pages both review needs_review, graph/convert 422. Two inverting signal stages give overall noninverting polarity; second feedback senses after the 330 Ω series resistor. C1 optional population unknown. PDF supply capacitors rated 50 V, kit BOM 35 V, installed ratings unknown. PCB image is an artwork rendering, not a populated photo. No native source or complete DSP qualified.</p>
-<p><strong>Remaining gate:</strong> Analyze standard inverting stage transfer and conditional output feedback/load with both optional capacitor states, preserving native pin/net, actual population and device-measurement blockers. No manufacturer drawing or production artifact redistribution.</p>
+<p><strong>Observed evidence:</strong> All three earlier manufacturer asset SHA-256s reproduce exactly. Original two mixed PDF pages both review needs_review, graph/convert 422. Two inverting signal stages give overall noninverting polarity; second feedback senses after the 330 Ω series resistor. C1 optional population unknown. PDF supply capacitors rated 50 V, kit BOM 35 V, installed ratings unknown. PCB image is an artwork rendering, not a populated photo. No native source or complete DSP qualified. Generic isolated stages: standard six-input summer AC288/288; remote feedback DC25/25 numeric with only23 inside nominal rails, 2 rail refusals. Translated TL072 remote stage DC21/25 AC37/45; summer AC204/288, null36/36, 84 AC refusals. Optional-cap alternatives differ by 0.5003 V/V at 20 kHz; actual population unknown. Conditional stage results only, no full manufacturer drawing/netlist or DSP export.</p>
+<p><strong>Remaining gate:</strong> Resolve actual optional capacitor population and supply rating, native pin/net correspondence, fitted device current limits/load stability and physical measurement. Keep separate standard stage analyses; do not reproduce complete manufacturer drawing or production artifacts.</p>
 <p><strong>Reuse:</strong> Manufacturer drawing reserves duplication and manufacturing rights; link and metadata only.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/cgs304-schematics.pdf" rel="noopener noreferrer" target="_blank">pdf · 2021-07-27 revision 3.0</a>
@@ -280,6 +280,10 @@
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/cgs304-r3-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/cgs304-r3-intake.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/cgs304-intake-649.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/cgs304-intake-649.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/cgs304-summer-boundary-650.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/cgs304-summer-boundary-650.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/cgs304-remote-feedback-651.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/cgs304-remote-feedback-651.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/cgs304-remote-feedback-tl072-652.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/cgs304-remote-feedback-tl072-652.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/cgs304-summer-tl072-653.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/cgs304-summer-tl072-653.json</a></li>
 </ul>
 </details>
 <details id="case-th-vco1-original" data-state="observed_review" data-source="thomas-henry-vco-1"><summary>Thomas Henry VCO-1 original</summary>

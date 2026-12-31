@@ -290,12 +290,16 @@
         }
       ],
       "application": "Six-input audio/CV mixer plugin and panel model.",
-      "observed": "All three earlier manufacturer asset SHA-256s reproduce exactly. Original two mixed PDF pages both review needs_review, graph/convert 422. Two inverting signal stages give overall noninverting polarity; second feedback senses after the 330 Ω series resistor. C1 optional population unknown. PDF supply capacitors rated 50 V, kit BOM 35 V, installed ratings unknown. PCB image is an artwork rendering, not a populated photo. No native source or complete DSP qualified.",
-      "next_gate": "Analyze standard inverting stage transfer and conditional output feedback/load with both optional capacitor states, preserving native pin/net, actual population and device-measurement blockers. No manufacturer drawing or production artifact redistribution.",
+      "observed": "All three earlier manufacturer asset SHA-256s reproduce exactly. Original two mixed PDF pages both review needs_review, graph/convert 422. Two inverting signal stages give overall noninverting polarity; second feedback senses after the 330 Ω series resistor. C1 optional population unknown. PDF supply capacitors rated 50 V, kit BOM 35 V, installed ratings unknown. PCB image is an artwork rendering, not a populated photo. No native source or complete DSP qualified. Generic isolated stages: standard six-input summer AC288/288; remote feedback DC25/25 numeric with only23 inside nominal rails, 2 rail refusals. Translated TL072 remote stage DC21/25 AC37/45; summer AC204/288, null36/36, 84 AC refusals. Optional-cap alternatives differ by 0.5003 V/V at 20 kHz; actual population unknown. Conditional stage results only, no full manufacturer drawing/netlist or DSP export.",
+      "next_gate": "Resolve actual optional capacitor population and supply rating, native pin/net correspondence, fitted device current limits/load stability and physical measurement. Keep separate standard stage analyses; do not reproduce complete manufacturer drawing or production artifacts.",
       "reuse": "Manufacturer drawing reserves duplication and manufacturing rights; link and metadata only.",
       "repo_evidence": [
         "docs/evidence/cgs304-r3-intake.md",
-        "database/source-revision-audits/cgs304-intake-649.json"
+        "database/source-revision-audits/cgs304-intake-649.json",
+        "database/source-revision-audits/cgs304-summer-boundary-650.json",
+        "database/source-revision-audits/cgs304-remote-feedback-651.json",
+        "database/source-revision-audits/cgs304-remote-feedback-tl072-652.json",
+        "database/source-revision-audits/cgs304-summer-tl072-653.json"
       ]
     },
     {
