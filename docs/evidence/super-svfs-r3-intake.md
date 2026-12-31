@@ -170,3 +170,28 @@ capacitance changes the comparison by 0.464 mV.
 This is not a real oscillation prediction, device law, actual
 closed-loop circuit equivalence or playable DSP. Native
 numbered pins, installed parts and U6 discrepancy remain open.
+
+## Checkpoint 622: translated amplifier loop, conditional AC limits
+
+[Diagnostic](../../scripts/check_super_svfs_fixed_translated_loop.py)
+and [receipt](../../database/source-revision-audits/super-svfs-fixed-translated-loop-622.json)
+retain the CP621 ideal fixed-current-gain VCA, conditional
+resonance and open-zener boundaries, but replace the four
+ideal op-amps with separate translated TL074-family units.
+The complete conditional loop's native DC operating points
+are all within the scoped ±8 V and ±0.1 V output-compliance
+guards (max 0.2644 mV in these probes), unlike the isolated
+unanchored integrator diagnostic. This does not prove actual
+hardware bias. The three original ideal unstable cases
+remain excluded from AC comparison.
+
+12 remaining conditions × 9 frequencies × 6 outputs =
+648 complex measurements. At unchanged 0.1 dB/2° against
+independent ideal relations and 10 mV explicit small-signal
+bounds, 456 pass and 192 refuse: 48 at 20 kHz,
+72 at 40 kHz, 72 at 60 kHz. Worst 0.3365 dB/8.007°;
+none fail the separate output amplitude/compliance estimate
+for the declared stimulus. **No whole condition passes all
+frequency observations**. Real stability, actual V2164
+current law and TL074PW device, and zener nonlinear behavior
+are not qualified; no full circuit or DSP promotion.
