@@ -80,3 +80,37 @@ fun noteOn(note:int, velocity:int, channel:int) {{}}
 fun noteOff(note:int, channel:int) {{}}
 fun controlChange(control:int, value:int, channel:int) {{}}
 """
+
+
+def selectable_multiple_source(source_ohms, loads):
+    """One Vult callback covering the already reviewed driver-position family.
+
+    Each candidate driver removes its own load; host must validate two
+    explicit integer driver positions before calling the generated function.
+    """
+    if (not isinstance(loads,(list,tuple)) or len(loads)!=10 or
+            any(x is not None and (type(x) is not int or not 1000 <= x <= 100_000_000) for x in loads)):
+        raise ValueError("Declare each nominal external load or open contact.")
+    # Reuse the validated fixed builder's boundary checks.
+    ideal_multiple_source((1,6),source_ohms,tuple(None if i in (1,6) else x for i,x in enumerate(loads,1)))
+    choices=[]
+    for side,ports in enumerate((range(1,6),range(6,11))):
+        select=("driverA","driverB")[side]
+        expressions=[]
+        for driver in ports:
+            factor=1/(1+source_ohms[side]*sum(1/loads[i-1] for i in ports if i!=driver and loads[i-1] is not None))
+            expressions.append(f"if {select} == {driver} then {factor:.17e} * x{driver} else")
+        choices.append(" ".join(expressions)+" 0.0")
+    inputs=",".join(f"x{i}:real" for i in range(1,11))
+    return f"""
+// 710A selectable ideal passive multiple, host checks driver positions.
+fun route({inputs},driverA:int,driverB:int) {{
+  val a = {choices[0]};
+  val b = {choices[1]};
+  return (a,a,a,a,a,b,b,b,b,b);
+}}
+fun process(x:real):real {{ val (a,b,c,d,e,f,g,h,i,j)=route(x,x,x,x,x,x,x,x,x,x,1,6); return a; }}
+fun noteOn(note:int, velocity:int, channel:int) {{}}
+fun noteOff(note:int, channel:int) {{}}
+fun controlChange(control:int, value:int, channel:int) {{}}
+"""

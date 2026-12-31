@@ -117,6 +117,10 @@ if __name__ == "__main__":
                             "--owned-only", origin + "/", origin + "/circuit2vult/",
                             (ROOT / "web/circuit-studio.html").as_uri()],
                            cwd=ROOT, check=True, timeout=240)
+            subprocess.run(["node", ROOT / "scripts/check_harald_710a_browser.cjs",
+                            origin + "/", origin + "/circuit2vult/",
+                            (ROOT / "web/circuit-studio.html").as_uri()],
+                           cwd=ROOT, check=True, timeout=120)
         finally:
             server.shutdown()
             worker.join()

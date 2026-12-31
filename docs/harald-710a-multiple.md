@@ -58,3 +58,28 @@ Reproduce with the PDF from the exact official archive:
 python scripts/check_harald_710a.py --source /path/to/S700_710A_Multiple_Jack_101_schematic.pdf
 python -m unittest tests.test_harald_710a
 ```
+
+## Studio joint reference
+
+The library now links to a separate [whole-circuit numeric reference](../web/harald-710a.html)
+rather than loading a reduced mono effect. The page preserves all ten
+observable port voltages and permits selecting each of the two driver
+positions, with bounded technical input voltages and the same fixed
+external terminations as the qualified bench. The generated selectable
+Vult JS callback was compared directly with the independent ngspice
+references in all 25 pairings (3,250 output values, maximum error 6.409e-14 V).
+See the [web callback receipt](../database/source-revision-audits/harald-710a-187.json).
+
+The offline page and JS are served as exact static bytes on both HTTP
+mounts. Node control-flow tests cover all driver selections and invalid
+inputs, including clearing stale results. A real-browser regression is
+included in the normal Studio CI check for both mounts and standalone at
+narrow and desktop widths; the local Chromium executable was unavailable,
+so no local browser or deployed-site validation is claimed.
+
+```sh
+python scripts/build_harald_710a.py --check
+python scripts/check_harald_710a_studio.py
+python -m unittest tests.test_harald_710a_web
+node --test tests/test_harald_710a_studio.cjs
+```

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>710A passive multiple · joint reference</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2}
+body{max-width:52rem;margin:0 auto;padding:1.2rem;line-height:1.5}
+a{color:#8ed7df}
+h1{line-height:1.15}
+fieldset{border:1px solid #667a89;padding:1rem;margin:1rem 0;min-width:0}
+fieldset label{display:flex;justify-content:space-between;gap:1rem;align-items:center;margin:.6rem 0;flex-wrap:wrap}
+input,select,button{font:inherit;padding:.5rem;background:#243340;color:#fff;border:1px solid #8ba0ad;border-radius:.35rem}
+button{cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}
+table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:.5rem;border-bottom:1px solid #50616d}
+caption{text-align:left;font-size:1.1rem;font-weight:bold;margin:.5rem 0}
+#result-status{min-height:1.5rem}
+@media(max-width:430px){body{padding:.7rem}th,td{padding:.3rem;font-size:.84rem}fieldset{padding:.6rem}}
+</style>
+</head>
+<body>
+<p><a href="circuit-studio.html">Circuit library / Studio</a> · Whole-circuit numerical reference</p>
+<h1>Harald 710A Passive Multiple</h1>
+<p>Two separate, ideal five-jack buses, all ten terminal voltages observed.
+The <a href="https://haraldswerk.de/Roland_S700_clone/S700_clone_710A_Multiple/S700_clone_710A_Multiple.html" target="_blank" rel="noopener">original V 1.0.1 drawing</a> has 30 numbered contacts, including 10 explicit no-connects.</p>
+<p><strong>Scope:</strong> an ideal wired circuit with fixed external resistive loads, not native CAD, a hardware measurement, an audio plugin or a mono effect.
+The generated Vult JS callback runs locally; no inputs are uploaded and the Studio circuit is not replaced.</p>
+<form id="multiple-form" novalidate>
+<fieldset><legend>Bus A · source impedance 1 kΩ</legend>
+<label for="driver-a">Drive position <select id="driver-a"><option value="1">Con_1</option><option value="2">Con_2</option><option value="3">Con_3</option><option value="4">Con_4</option><option value="5">Con_5</option></select></label>
+<label for="voltage-a">Source voltage (V) <input id="voltage-a" type="number" step="0.001" min="-0.15" max="0.15" value="0.125" required></label>
+</fieldset>
+<fieldset><legend>Bus B · source impedance 220 Ω</legend>
+<label for="driver-b">Drive position <select id="driver-b"><option value="6">Con_6</option><option value="7">Con_7</option><option value="8">Con_8</option><option value="9">Con_9</option><option value="10">Con_10</option></select></label>
+<label for="voltage-b">Source voltage (V) <input id="voltage-b" type="number" step="0.001" min="-0.15" max="0.15" value="-0.125" required></label>
+</fieldset>
+<p>One source per bus. Select a driven jack, then inspect all ports. Remaining ports use the fixed loads listed in the table; an open port is an ideal voltage probe. Test voltages are limited to ±0.15 V.</p>
+<button type="submit">Evaluate all ten ports</button>
+</form>
+<p id="result-status" role="status"></p>
+<table>
+<caption>Simultaneous ideal terminal voltages</caption>
+<thead><tr><th scope="col">Port</th><th scope="col">Bus</th><th scope="col">External termination</th><th scope="col">Voltage (V)</th></tr></thead>
+<tbody id="port-results"></tbody>
+</table>
+<noscript>JavaScript is required to run the local reference. No results are inferred.</noscript>
+<script src="harald-710a-model.js"></script>
+<script>
+(() => {
+  const $=id=>document.getElementById(id);
+  const body=$('port-results'), status=$('result-status');
+  function calculate(event) {
+    event?.preventDefault();
+    body.replaceChildren();
+    try {
+      const drivers=[Number($('driver-a').value),Number($('driver-b').value)];
+      const a=$('voltage-a').valueAsNumber,b=$('voltage-b').valueAsNumber;
+      if(!Number.isInteger(drivers[0])||drivers[0]<1||drivers[0]>5||
+         !Number.isInteger(drivers[1])||drivers[1]<6||drivers[1]>10)
+        throw Error('Select exactly one driver per bus.');
+      if(!Number.isFinite(a)||!Number.isFinite(b)||Math.abs(a)>.15||Math.abs(b)>.15)
+        throw Error('Enter finite numeric source voltages within ±0.15 V.');
+      const inputs=Array(10).fill(0);
+      inputs[drivers[0]-1]=a; inputs[drivers[1]-1]=b;
+      const out=Harald710A.evaluate(drivers,inputs);
+      for(let i=0;i<10;i++){
+        const row=document.createElement('tr'), port=i+1, load=Harald710A.nominalLoads[i];
+        const values=['Con_'+port,i<5?'A':'B',
+          drivers.includes(port)?'Driven (source)':load===null?'Open':(load/1000)+' kΩ',
+          out[i].toFixed(9)];
+        for(const value of values){const cell=document.createElement('td');cell.textContent=value;row.append(cell);}
+        body.append(row);
+      }
+      status.textContent='10 terminal voltages evaluated. Ideal circuit only; no physical validation.';
+    }catch(error){body.replaceChildren();status.textContent=error instanceof Error?error.message:'Reference could not run.';}
+  }
+  $('multiple-form').addEventListener('submit',calculate);
+  calculate();
+})();
+</script>
+</body>
+</html>
