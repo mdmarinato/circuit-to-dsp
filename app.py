@@ -168,6 +168,11 @@ class ConverterHandler(BaseHTTPRequestHandler):
             self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
             return
         scoped_assets = {
+            "/ideal-loaded-blend.html": ("70e9631b27dc4d9fe56713775d3292aecf1e9a5223b17f17bedd61590cf2885c", "text/html; charset=utf-8", None),
+            "/ideal-loaded-blend.js": ("b4b51f4c7639fe94056adebf69f24f3faa5edc1826214c106ded6388289b03b2", "text/javascript; charset=utf-8", None),
+            "/ideal-loaded-blend-kernel.js": ("0f71c11cdd957dd561d49d3170bab04056bb6bffcfe4b1bbfc25f3567d2b85d4", "text/javascript; charset=utf-8", None),
+            "/ideal-loaded-blend-runtime.js": ("f4af6602e04ebc27221281e76282b0a30deb8a40599d3be9138748ced456b812", "text/javascript; charset=utf-8", None),
+            "/ideal-loaded-blend-csv.js": ("a7756eb4d5485a760282f1a0a215b6c54e61893736a829d698de6511c68d3e98", "text/javascript; charset=utf-8", None),
             "/scoped-bus-driver-kernels.js": ("a34c1ca7c193999b0f1c8fce2775bb9f833d7ea724448f9b0565077e31b942af", "text/javascript; charset=utf-8", None),
             "/scoped-bus-driver-runtime.js": ("f73638cdc9469f0b9cbdf67a40543c1b167f6d047ed200895f945f64a3b8cd88", "text/javascript; charset=utf-8", None),
             "/scoped-bus-driver-runtime-evidence.js": ("ccb7644d932f66f55433d91326291b99c85a3ec7d285ecf29dc3adc4e73cc05d", "text/javascript; charset=utf-8", None),
@@ -177,7 +182,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
             "/scoped-attenuverter-sources.zip": ("0f06435386b2880e1865f6bfdbf314234209fac83fa25893edef4beabd3346f4", "application/zip", "scoped-attenuverter-sources.zip"),
             "/scoped-attenuverter-kernels.js": ("312445ca08392f1402db133e0db6a6947b7c4b0a795aa895f709597e0fb87768", "text/javascript; charset=utf-8", None),
             "/scoped-attenuverter-runtime.js": ("53e57b261749de8b583b49a3fb8624e11f337074ce07776ffcf06de32137da51", "text/javascript; charset=utf-8", None),
-            "/scoped-signal-csv.js": ("79ad123a0e9dc8c141408ea67388f458f30595e47a44877c489c8ddfc65b945d", "text/javascript; charset=utf-8", None),
+            "/scoped-signal-csv.js": ("a480e1e4337c61ece6238ec5e5628adbb8b27a908b06412b5039cedc24bc3f1c", "text/javascript; charset=utf-8", None),
             "/scoped-attenuverter-runtime-evidence.js": ("c5e379029db00ce9792dc7d6e4c104a979b309e4f3da4fbd22cee5b9f6c379ba", "text/javascript; charset=utf-8", None),
         }
         if asset in scoped_assets:

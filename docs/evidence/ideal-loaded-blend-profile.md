@@ -61,3 +61,21 @@ boundary does not change the generic raw kernel bounds.
 Six actual Node tests pass, including prior two- and six-output
 reference cases, independent channel isolation, refusal
 of incorrect rate/header/control and exact repeat.
+
+## Checkpoint 662: local numerical page and pinned HTTP routes
+
+A separate [numerical page](../../web/ideal-loaded-blend.html)
+provides four-input synthetic CSV, independent electrical
+controls, confirmed-rate local-file runs and two-output CSV.
+The UI invalidates results on control/file/rate changes and
+fences asynchronous local reads by a revision counter. No
+capture, playback or network file upload is requested.
+
+All five new page/runtime assets are served from exact fixed
+paths with pinned SHA-256 bytes. The shared CSV asset pin is
+also updated for the CP661 four-channel extension, preserving
+the previously served Attenuverter and Bus Driver references.
+Actual HTTP tests at both root and prefixed mount and tamper
+refusal pass for all three references. The new page is not
+yet linked from the catalog pending actual browser interaction
+qualification; neither a complete circuit nor a plugin is claimed.
