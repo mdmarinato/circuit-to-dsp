@@ -150,6 +150,10 @@ scalar decimal transport from the emitted binary32 bits before
 interpreting the remaining relative-frequency error. The
 [preregistered actual scalar-bit comparison](evidence/native-holdout-bits-preregister-2026-12-31.md)
 retains all prior dispositions and separates these two residuals.
+The [measured bit attribution](evidence/native-holdout-bits-2026-12-31.md)
+recovers both baseline high-resonance inductors with exact scalar
+bits; the historical decimal transport dominated their apparent gain
+error. The capacitor still needs a different output filter.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
