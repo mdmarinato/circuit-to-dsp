@@ -167,7 +167,9 @@ measured decks and unchanged refusals. The
 [measured shared exact-bit policy](evidence/native-shared-bits-policy-2026-12-31.md)
 reproduces all 292 scalar lane/stimulus witnesses, preserves every
 scalar disposition and cuts structural FIR work by 32.46% in this
-frame-weighted workload.
+frame-weighted workload. The [preregistered raw ABI policy](evidence/native-shared-bits-abi-preregister-2026-12-31.md)
+freezes actual CLAP/VST3 callback checks for three diagnostic fan-out
+modules, preserving original and extended dispositions.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
