@@ -605,6 +605,7 @@
 <button id="dismiss" aria-label="Close library">×</button></div>
 <input type="search" id="search" placeholder="Search circuits, categories or designers" aria-label="Search circuits" autofocus>
 <p id="library-search-status" class="sr" role="status"></p>
+<label class="library-completeness"><input type="checkbox" id="complete-source-only"> Complete source graph only (not physical validation)</label>
 <div class="actions" id="categories"></div><div id="entries"></div>
 <details id="public-files">
 <summary>Public source examples</summary>
@@ -2289,6 +2290,10 @@ function showOriginalSource(item,upload){
       frame.title='Original Falstad simulation';
       frame.src=simulation.href;
       content.append(simulation,frame);
+    }else if(source.endsWith('.kicad_sch')){
+      const notice=document.createElement('p');
+      notice.textContent='Open the original native CAD file using the link above. The normalized simulation model is not the original drawing.';
+      content.append(notice);
     }else{
       const original=document.createElement('pre');
       original.textContent=item.deck || item.netlist;

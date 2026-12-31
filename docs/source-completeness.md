@@ -1,0 +1,28 @@
+# Complete source graph versus a scoped model
+
+A catalog entry is not a certification merely because its DSP is playable. The library distinguishes a source graph verified against every component/contact of an identified original, a partial source reference, and source completeness not assessed. The **Complete source graph only** filter never means measured physical 1:1. The separate pin audit, simulation, Studio, automatic topology and paired physical gates still govern the `validated` status. A partial or unassessed entry cannot receive that status. Each passing gate must also identify existing repository evidence; a status string or missing evidence file is not sufficient.
+
+## First whole-source pilot: Len Popp Passive Attenuator
+
+This is the existing [external KiCad pilot](factory-real-attenuator.md), now registered as a complete source-graph reference. [Original native CAD](https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/misc/Attenuator/Attenuator.kicad_sch) at revision `df2c9bce0b41f2facde5b948054e239a5dcf9d07`, SHA-256 `ba19951dba0c65584dc760a07a2ba7da532219d5e3850cdfbf3ce727d180230a`. [Author's README](https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/misc/Attenuator/README.md) describes the passive bidirectional design and declares © 2024 Len Popp, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), README SHA-256 `a9469ce24b87357dff4a26de69b36dc88c86496a07833ceba8d87bcb3b1ce208`.
+
+The [minimal contact fixture](../fixtures/len-popp/attenuator-contacts.xml) is an authored reduction of the source's factual values and pin connectivity for offline reproducibility, not the original drawing, complete native CAD or a separate physical circuit. Source cases remain bound to the exact original SHA; no external artwork or recordings are vendored. Every source symbol/contact is accounted for: two WQP-PJ398 jacks (tips, sleeves and explicit unconnected switch contacts), three resistors (R1 10 kΩ, R2 10 kΩ, R3 1.2 kΩ). Four connected nets and two isolated explicit no-connects, twelve contacts in five components. The catalog projection preserves the original three resistors, connector roles and pin-partition evidence; a fourth resistor is explicitly the external assumed load, not an invented source component.
+
+The verified source topology does not imply actual hardware fidelity. Relative resistance tolerance, contact resistance, noise, build correctness, source/load impedances and paired measurements are not established. Both directions assume the two TS plugs are inserted; the catalog's default view uses ideal source and 100 kΩ load.
+
+## Reproduce
+
+```sh
+python -m unittest tests.test_source_completeness
+python scripts/check_complete_attenuator_source.py --source /path/to/exact/Attenuator.kicad_sch
+python scripts/build_library.py --check
+make catalog-check
+```
+
+The actual pinned original was re-exported with KiCad 10.0.8 and all 12 contacts matched. All six direction/load runs passed the 64-point mapped AC and actual compiled bipolar sample checks; worst sample difference 3.187e-13 V and worst gain error 2.612e-11 dB. The generated XML bytes include incidental exporter metadata and are not the source identity. The full native source SHA remains fixed. No physical result is inferred.
+
+The original-source runner refuses any other schematic hash, exports it with installed KiCad, audits all contacts against the independently specified pin partition, and compares actual compiled Vult for both input jacks and 10 kΩ, 100 kΩ and 1 MΩ loads against an independent netlist and the analytical gain. The offline fixture runs the same converter and negative guards. Missing symbols, missing contacts, extra contacts, changed values, wrong pin identity, connected or malformed no-connects, wrong source digest and changed catalog model must refuse the source-completeness claim.
+
+Catalog audit: **33/33 automatic exports** and five separately reviewed models passed across 22 listed references. One source graph is verified complete, nine are explicitly partial, and twelve remain unassessed. The Chromium filter/source-link regression is included for CI; no local browser pass is claimed because its executable was absent.
+
+The currently known Barton utilities remain **partial** despite their good software results. A complete source graph for those devices requires all channels, power nets, physical symbol pins and control wiring, and must retain unresolved source/BOM conflicts. No field is filled from guesses.

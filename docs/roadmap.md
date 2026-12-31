@@ -20,6 +20,8 @@ workflow rather than promotion of any incomplete research population.
 
 The [registered-source utility expansion](source-catalog-scoped-utilities.md) now lists six scoped ideal outputs from four Barton designs, with independent numerical controls and explicit hardware limits. Prioritize complete source revisions, staged jack/control behaviors, and physical captures before promoting any of these references.
 
+The [complete-source graph gate](source-completeness.md) now accounts for all native component contacts on the passive Len Popp reference and blocks scope inflation. Extend this contract to full multi-channel Barton designs, power and control wiring, while keeping unknown BOM conflicts and hardware fidelity unresolved.
+
 The [Parts planner](stock.md) compares nominal values and quantities independently of circuit recognition. The next evaluation needs labeled photos of distinct parts under varied lighting, including unreadable controls. Record wrong suggestions and false positives separately from ambiguous results. A match does not establish physical equivalence.
 
 The [0.9.0 integration PR](https://github.com/mdmarinato/circuit2dsp/pull/84) starts at main `05c34fe` and collects [#78](https://github.com/mdmarinato/circuit2dsp/pull/78) through [#83](https://github.com/mdmarinato/circuit2dsp/pull/83). See the [release archive](../downloads/README.md) for packaged builds. Use the PR for commit history, verification and handoff.

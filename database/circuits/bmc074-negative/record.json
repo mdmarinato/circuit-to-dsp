@@ -44,5 +44,6 @@
       "status": "pending"
     }
   },
-  "limitations": "Ideal fixed gain only; offset supply is AC ground at its symmetric midpoint, physical headroom, knob sweeps and second channel not tested."
+  "limitations": "Ideal fixed gain only; offset supply is AC ground at its symmetric midpoint, physical headroom, knob sweeps and second channel not tested.",
+  "source_completeness": {"status": "partial", "note": "Scoped reference, not certified full source graph."}
 }

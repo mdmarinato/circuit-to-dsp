@@ -44,5 +44,6 @@
       "status": "pending"
     }
   },
-  "limitations": "Other three independently wired channels and nonideal TL074 behavior not qualified."
+  "limitations": "Other three independently wired channels and nonideal TL074 behavior not qualified.",
+  "source_completeness": {"status": "partial", "note": "Scoped reference, not certified full source graph."}
 }

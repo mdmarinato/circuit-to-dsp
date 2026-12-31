@@ -10,6 +10,8 @@ Start with native schematics when available. Link PDFs, photos and verified tran
 
 Entries marked `unreviewed` are links for consultation. Collection for republication or training requires an item-level rights review. Keep independently verified circuits and their derived renderings together when assigning training and evaluation splits.
 
+The [source-completeness policy and first complete-graph pilot](source-completeness.md) distinguish exact source pin coverage from partial stage examples and physical fidelity. The catalog includes an explicit complete-source-only filter.
+
 ## Circuit records
 
 Use `database/circuits/<id>/record.json` and a dedicated section in this guide for each design revision. Link only the exact manuals, photos and audio used for the module in work. For a simulation, start with the [RC low-pass record](../database/circuits/rc-low-pass/record.json). Set the functional category and mode under `studio`. Put one complete netlist between `.netlist` and `.end`. Enable `spice` only for reviewed AC decks with an OUT terminal. Place additional models, netlists, validation evidence and redistributable audio in the corresponding circuit directory as needed.

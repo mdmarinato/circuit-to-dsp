@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 from urllib.parse import urlsplit
+from circuit2dsp.source_completeness import record_completeness
 
 ROOT = Path(__file__).resolve().parents[1]
 RECORDS = ROOT / "database/circuits"
@@ -12,6 +13,15 @@ def load_record(circuit_id):
     return json.loads((RECORDS / circuit_id / "record.json").read_text())
 
 
+def _gate_has_evidence(record, gate):
+    result = record.get("validation", {}).get(gate, {})
+    evidence = result.get("evidence")
+    if result.get("status") != "passed" or not isinstance(evidence, str) or not evidence:
+        return False
+    path = (ROOT / evidence.split("#", 1)[0]).resolve()
+    return path.is_relative_to(ROOT) and path.is_file()
+
+
 def studio_records():
     records = (load_record(path.parent.name) for path in sorted(RECORDS.glob("*/record.json")))
     items = []
@@ -19,9 +29,10 @@ def studio_records():
         if "studio" not in record or not record["example"]["listed"]:
             continue
         status = record["example"]["status"]
+        completeness = record_completeness(record, ROOT)
         if status != "reference" and not (
-            status == "validated" and all(record["validation"].get(gate, {}).get("status") == "passed"
-                                         for gate in VALIDATION_GATES)
+            status == "validated" and completeness == "source_graph_verified"
+            and all(_gate_has_evidence(record, gate) for gate in VALIDATION_GATES)
         ):
             continue
         asset = record.get("source_asset") or record.get("documentation", {}).get("url", "")
@@ -39,6 +50,7 @@ def studio_records():
             "id": record["id"], "name": record["name"], "status": record["example"]["status"],
             "type": record["type"], "designer": record["designer"], "source_asset": asset,
             **record["studio"],
+            "source_completeness": completeness,
         })
     return items
 

@@ -97,6 +97,7 @@ class AutomaticConversionTests(unittest.TestCase):
             "studio/bmc074-negative.cir",
             "studio/bmc074-positive.cir",
             "studio/monotron-delay.cir",
+            "studio/len-popp-attenuator.cir",
             "studio/rc-ladder-c2-disconnected.cir",
             "studio/rc-ladder-c3-disconnected.cir",
             "studio/rc-ladder-c3-connected.cir",
@@ -110,7 +111,7 @@ class AutomaticConversionTests(unittest.TestCase):
         self.assertEqual(report["compiled_bundle"]["status"], "matched")
         self.assertEqual(report["cases"]["studio/monotron-delay.cir"]["scope"], "isolated branch")
         self.assertEqual(set(report["reviewed_models"]), set(batch.REVIEWED))
-        self.assertEqual(len(report["studio"]), 21)
+        self.assertEqual(len(report["studio"]), 22)
         for key in ("variable-rc", "rc-ladder"):
             self.assertEqual(len(report["studio"][key]["automatic_cases"]), 4)
         self.assertNotIn("automatic_cases", report["studio"]["differential-drive"])

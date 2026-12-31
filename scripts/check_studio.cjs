@@ -756,6 +756,13 @@ async function main() {
     await page.selectOption("#mode","io");
     assert.ok(await page.locator("#prepare").isDisabled());
     await page.click("#pre");
+    // Complete native source graph is separate from playable scopes or hardware.
+    await page.locator("#complete-source-only").check();
+    const completeIds = await page.locator("#entries button").evaluateAll(items => items.map(item => item.dataset.id));
+    assert.deepEqual(completeIds, ["len-popp-attenuator"]);
+    assert.match(await page.locator("#entries small").innerText(), /Complete source graph.*hardware unmeasured/);
+    await page.locator("#complete-source-only").uncheck();
+    assert.ok(await page.locator("#entries button").count() > completeIds.length);
     await page.fill("#search", "no-such-circuit");
     assert.equal(await page.innerText("#library-search-status"), "No circuit results.");
     await page.keyboard.press("Enter");

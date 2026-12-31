@@ -78,5 +78,6 @@
       }
     },
     "paired_physical_audio": {"status": "pending"}
-  }
+  },
+  "source_completeness": {"status": "partial", "note": "Scoped reference, not certified full source graph."}
 }

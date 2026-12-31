@@ -44,5 +44,6 @@
       "status": "pending"
     }
   },
-  "limitations": "Single driven input, other four open; their paired 100 kΩ resistors reduce to 50 kΩ. Independent multi-input operation and nonideal TL072 not qualified."
+  "limitations": "Single driven input, other four open; their paired 100 kΩ resistors reduce to 50 kΩ. Independent multi-input operation and nonideal TL072 not qualified.",
+  "source_completeness": {"status": "partial", "note": "Scoped reference, not certified full source graph."}
 }

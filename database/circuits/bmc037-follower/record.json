@@ -44,5 +44,6 @@
       "status": "pending"
     }
   },
-  "limitations": "Ideal single channel; other outputs, jack normalisation, power supply, TL074 dynamics and physical capture not tested."
+  "limitations": "Ideal single channel; other outputs, jack normalisation, power supply, TL074 dynamics and physical capture not tested.",
+  "source_completeness": {"status": "partial", "note": "Scoped reference, not certified full source graph."}
 }

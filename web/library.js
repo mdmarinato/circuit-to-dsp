@@ -8,7 +8,8 @@ const library = [
     "designer": "Barton Musical Circuits",
     "source_asset": "https://www.bartonmusicalcircuits.com/saw/documentation.pdf",
     "category": "Wave shaping",
-    "mode": "module"
+    "mode": "module",
+    "source_completeness": "partial"
   },
   {
     "id": "bmc037-follower",
@@ -22,6 +23,7 @@ const library = [
     "netlist": ".netlist\nO1 buf buf in\nR1 buf out 1k\nRLOAD out 0 100k\n.end",
     "spice": true,
     "scope_note": "Ideal fixed setting \u00b7 hardware unmeasured",
+    "source_completeness": "partial",
     "ac": [
       [
         125,
@@ -67,6 +69,7 @@ const library = [
     "netlist": ".netlist\nRIN in sum 100k\nRF amp sum 100k\nO1 amp sum 0\nRISO amp out 1k\nRLOAD out 0 100k\n.end",
     "spice": true,
     "scope_note": "Ideal fixed setting \u00b7 hardware unmeasured",
+    "source_completeness": "partial",
     "ac": [
       [
         125,
@@ -112,6 +115,7 @@ const library = [
     "netlist": ".netlist\nRSHUNT in 0 100k\nRIN in sum 100k\nRUNPLUGGED sum 0 50k\nRF neg sum 100k\nO1 neg sum 0\nRISO neg out 1k\nRLOAD out 0 100k\n.end",
     "spice": true,
     "scope_note": "Ideal fixed setting \u00b7 hardware unmeasured",
+    "source_completeness": "partial",
     "ac": [
       [
         125,
@@ -157,6 +161,7 @@ const library = [
     "netlist": ".netlist\nRSHUNT in 0 100k\nRIN in sum 100k\nRUNPLUGGED sum 0 50k\nRF neg sum 100k\nO1 neg sum 0\nRIN2 neg sum2 100k\nRF2 pos sum2 100k\nO2 pos sum2 0\nRISO pos out 1k\nRLOAD out 0 100k\n.end",
     "spice": true,
     "scope_note": "Ideal fixed setting \u00b7 hardware unmeasured",
+    "source_completeness": "partial",
     "ac": [
       [
         125,
@@ -202,6 +207,7 @@ const library = [
     "netlist": ".netlist\nRATTN in 0 100k\nRIN in sum 47k\nROFF sum 0 148.5k\nRF neg sum 100k\nO1 neg sum 0\nRISO neg out 1k\nRLOAD out 0 100k\n.end",
     "spice": true,
     "scope_note": "Ideal fixed setting \u00b7 hardware unmeasured",
+    "source_completeness": "partial",
     "ac": [
       [
         125,
@@ -247,6 +253,7 @@ const library = [
     "netlist": ".netlist\nRATTN in 0 100k\nRIN in sum 47k\nROFF sum 0 148.5k\nRF neg sum 100k\nO1 neg sum 0\nRIN2 neg sum2 100k\nRF2 pos sum2 100k\nO2 pos sum2 0\nRISO pos out 1k\nRLOAD out 0 100k\n.end",
     "spice": true,
     "scope_note": "Ideal fixed setting \u00b7 hardware unmeasured",
+    "source_completeness": "partial",
     "ac": [
       [
         125,
@@ -288,7 +295,8 @@ const library = [
     "designer": "Ken Stone",
     "source_asset": "https://static.wikitide.net/sdiywikiwiki/a/ae/Cgs_schem_cgs26_v12_analog_logic.gif",
     "category": "Wave shaping",
-    "mode": "logic"
+    "mode": "logic",
+    "source_completeness": "partial"
   },
   {
     "id": "differential-drive",
@@ -299,6 +307,7 @@ const library = [
     "source_asset": "examples/differential_drive.sp",
     "category": "Wave shaping",
     "mode": "drive",
+    "source_completeness": "unassessed",
     "deck": "Matched NPN pair with a finite-gain, single-pole limiting amplifier\nVIN in 0 DC 0 SIN(0 0.1 110)\nVCC supply 0 12\nITAIL emit 0 1m\nQ1 left in emit MATCHED\nQ2 right 0 emit MATCHED\n.model MATCHED NPN(IS=1e-15 BF=1e6)\nR1 supply left 4.7k\nR2 supply right 4.7k\nBAMP drive 0 V=min(5,max(-5,2*(v(right)-v(left))))\nR3 drive out 1k\nC1 out 0 10n\n.temp 27\n.tran 2u 20m\n.end\n"
   },
   {
@@ -312,6 +321,7 @@ const library = [
     "mode": "simulation",
     "netlist": ".netlist\nR1 in a 2k2\nR2 a out 10k\nR3 out 0 4k7\nD1 a out DSCHOTTKY\n.end",
     "dc_reference": true,
+    "source_completeness": "unassessed",
     "dc": [
       [
         -1.0,
@@ -362,6 +372,7 @@ const library = [
     "mode": "simulation",
     "netlist": ".netlist\nR1 in out 4k7\nR2 out 0 47k\nD1 out 0 DSI\nD2 0 out DSI\n.end",
     "dc_reference": true,
+    "source_completeness": "unassessed",
     "dc": [
       [
         -1.0,
@@ -402,6 +413,52 @@ const library = [
     ]
   },
   {
+    "id": "len-popp-attenuator",
+    "name": "Len Popp Passive Attenuator \u00b7 complete source graph",
+    "status": "reference",
+    "type": "analog",
+    "designer": "Len Popp",
+    "source_asset": "https://raw.githubusercontent.com/Len42/Synth/df2c9bce0b41f2facde5b948054e239a5dcf9d07/misc/Attenuator/Attenuator.kicad_sch",
+    "category": "Utilities",
+    "mode": "simulation",
+    "netlist": ".netlist\nr1 in pad 10000\nr2 pad out 10000\nr3 pad 0 1200\nrload out 0 100000\n.end",
+    "spice": true,
+    "scope_note": "Complete source graph \u00b7 ideal loaded reference",
+    "source_completeness": "source_graph_verified",
+    "ac": [
+      [
+        125,
+        125.002789,
+        -20.312783,
+        0.0
+      ],
+      [
+        500,
+        500.178563,
+        -20.312783,
+        0.0
+      ],
+      [
+        2000,
+        2011.501993,
+        -20.312783,
+        0.0
+      ],
+      [
+        6000,
+        6328.717051,
+        -20.312783,
+        0.0
+      ],
+      [
+        12000,
+        15278.874537,
+        -20.312783,
+        0.0
+      ]
+    ]
+  },
+  {
     "id": "monotron-delay",
     "name": "Monotron Delay",
     "status": "reference",
@@ -412,6 +469,7 @@ const library = [
     "mode": "instrument",
     "netlist": ".netlist\nR71 in series 4.7k\nC21 series out 3300p\nR73 in out 5.6k\nRLOAD out 0 10k\n.end",
     "spice": true,
+    "source_completeness": "partial",
     "ac": [
       [
         125,
@@ -456,6 +514,7 @@ const library = [
     "mode": "simulation",
     "netlist": ".netlist\nC1 in out 100n\nR1 out 0 10k\n.end",
     "spice": true,
+    "source_completeness": "unassessed",
     "ac": [
       [
         125,
@@ -504,6 +563,7 @@ const library = [
       "load": "RLOAD out 0 22k",
       "alternate": "C3 out 0 4.7n"
     },
+    "source_completeness": "unassessed",
     "positions": [
       {
         "id": "rc-ladder-c2-disconnected",
@@ -664,6 +724,7 @@ const library = [
     "mode": "simulation",
     "netlist": ".netlist\nR1 in out 10k\nC1 out 0 100n\n.end",
     "spice": true,
+    "source_completeness": "unassessed",
     "ac": [
       [
         125,
@@ -706,7 +767,8 @@ const library = [
     "source_asset": "fixtures/falstad/relaxation-oscillator.ctz",
     "category": "Oscillators",
     "mode": "player",
-    "path": "references/falstad-oscillator.html"
+    "path": "references/falstad-oscillator.html",
+    "source_completeness": "unassessed"
   },
   {
     "id": "rlc-band-pass",
@@ -719,6 +781,7 @@ const library = [
     "mode": "simulation",
     "netlist": ".netlist\nL1 in a 100m\nC1 a out 100n\nR1 out 0 300\n.end",
     "spice": true,
+    "source_completeness": "unassessed",
     "ac": [
       [
         125,
@@ -763,6 +826,7 @@ const library = [
     "mode": "simulation",
     "netlist": ".netlist\nR1 in a 300\nC1 a out 100n\nL1 out 0 100m\n.end",
     "spice": true,
+    "source_completeness": "unassessed",
     "ac": [
       [
         125,
@@ -807,6 +871,7 @@ const library = [
     "mode": "simulation",
     "netlist": ".netlist\nR1 in a 300\nL1 a out 100m\nC1 out 0 100n\n.end",
     "spice": true,
+    "source_completeness": "unassessed",
     "ac": [
       [
         125,
@@ -851,6 +916,7 @@ const library = [
     "mode": "simulation",
     "netlist": ".netlist\nR1 in a 10k\nR2 a b 10k\nC1 a out 20n\nC2 b 0 5n\nO1 out out b\n.end",
     "spice": true,
+    "source_completeness": "unassessed",
     "ac": [
       [
         125,
@@ -899,6 +965,7 @@ const library = [
       "load": "RLOAD out 0 22k",
       "alternate": "C3 out 0 47n"
     },
+    "source_completeness": "unassessed",
     "positions": [
       {
         "id": "variable-rc-c2-connected",

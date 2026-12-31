@@ -594,6 +594,35 @@
         "database/circuits/bmc068-positive/record.json",
         "tests/test_bmc068_mixer_inputs.py"
       ]
+    },
+    {
+      "id": "len-popp-passive-attenuator",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Passive Attenuator",
+      "state": "known_profile",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://raw.githubusercontent.com/Len42/Synth/df2c9bce0b41f2facde5b948054e239a5dcf9d07/misc/Attenuator/Attenuator.kicad_sch",
+          "sha256": "ba19951dba0c65584dc760a07a2ba7da532219d5e3850cdfbf3ce727d180230a",
+          "selector": "Pinned single-sheet native source, all 5 physical components"
+        },
+        {
+          "format": "project_page",
+          "url": "https://raw.githubusercontent.com/Len42/Synth/df2c9bce0b41f2facde5b948054e239a5dcf9d07/misc/Attenuator/README.md",
+          "sha256": "a9469ce24b87357dff4a26de69b36dc88c86496a07833ceba8d87bcb3b1ce208",
+          "selector": "Author description, bidirectional passive design and CC BY 4.0 authorization"
+        }
+      ],
+      "application": "Complete source graph for passive two-jack attenuator, ideal loaded signal model.",
+      "observed": "Previously documented native KiCad pilot. Independent pin partition audit accounts for all five components, twelve physical contacts, four connected nets and two explicit no-connects. Scope is native source topology and ideal resistance, not measured hardware.",
+      "next_gate": "Real browser for the catalog, paired physical capture with declared source/load and tolerance; preserve exact native pin contract.",
+      "reuse": "CC BY 4.0 Len Popp, exact project README. No original artwork vendored.",
+      "repo_evidence": [
+        "docs/factory-real-attenuator.md",
+        "docs/source-completeness.md",
+        "database/circuits/len-popp-attenuator/record.json"
+      ]
     }
   ]
 }
