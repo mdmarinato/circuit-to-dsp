@@ -189,3 +189,15 @@ The four padless G1/G3/G5/G6 footprints are explicitly board-only
 graphics. No general waiver or change to declared-facts match; the
 numbered-pad partitions agree but the original copper DRC errors and
 physical connector/assembly qualification remain.
+
+## Checkpoint 389
+
+Actual original DRC endpoint attribution: all 32 reported item UUIDs
+resolve to original board pads, tracks or zones. All 16 unconnected
+net labels have exact authored mating contacts in J10/J12 or J11/J13
+(rails in both); MUTE-3 is reported directly between the two matching
+connector pads J11.8/J13.8. Other reported endpoints include tracks,
+caps, resistors and zones. This explains the connector-related net
+population but does not prove which individual copper islands are
+completed by installed connectors. All 16 original errors remain,
+no DRC waiver or actual assembly/continuity claim.

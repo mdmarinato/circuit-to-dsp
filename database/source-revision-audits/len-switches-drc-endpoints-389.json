@@ -1,0 +1,618 @@
+{
+  "scope": "original_DRC_endpoint_identity_and_literal_mating_net_attribution_only",
+  "summary": {
+    "scope": "original_board_DRC_diagnostic_only",
+    "kicad_version": "10.0.8",
+    "exit_code": 5,
+    "groups": {
+      "violations": {
+        "count": 126,
+        "types": [
+          {
+            "type": "courtyards_overlap",
+            "severity": "error",
+            "count": 2
+          },
+          {
+            "type": "lib_footprint_issues",
+            "severity": "warning",
+            "count": 106
+          },
+          {
+            "type": "silk_overlap",
+            "severity": "warning",
+            "count": 12
+          },
+          {
+            "type": "text_thickness",
+            "severity": "warning",
+            "count": 6
+          }
+        ]
+      },
+      "unconnected_items": {
+        "count": 16,
+        "types": [
+          {
+            "type": "unconnected_items",
+            "severity": "error",
+            "count": 16
+          }
+        ]
+      },
+      "schematic_parity": {
+        "count": 102,
+        "types": [
+          {
+            "type": "footprint_symbol_field_mismatch",
+            "severity": "warning",
+            "count": 102
+          }
+        ]
+      }
+    },
+    "ignored_checks": [
+      "footprint_filters_mismatch",
+      "missing_courtyard",
+      "npth_inside_courtyard",
+      "pth_inside_courtyard",
+      "track_not_centered_on_via",
+      "tuning_profile_track_geometries"
+    ],
+    "unconnected_reported_same_net_labels": [
+      "+12V",
+      "+5V",
+      "-12V",
+      "GND",
+      "LED-1",
+      "LED-2",
+      "LED-3",
+      "LED-4",
+      "MUTE-1",
+      "MUTE-2",
+      "MUTE-3",
+      "MUTE-4",
+      "SWITCH-1",
+      "SWITCH-2",
+      "SWITCH-3",
+      "SWITCH-4"
+    ],
+    "physical_fidelity": "not_run",
+    "copper_certified": false
+  },
+  "rows": [
+    {
+      "net": "+12V",
+      "ends": [
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "9fd6af8e-eb94-4ba5-afed-322d201012c7",
+          "net": "+12V",
+          "pos_mm": {
+            "x": 121.693,
+            "y": 121.539
+          }
+        },
+        {
+          "kind": "pad",
+          "pad": "C9.1",
+          "uuid": "22b36c73-46e7-4496-8b98-f69a5955de22",
+          "net": "+12V",
+          "pos_mm": {
+            "x": 178.054,
+            "y": 135.509
+          }
+        }
+      ],
+      "literal_mating_contacts": [
+        [
+          "J10.9",
+          "J12.9"
+        ],
+        [
+          "J11.9",
+          "J13.9"
+        ]
+      ],
+      "DRC_directly_between_mating_pads": false
+    },
+    {
+      "net": "GND",
+      "ends": [
+        {
+          "kind": "pad",
+          "pad": "C8.2",
+          "uuid": "5e7fdfc1-9d05-47c9-8521-909ca51a22ce",
+          "net": "GND",
+          "pos_mm": {
+            "x": 160.274,
+            "y": 99.782
+          }
+        },
+        {
+          "kind": "zone",
+          "pad": null,
+          "uuid": "00000000-0000-0000-0000-0000619f1153",
+          "net": "GND",
+          "pos_mm": {
+            "x": 141.605,
+            "y": 145.415
+          }
+        }
+      ],
+      "literal_mating_contacts": [
+        [
+          "J10.10",
+          "J12.10"
+        ],
+        [
+          "J11.10",
+          "J13.10"
+        ]
+      ],
+      "DRC_directly_between_mating_pads": false
+    },
+    {
+      "net": "-12V",
+      "ends": [
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "271954df-c30d-4af8-9ca1-1c19ca9198a0",
+          "net": "-12V",
+          "pos_mm": {
+            "x": 130.115,
+            "y": 123.19
+          }
+        },
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "7619a599-7fa8-4f9f-ac59-1d7b9762de74",
+          "net": "-12V",
+          "pos_mm": {
+            "x": 156.718,
+            "y": 118.999
+          }
+        }
+      ],
+      "literal_mating_contacts": [
+        [
+          "J10.6",
+          "J12.6"
+        ],
+        [
+          "J11.6",
+          "J13.6"
+        ]
+      ],
+      "DRC_directly_between_mating_pads": false
+    },
+    {
+      "net": "+5V",
+      "ends": [
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "9c32ab64-1c81-4ae1-9b4e-28e204e77b0b",
+          "net": "+5V",
+          "pos_mm": {
+            "x": 157.6832,
+            "y": 73.4822
+          }
+        },
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "9f4eeb09-bbd3-4118-8c99-578f95ed0629",
+          "net": "+5V",
+          "pos_mm": {
+            "x": 131.98,
+            "y": 73.774667
+          }
+        }
+      ],
+      "literal_mating_contacts": [
+        [
+          "J10.5",
+          "J12.5"
+        ],
+        [
+          "J11.5",
+          "J13.5"
+        ]
+      ],
+      "DRC_directly_between_mating_pads": false
+    },
+    {
+      "net": "SWITCH-1",
+      "ends": [
+        {
+          "kind": "pad",
+          "pad": "R5.1",
+          "uuid": "9ab22eaa-1dfc-4784-89ac-5adaa090476a",
+          "net": "SWITCH-1",
+          "pos_mm": {
+            "x": 183.388,
+            "y": 75.057
+          }
+        },
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "e61a1685-706a-4524-91f3-ad8616ef2259",
+          "net": "SWITCH-1",
+          "pos_mm": {
+            "x": 136.98,
+            "y": 47.458
+          }
+        }
+      ],
+      "literal_mating_contacts": [
+        [
+          "J10.7",
+          "J12.7"
+        ]
+      ],
+      "DRC_directly_between_mating_pads": false
+    },
+    {
+      "net": "SWITCH-2",
+      "ends": [
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "f4842f8e-27d1-4275-b88e-fa07ddaa3928",
+          "net": "SWITCH-2",
+          "pos_mm": {
+            "x": 155.194,
+            "y": 79.6036
+          }
+        },
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "3e9ab9ec-7974-4eb1-82f1-666ef0619bae",
+          "net": "SWITCH-2",
+          "pos_mm": {
+            "x": 136.98,
+            "y": 78.774667
+          }
+        }
+      ],
+      "literal_mating_contacts": [
+        [
+          "J10.3",
+          "J12.3"
+        ]
+      ],
+      "DRC_directly_between_mating_pads": false
+    },
+    {
+      "net": "SWITCH-3",
+      "ends": [
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "c78147b2-885a-4579-abd9-adc549ec2f30",
+          "net": "SWITCH-3",
+          "pos_mm": {
+            "x": 173.863,
+            "y": 95.885
+          }
+        },
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "c8e81b66-6d87-408d-88ec-db10f72ee31e",
+          "net": "SWITCH-3",
+          "pos_mm": {
+            "x": 136.98,
+            "y": 110.091333
+          }
+        }
+      ],
+      "literal_mating_contacts": [
+        [
+          "J11.7",
+          "J13.7"
+        ]
+      ],
+      "DRC_directly_between_mating_pads": false
+    },
+    {
+      "net": "SWITCH-4",
+      "ends": [
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "4dd1b5c4-0a6d-41bf-9582-61f8388dbd3a",
+          "net": "SWITCH-4",
+          "pos_mm": {
+            "x": 135.155,
+            "y": 103.124
+          }
+        },
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "fecf929a-b799-4ec6-adb6-609c8ff8cb81",
+          "net": "SWITCH-4",
+          "pos_mm": {
+            "x": 158.623,
+            "y": 116.459
+          }
+        }
+      ],
+      "literal_mating_contacts": [
+        [
+          "J11.3",
+          "J13.3"
+        ]
+      ],
+      "DRC_directly_between_mating_pads": false
+    },
+    {
+      "net": "LED-1",
+      "ends": [
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "f8afbefd-9091-4eee-891d-f0e81671b914",
+          "net": "LED-1",
+          "pos_mm": {
+            "x": 170.1419,
+            "y": 87.0331
+          }
+        },
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "0b2c688b-7630-4bc6-a72a-4dbed2702a9f",
+          "net": "LED-1",
+          "pos_mm": {
+            "x": 135.636,
+            "y": 67.818
+          }
+        }
+      ],
+      "literal_mating_contacts": [
+        [
+          "J10.4",
+          "J12.4"
+        ]
+      ],
+      "DRC_directly_between_mating_pads": false
+    },
+    {
+      "net": "LED-2",
+      "ends": [
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "6edef858-e2f0-40dc-ae2d-b382dc1981f4",
+          "net": "LED-2",
+          "pos_mm": {
+            "x": 153.543,
+            "y": 80.518
+          }
+        },
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "cadae3ee-5e46-43bc-9a9c-ce5c5700acbc",
+          "net": "LED-2",
+          "pos_mm": {
+            "x": 133.758,
+            "y": 79.756
+          }
+        }
+      ],
+      "literal_mating_contacts": [
+        [
+          "J10.2",
+          "J12.2"
+        ]
+      ],
+      "DRC_directly_between_mating_pads": false
+    },
+    {
+      "net": "LED-3",
+      "ends": [
+        {
+          "kind": "pad",
+          "pad": "SW3.5",
+          "uuid": "bd1f904d-6fd8-4717-afa2-adb5eda290fa",
+          "net": "LED-3",
+          "pos_mm": {
+            "x": 131.38,
+            "y": 107.591333
+          }
+        },
+        {
+          "kind": "pad",
+          "pad": "R29.2",
+          "uuid": "afe78ed7-dc7a-4b36-9a18-66b90b1440e1",
+          "net": "LED-3",
+          "pos_mm": {
+            "x": 164.465,
+            "y": 103.505
+          }
+        }
+      ],
+      "literal_mating_contacts": [
+        [
+          "J11.4",
+          "J13.4"
+        ]
+      ],
+      "DRC_directly_between_mating_pads": false
+    },
+    {
+      "net": "LED-4",
+      "ends": [
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "3ece2d0b-9a1e-44f1-a902-bd95bbda4933",
+          "net": "LED-4",
+          "pos_mm": {
+            "x": 152.654,
+            "y": 97.409
+          }
+        },
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "22d08696-9c66-49b5-8930-31f1aa738c84",
+          "net": "LED-4",
+          "pos_mm": {
+            "x": 139.573,
+            "y": 98.171
+          }
+        }
+      ],
+      "literal_mating_contacts": [
+        [
+          "J11.2",
+          "J13.2"
+        ]
+      ],
+      "DRC_directly_between_mating_pads": false
+    },
+    {
+      "net": "MUTE-1",
+      "ends": [
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "cf382351-8088-4de1-af91-c8b2846150d2",
+          "net": "MUTE-1",
+          "pos_mm": {
+            "x": 114.0222,
+            "y": 87.5792
+          }
+        },
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "ef6ec438-26ed-4fa4-8260-3e214c3ce18e",
+          "net": "MUTE-1",
+          "pos_mm": {
+            "x": 177.9524,
+            "y": 89.662
+          }
+        }
+      ],
+      "literal_mating_contacts": [
+        [
+          "J10.8",
+          "J12.8"
+        ]
+      ],
+      "DRC_directly_between_mating_pads": false
+    },
+    {
+      "net": "MUTE-2",
+      "ends": [
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "2cbe2215-63ba-423b-abe1-c585a5638f8d",
+          "net": "MUTE-2",
+          "pos_mm": {
+            "x": 152.5778,
+            "y": 54.6862
+          }
+        },
+        {
+          "kind": "segment",
+          "pad": null,
+          "uuid": "06f4171e-9cdd-49b1-b0a8-918b725322b6",
+          "net": "MUTE-2",
+          "pos_mm": {
+            "x": 134.266,
+            "y": 85.725
+          }
+        }
+      ],
+      "literal_mating_contacts": [
+        [
+          "J10.1",
+          "J12.1"
+        ]
+      ],
+      "DRC_directly_between_mating_pads": false
+    },
+    {
+      "net": "MUTE-3",
+      "ends": [
+        {
+          "kind": "pad",
+          "pad": "J13.8",
+          "uuid": "b5fee34f-c41a-4941-8deb-ca2647a21198",
+          "net": "MUTE-3",
+          "pos_mm": {
+            "x": 177.9524,
+            "y": 92.202
+          }
+        },
+        {
+          "kind": "pad",
+          "pad": "J11.8",
+          "uuid": "7b9879ad-dc97-4aba-af19-9703cd3c5aef",
+          "net": "MUTE-3",
+          "pos_mm": {
+            "x": 114.0222,
+            "y": 92.202
+          }
+        }
+      ],
+      "literal_mating_contacts": [
+        [
+          "J11.8",
+          "J13.8"
+        ]
+      ],
+      "DRC_directly_between_mating_pads": true
+    },
+    {
+      "net": "MUTE-4",
+      "ends": [
+        {
+          "kind": "pad",
+          "pad": "Q12.3",
+          "uuid": "f86791de-361c-4e50-bbe7-316b7c5d1cf4",
+          "net": "MUTE-4",
+          "pos_mm": {
+            "x": 132.869,
+            "y": 96.499
+          }
+        },
+        {
+          "kind": "pad",
+          "pad": "R38.2",
+          "uuid": "5c5fe77e-80c0-4be2-9e5a-afb630db9c3b",
+          "net": "MUTE-4",
+          "pos_mm": {
+            "x": 156.083,
+            "y": 98.425
+          }
+        }
+      ],
+      "literal_mating_contacts": [
+        [
+          "J11.1",
+          "J13.1"
+        ]
+      ],
+      "DRC_directly_between_mating_pads": false
+    }
+  ],
+  "all_labels_have_literal_mating_contacts": true,
+  "copper_continuity_verified": false,
+  "actual_installed_mating_connection_qualified": false,
+  "source_certified": false,
+  "physical_fidelity": "not_run"
+}
