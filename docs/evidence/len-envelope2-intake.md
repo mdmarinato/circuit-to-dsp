@@ -136,3 +136,27 @@ emulator diagnostic; no source or firmware binary is redistributed.
 The [compile-only receipt](../../database/source-revision-audits/len-envelope2-avr-build-499.json)
 does not certify timer or SPI timing, execution, physical fidelity, or
 whole-circuit DSP. No source catalog qualification changes.
+
+### Exact reconstructed AVR idle peripheral observations (checkpoint 500)
+
+The first CP499 ELF was loaded without editing firmware into simavr v1.8
+at its pinned revision, with 16 MHz clock and 5 V synthetic references,
+both gate pins low, both curve pins high, and fixed synthetic ADC values.
+The [probe](../../scripts/check_len_envelope2_avr_idle.py) refuses mismatched
+ELF and simulator library bytes. Two actual executions gave the same
+trace hash, not a physical acquisition. 1,991 complete idle Timer1 ISR frames
+produced 7,964 SPI bytes, always command word 0x9000 then 0x1000 with two CS
+assertions and LDAC held high until both commands completed. A startup
+pending event at cycle 3,246 preceded the first complete ISR at 7,561.
+
+SPCR 80, SPSR 1, TCCR1A 0, TCCR1B 9 and OCR1A 799 were observed. Thus
+the core configures nominal SPI clock 8 MHz (CPU/2, MSB-first, mode 0)
+rather than the requested 20 MHz. Timer1 compare callback intervals vary
+797–803 simulated cycles, mean exactly 800 cycles; pending-to-ISR latency
+0–100 cycles, idle ISR duration 260 cycles. These are emulator callback
+observations; neither physical SPI clock edges nor active envelope timing
+were measured. Replayed trace mutations of word order and timer compare
+were refused. The [receipt](../../database/source-revision-audits/len-envelope2-avr-idle-500.json)
+preserves the startup event and excludes physical or complete DSP
+qualification. Next: mux-aware control voltages and gate transitions
+against independent integer reference, after binding actual ADC codes.
