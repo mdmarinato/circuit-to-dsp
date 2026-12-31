@@ -1601,13 +1601,27 @@
         }
       ],
       "application": "Four exponential SSI2164 VCAs, fixed levels and CV attenuator controls with author-documented successive CV and output mix normaling.",
-      "observed": "Exact pinned original root and Controls/Power children, same-revision PCB/project, README/BOM/PDF, Git blob and SHA-256 verified. Three sheets, 119 components, 83 nets and 398 declared contacts represented. Strict native schematic and board refuse missing or duplicate unit pins. Four anonymous NPTH and 17 anonymous plated pads. Original DRC exit 5: 124 general violations (123 warnings, one starved-thermal error), 43 unconnected errors, 218 schematic parity warnings including four duplicate footprints, six extra footprints, 108 field and 100 net conflicts. Six original ignored checks, no waiver or repair. No actual gain, normal behavior, SSI2164 model, DSP or physical qualification.",
-      "next_gate": "Verify original source and SSI2164 pin/channel ledger, jack normals, exact CV/audio subdomains and manufacturer model availability, attribute original PCB issues without waiving them.",
+      "observed": "Exact pinned original root and Controls/Power children, same-revision PCB/project, README/BOM/PDF, Git blob and SHA-256 verified. Three sheets, 119 components, 83 nets and 398 declared contacts represented. Strict native schematic and board refuse missing or duplicate unit pins. Four anonymous NPTH and 17 anonymous plated pads. Original DRC exit 5: 124 general violations (123 warnings, one starved-thermal error), 43 unconnected errors, 218 schematic parity warnings including four duplicate footprints, six extra footprints, 108 field and 100 net conflicts. Six original ignored checks, no waiver or repair. No actual gain, normal behavior, SSI2164 model, DSP or physical qualification. Original 16 SSI2164 pins and all 398 source/board numbered identities reconciled within 83 partitions; 91 renamed contacts, 16 duplicate same-net pads, original anonymous and strict refusal retained. DRC 41/43 anchors mapped to opposite outline regions, GND anchors and 4 parity items unresolved; starved thermal J13.24 retained. Exact loaded CV/reference and isolated output diagnostics: 768/768 passive panel, 256 unloaded control voltages (48 conditional out-of-range gains), 12 fixed-temperature reference rows (8 consistent, 4 retained low-corner refusals). Forced-output AC 734/768 and fresh holdout 1466/1536, failures preserved; 57600 simultaneous transient samples passed scoped limit. Conditional nominal-scale output fixture refuses 32/64 control scenarios before sim, 1152 eligible output-only comparisons pass. No actual SSI2164 model or gain, physical jack/copper/package or DSP qualification.",
+      "next_gate": "Obtain exact SSI2164 model or physical measurements, resolve original starved thermal and unbound DRC items, actual reference and control loading, jack normals and unqualified output comparisons. Do not substitute nominal-scale diagnostic or promote this record.",
       "reuse": "Len Popp CC BY 4.0 per pinned README. No original CAD, artwork or model redistributed.",
       "repo_evidence": [
         "docs/evidence/len-vca4-intake.md",
         "database/source-revision-audits/len-vca4-intake-481.json",
-        "database/source-revision-audits/len-vca4-drc-482.json"
+        "database/source-revision-audits/len-vca4-drc-482.json",
+        "database/source-revision-audits/len-vca4-topology-484.json",
+        "database/source-revision-audits/len-vca4-parts-485.json",
+        "database/source-revision-audits/len-vca4-output-normals-486.json",
+        "database/source-revision-audits/len-vca4-output-attribution-487.json",
+        "database/source-revision-audits/len-vca4-cv-panel-488.json",
+        "database/source-revision-audits/len-vca4-cv-amplifiers-489.json",
+        "database/source-revision-audits/len-vca4-reference-loaded-490.json",
+        "database/source-revision-audits/len-vca4-board-partition-491.json",
+        "database/source-revision-audits/len-vca4-drc-attribution-492.json",
+        "database/source-revision-audits/len-vca4-input-passive-493.json",
+        "database/source-revision-audits/len-vca4-package-geometry-494.json",
+        "database/source-revision-audits/len-vca4-output-holdout-495.json",
+        "database/source-revision-audits/len-vca4-output-transient-496.json",
+        "database/source-revision-audits/len-vca4-nominal-boundary-bridge-497.json"
       ]
     }
   ]
