@@ -909,6 +909,47 @@
         "database/source-revision-audits/len-attenuverter-mapping-242.json",
         "database/source-revision-audits/len-attenuverter-minimax-host-243.json"
       ]
+    },
+    {
+      "id": "len-popp-bus-driver",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Bus Driver",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Bus-Driver/Bus-Driver.kicad_sch",
+          "sha256": "83cca1fde643c69bf97a952a67bd6b9100f731458a2dda57c93ecabe42322cfe",
+          "selector": "Original single-sheet schematic"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Bus-Driver/Bus-Driver.kicad_pcb",
+          "sha256": "cbb83abba36eb84be3dfdd10cc7e07ac24a1731816c5752ba547eebf224d9879",
+          "selector": "Original same-revision board"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Bus-Driver/Bus-Driver.kicad_pro",
+          "sha256": "be150dc3cf3e2886a9e62ef6e7512700f560fed5fda1d6482912da1f93d55962",
+          "selector": "Original pinned project configuration"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Bus-Driver/README.md",
+          "sha256": "4663d3c91e2208aac41bf6e3ecc5a1a4d0456550d95360719f142136170dbad2",
+          "selector": "Author module notes and CC BY 4.0 license"
+        }
+      ],
+      "application": "Four independently buffered CV/gate outputs, front jacks and switch-isolated Eurorack bus; no mono substitute.",
+      "observed": "Exact original single-sheet source exported without diagnostic: 24 components, 22 nets, 84/84 declared unit contacts, pinless excluded A1; board 84 numbered pad identities across 23 electrical refs, padless G2/G4. Literal seven contact labels differ across five unchanged connectivity partitions; partition equality only, not full literal or copper equality. Original exact DRC exit 5: 67 general warnings, 9 unconnected errors, 32 parity warnings (2 extra footprints, 23 field mismatch, 7 net conflict). No source/whole-device or physical certification.",
+      "next_gate": "Complete literal contact ledger, verify four independent post-resistor TL074 feedback paths, jack normal and DPDT contacts, mating connector order, and explicit bus disconnect; preserve observed DRC and label differences.",
+      "reuse": "Len Popp CC BY 4.0 per pinned module README. No original CAD or artwork redistributed.",
+      "repo_evidence": [
+        "docs/len-bus-driver-source-audit.md",
+        "database/source-revision-audits/len-bus-driver-intake-244.json",
+        "database/source-revision-audits/len-bus-driver-drc-244.json"
+      ]
     }
   ]
 }

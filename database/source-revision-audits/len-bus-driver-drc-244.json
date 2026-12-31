@@ -1,0 +1,84 @@
+{
+  "scope": "original_board_DRC_diagnostic_only",
+  "kicad_version": "10.0.8",
+  "exit_code": 5,
+  "groups": {
+    "violations": {
+      "count": 67,
+      "types": [
+        {
+          "type": "lib_footprint_issues",
+          "severity": "warning",
+          "count": 25
+        },
+        {
+          "type": "silk_edge_clearance",
+          "severity": "warning",
+          "count": 42
+        }
+      ]
+    },
+    "unconnected_items": {
+      "count": 9,
+      "types": [
+        {
+          "type": "unconnected_items",
+          "severity": "error",
+          "count": 9
+        }
+      ]
+    },
+    "schematic_parity": {
+      "count": 32,
+      "types": [
+        {
+          "type": "extra_footprint",
+          "severity": "warning",
+          "count": 2
+        },
+        {
+          "type": "footprint_symbol_field_mismatch",
+          "severity": "warning",
+          "count": 23
+        },
+        {
+          "type": "net_conflict",
+          "severity": "warning",
+          "count": 7
+        }
+      ]
+    }
+  },
+  "ignored_checks": [
+    "footprint_filters_mismatch",
+    "missing_courtyard",
+    "npth_inside_courtyard",
+    "pth_inside_courtyard",
+    "track_not_centered_on_via",
+    "tuning_profile_track_geometries"
+  ],
+  "unconnected_reported_same_net_labels": [
+    "BUS-CV",
+    "BUS-GATE",
+    "GND",
+    "IN-CV",
+    "IN-GATE",
+    "OUT-CV-BUS",
+    "OUT-CV-FRONT",
+    "OUT-GATE-BUS",
+    "OUT-GATE-FRONT"
+  ],
+  "physical_fidelity": "not_run",
+  "copper_certified": false,
+  "source_sha256": {
+    "Bus-Driver.kicad_sch": "83cca1fde643c69bf97a952a67bd6b9100f731458a2dda57c93ecabe42322cfe",
+    "Bus-Driver.kicad_pcb": "cbb83abba36eb84be3dfdd10cc7e07ac24a1731816c5752ba547eebf224d9879",
+    "Bus-Driver.kicad_pro": "be150dc3cf3e2886a9e62ef6e7512700f560fed5fda1d6482912da1f93d55962"
+  },
+  "native_dependencies": {
+    "scope": "literal_native_sheet_dependencies_only",
+    "reachable_file_count": 1,
+    "declared_sheet_instances": 1,
+    "source_certified": false
+  }
+}
