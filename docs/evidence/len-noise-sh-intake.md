@@ -46,3 +46,26 @@ The sole pinless declaration is the original Delptronics MCS board H1.
 [Receipt](../../database/source-revision-audits/len-noise-sh-literal-pins-534.json).
 No wire graph or external PCB connectivity is assumed from geometric
 coincidence. No author library replacement or source mutation.
+
+## Literal legacy wire partitions (checkpoint 535)
+
+[Diagnostic](../../scripts/check_len_noise_sh_wire_graph.py) and
+[receipt](../../database/source-revision-audits/len-noise-sh-wire-graph-535.json)
+retain the unchanged source and version-matched symbol boundary.
+Across the two leaf sheets, 326 axis-aligned segments, 73 explicit
+junctions, 28 global labels, one local label and 17 explicit no-connects
+are read literally. Fifty-five unsplit crossings are not joined.
+Only endpoints, explicit junctions, unambiguous pin/label anchors
+and identical global names (including named power symbols, excluding
+flags) contribute connectivity; local names are sheet scoped.
+All 281 declarations occur in 78 partitions: 61 connected or named,
+17 explicitly no-connected, zero unmarked single-pin or wire-only
+partitions. Both repeated U3 power-pin identities resolve to the
+same graph partitions independently, without forcing a connection.
+The original two differently named but wired-together pairs are
+GND/LED-TRIG-C and +12V/RV-CLOCK-FREQ-1. They are recorded, not renamed
+or inferred by matching similar text. Crossing, T-junction, collinear
+overlap, unsupported bus/hierarchical marker and ambiguous-anchor
+controls exercise the graph rules. This is a literal reconstruction
+diagnostic, not a successful original CAD export, external construction
+set board model, verified physical circuit, or playable DSP.
