@@ -59,14 +59,15 @@ def rename_suffix(lines,output):
     return [token.sub(lambda m:rename.get(m.group(),m.group()),line) for line in lines]
 
 
-def shared_source(case,rate):
+def shared_source(case,rate,mode="ordinary"):
+    if mode not in rates.MODES:raise ValueError("Frozen mapping required.")
     order=1 if case.inductance is None else 2
-    parts={o:split_scalar(feedback.shaped_source(case,o,rate,"ordinary","all"),order) for o in case.outputs}
+    parts={o:split_scalar(feedback.shaped_source(case,o,rate,mode,"all"),order) for o in case.outputs}
     memory,prefix,_,updates,_=parts[case.outputs[0]]
     for mem,pref,_,up,_ in parts.values():
         if mem!=memory or pref!=prefix or up!=updates:
             raise ValueError("Scalar state recurrences are not identical.")
-    lines=[f"// Shared diagnostic physical state {case.name} {rate} Hz ordinary.",
+    lines=[f"// Shared diagnostic physical state {case.name} {rate} Hz {mode}.",
            "fun filter_multi(x:real, setting:real) {",*memory,
            *[f"  mem o_{o}_output_residual;" for o in case.outputs],*prefix]
     residuals=[]

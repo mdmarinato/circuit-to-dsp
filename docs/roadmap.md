@@ -163,7 +163,11 @@ all six separately extended impulses pass under the policy. No previous
 short-horizon or pole-guard refusal is overwritten. The
 [preregistered shared exact-bit policy](evidence/native-shared-bits-policy-preregister-2026-12-31.md)
 requires exact scalar-equivalent shared tuple traces on the same
-measured decks and unchanged refusals.
+measured decks and unchanged refusals. The
+[measured shared exact-bit policy](evidence/native-shared-bits-policy-2026-12-31.md)
+reproduces all 292 scalar lane/stimulus witnesses, preserves every
+scalar disposition and cuts structural FIR work by 32.46% in this
+frame-weighted workload.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
