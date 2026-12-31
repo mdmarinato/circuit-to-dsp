@@ -176,3 +176,20 @@ all 32 observations at 10/20/40/60 kHz are refusals
 (worst 0.5351 dB/20.433°). The doubled-capacitor control
 differs 0.7098 V at 20 Hz. No actual transistor, capacitor
 ESR, physical jack contact, or whole folded transfer is certified.
+
+## Conditional normal and inserted-plug boundary (checkpoint 589)
+
+[Diagnostic](../../scripts/check_len_wavefolder_v1_normals.py)
+and [receipt](../../database/source-revision-audits/len-wavefolder-v1-normals-589.json)
+use the original J5 ground normal, J7 OUT-1 normal and
+same-number documentary header mapping; plugged and
+unplugged are explicit ideal switch states, not measured
+contacts. The source at OUT-1 is imposed with 1 kΩ/10 kΩ
+explicit impedance and the original 100 kΩ return; the
+external input is independently excited. At a fixed 50%
+electrical attenuator fraction all 432 translated TL074/
+passive observations pass, including 270 exact zero
+targets; nonzero phase error is at most 1.181°.
+Grounding the second normal instead of selecting OUT-1
+differs by 97.36 mV. No real fold output, panel mating,
+switch resistance or insertion transient is qualified.
