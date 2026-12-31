@@ -117,3 +117,13 @@ state, four bench loads, and independent terminal/buffer semantics in the manife
 Exact source, simultaneous receipt and actual compiler trace gate before atomic
 publication. Original power-current refusal and bus interaction/threshold/hardware
 limits remain; no default profile, plugin or whole circuit qualification.
+
+## Checkpoint 334
+
+Bounded plain numeric two-input CSV runner (in1=CV, in2=gate AC deviation)
+requires explicit 48 kHz and ±0.1 V, up to 65,536 frames / 8 MiB. All six
+observation columns are named in their exact order, retaining 64 samples of
+latency. Actual compiled trace witness, exact open loaded-zero/closed alias
+relation, file identities and six separate peaks in report; invalid input
+does not publish output. Tests exercise both real compiled open and closed
+profiles. No gate threshold, power or connected bus-device claim.
