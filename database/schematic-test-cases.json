@@ -1012,13 +1012,14 @@
         }
       ],
       "application": "Two DC-coupled three-channel mixers, input/output level pots, original output-normal six-channel coupling and two level indicators.",
-      "observed": "Exact original two-sheet source exported without diagnostic; literal unique contact inventory 82 components, 44 nets, 226/226 contacts. Strict schematic and board classifiers both refuse missing or duplicate declared unit pins; 11 explicit pinless source components include excluded cable, six hardware screw/standoff and four custom mounting holes. Original board also has 20 anonymous pads (16 unassigned plated pot pads and four nonplated mounting holes), not waived. Original DRC exit 5: 89 general warnings, 18 unconnected errors, 114 parity warnings (4 extra footprints, 67 field,43 net). No source/physical/playable certification.",
-      "next_gate": "Review pinless mechanical declaration and exact library/footprint/flags without allowing arbitrary missing pins; preserve anonymous electrical pad and DRC refusals. Verify complete contact ledger before any signal modeling.",
+      "observed": "Exact original two-sheet source exported without diagnostic; literal unique contact inventory 82 components, 44 nets, 226/226 contacts. Strict schematic and board classifiers both refuse missing or duplicate declared unit pins; 11 explicit pinless source components include excluded cable, six hardware screw/standoff and four custom mounting holes. Original board also has 20 anonymous pads (16 unassigned plated pot pads and four nonplated mounting holes), not waived. Original DRC exit 5: 89 general warnings, 18 unconnected errors, 114 parity warnings (4 extra footprints, 67 field,43 net). No source/physical/playable certification. Separate narrow parser recognition for three exact reviewed pinless mechanical library identities requires unique pinless library, literal reference/value/footprint and exact board/BOM exclusion plus empty single unit. Same original replay now passes strict declared schematic coverage (82 components,44 nets,20 cross-sheet nets,226/226 contacts,11 pinless refs). Original PCB still refuses anonymous electrical plated pad; no DRC waiver. Six copied actual XML mutations refused (exclusion, footprint, library pin, net on hardware, unknown identity, duplicate library); no arbitrary pinless acceptance.",
+      "next_gate": "Audit complete original component/contact ledger and all input/output level pot and jack-normal topology, keeping anonymous plated pad and DRC as explicit source blockers. No physical or whole circuit kernel promotion.",
       "reuse": "Len Popp CC BY 4.0 per pinned README; no original CAD or artwork redistributed.",
       "repo_evidence": [
         "docs/len-mixer2-source-audit.md",
         "database/source-revision-audits/len-mixer2-intake-256.json",
-        "database/source-revision-audits/len-mixer2-drc-256.json"
+        "database/source-revision-audits/len-mixer2-drc-256.json",
+        "database/source-revision-audits/len-mixer2-mechanical-257.json"
       ]
     }
   ]

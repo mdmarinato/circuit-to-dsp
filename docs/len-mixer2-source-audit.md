@@ -8,3 +8,9 @@ Original board has 20 anonymous pads: 16 unassigned plated pot pads and four non
 
 - [Literal source intake and strict refusal](../database/source-revision-audits/len-mixer2-intake-256.json)
 - [Original DRC receipt](../database/source-revision-audits/len-mixer2-drc-256.json)
+
+## Checkpoint 257
+
+The original strict schematic refusal is retained in its receipt. Separate narrow parser recognition of three exact reviewed mechanical symbols requires unique pinless library declaration, correct H reference/value/footprint, exact board/BOM exclusion and an empty single unit. It does not assign a net to any of them. Replayed exact original source now yields strict declared contact coverage: 82 components, 44 nets, 20 cross-sheet nets, all 226 declared contacts represented, 11 explicit pinless refs. Same PCB still refuses anonymous electrical pad. Six copied actual XML mutations (removed exclusion, wrong mounting footprint, added library pin, contact on pinless, unknown identity, duplicate library) refused. No arbitrary missing-pin exemption, PCB or source certification.
+
+[Same-original narrow mechanical replay](../database/source-revision-audits/len-mixer2-mechanical-257.json).

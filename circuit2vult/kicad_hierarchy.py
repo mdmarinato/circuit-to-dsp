@@ -11,6 +11,58 @@ from circuit2vult.kicad import parse_kicad_xml
 _LIMIT = 10 * 1024**2
 _SEGMENT = r"(?:[0-9a-f]{8}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})"
 _INSTANCE = re.compile(r"/(?:" + _SEGMENT + r"/)*", re.IGNORECASE)
+# Reviewed exact pinless mechanical identities from Len Popp Mixer2.
+# Values are (instance value, declared footprint or None, exact exclusion).
+_REVIEWED_MECHANICAL = {
+    ("-lmp-synth", "HW_Screw_M3x0.50x6"): ("HW_Screw_M3x0.50x6", None, "exclude_from_board"),
+    ("-lmp-synth", "HW_Standoff_F-F_11mm_M3x0.50"): ("HW_Standoff_F-F_11mm_M3x0.50", None, "exclude_from_board"),
+    ("-lmp-holes", "MountingHole_PCB_M3"): ("MountingHole_M3", "-lmp-holes:MountingHole_PCB_3.2mm_M3", "exclude_from_bom"),
+}
+
+
+def _reviewed_mechanical_libraries(root):
+    """Require unique exact pinless library identity, reference and footprint."""
+    if len(root.findall("libparts")) != 1:
+        return set()
+    result = set()
+    for identity, (_, footprint, _) in _REVIEWED_MECHANICAL.items():
+        matches = [v for v in root.findall("libparts/libpart")
+                   if (v.get("lib"), v.get("part")) == identity]
+        if len(matches) != 1:
+            continue
+        lib = matches[0]
+        fields = lib.findall('fields/field[@name="Footprint"]')
+        value = lib.findall('fields/field[@name="Value"]')
+        refs = lib.findall('fields/field[@name="Reference"]')
+        if (len(fields) == len(value) == len(refs) == 1
+                and (fields[0].text or None) == footprint
+                and value[0].text == identity[1] and refs[0].text == "H"
+                and not lib.findall(".//pin")
+                and all(not list(v) and not v.attrib and not (v.text or "").strip()
+                        for v in lib.findall("pins"))):
+            result.add(identity)
+    return result
+
+
+def _reviewed_mechanical_instance(part, libraries, units, allowed):
+    if len(libraries) != 1:
+        return False
+    identity = (libraries[0].get("lib"), libraries[0].get("part"))
+    if identity not in allowed:
+        return False
+    value, footprint, flag = _REVIEWED_MECHANICAL[identity]
+    flags = [v for v in part.findall("property") if v.get("name") in ("exclude_from_board", "exclude_from_bom")]
+    footprints = part.findall("footprint")
+    values = part.findall("value")
+    return (re.fullmatch(r"H[1-9][0-9]*", part.get("ref", "")) is not None
+            and len(values) == 1 and values[0].text == value
+            and ((footprint is None and not footprints)
+                 or (footprint is not None and len(footprints) == 1 and footprints[0].text == footprint))
+            and len(flags) == 1 and flags[0].attrib == {"name": flag}
+            and not list(flags[0]) and not (flags[0].text or "").strip()
+            and len(part.findall("units")) == len(units) == 1 and units[0].get("name") == "A"
+            and len(units[0]) == 1 and units[0][0].tag == "pins" and not len(units[0][0])
+            and not units[0][0].attrib and not (units[0][0].text or "").strip())
 
 
 def _token(value, label):
@@ -37,7 +89,7 @@ def _sheets(root):
     return paths
 
 
-def _component_binding(part, paths, allow_mounting_hole, allow_excluded_cable):
+def _component_binding(part, paths, allow_mounting_hole, allow_excluded_cable, reviewed_mechanical):
     bindings = part.findall("sheetpath")
     if len(bindings) != 1:
         raise ValueError("Missing or duplicate component sheet binding.")
@@ -71,6 +123,10 @@ def _component_binding(part, paths, allow_mounting_hole, allow_excluded_cable):
             and re.fullmatch(r"A[1-9][0-9]*", part.get("ref", ""))
             and len(part.findall("units")) == len(units) == 1 and units[0].get("name") == "A"
             and len(units[0]) == 1 and units[0][0].tag == "pins" and not len(units[0][0])):
+        return path, set()
+    if _reviewed_mechanical_instance(part, libraries, units, reviewed_mechanical):
+        # A declared pinless hardware/BOM position, never an electrical contact.
+        # The normal net validator still rejects any contact tied to this ref.
         return path, set()
     resolved = set()
     for unit in units:
@@ -106,12 +162,13 @@ def _inspect_hierarchy(data):
         and len(cables[0].findall('fields/field[@name="Footprint"]')) == 1
         and cables[0].findtext('fields/field[@name="Footprint"]') == "-lmp-misc:NoFootprint"
     )
+    reviewed_mechanical = _reviewed_mechanical_libraries(root)
     refs = {}
     for part in parts:
         ref = _token(part.get("ref"), "component reference")
         if ref.casefold() in refs:
             raise ValueError("Ambiguous repeated component reference.")
-        path, pins = _component_binding(part, paths, allow_mounting_hole, allow_excluded_cable)
+        path, pins = _component_binding(part, paths, allow_mounting_hole, allow_excluded_cable, reviewed_mechanical)
         refs[ref.casefold()] = (ref, path, pins)
     codes, used, rows = set(), set(), []
     for net in nets:
