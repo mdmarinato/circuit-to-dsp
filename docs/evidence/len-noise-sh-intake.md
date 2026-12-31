@@ -268,3 +268,27 @@ continue to meet their original predeclared limits. The independent
 acquisition reference differs at most 2.22×10⁻¹⁰ V and off-state
 charge increment at most 1.98×10⁻¹⁶ V. No base dependency was added,
 historical receipts were not overwritten, and no scope was promoted.
+
+## Conditional ICM7556 timing network (checkpoint 547)
+
+[Diagnostic](../../scripts/check_len_noise_sh_timer_rc.py) and
+[receipt](../../database/source-revision-audits/len-noise-sh-timer-rc-547.json).
+The source BOM specifies Renesas/Intersil ICM7556IPDZ. Primary
+[FN2867 rev.10.01, 5 March 2020](https://www.renesas.com/en/document/dst/icm7555-icm7556-datasheet?r=528316)
+was accessible as web-document text/figures: alternate astable
+configuration (Eq. 2/3), separate monostable RC charging to 2/3 supply
+(Fig. 6). Direct exact PDF download returned HTTP 403, so no PDF
+hash or executable device model is asserted; no bypass was attempted.
+The exact source U3 pin pairs, R26 4.7 kΩ/R20 1.5 kΩ/C8 4.7 µF,
+R21 82 kΩ/C9 1 µF, and the conditional RV7 1 MΩ LIN header
+mapping are bound. Both control-voltage pins are explicit no-connects.
+The clock control is separately fixed to 0, 100 kΩ or 1 MΩ
+electrical resistance, not a proven shaft setting. Ideal charge and
+discharge states (1/3↔2/3 supply) and mono charge (0→2/3)
+at forced 11/12 V yield 14/14 native RC crossing intervals compared
+with independent log expressions; maximum relative error 2.40×10⁻⁸.
+Nominal 12 V conditional A charge times span 20.20 ms to 3.278 s,
+A discharge 4.887 ms, and B mono charge 90.086 ms. Doubling R20
+changes the discharge time by 4.887 ms. This does not solve the
+comparator, timer output dynamics, trigger transitions, actual
+discharge transistor, physical device or original whole signal path.
