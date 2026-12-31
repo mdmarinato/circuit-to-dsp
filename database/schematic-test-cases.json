@@ -1137,6 +1137,46 @@
         "database/source-revision-audits/len-audiout-minimax-297.json.gz",
         "database/source-revision-audits/len-audiout-minimax-compiled-298.json"
       ]
+    },
+    {
+      "id": "len-popp-wavefolder-v2",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Simple Wavefolder V2",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder/Wavefolder.kicad_sch",
+          "sha256": "acf4e83332b9876e119ebfc520d006cc06a30022349256e834cad8c3c3dba8cc",
+          "selector": "Exact original V2 single-sheet schematic"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder/Wavefolder.kicad_pcb",
+          "sha256": "7d354fd4662dae915ce54fa84446a5e2cebb66a83f70adea14a0eb4cbdd696ad",
+          "selector": "Same-revision board"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder/Wavefolder.kicad_pro",
+          "sha256": "41208c5fc8fb36375542bfaa61aa42fc3ba1c87cb0e66083c9bec122a539e97e",
+          "selector": "Pinned project configuration"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder/README.md",
+          "sha256": "29981d1abca45deee72673a9c9281aa1d69e29d5ce5ee0fa6947bec0af9322b8",
+          "selector": "Author V2 notes and CC BY 4.0 license"
+        }
+      ],
+      "application": "Two wavefolding channels with author-described channel-1-to-channel-2 normal; fixed topology and nonlinear signal behavior require independent review.",
+      "observed": "Exact pinned KiCad source/board/project/README Git blob identities and SHA-256 verified. One reachable source, 97 placed symbols with no unresolved references; actual CAD netlist 60 components, 43 nets, 172/172 declared unit contacts represented, strict flat inventory agrees; A101 explicitly pinless/excluded from board. Original same-revision PCB comparator refuses 4 anonymous unassigned plated pads on RV1/RV2; retained. Source not certified; no simulation, compiled DSP or physical qualification.",
+      "next_gate": "Run original board DRC, review literal normal and component pins/diodes and independent signal topology without repairing or waiving original pad refusal. Compare actual nonlinear model only when exact part evidence available.",
+      "reuse": "Len Popp CC BY 4.0 per pinned README; no original CAD/artwork redistributed.",
+      "repo_evidence": [
+        "docs/len-wavefolder-source-audit.md",
+        "database/source-revision-audits/len-wavefolder-intake-346.json"
+      ]
     }
   ]
 }

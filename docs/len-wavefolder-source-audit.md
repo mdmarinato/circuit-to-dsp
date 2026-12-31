@@ -1,0 +1,22 @@
+# Len Popp Simple Wavefolder V2 — pinned source review
+
+Original author [Wavefolder V2](https://github.com/Len42/Synth/tree/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Wavefolder)
+identifies CC BY 4.0 and two channels with channel 1 normalled to channel 2.
+Do not conflate this with V1's construction or the linked CGS52/Metalizer designs.
+No native CAD/artwork redistributed.
+
+## Checkpoint 346
+
+Pinned exact root schematic, board, project and author README; all four
+downloaded Git blob SHA-1 identities match the exact previously registered
+repository tree and SHA-256 recorded. Native KiCad export produced one sheet,
+97 placed symbols with no unresolved reference property, 60 components,
+43 nets and 172/172 declared electrical unit contacts represented. A101 is
+explicitly pinless/excluded from board. Strict flat XML inventory agrees.
+Original same-revision PCB comparator refuses four anonymous plated pads
+(two each RV1/RV2); do not infer numbering or waive the refusal. Author's
+reported two-channel and normalled relationship is not yet an independently
+audited topology or DSP claim. No complete source, simulation or hardware
+qualification.
+
+[Actual source intake receipt](../database/source-revision-audits/len-wavefolder-intake-346.json).
