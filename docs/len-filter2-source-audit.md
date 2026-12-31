@@ -225,3 +225,16 @@ holdout passes. All eight short-settle implementation refusals remain.
 Source, harness and population mutations refuse. This is an exact
 source identity gate, not a new signal measurement, dynamic control
 qualification, export activation, or physical claim.
+
+## Checkpoint 370
+
+Actual native original-compiler exact trace witnesses for both frozen
+profiles: two separate basis inputs, independent idle output exactly
+zero, 64-sample summed-wire harness delay, repeat and 4,096-frame dyadic
+two-input response. Witness SHA256
+fe779b16b20418179d681cdbfa5cc4180632f3d2052655e2c2cbbfbeabec18e4.
+An alternate compiler may pass only if its exact generated source/header/
+harness identities and all actual numeric trace hashes match, with its
+compiler identity disclosed separately. Changed source or wrong profile
+refuses. Trace identity is not an analog comparison or startup fidelity
+claim; the short-settle refusals, original model and PCB limitations remain.
