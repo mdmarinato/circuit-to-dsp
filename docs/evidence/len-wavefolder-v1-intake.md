@@ -94,3 +94,24 @@ soldered or closed switch contact evidence. Wrong normal, BJT
 base, first amplifier feedback and output capacitor mutations
 are each refused. The nonlinear transistor path still needs
 actual model or hardware evidence; no fold behavior is invented.
+
+## Exact historical v1 transistor parts and pad geometry (checkpoint 584)
+
+[Diagnostic](../../scripts/check_len_wavefolder_v1_bjt_evidence.py)
+and [receipt](../../database/source-revision-audits/len-wavefolder-v1-bjt-evidence-584.json).
+The original V1 schematic identifies the same four onsemi/Fairchild
+2N3906TAR and four Central Semiconductor 2N3904 PBFREE orderables
+as the separately studied V2. Reuse the exact previously pinned
+manufacturer PDFs, model-search page captures and CP350 receipt,
+not an assumed different manufacturer or die. The v1 source
+links its Central NPN to the onsemi datasheet, retaining that
+documentary manufacturer conflict. All 24 numbered v1 pad
+contacts agree with their exact source/board partition counterparts;
+pin 1 rectangular at (0,0), pins 2/3 circular at (2.54,0)/(5.08,0)
+mm, and the flat-side line are individually verified.
+Prior part-specific model search did not obtain exact packaged
+models; the Central candidate was bare die and deliberately
+unused. This is a historical search observation, not current
+proof that no model exists. Actual assembly orientation and
+real nonlinear device behavior remain unqualified; no model
+substitution, physical claim or folding DSP promotion.
