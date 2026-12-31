@@ -221,7 +221,10 @@ freezes actual raw 64-bit return on the same upstream path and
 keeps historical binary32 outcomes separately. The
 [measured raw binary64 return](evidence/native-binary64-output-2026-12-31.md)
 recovers all four high-amplitude binary32 waveform refusals while
-retaining both separate independent-reference precision refusals.
+retaining both separate independent-reference precision refusals. The
+[preregistered shared raw binary64 and capability audit](evidence/native-shared-binary64-preregister-2026-12-31.md)
+requires exact scalar/shared raw return and actual supported
+precision negotiation from existing owned modules.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
