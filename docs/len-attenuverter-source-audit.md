@@ -274,3 +274,13 @@ leaves the source-only reference available without substitution. Static runtime
 assets are HTTP byte-hash gated. Node actual runtime, VM stale-file/refusal
 recovery, and both HTTP mounts with tamper refusal passed. Real Chromium
 interaction remains a separate gate; no capture, audio playback or physical claim.
+
+## Checkpoint 329
+
+Mandatory actual Chromium gate for the separate Attenuverter numerical page
+at HTTP root, prefixed mount and standalone file (390 and 1,000 px).
+Checks source-only ZIP hash, actual example/selected-file equality, idle-only
+topology, output invalidation and invalid-input recovery, no outbound HTTP
+after loading, no audio context/capture, responsive width and no page errors.
+Fast Studio checks pass locally; the actual Chromium binary is unavailable
+locally, so this new browser gate remains pending a future exact CI run.
