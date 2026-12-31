@@ -20,13 +20,14 @@ from scripts.scoped_capture_plan import load_plan, PLAN_BYTES
 from scripts.scoped_capture_calibration import bind_calibration
 from scripts.scoped_capture_native import digest
 from scripts.scoped_capture_models import resolve_model
+from scripts.scoped_capture_setup import bind_setup
 
 
 def predict(inputs, model):
     return resolve_model(model).predict(inputs, model)
 
 
-def compare(receipt, held_id):
+def compare(receipt, held_id, *, require_frozen_setup=False):
     receipt = Path(receipt)
     require(not receipt.is_symlink(), "Receipt must not be a symlink.")
     ident = identifier(held_id, "held-out ID").casefold()
@@ -51,6 +52,10 @@ def compare(receipt, held_id):
     plan = load_plan(artifact(limits["record"], PLAN_BYTES), adapter)
     require(digest(model) == plan.model_sha256 == original["model_sha256"], "Receipt model differs from plan.")
     require(plan.sha256 == original["limits_sha256"], "Receipt frozen limits differ from plan.")
+    require(not require_frozen_setup or plan.version == 2, "Require frozen setup plan v2.")
+    setup = {"setup_metadata_bound": False, "setup_verified": False}
+    if plan.version == 2:
+        setup = bind_setup(artifact(data["protocol"]["procedure"], PLAN_BYTES), plan, data, pair)
     calibration = data["calibration"]
     calibrated = bind_calibration(artifact(calibration["record"], PLAN_BYTES),
                                    plan, calibration, limits["criteria"])
@@ -72,7 +77,8 @@ def compare(receipt, held_id):
     return {
         "scope": "actual_scoped_native_numeric_only_conditioned_on_operator_declaration",
         "held_out_id": pair["id"], "receipt_sha256": original["receipt_sha256"],
-        "model_schema": adapter.schema, "input_channels": list(adapter.input_channels),
+        "model_schema": adapter.schema, "plan_version": plan.version,
+        "frozen_setup": setup, "input_channels": list(adapter.input_channels),
         "output_channels": list(adapter.output_channels),
         "model_sha256": plan.model_sha256, "limits_sha256": plan.sha256,
         "calibration_sha256": calibrated["calibration_sha256"],
@@ -89,9 +95,10 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("receipt", type=Path)
     p.add_argument("held_out_id")
+    p.add_argument("--require-frozen-setup", action="store_true", help="Refuse legacy plan v1.")
     args = p.parse_args()
     try:
-        result = compare(args.receipt, args.held_out_id)
+        result = compare(args.receipt, args.held_out_id, require_frozen_setup=args.require_frozen_setup)
     except (OSError, ValueError, RecursionError) as exc:
         p.exit(2, f"Comparison refused: {exc}\n")
     print(json.dumps(result, sort_keys=True, allow_nan=False))
