@@ -117,3 +117,19 @@ load cases fail the phase threshold (nine retained refusals, worst
 6.389°). No relaxation of the limit or full audio-band qualification
 is asserted. [Receipt](../../database/source-revision-audits/len-vcf4p-output-525.json).
 No internal SSI2140 waveform, input buffer or physical output claim.
+
+## Input coupling and DC return refusal (checkpoint 526)
+
+The exact schematic connects R1 (100 kΩ) on the source side of C7
+(10 µF); the U2D noninverting pin on the other side has no explicit
+external DC return. The [isolated translated TL074 diagnostic](../../scripts/check_len_vcf4p_input_bias.py)
+retains the literal first-cell passive divider, forces cell-3 output
+to 0 V and leaves Q VCA input loading unmodeled. At −1, 0 and +1 V
+input DC the actual nominal macro operating point settles to about
+−10.464 V at the follower output, refusing the centered-output
+10 mV criterion in all three cases. An explicitly non-source,
+separate 1 MΩ return diagnostic centers the same test to about
+−31.1 µV in all three cases. It is not a source repair or a
+recommendation to silently insert a resistor. Real board leakage,
+input bias, startup history and unknown assembly must be measured;
+the original input buffer is not qualified. [Receipt](../../database/source-revision-audits/len-vcf4p-input-bias-526.json).
