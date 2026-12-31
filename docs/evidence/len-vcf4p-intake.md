@@ -168,3 +168,21 @@ and is refused. [Receipt](../../database/source-revision-audits/len-vcf4p-contro
 No actual thermal, Q port, cutoff, resonance or whole-device
 qualification. Retain the port-range refusals without clipping or
 relabeling the input scenarios.
+
+## Conditional documented fixed-gm cell equations (checkpoint 529)
+
+The primary manufacturer document describes the inverting
+transconductance cell, integrating capacitor and buffered output,
+and gives 160/215/270 µS min/typ/max at zero EXPO control.
+A strictly conditional [equation diagnostic](../../scripts/check_len_vcf4p_ideal_gm.py)
+instantiates those fixed gm values using ideal controlled currents
+and isolated unity buffers, with the exact source 1 nF capacitors,
+passive input/feedback networks and Q output forced to zero.
+It is not a proprietary SSI2140 model or inferred voltage→gm law.
+Actual ngspice complex cell outputs are independently compared
+to a directly assembled nodal matrix at ten frequencies from 20 Hz
+to 60 kHz. All 120 observations agree within 1e−8 absolute complex
+error, worst 8.51e−17. Doubling the second-cell capacitor changes
+a complex output by 0.02395 and is refused. [Receipt](../../database/source-revision-audits/len-vcf4p-ideal-gm-529.json).
+No actual thermal, input loading, Q leakage, overload, response or
+self-oscillation is certified.
