@@ -16,10 +16,11 @@ class ScopedCaptureFrozenPlanTests(TestCase):
             legacy = load_plan(json.dumps(doc).encode(), model)
             self.assertEqual(legacy.version, 1)
             self.assertIsNone(legacy.frozen_artifacts)
-            doc.update(version=2, frozen_artifacts=hashes)
+            doc.update(version=2, frozen_artifacts=hashes, frozen_utc="2026-01-02T00:00:00Z")
             result = load_plan(json.dumps(doc).encode(), model)
             self.assertEqual(result.version, 2)
             self.assertEqual(result.frozen_artifacts, hashes)
+            self.assertEqual(result.frozen_utc, doc["frozen_utc"])
             for changes in ({"version": 1}, {"version": 3}, {"frozen_artifacts": {"as_built_sha256": "a"*64}},
                             {"frozen_artifacts": dict.fromkeys(hashes, "d"*64)},
                             {"frozen_artifacts": {**hashes, "setup_sha256": "z"*64}}):

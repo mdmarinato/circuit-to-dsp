@@ -7,6 +7,7 @@ import re
 
 from scripts.compare_physical_voltage import exact_number, require
 from scripts.check_daw_session_evidence import keys, no_duplicate_keys
+from scripts.check_physical_capture_evidence import instant
 from scripts.scoped_capture_trace import RATE, MAX_ROWS
 from scripts.scoped_capture_score import ScoreWindow
 from scripts.scoped_capture_attenuverter import OUTPUT_HEADER
@@ -31,6 +32,7 @@ class CapturePlan:
     model: object = ATTENUVERTER
     version: int = 1
     frozen_artifacts: dict | None = None
+    frozen_utc: str | None = None
 
 
 def decimal(value):
@@ -67,11 +69,12 @@ def load_plan(raw, model=ATTENUVERTER):
     fields = {"version", "kind", "model_sha256", "sample_rate_hz", "frames",
               "input_channels", "output_channels", "voltage_semantics", "window", "criteria"}
     if data["version"] == 2:
-        fields.add("frozen_artifacts")
+        fields.update(("frozen_artifacts", "frozen_utc"))
     keys(data, fields, "capture plan")
     require(data["kind"] == model.plan_kind, "Unexpected capture plan schema or kind.")
     frozen = data.get("frozen_artifacts")
     if data["version"] == 2:
+        instant(data["frozen_utc"], "capture plan freeze time")
         keys(frozen, {"as_built_sha256", "calibration_sha256", "setup_sha256"}, "frozen artifacts")
         require(all(isinstance(v, str) and re.fullmatch("[a-f0-9]{64}", v) for v in frozen.values()) and
                 len(set(frozen.values())) == 3, "Require distinct exact frozen artifact hashes.")
@@ -97,7 +100,7 @@ def load_plan(raw, model=ATTENUVERTER):
     values = criteria_values(data["criteria"], model)
     return CapturePlan(model_sha, frames, window, data["criteria"], values[CLOCK],
                        dict(zip(model.output_channels, (values[k] for k in voltage_names(model)))),
-                       digest(raw), model, data["version"], frozen)
+                       digest(raw), model, data["version"], frozen, data.get("frozen_utc"))
 
 
 def bind_criteria(plan, criteria, uncertainties):
