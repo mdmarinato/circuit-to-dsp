@@ -228,3 +228,23 @@ millisecond tolerance. The wrong unscaled knob oracle differs.
 This is actual original firmware behavior under synthetic
 emulator pin drives, not physical CV scaling or analog DAC
 qualification.
+
+## Original firmware pins, DAC outputs and analog lane topology (checkpoint 573)
+
+[Diagnostic](../../scripts/check_len_digilfo_analog_topology.py)
+and [receipt](../../database/source-revision-audits/len-digilfo-analog-topology-573.json)
+bind 35 exact source partition witnesses. The original compiled
+firmware's pin CS1, CS2, LDAC map to source U2.15, U2.16 and
+U2.14 respectively; MOSI/SCLK and the actual source MCP4822
+dual/MCP4821 single pins are wired explicitly. The source BOM's
+actual MCP4822-E/P, MCP4821-E/P, TL074BCN and ST regulator
+identities are retained. The DAC lanes are U3.8 (VA)→U5.14,
+U3.6 (VB)→U5.7, U4.8 (Vout)→U5.8. Each original lane has
+47 kΩ/3.3 nF input filter, non-inverting 30 kΩ feedback and
+20 kΩ reference resistor, and 1 kΩ series output. U5A's
+reference divider is literal 10 kΩ and 20 kΩ from +5V/GND.
+The same-number, same-name J10/J11 header mapping conditionally
+takes these lanes to panel J6/J7/J8, not an independently
+proven physical mating/assembly. ADC0/ADC1 and range/wave
+source partition identities are also exact. No DAC voltage,
+actual 5 V rail, output transfer or physical claim yet.
