@@ -54,7 +54,10 @@ representation floors are below the absolute limit, requiring
 separate arithmetic attribution before any product admission. The [FIR precision attribution](evidence/native-host-precision-attribution-2026-12-31.md)
 replays all fifteen native observations; widened FIR accumulation
 recovers one case while nine refusals remain, with separate
-actual-kernel-only projections.
+actual-kernel-only projections. The [physical-state precision study](evidence/native-physical-state-precision-2026-12-31.md)
+compares compensated and ordered two-word native scalar kernels:
+13/15 each qualify, and the ordered form recovers all waveform
+checks while two inductor frequency refusals remain.
 
 The [R/C/V/G MNA checkpoint](evidence/experimental-linear-mna-2026-12-30.md)
 fixes independent voltage-source constraints and verifies an authored

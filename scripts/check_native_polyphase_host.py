@@ -223,8 +223,8 @@ def wire_witness(case, factor, *, executable=native_executable):
             "prior_js_wire_difference": poly.peak(wire, previous), "wire_sha256": direct.trace_hash(wire)}
 
 
-def state_witness(case, output, factor, mode, *, executable=native_executable):
-    source = rates.diagnostic_source(case, output, factor * direct.BASE_RATE, mode)
+def state_witness(case, output, factor, mode, *, executable=native_executable, source_function=rates.diagnostic_source):
+    source = source_function(case, output, factor * direct.BASE_RATE, mode)
     values = direct.series_nonimpulse_stimulus()
     blocks = direct.partition(len(values))
     with executable(source, factor * direct.BASE_RATE) as (exe, identity):
