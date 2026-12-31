@@ -75,3 +75,17 @@ packaged part; no substitution. [onsemi model index](https://www.onsemi.com/desi
 did not yield an exact downloadable model in this attempt. Absence of a
 model is not proven. No invented BJT model, no original vendor PDF/model
 redistributed; original anonymous-pad/DRC and whole circuit refusals remain.
+
+## Checkpoint 351
+
+Exact isolated non-inverting input amplifier U1B/U1C: 100 kΩ negative
+divider and 18 kΩ feedback, original 499 kΩ/100 kΩ gain input divider.
+Original official TL074 macro execution refused, exact previously reviewed
+linear-POLY algebraic translation used separately. Fixed ideal rail and
+explicit output bench loads, **not** actual BJT base loading. 48 cases ×
+7 frequencies ×2 observation nodes = 672 actual AC observations. Ideal
+control independently matches 1.18 closed-loop gain within 1.60e-8 V.
+All 336 wiper observations meet 0.001 dB/0.05-degree gate; base-drive
+observation only 144/336, with 192 failures retained, max error 0.000374805 dB
+and 0.797439 degrees over the unchanged ideal criterion. No folded output,
+actual transistor model, whole circuit or physical qualification.
