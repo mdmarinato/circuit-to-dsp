@@ -183,3 +183,13 @@ polyphase and separately compiled Vult JavaScript, compared against the new
 fixed browser-compatible runtime for all 32 conditions. Across all six
 observations and 512 dyadic independent input frames, difference stays below
 1e-12 V. This qualifies implementation agreement, not new analog or hardware.
+
+## Checkpoint 341
+
+Actual browser-compatible fixed JS runtime evaluated at new disjoint 1,130/17,930
+Hz and 2,570/15,170 Hz simultaneous tones, compared to independently measured
+nominal translated TL074 AC. All 160 active and 608 idle observations for
+32 exact fixed profiles meet original gates (max 0.000153928 dB / 0.00224711
+degrees, idle 1.51225e-14 V/unit). Actual source and JS identities, exact repeat,
+block continuity and fixed terminal relation retained. Node numerical execution,
+not live browser audio, power, gate threshold or hardware qualification.
