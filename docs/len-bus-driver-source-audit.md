@@ -74,3 +74,14 @@ Exact original MBR150RLG and [manufacturer MBR150/D June 2025 Rev. 9](https://ww
 Actual simultaneous independent synthetic AC multitone through 48 kHz causal 8x host, three disjoint tones per input, all 32 fixed configurations. Each implementation passes all 240 active and 912 idle spectral comparisons under both absolute and wire-relative criteria; max absolute 0.000269 dB / 0.002069 degrees, idle peak 2.22e-9 V/unit. Joint versus isolated sum and JS partition differences zero for these test inputs, native reset and bus-terminal relation exact, JS/native peak 1.74e-8 V (not exact bits), final 64 samples below 1.31e-49 V. This is AC signal superposition, not a gate threshold, dynamic switch, rail behavior or hardware result.
 
 [Simultaneous multitone host receipt](../database/source-revision-audits/len-bus-driver-nonimpulse-255.json).
+
+## Checkpoint 330
+
+Freeze all 32 exact source-derived fixed rail, two input normal states, switch
+states and source-impedance configurations, with original source, generated
+code and host identities from CP251 and CP255. Verify every prior basis
+gate and simultaneous observation (240 active / 912 idle, both absolute and
+wire-relative JS/native) against their pinned receipts, separately retain the
+CP254 actual power refusal and open-bus/interaction limitations. Six outputs
+are observations, not six independent real drivers. No new execution, actual
+power, original vendor model, dynamic switch or physical qualification.
