@@ -133,6 +133,10 @@ if __name__ == "__main__":
                             origin + "/scoped-bus-driver.html", origin + "/circuit2vult/scoped-bus-driver.html",
                             (ROOT / "web/scoped-bus-driver.html").as_uri()],
                            cwd=ROOT, check=True, timeout=180)
+            subprocess.run(["node", ROOT / "scripts/check_ideal_loaded_blend_browser.cjs",
+                            origin + "/ideal-loaded-blend.html", origin + "/circuit2vult/ideal-loaded-blend.html",
+                            (ROOT / "web/ideal-loaded-blend.html").as_uri()],
+                           cwd=ROOT, check=True, timeout=180)
             subprocess.run(["node", ROOT / "scripts/check_source_catalog_browser.cjs",
                             origin + "/source-catalog.html", origin + "/circuit2vult/source-catalog.html",
                             (ROOT / "web/source-catalog.html").as_uri()],

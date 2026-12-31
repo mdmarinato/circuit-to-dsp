@@ -35,3 +35,7 @@ class LoadedBlendProfileTest(TestCase):
         import subprocess
         subprocess.run(["node","--test","tests/test_ideal_loaded_blend_csv.cjs","tests/test_scoped_signal_csv.cjs"],
                        cwd=ROOT,check=True,capture_output=True,timeout=30)
+
+    def test_actual_ui_logic_without_browser_binary(self):
+        import subprocess
+        subprocess.run(["node","--test","tests/test_ideal_loaded_blend_ui.cjs"],cwd=ROOT,check=True,capture_output=True,timeout=30)

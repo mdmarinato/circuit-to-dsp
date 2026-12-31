@@ -79,3 +79,22 @@ Actual HTTP tests at both root and prefixed mount and tamper
 refusal pass for all three references. The new page is not
 yet linked from the catalog pending actual browser interaction
 qualification; neither a complete circuit nor a plugin is claimed.
+
+## Checkpoint 663: UI stale-input qualification and browser gate
+
+[Node UI test](../../tests/test_ideal_loaded_blend_ui.cjs)
+executes the actual page scripts with simulated DOM controls.
+It verifies file/rate authorization, refusal of invalid file
+and electrical position, stale asynchronous file cancellation,
+then fixture recovery. All five profile suite tests pass.
+The [real-browser runner](../../scripts/check_ideal_loaded_blend_browser.cjs)
+is registered in the fast static catalog and full Studio
+checks, covering root, prefixed and offline/file mounts at
+390/1000 px, download parity and invalid-control/file recovery,
+stale file cancellation, no capture/playback request, no
+post-load network requests and no page errors. The local
+Chromium wrapper could not launch: its actual executable
+is absent. This checkpoint therefore does not claim real
+Chromium results; CI must execute this gate before macro
+consolidation. No bypass or alternate unverified browser was
+substituted.
