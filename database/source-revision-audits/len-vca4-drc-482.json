@@ -1,0 +1,138 @@
+{
+  "scope": "original_VCA-4_same_revision_DRC_diagnostic_only",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "result": {
+    "scope": "original_board_DRC_diagnostic_only",
+    "kicad_version": "10.0.8",
+    "exit_code": 5,
+    "groups": {
+      "violations": {
+        "count": 124,
+        "types": [
+          {
+            "type": "lib_footprint_issues",
+            "severity": "warning",
+            "count": 118
+          },
+          {
+            "type": "silk_edge_clearance",
+            "severity": "warning",
+            "count": 5
+          },
+          {
+            "type": "starved_thermal",
+            "severity": "error",
+            "count": 1
+          }
+        ]
+      },
+      "unconnected_items": {
+        "count": 43,
+        "types": [
+          {
+            "type": "unconnected_items",
+            "severity": "error",
+            "count": 43
+          }
+        ]
+      },
+      "schematic_parity": {
+        "count": 218,
+        "types": [
+          {
+            "type": "duplicate_footprints",
+            "severity": "warning",
+            "count": 4
+          },
+          {
+            "type": "extra_footprint",
+            "severity": "warning",
+            "count": 6
+          },
+          {
+            "type": "footprint_symbol_field_mismatch",
+            "severity": "warning",
+            "count": 108
+          },
+          {
+            "type": "net_conflict",
+            "severity": "warning",
+            "count": 100
+          }
+        ]
+      }
+    },
+    "ignored_checks": [
+      "footprint_filters_mismatch",
+      "missing_courtyard",
+      "npth_inside_courtyard",
+      "pth_inside_courtyard",
+      "track_not_centered_on_via",
+      "tuning_profile_track_geometries"
+    ],
+    "unconnected_reported_same_net_labels": [
+      "+12V",
+      "+12V",
+      "+5VREF",
+      "+5VREF",
+      "-12V",
+      "-12V",
+      "CV-ATTEN-1",
+      "CV-ATTEN-1",
+      "CV-ATTEN-2",
+      "CV-ATTEN-2",
+      "CV-ATTEN-3",
+      "CV-ATTEN-3",
+      "CV-ATTEN-4",
+      "CV-ATTEN-4",
+      "GND",
+      "GND",
+      "IN-1",
+      "IN-1",
+      "IN-2",
+      "IN-2",
+      "IN-3",
+      "IN-3",
+      "IN-4",
+      "IN-4",
+      "LEVEL-1",
+      "LEVEL-1",
+      "LEVEL-2",
+      "LEVEL-2",
+      "LEVEL-3",
+      "LEVEL-3",
+      "LEVEL-4",
+      "LEVEL-4",
+      "OUT-1",
+      "OUT-1-NORMAL",
+      "OUT-2",
+      "OUT-2-NORMAL",
+      "OUT-3",
+      "OUT-3-NORMAL",
+      "OUT-4",
+      "SSI2164-OUT-1",
+      "SSI2164-OUT-2",
+      "SSI2164-OUT-3",
+      "SSI2164-OUT-4"
+    ],
+    "physical_fidelity": "not_run",
+    "copper_certified": false,
+    "source_sha256": {
+      "Controls.kicad_sch": "daf68a922b0ce6ce89a96e1da982666ce3cc570ef125b477421971987d5ef14d",
+      "Power.kicad_sch": "648308a4b614e9fb13058beeb1f1dc27bdb00e8c7f2ad45ebce117609882aa05",
+      "VCA-4.kicad_pcb": "bcab276d3fdc2efb00f967a97e0feb81d43fdcfdecca5e7237634c4bb1b694d3",
+      "VCA-4.kicad_pro": "5270cf34325c5c18429d63c43b924877316ade3ba871751b7beee46ba524ec5e",
+      "VCA-4.kicad_sch": "62b02db726b7c0c7da07037cd2b2e10de2d40ca3b84ac0da8a06b52ce9b1d241"
+    },
+    "native_dependencies": {
+      "scope": "literal_native_sheet_dependencies_only",
+      "reachable_file_count": 3,
+      "declared_sheet_instances": 3,
+      "source_certified": false
+    }
+  },
+  "source_certified": false,
+  "original_board_comparison_refusal": "Missing or duplicate declared unit pins.",
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}
