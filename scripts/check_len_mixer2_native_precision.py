@@ -34,7 +34,9 @@ def widen(code, preserve_float_literals):
     return result if preserve_float_literals else LITERAL.sub(lambda m: m.group()[:-1], result)
 
 
-def capture(source, n=N):
+def capture(source, n=N, *, variants=VARIANTS):
+    if not variants or not set(variants) <= set(VARIANTS) or len(set(variants)) != len(variants):
+        raise ValueError("Require explicit unique capture variants.")
     with TemporaryDirectory() as tmp:
         work = Path(tmp)
         (work / "Circuit.vult").write_text(source)
@@ -57,7 +59,7 @@ for(int i=0;i<n;i++){Circuit_route(c,''' +
 ''')
         results = {}
         hashes = {}
-        for variant in VARIANTS:
+        for variant in variants:
             generated = raw if variant == "native_float" else {
                 k: widen(v, variant == "wide_float_literals") for k, v in raw.items()}
             for name, content in generated.items():
