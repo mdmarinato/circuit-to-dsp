@@ -32,3 +32,9 @@ Actual isolated parser diagnostics for the exact manufacturer TL074 model: MIF-E
 Four separate internal buffer fits with both inputs patched, split by rail, fixed DPDT state, driver and external source impedance. 16 real translated-vendor basis cases, 1,632 AC observations over nine training and eight disjoint holdout frequencies. All 32 independent active paths pass both order 0/1 (max 0.000533 dB / 0.0000426 degrees) and 1/2 (near reference arithmetic precision). All 64 higher order 2/3 and 3/4 candidates are rank deficient and refused. No refit. All 32 idle and 16 measured bus-switch relationships pass, observed zero residual. Analog fitted signal only, not original model, compiled kernel, dynamic switch, supply or hardware.
 
 [Disjoint fit and refusal receipt](../database/source-revision-audits/len-bus-driver-fit-248.json).
+
+## Checkpoint 249
+
+Frozen both 0/1 and 1/2 fit orders; 64 actual translated-reference basis cases covering all four input masks, switch positions, both rails and both source impedances, eight new disjoint frequencies. 3,072 actual AC observations; each order passes all 80 active and 304 idle port verdicts without refit. 0/1 max 0.000427 dB / 0.0000312 degrees, 1/2 max 1.74e-14 dB / 1.96e-14 degrees. Keep internal bus-buffer outputs distinct from external bus terminals; an open external bus has only the defined bench load. Analog reference fit only, not a compiled or physical circuit.
+
+[Frozen all-mask holdout receipt](../database/source-revision-audits/len-bus-driver-holdout-249.json).
