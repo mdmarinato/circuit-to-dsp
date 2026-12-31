@@ -68,3 +68,9 @@ Frozen complete stable order 3/4 two-output transfer population, no refit; 768 a
 Frozen complete 3/4 finite output fit replay of the complementary 48 fixed input masks, no refit. Actual 2,304 translated-vendor cases, 36,864 AC observations, all 1,728 active and 2,880 idle output verdicts pass (max 0.000165 dB / 0.00656 degrees). Combined with CP266, all 64 fixed input masks, 3,072 cases and 49,152 actual observations at the independent holdout frequencies. Still explicit open detector, no compiled or physical qualification.
 
 [Frozen complementary finite masks receipt](../database/source-revision-audits/len-mixer2-fit-all-masks-267.json).
+
+## Checkpoint 268
+
+Actual joint six-input/two-output Vult JS and C++ signal approximation with two real second-order sections per frozen proper 3/4 path and measured RHP zeros preserved. Six independent basis inputs, 16 compiled configurations, both banks patched, 48 and 384 kHz. Each implementation at 48 kHz passes 360/672 nominal and 576/576 in-range mapped comparisons; 96 outside 40 kHz model coverage refused. At 384 kHz 600/864 nominal and 768/768 mapped pass, 96 outside refused. Max JS/native impulse difference 3.76e-6 V, not bit identity. At 384 kHz maximum nominal gain/phase errors 0.312 dB / 1.455 degrees; preserve nominal-frequency refusals and distinguish mapped response. Not actual causal oversampling, plugin, detector or physical qualification.
+
+[Actual compiled joint signal and preserved refusals](../database/source-revision-audits/len-mixer2-discrete-268.json).
