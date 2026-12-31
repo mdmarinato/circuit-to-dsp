@@ -31,3 +31,12 @@ class ScopedAdderSourceArchiveTests(TestCase):
             with self.assertRaisesRegex(ValueError,"Unknown scoped"):parse_profile(v)
         with patch("scripts.export_scoped_adder.native_executable",side_effect=AssertionError("No compile")):
             self.assertTrue(archive("adder-12-470-5600-100000"))
+
+    def test_per_profile_actual_sustained_evidence_is_not_hardware(self):
+        for p in profiles():
+            e=p["sustained_evidence"]
+            self.assertEqual((e["active_passed"],e["active_total"],e["idle_passed"],e["idle_total"]),(12,12,12,12))
+            self.assertLessEqual(e["max_gain_error_db"],.001)
+            self.assertLessEqual(e["max_phase_error_deg"],.05)
+            self.assertLessEqual(e["max_idle_v_per_unit"],1e-8)
+            self.assertEqual(e["hardware"],"not_run")

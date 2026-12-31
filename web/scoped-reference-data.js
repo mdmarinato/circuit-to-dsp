@@ -26,6 +26,18 @@ globalThis.scopedReferenceDownloads=[
     "plugin_qualified": false,
     "physical_fidelity": "not_run",
     "signal_witness_count": 48,
+    "sustained_evidence": {
+      "scope": "actual_scoped_csv_runner_independent_synthetic_multitone_translated_signal_only",
+      "active_passed": 12,
+      "active_total": 12,
+      "idle_passed": 12,
+      "idle_total": 12,
+      "max_gain_error_db": 0.00046932513948003704,
+      "max_phase_error_deg": 0.024393435571651727,
+      "max_idle_v_per_unit": 4.575166655037599e-09,
+      "receipt_sha256": "af7107f41560252341705c8762791aff23fd24b3189f11532296897376eeb79c",
+      "hardware": "not_run"
+    },
     "portability_receipt_sha256": "699f22abd33b9b62c1645073ea83d60837605e7cdc119e0a83bd54bbf1a8c420"
   },
   {
@@ -54,6 +66,18 @@ globalThis.scopedReferenceDownloads=[
     "plugin_qualified": false,
     "physical_fidelity": "not_run",
     "signal_witness_count": 48,
+    "sustained_evidence": {
+      "scope": "actual_scoped_csv_runner_independent_synthetic_multitone_translated_signal_only",
+      "active_passed": 12,
+      "active_total": 12,
+      "idle_passed": 12,
+      "idle_total": 12,
+      "max_gain_error_db": 0.00046932303174573566,
+      "max_phase_error_deg": 0.024400335982694952,
+      "max_idle_v_per_unit": 4.932804840490534e-09,
+      "receipt_sha256": "af7107f41560252341705c8762791aff23fd24b3189f11532296897376eeb79c",
+      "hardware": "not_run"
+    },
     "portability_receipt_sha256": "699f22abd33b9b62c1645073ea83d60837605e7cdc119e0a83bd54bbf1a8c420"
   },
   {
@@ -82,6 +106,18 @@ globalThis.scopedReferenceDownloads=[
     "plugin_qualified": false,
     "physical_fidelity": "not_run",
     "signal_witness_count": 48,
+    "sustained_evidence": {
+      "scope": "actual_scoped_csv_runner_independent_synthetic_multitone_translated_signal_only",
+      "active_passed": 12,
+      "active_total": 12,
+      "idle_passed": 12,
+      "idle_total": 12,
+      "max_gain_error_db": 0.0004676888011489335,
+      "max_phase_error_deg": 0.024854137624631338,
+      "max_idle_v_per_unit": 3.5684919830282425e-09,
+      "receipt_sha256": "af7107f41560252341705c8762791aff23fd24b3189f11532296897376eeb79c",
+      "hardware": "not_run"
+    },
     "portability_receipt_sha256": "699f22abd33b9b62c1645073ea83d60837605e7cdc119e0a83bd54bbf1a8c420"
   },
   {
@@ -110,6 +146,18 @@ globalThis.scopedReferenceDownloads=[
     "plugin_qualified": false,
     "physical_fidelity": "not_run",
     "signal_witness_count": 48,
+    "sustained_evidence": {
+      "scope": "actual_scoped_csv_runner_independent_synthetic_multitone_translated_signal_only",
+      "active_passed": 12,
+      "active_total": 12,
+      "idle_passed": 12,
+      "idle_total": 12,
+      "max_gain_error_db": 0.0004692588451956941,
+      "max_phase_error_deg": 0.024393312830616017,
+      "max_idle_v_per_unit": 5.038485374252525e-09,
+      "receipt_sha256": "af7107f41560252341705c8762791aff23fd24b3189f11532296897376eeb79c",
+      "hardware": "not_run"
+    },
     "portability_receipt_sha256": "699f22abd33b9b62c1645073ea83d60837605e7cdc119e0a83bd54bbf1a8c420"
   },
   {
@@ -138,6 +186,18 @@ globalThis.scopedReferenceDownloads=[
     "plugin_qualified": false,
     "physical_fidelity": "not_run",
     "signal_witness_count": 48,
+    "sustained_evidence": {
+      "scope": "actual_scoped_csv_runner_independent_synthetic_multitone_translated_signal_only",
+      "active_passed": 12,
+      "active_total": 12,
+      "idle_passed": 12,
+      "idle_total": 12,
+      "max_gain_error_db": 0.00046922579802072506,
+      "max_phase_error_deg": 0.024400536029575825,
+      "max_idle_v_per_unit": 5.714357055626905e-09,
+      "receipt_sha256": "af7107f41560252341705c8762791aff23fd24b3189f11532296897376eeb79c",
+      "hardware": "not_run"
+    },
     "portability_receipt_sha256": "699f22abd33b9b62c1645073ea83d60837605e7cdc119e0a83bd54bbf1a8c420"
   },
   {
@@ -166,6 +226,18 @@ globalThis.scopedReferenceDownloads=[
     "plugin_qualified": false,
     "physical_fidelity": "not_run",
     "signal_witness_count": 48,
+    "sustained_evidence": {
+      "scope": "actual_scoped_csv_runner_independent_synthetic_multitone_translated_signal_only",
+      "active_passed": 12,
+      "active_total": 12,
+      "idle_passed": 12,
+      "idle_total": 12,
+      "max_gain_error_db": 0.00046761707760853465,
+      "max_phase_error_deg": 0.02485428105944103,
+      "max_idle_v_per_unit": 5.643614250235096e-09,
+      "receipt_sha256": "af7107f41560252341705c8762791aff23fd24b3189f11532296897376eeb79c",
+      "hardware": "not_run"
+    },
     "portability_receipt_sha256": "699f22abd33b9b62c1645073ea83d60837605e7cdc119e0a83bd54bbf1a8c420"
   }
 ];

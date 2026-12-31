@@ -7,6 +7,7 @@ import argparse
 from hashlib import sha256
 import io
 import json
+import math
 from pathlib import Path
 import sys
 from zipfile import ZipFile,ZipInfo,ZIP_DEFLATED
@@ -28,6 +29,32 @@ def parse_profile(identifier):
     raise ValueError("Unknown scoped Adder profile.")
 
 
+SUSTAINED_SHA="af7107f41560252341705c8762791aff23fd24b3189f11532296897376eeb79c"
+
+
+def sustained_evidence(rail,boundary,identity):
+    data=(ROOT/"database/source-revision-audits/len-adder-scoped-runner-301.json").read_bytes()
+    if sha256(data).hexdigest()!=SUSTAINED_SHA:raise ValueError("Exact sustained runner receipt differs.")
+    r=json.loads(data)
+    hosts=[v for v in r["hosts"] if v["rail_v"]==rail and tuple(v["boundary"])==tuple(boundary)]
+    if len(hosts)!=1 or hosts[0]["host_identity"]!=identity or r["whole_circuit_DSP_qualified"] is not False:
+        raise ValueError("Sustained reference scope/identity differs.")
+    rows=[v for v in r["observations"] if v["rail_v"]==rail and tuple(v["boundary"])==tuple(boundary)]
+    expected={(d,f,p) for d,fs in enumerate(r["tones_hz"]) for f in fs for p in ("out1","out2")}
+    if len(rows)!=24 or {(v["driver"],v["hz"],v["port"]) for v in rows}!=expected or any(v["pass"] is not True for v in rows):
+        raise ValueError("Incomplete or failed sustained reference observations.")
+    active=[v for v in rows if v["active"]];idle=[v for v in rows if not v["active"]]
+    if len(active)!=12 or len(idle)!=12 or any(v["active"]!=(int(v["port"][-1])-1==v["driver"]//3) for v in rows):
+        raise ValueError("Sustained reference route roles differ.")
+    db=max(v["db"] for v in active);deg=max(v["deg"] for v in active);peak=max(v["idle_v"] for v in idle)
+    if any(not math.isfinite(v) or not 0<=v<=limit for v,limit in ((db,.001),(deg,.05),(peak,1e-8))):
+        raise ValueError("Sustained reference exceeds recorded gates.")
+    return {"scope":"actual_scoped_csv_runner_independent_synthetic_multitone_translated_signal_only",
+            "active_passed":12,"active_total":12,"idle_passed":12,"idle_total":12,
+            "max_gain_error_db":db,"max_phase_error_deg":deg,"max_idle_v_per_unit":peak,
+            "receipt_sha256":SUSTAINED_SHA,"hardware":"not_run"}
+
+
 def metadata(rail,boundary):
     source,host,identity,rows=select(rail,boundary)
     witness,_=portability_profile(rail,boundary)
@@ -40,7 +67,7 @@ def metadata(rail,boundary):
             "scope":"fixed translated-model small-signal reference",
             "source_completeness":"partial","status":"scoped_reference",
             "whole_circuit_DSP_qualified":False,"plugin_qualified":False,"physical_fidelity":"not_run",
-            "signal_witness_count":len(rows),"original_host_identity":identity,
+            "signal_witness_count":len(rows),"sustained_evidence":sustained_evidence(rail,boundary,identity),"original_host_identity":identity,
             "receipt_sha256":RECEIPTS,"portability_receipt_sha256":PORTABILITY_SHA,
             "exact_trace_witness":witness["exact_trace_witness"]}
 

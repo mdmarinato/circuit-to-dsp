@@ -6,7 +6,8 @@ function entries(){
     id:'adder-'+rail+'-'+b.join('-'),rail_v:rail,source_load_ohm:b,inputs:6,outputs:2,
     all_jacks_plugged:true,base_rate_hz:48000,internal_rate_hz:384000,latency_samples:64,
     status:'scoped_reference',source_completeness:'partial',whole_circuit_DSP_qualified:false,
-    plugin_qualified:false,physical_fidelity:'not_run'
+    plugin_qualified:false,physical_fidelity:'not_run',
+    sustained_evidence:{scope:'actual_scoped_csv_runner_independent_synthetic_multitone_translated_signal_only',active_passed:12,active_total:12,idle_passed:12,idle_total:12,max_gain_error_db:.0004,max_phase_error_deg:.02,max_idle_v_per_unit:5e-9,receipt_sha256:'a'.repeat(64),hardware:'not_run'}
   })));
 }
 test('exact six scoped profiles, fixed download and local commands',()=>{
@@ -39,4 +40,9 @@ test('local six-input test CSV bounded and deterministic',()=>{
     values.forEach((v,i)=>{assert.ok(Number.isFinite(v)&&Math.abs(v)<=.025);peaks[i]=Math.max(peaks[i],Math.abs(v));});
   }
   assert.ok(peaks.every(v=>v>.024));
+});
+
+test('missing or failing sustained evidence refuses a profile',()=>{
+  const x=entries();x[0].sustained_evidence.max_gain_error_db=.002;assert.throws(()=>profiles(x));
+  const y=entries();delete y[3].sustained_evidence;assert.throws(()=>profiles(y));
 });

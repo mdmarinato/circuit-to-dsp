@@ -19,8 +19,15 @@
           item.whole_circuit_DSP_qualified!==false || item.plugin_qualified!==false || item.physical_fidelity!=='not_run') {
         throw Error('Unexpected reference scope.');
       }
+      const e=item.sustained_evidence;
+      const bounded=(v,limit)=>typeof v==='number' && Number.isFinite(v) && v>=0 && v<=limit;
+      if (!e || e.scope!=='actual_scoped_csv_runner_independent_synthetic_multitone_translated_signal_only' ||
+          e.active_passed!==12 || e.active_total!==12 || e.idle_passed!==12 || e.idle_total!==12 ||
+          !bounded(e.max_gain_error_db,.001) || !bounded(e.max_phase_error_deg,.05) ||
+          !bounded(e.max_idle_v_per_unit,1e-8) || e.hardware!=='not_run' ||
+          !/^[a-f0-9]{64}$/.test(e.receipt_sha256)) throw Error('Missing exact signal evidence.');
       seen.add(item.id);
-      result.push({id:item.id,rail:expected.rail,b:expected.b.slice()});
+      result.push({id:item.id,rail:expected.rail,b:expected.b.slice(),evidence:e});
     }
     return result;
   }
@@ -45,13 +52,13 @@
   if (typeof window==='undefined') return;
   const byId=id=>document.getElementById(id);
   const selector=byId('scoped-profile'),state=byId('scoped-status'),link=byId('scoped-download');
-  const exportCommand=byId('scoped-export-command'),runCommand=byId('scoped-run-command');
+  const exportCommand=byId('scoped-export-command'),runCommand=byId('scoped-run-command'),evidence=byId('scoped-evidence');
   let items=[];
   function disable(message) {
     selector.disabled=true;
     selector.replaceChildren(new Option('No profile loaded',''));
     link.hidden=true;link.removeAttribute('href');state.textContent=message;
-    exportCommand.textContent='';runCommand.textContent='';
+    exportCommand.textContent='';runCommand.textContent='';evidence.textContent='';
   }
   function update() {
     const item=items.find(v=>v.id===selector.value);
@@ -59,6 +66,11 @@
     const c=commands(item,window.location.protocol==='file:');
     link.href=c.download;link.hidden=false;
     exportCommand.textContent=c.export;runCommand.textContent=c.run;
+    const e=item.evidence;
+    evidence.textContent='Independent six-input synthetic benchmark: '+e.active_passed+'/'+e.active_total+
+      ' active, '+e.idle_passed+'/'+e.idle_total+' idle pass. Maximum gain error '+e.max_gain_error_db.toExponential(3)+
+      ' dB; phase '+e.max_phase_error_deg.toExponential(3)+'°; idle '+e.max_idle_v_per_unit.toExponential(3)+
+      ' V/unit. Translated model only; hardware unmeasured.';
     state.textContent=(window.location.protocol==='file:'?'Offline source archive available. ':'Source archive available. ')+'No executable, capture or physical validation.';
   }
   selector.addEventListener('change',update);
