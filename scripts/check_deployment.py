@@ -35,6 +35,16 @@ def fetch(url, data=None, mime=None):
         raise ValueError(f"{request.get_method()} {url} failed: {error.reason}") from error
 
 
+def check_source_catalog(host):
+    """Verify the exact deployed read-only catalog and local enhancement."""
+    studio = fetch(host + "/")
+    if b'href="source-catalog.html"' not in studio:
+        raise ValueError(f"Source catalog link missing on {host}")
+    for name in ("source-catalog.html", "source-catalog-filter.js"):
+        if fetch(host + "/" + name) != (ROOT / "web" / name).read_bytes():
+            raise ValueError(f"Unexpected source catalog asset {name} on {host}")
+
+
 def check(host):
     version = json.loads((ROOT / "package.json").read_text())["version"]
     if f"<title>Circuit2DSP {version} ·" not in fetch(host + "/").decode():
@@ -42,6 +52,7 @@ def check(host):
     for name in ("music.js", "performance.js", "music-worklet.js", "dsp-core.js", "drawing-editor.js"):
         if fetch(host + "/" + name) != (ROOT / "web" / name).read_bytes():
             raise ValueError(f"Unexpected Studio asset {name} on {host}")
+    check_source_catalog(host)
     audit = json.loads(fetch(host + "/studio/monotron-audit"))
     if "C21 series out 3300p" not in (audit.get("netlist") or "").splitlines():
         raise ValueError("The Monotron reference audit did not recover C21.")
