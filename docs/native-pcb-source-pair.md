@@ -265,3 +265,25 @@ limits. The test does not imply that an arbitrary load is supported;
 even the passing light-load case is a sampled diagnostic. No source or
 device model parameters were altered to rescue these results.
 [Holdout receipt](../database/source-revision-audits/len-buff-mult-loading-197.json).
+
+### Whole-source omission ledger
+
+All 32 schematic positions and all 124 explicit numbered contact identities
+are now in a [source-bound ledger](../database/source-revision-audits/len-buff-mult-scope-198.json).
+The ledger separates contacts of the restricted fitted signal path and
+ideal jack/bias assumptions from the power, package, connector and
+indicator omissions. It accounts for every contact but does not
+certify that all contacts are modeled. The source's manufacturer fields
+identify TL074BCN and Kingbright WP937GYW. The original
+[Kingbright WP937GYW datasheet](https://www.kingbrightusa.com/images/catalog/spec/wp937gyw.pdf)
+shows the two antiparallel junctions: green anode 2/cathode 1 and yellow
+anode 1/cathode 2. Its typical forward voltages at 20 mA and 25°C are
+2.2 V and 2.1 V, both with 2.5 V maximum. No original LED SPICE model
+was verified. The schematic's two LED paths connect between output
+pin 14 and feedback pin 13 of the respective amplifier, with a 1 kΩ
+resistor from feedback to ground. Under an ideal feedback assumption,
+at 0.15 V input the ideal resistor current magnitude is 0.15 mA; the
+20 mA datasheet values cannot establish its actual low-current
+voltage, color intensity or transient behavior. No LED model was
+invented from those numbers. The whole-module DSP gate and physical
+gate remain unqualified.

@@ -1,0 +1,929 @@
+{
+  "scope": "whole_source_population_and_indicator_boundary_only",
+  "source_sha256": "4e309f8501609a8219da2a83215dc03c802bcfd03a97712a8ae7f278aebadd9a",
+  "led_datasheet_sha256": "e76a674b2a250e80b18253ae57cb58bedd2bc67cdc4d8ad1202a2c9678a67c90",
+  "counts": {
+    "components": 32,
+    "nets": 27,
+    "pin_contacts": 124
+  },
+  "components": [
+    {
+      "ref": "A1",
+      "value": "Cable_Eurorack_10",
+      "manufacturer": null,
+      "manufacturer_part": null,
+      "contacts": [],
+      "scope": "external_cable_symbol_excluded_from_board_not_modeled"
+    },
+    {
+      "ref": "C1",
+      "value": "10U",
+      "manufacturer": "Panasonic",
+      "manufacturer_part": "ECE-A1VKS100I",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "+12V",
+          "scope": "decoupling_missing"
+        },
+        {
+          "pin": "2",
+          "net": "GND",
+          "scope": "decoupling_missing"
+        }
+      ]
+    },
+    {
+      "ref": "C2",
+      "value": "10U",
+      "manufacturer": "Panasonic",
+      "manufacturer_part": "ECE-A1VKS100I",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "GND",
+          "scope": "decoupling_missing"
+        },
+        {
+          "pin": "2",
+          "net": "-12V",
+          "scope": "decoupling_missing"
+        }
+      ]
+    },
+    {
+      "ref": "C3",
+      "value": "100N",
+      "manufacturer": "TDK",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "+12V",
+          "scope": "decoupling_missing"
+        },
+        {
+          "pin": "2",
+          "net": "GND",
+          "scope": "decoupling_missing"
+        }
+      ]
+    },
+    {
+      "ref": "C4",
+      "value": "100N",
+      "manufacturer": "TDK",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "GND",
+          "scope": "decoupling_missing"
+        },
+        {
+          "pin": "2",
+          "net": "-12V",
+          "scope": "decoupling_missing"
+        }
+      ]
+    },
+    {
+      "ref": "C5",
+      "value": "100N",
+      "manufacturer": "TDK",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "+12V",
+          "scope": "decoupling_missing"
+        },
+        {
+          "pin": "2",
+          "net": "GND",
+          "scope": "decoupling_missing"
+        }
+      ]
+    },
+    {
+      "ref": "C6",
+      "value": "100N",
+      "manufacturer": "TDK",
+      "manufacturer_part": "FG18X7R1H104KNT06",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "GND",
+          "scope": "decoupling_missing"
+        },
+        {
+          "pin": "2",
+          "net": "-12V",
+          "scope": "decoupling_missing"
+        }
+      ]
+    },
+    {
+      "ref": "D1",
+      "value": "LED_Bidi",
+      "manufacturer": "Kingbright",
+      "manufacturer_part": "WP937GYW",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "LED-1-2",
+          "scope": "indicator_branch_missing"
+        },
+        {
+          "pin": "2",
+          "net": "LED-1-1",
+          "scope": "indicator_branch_missing"
+        }
+      ]
+    },
+    {
+      "ref": "D2",
+      "value": "LED_Bidi",
+      "manufacturer": "Kingbright",
+      "manufacturer_part": "WP937GYW",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "LED-2-2",
+          "scope": "indicator_branch_missing"
+        },
+        {
+          "pin": "2",
+          "net": "LED-2-1",
+          "scope": "indicator_branch_missing"
+        }
+      ]
+    },
+    {
+      "ref": "J1",
+      "value": "WQP-PJ398",
+      "manufacturer": "QingPu / Thonk",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": [
+        {
+          "pin": "S",
+          "net": "GND",
+          "scope": "ideal_jack_contact_in_scope"
+        },
+        {
+          "pin": "T",
+          "net": "IN-1",
+          "scope": "ideal_jack_contact_in_scope"
+        },
+        {
+          "pin": "TN",
+          "net": "GND",
+          "scope": "ideal_jack_contact_in_scope"
+        }
+      ]
+    },
+    {
+      "ref": "J10",
+      "value": "Conn_Back",
+      "manufacturer": null,
+      "manufacturer_part": null,
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "IN-1",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "10",
+          "net": "OUT-2-1",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "11",
+          "net": "OUT-2-2",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "12",
+          "net": "OUT-2-3",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "13",
+          "net": "GND",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "2",
+          "net": "LED-1-1",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "3",
+          "net": "LED-1-2",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "4",
+          "net": "OUT-1-1",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "5",
+          "net": "OUT-1-2",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "6",
+          "net": "OUT-1-3",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "7",
+          "net": "LED-2-1",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "8",
+          "net": "LED-2-2",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "9",
+          "net": "IN-2",
+          "scope": "physical_mating_unverified"
+        }
+      ]
+    },
+    {
+      "ref": "J11",
+      "value": "Conn_Eurorack_10",
+      "manufacturer": "Wurth Elektronik",
+      "manufacturer_part": "61201021621",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "-12V",
+          "scope": "power_connector_missing"
+        },
+        {
+          "pin": "10",
+          "net": "+12V",
+          "scope": "power_connector_missing"
+        },
+        {
+          "pin": "2",
+          "net": "-12V",
+          "scope": "power_connector_missing"
+        },
+        {
+          "pin": "3",
+          "net": "GND",
+          "scope": "power_connector_missing"
+        },
+        {
+          "pin": "4",
+          "net": "GND",
+          "scope": "power_connector_missing"
+        },
+        {
+          "pin": "5",
+          "net": "GND",
+          "scope": "power_connector_missing"
+        },
+        {
+          "pin": "6",
+          "net": "GND",
+          "scope": "power_connector_missing"
+        },
+        {
+          "pin": "7",
+          "net": "GND",
+          "scope": "power_connector_missing"
+        },
+        {
+          "pin": "8",
+          "net": "GND",
+          "scope": "power_connector_missing"
+        },
+        {
+          "pin": "9",
+          "net": "+12V",
+          "scope": "power_connector_missing"
+        }
+      ]
+    },
+    {
+      "ref": "J2",
+      "value": "WQP-PJ398",
+      "manufacturer": "QingPu / Thonk",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": [
+        {
+          "pin": "S",
+          "net": "GND",
+          "scope": "ideal_jack_contact_in_scope"
+        },
+        {
+          "pin": "T",
+          "net": "OUT-1-1",
+          "scope": "ideal_jack_contact_in_scope"
+        },
+        {
+          "pin": "TN",
+          "net": "unconnected-(J2-PadTN)",
+          "scope": "explicit_unconnected"
+        }
+      ]
+    },
+    {
+      "ref": "J3",
+      "value": "WQP-PJ398",
+      "manufacturer": "QingPu / Thonk",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": [
+        {
+          "pin": "S",
+          "net": "GND",
+          "scope": "ideal_jack_contact_in_scope"
+        },
+        {
+          "pin": "T",
+          "net": "OUT-1-2",
+          "scope": "ideal_jack_contact_in_scope"
+        },
+        {
+          "pin": "TN",
+          "net": "unconnected-(J3-PadTN)",
+          "scope": "explicit_unconnected"
+        }
+      ]
+    },
+    {
+      "ref": "J4",
+      "value": "WQP-PJ398",
+      "manufacturer": "QingPu / Thonk",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": [
+        {
+          "pin": "S",
+          "net": "GND",
+          "scope": "ideal_jack_contact_in_scope"
+        },
+        {
+          "pin": "T",
+          "net": "OUT-1-3",
+          "scope": "ideal_jack_contact_in_scope"
+        },
+        {
+          "pin": "TN",
+          "net": "unconnected-(J4-PadTN)",
+          "scope": "explicit_unconnected"
+        }
+      ]
+    },
+    {
+      "ref": "J5",
+      "value": "WQP-PJ398",
+      "manufacturer": "QingPu / Thonk",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": [
+        {
+          "pin": "S",
+          "net": "GND",
+          "scope": "ideal_jack_contact_in_scope"
+        },
+        {
+          "pin": "T",
+          "net": "IN-2",
+          "scope": "ideal_jack_contact_in_scope"
+        },
+        {
+          "pin": "TN",
+          "net": "IN-1",
+          "scope": "ideal_jack_contact_in_scope"
+        }
+      ]
+    },
+    {
+      "ref": "J6",
+      "value": "WQP-PJ398",
+      "manufacturer": "QingPu / Thonk",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": [
+        {
+          "pin": "S",
+          "net": "GND",
+          "scope": "ideal_jack_contact_in_scope"
+        },
+        {
+          "pin": "T",
+          "net": "OUT-2-1",
+          "scope": "ideal_jack_contact_in_scope"
+        },
+        {
+          "pin": "TN",
+          "net": "unconnected-(J6-PadTN)",
+          "scope": "explicit_unconnected"
+        }
+      ]
+    },
+    {
+      "ref": "J7",
+      "value": "WQP-PJ398",
+      "manufacturer": "QingPu / Thonk",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": [
+        {
+          "pin": "S",
+          "net": "GND",
+          "scope": "ideal_jack_contact_in_scope"
+        },
+        {
+          "pin": "T",
+          "net": "OUT-2-2",
+          "scope": "ideal_jack_contact_in_scope"
+        },
+        {
+          "pin": "TN",
+          "net": "unconnected-(J7-PadTN)",
+          "scope": "explicit_unconnected"
+        }
+      ]
+    },
+    {
+      "ref": "J8",
+      "value": "WQP-PJ398",
+      "manufacturer": "QingPu / Thonk",
+      "manufacturer_part": "PJ398SM / WQP518MA",
+      "contacts": [
+        {
+          "pin": "S",
+          "net": "GND",
+          "scope": "ideal_jack_contact_in_scope"
+        },
+        {
+          "pin": "T",
+          "net": "OUT-2-3",
+          "scope": "ideal_jack_contact_in_scope"
+        },
+        {
+          "pin": "TN",
+          "net": "unconnected-(J8-PadTN)",
+          "scope": "explicit_unconnected"
+        }
+      ]
+    },
+    {
+      "ref": "J9",
+      "value": "Conn_Front",
+      "manufacturer": null,
+      "manufacturer_part": null,
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "IN-1",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "10",
+          "net": "OUT-2-1",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "11",
+          "net": "OUT-2-2",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "12",
+          "net": "OUT-2-3",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "13",
+          "net": "GND",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "2",
+          "net": "LED-1-1",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "3",
+          "net": "LED-1-2",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "4",
+          "net": "OUT-1-1",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "5",
+          "net": "OUT-1-2",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "6",
+          "net": "OUT-1-3",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "7",
+          "net": "LED-2-1",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "8",
+          "net": "LED-2-2",
+          "scope": "physical_mating_unverified"
+        },
+        {
+          "pin": "9",
+          "net": "IN-2",
+          "scope": "physical_mating_unverified"
+        }
+      ]
+    },
+    {
+      "ref": "R1",
+      "value": "1M",
+      "manufacturer": "YAGEO",
+      "manufacturer_part": "MFR-12FTE52-1M",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "IN-1",
+          "scope": "ideal_input_bias_in_scope"
+        },
+        {
+          "pin": "2",
+          "net": "GND",
+          "scope": "ideal_input_bias_in_scope"
+        }
+      ]
+    },
+    {
+      "ref": "R10",
+      "value": "270R",
+      "manufacturer": "YAGEO",
+      "manufacturer_part": "MFR-25FRF52-270R",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "Net-(R10-Pad1)",
+          "scope": "fixed_load_fitted_signal_path"
+        },
+        {
+          "pin": "2",
+          "net": "OUT-2-3",
+          "scope": "fixed_load_fitted_signal_path"
+        }
+      ]
+    },
+    {
+      "ref": "R2",
+      "value": "1K",
+      "manufacturer": "Vishay / Dale",
+      "manufacturer_part": "CCF071K00JKE36",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "LED-1-2",
+          "scope": "indicator_branch_missing"
+        },
+        {
+          "pin": "2",
+          "net": "GND",
+          "scope": "indicator_branch_missing"
+        }
+      ]
+    },
+    {
+      "ref": "R3",
+      "value": "270R",
+      "manufacturer": "YAGEO",
+      "manufacturer_part": "MFR-25FRF52-270R",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "Net-(R3-Pad1)",
+          "scope": "fixed_load_fitted_signal_path"
+        },
+        {
+          "pin": "2",
+          "net": "OUT-1-1",
+          "scope": "fixed_load_fitted_signal_path"
+        }
+      ]
+    },
+    {
+      "ref": "R4",
+      "value": "270R",
+      "manufacturer": "YAGEO",
+      "manufacturer_part": "MFR-25FRF52-270R",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "Net-(R4-Pad1)",
+          "scope": "fixed_load_fitted_signal_path"
+        },
+        {
+          "pin": "2",
+          "net": "OUT-1-2",
+          "scope": "fixed_load_fitted_signal_path"
+        }
+      ]
+    },
+    {
+      "ref": "R5",
+      "value": "270R",
+      "manufacturer": "YAGEO",
+      "manufacturer_part": "MFR-25FRF52-270R",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "Net-(R5-Pad1)",
+          "scope": "fixed_load_fitted_signal_path"
+        },
+        {
+          "pin": "2",
+          "net": "OUT-1-3",
+          "scope": "fixed_load_fitted_signal_path"
+        }
+      ]
+    },
+    {
+      "ref": "R6",
+      "value": "1M",
+      "manufacturer": "YAGEO",
+      "manufacturer_part": "MFR-12FTE52-1M",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "IN-2",
+          "scope": "ideal_input_bias_in_scope"
+        },
+        {
+          "pin": "2",
+          "net": "GND",
+          "scope": "ideal_input_bias_in_scope"
+        }
+      ]
+    },
+    {
+      "ref": "R7",
+      "value": "1K",
+      "manufacturer": "Vishay / Dale",
+      "manufacturer_part": "CCF071K00JKE36",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "LED-2-2",
+          "scope": "indicator_branch_missing"
+        },
+        {
+          "pin": "2",
+          "net": "GND",
+          "scope": "indicator_branch_missing"
+        }
+      ]
+    },
+    {
+      "ref": "R8",
+      "value": "270R",
+      "manufacturer": "YAGEO",
+      "manufacturer_part": "MFR-25FRF52-270R",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "Net-(R8-Pad1)",
+          "scope": "fixed_load_fitted_signal_path"
+        },
+        {
+          "pin": "2",
+          "net": "OUT-2-1",
+          "scope": "fixed_load_fitted_signal_path"
+        }
+      ]
+    },
+    {
+      "ref": "R9",
+      "value": "270R",
+      "manufacturer": "YAGEO",
+      "manufacturer_part": "MFR-25FRF52-270R",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "Net-(R9-Pad1)",
+          "scope": "fixed_load_fitted_signal_path"
+        },
+        {
+          "pin": "2",
+          "net": "OUT-2-2",
+          "scope": "fixed_load_fitted_signal_path"
+        }
+      ]
+    },
+    {
+      "ref": "U1",
+      "value": "TL074",
+      "manufacturer": "Texas Instruments",
+      "manufacturer_part": "TL074BCN",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "Net-(R3-Pad1)",
+          "scope": "fitted_signal_path_single_channel_model"
+        },
+        {
+          "pin": "10",
+          "net": "IN-1",
+          "scope": "fitted_signal_path_single_channel_model"
+        },
+        {
+          "pin": "11",
+          "net": "-12V",
+          "scope": "package_power_missing"
+        },
+        {
+          "pin": "12",
+          "net": "IN-1",
+          "scope": "indicator_branch_missing"
+        },
+        {
+          "pin": "13",
+          "net": "LED-1-2",
+          "scope": "indicator_branch_missing"
+        },
+        {
+          "pin": "14",
+          "net": "LED-1-1",
+          "scope": "indicator_branch_missing"
+        },
+        {
+          "pin": "2",
+          "net": "OUT-1-1",
+          "scope": "fitted_signal_path_single_channel_model"
+        },
+        {
+          "pin": "3",
+          "net": "IN-1",
+          "scope": "fitted_signal_path_single_channel_model"
+        },
+        {
+          "pin": "4",
+          "net": "+12V",
+          "scope": "package_power_missing"
+        },
+        {
+          "pin": "5",
+          "net": "IN-1",
+          "scope": "fitted_signal_path_single_channel_model"
+        },
+        {
+          "pin": "6",
+          "net": "OUT-1-2",
+          "scope": "fitted_signal_path_single_channel_model"
+        },
+        {
+          "pin": "7",
+          "net": "Net-(R4-Pad1)",
+          "scope": "fitted_signal_path_single_channel_model"
+        },
+        {
+          "pin": "8",
+          "net": "Net-(R5-Pad1)",
+          "scope": "fitted_signal_path_single_channel_model"
+        },
+        {
+          "pin": "9",
+          "net": "OUT-1-3",
+          "scope": "fitted_signal_path_single_channel_model"
+        }
+      ]
+    },
+    {
+      "ref": "U2",
+      "value": "TL074",
+      "manufacturer": "Texas Instruments",
+      "manufacturer_part": "TL074BCN",
+      "contacts": [
+        {
+          "pin": "1",
+          "net": "Net-(R8-Pad1)",
+          "scope": "fitted_signal_path_single_channel_model"
+        },
+        {
+          "pin": "10",
+          "net": "IN-2",
+          "scope": "fitted_signal_path_single_channel_model"
+        },
+        {
+          "pin": "11",
+          "net": "-12V",
+          "scope": "package_power_missing"
+        },
+        {
+          "pin": "12",
+          "net": "IN-2",
+          "scope": "indicator_branch_missing"
+        },
+        {
+          "pin": "13",
+          "net": "LED-2-2",
+          "scope": "indicator_branch_missing"
+        },
+        {
+          "pin": "14",
+          "net": "LED-2-1",
+          "scope": "indicator_branch_missing"
+        },
+        {
+          "pin": "2",
+          "net": "OUT-2-1",
+          "scope": "fitted_signal_path_single_channel_model"
+        },
+        {
+          "pin": "3",
+          "net": "IN-2",
+          "scope": "fitted_signal_path_single_channel_model"
+        },
+        {
+          "pin": "4",
+          "net": "+12V",
+          "scope": "package_power_missing"
+        },
+        {
+          "pin": "5",
+          "net": "IN-2",
+          "scope": "fitted_signal_path_single_channel_model"
+        },
+        {
+          "pin": "6",
+          "net": "OUT-2-2",
+          "scope": "fitted_signal_path_single_channel_model"
+        },
+        {
+          "pin": "7",
+          "net": "Net-(R9-Pad1)",
+          "scope": "fitted_signal_path_single_channel_model"
+        },
+        {
+          "pin": "8",
+          "net": "Net-(R10-Pad1)",
+          "scope": "fitted_signal_path_single_channel_model"
+        },
+        {
+          "pin": "9",
+          "net": "OUT-2-3",
+          "scope": "fitted_signal_path_single_channel_model"
+        }
+      ]
+    }
+  ],
+  "contact_scope_counts": {
+    "decoupling_missing": 12,
+    "indicator_branch_missing": 14,
+    "ideal_jack_contact_in_scope": 18,
+    "physical_mating_unverified": 26,
+    "power_connector_missing": 10,
+    "explicit_unconnected": 6,
+    "ideal_input_bias_in_scope": 4,
+    "fixed_load_fitted_signal_path": 12,
+    "fitted_signal_path_single_channel_model": 18,
+    "package_power_missing": 4
+  },
+  "indicator_manufacturer_review": {
+    "part": "WP937GYW",
+    "datasheet_url": "https://www.kingbrightusa.com/images/catalog/spec/wp937gyw.pdf",
+    "page_1_reviewed_polarity": {
+      "green": {
+        "anode": 2,
+        "cathode": 1
+      },
+      "yellow": {
+        "anode": 1,
+        "cathode": 2
+      }
+    },
+    "page_2_forward_voltage_at_20mA": {
+      "green_typ_v": 2.2,
+      "yellow_typ_v": 2.1,
+      "both_max_v": 2.5
+    },
+    "ideal_feedback_assumption_only": {
+      "input_abs_v": 0.15,
+      "resistor_ohm": 1000,
+      "ideal_resistor_abs_current_a": 0.00015
+    },
+    "LED_SPICE_model_verified": false,
+    "actual_current_or_light_output_verified": false
+  },
+  "physical_fidelity": "not_run",
+  "whole_circuit_DSP_qualified": false,
+  "source_ledger_complete": true
+}
