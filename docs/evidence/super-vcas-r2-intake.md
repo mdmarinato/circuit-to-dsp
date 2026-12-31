@@ -104,3 +104,27 @@ continued carry produces -1.3235 V and an incorrect 60 kΩ
 routing resistor is also detected. This validates the stated
 routing conditional on the source symbol mapping, not the
 physical switch, native hierarchy suffix, TL074 or V2164 laws.
+
+## Checkpoint 633: exact author-archived control and jack documents
+
+[Diagnostic](../../scripts/check_super_vcas_parts.py) and
+[receipt](../../database/source-revision-audits/super-vcas-parts-633.json)
+bind 20 original BOM identities (four sliders, four rotary
+controls, twelve jacks) to three exact author-archived primary
+part PDFs. The Bourns April 2021 PTA document and its
+[August 2025 manufacturer revision](https://www.bourns.com/docs/product-datasheets/pta.pdf)
+agree on the order-code interpretation: 10 kΩ, B linear,
+20 mm travel, 15 mm lever, single gang, no detent, ±20%
+standard resistance tolerance for this value. The residual
+wording is retained without guessing the actual end resistance
+or physical orientation. The original Hong Yuan mechanical
+drawing shows 280° rotation and wiper pin 2; the 10 kΩ is
+from the BOM, not an electrical taper or tolerance declaration
+in that drawing.
+
+The author-archived WQP drawing's switch contact pair is 2/3,
+whereas the source PDF uses 1/2 and ground 3. This preserves
+the physical remap blocker from the other original module,
+not a claim that the intended mixer is incorrect. Different
+slider taper, rotary nominal resistance, and jack orderable
+controls are refused. Third-party PDFs are not redistributed.
