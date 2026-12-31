@@ -1389,6 +1389,89 @@
         "database/source-revision-audits/len-lfo-analog-parts-443.json",
         "database/source-revision-audits/len-lfo-analog-passive-444.json"
       ]
+    },
+    {
+      "id": "len-popp-envelope2",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Dual Envelope Generator (Envelope2)",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/Envelope2.kicad_sch",
+          "sha256": "1f62fae758fe7c5e9e3817e72b5cdc0f364c0664ea39ed36d3c1ce3a998f69f4",
+          "selector": "Original root schematic"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/Main.kicad_sch",
+          "sha256": "8c4aaa32008268fb1dcd296fdc53c3c52c8c34d57101d75b62db9a44eebd0502",
+          "selector": "Original reachable main child"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/PanelPower.kicad_sch",
+          "sha256": "dce537a3c6b64e52f8b3f2c23a5a7e94a72ced6a866e4b89aaca2d8f9a31889b",
+          "selector": "Original reachable panel/power child"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/Envelope2.kicad_pcb",
+          "sha256": "d6fd87fb2e366363e870dac1ed683bc94b76a6865f2c73fb8a46e60caa5565ec",
+          "selector": "Original same-revision PCB"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/Envelope2.kicad_pro",
+          "sha256": "df5dcda08b019931c20fe3fe8529eef9db6f50add8818b3fb94f6c1a673bb936",
+          "selector": "Original project configuration"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/README.md",
+          "sha256": "6392b9decb1d6902c9ef54380668a7503b39a36e6344d5a9d2f6d426b57c0a3f",
+          "selector": "Author module notes"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/schematic.pdf",
+          "sha256": "dd57edb866b7a2f63525729b18b4b2d6e7b02df356c2545b4055db0397e3b554",
+          "selector": "Author schematic PDF"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/firmware/Envelope2/Envelope2.ino",
+          "sha256": "6fb9dd96f10138083c0dba3d45c89d76eef3e600e6a41bdf9f35d6d73afe727f",
+          "selector": "Original ATmega328P firmware"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/firmware/Envelope2/TimedTask.h",
+          "sha256": "2c8cdcbc4b9fc8d1838c6bd1102ad8083ae23a519b35a0bc3a4ed1d4aaba2b0e",
+          "selector": "Original task header"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/firmware/Envelope2/numtables.h",
+          "sha256": "9903f18bffb1729b932c17d8436925bee0eb8a66576b14c7157d70e239968d70",
+          "selector": "Original precomputed lookup tables"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/firmware/MakeLookupTables/MakeLookupTables.cpp",
+          "sha256": "cacec77a0f79f50927077991fc4da83d82ba6cd988f56e47c914af086e06885e",
+          "selector": "Original table generator"
+        }
+      ],
+      "application": "Dual ADSR firmware-aware envelope source with two gate paths, selectable curve and optional bus normalization; not a guessed analog-only substitute.",
+      "observed": "Exact pinned original native root plus two reachable children, PCB/project, README/BOM/PDF, sketch, both runtime headers and lookup generator verified by Git blob and SHA-256. 69 components, 53 nets and all 228 declared electrical contacts represented in literal XML inventory; strict schematic and board refuse missing or duplicate declared unit pins. Four anonymous NPTH and sixteen anonymous plated pot pads. Original DRC exit 5: 84 general violations (79 warnings and five errors), 19 unconnected errors, 88 schematic parity warnings, six original ignored checks. Sketch requires external SPI/Arduino runtime; original software license notice observed, no AVR compile/emulation or envelope measurement yet.",
+      "next_gate": "Verify literal quantified firmware behavior, original pin and timer boundaries, lookup table generator provenance, then actual firmware-bound tests and source/board scope. Do not turn author timing claims into measured output.",
+      "reuse": "Len Popp CC BY 4.0 per pinned module README and permissive notice in original firmware. No original CAD, firmware, artwork or model redistributed.",
+      "repo_evidence": [
+        "docs/evidence/len-envelope2-intake.md",
+        "database/source-revision-audits/len-envelope2-intake-450.json",
+        "database/source-revision-audits/len-envelope2-drc-451.json"
+      ]
     }
   ]
 }

@@ -3,12 +3,12 @@
 <title>Circuit2DSP · Source case catalog</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2;overflow-wrap:anywhere}*,*::before,*::after{box-sizing:border-box}body{width:100%;max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5;min-width:0}a{color:#8ed7df;overflow-wrap:anywhere;word-break:break-word}#catalog-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;min-width:0;max-width:100%;align-items:end}#catalog-filter p{grid-column:1/-1;margin:.25rem 0}label{display:flex;flex-direction:column;gap:.35rem;margin:0;min-width:0;max-width:100%}input,select,button{font:inherit;color:inherit;background:#243340;border:1px solid #8ba0ad;border-radius:.3rem;padding:.4rem;width:100%;min-width:0;max-width:100%}[hidden]{display:none!important}main,section,details,summary,nav,ul,li,p,h1,h2,h3{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}nav li{flex:0 1 auto;min-width:0;max-width:100%}code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}@media(max-width:600px){body{padding:.85rem}#catalog-filter{grid-template-columns:minmax(0,1fr)}nav ul{gap:.45rem .85rem}}</style></head><body>
 <a href="circuit-studio.html">Circuit library / Studio</a><h1>Registered source case catalog</h1>
-<p id="catalog-totals"><strong>37 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
+<p id="catalog-totals"><strong>38 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
 <p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>
 <nav aria-label="Case status"><ul>
 <li><a href="#known_profile">Known scoped profile: 8</a></li>
 <li><a href="#observed_review">Observed, review required: 9</a></li>
-<li><a href="#observed_blocked">Observed, blocked: 18</a></li>
+<li><a href="#observed_blocked">Observed, blocked: 19</a></li>
 <li><a href="#planned">Planned: 2</a></li>
 </ul></nav>
 <div id="catalog-filter" hidden role="group" aria-label="Filter registered cases">
@@ -481,7 +481,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (18)</h2>
+<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (19)</h2>
 <details id="case-bmc055-vcf" data-state="observed_blocked" data-source="barton"><summary>BMC055 Sallen-Key VCF</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Filter VCF candidate, not the authored ideal Sallen-Key.</p>
@@ -965,6 +965,53 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-lfo-analog-board-442.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-lfo-analog-board-442.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-lfo-analog-parts-443.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-lfo-analog-parts-443.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-lfo-analog-passive-444.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-lfo-analog-passive-444.json</a></li>
+</ul>
+</details>
+<details id="case-len-popp-envelope2" data-state="observed_blocked" data-source="len-popp-synth"><summary>Len Popp Dual Envelope Generator (Envelope2)</summary>
+<p><strong>Registered source:</strong> Len Popp Synth · previously audited passive attenuator</p>
+<p><strong>Scope:</strong> Dual ADSR firmware-aware envelope source with two gate paths, selectable curve and optional bus normalization; not a guessed analog-only substitute.</p>
+<p><strong>Observed evidence:</strong> Exact pinned original native root plus two reachable children, PCB/project, README/BOM/PDF, sketch, both runtime headers and lookup generator verified by Git blob and SHA-256. 69 components, 53 nets and all 228 declared electrical contacts represented in literal XML inventory; strict schematic and board refuse missing or duplicate declared unit pins. Four anonymous NPTH and sixteen anonymous plated pot pads. Original DRC exit 5: 84 general violations (79 warnings and five errors), 19 unconnected errors, 88 schematic parity warnings, six original ignored checks. Sketch requires external SPI/Arduino runtime; original software license notice observed, no AVR compile/emulation or envelope measurement yet.</p>
+<p><strong>Remaining gate:</strong> Verify literal quantified firmware behavior, original pin and timer boundaries, lookup table generator provenance, then actual firmware-bound tests and source/board scope. Do not turn author timing claims into measured output.</p>
+<p><strong>Reuse:</strong> Len Popp CC BY 4.0 per pinned module README and permissive notice in original firmware. No original CAD, firmware, artwork or model redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/Envelope2.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original root schematic</a>
+<br><small>SHA-256 <code>1f62fae758fe7c5e9e3817e72b5cdc0f364c0664ea39ed36d3c1ce3a998f69f4</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/Main.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original reachable main child</a>
+<br><small>SHA-256 <code>8c4aaa32008268fb1dcd296fdc53c3c52c8c34d57101d75b62db9a44eebd0502</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/PanelPower.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original reachable panel/power child</a>
+<br><small>SHA-256 <code>dce537a3c6b64e52f8b3f2c23a5a7e94a72ced6a866e4b89aaca2d8f9a31889b</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/Envelope2.kicad_pcb" rel="noopener noreferrer" target="_blank">cad_project · Original same-revision PCB</a>
+<br><small>SHA-256 <code>d6fd87fb2e366363e870dac1ed683bc94b76a6865f2c73fb8a46e60caa5565ec</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/Envelope2.kicad_pro" rel="noopener noreferrer" target="_blank">cad_project · Original project configuration</a>
+<br><small>SHA-256 <code>df5dcda08b019931c20fe3fe8529eef9db6f50add8818b3fb94f6c1a673bb936</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/README.md" rel="noopener noreferrer" target="_blank">project_page · Author module notes</a>
+<br><small>SHA-256 <code>6392b9decb1d6902c9ef54380668a7503b39a36e6344d5a9d2f6d426b57c0a3f</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/schematic.pdf" rel="noopener noreferrer" target="_blank">pdf · Author schematic PDF</a>
+<br><small>SHA-256 <code>dd57edb866b7a2f63525729b18b4b2d6e7b02df356c2545b4055db0397e3b554</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/firmware/Envelope2/Envelope2.ino" rel="noopener noreferrer" target="_blank">firmware_source · Original ATmega328P firmware</a>
+<br><small>SHA-256 <code>6fb9dd96f10138083c0dba3d45c89d76eef3e600e6a41bdf9f35d6d73afe727f</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/firmware/Envelope2/TimedTask.h" rel="noopener noreferrer" target="_blank">firmware_source · Original task header</a>
+<br><small>SHA-256 <code>2c8cdcbc4b9fc8d1838c6bd1102ad8083ae23a519b35a0bc3a4ed1d4aaba2b0e</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/firmware/Envelope2/numtables.h" rel="noopener noreferrer" target="_blank">firmware_source · Original precomputed lookup tables</a>
+<br><small>SHA-256 <code>9903f18bffb1729b932c17d8436925bee0eb8a66576b14c7157d70e239968d70</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Envelope2/firmware/MakeLookupTables/MakeLookupTables.cpp" rel="noopener noreferrer" target="_blank">firmware_source · Original table generator</a>
+<br><small>SHA-256 <code>cacec77a0f79f50927077991fc4da83d82ba6cd988f56e47c914af086e06885e</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/len-envelope2-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/len-envelope2-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-envelope2-intake-450.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-envelope2-intake-450.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-envelope2-drc-451.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-envelope2-drc-451.json</a></li>
 </ul>
 </details>
 </section>
