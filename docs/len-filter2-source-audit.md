@@ -114,3 +114,16 @@ zero in this isolated AC model, not real hardware crosstalk. Actual
 ganged taper/bridge, op-amp package/loading, supply and hardware
 remain separate. These actual translated-model vectors can support
 independent fitted signal study but are not completed DSP qualification.
+
+## Checkpoint 361
+
+Independent translated finite output fit for 24 exact fixed single-channel
+conditions: nominal ±12 V, gain fraction .25, source 1 kΩ, load 100 kΩ,
+two frequency/Q resistance fractions and HP/BP/LP in both channels.
+18 actual training and 17 disjoint actual holdout frequencies, column
+normalization using training data only, six preselected proper orders.
+Passes by order 2/3, 3/4, 4/5, 5/6, 6/7, 7/8: 0, 4, 12, 24, 12, 0.
+Rank-deficient/unstable and held-out failures retained. Fixed stable 5/6 is
+first universally passing candidate, max 4.96e-7 dB / 7.42e-5 degrees on
+the disjoint grid. Frozen coefficients require a new independent holdout
+and actual compiled/causal tests; no default or physical qualification.
