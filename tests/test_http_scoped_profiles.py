@@ -54,3 +54,11 @@ class HttpScopedProfilesTests(TestCase):
         with patch("scripts.export_scoped_adder_source.archive",side_effect=ValueError("private internal detail")):
             _,b=self.request("/studio/scoped-profiles/adder-12-470-5600-100000/source.zip",503)
             self.assertNotIn(b"private",b)
+
+    def test_page_and_script_at_both_mounts(self):
+        for prefix in ("","/circuit2vult"):
+            _,page=self.request(prefix+"/scoped-adder.html",200)
+            self.assertIn(b"Reference only",page)
+            self.assertIn(b"source-only ZIP",page)
+            _,script=self.request(prefix+"/scoped-adder.js",200)
+            self.assertIn(b"Unexpected reference scope",script)
