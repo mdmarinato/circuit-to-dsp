@@ -1228,6 +1228,58 @@
         "database/source-revision-audits/len-filter2-intake-353.json",
         "database/source-revision-audits/len-filter2-drc-354.json"
       ]
+    },
+    {
+      "id": "len-popp-switches",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Switches Four-channel Muting Module",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Switches/Switches.kicad_sch",
+          "sha256": "bda5689cb1fd3acc739f0c7aae78e7a5d9066f02592d88ae17abc10f79b33447",
+          "selector": "Exact original root"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Switches/Channels34.kicad_sch",
+          "sha256": "3aa3e87927dc0bb1f4d979ba67ab1bd6218ba7a830b8653e2fcf8aa10948b2fa",
+          "selector": "Exact reachable child"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Switches/PanelPower.kicad_sch",
+          "sha256": "c69b67365566e84069895e9da523187fef050d1814f1c9d7d77d9c50274b14d3",
+          "selector": "Exact reachable child"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Switches/Switches.kicad_pcb",
+          "sha256": "719cd065ff49e7f107bd2eb5a228b65ba0fe109c529f828552d5c1807dca227e",
+          "selector": "Same-revision board"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Switches/Switches.kicad_pro",
+          "sha256": "d65a1ba0145fbf6a1a490ba3717ac1b3ea97e42d41db0577194b158f36bb37d6",
+          "selector": "Pinned project"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Switches/README.md",
+          "sha256": "8f705f770e0febfbf271d66e633836de2a2a9ae5d882677ab4fb00b832a445ca",
+          "selector": "Author notes and CC BY 4.0"
+        }
+      ],
+      "application": "Author-described four-channel JFET soft muting, illuminated pushbuttons and normalled inputs; topology and switch behavior pending.",
+      "observed": "Six exact pinned file identities verified against Git tree and SHA-256. Native export three reachable sheets without diagnostic: 109 components, 72 nets, 326/326 unique declared contacts represented. Strict schematic and board comparator refuse missing or duplicate declared unit pins. Eleven literal pinless components, four anonymous non-plated mounting holes; no anonymous plated pads observed. Original board DRC and exact model/control behavior not yet reviewed; no complete-source, DSP or physical qualification.",
+      "next_gate": "Run original board DRC and inspect exact unit/physical mounting declarations, then independently verify normalled jack and soft-switch topology.",
+      "reuse": "Len Popp CC BY 4.0 per pinned README; no original CAD/artwork redistributed.",
+      "repo_evidence": [
+        "docs/len-switches-source-audit.md",
+        "database/source-revision-audits/len-switches-intake-372.json"
+      ]
     }
   ]
 }
