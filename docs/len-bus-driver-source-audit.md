@@ -96,3 +96,14 @@ Alternate compiler admission requires exact generated identities and the
 same actual trace hashes, with its compiler label retained. Original
 compiler captures are not a claim of actual alternate compiler execution.
 No actual power, bus-device interaction, original model or physical claim.
+
+## Checkpoint 332
+
+Actual simultaneous independent bounded two-channel AC-deviation holdout at
+610/19,270 Hz and 1,870/16,430 Hz against independently measured translated
+TL074 AC. Exact 32 fixed profiles, six observations, 768 comparisons: all
+160 active and 608 idle pass original gates, worst 0.000247944 dB /
+0.00279338 degrees, idle 1.36669e-9 V/unit. Native reset and terminal
+alias/open-zero exact; selected compiler witness enforced. No qualification
+of gate thresholds, dynamic switches, power, interaction with actual bus
+devices, original vendor model, or physical hardware.
