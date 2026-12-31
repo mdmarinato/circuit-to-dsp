@@ -155,6 +155,27 @@ class ConverterHandler(BaseHTTPRequestHandler):
         if asset in ("/scoped-adder.js", "/scoped-reference-data.js", "/scoped-adder-kernels.js", "/scoped-adder-runtime.js"):
             self.reply(200, "text/javascript; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
             return
+        # Static scoped Attenuverter inventory and source-only ZIP: fixed paths
+        # and pinned bytes, never a compiler invocation or uploaded source.
+        if asset in ("/scoped-attenuverter.html", "/scoped-attenuverter.js"):
+            mime = "text/html" if asset.endswith(".html") else "text/javascript"
+            self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
+            return
+        attenuverter_assets = {
+            "/scoped-attenuverter-data.js": ("fca9847fb6bb5532e8e0cc8e55f28017bca6f30b68c5007241c7e6bbca2c0c67", "text/javascript; charset=utf-8", None),
+            "/scoped-attenuverter-sources.zip": ("0f06435386b2880e1865f6bfdbf314234209fac83fa25893edef4beabd3346f4", "application/zip", "scoped-attenuverter-sources.zip"),
+        }
+        if asset in attenuverter_assets:
+            expected, mime, filename = attenuverter_assets[asset]
+            try:
+                data = (ROOT / "web" / asset[1:]).read_bytes()
+                if hashlib.sha256(data).hexdigest() != expected:
+                    raise ValueError("Scoped asset differs.")
+            except (OSError, ValueError):
+                self.reply_json(503, {"error": "Scoped reference evidence is unavailable."})
+                return
+            self.reply(200, mime, data, filename)
+            return
         if asset == "/harald-710a.html":
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/harald-710a.html").read_bytes())
             return

@@ -198,3 +198,14 @@ Generate the exact 48-choice offline inventory and a single 48-source ZIP in
 the web package, with archive SHA-256 and size bound to the inventory. The
 mandatory fast Studio check reproduces and verifies both assets from pinned
 receipts. No compiler or executable is needed for the static source download.
+
+## Checkpoint 322
+
+Separate Studio reference page for the 48 fixed conditions, on HTTP root and
+prefixed service mount as well as standalone static files. Explicit selectors
+for rail, J1/J3/J2 and gain resistance fractions show per-choice runner evidence,
+idle-only null gain/phase and the exact trusted local commands. Read-only
+HTTP download routes verify exact static inventory/archive hashes and fail
+closed when bytes differ. No live audio or browser numerical runner yet.
+Node inventory validation and actual HTTP routing/tamper tests pass; real
+browser interaction remains a separate gate.

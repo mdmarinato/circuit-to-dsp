@@ -1,0 +1,72 @@
+/* Read-only fixed signal references. No compiler, audio access or upload. */
+(()=>{
+  'use strict';
+  const archiveHash='0f06435386b2880e1865f6bfdbf314234209fac83fa25893edef4beabd3346f4';
+  const runnerHash='fe3151d2ea3903711e374569e46f818e8f56880ff555ee2577096d3d6efd5752';
+  const allowed=new Map();
+  for(const rail of [12,15])for(const j1 of [false,true])for(const j3 of [false,true])for(const j2 of [false,true])
+    for(const fractions of [[.1,.9],[.5,.5],[.9,.1]]){
+      const mask=[j1,j3,j2],id='attenuverter-'+rail+'-'+mask.map(Number).join('')+'-'+fractions.map(v=>Math.round(v*10)).join('-');
+      let active=0;
+      for(const driver of [0,1]){
+        const u1=j1&&driver===0,u2=j3?driver===1:u1;
+        active+=2*(Number(u1)+Number(u2||(u1&&!j2)));
+      }
+      allowed.set(id,{rail,mask,fractions,active});
+    }
+  const bounded=(v,limit)=>typeof v==='number'&&Number.isFinite(v)&&v>=0&&v<=limit;
+  function validate(data){
+    if(!data||data.archive_contains_executable!==false||data.source_archive_sha256!==archiveHash||data.source_archive_bytes!==48168||
+       !Array.isArray(data.profiles)||data.profiles.length!==48)throw Error('Exact inventory unavailable.');
+    const items=new Map();
+    for(const v of data.profiles){
+      const exp=allowed.get(v?.id),e=v?.sustained_evidence;
+      if(!exp||items.has(v.id)||v.rail_v!==exp.rail||
+         JSON.stringify(v.jack_mask_J1_J3_J2)!==JSON.stringify(exp.mask)||
+         JSON.stringify(v.gain_resistance_fractions)!==JSON.stringify(exp.fractions)||
+         JSON.stringify(v.external_output_load_ohm)!==JSON.stringify([exp.mask[2]?100000:null,100000])||
+         v.inputs!==2||v.outputs!==2||v.base_rate_hz!==48000||v.internal_rate_hz!==384000||v.latency_samples!==64||
+         v.mapping!=='minimax_20k_8x'||v.source_completeness!=='partial'||v.AC_deviation_only!==true||
+         v.DC_offset_qualified!==false||v.whole_circuit_DSP_qualified!==false||v.actual_reference_qualified!==false||
+         v.plugin_qualified!==false||v.physical_fidelity!=='not_run'||!e||e.receipt_sha256!==runnerHash||
+         e.active_passed!==exp.active||e.active_total!==exp.active||e.idle_passed!==8-exp.active||e.idle_total!==8-exp.active||
+         (exp.active===0?(e.max_gain_error_db!==null||e.max_phase_error_deg!==null):
+            !(bounded(e.max_gain_error_db,.001)&&bounded(e.max_phase_error_deg,.05)))||
+         (exp.active===8?e.max_idle_v_per_unit!==null:!bounded(e.max_idle_v_per_unit,1e-8)))throw Error('Unexpected fixed reference scope.');
+      items.set(v.id,{...exp,id:v.id,evidence:e});
+    }
+    return items;
+  }
+  function commands(id){
+    const v=allowed.get(id);if(!v)throw Error('Unknown fixed choice.');
+    const args=' --rail '+v.rail+' --jacks '+v.mask.map(Number).join(' ')+' --gain-fractions '+v.fractions.join(' ');
+    return {export:'python scripts/export_scoped_attenuverter.py'+args+' --out build/attenuverter-reference',
+            run:'python scripts/run_scoped_attenuverter.py'+args+' --rate 48000 --input build/input.csv --out build/attenuverter-run'};
+  }
+  if(typeof module!=='undefined'&&module.exports)module.exports={validate,commands};
+  if(typeof window==='undefined')return;
+  const byId=id=>document.getElementById(id),ids=['atten-rail','atten-j1','atten-j3','atten-j2','atten-fractions'];
+  const selectors=ids.map(byId),status=byId('atten-status'),evidence=byId('atten-evidence'),link=byId('atten-download');
+  let items;
+  function disable(){
+    selectors.forEach(v=>v.disabled=true);status.textContent='Fixed reference unavailable. No substitute was selected.';
+    evidence.textContent='';link.hidden=true;link.removeAttribute('href');
+    byId('atten-export').textContent='';byId('atten-run').textContent='';
+  }
+  function update(){
+    const [rail,j1,j3,j2,fractions]=selectors.map(v=>v.value);
+    const id='attenuverter-'+rail+'-'+j1+j3+j2+'-'+fractions,item=items.get(id);
+    if(!item){disable();return;}
+    const e=item.evidence,c=commands(id);
+    status.textContent=item.id+' · fixed AC-deviation signal reference';
+    evidence.textContent=e.active_passed+'/'+e.active_total+' active, '+e.idle_passed+'/'+e.idle_total+' idle pass. '+
+      (e.active_total?'Maximum active gain '+e.max_gain_error_db.toExponential(3)+' dB; phase '+e.max_phase_error_deg.toExponential(3)+'°. ':'Idle-only: no measured active gain or phase. ')+
+      (e.idle_total?'Maximum idle '+e.max_idle_v_per_unit.toExponential(3)+' V/unit. ':'')+' Hardware unmeasured.';
+    byId('atten-export').textContent=c.export;byId('atten-run').textContent=c.run;
+    link.href='scoped-attenuverter-sources.zip';link.hidden=false;
+  }
+  try{
+    items=validate(globalThis.scopedAttenuverterDownloads);
+    selectors.forEach(v=>{v.disabled=false;v.addEventListener('change',update);});update();
+  }catch(error){disable();}
+})();
