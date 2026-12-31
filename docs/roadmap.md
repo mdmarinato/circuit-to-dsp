@@ -192,7 +192,10 @@ short/selected dispositions, but refuses two new full-amplitude
 waveforms under the unchanged absolute limit. The
 [preregistered sustained peak attribution](evidence/native-sustained-peak-attribution-preregister-2026-12-31.md)
 separates exact emitted scalar rounding from upstream error and
-checks feasible binary32 codes without changing the limits.
+checks feasible binary32 codes without changing the limits. The
+[measured peak attribution](evidence/native-sustained-peak-attribution-2026-12-31.md)
+finds a feasible pointwise binary32 code on every captured sample,
+but unconditional nearest rounding fails inductor coherence.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
