@@ -91,3 +91,9 @@ Independent loaded output impedance by signed AC current injection at original l
 Separate disjoint low-load stress holdout 8.2 kΩ/12 kΩ, 15 kΩ/6.8 kΩ, 5.6 kΩ/18 kΩ at 1 kΩ source: 36 basis cases, 504 AC observations. Frozen 12/36 pass (group 0/6/6), corrected 36/36 using the unchanged CP212 impedance points, worst frozen phase 0.122 degrees. Preserves refusals, no operating-rating endorsement, no compiled port or physical claim.
 
 [Measured receipt](../database/source-revision-audits/len-adder-output-stress-213.json).
+
+## Checkpoint 214
+
+Independent signed-port AC frequency grids (7 training, 8 disjoint holdout), 120 measured outputs. Four port/rail identities and four fixed fit orders: linear and quadratic polynomial 0/8 combined, stable rational 2/1 and 3/2 8/8. 2/1 worst absolute 1.16e-6 Ω and relative 5.23e-6, 3/2 worst 3.46e-11 Ω. Fixed 0.001 Ω / 0.001 relative limits, no fitting on holdouts; AC impedance model only, not generated DSP.
+
+[Measured receipt](../database/source-revision-audits/len-adder-impedance-fit-214.json).
