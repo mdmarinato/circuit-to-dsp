@@ -49,3 +49,23 @@ inferential rewiring. Both mating connector contact maps have
 eight identical pins. Seven deliberately altered contact controls
 refuse. [Exact ledger](../../database/source-revision-audits/len-vcf4p-topology-521.json).
 No chip model, transfer function or physical PCB closure is inferred.
+
+## Primary SSI2140 pin table and nominal calibration boundaries (checkpoint 522)
+
+The [manufacturer datasheet](https://soundsemiconductor.com/downloads/ssi2140datasheet.pdf),
+Rev. 3.1.1 March 2023, has exact SHA-256
+6b31eac43aed8cb5997e8ec5f73e04b5bc7fae6c7430db285f40a80d3082ad11.
+Its 20-pin table is reconciled to the literal source map, including
+Q VCA current output pin 9 tied to cell-3 input pin 19, and EXPO CTRL
+pin 7 tied to the internal TEMPCO pin 8. The manufacturer gives
+nominal 215 µS transconductance at zero EXPO, 160–270 µS limits,
+and a typical −18.4 mV/octave table sensitivity versus −18 mV in
+its application expression. Its TEMPCO is approximately 890 Ω
+at 25 °C and near 1 kΩ powered; the example series resistor is
+54.9 kΩ. The literal source 33 kΩ plus 0–10 kΩ trim yields a
+different conditional divider ratio; author-noted R31 scaling
+variation remains unresolved, not a measured tracking failure.
+The Q current input range is 0–500 µA, typical oscillation 222 µA;
+20 kΩ source input resistor gives a conditional 4.44 V driver
+for that typical case only. No measured oscillation or chip model.
+[Exact documentary receipt](../../database/source-revision-audits/len-vcf4p-parts-522.json).
