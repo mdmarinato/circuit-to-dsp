@@ -115,3 +115,22 @@ complex observations agree with independent ideal closed forms within
 conditional linear transfer observations, not a validated noise
 generator, noise spectrum, real TL072 package, downstream jack
 routing, complete DSP, or physical equivalence.
+
+## Translated TI TL072 forced signal comparison (checkpoint 539)
+
+[Diagnostic](../../scripts/check_len_noise_sh_tl072_signal.py) and
+[receipt](../../database/source-revision-audits/len-noise-sh-tl072-signal-539.json)
+use the pinned publicly available TI TL072.301 single-channel
+macro already identified by the Adder study. The original unmodified
+macro invocation was refused by this runner; the existing documented
+linear POLY translation, not a substitute fitted model, executes.
+U2.4 and U2.8 are literally named −12VA and +12VA; the supplies are
+explicitly forced to symmetrical ±11 or ±12 V for this diagnostic,
+not obtained by solving the original supply network. Eighteen
+load/rail combinations, ten frequencies and three outputs yield 540
+observations, with fixed 0.1 dB/2° limits. 378 pass through 10 kHz;
+all 162 at 20, 40 and 60 kHz exceed phase tolerance. Maximum gain
+error is 0.05664 dB and maximum phase error 8.989°. No limits were
+relaxed; the actual packaged TL072BCP, original noises, disputed
+panel/external board, whole circuit and physical fidelity remain
+unqualified.
