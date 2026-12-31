@@ -26,3 +26,9 @@ Complete literal 82-component/226-contact ledger: eight 100 kΩ level pots (resi
 Actual ideal AC reduced signal bench, explicit open detector branch only (not an asserted state of the original diodes). Literal four 5.6 pF feedback caps, actual loaded 100 kΩ pots in two fixed resistance profiles, 1 kΩ source, 100 kΩ external fixture load, selected 16 of 64 input masks, both J4 positions, six basis drivers. 384/384 cases pass independent analytic transfer over 16,128 complex probes; max 2.79e-8 V. Omitted first feedback-cap control fails by 0.0551 V. No actual diode conduction, finite amplifier, remaining masks, LED thresholds or hardware validation.
 
 [Ideal reduced signal receipt](../database/source-revision-audits/len-mixer2-ideal-259.json).
+
+## Checkpoint 261
+
+Original 1N4148-T50R detector/protection positions and WP59SURKCGKW dual LEDs reviewed against exact official [onsemi 1N914/D Rev. 6, September 2024](https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf) and [Kingbright WP59SURKCGKW V20A, March 2025](https://www.kingbrightusa.com/images/catalog/SPEC/WP59SURKCGKW.pdf). Source diode K/A, LED pin 1 red anode, 2 common cathode, 3 green anode, and original numbered pads checked, no assembly/copper claim. Visually confirmed vector graph observations: nine family-typical diode forward readings at 25 C, 1–100 µA (1 µA 0.27309 V, 100 µA 0.50206 V); eight per die 2–29 mA, graphical intervals only. At 20 mA LED table typical red/green 1.95/2.1 V, maximum 2.5 V each. Diode table maximum 1 V at 10 mA and 4 pF at zero reverse bias/1 MHz, distinct test conditions. Exact manufacturer electrical models not obtained; no extrapolation or physical detector/indicator claim.
+
+[Manufacturer polarity and graph receipt](../database/source-revision-audits/len-mixer2-detector-evidence-261.json).
