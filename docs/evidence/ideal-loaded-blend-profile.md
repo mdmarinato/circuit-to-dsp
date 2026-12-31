@@ -162,3 +162,17 @@ two-channel isolation and exact arithmetic pass in tests.
 The page exposes the command for the complete repository
 toolchain, not the source-only ZIP. No audio capture,
 plugin binary, device or physical certification is implied.
+
+## Checkpoint 668: actual numerical parity through both entry points
+
+[Diagnostic](../../scripts/check_ideal_loaded_blend_csv_parity.py)
+and [receipt](../../database/source-revision-audits/ideal-loaded-blend-csv-parity-668.json)
+run the exact shared four-input synthetic CSV through the static
+JS adapter and actual compiled native local CSV runner at four
+independent electrical position pairs. Each run has 9600 frames
+and 76,800 scalar observations per host across four conditions.
+All four conditions pass the independent 2 µV bound, with
+worst JS/native delta below 6 nV in normalized voltage units.
+Output CSV hashes are separately retained; byte identity is not
+claimed across floating-point representations. No actual
+Chromium interaction or complete hardware model is qualified.
