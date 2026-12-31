@@ -215,7 +215,10 @@ cap impossibility from external waveform representability. The
 [measured new amplitude sweep](evidence/native-bounded-amplitude-sweep-2026-12-31.md)
 passes all four decks at the sampled amplitudes through 1.0,
 with explicit higher-amplitude binary32 impossibility and
-independent-reference precision refusals retained.
+independent-reference precision refusals retained. The
+[preregistered binary64 output diagnostic](evidence/native-binary64-output-preregister-2026-12-31.md)
+freezes actual raw 64-bit return on the same upstream path and
+keeps historical binary32 outcomes separately.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
