@@ -110,3 +110,19 @@ The real complete filter loop may provide DC feedback;
 neither that loop nor actual TL074PW/V2164 behavior has
 been qualified. The hypothetical resistor is not a source
 repair and is never used as the original circuit.
+
+## Checkpoint 619: conditional channel A input inverter
+
+[Diagnostic](../../scripts/check_super_svfs_input_inverter.py)
+and [receipt](../../database/source-revision-audits/super-svfs-input-inverter-619.json)
+retain the visibly reviewed U5.2 unity inverting input stage:
+100 kΩ input, 100 kΩ feedback and 100 kΩ connection to the
+next summing node, whose potential is explicitly imposed.
+Actual translated TL074-family DC passes 15/15 (max 70.1 µV).
+For the AC diagnostic, four load boundaries and nine
+frequencies give 32/36 passes at 0.1 dB/2°; the four 60 kHz
+phase observations refuse (worst 2.031°). Doubling the
+feedback resistor changes the DC comparison by 1.9999 V.
+Channel B U6 remains absent from the BOM and is not assigned
+a grade or substitute. No actual installed U5 TL074PW
+or complete next-stage response is qualified.
