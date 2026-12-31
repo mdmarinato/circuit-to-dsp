@@ -113,3 +113,18 @@ standalone generic DSP diagnostic is not a complete balanced-output
 module, user-facing plugin, actual op-amp or physical result.
 The prior 20 kHz finite-model refusals and unqualified
 electrolytic/phantom behavior are retained.
+
+## Checkpoint 679: independent multitone holdout
+
+[Diagnostic](../../scripts/check_ideal_balanced_coupling_holdout.py)
+and [receipt](../../database/source-revision-audits/ideal-balanced-coupling-holdout-679.json)
+exercise two fixed matched-load ideal conditions using an
+independent 23/137/19013 Hz small synthetic voltage probe,
+24,000 frames at 48 kHz, not a music recording. Actual
+ngspice PWL knots, independent FOH calculation and compiled
+Vult JS/native routes agree in both cases (96,000 scalars
+per host, worst native-versus-SPICE 65.1 nV). This holdout
+does not use the earlier pulse stimulus or change coefficients.
+Actual repeat and partition checks pass. Source/device
+physical equivalence and the real finite TL074 refusals
+remain separate.
