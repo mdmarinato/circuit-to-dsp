@@ -139,3 +139,14 @@ frequency/channel observations pass, wrong-shunt control refuses.
 This is not measured JFET operation, an actual mute-depth claim,
 pulsed transition, DC gate current, off-state transfer or full model.
 No semiconductor model is invented.
+
+## Checkpoint 385
+
+Attributed current strict hierarchy refusal per component on fresh exact
+native exports from Switches and Filter2. Switches rejects precisely A1
+(excluded Cable_Eurorack_16) and H3/H8 (excluded, empty-lib standoff alias);
+other 106 components account for all 326 declared electrical contacts.
+Filter2 rejects precisely H103 (same excluded standoff alias); remaining
+75 components account for all 238 contacts. The literal contact counts
+remain complete, but strict acceptance/PCB/physical certification does
+not follow. No broad pinless waiver or hidden removal of BOM positions.
