@@ -1,0 +1,125 @@
+{
+  "scope": "original_VCO-2131_same_revision_DRC_diagnostic_only",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "result": {
+    "scope": "original_board_DRC_diagnostic_only",
+    "kicad_version": "10.0.8",
+    "exit_code": 5,
+    "groups": {
+      "violations": {
+        "count": 125,
+        "types": [
+          {
+            "type": "lib_footprint_issues",
+            "severity": "warning",
+            "count": 108
+          },
+          {
+            "type": "silk_edge_clearance",
+            "severity": "warning",
+            "count": 15
+          },
+          {
+            "type": "starved_thermal",
+            "severity": "error",
+            "count": 2
+          }
+        ]
+      },
+      "unconnected_items": {
+        "count": 30,
+        "types": [
+          {
+            "type": "unconnected_items",
+            "severity": "error",
+            "count": 30
+          }
+        ]
+      },
+      "schematic_parity": {
+        "count": 208,
+        "types": [
+          {
+            "type": "duplicate_footprints",
+            "severity": "warning",
+            "count": 3
+          },
+          {
+            "type": "extra_footprint",
+            "severity": "warning",
+            "count": 10
+          },
+          {
+            "type": "footprint_symbol_field_mismatch",
+            "severity": "warning",
+            "count": 89
+          },
+          {
+            "type": "net_conflict",
+            "severity": "warning",
+            "count": 106
+          }
+        ]
+      }
+    },
+    "ignored_checks": [
+      "footprint_filters_mismatch",
+      "missing_courtyard",
+      "npth_inside_courtyard",
+      "pth_inside_courtyard",
+      "track_not_centered_on_via",
+      "tuning_profile_track_geometries"
+    ],
+    "unconnected_reported_same_net_labels": [
+      "+12V",
+      "+5V",
+      "+5V",
+      "-12V",
+      "-5V",
+      "-5V",
+      "CV-FREQ-1VOCT",
+      "CV-FREQ-BUS",
+      "CV-FREQ-BUS",
+      "CV-FREQ-COARSE",
+      "CV-FREQ-FINE",
+      "CV-FREQ-MOD",
+      "CV-FREQ-OCTAVE",
+      "CV-PW-MOD",
+      "CV-PW-POT",
+      "EXPO-FREQ-2131",
+      "GND",
+      "GND",
+      "IN-SYNC",
+      "IN-SYNC",
+      "OUT-PULSE",
+      "OUT-PULSE",
+      "OUT-SAW",
+      "OUT-SAW",
+      "OUT-SUB",
+      "OUT-TRI",
+      "OUT-TRI",
+      "PWM-2131",
+      "VREF+",
+      "VREF+"
+    ],
+    "physical_fidelity": "not_run",
+    "copper_certified": false,
+    "source_sha256": {
+      "Panel.kicad_sch": "77d8748e909322a8a2d8eea8f72f5896b7b7b3ed828d77874068790d056215ff",
+      "Power.kicad_sch": "c06a653974e4cc120ae3a2b94a76dd77400ab72008b8b8e0ff60b5b82fe35264",
+      "VCO-2131.kicad_pcb": "808703d9cd2d56d4df69a41bded883b32372f2d86cd4854c6c46d1c41b6275e1",
+      "VCO-2131.kicad_pro": "6ca11eaa964223f945689d0ba01c2554b46f59956625c9e93690e5d7ab4b3d6f",
+      "VCO-2131.kicad_sch": "c57a6b9f2e9040a4cf3d2f4cd73c71ba1933d53bf348cc0cb4d8edd7a9fdc651"
+    },
+    "native_dependencies": {
+      "scope": "literal_native_sheet_dependencies_only",
+      "reachable_file_count": 3,
+      "declared_sheet_instances": 3,
+      "source_certified": false
+    }
+  },
+  "source_certified": false,
+  "original_board_comparison_refusal": "Missing or duplicate declared unit pins.",
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

@@ -30,3 +30,17 @@ roles and available physical model, calibration/temperature/cross-mode
 evidence, deterministic output/control network diagnostics and actual
 hardware validation. No source-certified, playable or physical 1:1
 claim; the registered source remains blocked.
+
+## Original same-revision DRC (checkpoint 509)
+
+The [original DRC diagnostic](../../scripts/check_len_vco2131_drc.py)
+uses a fresh temporary exact-source checkout and verifies all original
+source bytes after CAD execution. KiCad exit 5 reports 125 general
+violations: 108 library footprint warnings, 15 silk edge-clearance
+warnings and two starved-thermal errors. It also reports 30
+unconnected errors and 208 parity warnings: three duplicate footprint
+warnings, ten extra footprints, 89 symbol-field mismatches and 106
+net conflicts. Six original ignored checks remain unchanged. These
+are unmodified original-board observations, not inferred faults in
+a specific assembled board. The [receipt](../../database/source-revision-audits/len-vco2131-drc-509.json)
+preserves all refusal gates; no copper certification or board repair.
