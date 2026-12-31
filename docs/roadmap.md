@@ -98,7 +98,10 @@ error on all four refusals and matched positive controls. In the
 [measured attribution](evidence/native-js-roundoff-attribution-2026-12-31.md)
 the independent Decimal reference localizes the discrepancy to
 the original direct-form compiled JS recurrence, while the original
-refusals and threshold remain intact.
+refusals and threshold remain intact. A
+[preregistered independent stable reference](evidence/native-independent-reference-preregister-2026-12-31.md)
+uses implicit physical-state equations and Decimal cross-checks
+for all 40 frozen observations without erasing original outcomes.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
