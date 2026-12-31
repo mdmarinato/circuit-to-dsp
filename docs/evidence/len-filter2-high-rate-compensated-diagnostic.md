@@ -109,3 +109,16 @@ observed gains. HP observed 1.2817× audio-duration throughput,
 not an audio callback or multi-instance guarantee. Preserve
 the exact-bit verified diagnostic; do not promote it to a
 realtime/default implementation.
+
+## Checkpoint 611: contiguous two-lane histories, exact sample replay
+
+[Diagnostic](../../scripts/check_len_filter2_interleaved_host.py)
+and [receipt](../../database/source-revision-audits/len-filter2-interleaved-host-611.json)
+transpose the duplicated circular input/output history buffers
+to contiguous lane pairs, keeping the phase-major coefficients,
+all accumulation order, exact generated filter core, decimator,
+rates and latency. The original historical raw signal/wire
+hashes from CP607 (98,304 scalar comparisons) and CP606
+compensated signal/wire spectral hashes match exactly at all
+32x/64x/128x modes. No timing or callback qualification yet;
+the previous 1.10× performance target remains unchanged.
