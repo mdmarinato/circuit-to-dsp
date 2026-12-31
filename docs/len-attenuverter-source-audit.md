@@ -67,3 +67,9 @@ Exact manufacturer LM4040-NB5P0 unencrypted transient model SNOM508 and official
 Separate manufacturer model diagnostic substitutes only the exact R_R19 IF branch at each declared TOL corner (-1/0/+1); native and explicit ps compatibility attempted at six bench currents (36 trials). All refused secondary capacitor TC syntax; no voltage/current result invented. Original and translated-corner refusal retained.
 
 [Fixed-corner refusal receipt](../database/source-revision-audits/len-attenuverter-reference-corner-237.json).
+
+## Checkpoint 238
+
+Separate fixed-25 C diagnostic selects exact original IF resistance and removes only five exact zero capacitor TC annotations. 18/18 actual DC points observed; only 11/18 consistent with datasheet initial and pulse-regulation screens (DC vs pulse is not identical). TOL=-1 initial 100 µA result 4.98365 V is outside B-grade +/-10 mV; TOL=-1 and 0 at 10 mA give pathological >1,000 V model solutions and are refused. TOL=0 100 µA–3 mA diagnostic points consistent, no claim original model or actual source reference qualified.
+
+[Fixed-temperature diagnostic receipt](../database/source-revision-audits/len-attenuverter-reference-fixed-temp-238.json).
