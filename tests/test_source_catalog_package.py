@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 from unittest import TestCase
-from scripts.check_source_catalog_package import REQUIRED,BASE_REQUIRED
+from scripts.check_source_catalog_package import REQUIRED,BASE_REQUIRED,SCOPED_398_REQUIRED
 ROOT=Path(__file__).resolve().parents[1]
 class SourceCatalogPackageTests(TestCase):
     def test_exact_committed_archive_receipt_not_release(self):
@@ -21,5 +21,12 @@ class SourceCatalogPackageTests(TestCase):
         self.assertEqual(r["packaged_commit"],"87f1f8db0690fe21fcd4991fcb3dd2059f3c7760")
         a,b=r["rows"]
         self.assertEqual(a["required_sha256"],b["required_sha256"])
-        self.assertEqual(set(a["required_sha256"]),set(REQUIRED))
+        self.assertEqual(set(a["required_sha256"]),set(SCOPED_398_REQUIRED))
         self.assertTrue(a["offline_regeneration_check"] and b["offline_regeneration_check"])
+
+    def test_current_package_requires_all_ideal_blend_dependencies(self):
+        for n in ("web/ideal-loaded-blend.html","web/ideal-loaded-blend.js","web/ideal-loaded-blend-kernel.js",
+                  "web/ideal-loaded-blend-runtime.js","web/ideal-loaded-blend-csv.js","web/scoped-signal-csv.js",
+                  "circuit2dsp/loaded_blend_profile.py","scripts/build_ideal_loaded_blend_kernel.py"):
+            self.assertIn(n,REQUIRED)
+            self.assertTrue((ROOT/n).is_file())

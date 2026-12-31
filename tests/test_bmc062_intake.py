@@ -24,7 +24,8 @@ class BMC062IntakeTest(TestCase):
         self.assertEqual(c["state"],"observed_review")
         self.assertEqual({a["sha256"]for a in c["assets"]},set(HASHES.values()))
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc062-simple-blend"',1)[1].split("</details>",1)[0]
-        self.assertNotIn('class="scoped-reference"',card)
+        self.assertIn('class="scoped-reference" href="ideal-loaded-blend.html"',card)
+        self.assertIn('not complete hardware',card)
         for name in ("loaded-blend-656","loaded-tl074-657"):
             path="database/source-revision-audits/bmc062-"+name+".json"
             self.assertIn(path,c["repo_evidence"])

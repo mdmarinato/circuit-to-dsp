@@ -98,3 +98,18 @@ is absent. This checkpoint therefore does not claim real
 Chromium results; CI must execute this gate before macro
 consolidation. No bypass or alternate unverified browser was
 substituted.
+
+## Checkpoint 664: catalog scope and complete archive contract
+
+The explicit bounded numerical page is now linked from the
+BMC062 observed-review record on the private candidate.
+The record retains its unresolved hardware/source gates,
+72 translated-family AC refusals and the requirement for the
+real-browser CI gate before integration. It is not counted
+as a completely qualified hardware circuit or plugin.
+The deterministic catalog package verifier now requires all
+five ideal blend page assets, shared CSV utility and original
+generic profile/build source in ZIP and TAR. Historical
+package receipt expectations retain their original member
+sets rather than being rewritten. Nine catalog tests and
+six BMC062 tests pass.
