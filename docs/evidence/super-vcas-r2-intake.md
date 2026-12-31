@@ -149,3 +149,22 @@ control voltage. This uses the previously pinned V2164 family
 control loop. No impossible multiplier is turned into a
 valid gain; no physical end resistance, orientation or
 complete circuit is qualified.
+
+## Checkpoint 635: conditional input attenuverter
+
+[Diagnostic](../../scripts/check_super_vcas_attenuverter.py)
+and [receipt](../../database/source-revision-audits/super-vcas-attenuverter-635.json)
+measure the visibly drawn input attenuverter with its exact
+nominal BOM 10 kΩ control, 100 kΩ parallel end resistors,
+100 kΩ signal/feedback resistors, and 30 kΩ VCA feed.
+The compensation branch retains 510 Ω/560 pF. Actual
+ngspice DC agrees with independent ideal KCL in 75/75
+cases, including ±5 V inputs, five electrical positions,
+and explicit source resistance hypotheses of 0/1 kΩ/10 kΩ.
+Worst error is 0.122 µV. With a 5 V source and 1 kΩ source
+resistance, the amplifier endpoints are −4.464 V and
++4.505 V, with exact numerical zero at the electrical center.
+Incorrect 10 kΩ R27 is detected. A hypothetical linear
+amplifier and forced virtual-ground VCA input are used.
+The rotary's real taper, tolerance, physical position and
+actual TL074/V2164 responses remain unqualified.
