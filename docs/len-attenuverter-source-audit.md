@@ -73,3 +73,9 @@ Separate manufacturer model diagnostic substitutes only the exact R_R19 IF branc
 Separate fixed-25 C diagnostic selects exact original IF resistance and removes only five exact zero capacitor TC annotations. 18/18 actual DC points observed; only 11/18 consistent with datasheet initial and pulse-regulation screens (DC vs pulse is not identical). TOL=-1 initial 100 µA result 4.98365 V is outside B-grade +/-10 mV; TOL=-1 and 0 at 10 mA give pathological >1,000 V model solutions and are refused. TOL=0 100 µA–3 mA diagnostic points consistent, no claim original model or actual source reference qualified.
 
 [Fixed-temperature diagnostic receipt](../database/source-revision-audits/len-attenuverter-reference-fixed-temp-238.json).
+
+## Checkpoint 239
+
+Literal 4.7 kΩ reference feeds, two fixed-temperature normalized reference instances and two original 100 kΩ offset pots loaded by ideal 200 kΩ summing resistors. All 24 isolated operating-point attempts (four resistance-fraction pairs, +/-12 and diagnostic +/-15 V, three TOL corners) reached the preset 5 s timeout. Zero observed voltages or currents, no KCL verdict; no input-normal loading or original reference qualification. Timeouts are limits of this experiment, not proof there is no solution.
+
+[Loaded reference refusal receipt](../database/source-revision-audits/len-attenuverter-reference-loaded-239.json).

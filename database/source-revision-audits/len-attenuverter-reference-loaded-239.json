@@ -1,0 +1,400 @@
+{
+  "scope": "fixed_temp_normalized_reference_offset_load_only",
+  "rail_v": [
+    12,
+    15
+  ],
+  "offset_resistance_fractions": [
+    [
+      0.1,
+      0.9
+    ],
+    [
+      0.25,
+      0.5
+    ],
+    [
+      0.5,
+      0.5
+    ],
+    [
+      0.9,
+      0.1
+    ]
+  ],
+  "series_resistor_ohm": 4700,
+  "offset_pot_ohm": 100000,
+  "ideal_summing_resistor_ohm": 200000,
+  "worker_timeout_s": 5,
+  "cases": 24,
+  "observed": 0,
+  "diagnostic_consistent": 0,
+  "results": [
+    {
+      "rail_v": 12,
+      "offset_fraction": [
+        0.1,
+        0.9
+      ],
+      "model_TOL": -1,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": false,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 12,
+      "offset_fraction": [
+        0.1,
+        0.9
+      ],
+      "model_TOL": 0,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 12,
+      "offset_fraction": [
+        0.1,
+        0.9
+      ],
+      "model_TOL": 1,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 12,
+      "offset_fraction": [
+        0.25,
+        0.5
+      ],
+      "model_TOL": -1,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": false,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 12,
+      "offset_fraction": [
+        0.25,
+        0.5
+      ],
+      "model_TOL": 0,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 12,
+      "offset_fraction": [
+        0.25,
+        0.5
+      ],
+      "model_TOL": 1,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 12,
+      "offset_fraction": [
+        0.5,
+        0.5
+      ],
+      "model_TOL": -1,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": false,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 12,
+      "offset_fraction": [
+        0.5,
+        0.5
+      ],
+      "model_TOL": 0,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 12,
+      "offset_fraction": [
+        0.5,
+        0.5
+      ],
+      "model_TOL": 1,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 12,
+      "offset_fraction": [
+        0.9,
+        0.1
+      ],
+      "model_TOL": -1,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": false,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 12,
+      "offset_fraction": [
+        0.9,
+        0.1
+      ],
+      "model_TOL": 0,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 12,
+      "offset_fraction": [
+        0.9,
+        0.1
+      ],
+      "model_TOL": 1,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 15,
+      "offset_fraction": [
+        0.1,
+        0.9
+      ],
+      "model_TOL": -1,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": false,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 15,
+      "offset_fraction": [
+        0.1,
+        0.9
+      ],
+      "model_TOL": 0,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 15,
+      "offset_fraction": [
+        0.1,
+        0.9
+      ],
+      "model_TOL": 1,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 15,
+      "offset_fraction": [
+        0.25,
+        0.5
+      ],
+      "model_TOL": -1,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": false,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 15,
+      "offset_fraction": [
+        0.25,
+        0.5
+      ],
+      "model_TOL": 0,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 15,
+      "offset_fraction": [
+        0.25,
+        0.5
+      ],
+      "model_TOL": 1,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 15,
+      "offset_fraction": [
+        0.5,
+        0.5
+      ],
+      "model_TOL": -1,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": false,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 15,
+      "offset_fraction": [
+        0.5,
+        0.5
+      ],
+      "model_TOL": 0,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 15,
+      "offset_fraction": [
+        0.5,
+        0.5
+      ],
+      "model_TOL": 1,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 15,
+      "offset_fraction": [
+        0.9,
+        0.1
+      ],
+      "model_TOL": -1,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": false,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 15,
+      "offset_fraction": [
+        0.9,
+        0.1
+      ],
+      "model_TOL": 0,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": true,
+      "diagnostic_consistent": false
+    },
+    {
+      "rail_v": 15,
+      "offset_fraction": [
+        0.9,
+        0.1
+      ],
+      "model_TOL": 1,
+      "observation": {
+        "status": "refused",
+        "reason": "isolated operating point timeout",
+        "timeout_s": 5
+      },
+      "prior_initial_corner_consistent": true,
+      "diagnostic_consistent": false
+    }
+  ],
+  "input_normal_load_included": false,
+  "actual_TL074_qualified": false,
+  "original_vendor_model_qualified": false,
+  "actual_reference_in_circuit_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}
