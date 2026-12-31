@@ -34,6 +34,7 @@ AMPS=(.025,.015)
 PHASES=(.19,-.31)
 SETTLE_SECONDS=3
 WINDOW_SECONDS=.1
+FRESH_LOW_TONES=((40,19870),(90,17990))
 
 
 def selected():
@@ -69,9 +70,9 @@ def source(sections,mode,rate):
         "fun controlChange(control:int, value:int, channel:int) {}"])+"\n"
 
 
-def harness(rate):
-    if rate not in {r for _,r in CASES}:raise ValueError("Unreviewed diagnostic rate.")
-    freqs=tuple(f for fs in TONES for f in fs)
+def harness(rate,tones=TONES):
+    if rate not in {r for _,r in CASES} or tones not in (TONES,FRESH_LOW_TONES):raise ValueError("Unreviewed diagnostic rate or tones.")
+    freqs=tuple(f for fs in tones for f in fs)
     return f"""#include <array>
 #include <algorithm>
 #include <cmath>
@@ -124,16 +125,17 @@ def compile_exact(text,host,rate):
         yield path/"host",identity
 
 
-def measure(directory,model_path):
+def measure(directory,model_path,*,tones=TONES):
+    if tones not in (TONES,FRESH_LOW_TONES):raise ValueError("Unreviewed tones.")
     switch_review(directory)
     model=translate_linear_poly(model_bytes(model_path,TL074_SHA))
-    sections=selected();freqs=tuple(f for fs in TONES for f in fs);sorted_freq=sorted(freqs)
+    sections=selected();freqs=tuple(f for fs in tones for f in fs);sorted_freq=sorted(freqs)
     refs=ac_responses({f"{mode}-{d}":finite_deck(model,(True,True),d,
               ((mode,FRACTION,Q,.25),(mode,FRACTION,Q,.25)),1000,100000,12)
               for mode,_ in CASES for d in (0,1)},sorted_freq,probes=("out1","out2"))
     rows=[];hosts=[]
     for mode,rate in CASES:
-        with compile_exact(source(sections,mode,rate),harness(rate),rate) as (exe,identity):
+        with compile_exact(source(sections,mode,rate),harness(rate,tones),rate) as (exe,identity):
             raw=subprocess.check_output([str(exe)],timeout=150)
             repeated=subprocess.check_output([str(exe)],timeout=150)
             if raw != repeated:raise ValueError("Actual deterministic reset differs.")
@@ -151,7 +153,7 @@ def measure(directory,model_path):
                 rows.append({"mode":mode,"rate_hz":rate,"driver":d+1,"output":j+1,"hz":f,
                     "active":d==j,**verdict(values[k,j+2]/a,ref[j],d==j)})
     return {"scope":"actual_direct_high_rate_native_delta_numerator_no_resampling","receipt_sha256":RECEIPT_SHA,
-            "tones_hz":TONES,"amp_v":AMPS,"settle_seconds":SETTLE_SECONDS,"window_seconds":WINDOW_SECONDS,
+            "tones_hz":tones,"amp_v":AMPS,"settle_seconds":SETTLE_SECONDS,"window_seconds":WINDOW_SECONDS,
             "frequency_resistance_fraction":FRACTION,"Q_resistance_fraction":Q,"hosts":hosts,"observations":rows,
             "actual_resampling_qualified":False,"whole_circuit_DSP_qualified":False,"physical_fidelity":"not_run"}
 
