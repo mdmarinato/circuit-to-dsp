@@ -27,3 +27,19 @@ The 820×411 JPEG is PCB artwork, not proof of a populated board.
 No complete native pin/net export, playback or physical
 equivalence is qualified. Analysis of generic standard stage
 behaviors can proceed without reproducing the proprietary drawing.
+
+## Checkpoint 650: isolated generic inverting summer
+
+[Diagnostic](../../scripts/check_cgs304_summer_boundary.py)
+and [receipt](../../database/source-revision-audits/cgs304-summer-boundary-650.json)
+exercise a standard six-input inverting-summer educational
+subcircuit matching the visible first-stage function, not a
+manufacturer drawing, manufacturing artifact or full mixer
+netlist. Both optional feedback capacitor assumptions,
+two hypothetical source resistances, six individual basis
+inputs and two signed superposition vectors are tested at
+nine frequencies. All 288 actual ngspice observations agree
+with independent finite-gain KCL (worst 3.68e-16). Omitting
+one input is detected with almost unit error. Actual fitted
+capacitor, source loading, TL072 behavior and complete mixer
+remain unqualified.
