@@ -148,3 +148,23 @@ A wrong cell-D 200 Ω→2 kΩ return changes a node by 12.36 mV
 and is refused. These are authored forced ports; no actual cell
 input impedance, active gm, resonance output current or dynamics
 is inferred. [Receipt](../../database/source-revision-audits/len-vcf4p-passive-cells-527.json).
+
+## Actual forced cutoff and Q control pocket (checkpoint 528)
+
+The [control-stage diagnostic](../../scripts/check_len_vcf4p_control.py)
+uses the exact TL074/TL072 translated macro instances with the
+original pot splits, cutoff and Q summers, trim resistors, and
+20 kΩ Q driver into an explicit ground-referenced input. The
+TEMPCO pin is replaced only in this diagnostic by 830 Ω, 890 Ω
+or powered approximate 1 kΩ resistive boundaries. Four synthetic
+control cases, two source impedances and three resistor values give
+24 tests / 120 observations. All agree with independent linear
+circuit equations under 20 mV / 1 µA thresholds. However, six
+cases exceed the documented negative EXPO range and another six
+drive negative Q current, so only 12/24 satisfy both the
+linear and manufacturer nominal port screens. Altering R31 from
+33 kΩ to 27 kΩ changes the actual EXPO observation by 22.98 mV
+and is refused. [Receipt](../../database/source-revision-audits/len-vcf4p-control-528.json).
+No actual thermal, Q port, cutoff, resonance or whole-device
+qualification. Retain the port-range refusals without clipping or
+relabeling the input scenarios.
