@@ -143,3 +143,20 @@ agree within 0.248 mV. The R5 midpoint total tolerance
 changes the independent root output by 0.20113 V.
 The actual installed pot and residual/contact behavior remain
 unmeasured; no hardware or whole-circuit DSP claim.
+
+## Checkpoint 601: conditional output jack return and D6 boundary
+
+[Diagnostic](../../scripts/check_super_scanner_jack_boundary.py)
+and [receipt](../../database/source-revision-audits/super-scanner-jack-601.json)
+retain the source's 220 Ω series resistor and R24 100 kΩ on
+the **normal** contact, not directly on the tip. The raw
+amplifier output is imposed; D6 is explicitly open or
+clamped at a diagnostic 0.65 V drop without a device model.
+The two switch states are hypothetical, not a physical
+same-number claim. Of 40 cases, 35 anchored native passive
+DC cases match independent KCL; five cases with disconnected
+normal and no external return are refused before simulation.
+An always-connected R24 mutation differs by 9.507 mV.
+The actual diode leakage, LED driver input bias, native
+footprint and inserted/empty physical contact state could
+alter the real result and are not qualified.
