@@ -238,3 +238,18 @@ harness identities and all actual numeric trace hashes match, with its
 compiler identity disclosed separately. Changed source or wrong profile
 refuses. Trace identity is not an analog comparison or startup fidelity
 claim; the short-settle refusals, original model and PCB limitations remain.
+
+## Checkpoint 371
+
+Actual independent ngspice translated finite transient, not AC-derived:
+different simultaneous raised-cosine 730/2,110 Hz bursts, 2,048 samples
+at 48 kHz, both explicit input voltages verified at PWL knots. Exact
+native compiler witness and Vult JS candidate, alignment by 64 samples.
+The translated analog reference starts at -26.870846 microvolts on both
+outputs, unlike the zero-state DSP. Worst raw peak difference is
+31.824630 microvolts; worst baseline-subtracted difference is
+4.960730 microvolts. Retain both metrics; do not erase DC or declare
+startup/transient equivalence. The PWL analog reconstruction and DSP
+FIR are different, so the remaining discrepancy cannot be attributed
+solely to the fitted transfer or finite model. Next measure the same
+burst through an explicitly FIR-matched analog sample boundary.
