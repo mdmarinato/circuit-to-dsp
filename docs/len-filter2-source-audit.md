@@ -73,3 +73,18 @@ actual negative control alongside mode and frequency mutations. All
 three controls refused. Equal ganged resistance fractions are a fixed
 diagnostic, not actual shaft taper. Intended bridge, finite op-amp,
 input normal coupling, PCB and hardware remain unqualified.
+
+## Checkpoint 358
+
+Actual finite TL074 six isolated amplifier macro instances per independent
+channel, original execution refused; separate exact reviewed linear-POLY
+algebraic translation, fixed +/−12 V nominal and +/−15 V diagnostic ideal
+rails. 384 fixed configurations, eight new disjoint frequencies and seven
+observation nodes, 21,504 actual complex AC observations. Unchanged ideal
+0.001 dB / 0.05-degree gate passes 5,920, retains 15,584 refusals.
+Per-node passes of 3,072: buffer 1,536; filter-in 3,072; Q node 576;
+HP 0; BP 0; LP 576; output 160. Largest output error 0.067680 dB /
+3.13703 degrees. This is finite translated-model reference data for
+later independent fitting, not ideal equivalence or completed DSP;
+original vendor, actual switch, pot, package, normal coupling, PCB and
+physical gates remain.
