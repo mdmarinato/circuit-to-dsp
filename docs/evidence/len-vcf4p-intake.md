@@ -69,3 +69,18 @@ The Q current input range is 0–500 µA, typical oscillation 222 µA;
 20 kΩ source input resistor gives a conditional 4.44 V driver
 for that typical case only. No measured oscillation or chip model.
 [Exact documentary receipt](../../database/source-revision-audits/len-vcf4p-parts-522.json).
+
+## Literal board contact partition (checkpoint 523)
+
+The [board diagnostic](../../scripts/check_len_vcf4p_board_partition.py)
+binds the CP521 and CP520 receipts before parsing original PCB bytes.
+All 194 numbered PCB contacts match common schematic contact
+partitions bijectively across 48 groups: 124 exact labels and 70
+renamed contacts (24 renamed net-label pairs). Four source contacts
+are missing from the PCB only on explicitly board-excluded C12/C13
+100 nF rail decouplers (+12 V/GND and −12 V/GND); their actual
+installation remains unresolved. The board has no duplicate numbered
+pads, but four original padless logos share two references; four
+anonymous NPTH and eight anonymous plated pads are preserved.
+Five mutated board controls refuse. [Receipt](../../database/source-revision-audits/len-vcf4p-board-partition-523.json).
+No copper or complete hardware claim and no waiver of original DRC.
