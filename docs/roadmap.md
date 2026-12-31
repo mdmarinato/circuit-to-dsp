@@ -44,7 +44,11 @@ against discrete theory, while nominal broadband accuracy remains a
 separate rate/resampling question. The [causal base-rate diagnostic](evidence/oversampled-host-fidelity-2026-12-31.md)
 measures all 64 actual compiled interpolation/decimation paths and
 three state witnesses, preserving delay and raw traces. Polyphase
-resource efficiency and native/host gates remain separate.
+resource efficiency and native/host gates remain separate. A
+[streaming polyphase diagnostic](evidence/polyphase-host-fidelity-2026-12-31.md)
+preserves all 48 direct-host trace identities, reduces the structural
+FIR multiplication count by the factor and retains causal delay,
+image/alias and block-state controls.
 
 The [R/C/V/G MNA checkpoint](evidence/experimental-linear-mna-2026-12-30.md)
 fixes independent voltage-source constraints and verifies an authored

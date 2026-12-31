@@ -132,13 +132,13 @@ def db(value):
     return float(20. * math.log10(max(float(value), np.finfo(float).tiny)))
 
 
-def tone_image_rows(factor):
+def tone_image_rows(factor, *, interpolator=interpolate):
     rate = BASE_RATE * factor
     n = np.arange(TONE_SAMPLES + SETTLE_SAMPLES)
     rows = []
     for f in (1000, 10000, 20000):
         data = np.cos(2 * np.pi * f * n / BASE_RATE)
-        high = interpolate(data, factor)[-TONE_SAMPLES * factor:]
+        high = interpolator(data, factor)[-TONE_SAMPLES * factor:]
         fundamental = band_amplitude(high, f, rate)
         for k in range(1, factor + 1):
             for image in (k * BASE_RATE - f, k * BASE_RATE + f):
@@ -149,7 +149,7 @@ def tone_image_rows(factor):
     return rows
 
 
-def tone_alias_rows(factor):
+def tone_alias_rows(factor, *, decimator=decimate):
     rate = BASE_RATE * factor
     n = np.arange((TONE_SAMPLES + SETTLE_SAMPLES) * factor)
     rows = []
@@ -157,7 +157,7 @@ def tone_alias_rows(factor):
         if frequency >= rate / 2:
             continue
         high = np.cos(2 * np.pi * frequency * n / rate)
-        base = decimate(high, factor)[-TONE_SAMPLES:]
+        base = decimator(high, factor)[-TONE_SAMPLES:]
         alias = abs((frequency + BASE_RATE / 2) % BASE_RATE - BASE_RATE / 2)
         attenuation = db(band_amplitude(base, alias, BASE_RATE))
         rows.append({"internal_hz": frequency, "folded_hz": alias,
@@ -165,18 +165,19 @@ def tone_alias_rows(factor):
     return rows
 
 
-def resampler_witness(factor):
+def resampler_witness(factor, *, interpolator=interpolate, decimator=decimate):
     kernel = taps(factor)
     rate = BASE_RATE * factor
     impulse = np.zeros(IMPULSE_SAMPLES)
     impulse[0] = 1.
-    wire = decimate(interpolate(impulse, factor), factor)
+    wire = decimator(interpolator(impulse, factor), factor)
     band = np.linspace(20., 20000., 1025)
     aligned = dtft(wire, band, BASE_RATE) * alignment(band, factor)
     wire_error = errors(aligned, np.ones(len(band), dtype=complex))
     stop = np.linspace(28000., rate / 2., 1025)
     stop_rejection = -db(np.max(abs(dtft(kernel, stop, rate))))
-    images, aliases = tone_image_rows(factor), tone_alias_rows(factor)
+    images = tone_image_rows(factor, interpolator=interpolator)
+    aliases = tone_alias_rows(factor, decimator=decimator)
     peak_index = int(np.argmax(abs(wire)))
     symmetric = np.array_equal(kernel, kernel[::-1])
     dc = float(kernel.sum())
