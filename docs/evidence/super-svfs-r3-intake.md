@@ -51,3 +51,25 @@ V2164→SSI2164 substitution. Both modified BOM controls refuse.
 The original U3.MODE visual unconnected label is recorded,
 not a proven operating mode. No source repair, native graph,
 device law, DSP or physical equivalence claim.
+
+## Checkpoint 616: primary V2164 family data, no chip substitution
+
+[Diagnostic](../../scripts/check_super_svfs_v2164.py) and
+[receipt](../../database/source-revision-audits/super-svfs-v2164-616.json)
+bind the [official Coolaudio product document](https://www.coolaudio.com/en/products/V2164M)
+and exact manufacturer [V2164D/M PDF](https://cdn-media.empowertribe.com/de4869ca66144b87a4a6fe4c93882c9a/Datasheet_CA_V2164D-M.pdf)
+version 2.0 by SHA-256. All 16 manufacturer pin roles are read
+from the text table; a wrong role refuses. The BOM says only
+V2164 without the installed manufacturer's exact suffix.
+Physical source pin numbers remain unshown; no SSI2164
+or other die/model is substituted.
+
+Nominal control scale −33 mV/dB after the stated 60 s warm-up,
+5 kΩ control impedance, −100…+20 dB range and ±0.1 V output
+compliance provide conditional limits, not a measured chip law.
+The primary application uses 500 Ω/560 pF stabilization;
+the source visibly specifies 510 Ω/560 pF, retained unchanged.
+Manufacturer open MODE denotes class AB; the original PDF
+shows MODE unconnected, not actual installed bias. Manufacturer
+electrical table default ±15 V differs from source ±12 V.
+No chip simulation, native pin pairing or physical claim.
