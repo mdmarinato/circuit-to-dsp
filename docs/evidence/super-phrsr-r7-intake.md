@@ -71,3 +71,29 @@ Actual fitted LED orderable remains unknown. The reset capacitor
 C8 remains DNP. Three deliberate edits (button, DAC sequence,
 LED orderable) are detected; no firmware execution or native
 pin/net qualification occurred.
+
+## Checkpoint 641: original archived ELF payload identity
+
+[Diagnostic](../../scripts/check_super_phrsr_firmware_identity.py)
+and [receipt](../../database/source-revision-audits/super-phrsr-firmware-identity-641.json)
+pin nine additional author firmware/configuration assets,
+including the archived Debug ELF/BIN and linker source.
+The standalone 2024 ELF and Debug ELF differ at 492,260
+whole-file byte positions but share the three program headers
+and exactly the same 10,856 flash payload bytes. The payload
+matches the original Debug BIN byte-for-byte. Changed payload
+and truncated header controls are rejected. This proves
+archived load-image identity, not a rebuild of the source or
+actual installation. No ELF has been executed or flashed.
+
+The static source confirms ADC regular ranks 1=channel11/PB0/DC,
+2=channel12/PB1/RATE, two-element circular DMA, 12-bit resolution
+and 601.5-cycle acquisition setting. TIM3 source sets ARR 45000,
+prescaler 0 and CKD DIV4. The IOC declares 8 MHz SYSCLK,
+the startup source initializes a 72 MHz SystemCoreClock variable
+and selects the HSI/2 ×16 PLL branch. These are not interchangeable
+clock frequencies; actual timer period and hardware clock
+remain unqualified. The linker file declares 16 KiB flash,
+whereas the board BOM's K8 part remains distinct from the
+K4 project target. Source-to-binary reproducibility remains
+unqualified.
