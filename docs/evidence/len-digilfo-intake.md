@@ -286,3 +286,23 @@ At nominal 5 V regulator, the ideal **unloaded** output endpoints
 are −5.000 and +5.2375 V, not symmetric ±5 V by assumption.
 No actual DAC reference/INL, regulator tolerance/loading, TL074BCN
 package, physical jack mating or final hardware output is verified.
+
+## Actual conditional output transfer across LFO and wideband probes (checkpoint 576)
+
+[Diagnostic](../../scripts/check_len_digilfo_output_ac.py) and
+[receipt](../../database/source-revision-audits/len-digilfo-output-ac-576.json)
+execute the same original three output stage and shared reference
+topology, translated TL074 single-channel instances, forced
+nominal DAC DC bias 2.048 V, nominal +5 V regulator boundary
+and independent one-hot AC port drives. Three declared loads and
+nine frequencies span 0.06 Hz to 60 kHz. All 180 observations
+through 220 Hz (the author's stated LFO rate range endpoints)
+pass 0.1 dB/2° or the separate 1 µV zero-target absolute limit.
+Across the entire wider 324-point diagnostic, 207 pass:
+72/81 nonzero targets and 135/243 zero targets.
+The 117 wideband refusals remain (108 shared-reference/other-lane
+zero-target residuals, nine driven 60 kHz phase cases), maximum
+3.343 µV zero-target residual and 2.552° driven phase deviation.
+The original source remains unchanged. No physical DAC impedance,
+real package coupling, operating-rate measurement, full waveform
+output or whole-circuit hardware claim follows.
