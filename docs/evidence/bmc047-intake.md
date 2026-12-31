@@ -95,3 +95,21 @@ The 100 kΩ load retains a finite approximately −0.136 mV
 differential tail at the final sample: it is not turned
 into an invented zero. Actual polarized electrolyte charge,
 driver slew and complete circuit response remain unqualified.
+
+## Checkpoint 677: generic ideal matched coupling DSP diagnostic
+
+[Diagnostic](../../scripts/check_ideal_balanced_coupling_runtime.py)
+and [receipt](../../database/source-revision-audits/ideal-balanced-coupling-runtime-677.json)
+compile an original generic first-order-hold matched differential
+output transfer to actual Vult JS and native C++ for four
+fixed hypothetical differential loads, 48 kHz, no side shunts,
+and explicit zero-state causal initialization. All four conditions
+(153,600 scalar observations per host) agree with the independently
+measured ideal passive transient boundary within 20 µV.
+Worst native error 1.96 µV; worst JS error 5.02e-11 V.
+Both outputs remain exactly antiphase within each host; exact
+JS partition/repeat and native repeat are verified. This
+standalone generic DSP diagnostic is not a complete balanced-output
+module, user-facing plugin, actual op-amp or physical result.
+The prior 20 kHz finite-model refusals and unqualified
+electrolytic/phantom behavior are retained.
