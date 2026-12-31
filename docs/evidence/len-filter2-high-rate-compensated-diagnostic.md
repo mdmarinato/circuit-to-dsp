@@ -122,3 +122,19 @@ hashes from CP607 (98,304 scalar comparisons) and CP606
 compensated signal/wire spectral hashes match exactly at all
 32x/64x/128x modes. No timing or callback qualification yet;
 the previous 1.10× performance target remains unchanged.
+
+## Checkpoint 612: counterbalanced three-layout throughput
+
+[Diagnostic](../../scripts/check_len_filter2_interleaved_benchmark.py)
+and [receipt](../../database/source-revision-audits/len-filter2-interleaved-benchmark-612.json)
+execute original, phase-major and interleaved layouts with all
+six permutations of host order per selected mode. Each timed
+output matches the frozen historical compensated spectral bytes.
+Original/phase-major/interleaved median wall seconds:
+LP 0.62239/0.60952/0.60970; BP 1.32144/1.24950/1.21100;
+HP 2.67262/2.33135/2.35971. Against the same-run original,
+HP meets 1.10× for both phase-major (1.1464×) and interleaved
+(1.1326×), LP/BP do not. The prior CP608 three target refusals
+remain unchanged; results are workload- and machine-specific.
+The interleaved layout is not universally faster than phase-major.
+No callback, multi-instance or physical equivalence qualification.
