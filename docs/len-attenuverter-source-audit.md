@@ -116,3 +116,17 @@ numerical platform. No new compiled execution, reference/offset DC, dynamic swit
 original model or physical qualification is claimed.
 
 [Frozen fixed-source receipt](../database/source-revision-audits/len-attenuverter-scoped-sources-314.json).
+
+## Checkpoint 315
+
+Original pinned Debian GCC 14.2.0 and exact generated C++/header/source/harness
+identities were reproduced for all 48 profiles. Actual native traces capture
+both 2,048-frame basis outputs/wire responses and a two-channel dyadic simultaneous
+input/output, with repeat-exact output and 64-sample wire peak. Disconnected inputs
+produce zero; the wire diagnostic remains separate. An alternate compiler must
+match every non-compiler generated identity and all exact trace hashes, with its
+actual compiler identified separately. This is an original-compiler observation
+and a fail-closed alternate gate, not proof of a different compiler yet.
+No new vendor-reference or physical qualification.
+
+[Exact native trace witness](../database/source-revision-audits/len-attenuverter-scoped-portability-315.json).
