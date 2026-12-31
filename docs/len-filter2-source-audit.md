@@ -136,3 +136,14 @@ both original grids. All 24 fixed conditions pass without refit, max
 1.153e-6 dB / 0.000132863 degrees. No expansion of selected fixed
 source/load/gain/rail/mode boundaries. Still analog fitted transfer,
 not compiled DSP or actual switch/board/hardware qualification.
+
+## Checkpoint 363
+
+Mathematical bilinear mapping of frozen 5/6 coefficients, stable three
+second-order sections using root conjugate pairing and no zero
+cancellation. At 48/192/384 kHz every mapped response matches the
+corresponding analog fitted response (24/24, max relative 2.11e-9).
+Against actual nominal CP362 observations, 0/0/4 of 24 pass unchanged
+limits, with 20 retained failures even at 384 kHz (max 0.136645 dB /
+0.173717 degrees). No compiled execution or causal host claim; mapped
+frequency agreement is not nominal analog equivalence.
