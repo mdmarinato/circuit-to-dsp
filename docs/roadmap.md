@@ -129,7 +129,10 @@ blocks, 25 alternative per-output qualifications, with slow-tail
 and high-resonance inductor frequency refusals retained. The
 [preregistered holdout tail and pole-feasibility audit](evidence/native-holdout-tail-preregister-2026-12-31.md)
 keeps the original guard and tests separate longer zero-extension
-impulses without promoting the original refusals.
+impulses without promoting the original refusals. The [measured tail audit](evidence/native-holdout-tail-2026-12-31.md)
+finds no feasible common pair for either originally blocked deck,
+replays all 24 old prefix hashes, and settles every extended tail,
+while retaining the moderate capacitor relative-frequency refusal.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
