@@ -55,3 +55,20 @@ R24 goes to J4 normal pin 1, **not** tip pin 2. D6 and the LED
 driver positive input connect to the tip. The physical switch
 state and native graph remain unqualified. Wrong BOM resistor
 control is refused; no automatic native contact claim.
+
+## Checkpoint 595: conditional root CV control response
+
+[Diagnostic](../../scripts/check_super_scanner_cv_dc.py) and
+[receipt](../../database/source-revision-audits/super-scanner-cv-dc-595.json)
+exercise the visually reviewed R1 crossfade into the two TL072
+virtual-ground summing inputs, R5 offset pot, 86.6 kΩ input
+resistors and three 100 kΩ feedback/interstage resistors. The
+two CV voltages, 5 V reference, ±12 V supplies and electrical
+pot fractions are imposed. The translated TI TL072 family
+macromodel is not an exact TL072CD grade or installed-device
+qualification. Sixty of 81 native DC cases satisfy the
+0.01 V comparison and ±8 V ideal linear interval; all 21
+refusals are ideal overdrive. Maximum in-range error 0.292 mV.
+Incorrectly grounding the R1 endpoint changes the comparison
+by 3.464 V. Pot shaft law, physical reference supply and
+actual four-channel loading remain unqualified.
