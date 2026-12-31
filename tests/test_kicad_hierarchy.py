@@ -92,6 +92,34 @@ class HierarchyInspectionTests(unittest.TestCase):
             with self.subTest(raw=raw), self.assertRaises(ValueError):
                 inspect_hierarchy(raw)
 
+    def test_exact_excluded_pinless_power_cable_is_not_a_contact(self):
+        cable = (b'<comp ref="A1"><value>Cable_Eurorack_10</value>'
+                 b'<footprint>-lmp-misc:NoFootprint</footprint>'
+                 b'<property name="exclude_from_board"/>'
+                 b'<libsource lib="-lmp-synth" part="Cable_Eurorack_10"/>'
+                 b'<sheetpath names="/" tstamps="/"/><units><unit name="A"><pins/>'
+                 b'</unit></units></comp>')
+        entry = (b'<libpart lib="-lmp-synth" part="Cable_Eurorack_10">'
+                 b'<fields><field name="Footprint">-lmp-misc:NoFootprint</field></fields></libpart>')
+        library = b'<libparts>' + entry + b'</libparts>'
+        original = XML.replace(b"</components>", cable + b"</components>" + library)
+        report = audit_hierarchy_contact_coverage(original)
+        self.assertEqual(report["components"], 3)
+        self.assertEqual(report["observed_contact_count"], 4)
+        self.assertEqual(report["pinless_component_refs"], ["A1"])
+        self.assertFalse(report["source_certified"])
+        for raw in (
+            original.replace(b'<property name="exclude_from_board"/>', b''),
+            original.replace(library, b""),
+            original.replace(library, library.replace(entry, entry * 2)),
+            original.replace(b'Cable_Eurorack_10', b'SomeOtherPinlessSymbol'),
+            original.replace(b'<footprint>-lmp-misc:NoFootprint</footprint>', b'<footprint>Pad</footprint>'),
+            original.replace(entry, entry.replace(b'</libpart>', b'<pins><pin num="1"/></pins></libpart>')),
+            original.replace(b'<node ref="R2" pin="1"/>', b'<node ref="A1" pin="1"/>'),
+        ):
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                inspect_hierarchy(raw)
+
     def test_empty_hierarchy_preserves_the_old_recovery(self):
         head = XML[:XML.index(b"<components>")]
         raw = head + b"<components/><nets/></export>"

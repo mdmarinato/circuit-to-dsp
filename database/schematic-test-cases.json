@@ -710,6 +710,46 @@
         "database/source-revision-audits/len-buff-mult-loading-197.json",
         "database/source-revision-audits/len-buff-mult-scope-198.json"
       ]
+    },
+    {
+      "id": "len-popp-precision-adder",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Unity-Gain Mixer / Precision Adder",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Adder/Adder.kicad_sch",
+          "sha256": "70f3d1078f667aeaa9fe07c7d629a9a103c2cfdb4c0bb86e3b0812742e70cb17",
+          "selector": "Original root schematic"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Adder/PanelPower.kicad_sch",
+          "sha256": "91124b6e98711c313d6131774a38d78cef0703050fc877348cf64788a15e5569",
+          "selector": "Original reachable panel/power child"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Adder/Adder.kicad_pcb",
+          "sha256": "8e505d51eaf3b27d1d5f2a1d17a3cfed10d890b0e72a1ca215ab0b14515ef64f",
+          "selector": "Same-revision board declaration"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Adder/Adder.kicad_pro",
+          "sha256": "a4a940751bbf0ec61db98871c84968f0a4d4caffc3e1c4d965f8a498e8b9361e",
+          "selector": "Original project configuration"
+        }
+      ],
+      "application": "Two independent 3:1 signal paths, original panel/power/LED structure; no mono replacement.",
+      "observed": "Pinned original two-sheet source: 52 components, 31 nets and 176 declared contacts; the original excluded A1 cable is explicitly pinless, not reconstructed. All observed declared contacts represented; native hierarchy closure two files. Source topology only, not device certification.",
+      "next_gate": "Independent PCB declarations, hierarchy DRC, source-bound models, measured hardware.",
+      "reuse": "Len Popp CC BY 4.0 per pinned README; no native CAD, artwork or vendor model redistributed.",
+      "repo_evidence": [
+        "docs/len-adder-source-audit.md",
+        "database/source-revision-audits/len-adder-hierarchy-199.json"
+      ]
     }
   ]
 }

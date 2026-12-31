@@ -37,7 +37,7 @@ def _sheets(root):
     return paths
 
 
-def _component_binding(part, paths, allow_mounting_hole):
+def _component_binding(part, paths, allow_mounting_hole, allow_excluded_cable):
     bindings = part.findall("sheetpath")
     if len(bindings) != 1:
         raise ValueError("Missing or duplicate component sheet binding.")
@@ -57,6 +57,20 @@ def _component_binding(part, paths, allow_mounting_hole):
             and len(units[0]) == 1 and units[0][0].tag == "pins" and not len(units[0][0])):
         # A stock non-plated hole contributes a component, never a contact.
         # The net validator below will still refuse any reference to its pins.
+        return path, set()
+    # Only the reviewed Len Popp explicitly excluded cable symbol has this
+    # pinless exception. It is a source/BOM position, never a net contact.
+    exclusions = [prop for prop in part.findall("property")
+                  if prop.get("name") == "exclude_from_board"]
+    if (allow_excluded_cable and len(libraries) == 1
+            and (libraries[0].get("lib"), libraries[0].get("part")) == ("-lmp-synth", "Cable_Eurorack_10")
+            and part.findtext("value") == "Cable_Eurorack_10"
+            and part.findtext("footprint") == "-lmp-misc:NoFootprint"
+            and len(exclusions) == 1 and exclusions[0].attrib == {"name":"exclude_from_board"}
+            and not list(exclusions[0])
+            and re.fullmatch(r"A[1-9][0-9]*", part.get("ref", ""))
+            and len(part.findall("units")) == len(units) == 1 and units[0].get("name") == "A"
+            and len(units[0]) == 1 and units[0][0].tag == "pins" and not len(units[0][0])):
         return path, set()
     resolved = set()
     for unit in units:
@@ -84,12 +98,20 @@ def _inspect_hierarchy(data):
              if (lib.get("lib"), lib.get("part")) == ("Mechanical", "MountingHole")]
     allow_mounting_hole = (len(root.findall("libparts")) == len(holes) == 1
                            and all(not len(pins) for pins in holes[0].findall("pins")))
+    cables = [lib for lib in root.findall("libparts/libpart")
+              if (lib.get("lib"), lib.get("part")) == ("-lmp-synth", "Cable_Eurorack_10")]
+    allow_excluded_cable = (
+        len(root.findall("libparts")) == len(cables) == 1
+        and all(not len(pins) for pins in cables[0].findall("pins"))
+        and len(cables[0].findall('fields/field[@name="Footprint"]')) == 1
+        and cables[0].findtext('fields/field[@name="Footprint"]') == "-lmp-misc:NoFootprint"
+    )
     refs = {}
     for part in parts:
         ref = _token(part.get("ref"), "component reference")
         if ref.casefold() in refs:
             raise ValueError("Ambiguous repeated component reference.")
-        path, pins = _component_binding(part, paths, allow_mounting_hole)
+        path, pins = _component_binding(part, paths, allow_mounting_hole, allow_excluded_cable)
         refs[ref.casefold()] = (ref, path, pins)
     codes, used, rows = set(), set(), []
     for net in nets:
@@ -118,7 +140,8 @@ def _inspect_hierarchy(data):
 
 
     declared = {(ref, pin) for ref, _, pins in refs.values() for pin in pins}
-    return topology, declared, used
+    pinless = sorted(ref for ref, _, pins in refs.values() if not pins)
+    return topology, declared, used, pinless
 
 
 def inspect_hierarchy(data):
@@ -132,7 +155,7 @@ def inspect_hierarchy_with_coverage(data):
     could be intentionally unconnected, omitted by export, or lost wiring;
     this audit never infers that distinction or certifies the physical source.
     """
-    topology, declared, observed = _inspect_hierarchy(data)
+    topology, declared, observed, pinless = _inspect_hierarchy(data)
     missing = sorted(declared - observed)
     return topology, {
         "scope": "hierarchical_declared_contact_coverage_only",
@@ -142,6 +165,7 @@ def inspect_hierarchy_with_coverage(data):
         "net_count": topology["net_count"],
         "cross_instance_net_count": sum(row["cross_instance"] for row in topology["nets"]),
         "declared_contact_count": len(declared),
+        "pinless_component_refs": pinless,
         "observed_contact_count": len(observed),
         "absent_declared_contacts": [{"ref": ref, "pin": pin} for ref, pin in missing],
         "all_declared_contacts_represented": not missing,
