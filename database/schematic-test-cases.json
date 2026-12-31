@@ -645,6 +645,34 @@
         "docs/source-completeness.md",
         "database/circuits/len-popp-attenuator/record.json"
       ]
+    },
+    {
+      "id": "harald-710a-multiple",
+      "source_id": "haraldswerk",
+      "title": "Harald S700 clone 710A Passive Multiple V 1.0.1",
+      "state": "known_profile",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://haraldswerk.de/Roland_S700_clone/S700_clone_710A_Multiple/S700_clone_710A_Multiple.html",
+          "selector": "Author 2x5 passive multiple project"
+        },
+        {
+          "format": "archive",
+          "url": "https://haraldswerk.de/Roland_S700_clone/S700_clone_710A_Multiple/S700_clone_710A_Multiple_101_docs.zip",
+          "sha256": "ea74ce87965c7f660b104e25acd4d04673e6c4d74c2cd9a1e5d58715418fe6a4",
+          "selector": "S700_710A_Multiple_Jack_101_schematic.pdf, SHA-256 17b6cd3ccc8596d77c869f182475cfa4ff60fe3d8489e0c8d5cf325f3104cb02"
+        }
+      ],
+      "application": "Whole-drawing ideal two-bus ten-terminal passive multiple; explicit external driver and load states.",
+      "observed": "Exact PDF and vector check: 10 numbered jacks, 30 contacts, 20 connected and 10 explicit no-connects. Actual Vult JS and C++ joint callbacks pass all 25 one-driver-per-bus configurations against 1,500 independent ngspice AC values; 3,250 output observations each. No native CAD or physical measurements. No mono substitution.",
+      "next_gate": "Expose full joint multiport reference without a mono substitute; require native CAD or physical pin continuity, real source/load and cable/contact effects before physical equivalence.",
+      "reuse": "Reference only; no original artwork or native source redistributed.",
+      "repo_evidence": [
+        "database/source-revision-audits/harald-710a-186.json",
+        "docs/harald-710a-multiple.md",
+        "tests/test_harald_710a.py"
+      ]
     }
   ]
 }
