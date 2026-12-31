@@ -91,7 +91,10 @@ common causal rate/mapping per deck before actual native validation.
 The [measured common-rate cohort](evidence/native-adaptive-rate-2026-12-31.md)
 retains 40/40 native waveform, implementation and nominal passes,
 15/15 conservation checks, but only 36/40 full qualifications:
-four independent compiled-JS agreement refusals remain.
+four independent compiled-JS agreement refusals remain. The
+[preregistered high-precision attribution](evidence/native-js-roundoff-attribution-preregister-2026-12-31.md)
+separates rounded coefficient and recurrence error from candidate
+error on all four refusals and matched positive controls.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
