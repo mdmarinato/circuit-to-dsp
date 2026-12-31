@@ -56,3 +56,9 @@ Actual causal 48 kHz host with eightfold interpolation, unmodified bilinear froz
 Isolated 1 µA AC current injection at four external terminals, all fixed input/switch states, explicit respective grounded bench loads, zero independent AC source stimuli. 128 cases each ideal and separately translated finite model, 4,096 complex probe observations per model. All 512 ideal impedance verdicts match independent formula max 2.92e-11 Ω. 128 open-bus cases equal the explicit load within 2.92e-11 Ω and show zero cross-probe voltage; no deembedded source impedance asserted. 384 driven-terminal finite macro observations yield deembedded impedance magnitudes 0.0034836–4.874705 Ω. This is small-signal isolated model analysis, not connecting two actual bus drivers, switching dynamics, actual diode rails or hardware.
 
 [Isolated terminal impedance receipt](../database/source-revision-audits/len-bus-driver-impedance-252.json).
+
+## Checkpoint 253
+
+Exact original MBR150RLG and [manufacturer MBR150/D June 2025 Rev. 9](https://www.onsemi.com/download/data-sheet/pdf/mbr150-d.pdf). DO-41 style 1 pin 1 cathode band, pin 2 anode; original symbol K/A and rectangular pad 1 correspondence on D1/D2 checked without claiming actual assembly. Visually reviewed Figure 1 and 12 vector intersections of labeled 25 C typical forward graph, 20 mA to 3 A; 100 mA 0.38578 V, 1 A 0.64267 V, graphical reading intervals only. Separate maximum pulse values 0.55/0.75/1.0 V at 0.1/1/3 A. No extrapolation below 20 mA, no part tolerance estimate. [Manufacturer documentation index](https://www.onsemi.com/design/technical-documentation?rpn=MBR150&type=models) retrieved but no exact electrical model obtained; not evidence that none exists. Original PDF/model not redistributed; power path and physical qualification remain blocked.
+
+[Official diode evidence and graph readings](../database/source-revision-audits/len-bus-driver-diode-253.json).
