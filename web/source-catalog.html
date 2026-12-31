@@ -3,12 +3,12 @@
 <title>Circuit2DSP · Source case catalog</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2;overflow-wrap:anywhere}*,*::before,*::after{box-sizing:border-box}body{width:100%;max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5;min-width:0}a{color:#8ed7df;overflow-wrap:anywhere;word-break:break-word}#catalog-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;min-width:0;max-width:100%;align-items:end}#catalog-filter p{grid-column:1/-1;margin:.25rem 0}label{display:flex;flex-direction:column;gap:.35rem;margin:0;min-width:0;max-width:100%}input,select,button{font:inherit;color:inherit;background:#243340;border:1px solid #8ba0ad;border-radius:.3rem;padding:.4rem;width:100%;min-width:0;max-width:100%}[hidden]{display:none!important}main,section,details,summary,nav,ul,li,p,h1,h2,h3{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}nav li{flex:0 1 auto;min-width:0;max-width:100%}code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}@media(max-width:600px){body{padding:.85rem}#catalog-filter{grid-template-columns:minmax(0,1fr)}nav ul{gap:.45rem .85rem}}</style></head><body>
 <a href="circuit-studio.html">Circuit library / Studio</a><h1>Registered source case catalog</h1>
-<p id="catalog-totals"><strong>38 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
+<p id="catalog-totals"><strong>39 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
 <p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>
 <nav aria-label="Case status"><ul>
 <li><a href="#known_profile">Known scoped profile: 8</a></li>
 <li><a href="#observed_review">Observed, review required: 9</a></li>
-<li><a href="#observed_blocked">Observed, blocked: 19</a></li>
+<li><a href="#observed_blocked">Observed, blocked: 20</a></li>
 <li><a href="#planned">Planned: 2</a></li>
 </ul></nav>
 <div id="catalog-filter" hidden role="group" aria-label="Filter registered cases">
@@ -481,7 +481,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (19)</h2>
+<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (20)</h2>
 <details id="case-bmc055-vcf" data-state="observed_blocked" data-source="barton"><summary>BMC055 Sallen-Key VCF</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Filter VCF candidate, not the authored ideal Sallen-Key.</p>
@@ -1027,6 +1027,38 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-envelope2-tl072-output-462.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-envelope2-tl072-output-462.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-envelope2-output-dc-463.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-envelope2-output-dc-463.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-envelope2-code-to-output-464.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-envelope2-code-to-output-464.json</a></li>
+</ul>
+</details>
+<details id="case-len-popp-vcf-sv" data-state="observed_blocked" data-source="len-popp-synth"><summary>Len Popp CEM3320 State-Variable VCF</summary>
+<p><strong>Registered source:</strong> Len Popp Synth · previously audited passive attenuator</p>
+<p><strong>Scope:</strong> Two-pole CEM3320 state-variable filter with separate BP and variable LP/notch/HP outputs, cutoff and resonance CV, documented calibration and chip-coupled temperature compensation.</p>
+<p><strong>Observed evidence:</strong> Exact pinned root, reachable child, PCB/project, README/BOM/PDF verified by Git blob and SHA-256. Two sheets, 83 components, 57 nets, all 229 distinct declared contacts represented; strict schematic and board refuse missing or duplicate unit pins. RT1 literally excluded from the board, not from the original circuit; four anonymous NPTH and ten anonymous plated pot pads. Original DRC exit 5: 88 general violations (86 warnings, two errors), 15 unconnected errors and 132 parity warnings, six original ignored checks. No waiver, no CEM3320 actual macro; no measured thermal coupling, transfer, tuning, oscillation, DSP or physical qualification.</p>
+<p><strong>Remaining gate:</strong> Verify original literal pin and component ledger, exact temperature-compensation and calibration requirements, CEM3320 model availability and bounded passive/output-stage behavior; preserve source and board refusals.</p>
+<p><strong>Reuse:</strong> Len Popp CC BY 4.0 per pinned README. No original CAD, artwork or model redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-SV/VCF-SV.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original root schematic</a>
+<br><small>SHA-256 <code>5f3ceb913540d62fd977dbc3882d50008e5b41529c941484c66955f1fbed6a9b</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-SV/PanelPower.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original reachable panel/power child</a>
+<br><small>SHA-256 <code>408b2980168f6cd5af7fd492e022f5a7701415f5b75db27ae770186ec9c45cd2</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-SV/VCF-SV.kicad_pcb" rel="noopener noreferrer" target="_blank">cad_project · Original same-revision PCB</a>
+<br><small>SHA-256 <code>599aa559ecc06c1970ed9ef34abfd17ae341a4b106c6ebb8a531661940452334</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-SV/VCF-SV.kicad_pro" rel="noopener noreferrer" target="_blank">cad_project · Original project configuration</a>
+<br><small>SHA-256 <code>05a82b99723bdc3c3128f1e95c9539be1869ad27abc0edcfaf85e06072369992</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-SV/README.md" rel="noopener noreferrer" target="_blank">project_page · Author module notes and CC BY 4.0</a>
+<br><small>SHA-256 <code>dd06f2f85cd5e0eb539e8b044e17411bf6833d75fa00ad84edea271cfd4ff876</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-SV/schematic.pdf" rel="noopener noreferrer" target="_blank">pdf · Author schematic PDF</a>
+<br><small>SHA-256 <code>8fc08152026f2c8120970cfc5f6ff7bb643141f2f2151bb4a1cac638175ab91e</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/len-vcf-sv-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/len-vcf-sv-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vcf-sv-intake-466.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vcf-sv-intake-466.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-vcf-sv-drc-467.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-vcf-sv-drc-467.json</a></li>
 </ul>
 </details>
 </section>

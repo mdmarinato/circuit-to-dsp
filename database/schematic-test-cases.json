@@ -1487,6 +1487,59 @@
         "database/source-revision-audits/len-envelope2-output-dc-463.json",
         "database/source-revision-audits/len-envelope2-code-to-output-464.json"
       ]
+    },
+    {
+      "id": "len-popp-vcf-sv",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp CEM3320 State-Variable VCF",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-SV/VCF-SV.kicad_sch",
+          "sha256": "5f3ceb913540d62fd977dbc3882d50008e5b41529c941484c66955f1fbed6a9b",
+          "selector": "Original root schematic"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-SV/PanelPower.kicad_sch",
+          "sha256": "408b2980168f6cd5af7fd492e022f5a7701415f5b75db27ae770186ec9c45cd2",
+          "selector": "Original reachable panel/power child"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-SV/VCF-SV.kicad_pcb",
+          "sha256": "599aa559ecc06c1970ed9ef34abfd17ae341a4b106c6ebb8a531661940452334",
+          "selector": "Original same-revision PCB"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-SV/VCF-SV.kicad_pro",
+          "sha256": "05a82b99723bdc3c3128f1e95c9539be1869ad27abc0edcfaf85e06072369992",
+          "selector": "Original project configuration"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-SV/README.md",
+          "sha256": "dd06f2f85cd5e0eb539e8b044e17411bf6833d75fa00ad84edea271cfd4ff876",
+          "selector": "Author module notes and CC BY 4.0"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-SV/schematic.pdf",
+          "sha256": "8fc08152026f2c8120970cfc5f6ff7bb643141f2f2151bb4a1cac638175ab91e",
+          "selector": "Author schematic PDF"
+        }
+      ],
+      "application": "Two-pole CEM3320 state-variable filter with separate BP and variable LP/notch/HP outputs, cutoff and resonance CV, documented calibration and chip-coupled temperature compensation.",
+      "observed": "Exact pinned root, reachable child, PCB/project, README/BOM/PDF verified by Git blob and SHA-256. Two sheets, 83 components, 57 nets, all 229 distinct declared contacts represented; strict schematic and board refuse missing or duplicate unit pins. RT1 literally excluded from the board, not from the original circuit; four anonymous NPTH and ten anonymous plated pot pads. Original DRC exit 5: 88 general violations (86 warnings, two errors), 15 unconnected errors and 132 parity warnings, six original ignored checks. No waiver, no CEM3320 actual macro; no measured thermal coupling, transfer, tuning, oscillation, DSP or physical qualification.",
+      "next_gate": "Verify original literal pin and component ledger, exact temperature-compensation and calibration requirements, CEM3320 model availability and bounded passive/output-stage behavior; preserve source and board refusals.",
+      "reuse": "Len Popp CC BY 4.0 per pinned README. No original CAD, artwork or model redistributed.",
+      "repo_evidence": [
+        "docs/evidence/len-vcf-sv-intake.md",
+        "database/source-revision-audits/len-vcf-sv-intake-466.json",
+        "database/source-revision-audits/len-vcf-sv-drc-467.json"
+      ]
     }
   ]
 }
