@@ -1181,6 +1181,52 @@
         "database/source-revision-audits/len-wavefolder-input-349.json",
         "database/source-revision-audits/len-wavefolder-bjt-evidence-350.json"
       ]
+    },
+    {
+      "id": "len-popp-filter2",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Filter2 Dual Manual Filter",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Filter2/Filter2.kicad_sch",
+          "sha256": "362e34520dbeb2b11d67224afa3e3d0247805c08bf2c299d4ce59daf779a6240",
+          "selector": "Exact original root"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Filter2/PanelPower.kicad_sch",
+          "sha256": "3f8ee087c94ef786276d3e14d9caf57f35587491907973ffbf3d8273170c8bff",
+          "selector": "Exact reachable child"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Filter2/Filter2.kicad_pcb",
+          "sha256": "a775265940bd0e2a0083b8d8ea1b74e9a511da3339dbc87fb060139a6a501cf7",
+          "selector": "Same-revision board"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Filter2/Filter2.kicad_pro",
+          "sha256": "1a355f15719809b8d944bc9a17bbf2dcc0189f1dca151a9790f6664c96c677b2",
+          "selector": "Pinned project"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Filter2/README.md",
+          "sha256": "bd5e8dea9b362fd42b29afb3f748214fa22afe85fe2009ee8d19b03a5b5b52bd",
+          "selector": "Author notes and CC BY 4.0"
+        }
+      ],
+      "application": "Two author-described manually controlled state-variable multimode filters; normalled channel input; actual topology and switch behavior pending.",
+      "observed": "Exact five pinned source bytes match registered revision Git blob SHA-1 and SHA-256. Native export two sheets no diagnostic: 76 components, 56 nets, 238/238 unique declared contacts represented. Strict hierarchy and board comparator refuse missing or duplicate declared unit pins. Six literal pinless components, 12 anonymous plated pads and two non-plated mounting pads retained. No source completeness, simulation, DSP or physical qualification.",
+      "next_gate": "Audit exact pinless/duplicate unit declarations and original board DRC without modifying source, then independently verify state-variable and switch contacts.",
+      "reuse": "Len Popp CC BY 4.0 per pinned README, no original CAD/artwork redistributed.",
+      "repo_evidence": [
+        "docs/len-filter2-source-audit.md",
+        "database/source-revision-audits/len-filter2-intake-353.json"
+      ]
     }
   ]
 }
