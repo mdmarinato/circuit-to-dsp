@@ -80,3 +80,27 @@ R5 is detected. These are conditional current budgets, not
 CJ431 regulation or rated-current qualification. The
 actual diode drop, CJ431 reference-pin current, installed R1,
 TL072 buffer and negative reference remain unqualified.
+
+## Checkpoint 632: conditional four-lane normalled mixer
+
+[Diagnostic](../../scripts/check_super_vcas_mixer_routing.py)
+and [receipt](../../database/source-revision-audits/super-vcas-mixer-routing-632.json)
+exercise all eight three-switch states using the visibly drawn
+30 kΩ TIAs, 1 kΩ jack series resistors, root 100 kΩ inverting
+stages and 30 kΩ routing resistors. All 64 actual ngspice DC
+cases agree with independent ideal KCL (11 observations per
+case; worst 0.455 µV, 2 µV limit). The amplifiers have a
+hypothetical finite gain, the currents are forced rather than
+actual VCA outputs, and the inserted-jack loads are explicit
+10 kΩ/100 kΩ hypotheses.
+
+The [author's product description](https://www.supersynthesis.com/products/vcas)
+describes one four-way output or two paired outputs. Four
+first-pair isolated-injection checks agree with that routing:
+the last output carries the first pair with no intermediate
+break, but is exactly zero when the second output is patched
+under the conditional symbol switch assumption. A wrong
+continued carry produces -1.3235 V and an incorrect 60 kΩ
+routing resistor is also detected. This validates the stated
+routing conditional on the source symbol mapping, not the
+physical switch, native hierarchy suffix, TL074 or V2164 laws.
