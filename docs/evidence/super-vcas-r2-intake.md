@@ -22,3 +22,18 @@ filename refers to rev1. This is not silently treated as
 identical manufacturing revisions. No actual native pin
 mapping, complete VCA law, installed board, playable DSP
 or physical equivalence is qualified.
+
+## Checkpoint 629: manufacturing identity across revision filenames
+
+[Diagnostic](../../scripts/check_super_vcas_manufacturing.py)
+and [receipt](../../database/source-revision-audits/super-vcas-manufacturing-629.json)
+confirm all 157 designators in the original rev2 BOM
+and author-provided rev1-named placement CSV match:
+27 root, 65 per two-VCA suffix, no missing or duplicates.
+133 bottom and 24 top centroids are within the rev2
+GKO rectangle (approximately x=10–68.42 mm,
+y=10–111.6 mm). Twelve archive entries pass CRC,
+with ten drill-tool diameters. Rename and duplicate controls
+are refused. Matching reference identities and geometry
+do not establish actual revision equivalence or pad-pin
+and copper continuity; the discrepancy is retained.
