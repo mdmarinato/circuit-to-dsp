@@ -76,3 +76,16 @@ attempt in ngspice refused: isolated worker returned nonzero because
 the requested trace was absent. Do not infer the specific cause from
 that diagnostic alone. No invented replacement, translation,
 redistribution of vendor model, toggle timing or complete-device claim.
+
+## Checkpoint 380
+
+Captured actual ngspice 44.2 diagnostic callback categories from the
+original isolated TI logic test. Default inline execution reported
+seven model-type mismatches and a missing code-model definition.
+The documented [ngspice PSpice compatibility modes](https://ngspice.sourceforge.io/docs/ngspice-manual.pdf#page=370)
+(`ps` for included vendor library and `psa` for whole inline deck)
+remove the seven type mismatch warnings but all three attempts
+still refuse at a missing code-model definition, circuit not parsed,
+and absent output vector. No trace, no source substitution or
+manual vendor model translation. These are actual observed tool
+refusals, not proof that the device model is physically invalid.

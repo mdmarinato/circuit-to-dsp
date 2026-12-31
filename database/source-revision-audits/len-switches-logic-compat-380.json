@@ -1,0 +1,54 @@
+{
+  "scope": "actual_original_model_PSpice_compatibility_comparison_only",
+  "archive_sha256": "b2bda1e76811512fe2b71da4f56501b55354d3dcf5e58fe3a97508135803fc02",
+  "model_sha256": "302980315bc7b7530ba1f3ae3592f2ceb7a2d52c35791770e0ca9c1f6f27cad1",
+  "results": [
+    {
+      "mode": "default_inline",
+      "ngspice_version": "44.2",
+      "diagnostic_classes": {
+        "model_type_mismatch": 7,
+        "missing_code_model_definition": 1,
+        "circuit_not_parsed": 1,
+        "missing_output_vector": 1,
+        "timestep_too_small": 0
+      },
+      "complete_trace": false,
+      "observed_trace": null,
+      "model_bytes_changed": false,
+      "timing_qualified": false
+    },
+    {
+      "mode": "ps_include",
+      "ngspice_version": "44.2",
+      "diagnostic_classes": {
+        "model_type_mismatch": 0,
+        "missing_code_model_definition": 1,
+        "circuit_not_parsed": 1,
+        "missing_output_vector": 1,
+        "timestep_too_small": 0
+      },
+      "complete_trace": false,
+      "observed_trace": null,
+      "model_bytes_changed": false,
+      "timing_qualified": false
+    },
+    {
+      "mode": "psa_inline",
+      "ngspice_version": "44.2",
+      "diagnostic_classes": {
+        "model_type_mismatch": 0,
+        "missing_code_model_definition": 1,
+        "circuit_not_parsed": 1,
+        "missing_output_vector": 1,
+        "timestep_too_small": 0
+      },
+      "complete_trace": false,
+      "observed_trace": null,
+      "model_bytes_changed": false,
+      "timing_qualified": false
+    }
+  ],
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}
