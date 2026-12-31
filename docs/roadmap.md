@@ -102,6 +102,10 @@ refusals and threshold remain intact. A
 [preregistered independent stable reference](evidence/native-independent-reference-preregister-2026-12-31.md)
 uses implicit physical-state equations and Decimal cross-checks
 for all 40 frozen observations without erasing original outcomes.
+The [measured stable reference](evidence/native-independent-reference-2026-12-31.md)
+reproduces the original 36/40 result and independently qualifies
+40/40 under the alternative diagnostic contract, including raw
+conservation and resistance/omission negatives; no product admission.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
