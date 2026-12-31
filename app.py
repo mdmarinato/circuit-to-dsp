@@ -163,6 +163,34 @@ class ConverterHandler(BaseHTTPRequestHandler):
         if self.route == "/studio/circuits":
             self.reply_json(200, [item for item in listed_examples() if item["id"] in self.circuit_examples])
             return
+        # Read-only fixed scoped references are separate from playable/validated
+        # examples. No uploaded circuit, compiler invocation or capture here.
+        if self.route == "/studio/scoped-profiles":
+            from scripts.export_scoped_adder_source import profiles
+            try:
+                self.reply_json(200, profiles())
+            except (ValueError, OSError):
+                self.reply_json(503, {"error": "Scoped reference evidence is unavailable."})
+            return
+        if self.route.startswith("/studio/scoped-profiles/"):
+            from scripts.export_scoped_adder_source import archive, parse_profile
+            suffix = self.route.removeprefix("/studio/scoped-profiles/")
+            if not suffix.endswith("/source.zip"):
+                self.send_error(404)
+                return
+            identifier = suffix.removesuffix("/source.zip")
+            try:
+                parse_profile(identifier)
+            except ValueError:
+                self.send_error(404)
+                return
+            try:
+                data = archive(identifier)
+            except (ValueError, OSError):
+                self.reply_json(503, {"error": "Scoped reference evidence is unavailable."})
+                return
+            self.reply(200, "application/zip", data, identifier + "-source.zip")
+            return
         if self.route in self.studio_sources:
             source = self.studio_sources[self.route]
             mime = guess_type(source.name)[0] or "text/plain; charset=utf-8"

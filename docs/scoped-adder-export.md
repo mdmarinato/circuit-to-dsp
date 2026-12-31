@@ -50,3 +50,7 @@ python scripts/export_scoped_adder_source.py --profile adder-12-470-5600-100000 
 ```
 
 This prepares a portable **source reference**; a manually compiled copy is not automatically admitted. Use the separately gated exporter/runner for runtime qualification on the actual compiler. No ordinary Studio mono replacement, default DSP, plugin or physical certification.
+
+## Read-only service endpoints (checkpoint 304)
+
+The local service exposes the separate scoped reference population at `GET /studio/scoped-profiles` and the deterministic source-only archive at `GET /studio/scoped-profiles/<exact-profile-id>/source.zip`. Both root and `/circuit2vult` subpath are supported. The endpoint is separate from the playable Studio example list and does not compile, execute, receive user inputs or access a microphone. Metadata and archive require the exact frozen evidence; unknown identifiers or suffixes return 404 and invalid/missing evidence returns a generic 503. Actual root/subpath HTTP tests verify identical bytes, source-only manifest, attachment headers, no compiler invocation and refusal of arbitrary paths. No physical or plugin status change.
