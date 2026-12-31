@@ -57,7 +57,11 @@ recovers one case while nine refusals remain, with separate
 actual-kernel-only projections. The [physical-state precision study](evidence/native-physical-state-precision-2026-12-31.md)
 compares compensated and ordered two-word native scalar kernels:
 13/15 each qualify, and the ordered form recovers all waveform
-checks while two inductor frequency refusals remain.
+checks while two inductor frequency refusals remain. The [spectral attribution](evidence/native-inductor-spectral-attribution-2026-12-31.md)
+replays eight exact traces and finds that independently rounding the
+JS inductor output to binary32 alone misses the low-frequency
+relative gate, motivating a separately measured quantization-feedback
+experiment rather than a relaxed threshold.
 
 The [R/C/V/G MNA checkpoint](evidence/experimental-linear-mna-2026-12-30.md)
 fixes independent voltage-source constraints and verifies an authored
