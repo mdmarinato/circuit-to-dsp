@@ -186,3 +186,24 @@ error, worst 8.51e−17. Doubling the second-cell capacitor changes
 a complex output by 0.02395 and is refused. [Receipt](../../database/source-revision-audits/len-vcf4p-ideal-gm-529.json).
 No actual thermal, input loading, Q leakage, overload, response or
 self-oscillation is certified.
+
+## Conditional documented ideal Q feedback and poles (checkpoint 530)
+
+The [conditional feedback diagnostic](../../scripts/check_len_vcf4p_ideal_q.py)
+extends the CP529 ideal-cell equations using the primary manufacturer
+nominal Q VCA constant 30 µS/µA and its documented 16 kΩ/1 kΩ
+internal output-to-inverting-input divider. It is deliberately
+restricted to fixed gm, ideal buffers and a linear ideal current
+output. Source compensation divider R3/R4 is retained. Independent
+elimination of the six passive resistor nodes produces a four-state
+pole matrix. Fifteen stable conditional cases give 600 actual
+ngspice AC comparisons, all within 1e−8 complex error (worst
+5.1e−15). Nine conditional unstable cases (250, 300, 500 µA
+across three fixed gm values) are refused before AC measurement;
+they are not evidence of actual autonomous oscillation. Conditional
+pole crossing is about 226.747 µA, not a substitute for the
+manufacturer's typical 222 µA application estimate or an actual
+measured oscillation threshold. Wrong feedback polarity produces a
+0.024 complex difference and is refused. [Receipt](../../database/source-revision-audits/len-vcf4p-ideal-q-530.json).
+No actual SSI2140 chip model, nonlinear limiting, frequency drift,
+or physically measured resonance.
