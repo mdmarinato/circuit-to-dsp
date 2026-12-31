@@ -221,3 +221,11 @@ partition; measured wire peak at 64 samples. Unknown profiles, malformed or
 out-of-bound inputs and incomplete block cover are refused. A separate
 independent numerical oracle and analog holdout are required before exposing
 the runtime in Studio.
+
+## Checkpoint 324
+
+Independent earlier causal JS interpolation/decimation oracle (Python polyphase
+and separately compiled Vult JS) compared to the new fixed browser-compatible
+runtime on 512 dyadic two-input samples for every one of the 48 conditions.
+Both output channels agree within 1e-12 V throughout. This is independent
+implementation agreement, not new analog or physical qualification.
