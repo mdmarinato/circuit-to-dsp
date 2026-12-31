@@ -193,3 +193,17 @@ targets; nonzero phase error is at most 1.181°.
 Grounding the second normal instead of selecting OUT-1
 differs by 97.36 mV. No real fold output, panel mating,
 switch resistance or insertion transient is qualified.
+
+## Original emitter-resistor and rail current closure (checkpoint 590)
+
+[Diagnostic](../../scripts/check_len_wavefolder_v1_emitter_ports.py)
+and [receipt](../../database/source-revision-audits/len-wavefolder-v1-emitter-590.json)
+verify the literal 15 kΩ resistors from each PNP emitter to
++12 V and each NPN emitter to −12 V for all four identical
+pairs. Two independently imposed emitter potentials from
+−9 to +9 V give 25 combinations and 150 native ngspice
+terminal voltage/current observations, all matching independent
+signed KCL (maximum error 2.17e−19 in the selected units).
+Doubling the positive emitter resistor changes the port current
+by 0.4 mA. These are passive port constraints, not actual emitter
+voltages, transistor bias, beta, or folding qualification.
