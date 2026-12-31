@@ -40,3 +40,13 @@ Across all six exact profiles, freeze the original generated Vult source and hos
 For both CLI exporter and runner, the generated source, C++ and header/harness identities must still match CP224 exactly. Every compiled executable must then reproduce every pinned observation hash exactly. Record both actual and original compiler identity plus either original-compiler or alternate-compiler exact-witness admission; reject changed code/harness or any trace mismatch. This does **not** imply portability beyond the six fixed witness profiles, actual Ubuntu qualification until CI passes, or arbitrary-waveform/physical equivalence. The local test of the alternate label branch deliberately executes the same original compiler binary and is not evidence of a second compiler. Mandatory actual CI is the next check.
 
 [Exact original compiler source and trace portability witness](../database/source-revision-audits/len-adder-scoped-portability-302.json).
+
+## Deterministic source-only downloadable reference (checkpoint 303)
+
+A separate source archive generator exposes exactly six profile identifiers (two explicitly reviewed rail conditions and three fixed impedance boundaries). Each source archive includes the actual pinned Vult kernel, C++ host harness, minimal repository support header, manifest of file hashes and original compiler/observation witness, and a source-only README. The archive has deterministic timestamps and byte-identical repeated generation; strictly refuses unknown identifiers and cannot contain a compiled executable. No compiler invocation or uploaded data is required for the download.
+
+```sh
+python scripts/export_scoped_adder_source.py --profile adder-12-470-5600-100000 --out build/adder-reference-source.zip
+```
+
+This prepares a portable **source reference**; a manually compiled copy is not automatically admitted. Use the separately gated exporter/runner for runtime qualification on the actual compiler. No ordinary Studio mono replacement, default DSP, plugin or physical certification.
