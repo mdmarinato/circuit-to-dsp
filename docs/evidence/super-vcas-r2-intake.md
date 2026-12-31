@@ -37,3 +37,29 @@ with ten drill-tool diameters. Rename and duplicate controls
 are refused. Matching reference identities and geometry
 do not establish actual revision equivalence or pad-pin
 and copper continuity; the discrepancy is retained.
+
+## Checkpoint 630: partial visual source and BOM cross-review
+
+[Diagnostic](../../scripts/check_super_vcas_visual_boundary.py) and
+[receipt](../../database/source-revision-audits/super-vcas-visual-630.json)
+bind the manually inspected two-page PDF, original BOM and
+previously pinned Coolaudio V2164 family pin table. The explicit
+page-one R1 label is **2 kΩ**, but the original BOM lists **1 kΩ**.
+Neither is substituted for the other; actual installed R1 remains
+unknown. Page two draws D5 and D9 while the BOM marks both
+instances of each DNP; do not treat them as populated.
+
+The diagram's three root mixer paths each have a 100 kΩ input,
+100 kΩ feedback, and 30 kΩ output connection. The top LMIX and
+bottom RNORM are visibly unconnected. Unprinted resistor designators
+and the physical hierarchy suffix mapping remain unknown. The
+template LMIX/RMIX nodes are TIA inverting inputs, not buffer outputs.
+All sixteen visible V2164 signal/control/supply pin roles agree with
+the candidate family table; this is not a manufacturer or package
+identification, installed board proof or a native pin/net export.
+Jack symbol pins 2/1/3 are tip/normal/ground on the drawing,
+not proof of actual footprint mapping.
+
+Negative controls reject silent R1 correction, population of DNP
+parts and a swapped VCA current input/output role. No DSP or
+physical qualification changes.
