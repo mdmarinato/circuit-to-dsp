@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "source": {
+    "url": "https://www.bartonmusicalcircuits.com/attoffinv/Documentation.pdf",
+    "sha256": "6d22906d5b8b72063e189010067106d449216679770abf576f495636aa149b1d",
+    "selector": "Page 2 two-channel source drawing; page 3 parts list; off-panel wiring notes."
+  },
+  "status": "partial",
+  "population": [
+    {"locator": "TL074 quad package", "count": 1, "drawing_value": "TL074 per text", "bom_value": "TL074"},
+    {"locator": "Two 47k input summing and four 47k offset feed resistors", "count": 6, "drawing_value": "47k", "bom_value": "47k"},
+    {"locator": "Eight 100k amplifier signal arms", "count": 8, "drawing_value": "100k", "bom_value": "100k"},
+    {"locator": "Four signed output resistors", "count": 4, "drawing_value": "1k", "bom_value": "1k"},
+    {"locator": "Two supply feed resistors", "count": 2, "drawing_value": "10", "bom_value": "10"},
+    {"locator": "Two supply bulk capacitors", "count": 2, "drawing_value": "10u", "bom_value": "10u"},
+    {"locator": "Two supply bypass capacitors", "count": 2, "drawing_value": "0.01u", "bom_value": "0.01u"},
+    {"locator": "ATTN1/OFF1/ATTN2/OFF2", "count": 4, "drawing_value": "B100K", "bom_value": "B100k"},
+    {"locator": "Two input and four output off-panel jacks", "count": 6, "drawing_value": "six signal wirepads; separate ground pad", "bom_value": "6 jacks"},
+    {"locator": "One fitted power connector; alternate MOTM/Eurorack footprints", "count": 1, "drawing_value": "two parallel connector footprint options", "bom_value": "one power connector"}
+  ],
+  "visible_amplifier_pins": {
+    "1": "channel_1_negative_before_1k",
+    "2": "channel_1_input_offset_sum",
+    "3": "ground",
+    "4": "positive_rail_after_feed",
+    "5": "ground",
+    "6": "channel_1_second_inverting_sum",
+    "7": "channel_1_positive_before_1k",
+    "8": "channel_2_positive_before_1k",
+    "9": "channel_2_second_inverting_sum",
+    "10": "ground",
+    "11": "negative_rail_after_feed",
+    "12": "ground",
+    "13": "channel_2_input_offset_sum",
+    "14": "channel_2_negative_before_1k"
+  },
+  "visible_pot_terminals": {
+    "ATTN1": ["1=ground", "2=wiper to 47k summing input", "3=IN1"],
+    "OFF1": ["1=negative feed through 47k", "2=wiper to 100k summing input", "3=positive feed through 47k"],
+    "ATTN2": ["1=ground", "2=wiper to 47k summing input", "3=IN2"],
+    "OFF2": ["1=negative feed through 47k", "2=wiper to 100k summing input", "3=positive feed through 47k"]
+  },
+  "unresolved": [
+    "Exact jack footprint pin numbers and off-panel assembled wiring are not proven by six signal wirepads.",
+    "Alternative power connector fitted choice and resistor component reference designators are not established.",
+    "Finite TL074, real potentiometer calibration, rail variation, clipping and measured physical captures remain unqualified."
+  ]
+}
