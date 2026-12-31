@@ -6,6 +6,9 @@ as in existing v1 receipt tests; all voltage samples here are synthetic zeros.
 from copy import deepcopy
 from decimal import Decimal
 import json
+import subprocess
+import sys
+from pathlib import Path
 from unittest import TestCase
 from unittest.mock import patch
 
@@ -53,6 +56,29 @@ class CompareScopedPhysicalCaptureTests(TestCase):
     def put(self, record, content):
         (self.fixture.home / record["path"]).write_bytes(content)
         record["sha256"] = digest(content)
+
+    def test_cli_actual_runner_and_refusals(self):
+        root = Path(__file__).resolve().parents[1]
+        command = [sys.executable, str(root / "scripts/compare_scoped_physical_capture.py"),
+                   str(self.receipt)]
+        good = subprocess.run(command + ["HELD-OUT"], cwd=root, capture_output=True, timeout=60)
+        self.assertEqual(good.returncode, 0, good.stderr)
+        result = json.loads(good.stdout)
+        self.assertTrue(result["prediction_model_bound"])
+        self.assertFalse(result["hardware_verified"])
+        self.assertEqual(result["input_sha256"], self.pair["input"]["sha256"])
+        self.assertEqual(result["output_sha256"], self.pair["output"]["sha256"])
+        self.assertEqual(result["model_sha256"], self.data["model"]["sha256"])
+        self.assertEqual(result["limits_sha256"], self.data["predeclared_limits"]["record"]["sha256"])
+        bad = subprocess.run(command + ["fit"], cwd=root, capture_output=True, timeout=60)
+        self.assertEqual(bad.returncode, 2)
+        self.assertEqual(bad.stdout, b"")
+        self.assertIn(b"explicitly held-out", bad.stderr)
+        extra = subprocess.run(command + ["held-out", "arbitrary.csv"], cwd=root,
+                               capture_output=True, timeout=60)
+        self.assertEqual(extra.returncode, 2)
+        self.assertEqual(extra.stdout, b"")
+        self.assertIn(b"unrecognized arguments", extra.stderr)
 
     def test_actual_native_zero_fixture_and_no_physical_verification(self):
         r = compare(self.receipt, "held-out")
