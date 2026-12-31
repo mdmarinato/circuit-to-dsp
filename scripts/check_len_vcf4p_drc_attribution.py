@@ -1,0 +1,121 @@
+"""Attribute original SSI2140 VCF-4P DRC to two outline/mating regions.
+
+Preserve unresolved GND zone anchors and any
+parity warning items not bound to subject pads. No copper waiver.
+"""
+import argparse,json,os,re,subprocess,sys
+from collections import Counter,defaultdict
+from hashlib import sha256
+from pathlib import Path
+from tempfile import TemporaryDirectory
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
+from scripts.check_len_vcf4p_intake import pinned
+from scripts.check_native_board_drc import summarize_drc
+from circuit2dsp.native_hierarchy_source import _parse_native,_literal
+from circuit2dsp.native_pcb_pair import _children,_field
+from scripts.check_len_vcf_sv_drc_attribution import region
+PARTITION_SHA="fa2a42363c644f37ac5b8d5492c8fa9434345c73b9c6a6d18e3aaccc3da32ca9"
+DRC_SHA="adf2560cf7a1c123a8ed32e932a252439a659401921817e6df9f07fb283a12a9"
+
+from scripts.check_len_vcf_sv_drc_attribution import regions
+
+def raw_drc(files):
+    snapshots={k:v for k,v in files.items() if k.endswith((".kicad_sch",".kicad_pcb",".kicad_pro"))}
+    with TemporaryDirectory() as tmp:
+        root=Path(tmp);env=dict(os.environ)
+        for k,v in snapshots.items():(root/k).write_bytes(v)
+        for k in ("XDG_CACHE_HOME","XDG_CONFIG_HOME","XDG_DATA_HOME"):
+            (root/k).mkdir();env[k]=str(root/k)
+        proc=subprocess.run(["kicad-cli","pcb","drc","--format","json","--severity-all","--schematic-parity","--exit-code-violations",
+            "-o","drc.json","VCF-4P.kicad_pcb"],cwd=root,env=env,capture_output=True,timeout=120)
+        report=json.loads((root/"drc.json").read_text())
+        if any((root/k).read_bytes()!=v for k,v in snapshots.items()):raise ValueError("Original board source modified.")
+    return report,proc.returncode
+
+def measure_once(directory):
+    raw=(ROOT/"database/source-revision-audits/len-vcf4p-board-partition-523.json").read_bytes()
+    dr=(ROOT/"database/source-revision-audits/len-vcf4p-drc-520.json").read_bytes()
+    if sha256(raw).hexdigest()!=PARTITION_SHA or sha256(dr).hexdigest()!=DRC_SHA:raise ValueError("Exact original evidence differs.")
+    p=json.loads(raw)["partition"];prior=json.loads(dr)["result"];files=pinned(directory)
+    root,boxes=regions(files["VCF-4P.kicad_pcb"])
+    refs={_field(f,"Reference"):f for f in _children(root,"footprint") if _field(f,"Reference").startswith("J")}
+    contacts=defaultdict(dict)
+    for v in p["contacts"]:contacts[v["ref"]][v["pin"]]=v["board_label"]
+    expected=Counter();connectors=[]
+    for a,b in (("J12","J13"),):
+        rr=[]
+        for ref in (a,b):
+            at=_children(refs[ref],"at")[0][1:3];rr.append(region(dict(zip(("x","y"),map(float,at))),boxes))
+        pair=tuple(sorted(rr));labels=[n for pin,n in contacts[a].items() if contacts[b].get(pin)==n]
+        for n in labels:expected[(pair,n)]+=1
+        connectors.append({"references":[a,b],"regions":pair,"same_label_pins":len(labels)})
+    if sum(expected.values())!=8:raise ValueError("Exact mating label population differs.")
+    report,exit_code=raw_drc(files);summary=summarize_drc(report,exit_code)
+    if any(summary[k]!=prior[k] for k in ("groups","ignored_checks","exit_code","unconnected_reported_same_net_labels")):raise ValueError("Original DRC summary differs.")
+    observed=Counter();unconnected=[]
+    for row in report["unconnected_items"]:
+        items=row["items"];m=[re.search(r"\[([^\]]+)\]",v["description"]) for v in items]
+        if len(items)!=2 or not all(m) or m[0].group(1)!=m[1].group(1):raise ValueError("Unexpected DRC endpoint labels.")
+        label=m[0].group(1);rr=[]
+        for item in items:
+            try:rr.append(region(item["pos"],boxes))
+            except ValueError:
+                if label!="GND" or not item["description"].startswith("Zone [GND]"):raise
+                rr.append(None)
+        pair=tuple(sorted(rr)) if None not in rr else None
+        if pair is not None:observed[(pair,label)]+=1
+        elif label!="GND" or rr!=[None,None]:raise ValueError("Unexpected unresolved endpoint.")
+        unconnected.append({"label":label,"regions":rr,"cross_outline_verified_by_anchor":pair is not None,
+                            "descriptions":[v["description"] for v in items]})
+    if observed!=Counter({k:v for k,v in expected.items() if k[1]!="GND"}):raise ValueError("Non-GND report does not match mating graph.")
+    if sum(v[1]=="GND" for v in expected)!=1 or sum(v["label"]=="GND" for v in unconnected)!=1:
+        raise ValueError("Original GND unresolved count differs.")
+    diffs={(v["ref"],v["pin"]):(v["board_label"],v["source_label"]) for v in p["contacts"] if not v["exact_label"]}
+    matched=[];unbound=[];fields=Counter();logos=Counter();duplicate=Counter()
+    for row in report["schematic_parity"]:
+        if row["type"]=="net_conflict":
+            match=re.fullmatch(r".*?pad (\S+) \[(.*?)\] of (\S+)(?: on .*)?",row["items"][0]["description"],re.I)
+            net=re.fullmatch(r"Pad net \((.*?)\) doesn't match net given by schematic \((.*?)\)",row["description"])
+            if not net or p["renamed_label_pairs"].get(net.group(2))!=net.group(1):raise ValueError("Warning label pair not in exact partition.")
+            if match and diffs.get((match.group(3),match.group(1)))==net.groups() and match.group(2)==net.group(1):
+                matched.append((match.group(3),match.group(1)))
+            else:unbound.append({"reported_item":row["items"][0]["description"],"board_label":net.group(1),"source_label":net.group(2)})
+        elif row["type"]=="footprint_symbol_field_mismatch":
+            m=re.match(r"Field '([^']+)' differs",row["description"])
+            if not m:raise ValueError("Unexpected field warning.")
+            fields[m.group(1)]+=1
+        elif row["type"]=="extra_footprint":logos[row["items"][0]["description"]]+=1
+        elif row["type"]=="duplicate_footprints":
+            if len(row["items"])!=2 or row["items"][0]["description"]!=row["items"][1]["description"]:raise ValueError("Unexpected duplicate logo warning.")
+            duplicate[row["items"][0]["description"]]+=1
+    thermal=[{"description":v["description"],"items":[i["description"] for i in v["items"]]}
+             for v in report["violations"] if v["type"]=="starved_thermal"]
+    if len(matched)+len(unbound)!=70:raise ValueError("Exact original parity count differs.")
+    if thermal:raise ValueError("Unexpected original thermal error.")
+    return {"scope":"original_SSI2140_VCF4P_DRC_attribution_no_waivers","original_DRC_sha256":DRC_SHA,"partition_sha256":PARTITION_SHA,
+        "board_outlines_mm":boxes,"mating_pairs":connectors,"mating_label_unconnected":unconnected,
+        "unconnected_cross_outline_anchor_count":sum(v["cross_outline_verified_by_anchor"] for v in unconnected),
+        "parity_label_pair_matches":len(matched)+len(unbound),"parity_subject_pad_matches":len(matched),
+        "unique_bound_subject_pads":len(set(matched)),"unbound_warning_subject_items":unbound,
+        "unbound_literal_contact_ids":[list(k) for k in sorted(set(diffs)-set(matched))],
+        "duplicated_warning_contacts":[list(k) for k,v in sorted(Counter(matched).items()) if v>1],
+        "datasheet_field_warnings":dict(fields),"extra_footprint_warnings":dict(logos),"duplicate_footprint_warnings":dict(duplicate),
+        "starved_thermal_errors":thermal,"original_DRC_exit":exit_code,"all_original_issues_retained":True,
+        "copper_certified":False,"physical_mating_verified":False,"whole_circuit_DSP_qualified":False,"physical_fidelity":"not_run"}
+
+def measure(directory):
+    first,second=measure_once(directory),measure_once(directory)
+    key="mating_label_unconnected"
+    def partition(rows):
+        return Counter((r["label"],tuple(sorted(r["regions"])) if None not in r["regions"] else (None,None),
+                        r["cross_outline_verified_by_anchor"]) for r in rows)
+    if partition(first[key])!=partition(second[key]) or any(first[k]!=second[k] for k in first if k!=key):
+        raise ValueError("Repeated DRC semantic attribution differs.")
+    first["repeated_DRC_label_region_multiset_equal"]=True
+    first["repeated_DRC_representative_anchor_descriptions_equal"]=Counter(json.dumps(v,sort_keys=True) for v in first[key])==Counter(json.dumps(v,sort_keys=True) for v in second[key])
+    first["second_run_reported_anchors"]=second[key]
+    return first
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument("--directory",type=Path,required=True);a=p.parse_args()
+    print(json.dumps(measure(a.directory),sort_keys=True,separators=(",",":"),allow_nan=False))

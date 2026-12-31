@@ -84,3 +84,19 @@ pads, but four original padless logos share two references; four
 anonymous NPTH and eight anonymous plated pads are preserved.
 Five mutated board controls refuse. [Receipt](../../database/source-revision-audits/len-vcf4p-board-partition-523.json).
 No copper or complete hardware claim and no waiver of original DRC.
+
+## Original DRC connector/parity attribution (checkpoint 524)
+
+The [attribution](../../scripts/check_len_vcf4p_drc_attribution.py)
+repeats original DRC in two isolated copies. The J12/J13 connector
+origins are in distinct rectangular board outlines and eight shared
+labels correspond to eight original unconnected reports. Seven have
+anchors inside distinct outlines; the GND zone anchor pair remains
+unbound. Both repeats retain identical label/region partitions and
+all prior DRC counts while representative track descriptions may vary.
+All 70 net-conflict warnings bind to the 70 exact distinct differing
+source/PCB contact identities; no unbound subject pads. Four extra
+artwork footprint and two duplicate-reference warnings remain.
+[Receipt](../../database/source-revision-audits/len-vcf4p-drc-attribution-524.json).
+No copper or physical mating certification and no original warning
+waivers.
