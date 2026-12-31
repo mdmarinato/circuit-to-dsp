@@ -24,6 +24,7 @@ function circuitMark(group) {
 }
 function circuitSummary(item) {
   if (!hostedStudio && item.mode === 'module') return 'Requires local service';
+  if (item.scope_note) return item.scope_note;
   return {
     module:'Nominal module model', instrument:'Behavioral instrument',
     logic:'Analog logic model', player:'Oscillator reference', drive:'Amplifier model'

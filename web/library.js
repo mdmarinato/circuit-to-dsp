@@ -11,6 +11,141 @@ const library = [
     "mode": "module"
   },
   {
+    "id": "bmc037-follower",
+    "name": "BMC037 Eurobuffer \u00b7 ideal single output",
+    "status": "reference",
+    "type": "analog",
+    "designer": "Barton Musical Circuits",
+    "source_asset": "https://www.bartonmusicalcircuits.com/eurobuffer/documentation.pdf",
+    "category": "Utilities",
+    "mode": "simulation",
+    "netlist": ".netlist\nO1 buf buf in\nR1 buf out 1k\nRLOAD out 0 100k\n.end",
+    "spice": true,
+    "scope_note": "Ideal fixed setting \u00b7 hardware unmeasured",
+    "ac": [
+      [
+        125,
+        125.002789,
+        -0.086427,
+        0.0
+      ],
+      [
+        500,
+        500.178563,
+        -0.086427,
+        0.0
+      ],
+      [
+        2000,
+        2011.501993,
+        -0.086427,
+        0.0
+      ],
+      [
+        6000,
+        6328.717051,
+        -0.086427,
+        0.0
+      ],
+      [
+        12000,
+        15278.874537,
+        -0.086427,
+        0.0
+      ]
+    ]
+  },
+  {
+    "id": "bmc074-negative",
+    "name": "BMC074 Attenuator \u00b7 ideal negative output",
+    "status": "reference",
+    "type": "analog",
+    "designer": "Barton Musical Circuits",
+    "source_asset": "https://www.bartonmusicalcircuits.com/attoffinv/Documentation.pdf",
+    "category": "Utilities",
+    "mode": "simulation",
+    "netlist": ".netlist\nRATTN in 0 100k\nRIN in sum 47k\nROFF sum 0 148.5k\nRF neg sum 100k\nO1 neg sum 0\nRISO neg out 1k\nRLOAD out 0 100k\n.end",
+    "spice": true,
+    "scope_note": "Ideal fixed setting \u00b7 hardware unmeasured",
+    "ac": [
+      [
+        125,
+        125.002789,
+        6.471615,
+        180.0
+      ],
+      [
+        500,
+        500.178563,
+        6.471615,
+        180.0
+      ],
+      [
+        2000,
+        2011.501993,
+        6.471615,
+        180.0
+      ],
+      [
+        6000,
+        6328.717051,
+        6.471615,
+        180.0
+      ],
+      [
+        12000,
+        15278.874537,
+        6.471615,
+        180.0
+      ]
+    ]
+  },
+  {
+    "id": "bmc074-positive",
+    "name": "BMC074 Attenuator \u00b7 ideal positive output",
+    "status": "reference",
+    "type": "analog",
+    "designer": "Barton Musical Circuits",
+    "source_asset": "https://www.bartonmusicalcircuits.com/attoffinv/Documentation.pdf",
+    "category": "Utilities",
+    "mode": "simulation",
+    "netlist": ".netlist\nRATTN in 0 100k\nRIN in sum 47k\nROFF sum 0 148.5k\nRF neg sum 100k\nO1 neg sum 0\nRIN2 neg sum2 100k\nRF2 pos sum2 100k\nO2 pos sum2 0\nRISO pos out 1k\nRLOAD out 0 100k\n.end",
+    "spice": true,
+    "scope_note": "Ideal fixed setting \u00b7 hardware unmeasured",
+    "ac": [
+      [
+        125,
+        125.002789,
+        6.471615,
+        0.0
+      ],
+      [
+        500,
+        500.178563,
+        6.471615,
+        0.0
+      ],
+      [
+        2000,
+        2011.501993,
+        6.471615,
+        0.0
+      ],
+      [
+        6000,
+        6328.717051,
+        6.471615,
+        0.0
+      ],
+      [
+        12000,
+        15278.874537,
+        6.471615,
+        0.0
+      ]
+    ]
+  },
+  {
     "id": "cgs26",
     "name": "CGS26 Analog Logic",
     "status": "reference",

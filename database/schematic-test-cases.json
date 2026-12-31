@@ -71,7 +71,7 @@
       "id": "bmc037-eurobuffer",
       "source_id": "barton",
       "title": "BMC037 Eurobuffer",
-      "state": "observed_review",
+      "state": "known_profile",
       "assets": [
         {
           "format": "pdf",
@@ -87,16 +87,19 @@
         }
       ],
       "application": "Ideal buffer and explicit jack-normalization emulator.",
-      "observed": "Both Studio mounts refused graph intake for the schematic page, the manual’s embedded populated prototype PCB, and the separate front panel (422 each). All three opened for review (200), with no port labels and no export. Candidate geometry did not establish continuity or PCB revision; no DSP run.",
-      "next_gate": "First isolate one follower. With ideal source, 1 kΩ series and declared 100 kΩ load expect 100/101 V/V; then exercise plugged/unplugged jack and block photo-only input.",
+      "observed": "Both Studio mounts refused graph intake for the schematic page, the manual’s embedded populated prototype PCB, and the separate front panel (422 each). All three opened for review (200), with no port labels and no export. Candidate geometry did not establish continuity or PCB revision; no DSP run. Subsequently, the source-matched IC1C/R1 ideal fixed single-output reference passed independent SPICE and compiled Vult checks. The original whole-module intake refusals remain unchanged.",
+      "next_gate": "Verify all jack states and physical TL074 behavior; retain the full-module pin, extraction and paired hardware gates.",
       "reuse": "External reference; no redistribution permission established.",
-      "repo_evidence": []
+      "repo_evidence": [
+        "docs/source-catalog-scoped-utilities.md",
+        "database/circuits/bmc037-follower/record.json"
+      ]
     },
     {
       "id": "bmc074-affine",
       "source_id": "barton",
       "title": "BMC074 Attenuating Offset Inverting Processor",
-      "state": "planned",
+      "state": "known_profile",
       "assets": [
         {
           "format": "pdf",
@@ -106,10 +109,14 @@
         }
       ],
       "application": "Controlled gain and offset plugin or two-output utility emulation.",
-      "observed": "Original manual verified; native CAD and physical control calibration not established.",
-      "next_gate": "Define source/load, headroom and pot positions explicitly; independently sweep both polarities and offset; preserve CV/DC semantics and refuse ambiguous output state.",
+      "observed": "Original manual verified; native CAD and physical control calibration not established. Channel 1 fixed full-gain, centered-offset ideal positive and negative signal paths passed independent SPICE and compiled Vult checks; these are scoped references, not two independently verified physical modules.",
+      "next_gate": "Model finite op-amp headroom, pot sweeps and DC offsets; independently verify both outputs and second channel, and compare physical captures.",
       "reuse": "External reference; no redistribution permission established.",
-      "repo_evidence": []
+      "repo_evidence": [
+        "docs/source-catalog-scoped-utilities.md",
+        "database/circuits/bmc074-negative/record.json",
+        "database/circuits/bmc074-positive/record.json"
+      ]
     },
     {
       "id": "harald-vcoiv-401a",

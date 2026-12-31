@@ -26,6 +26,8 @@ For a physical module, use the [BMC011 record](../database/circuits/bmc011/recor
 - **Validation** records independent results for pin audit, simulation, Studio upload/playback, automatic topology extraction and paired physical audio. Use `passed` or `pending` with links to evidence and the test input.
 - **Studio listing** uses `example.listed` and `example.status`. Use `reference` for a working example still in testing. The Studio lists a `validated` entry only after all five checks pass. Register its conversion in `ConverterHandler.circuit_examples` to make it playable.
 
+The [registered-source utility expansion](source-catalog-scoped-utilities.md) adds three ideal fixed-output references from BMC037 and BMC074. These are deliberately not whole-module or physical validations.
+
 The BMC011 record links to the front-panel photo, manual and three original demos. These files are excluded from the source archive. The generated preview can be rebuilt with `python scripts/check_bmc011.py --audio-dir database/circuits/bmc011/local`.
 
 ## Real-file intake checks
