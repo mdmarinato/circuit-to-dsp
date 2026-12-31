@@ -195,3 +195,25 @@ for the declared stimulus. **No whole condition passes all
 frequency observations**. Real stability, actual V2164
 current law and TL074PW device, and zener nonlinear behavior
 are not qualified; no full circuit or DSP promotion.
+
+## Checkpoint 623: conditional pulse transient against analytic poles
+
+[Diagnostic](../../scripts/check_super_svfs_fixed_loop_transient.py)
+and [receipt](../../database/source-revision-audits/super-svfs-fixed-loop-transient-623.json)
+exercise a 10 mV finite-ramp pulse, 100 µs rise/fall,
+50 ms duration, 96 kHz independent scoring on nine of
+the stable conditional gain/RES settings. Both native
+ideal-opamp and translated TL074-family versions preserve
+the original ideal VCA and open-zener boundaries. The
+independent closed-form pulse uses the prior analytic poles;
+actual observed baseline is subtracted explicitly.
+
+18/18 conditional traces pass their predeclared separate
+absolute error limits (ideal 0.1 mV, translated 1 mV);
+4,800 frames × three probes per trace, worst ideal 7.653 µV,
+translated 68.04 µV. The longest selected residual is 27.21 µV
+at the terminal grid point. Zero RES ideal unstable settings
+are still excluded, and the CP622 AC phase/gain refusals
+remain; a limited pulse is not a general stability proof.
+Actual nonlinear V2164, zener behavior and physical filter
+remain unqualified.
