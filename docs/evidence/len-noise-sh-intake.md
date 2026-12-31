@@ -134,3 +134,27 @@ error is 0.05664 dB and maximum phase error 8.989°. No limits were
 relaxed; the actual packaged TL072BCP, original noises, disputed
 panel/external board, whole circuit and physical fidelity remain
 unqualified.
+
+## Conditional header pairing and source/guide role distinction (checkpoint 540)
+
+[Diagnostic](../../scripts/check_len_noise_sh_header_boundary.py) and
+[receipt](../../database/source-revision-audits/len-noise-sh-header-boundary-540.json).
+Both original custom J9/J10 symbols declare the same 24 numbered and
+named contacts. As a **conditional** same-number pairing only, J5.T
+would be IN-SAMPLE in both documents. J6.T would be INOUT-TRIG in the
+schematic versus OUT-HOLD in the guide; J7.T OUT-NOISE versus
+INOUT-TRIG; J8.T OUT-HOLD versus OUT-NOISE. The two pot contact
+assignments agree between schematic and board metadata. RV7 pin 1
+faces the explicit back-side no-connect, pin 2 +12V/RV-CLOCK-FREQ-1,
+pin 3 RV-CLOCK-FREQ-2; RV8 pin 1 faces RV-SLEW-1, pins 2 and 3
+RV-SLEW-2. The bridge is not added to the source graph.
+
+The manufacturer's [MCS description](https://www.delptronics.com/module-construction-set.php),
+checked 31 December 2026, describes separate boards and header mating;
+its [planning templates](https://www.delptronics.com/documents/MCS-Circuit-Planning-Templates.pdf)
+were inspected and cover 8 HP and 10 HP component boards. Its linked
+[control connections guide](https://www.delptronics.com/documents/MCS-Control-Connections.pdf)
+returned a verification page, not a readable PDF. No attempt was
+made to bypass that response. This documentary observation provides
+no author-matched 4 HP board revision, installed mating continuity,
+or physical jack assignment. Both alternatives and the block remain.
