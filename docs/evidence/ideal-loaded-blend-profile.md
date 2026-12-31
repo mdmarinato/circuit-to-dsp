@@ -113,3 +113,18 @@ generic profile/build source in ZIP and TAR. Historical
 package receipt expectations retain their original member
 sets rather than being rewritten. Nine catalog tests and
 six BMC062 tests pass.
+
+## Checkpoint 665: exact private-candidate package validation
+
+[Receipt](../../database/source-revision-audits/ideal-loaded-blend-package-665.json)
+binds local ZIP/TAR v0.10.1 packages to exact CP664 commit
+`6af1fdf09511d54d61994ebb3629a1f8bd3a2087` and tree
+`132ecbc5dad4d42c8fc3f38ac80bc1af58e3f856`.
+Two independent package builds are byte-identical;
+2689 regular files match across ZIP and TAR. Both regenerate
+the exact source catalog offline, including 51 case records,
+426 evidence paths and all 18 mandatory members. Five actual
+Node tests pass from the extracted TAR without copying
+runtime dependencies into the archive. No release, tag or
+deployment was published. The real Chromium gate is still
+required and physical circuit equivalence is not qualified.

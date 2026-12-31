@@ -30,3 +30,19 @@ class SourceCatalogPackageTests(TestCase):
                   "circuit2dsp/loaded_blend_profile.py","scripts/build_ideal_loaded_blend_kernel.py"):
             self.assertIn(n,REQUIRED)
             self.assertTrue((ROOT/n).is_file())
+
+    def test_current_ideal_blend_exact_package_receipt(self):
+        from hashlib import sha256
+        raw=(ROOT/"database/source-revision-audits/ideal-loaded-blend-package-665.json").read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(),"8674081d83b19799f901c910a65fb553093f0308c8f588161ad60a6ea3f378d3")
+        r=json.loads(raw)
+        self.assertEqual(r["packaged_commit"],"6af1fdf09511d54d61994ebb3629a1f8bd3a2087")
+        self.assertEqual(r["packaged_tree"],"132ecbc5dad4d42c8fc3f38ac80bc1af58e3f856")
+        self.assertEqual(r["regular_files_equal_across_zip_tar"],2689)
+        self.assertTrue(r["two_independent_builds_byte_identical"])
+        self.assertEqual(r["extracted_tar_node_tests_passed"],5)
+        self.assertFalse(r["published_release_or_deployment"])
+        for v in r["rows"]:
+            self.assertEqual(v["case_count"],51)
+            self.assertEqual(v["evidence_paths"],426)
+            self.assertTrue(v["offline_regeneration_check"])
