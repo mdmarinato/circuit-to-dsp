@@ -25,3 +25,9 @@ DRC with the original pinned four-file project closure reports 84 general warnin
 Exact native six unity input buffers, two inverting summing stages and two remote-sense inverters use TL074BCN and TL072BCP. Their official single-op-amp macro originals refuse on ngspice POLY; a separate exact algebraic translation produces 1,344 AC observations per variant with eight masks and two rail levels. Maximum deviation from independent high-gain ideal is 0.0105481 dB and 4.810475 degrees; idle output zero. Nominal fixed external source 1 kΩ, outputs 47 kΩ / 100 kΩ. No package, LED, rail impedance or physical qualification.
 
 [Measured receipt](../database/source-revision-audits/len-adder-signal-202.json).
+
+## Checkpoint 203
+
+Actual 5.6 pF compensation capacitors C1/C2 connect raw op-amp output before 270 Ω to inverting input. Across 168 measured output observations, omitting them shifts phase up to 0.832410854 degrees; incorrectly moving them past the series resistor shifts phase up to 0.026376359 degrees. Both alterations detected without changing the original. No whole-device claim.
+
+[Measured receipt](../database/source-revision-audits/len-adder-compensation-203.json).

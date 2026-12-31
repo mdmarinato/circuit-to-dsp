@@ -1,0 +1,77 @@
+{
+  "scope": "translated_vendor_signal_branch_compensation_negative_controls_only",
+  "frequency_hz": [
+    20,
+    125,
+    1000,
+    5000,
+    10000,
+    20000,
+    40000
+  ],
+  "loads_ohm": [
+    47000,
+    100000
+  ],
+  "AC_output_observations": 168,
+  "results": [
+    {
+      "rail": 12,
+      "output": 1,
+      "control": "omitted",
+      "max_gain_difference_db": 0.002420515503983022,
+      "max_phase_difference_deg": 0.8324108541960346
+    },
+    {
+      "rail": 12,
+      "output": 1,
+      "control": "moved",
+      "max_gain_difference_db": 0.00018973292948628286,
+      "max_phase_difference_deg": 0.026376359347018624
+    },
+    {
+      "rail": 12,
+      "output": 2,
+      "control": "omitted",
+      "max_gain_difference_db": 0.0023992544203858047,
+      "max_phase_difference_deg": 0.8299611320361443
+    },
+    {
+      "rail": 12,
+      "output": 2,
+      "control": "moved",
+      "max_gain_difference_db": 0.000175177157994022,
+      "max_phase_difference_deg": 0.023924145754592396
+    },
+    {
+      "rail": 15,
+      "output": 1,
+      "control": "omitted",
+      "max_gain_difference_db": 0.0024205155039926625,
+      "max_phase_difference_deg": 0.8324108541960524
+    },
+    {
+      "rail": 15,
+      "output": 1,
+      "control": "moved",
+      "max_gain_difference_db": 0.00018973292949978315,
+      "max_phase_difference_deg": 0.02637635934707987
+    },
+    {
+      "rail": 15,
+      "output": 2,
+      "control": "omitted",
+      "max_gain_difference_db": 0.002399254420393517,
+      "max_phase_difference_deg": 0.8299611320361926
+    },
+    {
+      "rail": 15,
+      "output": 2,
+      "control": "moved",
+      "max_gain_difference_db": 0.00017517715800366508,
+      "max_phase_difference_deg": 0.023924145754656817
+    }
+  ],
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}
