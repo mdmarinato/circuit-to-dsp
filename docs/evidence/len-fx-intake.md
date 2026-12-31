@@ -31,3 +31,22 @@ implementation. No chorus/echo/reverb algorithm is invented;
 the whole circuit is registered **blocked**, pending independent
 board/connectors, original module documentation/internal implementation
 or actual physical reference, analog path and digital fidelity evidence.
+
+## Exact common board pad and socket declarations (checkpoint 550)
+
+[Diagnostic](../../scripts/check_len_fx_board_partition.py) and
+[receipt](../../database/source-revision-audits/len-fx-board-partition-550.json).
+The original board contains 43 net codes including zero, 66
+footprints, two anonymous NPTH, eight anonymous plated pads, and
+193 unique numbered contacts. All 193 common contacts form an exact
+bijection across all 42 source groups; 155 literal same-net labels
+and 38 renamed contacts, with zero common component-value differences.
+The sole missing numbered schematic pads are the thirteen external
+A1 declarations: the placement footprint explicitly has no pads.
+All thirteen same-numbered A1→J9 socket contacts carry the same
+literal source and board net, including +8 V on 13 and GND on 12.
+The two header net swap, missing socket pin, and invented A1 pad
+mutations are each refused. This is exact board pad metadata, not
+actual external mating, copper, mechanical fit, internal DSP
+implementation or physical fidelity. Default strict gate remains
+unchanged.
