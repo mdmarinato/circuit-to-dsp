@@ -112,7 +112,11 @@ while retaining exact independent observation/residual/decimator
 behavior across all 40 outputs. The [measured shared realization](evidence/native-shared-observations-2026-12-31.md)
 reproduces all 160 candidate JS/native traces exactly and
 reduces the summed structural FIR count by 32.14%, while
-retaining the 36/40 original and 40/40 alternative statuses.
+retaining the 36/40 original and 40/40 alternative statuses. The
+[preregistered shared raw ABI test](evidence/native-shared-abi-preregister-2026-12-31.md)
+freezes mono-input fan-out to two or three ordered physical
+observations, with explicit unsupported-rate bypass and guarded
+callback compatibility checks.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
