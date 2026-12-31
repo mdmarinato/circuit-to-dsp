@@ -129,6 +129,10 @@ if __name__ == "__main__":
                             origin + "/scoped-attenuverter.html", origin + "/circuit2vult/scoped-attenuverter.html",
                             (ROOT / "web/scoped-attenuverter.html").as_uri()],
                            cwd=ROOT, check=True, timeout=180)
+            subprocess.run(["node", ROOT / "scripts/check_scoped_bus_driver_browser.cjs",
+                            origin + "/scoped-bus-driver.html", origin + "/circuit2vult/scoped-bus-driver.html",
+                            (ROOT / "web/scoped-bus-driver.html").as_uri()],
+                           cwd=ROOT, check=True, timeout=180)
         finally:
             server.shutdown()
             worker.join()

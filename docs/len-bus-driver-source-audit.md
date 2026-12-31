@@ -222,3 +222,14 @@ reference available, without substitution. Root/prefixed HTTP routes enforce
 pinned runtime and evidence bytes. Actual Node, VM stale-result/refusal and
 HTTP tests pass; new browser gate remains separate. No audio device, logic
 control, power or physical claim.
+
+## Checkpoint 345
+
+Mandatory actual Chromium gate for the separate Bus Driver numerical page,
+HTTP root, prefixed mount and standalone file, at 390 and 1,000 px. Checks
+source-only ZIP hash, example/local-file equivalence, all six named observation
+columns, exact open-zero/closed-alias and idle-only cases, profile change,
+invalid input recovery, no outbound HTTP after source download, no audio
+capture and responsive width. Fast Studio 62 Node tests and asset reproduction
+passed; real Chromium locally unavailable, so actual browser remains pending
+a future exact CI run.
