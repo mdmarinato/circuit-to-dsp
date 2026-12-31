@@ -759,8 +759,9 @@ async function main() {
     // Complete native source graph is separate from playable scopes or hardware.
     await page.locator("#complete-source-only").check();
     const completeIds = await page.locator("#entries button").evaluateAll(items => items.map(item => item.dataset.id));
-    assert.deepEqual(completeIds, ["len-popp-attenuator"]);
-    assert.match(await page.locator("#entries small").innerText(), /Complete source graph.*hardware unmeasured/);
+    assert.deepEqual([...completeIds].sort(), ["diode-clipper","len-popp-attenuator","rc-high-pass","rc-low-pass","rlc-low-pass","sallen-key"]);
+    assert.match(await page.locator('#entries button[data-id="len-popp-attenuator"] small').innerText(), /Complete source graph.*hardware unmeasured/);
+    assert.match(await page.locator('#entries button[data-id="rc-low-pass"] small').innerText(), /Complete authored ideal schematic.*hardware unmeasured/);
     await page.locator("#complete-source-only").uncheck();
     assert.ok(await page.locator("#entries button").count() > completeIds.length);
     await page.fill("#search", "no-such-circuit");

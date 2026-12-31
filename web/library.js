@@ -367,12 +367,13 @@ const library = [
     "status": "reference",
     "type": "analog",
     "designer": "Circuit2DSP",
-    "source_asset": "examples/diode_clipper.cir",
+    "source_asset": "fixtures/kicad/diode_clipper.kicad_sch",
     "category": "Wave shaping",
     "mode": "simulation",
     "netlist": ".netlist\nR1 in out 4k7\nR2 out 0 47k\nD1 out 0 DSI\nD2 0 out DSI\n.end",
     "dc_reference": true,
-    "source_completeness": "unassessed",
+    "source_completeness": "source_graph_verified",
+    "complete_source_kind": "authored-ideal",
     "dc": [
       [
         -1.0,
@@ -425,6 +426,7 @@ const library = [
     "spice": true,
     "scope_note": "Complete source graph \u00b7 ideal loaded reference",
     "source_completeness": "source_graph_verified",
+    "complete_source_kind": "external-native",
     "ac": [
       [
         125,
@@ -509,12 +511,13 @@ const library = [
     "status": "reference",
     "type": "analog",
     "designer": "Circuit2DSP",
-    "source_asset": "examples/rc_high_pass.cir",
+    "source_asset": "fixtures/kicad/high_pass.kicad_sch",
     "category": "Filters",
     "mode": "simulation",
     "netlist": ".netlist\nC1 in out 100n\nR1 out 0 10k\n.end",
     "spice": true,
-    "source_completeness": "unassessed",
+    "source_completeness": "source_graph_verified",
+    "complete_source_kind": "authored-ideal",
     "ac": [
       [
         125,
@@ -719,12 +722,13 @@ const library = [
     "status": "reference",
     "type": "analog",
     "designer": "Circuit2DSP",
-    "source_asset": "examples/rc_low_pass.cir",
+    "source_asset": "fixtures/kicad/rc.kicad_sch",
     "category": "Filters",
     "mode": "simulation",
     "netlist": ".netlist\nR1 in out 10k\nC1 out 0 100n\n.end",
     "spice": true,
-    "source_completeness": "unassessed",
+    "source_completeness": "source_graph_verified",
+    "complete_source_kind": "authored-ideal",
     "ac": [
       [
         125,
@@ -866,12 +870,13 @@ const library = [
     "status": "reference",
     "type": "analog",
     "designer": "Circuit2DSP",
-    "source_asset": "examples/series_rlc.cir",
+    "source_asset": "fixtures/kicad/series_rlc.kicad_sch",
     "category": "Filters",
     "mode": "simulation",
     "netlist": ".netlist\nR1 in a 300\nL1 a out 100m\nC1 out 0 100n\n.end",
     "spice": true,
-    "source_completeness": "unassessed",
+    "source_completeness": "source_graph_verified",
+    "complete_source_kind": "authored-ideal",
     "ac": [
       [
         125,
@@ -911,12 +916,13 @@ const library = [
     "status": "reference",
     "type": "analog",
     "designer": "Circuit2DSP",
-    "source_asset": "examples/sallen_key.cir",
+    "source_asset": "fixtures/kicad/sallen_key.kicad_sch",
     "category": "Filters",
     "mode": "simulation",
     "netlist": ".netlist\nR1 in a 10k\nR2 a b 10k\nC1 a out 20n\nC2 b 0 5n\nO1 out out b\n.end",
     "spice": true,
-    "source_completeness": "unassessed",
+    "source_completeness": "source_graph_verified",
+    "complete_source_kind": "authored-ideal",
     "ac": [
       [
         125,

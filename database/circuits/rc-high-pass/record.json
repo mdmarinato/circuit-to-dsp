@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_asset": "examples/rc_high_pass.cir",
+  "source_asset": "fixtures/kicad/high_pass.kicad_sch",
   "id": "rc-high-pass",
   "name": "RC high-pass",
   "designer": "Circuit2DSP",
@@ -14,5 +14,17 @@
     "mode": "simulation",
     "netlist": ".netlist\nC1 in out 100n\nR1 out 0 10k\n.end",
     "spice": true
+  },
+  "source_revision": {
+    "sha256": "66a62e3662d97ce5be1ae479ff1e64c59208fb90b63652b337030a7f0996c375",
+    "selector": "Repository-authored ideal single-sheet KiCad fixture, not a physical device.",
+    "independent_netlist": "examples/rc_high_pass.cir"
+  },
+  "source_completeness": {
+    "status": "source_graph_verified",
+    "profile": "owned-ideal-kicad-v1",
+    "contact_fixture": "fixtures/kicad/complete-high_pass-contacts.xml",
+    "contact_fixture_sha256": "e05f392d739bed7837dd6c802051c84295ca10d5e55f62ed758ba3357394048b",
+    "evidence": "docs/source-completeness.md"
   }
 }

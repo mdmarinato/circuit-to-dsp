@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_asset": "examples/sallen_key.cir",
+  "source_asset": "fixtures/kicad/sallen_key.kicad_sch",
   "id": "sallen-key",
   "name": "Sallen-Key low-pass (op-amp)",
   "designer": "Circuit2DSP",
@@ -14,5 +14,17 @@
     "mode": "simulation",
     "netlist": ".netlist\nR1 in a 10k\nR2 a b 10k\nC1 a out 20n\nC2 b 0 5n\nO1 out out b\n.end",
     "spice": true
+  },
+  "source_revision": {
+    "sha256": "cb8cb5d39964261fa5eadc110351f63ba0e09f601bd1cfccd1c717db65fea87b",
+    "selector": "Repository-authored ideal single-sheet KiCad fixture, not a physical device.",
+    "independent_netlist": "examples/sallen_key.cir"
+  },
+  "source_completeness": {
+    "status": "source_graph_verified",
+    "profile": "owned-ideal-kicad-v1",
+    "contact_fixture": "fixtures/kicad/complete-sallen_key-contacts.xml",
+    "contact_fixture_sha256": "000d01c2943c44ad80fed718cf8fdf717a24b8e1d53be970c6277e8e85490f48",
+    "evidence": "docs/source-completeness.md"
   }
 }

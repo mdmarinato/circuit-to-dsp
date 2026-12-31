@@ -56,7 +56,12 @@ def record_completeness(record, root):
     state = contract.get("status")
     if state in {"partial", "unassessed"}:
         return state
-    if state != "source_graph_verified" or contract.get("profile") != LEN_POPP_PROFILE:
+    if state != "source_graph_verified":
+        raise ValueError("Unrecognized full-source completeness proof.")
+    from circuit2dsp.owned_source_contracts import PROFILE, verify_owned_record
+    if contract.get("profile") == PROFILE:
+        return verify_owned_record(record, root)
+    if contract.get("profile") != LEN_POPP_PROFILE:
         raise ValueError("Unrecognized full-source completeness proof.")
     if (record.get("source_asset") != LEN_POPP_SOURCE["url"]
             or record.get("source_revision", {}).get("sha256") != LEN_POPP_SOURCE["sha256"]):
