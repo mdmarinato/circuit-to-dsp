@@ -200,3 +200,16 @@ original shorter-window four idle refusals and 24,000 native refusal
 stay recorded. This is same-stimulus diagnostic, not independent
 new waveform qualification or actual hardware. A new held-out waveform
 with fixed 48,000 predeclared settle remains necessary.
+
+## Checkpoint 368
+
+Fresh disjoint 330/17,370 and 910/15,190 Hz simultaneous stimuli,
+fixed 48,000-sample settling and 4,800-sample coherent window,
+unchanged exact candidate/compiler and original limits. Both JS and
+native pass all 8 active and 8 idle observations. Worst active
+0.000237193 dB and 0.000584163 degrees across both; worst idle
+5.462e-9 V/unit. All original short-settle refusals remain recorded.
+Receipt SHA256 ac4a2fdb6d8d6c0c99fb1eadd1e1ad3e1b45f70e7e3144de1c3440e59b25fc4f.
+Limited to two independently patched fixed low-pass configurations
+with the translated model, gain/boundary/rail as above. Not evidence
+for moving controls, arbitrary waveforms, complete device or hardware.
