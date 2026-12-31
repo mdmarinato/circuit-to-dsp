@@ -169,3 +169,20 @@ at 32x/64x/128x. This is an x86 SSE2-specific candidate
 with an explicit compile-time refusal on unsupported targets.
 No timing, cross-architecture, callback, default or physical
 equivalence qualification yet.
+
+## Checkpoint 615: counterbalanced SSE2 performance result
+
+[Diagnostic](../../scripts/check_len_filter2_sse2_benchmark.py)
+and [receipt](../../database/source-revision-audits/len-filter2-sse2-benchmark-615.json)
+compare original, interleaved scalar and SSE2 with all six
+order permutations and exact verified historical output bytes
+on every timed run. Median wall seconds for original /
+interleaved / SSE2: LP 0.64438/0.62963/0.61077;
+BP 1.26471/1.20550/1.19504; HP 2.56411/2.38705/2.41185.
+SSE2 speedups against the same-run historical host are
+1.0550×, 1.0583×, 1.0631×. The target of 1.10× is refused
+for every candidate in this run, including interleaved.
+No previous result is overwritten; the earlier CP612 HP
+success and CP613 missed-duration observations remain.
+No portable or real-time candidate promotion; further
+layout work alone has not established sufficient margin.
