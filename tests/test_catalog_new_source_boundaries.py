@@ -6,7 +6,7 @@ from unittest import TestCase
 from scripts.build_source_catalog_page import ROOT,TARGET,SCOPED_PAGES
 
 CASES={
- "len-popp-noise-sh":("len-noise-sh-intake-533.json",("len-noise-sh-literal-pins-534.json","len-noise-sh-wire-graph-535.json","len-noise-sh-board-partition-536.json")),
+ "len-popp-noise-sh":("len-noise-sh-intake-533.json",("len-noise-sh-literal-pins-534.json","len-noise-sh-wire-graph-535.json","len-noise-sh-board-partition-536.json","len-noise-sh-forced-signal-538.json","len-noise-sh-tl072-signal-539.json","len-noise-sh-header-boundary-540.json","len-noise-sh-slew-541.json","len-noise-sh-tl074-slew-542.json","len-noise-sh-j309-543.json","len-noise-sh-j309-acquire-544.json","len-noise-sh-j309-hold-545.json","len-noise-sh-j309-base-deps-546.json","len-noise-sh-timer-rc-547.json")),
  "len-popp-vcf4p":("len-vcf4p-intake-519.json",("len-vcf4p-drc-520.json","len-vcf4p-topology-521.json","len-vcf4p-parts-522.json","len-vcf4p-board-partition-523.json","len-vcf4p-drc-attribution-524.json","len-vcf4p-output-525.json","len-vcf4p-input-bias-526.json","len-vcf4p-passive-cells-527.json","len-vcf4p-control-528.json","len-vcf4p-ideal-gm-529.json","len-vcf4p-ideal-q-530.json","len-vcf4p-r31-history-532.json")),
  "len-popp-vco2131":("len-vco2131-intake-508.json",("len-vco2131-drc-509.json","len-vco2131-topology-510.json","len-vco2131-parts-511.json","len-vco2131-board-partition-512.json","len-vco2131-drc-attribution-513.json","len-vco2131-output-dc-514.json","len-vco2131-output-ac-515.json","len-vco2131-pitch-current-516.json","len-vco2131-vendor-availability-517.json")),
  "len-popp-dual-analog-lfo":("len-lfo-analog-intake-438.json",("len-lfo-analog-core-449.json",)),
@@ -58,3 +58,7 @@ class NewSourceBoundaryTests(TestCase):
         self.assertIn("J9.10",noise["observed"])
         self.assertIn("zero components",noise["observed"])
         self.assertIn("external",noise["next_gate"])
+        self.assertIn("162 high-frequency phase refusals",noise["observed"])
+        self.assertIn("46 slew refusals",noise["observed"])
+        self.assertIn("conditional",noise["observed"])
+        self.assertIn("physical",noise["next_gate"])

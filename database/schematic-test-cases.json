@@ -1855,15 +1855,25 @@
         }
       ],
       "application": "Original legacy noise, internal/external sample and hold trigger and variable slew module; not synthesized noise or guessed hold circuit.",
-      "observed": "Thirteen pinned original assets and 3 literal reachable legacy sheets. 123 component-unit declarations, 71 non-power references, 29 local symbol definitions; six external power-symbol references are not author-pinned. KiCad 10.0.8 exact-source export exits 0 but has zero components, nets and contacts; same exact local-library cache alias control also emits empty netlist. Both are refused. Author explicitly identifies PCB as placement guide on external Delptronics boards, not complete fabricated board. Version-matched legacy symbol geometry identifies all 281 literal pin declarations; independent explicit wire route reconstruction gives 78 partitions, 17 explicit no-connects and no missing numbered board contacts. Original placement-guide pad metadata matches 75/78 partitions but three panel jack tips disagree: J9.10 maps to J8.T in schematic and J6.T in guide; J9.15 to J6.T vs J7.T; J9.20 to J7.T vs J8.T. All three source routes witnessed by literal wire endpoints. BOM has 68/71 refs with 68 exact values; three construction-set connectors omitted.",
-      "next_gate": "Resolve the original schematic/placement-guide disagreement and external Delptronics hardware with original compatible toolchain or independent author/hardware evidence. Keep noise, hold/clock and validated substage observations distinct; no full electrical or physical claim.",
+      "observed": "Thirteen pinned original assets and 3 literal reachable legacy sheets. 123 component-unit declarations, 71 non-power references, 29 local symbol definitions; six external power-symbol references are not author-pinned. KiCad 10.0.8 exact-source export exits 0 but has zero components, nets and contacts; same exact local-library cache alias control also emits empty netlist. Both are refused. Author explicitly identifies PCB as placement guide on external Delptronics boards, not complete fabricated board. Version-matched legacy symbol geometry identifies all 281 literal pin declarations; independent explicit wire route reconstruction gives 78 partitions, 17 explicit no-connects and no missing numbered board contacts. Original placement-guide pad metadata matches 75/78 partitions but three panel jack tips disagree: J9.10 maps to J8.T in schematic and J6.T in guide; J9.15 to J6.T vs J7.T; J9.20 to J7.T vs J8.T. All three source routes witnessed by literal wire endpoints. BOM has 68/71 refs with 68 exact values; three construction-set connectors omitted. Conditional same-number header mapping shows divergent trigger/hold/noise jack roles. Forced white/pink linear transfer 270/270; actual translated TL072 378/540 with 162 high-frequency phase refusals. Fixed-resistance slew 288/288 conditional; translated TL074 530/576 with 46 slew refusals, including direct ideal-short capacitor load. Exact primary InterFET J309 reference corners 72/72 DC, 72/72 small forced acquisition and 36/36 anchored off-state feedthrough, all 108 native transient observations replayed exactly without unlisted SciPy. Original timing RC phases 14/14 conditional, no actual ICM7556 device model. External manufacturer board guide not obtained; no physical mapping or noise generator claim.",
+      "next_gate": "Resolve original schematic/placement-guide jack disagreement, external Delptronics controls/mating and legacy original CAD toolchain. Validate actual trigger, stochastic source, installed devices, supply and physical measurements; retain all phase/slew refusals and conditional substage boundaries.",
       "reuse": "Item-specific Len Popp CC BY-SA 4.0 per original README; original artifacts not redistributed.",
       "repo_evidence": [
         "docs/evidence/len-noise-sh-intake.md",
         "database/source-revision-audits/len-noise-sh-intake-533.json",
         "database/source-revision-audits/len-noise-sh-literal-pins-534.json",
         "database/source-revision-audits/len-noise-sh-wire-graph-535.json",
-        "database/source-revision-audits/len-noise-sh-board-partition-536.json"
+        "database/source-revision-audits/len-noise-sh-board-partition-536.json",
+        "database/source-revision-audits/len-noise-sh-forced-signal-538.json",
+        "database/source-revision-audits/len-noise-sh-tl072-signal-539.json",
+        "database/source-revision-audits/len-noise-sh-header-boundary-540.json",
+        "database/source-revision-audits/len-noise-sh-slew-541.json",
+        "database/source-revision-audits/len-noise-sh-tl074-slew-542.json",
+        "database/source-revision-audits/len-noise-sh-j309-543.json",
+        "database/source-revision-audits/len-noise-sh-j309-acquire-544.json",
+        "database/source-revision-audits/len-noise-sh-j309-hold-545.json",
+        "database/source-revision-audits/len-noise-sh-j309-base-deps-546.json",
+        "database/source-revision-audits/len-noise-sh-timer-rc-547.json"
       ]
     }
   ]
