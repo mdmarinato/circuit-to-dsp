@@ -153,7 +153,10 @@ retains all prior dispositions and separates these two residuals.
 The [measured bit attribution](evidence/native-holdout-bits-2026-12-31.md)
 recovers both baseline high-resonance inductors with exact scalar
 bits; the historical decimal transport dominated their apparent gain
-error. The capacitor still needs a different output filter.
+error. The capacitor still needs a different output filter. The
+[preregistered wider exact-bit policy](evidence/native-bits-policy-preregister-2026-12-31.md)
+freezes baseline and Nyq1-for-C strategies on 75 existing observations
+(including the five unchanged physical guard blocks).
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
