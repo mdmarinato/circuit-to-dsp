@@ -130,3 +130,24 @@ distinguishable (0.987 V/V at 10 kHz). The earlier CP642
 These conditional tests are separate criteria and do not
 certify actual TL072D grade, DAC or LED loading, the
 firmware-dependent output, or physical fidelity.
+
+## Checkpoint 644: original panel ADC passive filter
+
+[Diagnostic](../../scripts/check_super_phrsr_adc_panel.py)
+and [receipt](../../database/source-revision-audits/super-phrsr-adc-panel-644.json)
+bind the exact author-archived P0915N-EC15BR10K datasheet
+orderable and the visible 10 kΩ/100 nF RATE/DC networks.
+360/360 actual ngspice AC cases meet the 1e-8 V/V bound
+(worst 2.46e-13), over three total-resistance alternatives,
+five electrical fractions, eight frequencies and open/
+100 kΩ/1 MΩ hypothetical static ADC loads. The nominal
+unloaded midpoint has 2.5 kΩ Thevenin resistance and a
+636.62 Hz pole. Wrong 10 nF is detected.
+
+An initial invalid bench stimulus was traced to the existing
+reference-deck VR rheostat naming convention. The diagnostic
+now explicitly verifies a unity reference stimulus at every
+point and rejects that mutation; those invalid observations
+are not treated as circuit failures. The actual switched
+ADC sampling load, aperture, physical control orientation
+and end resistance remain unqualified.
