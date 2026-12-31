@@ -28,3 +28,17 @@ field warnings. Original ignored checks and 18 reported same-net
 labels retained verbatim in receipt. No copper continuity certificate,
 no project repair or waiver. Strict hierarchy/board comparator
 refusal unchanged.
+
+## Checkpoint 355
+
+Separate literal unique-contact review of all 76 components and 238 contacts:
+two exact TL074 state-variable channels, six pot packages (four dual-gang,
+two rheostats), fixed gain/Q/frequency track contacts and original LOG labels
+(not measured taper), 2.2 nF integrator capacitors, AC coupling/22 pF output
+compensation, two NKK A24JP switches and original pin-3/5 bridge note,
+channel-2 input J103.TN normal to IN-1, 17 mating contacts, power rails.
+No repeated numbered unit declaration; six pinless components explicitly
+recorded. H102/H104 each has one actual anonymous non-plated mounting
+hole with no assigned net; no general importer waiver or board certification.
+All seven altered contact controls refused. Actual switch connection
+table still requires manufacturer and footprint review.
