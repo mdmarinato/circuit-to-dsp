@@ -150,3 +150,18 @@ Filter2 rejects precisely H103 (same excluded standoff alias); remaining
 75 components account for all 238 contacts. The literal contact counts
 remain complete, but strict acceptance/PCB/physical certification does
 not follow. No broad pinless waiver or hidden removal of BOM positions.
+
+## Checkpoint 386
+
+Added an explicitly opt-in exact pinned version-E hierarchy diagnostic,
+not enabled in the default importer or the board comparator. Two full
+normalized XML fingerprints of fresh pinned source exports, with only
+source path/date text removed, permit those four exact excluded BOM
+positions to contribute a sheet-bound component and zero pins.
+All other XML remains bound to the reviewed fingerprint; no arbitrary
+reference whitelist or generalized empty-library exception. Actual
+Switches 109/326 and Filter2 76/238 coverage passes without deleting
+components. Four mutations per source reject (changed net, removed
+component, pinless contact, removed exclusion); volatile path/date
+only accepted. Default strict refusal, source certification false,
+original board DRC/parity and physical limits unchanged.
