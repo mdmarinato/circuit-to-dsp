@@ -99,3 +99,11 @@ incomplete, over-length or out-of-bound inputs, rather than attempting conversio
 An 8 MiB/65,536 frame cap applies before processing. The file bytes never leave the page;
 changing the file, profile or rate confirmation invalidates previous or pending results.
 Arbitrary input remains a fixed-scope numerical calculation, not a new qualification.
+
+The mandatory Studio browser check now includes the scoped page at HTTP root,
+the prefixed HTTP mount and the standalone local file (390 and 1,000 px).
+It checks the actual fixture and selected-file exports, profile change, input
+refusal/recovery, absence of outbound HTTP after initial load and no capture.
+A fast VM control-flow test verifies late file-read invalidation independently.
+The local Chromium binary is unavailable here; browser execution remains pending
+the actual CI gate, distinct from the passing Node control-flow test.

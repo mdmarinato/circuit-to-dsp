@@ -81,3 +81,44 @@ test('explicit rate, exact plain ASCII input grammar and bounded six-input volta
   const runtime=require('../web/scoped-adder-runtime.js'),identifier=profiles(entries())[0].id;
   assert.equal(renderFrames(identifier,runtime,parseInput(testCsv(),48000)).csv,renderFixture(identifier,runtime).csv);
 });
+
+test('actual page control flow invalidates asynchronous file results and requires reconfirmation',async()=>{
+  const vm=require('node:vm'),fs=require('node:fs');
+  const elements=new Map(),tasks=[];
+  function element(id){
+    if(elements.has(id))return elements.get(id);
+    const e={disabled:false,value:'',files:[],checked:false,events:{},textContent:'',
+      addEventListener(name,fn){this.events[name]=fn;},
+      replaceChildren(...opts){this.value=opts[0]?.value??'';},
+      removeAttribute(name){delete this[name];}};
+    elements.set(id,e);return e;
+  }
+  const ctx=vm.createContext({document:{getElementById:element},window:{location:{protocol:'file:'}},
+     Option:class{constructor(text,value){this.text=text;this.value=value;}},
+     setTimeout:fn=>tasks.push(fn),TextDecoder});
+  vm.runInContext(fs.readFileSync(require.resolve('../web/scoped-reference-data.js'),'utf8'),ctx);
+  vm.runInContext(fs.readFileSync(require.resolve('../web/scoped-adder-kernels.js'),'utf8'),ctx);
+  vm.runInContext(fs.readFileSync(require.resolve('../web/scoped-adder-runtime.js'),'utf8'),ctx);
+  vm.runInContext(fs.readFileSync(require.resolve('../web/scoped-adder.js'),'utf8'),ctx);
+  const selector=element('scoped-profile'),file=element('scoped-file'),rate=element('scoped-rate'),
+    run=element('scoped-render-file'),fixture=element('scoped-render'),out=element('scoped-output-csv');
+  assert.equal(selector.disabled,false);assert.equal(run.disabled,true);assert.equal(out.disabled,true);
+  let finish;
+  const validBytes=new TextEncoder().encode('in1,in2,in3,in4,in5,in6\n0,0,0,0,0,0\n');
+  file.files=[{size:validBytes.length,arrayBuffer:()=>new Promise(resolve=>{finish=resolve;})}];
+  file.events.change();assert.equal(run.disabled,true);
+  rate.checked=true;rate.events.change();assert.equal(run.disabled,false);
+  run.events.click();const pending=tasks.shift()();assert.equal(run.disabled,true);
+  selector.value='adder-15-47000-47000-6800';selector.events.change();finish(validBytes.buffer);await pending;
+  assert.equal(out.disabled,true);assert.equal(run.disabled,false);
+  file.files=[{size:validBytes.length,arrayBuffer:async()=>validBytes.buffer}];
+  file.events.change();run.events.click();await tasks.shift()();
+  assert.equal(out.disabled,false);assert.match(element('scoped-render-status').textContent,/1 samples per output; latency 64/);
+  const invalid=new TextEncoder().encode('in1,in2,in3,in4,in5,in6\n0,0,0,0,0,.11\n');
+  file.files=[{size:invalid.length,arrayBuffer:async()=>invalid.buffer}];
+  file.events.change();assert.equal(out.disabled,true);
+  run.events.click();await tasks.shift()();assert.equal(out.disabled,true);
+  assert.match(element('scoped-render-status').textContent,/refused/);
+  rate.checked=false;rate.events.change();assert.equal(run.disabled,true);
+  fixture.events.click();await tasks.shift()();assert.equal(out.disabled,false);
+});

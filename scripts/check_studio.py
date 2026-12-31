@@ -121,6 +121,10 @@ if __name__ == "__main__":
                             origin + "/", origin + "/circuit2vult/",
                             (ROOT / "web/circuit-studio.html").as_uri()],
                            cwd=ROOT, check=True, timeout=120)
+            subprocess.run(["node", ROOT / "scripts/check_scoped_adder_browser.cjs",
+                            origin + "/scoped-adder.html", origin + "/circuit2vult/scoped-adder.html",
+                            (ROOT / "web/scoped-adder.html").as_uri()],
+                           cwd=ROOT, check=True, timeout=180)
         finally:
             server.shutdown()
             worker.join()
