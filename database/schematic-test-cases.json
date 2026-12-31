@@ -2224,6 +2224,76 @@
         "database/source-revision-audits/super-scanner-pot-bounds-600.json",
         "database/source-revision-audits/super-scanner-jack-601.json"
       ]
+    },
+    {
+      "id": "ss-svfs-r3",
+      "source_id": "super-synthesis",
+      "title": "SVFs revision 3 (dual DC-coupled state-variable filters)",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/README.md",
+          "sha256": "dbf939f3ab56530f294809c5b8628ff82728e0cd8f7bb26f9e06b449c5464927",
+          "selector": "Original ROOT-README.md"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/README.md",
+          "sha256": "b73b49967df23d9fa4b02aa2ef76d7831ee2740d893edc7149ab190437d20f7a",
+          "selector": "Original PRODUCTION-README.md"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SVFs/SVFs_REV3_SCHEMATIC.pdf",
+          "sha256": "ea8944609d0828594954b70f317d890336c9f613188e7e0410b78d91f57b6f5a",
+          "selector": "Original SVFs_REV3_SCHEMATIC.pdf"
+        },
+        {
+          "format": "diptrace_schematic",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SVFs/diptrace/SVFs_REV3.dch",
+          "sha256": "0f8c1f2462d1ddf6282db80647c93dc941749ec0dc940fac36b4315e1397b0b0",
+          "selector": "Original diptrace/SVFs_REV3.dch"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SVFs/diptrace/SVFs_REV3.dip",
+          "sha256": "93258cdd5264bc5bc8855456316c83ece973b2de3b3ab8b0b5891da0f364eac7",
+          "selector": "Original diptrace/SVFs_REV3.dip"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SVFs/diptrace/SVFs_REV3_PANEL.dip",
+          "sha256": "c2b67db16ba5a920076932b52e3cee39cd8a82de7fde779e0c37a153fd232ede",
+          "selector": "Original diptrace/SVFs_REV3_PANEL.dip"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SVFs/jlcpcb/SVFs_2164_2021_REV3_JLCBOM.csv",
+          "sha256": "d2b766be03c746abae2a9c85a1b29f36525565d7a6282265409d54861dcedb98",
+          "selector": "Original jlcpcb/SVFs_2164_2021_REV3_JLCBOM.csv"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SVFs/jlcpcb/SVFs_2164_2021_REV3_JLCXY.csv",
+          "sha256": "0dc7454ba1c47244880068aeca3c32d38becf4edaee2c75e4ca736d0b3ddfc19",
+          "selector": "Original jlcpcb/SVFs_2164_2021_REV3_JLCXY.csv"
+        },
+        {
+          "format": "archive",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SVFs/jlcpcb/SVFs_2164_2021_REV3_gerber.zip",
+          "sha256": "8466202b139282548600576904084283309c2ea0b66272af5c6ce577017041e3",
+          "selector": "Original jlcpcb/SVFs_2164_2021_REV3_gerber.zip"
+        }
+      ],
+      "application": "Dual state-variable filter with independent LP/BP/HP and voltage-controlled behavior.",
+      "observed": "Nine exact author assets, CC0 explicit in both READMEs. Actual native DipTrace graph/convert 415; four-page vector PDF all review needs_review, graph/convert 422. Native pin/net export unavailable.",
+      "next_gate": "Review original manufacturing identity, documentary discrepancies, chip/orderable and visible filter ports; obtain native net export and physical measurements before complete DSP.",
+      "reuse": "Author project CC0 at pinned revision; separate third-party model and datasheet terms.",
+      "repo_evidence": [
+        "docs/evidence/super-svfs-r3-intake.md",
+        "database/source-revision-audits/super-svfs-intake-603.json"
+      ]
     }
   ]
 }
