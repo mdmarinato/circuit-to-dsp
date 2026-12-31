@@ -121,3 +121,9 @@ Extended translated-vendor small-signal injection observations (15 training, 15 
 Fresh proper 4/4 correction plus original source ratio and signal fit at distinct source/load/frequency combinations: 432 AC observations, 36 basis cases; frozen 0/36, composed stable/identity 36/36, max gain 3.83e-7 dB, phase 2.36e-8 degrees. Explicit 1 MHz impedance normalization; separate polynomial versus direct point correction agrees within 3.34e-16. Unreviewed load refused before running ngspice. No generated DSP or hardware yet.
 
 [Measured receipt](../database/source-revision-audits/len-adder-proper-combined-218.json).
+
+## Checkpoint 219
+
+Actual Vult JS/native for three exact independently qualified boundaries, 24 rate/rail/boundary hosts, 16,384 impulse samples per basis, 1,080 nominal comparisons. Both pass 684/1080 nominal and 900/900 mapped within coverage; 180 outside mapped coverage refused. Nominal refusals unchanged by mapping, explicit Nyquist exclusions, zero cross-output. Separate stable proper port sections, no cancellation or global load extrapolation; standalone code only, no DAW/hardware.
+
+[Measured receipt](../database/source-revision-audits/len-adder-boundary-discrete-219.json).
