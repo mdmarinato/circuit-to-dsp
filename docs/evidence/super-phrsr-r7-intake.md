@@ -26,3 +26,21 @@ binary's filename has a 2024 label. These identifiers are preserved;
 none proves installed part, memory target or source-to-binary equivalence.
 The catalog distinguishes firmware source and binary identity.
 No native netlist or complete/playable DSP is qualified.
+
+## Checkpoint 639: main and panel manufacturing identities
+
+[Diagnostic](../../scripts/check_super_phrsr_manufacturing.py)
+and [receipt](../../database/source-revision-audits/super-phrsr-manufacturing-639.json)
+confirm 58/58 exact BOM/placement designators, 46 bottom and
+12 top, all inside the main board's original outline
+(x=0.635–29.845 mm, y=0–104.14 mm). Main archive CRC
+checks pass for twelve entries, with eight drill-tool diameters.
+The original BOM marks C8 DNP even though the placement CSV
+contains a C8 centroid. Do not infer population from that centroid.
+
+The independent 2022 panel and 2023 no-border panel archives
+pass CRC for 11 and 9 entries respectively. Their first
+closed outer rectangles match (approximately 30 mm × 128.5 mm),
+but their archive files are distinct; cutouts, panel differences,
+native copper connectivity or manufacturing equivalence are not
+qualified. Renamed and duplicated placement designators are refused.
