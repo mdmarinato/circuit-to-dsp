@@ -67,3 +67,11 @@ python circuit2vult/circuit2vult.py /path/to/exact/Attenuator.kicad_sch --attenu
 ```
 
 Both actual native strict exports passed in the development environment. The external receipt accounts for five source physical components, twelve contacts, two explicit no-connects, three modeled source resistors and two connector boundaries, and marks the fourth modeled resistor as an explicitly declared external load. The ideal authored receipts account for every declared source component and pin. All receipts state that physical fidelity was not run. The CLI flag is opt-in; ordinary valid exports remain available, but do not imply complete original-source certification. The catalog filter remains separate from this CLI gate, and automatic full-source upload gating in the interactive web Studio has not yet been qualified.
+
+## BMC037 whole ideal signal routing (checkpoint 173)
+
+The [source population ledger](../database/circuits/bmc037-follower/source-audit.json) accounts for 36 drawing/BOM positions, the 14 numbered amplifier pins and ten numbered header terminals. The original manual describes the jack-normalisation arrangement, but does not disclose exact physical footprint pin numbers; no complete native pin proof or real TL074 supply/model evidence is invented. The source remains partial.
+
+An explicit [four-input, twelve-output Vult tuple builder](../circuit2dsp/bmc037.py) now executes the previously checked source signal matrix in one actual callback. Each of the eight rooted jack masks executes compiled JS and native binary32 C++ on eight independent signed input vectors, with twelve distinct output observations per vector: 768 observations per implementation. The same independent 20-drive-basis SPICE contact oracle from checkpoint 167 supplies all reference output routes and loads. All eight masks whose first input is floating refuse generation. Wrong-route mutation disagrees, native/JS callback initializations repeat exactly, and the absolute error bound remains 1e-7 V. This is standalone ideal joint output routing, not a shipped plugin, full physical device or complete original-source certificate.
+
+Reproduce `python -m unittest tests.test_bmc037_joint_fanout tests.test_bmc037_normalisation`.

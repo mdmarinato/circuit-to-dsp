@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "source": {
+    "url": "https://www.bartonmusicalcircuits.com/eurobuffer/documentation.pdf",
+    "sha256": "bc9119bd43c0c9fe96688a898004ea123e451e0b9d184d2aecc1798f46599b70",
+    "selector": "2015-09-28 manual, page 2 features and parts list, page 3 source drawing."
+  },
+  "status": "partial",
+  "population": [
+    {"locator": "TL074P quad package", "count": 1, "drawing_value": "TL074P", "bom_value": "TL074 or similar quad op amp"},
+    {"locator": "R1–R12 independent output resistors", "count": 12, "drawing_value": "1k", "bom_value": "1k"},
+    {"locator": "R13/R14 supply feed resistors", "count": 2, "drawing_value": "10", "bom_value": "10"},
+    {"locator": "Supply C1/C2 bulk capacitors", "count": 2, "drawing_value": "10u", "bom_value": "10u"},
+    {"locator": "Supply C3/C4 bypass capacitors", "count": 2, "drawing_value": "0.01u", "bom_value": "0.01u"},
+    {"locator": "4 input jacks and 12 output jacks", "count": 16, "drawing_value": "jack symbols", "bom_value": "3.5mm jacks"},
+    {"locator": "X1 power connector", "count": 1, "drawing_value": "2510-", "bom_value": "power connector"}
+  ],
+  "visible_amplifier_pins": {
+    "1": "channel3_output",
+    "2": "channel3_feedback",
+    "3": "channel3_input",
+    "4": "positive_supply_after_R13",
+    "5": "channel2_input",
+    "6": "channel2_feedback",
+    "7": "channel2_output",
+    "8": "channel1_output",
+    "9": "channel1_feedback",
+    "10": "channel1_input",
+    "11": "negative_supply_after_R14",
+    "12": "channel4_input",
+    "13": "channel4_feedback",
+    "14": "channel4_output"
+  },
+  "visible_X1_pins": {
+    "1": "negative_supply_before_R14",
+    "2": "negative_supply_before_R14",
+    "3": "ground",
+    "4": "ground",
+    "5": "ground",
+    "6": "ground",
+    "7": "ground",
+    "8": "ground",
+    "9": "positive_supply_before_R13",
+    "10": "positive_supply_before_R13"
+  },
+  "unresolved": [
+    "The manual describes input-normalisation and drawn jack terminals but does not assign exact physical footprint pin numbers; no native CAD complete pin contract is currently verified.",
+    "No source-provided finite TL074 model with actual power loading or paired physical captures; ideal signal routing is not a full hardware model.",
+    "Leading open input has no preceding normal source; never invent an input voltage."
+  ]
+}
