@@ -24,3 +24,9 @@ python scripts/run_scoped_adder.py --rail 12 --boundary 470 5600 100000 \
 ```
 
 The runner compiles trusted exact source and requires the recorded generated/host identity, then atomically publishes two-column `output.csv` and `report.json` in a new directory. No hidden resampling, normalization, mono substitution or latency removal. The report records exact input/output SHA-256, sample counts, latency and limited scope. Real executable input test routes input 5 to the second output, opposite bus exactly zero, repeat identical. Bad shape/rate/nonfinite/out-of-range input and existing output path refused, with no partial result. No arbitrary-waveform, real-time plugin or physical admission.
+
+## Independent actual runner signal evidence (checkpoint 301)
+
+All six exact supported rail/source/load profiles exercised through the shipped CSV entry point, with six simultaneous independent synthetic inputs and twelve coherent new frequencies. Compare the returned actual output after its documented 64-sample delay against independent translated-vendor AC basis measurements for each intended input. Each input is bounded to 0.05 V peak; 2,048-sample settling and 4,800-sample measurement window at 48 kHz. All 72 active and 72 opposite-output idle comparisons pass unchanged 0.001 dB / 0.05-degree and 1e-8 V/unit gates. Worst active error 0.000470 dB/0.024855 degrees; worst idle 5.72e-9 V/unit. Exact SHA-256 of input/output CSV and compiled host identity for each measured profile. This is actual usable fixed-scope local signal reference evidence, not complete device, real-time plugin, original macro or physical qualification.
+
+[Actual independent scoped runner evidence](../database/source-revision-audits/len-adder-scoped-runner-301.json).
