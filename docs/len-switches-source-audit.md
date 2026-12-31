@@ -115,3 +115,15 @@ active jack 1,176/1,176 pass, active output 588/1,176 pass and
 All 9,936 idle comparisons pass. The explicit bench loads are not
 the actual J109 stages and four independent macro instances do not
 establish shared-package behavior or original vendor-model qualification.
+
+## Checkpoint 383
+
+Actual isolated translated TL074 output remote-feedback branch at
+explicit source and load resistances. Four identical authored channel
+branches × two source and two load choices × six frequencies × two
+nodes = 192 comparisons. Independent ideal target 1 at jack and
+1+1k/Rload at internal opamp output; each node 48/96 passes and 48
+refusals retained, worst phase 0.370719 degrees. Incorrectly moving
+feedback ahead of the original 1 k output resistor refuses all six
+control points. JFET source/load, package interactions, nonlinear
+timing and hardware remain unqualified.
