@@ -50,3 +50,9 @@ Actual joint Vult JS/native four separate states and two bus terminal observatio
 Actual causal 48 kHz host with eightfold interpolation, unmodified bilinear frozen kernel compiled JS/native, and decimation, all 32 fixed configurations and two drivers, 13 frequencies and six ports. Each implementation passes all 1,040 active and 3,952 idle observations for both absolute delay-aligned and independent wire-relative criteria (4,992 each). Max absolute 0.0003563 dB / 0.003126 degrees, wire-relative 3.64e-7 dB / 0.003126 degrees. Wire delay 64 samples, JS partition exact, native reset exact, exact closed terminal alias/open loaded-zero, peak JS/native impulse difference 2.96e-8 V (not bit identity). The previous native-rate 48 kHz refusals remain; this separate host does not qualify power, nonlinear behavior, dynamic switch, bus interaction, plugin or hardware.
 
 [Causal host receipt](../database/source-revision-audits/len-bus-driver-host-251.json).
+
+## Checkpoint 252
+
+Isolated 1 µA AC current injection at four external terminals, all fixed input/switch states, explicit respective grounded bench loads, zero independent AC source stimuli. 128 cases each ideal and separately translated finite model, 4,096 complex probe observations per model. All 512 ideal impedance verdicts match independent formula max 2.92e-11 Ω. 128 open-bus cases equal the explicit load within 2.92e-11 Ω and show zero cross-probe voltage; no deembedded source impedance asserted. 384 driven-terminal finite macro observations yield deembedded impedance magnitudes 0.0034836–4.874705 Ω. This is small-signal isolated model analysis, not connecting two actual bus drivers, switching dynamics, actual diode rails or hardware.
+
+[Isolated terminal impedance receipt](../database/source-revision-audits/len-bus-driver-impedance-252.json).
