@@ -40,3 +40,35 @@ python scripts/check_native_pcb_pair.py \
   --pcb-sha256 7f4515b0833e16c919faecb7ea4c5a621ea4d0d25f96b3eb93d854ca8432fc36
 python -m unittest tests.test_native_pcb_pair
 ```
+
+## Copper routing diagnostic, distinct from matching pad assignments
+
+A KiCad 10.0.8 DRC was run on temporary snapshots of both original Len Popp
+schematic/PCB/project-config trios (all files pinned and verified). The
+[diagnostic receipt](../database/source-revision-audits/len-board-drc-189.json)
+preserves counts, ignored check types and severity without copying artwork.
+No original file was changed, no repair or fabrication action was taken.
+
+| Original board | General issues | Unconnected items | Schematic parity issues |
+| --- | ---: | ---: | ---: |
+| Buffered Multiple | 66 warnings | 13 errors | 35 warnings |
+| Passive Attenuator | 27 (3 errors, 24 warnings) | 0 | 5 warnings |
+
+The 13 Buffered Multiple reported disconnected net labels exactly match the
+declared net assignments of the two mating 13-pin connectors J9 and J10.
+All 13 corresponding pin labels agree. This is consistent with separate
+board sections, not independent proof of correct mating or continuity.
+The issues remain recorded, never waived by the comparison.
+
+The Passive Attenuator also matches all five values and twelve PCB pad
+identities exactly. A temporary control deleted its sole track segment on
+Net-(J1-PadT): the *declared* PCB pad assignments still matched all twelve
+schematic contacts, but DRC now reported one unconnected item on that net.
+This is an actual negative control proving that pad equality is insufficient
+even for a simple passive device. Original DRC found no unconnected items,
+but both original boards returned a nonzero violation status; no DRC or
+physical certificate is inferred.
+
+The local `scripts/check_native_board_drc.py` entry point requires a
+three-file SHA-256 manifest, snapshots only those bytes, selects all
+severities and schematic parity, and keeps the nonzero violation result.
