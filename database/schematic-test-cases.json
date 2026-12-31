@@ -1704,6 +1704,58 @@
         "database/source-revision-audits/len-vco2131-pitch-current-516.json",
         "database/source-revision-audits/len-vco2131-vendor-availability-517.json"
       ]
+    },
+    {
+      "id": "len-popp-vcf4p",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp SSI2140 Four-Pole VCF",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/README.md",
+          "sha256": "1128d02d2509639a7b3fe7b60e7ad4406d61f9ad7fa4a27148e6cd4bc8f1876c",
+          "selector": "Author notes and adjustment alternatives"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/PanelPower.kicad_sch",
+          "sha256": "a602edaccb74615a1d159a8cf0fe80d9c5ba75514ac6549af99d8fd6dc9ff128",
+          "selector": "Original reachable panel/power child"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/VCF-4P.kicad_sch",
+          "sha256": "fde3f6c821a4822288122b077bb081b6cba156943ccb2ed5376d75bd2fdaa8a7",
+          "selector": "Original root schematic"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/VCF-4P.kicad_pcb",
+          "sha256": "47bca103a500ea8047ddd74a108450acccf5fb63dd2c52d61f2f8a3731d5c104",
+          "selector": "Original same-revision PCB"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/VCF-4P.kicad_pro",
+          "sha256": "269075fd9b22b128f271040b22e2eae50a941ae6ce418fc581d1460ef7cee93b",
+          "selector": "Original electrical project configuration"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/VCF-4P/schematic.pdf",
+          "sha256": "dc9bd7b21700bf490d21c517bf9f5dfa3dc17e0178768eead15973c78971d79d",
+          "selector": "Author schematic PDF"
+        }
+      ],
+      "application": "Original four-pole SSI2140 low-pass filter with cutoff and resonance CV, optional Eurorack bus CV normalization and source-stated self-oscillation; not substituted with a generic low-pass.",
+      "observed": "Seven exact original assets pinned by Git blob and SHA-256, two reachable native sheets, 74 components, 48 nets and 198/198 declared electrical contacts in literal fresh XML. Strict schematic and PCB comparison refuse missing or duplicate declared unit pins. Four anonymous NPTH and eight anonymous plated pads retained. Author reports potential R31 variation for scaling, RV9/RV10 trim or 4.7 kΩ fixed alternatives and filter capacitor material choices, not verified installed values. Separate mechanical front-panel project excluded from electrical dependency closure.",
+      "next_gate": "Original-board DRC and numbered connectivity review, exact SSI2140 pinout and model evidence, cutoff/resonance calibration and bounded independent diagnostics; physical assembled circuit and self-oscillation remain unverified.",
+      "reuse": "Len Popp CC BY 4.0 per pinned module README; no original CAD, artwork or model redistributed.",
+      "repo_evidence": [
+        "docs/evidence/len-vcf4p-intake.md",
+        "database/source-revision-audits/len-vcf4p-intake-519.json"
+      ]
     }
   ]
 }
