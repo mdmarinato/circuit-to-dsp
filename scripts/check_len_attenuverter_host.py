@@ -24,6 +24,7 @@ BASE=48000
 FACTOR=8
 N=2048
 FREQS=(125,500,1000,2000,5000,10000,15000,20000)
+MINIMAX_HOLDOUT=(180,745,3100,8750,15550,19025)
 
 
 def harness():
@@ -87,18 +88,20 @@ const c=e.Circuit_route_init();console.log(JSON.stringify(high.map(row=>{e.Circu
     return np.column_stack([poly.decimate(y[:,i],FACTOR,blocks) for i in range(2)])
 
 
-def measure(directory,model_path,smoke=False):
+def measure(directory,model_path,smoke=False,*,mapping="ordinary"):
+    if mapping not in ("ordinary","minimax_20k_8x"):raise ValueError("Unreviewed host mapping.")
+    freqs=FREQS if mapping=="ordinary" else tuple(sorted(FREQS+MINIMAX_HOLDOUT))
     audit(source_review(directory)["ledger"]);fits=qualified_fits()
     model=translate_linear_poly(model_bytes(model_path,TL074_SHA))
     cases=list(itertools.product((12,15),itertools.product((False,True),repeat=3),FRACTIONS))
     if smoke:cases=[(12,(True,False,False),FRACTIONS[0])]
     decks={f"{i}-{driver}":vendor_deck(model,mask,fractions,driver,rail)
            for i,(rail,mask,fractions) in enumerate(cases) for driver in (1,2)}
-    refs=ac_responses(decks,FREQS,probes=("out1","out2"))
-    rows=[];hosts=[];angle=np.exp(-2j*np.pi*np.outer(np.asarray(FREQS)/BASE,np.arange(N)))
-    align=direct.alignment(FREQS,FACTOR)
+    refs=ac_responses(decks,freqs,probes=("out1","out2"))
+    rows=[];hosts=[];angle=np.exp(-2j*np.pi*np.outer(np.asarray(freqs)/BASE,np.arange(N)))
+    align=direct.alignment(freqs,FACTOR)
     for i,(rail,mask,fractions) in enumerate(cases):
-        source=joint_source(fits,rail,mask,fractions,BASE*FACTOR);code=js_compile(source)
+        source=joint_source(fits,rail,mask,fractions,BASE*FACTOR,mapping=mapping);code=js_compile(source)
         with native_executable(source,BASE*FACTOR,harness=harness()) as (exe,identity):
             peak=wire_peak=partition=0.
             for driver in (1,2):
@@ -113,7 +116,7 @@ def measure(directory,model_path,smoke=False):
                     raise ValueError("Wire delay mismatch")
                 reference=np.asarray(refs[f"{i}-{driver}"])
                 active=np.max(abs(predict(fits,rail,mask,fractions,driver)),axis=0)>IDLE_LIMIT
-                for j,f in enumerate(FREQS):
+                for j,f in enumerate(freqs):
                     for s in (0,1):
                         target=reference[j,s];jv=angle[j]@js[:,s];nv=angle[j]@native[:,s]
                         jw=angle[j]@wire[:,s];nwv=angle[j]@nw[:,s]
@@ -131,12 +134,13 @@ def measure(directory,model_path,smoke=False):
             hosts.append({"rail_v":rail,"mask":mask,"gain_fraction":fractions,"extra_latency_samples":direct.DELAY,
                           "JS_native_impulse_peak":peak,"wire_peak":wire_peak,"JS_partition_peak":partition,"identities":identity})
     return {"scope":"actual_fixed_mask_causal_translated_vendor_signal_only","base_rate":BASE,"factor":FACTOR,
-            "frequency_hz":FREQS,"limits_db_deg":LIMITS,"idle_limit_v":IDLE_LIMIT,"impulse_samples":N,"hosts":hosts,
+            "frequency_hz":freqs,"mapping":mapping,"limits_db_deg":LIMITS,"idle_limit_v":IDLE_LIMIT,"impulse_samples":N,"hosts":hosts,
             "observations":rows,"smoke_only":smoke,"whole_circuit_DSP_qualified":False,"actual_reference_qualified":False,
             "original_vendor_model_qualified":False,"physical_fidelity":"not_run"}
 
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--directory",type=Path,required=True)
-    p.add_argument("--tl074",type=Path,required=True);p.add_argument("--smoke",action="store_true");a=p.parse_args()
-    print(json.dumps(measure(a.directory,a.tl074,a.smoke),indent=2,allow_nan=False))
+    p.add_argument("--tl074",type=Path,required=True);p.add_argument("--smoke",action="store_true")
+    p.add_argument("--mapping",choices=("ordinary","minimax_20k_8x"),default="ordinary");a=p.parse_args()
+    print(json.dumps(measure(a.directory,a.tl074,a.smoke,mapping=a.mapping),separators=(",",":"),allow_nan=False))

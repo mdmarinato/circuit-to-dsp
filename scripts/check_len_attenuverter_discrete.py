@@ -30,9 +30,13 @@ FREQS=(125,500,1000,5000,10000,20000,30000,40000)
 IDLE_LIMIT=1e-8
 N=8192
 COMPILER=ROOT/"node_modules/.bin/vultc"
+# Circuit-independent band minimax scale from CP242; only 48 kHz host at 8x.
+MINIMAX_20K_SCALE=0.9932857389370564
 
 
-def coefficients(fit,rate):
+def coefficients(fit,rate,*,mapping="ordinary"):
+    if mapping not in ("ordinary","minimax_20k_8x") or (mapping=="minimax_20k_8x" and rate!=384000):
+        raise ValueError("Unreviewed mapping/rate.")
     if rate not in RATES or fit.get("status")!="fit":raise ValueError("Require stable fixed-rate fit.")
     b=np.asarray(fit["numerator"],dtype=float);a=np.asarray(fit["denominator"],dtype=float)
     if (b.shape!=(2,) or a.shape!=(3,) or a[0]!=1 or not np.isfinite(b).all()
@@ -40,6 +44,7 @@ def coefficients(fit,rate):
             or np.any(np.polynomial.polynomial.polyroots(a).real>=0)):
         raise ValueError("Unqualified analog signal fit.")
     k=rate/(math.pi*SCALE_HZ)
+    if mapping=="minimax_20k_8x":k*=MINIMAX_20K_SCALE
     plus=np.array([1.,2.,1.]);mixed=np.array([1.,0.,-1.]);minus=np.array([1.,-2.,1.])
     bd=b[0]*plus+b[1]*k*mixed
     ad=a[0]*plus+a[1]*k*mixed+a[2]*k*k*minus
@@ -51,7 +56,7 @@ def coefficients(fit,rate):
     return bd,ad
 
 
-def joint_source(fits,rail,mask,fractions,rate):
+def joint_source(fits,rail,mask,fractions,rate,*,mapping="ordinary"):
     if rail not in (12,15) or len(mask)!=3 or any(type(v) is not bool for v in mask) or tuple(fractions) not in FRACTIONS:
         raise ValueError("Require exact qualified rail, mask and gain boundary.")
     j1,j3,j2=mask;keys=((1,1),(2,2)) if j2 else ((1,1),(2,2),(1,2))
@@ -61,7 +66,7 @@ def joint_source(fits,rail,mask,fractions,rate):
     lines += [f"  val u1 = {'x1' if j1 else '0.0'};",f"  val u2 = {'x2' if j3 else 'u1'};"]
     for i,(src,dest) in enumerate(keys):
         fit=fits[(rail,tuple(fractions),j2,src,dest)]
-        b,a=coefficients(fit,rate)
+        b,a=coefficients(fit,rate,mapping=mapping)
         lines += [f"  val y{i} = {b[0]:.17e} * u{src} + d{i}a;",
                   f"  d{i}a = {b[1]:.17e} * u{src} - {a[1]:.17e} * y{i} + d{i}b;",
                   f"  d{i}b = {b[2]:.17e} * u{src} - {a[2]:.17e} * y{i};"]

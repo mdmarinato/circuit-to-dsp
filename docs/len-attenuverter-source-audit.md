@@ -97,3 +97,9 @@ Frozen actual complex decomposition of the two retained 20 kHz host phase refusa
 Circuit-independent minimax frequency-warp scale 0.9932857389370564 from equal opposite extrema of frequency mapping error across 0..20 kHz at 384 kHz internal rate: +/-44.923 Hz versus ordinary upper error 180.419 Hz. No optimized circuit response or changed fit/threshold. All 96 fixed basis cases compared frozen rational prediction to actual nominal translated-vendor AC at eight new holdout and three control frequencies, 2,112 observations. Ordinary passes 2,110/2,112; candidate prediction 2,112/2,112 (all 1,536 holdout observations pass both; no lost cases). Candidate max active 0.00002173 dB/0.01267 degrees. This is an analog-fit mapping diagnostic, not a compiled or resampled candidate; the two original actual host refusals remain in their receipt.
 
 [Independent frequency-mapping candidate receipt](../database/source-revision-audits/len-attenuverter-mapping-242.json).
+
+## Checkpoint 243
+
+Separate opt-in minimax_20k_8x mapping at 384 kHz internal rate, 48 kHz external. Stable poles and nonminimum-phase zero retained; 48 prior ordinary generated-source identities unchanged. Actual causal candidate host compiled in Vult JS/native for all 48 combinations and both basis drivers at 14 frequencies (eight original, six new holdout). All 924 active observations pass both absolute delay-aligned and wire-relative criteria in each implementation; all 1,764 idle observations pass. Max absolute error 0.0003661 dB/0.012675 degrees, max wire-relative 0.0000218 dB/0.012675 degrees, measured wire delay 64 samples, JS partition difference zero, peak JS/native impulse difference 3.60e-8 V (not bit identity). Original ordinary 8x host refusals remain recorded. No default migration, plugin, DC/reference/LED/dynamic contacts, or physical qualification.
+
+[Compiled minimax causal-host receipt](../database/source-revision-audits/len-attenuverter-minimax-host-243.json).
