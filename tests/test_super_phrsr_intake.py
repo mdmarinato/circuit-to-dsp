@@ -39,13 +39,13 @@ class SuperPHRSRIntakeTest(TestCase):
         self.assertNotIn('class="scoped-reference"',card)
         self.assertIn("not executed",card)
         for name in ("manufacturing-639","visual-firmware-640","firmware-identity-641","dac-output-642",
-                     "dac-output-tl072-643","adc-panel-644","step-state-645","clock-events-646"):
+                     "dac-output-tl072-643","adc-panel-644","step-state-645","clock-events-646","static-timer-669","steady-clock-670"):
             path="database/source-revision-audits/super-phrsr-"+name+".json"
             self.assertIn(path,r["repo_evidence"])
             self.assertIn(path,card)
             receipt=json.loads((ROOT/path).read_text())
             self.assertFalse(receipt["whole_circuit_DSP_qualified"])
             self.assertEqual(receipt["physical_fidelity"],"not_run")
-        for evidence in ("10,856","24 numerical refusals","60 synthetic double callback","VAOL-3MAE2"):
+        for evidence in ("10,856","24 numerical refusals","60 synthetic double callback","VAOL-3MAE2","114,688 synthetic steady clock","51 selected Thumb instructions"):
             self.assertIn(evidence,r["observed"])
             self.assertIn(evidence,card)
