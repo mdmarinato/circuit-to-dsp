@@ -1,0 +1,114 @@
+{
+  "scope": "original_Envelope2_same_revision_DRC_diagnostic_only",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "result": {
+    "scope": "original_board_DRC_diagnostic_only",
+    "kicad_version": "10.0.8",
+    "exit_code": 5,
+    "groups": {
+      "violations": {
+        "count": 84,
+        "types": [
+          {
+            "type": "lib_footprint_issues",
+            "severity": "warning",
+            "count": 65
+          },
+          {
+            "type": "silk_edge_clearance",
+            "severity": "warning",
+            "count": 13
+          },
+          {
+            "type": "silk_overlap",
+            "severity": "warning",
+            "count": 1
+          },
+          {
+            "type": "starved_thermal",
+            "severity": "error",
+            "count": 5
+          }
+        ]
+      },
+      "unconnected_items": {
+        "count": 19,
+        "types": [
+          {
+            "type": "unconnected_items",
+            "severity": "error",
+            "count": 19
+          }
+        ]
+      },
+      "schematic_parity": {
+        "count": 88,
+        "types": [
+          {
+            "type": "extra_footprint",
+            "severity": "warning",
+            "count": 4
+          },
+          {
+            "type": "footprint_symbol_field_mismatch",
+            "severity": "warning",
+            "count": 51
+          },
+          {
+            "type": "net_conflict",
+            "severity": "warning",
+            "count": 33
+          }
+        ]
+      }
+    },
+    "ignored_checks": [
+      "footprint_filters_mismatch",
+      "missing_courtyard",
+      "npth_inside_courtyard",
+      "pth_inside_courtyard",
+      "track_not_centered_on_via",
+      "tuning_profile_track_geometries"
+    ],
+    "unconnected_reported_same_net_labels": [
+      "+5V",
+      "GND",
+      "IN-GATE-1",
+      "IN-GATE-2",
+      "IN-GATE-BUS",
+      "IN-POT-A-1",
+      "IN-POT-A-2",
+      "IN-POT-D-1",
+      "IN-POT-D-2",
+      "IN-POT-R-1",
+      "IN-POT-R-2",
+      "IN-POT-S-1",
+      "IN-POT-S-2",
+      "IN-SW-LOGLIN-1",
+      "IN-SW-LOGLIN-2",
+      "LED-1",
+      "LED-2",
+      "OUT-1",
+      "OUT-2"
+    ],
+    "physical_fidelity": "not_run",
+    "copper_certified": false,
+    "source_sha256": {
+      "Envelope2.kicad_pcb": "d6fd87fb2e366363e870dac1ed683bc94b76a6865f2c73fb8a46e60caa5565ec",
+      "Envelope2.kicad_pro": "df5dcda08b019931c20fe3fe8529eef9db6f50add8818b3fb94f6c1a673bb936",
+      "Envelope2.kicad_sch": "1f62fae758fe7c5e9e3817e72b5cdc0f364c0664ea39ed36d3c1ce3a998f69f4",
+      "Main.kicad_sch": "8c4aaa32008268fb1dcd296fdc53c3c52c8c34d57101d75b62db9a44eebd0502",
+      "PanelPower.kicad_sch": "dce537a3c6b64e52f8b3f2c23a5a7e94a72ced6a866e4b89aaca2d8f9a31889b"
+    },
+    "native_dependencies": {
+      "scope": "literal_native_sheet_dependencies_only",
+      "reachable_file_count": 3,
+      "declared_sheet_instances": 3,
+      "source_certified": false
+    }
+  },
+  "source_certified": false,
+  "original_board_comparison_refusal": "Missing or duplicate declared unit pins.",
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}
