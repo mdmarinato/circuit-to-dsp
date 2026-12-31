@@ -164,3 +164,14 @@ Per-choice runner evidence and idle-only unknown gain/phase; exact local
 commands and a source-only archive. HTTP root/prefixed service mounts
 verify exact static asset digests and refuse tampering. No live audio or
 browser numerical runtime yet. Node and actual HTTP checks passed.
+
+## Checkpoint 339
+
+All 32 exact frozen Vult profiles compiled as static JavaScript factories,
+using the original pinned FIR literals. Actual two-input/six-observation
+48 kHz causal 8x Node runtime validates finite bounded frames, retains
+separate CV/gate wire paths and 64-sample latency, and enforces the exact
+fixed closed alias/open loaded-zero terminal relation. All profile basis
+and disconnected-input controls, repeat reset and partition tests pass.
+Separate independent implementation and analog holdout required before
+Studio numerical execution. Original power/physical refusals remain.

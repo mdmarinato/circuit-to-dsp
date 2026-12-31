@@ -56,10 +56,11 @@ studio-import-check:
 	$(PYTHON) scripts/build_scoped_reference_downloads.py --check
 	$(PYTHON) scripts/build_scoped_attenuverter_downloads.py --check
 	$(PYTHON) scripts/build_scoped_bus_driver_downloads.py --check
+	$(PYTHON) scripts/build_scoped_bus_driver_kernels.py --check
 	$(PYTHON) scripts/build_scoped_attenuverter_kernels.py --check
 	$(PYTHON) scripts/build_scoped_attenuverter_runtime_evidence.py --check
 	$(PYTHON) scripts/build_scoped_adder_kernels.py --check
-	$(NODE) --test tests/test_t_feedback_studio.cjs tests/test_spice_initial_studio.cjs tests/test_source_completeness_studio.cjs tests/test_harald_710a_studio.cjs tests/test_studio_grounded_opamp.cjs tests/test_studio_input_examples.cjs tests/test_scoped_adder_ui.cjs tests/test_scoped_adder_runtime.cjs tests/test_scoped_attenuverter_ui.cjs tests/test_scoped_attenuverter_runtime.cjs tests/test_scoped_signal_csv.cjs tests/test_scoped_bus_driver_ui.cjs
+	$(NODE) --test tests/test_t_feedback_studio.cjs tests/test_spice_initial_studio.cjs tests/test_source_completeness_studio.cjs tests/test_harald_710a_studio.cjs tests/test_studio_grounded_opamp.cjs tests/test_studio_input_examples.cjs tests/test_scoped_adder_ui.cjs tests/test_scoped_adder_runtime.cjs tests/test_scoped_attenuverter_ui.cjs tests/test_scoped_attenuverter_runtime.cjs tests/test_scoped_signal_csv.cjs tests/test_scoped_bus_driver_ui.cjs tests/test_scoped_bus_driver_runtime.cjs
 
 studio-check: prepare-reference
 	$(PYTHON) scripts/check_studio.py
