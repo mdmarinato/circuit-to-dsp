@@ -187,3 +187,30 @@ promoted. [Measurement summary](../database/source-revision-audits/len-buff-mult
 python scripts/check_len_buff_mult_discrete.py --schematic /path/to/Buff-Mult.kicad_sch \
   --model /path/to/TL074.301
 ```
+
+### Actual causal base-rate host
+
+The six-output follower callback was then exercised with 48 kHz
+input/output and causal interpolation/decimation at 1x, 2x, 4x and 8x.
+The same existing Kaiser-windowed FIR taps were applied in JS and in a
+compiled C++ ring-buffer host. The native host uses double FIR arithmetic
+with a binary32 generated core, not an all-float32 wrapper. Independent
+wire controls preserve the measured 64-sample (1.333 ms) delay at factors
+above one. JS partitioned blocks and continuous processing produced
+identical impulse output; native cross-bus samples were zero.
+
+The absolute comparison removes **only** the declared delay, not the FIR
+gain; the separate wire-relative diagnostic divides by the measured
+wire response. At .001 dB and .05 degrees versus the translated analog
+reference (seven frequencies up to 20 kHz), both implementations passed
+60/84, 72/84, 84/84, 84/84 at 1x, 2x, 4x, 8x respectively. 4x is the
+first passing factor for this restricted population; no failed 2x cases
+are hidden by deembedding. Max JS/native impulse difference was below
+7.01e-8. No claim of arbitrary input, plugin, package coupling, LED,
+external jack or physical equivalence is made.
+[Actual host summary](../database/source-revision-audits/len-buff-mult-host-194.json).
+
+```sh
+python scripts/check_len_buff_mult_host.py --schematic /path/to/Buff-Mult.kicad_sch \
+  --model /path/to/TL074.301
+```

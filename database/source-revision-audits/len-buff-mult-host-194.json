@@ -1,0 +1,316 @@
+{
+  "scope": "actual_causal_oversampling_host_translated_macro_followers_only",
+  "base_rate": 48000,
+  "frequency_hz": [
+    125,
+    500,
+    2000,
+    5000,
+    10000,
+    15000,
+    20000
+  ],
+  "limits_db_deg": [
+    0.001,
+    0.05
+  ],
+  "hosts": [
+    {
+      "factor": 1,
+      "rail": 12,
+      "extra_latency_samples": 0,
+      "JS_native_impulse_peak": 5.303419925439812e-08,
+      "wire_peak": 0,
+      "native_cross_bus": 0.0,
+      "JS_partition_peak": 0.0,
+      "identities": {
+        "source_sha256": "8cb5d357979e8c6a9ed0f6eb6aeeb3767067a1dc14c76884826f1a2669bf09b7",
+        "generated_cpp_sha256": "c0adbccce6b5f250c9d5fa40e043ba9d5f8adc2326d8a1c7a0346093cfcad59c",
+        "generated_header_sha256": "e9cc70f27f79a83e7ed42b76eaaf4bbd5adf2697714e502666730b35f20eeb40",
+        "harness_sha256": "4df71ad865dad628860b2f26fa842008900ca72c0a2872f67fb0303589e59553",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "factor": 1,
+      "rail": 15,
+      "extra_latency_samples": 0,
+      "JS_native_impulse_peak": 5.3033203717411936e-08,
+      "wire_peak": 0,
+      "native_cross_bus": 0.0,
+      "JS_partition_peak": 0.0,
+      "identities": {
+        "source_sha256": "0732525c4208f709f606294e8e72beb071ac95074280a18ae41ade3f58ad8d7e",
+        "generated_cpp_sha256": "bd42a60343f417b99e7340fa85ce66b8624bccc0a7957e7d8f3a6002f0831991",
+        "generated_header_sha256": "e9cc70f27f79a83e7ed42b76eaaf4bbd5adf2697714e502666730b35f20eeb40",
+        "harness_sha256": "4df71ad865dad628860b2f26fa842008900ca72c0a2872f67fb0303589e59553",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "factor": 2,
+      "rail": 12,
+      "extra_latency_samples": 64,
+      "JS_native_impulse_peak": 7.003736357535928e-08,
+      "wire_peak": 1.3877787807814457e-17,
+      "native_cross_bus": 0.0,
+      "JS_partition_peak": 0.0,
+      "identities": {
+        "source_sha256": "953cf9fe9ed07771209d2e52dfc4a1b519b25d6965e435c5f37909ae0cd91ca9",
+        "generated_cpp_sha256": "ba0e4cff3c8b81f3bc02b4860d3955e7a3cbe3c6e87b0567e2a981cc899a9457",
+        "generated_header_sha256": "e9cc70f27f79a83e7ed42b76eaaf4bbd5adf2697714e502666730b35f20eeb40",
+        "harness_sha256": "fb512fb211e62080d936bd6062421212c3e1cb349d061519800b3cb58700a2cc",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "factor": 2,
+      "rail": 15,
+      "extra_latency_samples": 64,
+      "JS_native_impulse_peak": 7.003785751358294e-08,
+      "wire_peak": 1.3877787807814457e-17,
+      "native_cross_bus": 0.0,
+      "JS_partition_peak": 0.0,
+      "identities": {
+        "source_sha256": "cc1f899fe378262f03df816e04396d501de5c06490a0668aa851afe9dde3cabe",
+        "generated_cpp_sha256": "3fc63223c24f32c5ee6abf07d87bd998aa47cbe75202c44de9de2cdb552bb2a4",
+        "generated_header_sha256": "e9cc70f27f79a83e7ed42b76eaaf4bbd5adf2697714e502666730b35f20eeb40",
+        "harness_sha256": "fb512fb211e62080d936bd6062421212c3e1cb349d061519800b3cb58700a2cc",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "factor": 4,
+      "rail": 12,
+      "extra_latency_samples": 64,
+      "JS_native_impulse_peak": 4.577765644331322e-08,
+      "wire_peak": 1.1102230246251565e-16,
+      "native_cross_bus": 0.0,
+      "JS_partition_peak": 0.0,
+      "identities": {
+        "source_sha256": "144ff3750b414250e3351f8502bd804a9ab3e549958de4510382aa563709d596",
+        "generated_cpp_sha256": "c1357785bf61fdd5895f9bd2d20f70c78dcb047377f114a36c91cada8d216b46",
+        "generated_header_sha256": "e9cc70f27f79a83e7ed42b76eaaf4bbd5adf2697714e502666730b35f20eeb40",
+        "harness_sha256": "28a190bac65ea3ce692c135f27f1776ad149411dd88d98d8e20f9dc9447ea6a4",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "factor": 4,
+      "rail": 15,
+      "extra_latency_samples": 64,
+      "JS_native_impulse_peak": 4.577715473352839e-08,
+      "wire_peak": 1.1102230246251565e-16,
+      "native_cross_bus": 0.0,
+      "JS_partition_peak": 0.0,
+      "identities": {
+        "source_sha256": "66f861c79cb58dfacc03c7d5a6aa9f8943fa5767431ac99a5164e7cb25cfaa23",
+        "generated_cpp_sha256": "0e1763d3c7eb114f0d0d2a237597409887f1d47726e93933506a13097347173f",
+        "generated_header_sha256": "e9cc70f27f79a83e7ed42b76eaaf4bbd5adf2697714e502666730b35f20eeb40",
+        "harness_sha256": "28a190bac65ea3ce692c135f27f1776ad149411dd88d98d8e20f9dc9447ea6a4",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "factor": 8,
+      "rail": 12,
+      "extra_latency_samples": 64,
+      "JS_native_impulse_peak": 3.5855050373179154e-08,
+      "wire_peak": 5.551115123125783e-16,
+      "native_cross_bus": 0.0,
+      "JS_partition_peak": 0.0,
+      "identities": {
+        "source_sha256": "7c14b65a9fecf22d3317985b9becfa68c0478260d2a017b05b0186f8e2156912",
+        "generated_cpp_sha256": "df835089a9d221d4810c0e03e73378f6ac4de4dc31a7e4bd55c43049f2743263",
+        "generated_header_sha256": "e9cc70f27f79a83e7ed42b76eaaf4bbd5adf2697714e502666730b35f20eeb40",
+        "harness_sha256": "0d6683885b88fef5f5c2ee783af96b6ec5f0003160f7dd9217650afdb0d24530",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    },
+    {
+      "factor": 8,
+      "rail": 15,
+      "extra_latency_samples": 64,
+      "JS_native_impulse_peak": 3.5854540447743943e-08,
+      "wire_peak": 5.551115123125783e-16,
+      "native_cross_bus": 0.0,
+      "JS_partition_peak": 0.0,
+      "identities": {
+        "source_sha256": "c795b513863f0b7596c7ff3652a1e9f65a3e92b60a3af98bc776cf7395d13e17",
+        "generated_cpp_sha256": "bafd563105e39182cb7e80f7ac601a948b94a43a00e52bb8bf85b82073502a0c",
+        "generated_header_sha256": "e9cc70f27f79a83e7ed42b76eaaf4bbd5adf2697714e502666730b35f20eeb40",
+        "harness_sha256": "0d6683885b88fef5f5c2ee783af96b6ec5f0003160f7dd9217650afdb0d24530",
+        "compiler": "c++ (Debian 14.2.0-19) 14.2.0"
+      }
+    }
+  ],
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run",
+  "observations_count": 336,
+  "summary": [
+    {
+      "factor": 1,
+      "observations": 84,
+      "JS_absolute": {
+        "passed": 60,
+        "max_error_db_deg": [
+          0.0012404499249151105,
+          0.6412029688711247
+        ],
+        "refused_hz": [
+          15000,
+          20000
+        ]
+      },
+      "native_absolute": {
+        "passed": 60,
+        "max_error_db_deg": [
+          0.0012403359305251465,
+          0.6412033840776994
+        ],
+        "refused_hz": [
+          15000,
+          20000
+        ]
+      },
+      "JS_wire_relative": {
+        "passed": 60,
+        "max_error_db_deg": [
+          0.0012404499249151105,
+          0.6412029688711247
+        ],
+        "refused_hz": [
+          15000,
+          20000
+        ]
+      },
+      "native_wire_relative": {
+        "passed": 60,
+        "max_error_db_deg": [
+          0.0012403359305251465,
+          0.6412033840776994
+        ],
+        "refused_hz": [
+          15000,
+          20000
+        ]
+      }
+    },
+    {
+      "factor": 2,
+      "observations": 84,
+      "JS_absolute": {
+        "passed": 72,
+        "max_error_db_deg": [
+          0.00022362301042393369,
+          0.05971691520223371
+        ],
+        "refused_hz": [
+          20000
+        ]
+      },
+      "native_absolute": {
+        "passed": 72,
+        "max_error_db_deg": [
+          0.00022385629618557688,
+          0.05971699304750831
+        ],
+        "refused_hz": [
+          20000
+        ]
+      },
+      "JS_wire_relative": {
+        "passed": 72,
+        "max_error_db_deg": [
+          0.0001681694829267123,
+          0.05971691520222163
+        ],
+        "refused_hz": [
+          20000
+        ]
+      },
+      "native_wire_relative": {
+        "passed": 72,
+        "max_error_db_deg": [
+          0.00016841950643927745,
+          0.059716993047497426
+        ],
+        "refused_hz": [
+          20000
+        ]
+      }
+    },
+    {
+      "factor": 4,
+      "observations": 84,
+      "JS_absolute": {
+        "passed": 84,
+        "max_error_db_deg": [
+          0.00025974225482375214,
+          0.012916212363478289
+        ],
+        "refused_hz": []
+      },
+      "native_absolute": {
+        "passed": 84,
+        "max_error_db_deg": [
+          0.00025962997970524856,
+          0.012916294404953023
+        ],
+        "refused_hz": []
+      },
+      "JS_wire_relative": {
+        "passed": 84,
+        "max_error_db_deg": [
+          0.00012077157517807315,
+          0.012916212363463582
+        ],
+        "refused_hz": []
+      },
+      "native_wire_relative": {
+        "passed": 84,
+        "max_error_db_deg": [
+          0.00012106867632007007,
+          0.012916294404950929
+        ],
+        "refused_hz": []
+      }
+    },
+    {
+      "factor": 8,
+      "observations": 84,
+      "JS_absolute": {
+        "passed": 84,
+        "max_error_db_deg": [
+          0.0002683750193658146,
+          0.003120837050692743
+        ],
+        "refused_hz": []
+      },
+      "native_absolute": {
+        "passed": 84,
+        "max_error_db_deg": [
+          0.0002684626088468237,
+          0.003120923322116979
+        ],
+        "refused_hz": []
+      },
+      "JS_wire_relative": {
+        "passed": 84,
+        "max_error_db_deg": [
+          0.00011158464136673081,
+          0.0031208370506764158
+        ],
+        "refused_hz": []
+      },
+      "native_wire_relative": {
+        "passed": 84,
+        "max_error_db_deg": [
+          0.00011159909954060792,
+          0.003120923322104776
+        ],
+        "refused_hz": []
+      }
+    }
+  ]
+}
