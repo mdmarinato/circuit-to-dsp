@@ -16,3 +16,17 @@ and PDF graph/convert refuse 422. All four PDF review endpoints
 return needs_review; vector object counts 1366/978/481/481.
 No automatic source-graph, filter model, playable DSP,
 physical chip installation or electrical equivalence is certified.
+
+## Checkpoint 604: original manufacturing identities and outline
+
+[Diagnostic](../../scripts/check_super_svfs_manufacturing.py)
+and [receipt](../../database/source-revision-audits/super-svfs-manufacturing-604.json)
+compare all 111 original BOM and placement designators, no
+missing or duplicate identities, 91 bottom and 20 top.
+All centroids are inside the original named GKO outline
+(x≈0.5–60 mm, y=0–101.6 mm). Twelve Gerber archive entries
+pass CRC, with seven through-drill tool diameters. Renamed
+and duplicated placement controls are refused. The generalized
+archive checker reproduces the entire historical SCANNER
+CP593 receipt byte-for-byte. This is manufacturing identity and
+bounding geometry, not pad-pin or actual copper continuity.
