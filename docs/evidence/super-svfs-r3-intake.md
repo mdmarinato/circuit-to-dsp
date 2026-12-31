@@ -30,3 +30,24 @@ and duplicated placement controls are refused. The generalized
 archive checker reproduces the entire historical SCANNER
 CP593 receipt byte-for-byte. This is manufacturing identity and
 bounding geometry, not pad-pin or actual copper continuity.
+
+## Checkpoint 605: visible dual-filter path and unresolved U6 identity
+
+[Diagnostic](../../scripts/check_super_svfs_visual_boundary.py)
+and [receipt](../../database/source-revision-audits/super-svfs-visual-boundary-605.json)
+record only visible unit/port labels from the exact author
+PDF. Channel A signal path U5.2→U5.1→U3.1→U5.4→U3.2→U5.3,
+channel B U6.3→U6.4→U3.4→U6.1→U3.3→U6.2. Visible raw
+HP/BP/LP outputs connect through 1 kΩ, each VCA input
+has 30 kΩ∥10 pF and a 510 Ω/560 pF series shunt; each
+integrator has 220 pF feedback. Actual resistor/capacitor
+designators and numbered pin labels not printed are not invented.
+
+The original BOM gives U1/U4/U5 TL074PW, U2 TL072D and U3
+**V2164**, but the author PDF shows U6 four signal units and
+power section with no matching BOM U6. Native symbol/assembly
+revision mapping is not established; no renumbering or
+V2164→SSI2164 substitution. Both modified BOM controls refuse.
+The original U3.MODE visual unconnected label is recorded,
+not a proven operating mode. No source repair, native graph,
+device law, DSP or physical equivalence claim.
