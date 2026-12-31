@@ -114,3 +114,19 @@ A/B numerical refusals are retained; worst residual is
 1.864e-7 V/V. Removing the original capacitor causes an
 approximately 0.988 V/V error at 10 kHz. No actual TL072,
 DAC impedance, LED branch or whole-circuit behavior is qualified.
+
+## Checkpoint 643: translated TL072 family output boundary
+
+[Diagnostic](../../scripts/check_super_phrsr_dac_output_tl072.py)
+and [receipt](../../database/source-revision-audits/super-phrsr-dac-output-tl072-643.json)
+use a previously pinned translated TI TL072 family model
+with explicit ±12 V rails, forced DAC voltage and the same
+three hypothetical output loads. DC 27/27 meet 10 mV
+(worst 0.216 mV); AC 80/81 meet 0.1 dB and 2°. CLK
+with 10 kΩ load at 60 kHz refuses at 2.0234°.
+Removal of the original A/B feedback capacitor is still
+distinguishable (0.987 V/V at 10 kHz). The earlier CP642
+24 strict ideal numerical refusals remain unchanged.
+These conditional tests are separate criteria and do not
+certify actual TL072D grade, DAC or LED loading, the
+firmware-dependent output, or physical fidelity.
