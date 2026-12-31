@@ -28,3 +28,19 @@ are refused. This is a standalone diagnostic profile, not yet
 a user-facing export, DAW plugin or physical qualification.
 The separately measured TL074 high-frequency and null refusals
 are not replaced by this ideal result.
+
+## Checkpoint 660: replayable static browser-compatible host
+
+[Builder](../../scripts/build_ideal_loaded_blend_kernel.py)
+emits a deterministic static factory from the exact original
+Vult source; it does not evaluate or compile arbitrary code
+in the browser. The [runtime](../../web/ideal-loaded-blend-runtime.js)
+validates and copies the complete four-input/two-control array
+before creating a DSP instance. It rejects missing/sparse/accessor
+records, nonfinite or out-of-scope values and invalid partition
+lengths, returning no partial result. Actual Node tests
+compare 100 basis/control cases to independent loaded-divider
+arithmetic and verify exact partition/repeat and isolation.
+The generated factory is checked byte-for-byte by Python suite
+tests. This is a static runtime only; no browser page, DAW
+plugin, or physical model is implied.

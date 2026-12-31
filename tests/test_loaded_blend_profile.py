@@ -23,3 +23,10 @@ class LoadedBlendProfileTest(TestCase):
                     [10**400,0,0,0,0,1],[True,0,0,0,0,1],[0,0,0,0,-1,1]):
             with self.subTest(bad=bad),self.assertRaises(ValueError):
                 validate_frame(bad)
+
+    def test_static_factory_and_runtime(self):
+        import subprocess
+        from scripts.build_ideal_loaded_blend_kernel import build,TARGET
+        self.assertEqual(TARGET.read_text(),build())
+        self.assertEqual(sha256(TARGET.read_bytes()).hexdigest(),"0f71c11cdd957dd561d49d3170bab04056bb6bffcfe4b1bbfc25f3567d2b85d4")
+        subprocess.run(["node","--test","tests/test_ideal_loaded_blend_runtime.cjs"],cwd=ROOT,check=True,capture_output=True,timeout=30)
