@@ -74,3 +74,9 @@ Frozen complete 3/4 finite output fit replay of the complementary 48 fixed input
 Actual joint six-input/two-output Vult JS and C++ signal approximation with two real second-order sections per frozen proper 3/4 path and measured RHP zeros preserved. Six independent basis inputs, 16 compiled configurations, both banks patched, 48 and 384 kHz. Each implementation at 48 kHz passes 360/672 nominal and 576/576 in-range mapped comparisons; 96 outside 40 kHz model coverage refused. At 384 kHz 600/864 nominal and 768/768 mapped pass, 96 outside refused. Max JS/native impulse difference 3.76e-6 V, not bit identity. At 384 kHz maximum nominal gain/phase errors 0.312 dB / 1.455 degrees; preserve nominal-frequency refusals and distinguish mapped response. Not actual causal oversampling, plugin, detector or physical qualification.
 
 [Actual compiled joint signal and preserved refusals](../database/source-revision-audits/len-mixer2-discrete-268.json).
+
+## Checkpoint 269
+
+Independent actual nominal audio-band translated-vendor grid, seven new frequencies 75 Hz–20 kHz, 48 basis cases, 672 AC output observations. Frozen 3/4 fit ordinary frequency-map diagnostic at five mathematical internal rates (504 active comparisons each): 384 kHz 384 pass; 768 kHz 468; 1.536 MHz 480; 3.072 MHz 492; 6.144 MHz 504/504. Max nominal gain error decreases from 0.077626 to 0.000302 dB. 6.144 MHz is only a diagnostic 128x internal mapping, **not** a compiled real-time host, resampling or feasible-CPU claim. Lower-rate refusals and tiny reverse paths retained. Actual detector and hardware remain unqualified.
+
+[Independent nominal mapping-rate receipt](../database/source-revision-audits/len-mixer2-rate-map-269.json).
