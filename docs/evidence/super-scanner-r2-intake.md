@@ -106,3 +106,24 @@ Doubling R19 changes the comparison by 3.3315 V.
 D6 output rectifier, LED feedback, physical J4 normal
 contact and actual 1N4148WS model are not qualified;
 this is not a full scanner or playable DSP.
+
+## Checkpoint 599: exact archived part manufacturer documentation
+
+[Diagnostic](../../scripts/check_super_scanner_parts.py) and
+[receipt](../../database/source-revision-audits/super-scanner-parts-599.json)
+bind original author-archived part PDFs by SHA-256 and Git blob
+identity and all 12 corresponding BOM references. TT Electronics
+P0915N-EC15BR100K is the B linear taper, nominal 100 kΩ,
+standard ±20%, 20 Ω maximum residual and 300±10° mechanical
+travel; it is not an actual measured knob response. The VCC
+VAOL-3LAE2 document specifies typical 1.8 V, maximum 2.0 V
+at 20 mA only, not a drop prediction at the circuit's LED current.
+
+Crucially, the original archived WQP518MA drawing shows the
+switch contact pair numbered 2/3, while the original SCANNER
+PDF symbol labels the switch pair 1/2 and ground 3. Same-number
+physical mapping is therefore not assumed. Actual DipTrace
+library/footprint remapping and installed jack continuity are
+unresolved; no schematic repair or physical switch statement.
+The different audio-taper orderable control is refused.
+Third-party documents are not redistributed.
