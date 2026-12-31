@@ -26,3 +26,19 @@ the original four anonymous plated mounting pads on RV6/RV8
 are recorded without assuming their electrical connectivity.
 No board, actual normal contacts, folding response, playable DSP
 or physical equivalence is certified; register as **blocked**.
+
+## Original common placement-guide pad partitions (checkpoint 580)
+
+[Diagnostic](../../scripts/check_len_wavefolder_v1_board.py) and
+[receipt](../../database/source-revision-audits/len-wavefolder-v1-board-580.json).
+The exact original PCB guide has 78 net codes including zero,
+61 footprint references, 206 unique numbered pads, and four
+anonymous plated RV6/RV8 pads. All 206 common numbered contacts
+form a bijection across all 77 source and board partitions;
+90 literal names match and 116 are renamed without partition
+split/merge. No numbered pads are missing or extra, H1 is
+explicitly board-excluded, and all common footprint values match.
+Wrong Q1 connection and missing header contact controls are
+refused. This is pad metadata on the original component
+placement guide, not actual construction-set copper or
+mating continuity; the default strict gate is unchanged.
