@@ -37,13 +37,33 @@
     }
     return items;
   }
+  function validateRuntime(items,bank,receipt){
+    if(!(items instanceof Map)||items.size!==48||!bank||bank.rate!==48000||bank.factor!==8||
+       !bank.profiles||Object.keys(bank.profiles).length!==48||!receipt||
+       receipt.scope!=='actual_static_js_attenuverter_independent_translated_signal_only'||
+       receipt.receipt_sha256!=='b9bfcb59ea5da13a0a4bc038eb0deaca8aecfdd92660a2e226186995aaf9f601'||
+       receipt.whole_circuit_DSP_qualified!==false||receipt.physical_fidelity!=='not_run'||
+       !receipt.profiles||Object.keys(receipt.profiles).length!==48)throw Error('Exact local runtime evidence unavailable.');
+    const result=new Map();
+    for(const [id,item] of items){
+      const kernel=bank.profiles[id],e=receipt.profiles[id];
+      if(!kernel||typeof kernel.create!=='function'||!e||!/^[a-f0-9]{64}$/.test(e.source_sha256)||
+         !/^[a-f0-9]{64}$/.test(e.js_sha256)||e.source_sha256!==kernel.sourceSha256||e.js_sha256!==kernel.jsSha256||
+         e.active_total!==item.active||e.idle_total!==8-item.active||
+         (item.active===0?(e.max_gain_error_db!==null||e.max_phase_error_deg!==null):
+           !(bounded(e.max_gain_error_db,.001)&&bounded(e.max_phase_error_deg,.05)))||
+         (item.active===8?e.max_idle_v_per_unit!==null:!bounded(e.max_idle_v_per_unit,1e-8)))throw Error('Exact local runtime identity or gate differs.');
+      result.set(id,e);
+    }
+    return result;
+  }
   function commands(id){
     const v=allowed.get(id);if(!v)throw Error('Unknown fixed choice.');
     const args=' --rail '+v.rail+' --jacks '+v.mask.map(Number).join(' ')+' --gain-fractions '+v.fractions.join(' ');
     return {export:'python scripts/export_scoped_attenuverter.py'+args+' --out build/attenuverter-reference',
             run:'python scripts/run_scoped_attenuverter.py'+args+' --rate 48000 --input build/input.csv --out build/attenuverter-run'};
   }
-  if(typeof module!=='undefined'&&module.exports)module.exports={validate,commands};
+  if(typeof module!=='undefined'&&module.exports)module.exports={validate,validateRuntime,commands};
   if(typeof window==='undefined')return;
   const byId=id=>document.getElementById(id),ids=['atten-rail','atten-j1','atten-j3','atten-j2','atten-fractions'];
   const selectors=ids.map(byId),status=byId('atten-status'),evidence=byId('atten-evidence'),link=byId('atten-download');

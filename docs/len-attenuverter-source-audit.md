@@ -253,3 +253,12 @@ all out-of-bound/malformed or mixed-channel data, summarizes two actual
 output peaks/RMS and exports all samples with 64-sample delay retained.
 Actual fixed runtime tests include active and idle-only zero-output cases.
 No audio playback, input capture, normalization or network request.
+
+## Checkpoint 327
+
+Generate per-choice local static-runtime evidence from exact CP325 receipt:
+source and Vult JavaScript identities, active/idle counts, separate finite
+errors or null for idle-only cases. Browser selector validation binds each
+fixed runtime factory to its exact observed profile and unchanged limits,
+refusing changed identity, missing evidence, invented idle-only gain or a
+hardware claim. The mandatory fast Studio check verifies generated evidence.
