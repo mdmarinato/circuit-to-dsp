@@ -157,3 +157,22 @@ failures are retained; no claim of a full-bandwidth ideal output.
 [Receipt](../../database/source-revision-audits/len-vco2131-output-ac-515.json).
 Neither internal SSI2131 waveforms nor SN74HCS74 output behavior
 are simulated by this forced-port circuit.
+
+## Forced exponential-input pitch current pocket (checkpoint 516)
+
+The [pitch-control current diagnostic](../../scripts/check_len_vco2131_pitch_current.py)
+binds the original five TL074 voltage followers, octave switch
+divider, coarse/fine/modulation fixed resistor splits, pitch trim
+and source resistor network. It forces the SSI2131 exponential
+current input to ideal zero volts, and explicitly omits the
+unknown HF TRACK current branch. Four independent synthetic control
+settings, three octave positions and two source impedances yield
+24 actual translated-macro cases and 168 voltage/current observations,
+all within 5 mV / 0.2 µA of independent resistor-network equations.
+Worst voltage error 0.151 mV, worst current error 3.051 nA.
+Actually changing the pitch resistor from 100 kΩ to 125 kΩ shifts
+current by approximately 10.000 µA and is refused. The ideal 2.5 V
+reference, fixed resistance fractions and zero-voltage input
+remain authored boundaries, not installed taper, actual SSI2131
+current, oscillator frequency or complete calibration evidence.
+[Receipt](../../database/source-revision-audits/len-vco2131-pitch-current-516.json).
