@@ -794,6 +794,46 @@
         "database/source-revision-audits/len-adder-boundary-host-224.json",
         "database/source-revision-audits/len-adder-supply-perturbation-225.json"
       ]
+    },
+    {
+      "id": "len-popp-mixer1",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Mixer1",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Mixer1/Mixer1.kicad_sch",
+          "sha256": "0a4152c7f589678bf9f6dbf1b17df29a68ed0fb2a2db5716a85bc321c571be8c",
+          "selector": "Original single-sheet schematic"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Mixer1/Mixer1.kicad_pcb",
+          "sha256": "23aa3118b600efd68cbc49cf5f4ae211d7f8bc53d1d47465a545d1eea1c692e9",
+          "selector": "Same-revision board"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Mixer1/Mixer1.kicad_pro",
+          "sha256": "3e7f94c4e2519455b30534415a02d23d0c5a5c5d0644b1e7c929bf8235cc66b4",
+          "selector": "Pinned project configuration"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Mixer1/README.md",
+          "sha256": "f84a3caeee2a0df0255d3c28b57e2cb695c3ba81239886b51c58ea8b3de24c91",
+          "selector": "Author module notes and CC BY 4.0 license"
+        }
+      ],
+      "application": "3-to-1 mixer with level controls and indicator; review source without silently resolving annotation or pad identities.",
+      "observed": "Original KiCad10 export exit 0 but emitted annotation error warning. Seven unresolved #PWR? reference properties in original native source. Review XML 41 components, 28 nets, 129/129 declared unit contacts, A1 explicitly excluded; eight anonymous unassigned plated pads on RV1-RV4 cause original PCB comparator refusal. No annotation or pad repair, no graph certification, no playable model or physical claim.",
+      "next_gate": "Review original annotation and anonymous plated contacts, run exact DRC diagnostic; no automatic repair or playable promotion.",
+      "reuse": "Len Popp CC BY 4.0 per pinned README. No original CAD or artwork redistributed.",
+      "repo_evidence": [
+        "docs/len-mixer1-source-audit.md",
+        "database/source-revision-audits/len-mixer1-intake-226.json"
+      ]
     }
   ]
 }

@@ -1,0 +1,88 @@
+{
+  "scope": "pinned_original_mixer1_blocked_native_source_review_only",
+  "source_revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "source_sha256": {
+    "Mixer1.kicad_sch": "0a4152c7f589678bf9f6dbf1b17df29a68ed0fb2a2db5716a85bc321c571be8c",
+    "Mixer1.kicad_pcb": "23aa3118b600efd68cbc49cf5f4ae211d7f8bc53d1d47465a545d1eea1c692e9",
+    "Mixer1.kicad_pro": "3e7f94c4e2519455b30534415a02d23d0c5a5c5d0644b1e7c929bf8235cc66b4",
+    "README.md": "f84a3caeee2a0df0255d3c28b57e2cb695c3ba81239886b51c58ea8b3de24c91"
+  },
+  "native_dependencies": {
+    "scope": "literal_native_sheet_dependencies_only",
+    "reachable_file_count": 1,
+    "declared_sheet_instances": 1,
+    "source_certified": false
+  },
+  "annotation": {
+    "placed_symbol_count": 69,
+    "unresolved_reference_properties": [
+      "#PWR?",
+      "#PWR?",
+      "#PWR?",
+      "#PWR?",
+      "#PWR?",
+      "#PWR?",
+      "#PWR?"
+    ]
+  },
+  "cad_export_exit": 0,
+  "cad_export_diagnostic": "Warning: schematic has annotation errors, please use the schematic editor to fix them",
+  "review_XML_sha256": "2b52420b9a68b012ec168e1335f6718f4d500fe5da4b8276fab4340b3b94b5d3",
+  "review_XML": {
+    "components": 41,
+    "nets": 28,
+    "contacts": 129,
+    "declared_unit_contacts": 129,
+    "declared_missing_from_xml": [],
+    "observed_without_unit_declaration": [],
+    "explicitly_excluded_refs": [
+      "A1"
+    ]
+  },
+  "anonymous_board_pads": [
+    {
+      "reference": "RV1",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV1",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV2",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV2",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV3",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV3",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV4",
+      "type": "thru_hole",
+      "net_declaration": false
+    },
+    {
+      "reference": "RV4",
+      "type": "thru_hole",
+      "net_declaration": false
+    }
+  ],
+  "original_board_comparison_refusal": "Anonymous electrical board pad.",
+  "source_certified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}
