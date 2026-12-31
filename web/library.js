@@ -56,6 +56,141 @@ const library = [
     ]
   },
   {
+    "id": "bmc067-inverter",
+    "name": "BMC067 Quad Inverter \u00b7 ideal single channel",
+    "status": "reference",
+    "type": "analog",
+    "designer": "Barton Musical Circuits",
+    "source_asset": "https://www.bartonmusicalcircuits.com/4hp/4invert/documentation.pdf",
+    "category": "Utilities",
+    "mode": "simulation",
+    "netlist": ".netlist\nRIN in sum 100k\nRF amp sum 100k\nO1 amp sum 0\nRISO amp out 1k\nRLOAD out 0 100k\n.end",
+    "spice": true,
+    "scope_note": "Ideal fixed setting \u00b7 hardware unmeasured",
+    "ac": [
+      [
+        125,
+        125.002789,
+        -0.086427,
+        180.0
+      ],
+      [
+        500,
+        500.178563,
+        -0.086427,
+        180.0
+      ],
+      [
+        2000,
+        2011.501993,
+        -0.086427,
+        180.0
+      ],
+      [
+        6000,
+        6328.717051,
+        -0.086427,
+        180.0
+      ],
+      [
+        12000,
+        15278.874537,
+        -0.086427,
+        180.0
+      ]
+    ]
+  },
+  {
+    "id": "bmc068-negative",
+    "name": "BMC068 Unity Mixer \u00b7 ideal negative output",
+    "status": "reference",
+    "type": "analog",
+    "designer": "Barton Musical Circuits",
+    "source_asset": "https://www.bartonmusicalcircuits.com/4hp/unitymix/documentation.pdf",
+    "category": "Utilities",
+    "mode": "simulation",
+    "netlist": ".netlist\nRSHUNT in 0 100k\nRIN in sum 100k\nRUNPLUGGED sum 0 50k\nRF neg sum 100k\nO1 neg sum 0\nRISO neg out 1k\nRLOAD out 0 100k\n.end",
+    "spice": true,
+    "scope_note": "Ideal fixed setting \u00b7 hardware unmeasured",
+    "ac": [
+      [
+        125,
+        125.002789,
+        -0.086428,
+        180.0
+      ],
+      [
+        500,
+        500.178563,
+        -0.086428,
+        180.0
+      ],
+      [
+        2000,
+        2011.501993,
+        -0.086428,
+        180.0
+      ],
+      [
+        6000,
+        6328.717051,
+        -0.086428,
+        180.0
+      ],
+      [
+        12000,
+        15278.874537,
+        -0.086428,
+        180.0
+      ]
+    ]
+  },
+  {
+    "id": "bmc068-positive",
+    "name": "BMC068 Unity Mixer \u00b7 ideal positive output",
+    "status": "reference",
+    "type": "analog",
+    "designer": "Barton Musical Circuits",
+    "source_asset": "https://www.bartonmusicalcircuits.com/4hp/unitymix/documentation.pdf",
+    "category": "Utilities",
+    "mode": "simulation",
+    "netlist": ".netlist\nRSHUNT in 0 100k\nRIN in sum 100k\nRUNPLUGGED sum 0 50k\nRF neg sum 100k\nO1 neg sum 0\nRIN2 neg sum2 100k\nRF2 pos sum2 100k\nO2 pos sum2 0\nRISO pos out 1k\nRLOAD out 0 100k\n.end",
+    "spice": true,
+    "scope_note": "Ideal fixed setting \u00b7 hardware unmeasured",
+    "ac": [
+      [
+        125,
+        125.002789,
+        -0.086428,
+        0.0
+      ],
+      [
+        500,
+        500.178563,
+        -0.086428,
+        0.0
+      ],
+      [
+        2000,
+        2011.501993,
+        -0.086428,
+        0.0
+      ],
+      [
+        6000,
+        6328.717051,
+        -0.086428,
+        0.0
+      ],
+      [
+        12000,
+        15278.874537,
+        -0.086428,
+        0.0
+      ]
+    ]
+  },
+  {
     "id": "bmc074-negative",
     "name": "BMC074 Attenuator \u00b7 ideal negative output",
     "status": "reference",

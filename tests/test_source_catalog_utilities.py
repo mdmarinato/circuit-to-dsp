@@ -29,7 +29,37 @@ R18 first secondminus 100000
 R19 second secondminus 100000
 O11 second secondminus 0
 """
+# Independent mixer reference preserves the four open jacks individually
+# rather than the parallel 50 kΩ reduction in the Studio record.
+MIX = """
+R10 in 0 100000
+R11 in minus 100000
+R12 unused2 0 100000
+R13 unused2 minus 100000
+R14 unused3 0 100000
+R15 unused3 minus 100000
+R16 unused4 0 100000
+R17 unused4 minus 100000
+R18 unused5 0 100000
+R19 unused5 minus 100000
+R20 first minus 100000
+O10 first minus 0
+R21 first secondminus 100000
+R22 second secondminus 100000
+O11 second secondminus 0
+"""
 CASES = {
+    "bmc067-inverter": (
+        ".netlist\nR10 in minus 100000\nR11 minus amp 100000\nO10 amp minus 0\nR12 amp out 1000\nR13 out 0 100000\n.end",
+        -100 / 101, "RIN in sum 100k", "RIN in sum 200k"),
+    "bmc068-negative": (
+        ".netlist\n" + MIX.strip() +
+        "\nR23 first out 1000\nR24 out 0 100000\nR25 second idleout 1000\nR26 idleout 0 100000\n.end",
+        -100 / 101, "RIN in sum 100k", "RIN in sum 200k"),
+    "bmc068-positive": (
+        ".netlist\n" + MIX.strip() +
+        "\nR23 second out 1000\nR24 out 0 100000\nR25 first idleout 1000\nR26 idleout 0 100000\n.end",
+        100 / 101, "RIN in sum 100k", "RIN in sum 200k"),
     "bmc037-follower": (
         ".netlist\nO10 raw raw in\nR10 raw out 1000\nR11 out 0 100000\n.end",
         100 / 101, "R1 buf out 1k", "R1 buf out 2k"),

@@ -91,6 +91,9 @@ class AutomaticConversionTests(unittest.TestCase):
         files = {path.name for path in EXAMPLES.glob("*.cir")}
         variants = {
             "studio/bmc037-follower.cir",
+            "studio/bmc067-inverter.cir",
+            "studio/bmc068-negative.cir",
+            "studio/bmc068-positive.cir",
             "studio/bmc074-negative.cir",
             "studio/bmc074-positive.cir",
             "studio/monotron-delay.cir",
@@ -107,7 +110,7 @@ class AutomaticConversionTests(unittest.TestCase):
         self.assertEqual(report["compiled_bundle"]["status"], "matched")
         self.assertEqual(report["cases"]["studio/monotron-delay.cir"]["scope"], "isolated branch")
         self.assertEqual(set(report["reviewed_models"]), set(batch.REVIEWED))
-        self.assertEqual(len(report["studio"]), 18)
+        self.assertEqual(len(report["studio"]), 21)
         for key in ("variable-rc", "rc-ladder"):
             self.assertEqual(len(report["studio"][key]["automatic_cases"]), 4)
         self.assertNotIn("automatic_cases", report["studio"]["differential-drive"])

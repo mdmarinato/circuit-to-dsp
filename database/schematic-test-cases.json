@@ -536,6 +536,61 @@
       "next_gate": "Measure interval, duty and phase in every switch position; check offset/load and reset; keep logic separate from ideal audio oscillator profiles.",
       "reuse": "No reuse license verified for the specific assets; reference only.",
       "repo_evidence": []
+    },
+    {
+      "id": "bmc067-quad-inverter",
+      "source_id": "barton",
+      "title": "BMC067 Quad Voltage Inverter",
+      "state": "known_profile",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/4invert/index.html",
+          "selector": "Official master-index module link"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/4invert/documentation.pdf",
+          "sha256": "cf9c93190ac1cc9591c79c8ae813108f5ae14e680cd48e370f438bc25370b91c",
+          "selector": "Page 2 drawing and functional description; document identity pinned by hash."
+        }
+      ],
+      "application": "Ideal scoped voltage utility reference.",
+      "observed": "Exact official source selected from registered Barton master index. The declared ideal single-input scope passed independent SPICE and compiled Vult checks; not whole-module or automatic extraction.",
+      "next_gate": "Verify all independent signals, finite op-amp behavior, automatic pin extraction and paired physical captures.",
+      "reuse": "External reference; no redistribution permission established.",
+      "repo_evidence": [
+        "docs/source-catalog-scoped-utilities.md",
+        "database/circuits/bmc067-inverter/record.json"
+      ]
+    },
+    {
+      "id": "bmc068-unity-mixer",
+      "source_id": "barton",
+      "title": "BMC068 Unity Mixer",
+      "state": "known_profile",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/unitymix/index.html",
+          "selector": "Official master-index module link"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/unitymix/documentation.pdf",
+          "sha256": "862be51ea92ebdd8753a811b399872aaf42606aba51f6d57439b7208c4bb26fd",
+          "selector": "Page 2 drawing and functional description; document identity pinned by hash."
+        }
+      ],
+      "application": "Ideal scoped voltage utility reference.",
+      "observed": "Exact official source selected from registered Barton master index. The declared ideal single-input scope passed independent SPICE and compiled Vult checks; not whole-module or automatic extraction.",
+      "next_gate": "Verify all independent signals, finite op-amp behavior, automatic pin extraction and paired physical captures.",
+      "reuse": "External reference; no redistribution permission established.",
+      "repo_evidence": [
+        "docs/source-catalog-scoped-utilities.md",
+        "database/circuits/bmc068-negative/record.json",
+        "database/circuits/bmc068-positive/record.json"
+      ]
     }
   ]
 }

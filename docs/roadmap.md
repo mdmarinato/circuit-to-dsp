@@ -18,7 +18,7 @@ software fidelity, Studio, host and release boundaries. The next product
 milestone is one complete, independently measured drawing-to-DSP
 workflow rather than promotion of any incomplete research population.
 
-The [registered-source utility expansion](source-catalog-scoped-utilities.md) now lists three scoped ideal outputs from two Barton designs, with independent numerical controls and explicit hardware limits. Prioritize complete source revisions, staged jack/control behaviors, and physical captures before promoting any of these references.
+The [registered-source utility expansion](source-catalog-scoped-utilities.md) now lists six scoped ideal outputs from four Barton designs, with independent numerical controls and explicit hardware limits. Prioritize complete source revisions, staged jack/control behaviors, and physical captures before promoting any of these references.
 
 The [Parts planner](stock.md) compares nominal values and quantities independently of circuit recognition. The next evaluation needs labeled photos of distinct parts under varied lighting, including unreadable controls. Record wrong suggestions and false positives separately from ambiguous results. A match does not establish physical equivalence.
 
