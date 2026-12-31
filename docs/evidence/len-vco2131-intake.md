@@ -85,3 +85,21 @@ approximation and an unresolved calibration boundary, not a physical
 tracking failure. The internal exponential current is unmeasured;
 the published triangle-frequency formula cannot supply it. No fitted
 SSI2131 model, installed part or physical qualification.
+
+## Exact numbered board partition (checkpoint 512)
+
+The [original-board diagnostic](../../scripts/check_len_vco2131_board_partition.py)
+binds the CP510 literal ledger and CP509 DRC receipts before parsing
+pinned PCB bytes. All 360 unique numbered contacts are common, with
+260 identical source/board labels and 100 renamed contact labels
+(49 renamed net-label pairs). The common contact partition is
+bijective across all 87 net groups. All pad code/name assignments
+agree with the board's declared net table. The 374 numbered physical
+pads include 14 exact U8 same-net duplicates, one SMD and one plated
+through-hole per pin in the source-named DIP/SOIC breakout. This does
+not prove which package was installed. Four repeated REF** mounting
+hole references contain only original anonymous NPTH pads; eleven
+anonymous plated pads remain unassigned. Six wrong-board controls
+were refused. [Receipt](../../database/source-revision-audits/len-vco2131-board-partition-512.json).
+The original strict native refusal, DRC exit 5, and physical/copper
+qualification boundaries remain unchanged.
