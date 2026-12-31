@@ -4,9 +4,11 @@ Pad metadata is not copper trace continuity, electrical-rule clearance or
 physical hardware validation. No missing board connections are inferred.
 """
 from hashlib import sha256
+from collections import defaultdict
 
 from circuit2dsp.native_hierarchy_source import _parse_native, _literal
-from circuit2vult.kicad import parse_kicad_xml, inspect_kicad_xml
+from circuit2vult.kicad import parse_kicad_xml, inspect_kicad_xml, KiCadHierarchyRequired
+from circuit2vult.kicad_hierarchy import inspect_hierarchy
 
 
 def _children(node, key):
@@ -82,7 +84,13 @@ def pcb_inventory(data):
 
 
 def compare_schematic_pcb(xml, pcb):
-    s=inspect_kicad_xml(xml); b=pcb_inventory(pcb); root=parse_kicad_xml(xml)
+    try:
+        s=inspect_kicad_xml(xml)
+    except KiCadHierarchyRequired:
+        topology=inspect_hierarchy(xml)
+        s={"components":topology["components"],"nets":topology["net_count"],
+           "pin_contacts":topology["pin_contacts"]}
+    b=pcb_inventory(pcb); root=parse_kicad_xml(xml)
     parts={c.get("ref"):c for c in root.findall("components/comp")}
     source_contacts={(pin.get("ref"),pin.get("pin")):net.get("name")
                      for net in root.findall("nets/net") for pin in net.findall("node")}
@@ -115,6 +123,22 @@ def compare_schematic_pcb(xml, pcb):
         "excluded_refs_with_board_pads":sorted(excluded&board_electrical),
         "schematic_contacts_without_explicit_unit_declarations":[list(x) for x in sorted(source_contacts.keys()-declared)],
     }
+    def partitions(contacts):
+        groups=defaultdict(set)
+        for key,name in contacts.items():
+            if name is not None:groups[name].add(key)
+        return {tuple(sorted(pins)):name for name,pins in groups.items()}
+    sg,bg=partitions(source_contacts),partitions(target)
+    partition_differences={
+        "missing_schematic_partitions":[{"net":sg[k],"contacts":[list(x) for x in k]} for k in sorted(sg.keys()-bg.keys())],
+        "additional_board_partitions":[{"net":bg[k],"contacts":[list(x) for x in k]} for k in sorted(bg.keys()-sg.keys())],
+        "unassigned_board_pads":[list(k) for k,v in sorted(target.items()) if v is None],
+        "renamed_unchanged_partitions":[{"schematic":sg[k],"board":bg[k],"contacts":[list(x) for x in k]}
+                                        for k in sorted(sg.keys()&bg.keys()) if sg[k]!=bg[k]],
+    }
+    same_partition=(source_contacts.keys()==target.keys()
+                    and not any(partition_differences[k] for k in
+                        ("missing_schematic_partitions","additional_board_partitions","unassigned_board_pads")))
     return {"scope":"schematic_xml_vs_board_declared_pad_nets_only",
             "schematic_sha256":sha256(xml).hexdigest(),"pcb_sha256":b["sha256"],
             "schematic_components":s["components"],"schematic_nets":s["nets"],
@@ -125,4 +149,5 @@ def compare_schematic_pcb(xml, pcb):
             "same_net_duplicate_pads":b["same_net_duplicate_pads"],
             "anonymous_mechanical_pads":b["anonymous_mechanical_pads"],
             "declared_facts_match":not any(differences.values()),"differences":differences,
+            "connectivity_partition_match":same_partition,"partition_differences":partition_differences,
             "source_certified":False,"physical_fidelity":"not_run","copper_continuity_verified":False}

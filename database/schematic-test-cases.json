@@ -743,12 +743,13 @@
         }
       ],
       "application": "Two independent 3:1 signal paths, original panel/power/LED structure; no mono replacement.",
-      "observed": "Pinned original two-sheet source: 52 components, 31 nets and 176 declared contacts; the original excluded A1 cable is explicitly pinless, not reconstructed. All observed declared contacts represented; native hierarchy closure two files. Source topology only, not device certification.",
-      "next_gate": "Independent PCB declarations, hierarchy DRC, source-bound models, measured hardware.",
+      "observed": "Pinned original two-sheet source: 52 components, 31 nets and 176 declared contacts; the original excluded A1 cable is explicitly pinless, not reconstructed. All observed declared contacts represented; native hierarchy closure two files. Source topology only, not device certification. Same-revision board contains all 176 numbered pad identities, 51 electrical reference values and four separate padless graphics. Every contact partition matches (31/31), but 10 net partitions are renamed, yielding 36 contact-label differences. Exact declared facts are not equal. No copper continuity certificate.",
+      "next_gate": "Run source-complete hierarchy DRC; separate label and copper contracts.",
       "reuse": "Len Popp CC BY 4.0 per pinned README; no native CAD, artwork or vendor model redistributed.",
       "repo_evidence": [
         "docs/len-adder-source-audit.md",
-        "database/source-revision-audits/len-adder-hierarchy-199.json"
+        "database/source-revision-audits/len-adder-hierarchy-199.json",
+        "database/source-revision-audits/len-adder-pcb-partition-200.json"
       ]
     }
   ]
