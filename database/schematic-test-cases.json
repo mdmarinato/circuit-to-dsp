@@ -2128,12 +2128,23 @@
         }
       ],
       "application": "Original two separate folding channels and first-output/second-input normal, input attenuators; not the later V2.",
-      "observed": "Historical V1 independently pinned, not substituted for V2. Seven original assets; one flat sheet, 62 components, 77 nets, 206 contacts all unit-declared; 103 placed symbols, no unresolved annotation. Flat strict schematic inventory succeeds, strict board refuses Anonymous electrical board pad (four anonymous plated pads on RV6/RV8). H1 construction-set board excluded; author PCB is a guide for external Delptronics assembly.",
-      "next_gate": "Audit exact common pad partitions, normalled channels and actual folding stages separately; preserve external mating, board checks and physical certification boundaries.",
+      "observed": "Historical V1 independently pinned, not substituted for V2. Seven original assets; one flat sheet, 62 components, 77 nets, 206 contacts all unit-declared; 103 placed symbols, no unresolved annotation. Flat strict schematic inventory succeeds, strict board refuses Anonymous electrical board pad (four anonymous plated pads on RV6/RV8). H1 construction-set board excluded; author PCB is a guide for external Delptronics assembly. All 206 common board contacts and 77 groups correspond, 116 pair-label aliases, native DRC exit 5 with 19 unconnected and 176 parity warnings; actual external mating unresolved. Exact four PNP/NPN pairs and original resistor paths retained; packaged transistor models not obtained in historical search. Conditional translated input 270/270 AC, collector DC 12/14 with two overdrive refusals, interstage and final AC each 40/72 with 64 high-frequency AC refusals total. 432 conditional normal/plug observations and 150 passive emitter KCL observations pass. No nonlinear model or physical equivalence.",
+      "next_gate": "Obtain exact packaged transistor models or measured as-built current/voltage and folding reference; verify actual header/jack contact, board construction and physical capture before complete folding or DSP promotion.",
       "reuse": "Item-specific CC BY 4.0; original CAD and artwork not redistributed.",
       "repo_evidence": [
         "docs/evidence/len-wavefolder-v1-intake.md",
-        "database/source-revision-audits/len-wavefolder-v1-intake-579.json"
+        "database/source-revision-audits/len-wavefolder-v1-intake-579.json",
+        "database/source-revision-audits/len-wavefolder-v1-bjt-evidence-584.json",
+        "database/source-revision-audits/len-wavefolder-v1-board-580.json",
+        "database/source-revision-audits/len-wavefolder-v1-collector-dc-586.json",
+        "database/source-revision-audits/len-wavefolder-v1-drc-581.json",
+        "database/source-revision-audits/len-wavefolder-v1-drc-attribution-582.json",
+        "database/source-revision-audits/len-wavefolder-v1-emitter-590.json",
+        "database/source-revision-audits/len-wavefolder-v1-input-585.json",
+        "database/source-revision-audits/len-wavefolder-v1-interstage-587.json",
+        "database/source-revision-audits/len-wavefolder-v1-normals-589.json",
+        "database/source-revision-audits/len-wavefolder-v1-output-588.json",
+        "database/source-revision-audits/len-wavefolder-v1-topology-583.json"
       ]
     }
   ]
