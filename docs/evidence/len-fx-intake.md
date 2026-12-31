@@ -84,3 +84,29 @@ from the source declaration. The 60 fields are Datasheet fields;
 four other warnings are the four original artwork footprints.
 No report is suppressed or waived, no copper connectivity assumed,
 and no physical mating is certified.
+
+## Literal full electrical contact ledger and two blocked boundaries (checkpoint 553)
+
+[Diagnostic](../../scripts/check_len_fx_topology.py) and
+[receipt](../../database/source-revision-audits/len-fx-topology-553.json)
+conserve all 66 literal component references and 206 numbered
+source contacts. They verify the ABE socket, input TL072 stage,
+dual mix pot, two TL074 wet/output stages, controls, power,
+all header pairs and the original input-normal handling.
+
+Two details must not be "corrected" by intuition. U1's schematic
+and BOM value are LM7808_TO220, its output net is +8V, and its BOM
+description mentions 8 V; both source schematic MPN and BOM
+MPN instead say MC7805ACTG. This documentary ambiguity needs primary
+part evidence and installed-hardware verification.
+
+For each wet stage, R11/R13 2.2 kΩ shunt the external positive
+output port to ground; R12/R14 2.2 kΩ go from the external negative
+output port to the TL074 output, **not** directly to its inverting
+input. R7–R10 are 10 kΩ inputs, and C12/C14 470 pF are the direct
+feedback elements. With an ideal forced external negative voltage
+there is no direct resistive DC negative-feedback path; actual
+ABE output impedance/internal behavior is unspecified. Therefore
+no ordinary differential-amplifier topology is silently substituted.
+Wrong feedback, wrong positive shunt, wrong socket supply and
+wrong input-normal mutations are refused.
