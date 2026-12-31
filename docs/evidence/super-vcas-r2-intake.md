@@ -63,3 +63,20 @@ not proof of actual footprint mapping.
 Negative controls reject silent R1 correction, population of DNP
 parts and a swapped VCA current input/output role. No DSP or
 physical qualification changes.
+
+## Checkpoint 631: forced positive reference budget
+
+[Diagnostic](../../scripts/check_super_vcas_reference_budget.py)
+and [receipt](../../database/source-revision-audits/super-vcas-reference-budget-631.json)
+compare both R1 alternatives with the 10 kΩ/10 kΩ divider.
+Actual ngspice DC agrees with independent KCL for all 90
+forced cases (worst error 8.89e-16), including low rail
+and hypothetical reference-pin sink perturbations. Only
+57/90 have positive residual shunt sink current: 30/45
+at 1 kΩ and 27/45 at 2 kΩ. At forced 12 V post-protection
+and 5 V reference with zero pin sink, the residual is
+6.75 mA versus 3.25 mA respectively. An incorrect 20 kΩ
+R5 is detected. These are conditional current budgets, not
+CJ431 regulation or rated-current qualification. The
+actual diode drop, CJ431 reference-pin current, installed R1,
+TL072 buffer and negative reference remain unqualified.
