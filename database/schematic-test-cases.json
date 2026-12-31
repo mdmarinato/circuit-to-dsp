@@ -1169,9 +1169,9 @@
           "selector": "Author V2 notes and CC BY 4.0 license"
         }
       ],
-      "application": "Two wavefolding channels with author-described channel-1-to-channel-2 normal; fixed topology and nonlinear signal behavior require independent review.",
-      "observed": "Exact pinned KiCad source/board/project/README Git blob identities and SHA-256 verified. One reachable source, 97 placed symbols with no unresolved references; actual CAD netlist 60 components, 43 nets, 172/172 declared unit contacts represented, strict flat inventory agrees; A101 explicitly pinless/excluded from board. Original same-revision PCB comparator refuses 4 anonymous unassigned plated pads on RV1/RV2; retained. Source not certified; no simulation, compiled DSP or physical qualification. Actual original project DRC exit 5: 90 general warnings, 5 unconnected errors and 59 parity field warnings; copper not certified, original pad refusal unchanged. Literal complete 60-component/172-contact source ledger; two 100 kΩ gain pots, four complementary 2N3906TAR/2N3904 PBFREE pairs shared base and collector, separated emitters, TL074BCN/TL072BCP pin mapping, J3.TN normal OUT-1, 9 mating contacts, six contact mutations refused. No nonlinear model or physical qualification. Isolated actual 499k/100k input divider 54 cases all pass independent reference; no actual input load/taper claim. Exact PNP/NPN manufacturer datasheets reviewed, all 24 selected BJT pad nets match literal XML; NPN source datasheet URL is inconsistent with Central part. Central model search returned only bare die CP392, not packaged specified NPN; onsemi exact model not obtained. No substitute; board and nonlinear refusals retained.",
-      "next_gate": "Keep exact BJT model unresolved; independently test finite TL074/TL072 linear sub-stages and input load without folded-output or actual hardware claims. Obtain exact manufacturer transistor model or paired measurements before nonlinear qualification.",
+      "application": "Two source-reviewed wavefolding channels with output-to-input normal; fixed linear sub-stage diagnostics measured, nonlinear behavior blocked.",
+      "observed": "Exact pinned KiCad source/board/project/README Git blob identities and SHA-256 verified. One reachable source, 97 placed symbols with no unresolved references; actual CAD netlist 60 components, 43 nets, 172/172 declared unit contacts represented, strict flat inventory agrees; A101 explicitly pinless/excluded from board. Original same-revision PCB comparator refuses 4 anonymous unassigned plated pads on RV1/RV2; retained. Source not certified; no simulation, compiled DSP or physical qualification. Actual original project DRC exit 5: 90 general warnings, 5 unconnected errors and 59 parity field warnings; copper not certified, original pad refusal unchanged. Literal complete 60-component/172-contact source ledger; two 100 kΩ gain pots, four complementary 2N3906TAR/2N3904 PBFREE pairs shared base and collector, separated emitters, TL074BCN/TL072BCP pin mapping, J3.TN normal OUT-1, 9 mating contacts, six contact mutations refused. No nonlinear model or physical qualification. Isolated actual 499k/100k input divider 54 cases all pass independent reference; no actual input load/taper claim. Exact PNP/NPN manufacturer datasheets reviewed, all 24 selected BJT pad nets match literal XML; NPN source datasheet URL is inconsistent with Central part. Central model search returned only bare die CP392, not packaged specified NPN; onsemi exact model not obtained. No substitute; board and nonlinear refusals retained. Actual isolated translated finite TL074 input stage: 336/336 wiper and 144/336 base-drive ideal comparisons pass; 192 base-drive refusals retained. Isolated TL072 output stage: two nodes each 64/224 pass, 320 refusals retained. Neither stage includes the actual BJT load; no folded-output claim.",
+      "next_gate": "Obtain exact packaged transistor models or paired measurements before nonlinear folded-output qualification; original board and actual BJT loading remain unresolved.",
       "reuse": "Len Popp CC BY 4.0 per pinned README; no original CAD/artwork redistributed.",
       "repo_evidence": [
         "docs/len-wavefolder-source-audit.md",
@@ -1179,7 +1179,9 @@
         "database/source-revision-audits/len-wavefolder-drc-347.json",
         "database/source-revision-audits/len-wavefolder-topology-348.json",
         "database/source-revision-audits/len-wavefolder-input-349.json",
-        "database/source-revision-audits/len-wavefolder-bjt-evidence-350.json"
+        "database/source-revision-audits/len-wavefolder-bjt-evidence-350.json",
+        "database/source-revision-audits/len-wavefolder-input-amplifier-351.json",
+        "database/source-revision-audits/len-wavefolder-output-amplifier-352.json"
       ]
     },
     {
@@ -1219,14 +1221,32 @@
           "selector": "Author notes and CC BY 4.0"
         }
       ],
-      "application": "Two author-described manually controlled state-variable multimode filters; normalled channel input; actual topology and switch behavior pending.",
-      "observed": "Exact five pinned source bytes match registered revision Git blob SHA-1 and SHA-256. Native export two sheets no diagnostic: 76 components, 56 nets, 238/238 unique declared contacts represented. Strict hierarchy and board comparator refuse missing or duplicate declared unit pins. Six literal pinless components, 12 anonymous plated pads and two non-plated mounting pads retained. No source completeness, simulation, DSP or physical qualification. Actual original DRC exit5: 96 general warnings, 18 unconnected errors and 72 parity warnings. Copper, strict source and physical refusals remain.",
-      "next_gate": "Audit exact pinless/duplicate unit declarations and original board DRC without modifying source, then independently verify state-variable and switch contacts.",
+      "application": "Two source-reviewed manually controlled state-variable multimode filters and normalled input; two fixed low-pass signal profiles measured, whole-device behavior still blocked.",
+      "observed": "Exact five pinned source bytes match registered revision Git blob SHA-1 and SHA-256. Native export two sheets no diagnostic: 76 components, 56 nets, 238/238 unique declared contacts represented. Strict hierarchy and board comparator refuse missing or duplicate declared unit pins. Six literal pinless components, 12 anonymous plated pads and two non-plated mounting pads retained. No source completeness, simulation, DSP or physical qualification. Actual original DRC exit5: 96 general warnings, 18 unconnected errors and 72 parity warnings. Copper, strict source and physical refusals remain. Complete literal state-variable contact ledger and fixed switch mapping if intended bridge is present. Actual ideal joint normal 4,704/4,704 complex observations pass; finite translated active comparisons 876/2,940 pass and 2,064 refuse. Two exact fixed dual-patched low-pass profiles pass fresh sustained JS/native signal at 48,000-sample settling; eight original short-settle implementation refusals retained. Actual transient raw offset remains about 26.9 microvolts with matched FIR boundary; no startup or full-device qualification.",
+      "next_gate": "Resolve exact bridge copper, vendor/physical model and remaining mode/rate/settling and DC/transient limitations; no unrestricted export or physical equivalence.",
       "reuse": "Len Popp CC BY 4.0 per pinned README, no original CAD/artwork redistributed.",
       "repo_evidence": [
         "docs/len-filter2-source-audit.md",
         "database/source-revision-audits/len-filter2-intake-353.json",
-        "database/source-revision-audits/len-filter2-drc-354.json"
+        "database/source-revision-audits/len-filter2-drc-354.json",
+        "database/source-revision-audits/len-filter2-causal-holdout-368.json",
+        "database/source-revision-audits/len-filter2-causal-settle-367.json",
+        "database/source-revision-audits/len-filter2-direct-causal-366.json",
+        "database/source-revision-audits/len-filter2-direct-discrete-fit-365.json",
+        "database/source-revision-audits/len-filter2-discrete-363.json",
+        "database/source-revision-audits/len-filter2-finite-signal-358.json",
+        "database/source-revision-audits/len-filter2-fit-holdout-362.json",
+        "database/source-revision-audits/len-filter2-ideal-signal-357.json",
+        "database/source-revision-audits/len-filter2-joint-finite-360.json",
+        "database/source-revision-audits/len-filter2-joint-ideal-359.json",
+        "database/source-revision-audits/len-filter2-output-fit-361.json",
+        "database/source-revision-audits/len-filter2-rate-feasibility-364.json",
+        "database/source-revision-audits/len-filter2-scoped-portability-370.json",
+        "database/source-revision-audits/len-filter2-scoped-sources-369.json",
+        "database/source-revision-audits/len-filter2-switch-356.json",
+        "database/source-revision-audits/len-filter2-topology-355.json",
+        "database/source-revision-audits/len-filter2-transient-371.json",
+        "database/source-revision-audits/len-filter2-transient-fir-373.json"
       ]
     },
     {
@@ -1272,14 +1292,18 @@
           "selector": "Author notes and CC BY 4.0"
         }
       ],
-      "application": "Author-described four-channel JFET soft muting, illuminated pushbuttons and normalled inputs; topology and switch behavior pending.",
-      "observed": "Six exact pinned file identities verified against Git tree and SHA-256. Native export three reachable sheets without diagnostic: 109 components, 72 nets, 326/326 unique declared contacts represented. Strict schematic and board comparator refuse missing or duplicate declared unit pins. Eleven literal pinless components, four anonymous non-plated mounting holes; no anonymous plated pads observed. Original DRC exit 5: 126 general violations (2 errors,124 warnings),16 unconnected items,102 parity warnings. Exact model/control behavior not yet reviewed; no complete-source, DSP or physical qualification.",
-      "next_gate": "Inspect literal pinless/duplicate unit declarations, exact normalled jack and soft-switch topology; retain all original DRC refusals.",
+      "application": "Four source-reviewed JFET soft-mute channels, illuminated pushbuttons and normalled inputs; exact semiconductor/control behavior pending.",
+      "observed": "Six exact pinned file identities verified against Git tree and SHA-256. Native export three reachable sheets without diagnostic: 109 components, 72 nets, 326/326 unique declared contacts represented. Strict schematic and board comparator refuse missing or duplicate declared unit pins. Eleven literal pinless components, four anonymous non-plated mounting holes; no anonymous plated pads observed. Original DRC exit 5: 126 general violations (2 errors,124 warnings),16 unconnected items,102 parity warnings. Exact model/control behavior not yet reviewed; no complete-source, DSP or physical qualification. Complete 109/326 literal ledger, normalled four-jack chain, paired J109-D26Z shunts and exact SN74HCS74DR feedback reviewed; eight mutations refused. Actual isolated 240k/100n mute RC 24/24 and passive normal load 1,536/1,536 observations pass; wrong controls refuse. Exact TI behavioral logic model downloaded, original transient attempt refused without trace. No actual switching, model, timing or click-free claim.",
+      "next_gate": "Investigate original TI model execution refusal and exact J109-D26Z/2N3906TAR manufacturer model evidence; retain copper, timing, and device qualification refusals.",
       "reuse": "Len Popp CC BY 4.0 per pinned README; no original CAD/artwork redistributed.",
       "repo_evidence": [
         "docs/len-switches-source-audit.md",
         "database/source-revision-audits/len-switches-intake-372.json",
-        "database/source-revision-audits/len-switches-drc-374.json"
+        "database/source-revision-audits/len-switches-drc-374.json",
+        "database/source-revision-audits/len-switches-input-normals-377.json",
+        "database/source-revision-audits/len-switches-logic-model-378.json",
+        "database/source-revision-audits/len-switches-mute-rc-376.json",
+        "database/source-revision-audits/len-switches-topology-375.json"
       ]
     }
   ]
