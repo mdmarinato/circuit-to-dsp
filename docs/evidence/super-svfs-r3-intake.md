@@ -89,3 +89,24 @@ The manufacturer 5 kΩ specification is for the **control**
 port and is not assumed to be the actual signal input
 impedance. No numbered pin, actual chip nonlinearity,
 filter dynamics or physical equivalence inferred.
+
+## Checkpoint 618: isolated integrator DC response refusal
+
+[Diagnostic](../../scripts/check_super_svfs_integrator_bias.py)
+and [receipt](../../database/source-revision-audits/super-svfs-integrator-bias-618.json)
+retain the visible original 220 pF feedback capacitor on
+the integrator with no added DC feedback resistor. For
+forced ±100 nA and zero signal output current, the
+actual translated TL074-family isolated operating point
+is outside the ±8 V linear interval in all three cases
+(amplifier near ±10.477 V; one summing-node numerical
+result is wildly outside physical rails). This is a
+diagnostic model refusal, not a physical circuit prediction.
+There is no finite independent isolated DC gain target.
+A deliberately separate hypothetical 1 MΩ feedback
+return centers the three test cases within 0.054 mV
+of the independent current/resistance reference.
+The real complete filter loop may provide DC feedback;
+neither that loop nor actual TL074PW/V2164 behavior has
+been qualified. The hypothetical resistor is not a source
+repair and is never used as the original circuit.
