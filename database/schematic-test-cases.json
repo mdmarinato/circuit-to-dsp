@@ -87,12 +87,13 @@
         }
       ],
       "application": "Ideal buffer and explicit jack-normalization emulator.",
-      "observed": "Both Studio mounts refused graph intake for the schematic page, the manual’s embedded populated prototype PCB, and the separate front panel (422 each). All three opened for review (200), with no port labels and no export. Candidate geometry did not establish continuity or PCB revision; no DSP run. Subsequently, the source-matched IC1C/R1 ideal fixed single-output reference passed independent SPICE and compiled Vult checks. The original whole-module intake refusals remain unchanged.",
-      "next_gate": "Verify all jack states and physical TL074 behavior; retain the full-module pin, extraction and paired hardware gates.",
+      "observed": "Both Studio mounts refused graph intake for the schematic page, the manual’s embedded populated prototype PCB, and the separate front panel (422 each). All three opened for review (200), with no port labels and no export. Candidate geometry did not establish continuity or PCB revision; no DSP run. Subsequently, the source-matched IC1C/R1 ideal fixed single-output reference passed independent SPICE and compiled Vult checks. The original whole-module intake refusals remain unchanged. An ideal independent jack-contact matrix then classified all 16 masks and passed 20 active-input basis cases on all 12 outputs (720 frequency observations); eight masks with an unrooted first input refused full-circuit qualification.",
+      "next_gate": "Implement actual multi-output host routing with explicit unresolved jack states; verify finite TL074 behavior, pin extraction and paired physical captures.",
       "reuse": "External reference; no redistribution permission established.",
       "repo_evidence": [
         "docs/source-catalog-scoped-utilities.md",
-        "database/circuits/bmc037-follower/record.json"
+        "database/circuits/bmc037-follower/record.json",
+        "tests/test_bmc037_normalisation.py"
       ]
     },
     {
@@ -583,13 +584,14 @@
         }
       ],
       "application": "Ideal scoped voltage utility reference.",
-      "observed": "Exact official source selected from registered Barton master index. The declared ideal single-input scope passed independent SPICE and compiled Vult checks; not whole-module or automatic extraction.",
-      "next_gate": "Verify all independent signals, finite op-amp behavior, automatic pin extraction and paired physical captures.",
+      "observed": "Exact official source selected from registered Barton master index. The declared ideal single-input scope passed independent SPICE and compiled Vult checks; not whole-module or automatic extraction. An ideal explicit jack-arm oracle covered all 32 patch masks, 80 active-input bases and all-unplugged zero, both outputs at three frequencies (486 observations). The aggregate compiled mono models matched; a shipping multiport callback remains unverified.",
+      "next_gate": "Build and test an actual five-input/two-output host, verify finite TL072 behavior, automatic pin extraction and paired physical captures.",
       "reuse": "External reference; no redistribution permission established.",
       "repo_evidence": [
         "docs/source-catalog-scoped-utilities.md",
         "database/circuits/bmc068-negative/record.json",
-        "database/circuits/bmc068-positive/record.json"
+        "database/circuits/bmc068-positive/record.json",
+        "tests/test_bmc068_mixer_inputs.py"
       ]
     }
   ]
