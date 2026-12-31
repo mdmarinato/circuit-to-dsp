@@ -103,3 +103,15 @@ Manufacturer technical model index filters for J109 and 2N3906T
 were accessed and pinned; no exact downloadable model obtained,
 not a proof of model absence. Retain the original semiconductor and
 logic refusals; do not substitute generic models.
+
+## Checkpoint 382
+
+Actual finite translated TL074 input buffers at explicit ±12 V,
+16 jack states × 4 drivers × 2 source and 2 explicit load resistances,
+six frequencies and eight nodes. 12,288 complex comparisons to the
+independently derived ideal normal-group load and unity followers:
+active jack 1,176/1,176 pass, active output 588/1,176 pass and
+588 refusals retained (worst finite phase 0.337471 degrees).
+All 9,936 idle comparisons pass. The explicit bench loads are not
+the actual J109 stages and four independent macro instances do not
+establish shared-package behavior or original vendor-model qualification.
