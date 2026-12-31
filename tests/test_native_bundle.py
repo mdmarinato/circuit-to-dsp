@@ -46,3 +46,34 @@ class NativeBundleTest(TestCase):
             self.assertEqual((r["components"],r["observed_contact_count"]),(components,pins))
             self.assertTrue(r["all_declared_contacts_represented"])
             self.assertFalse(r["source_certified"])
+
+    def test_export_is_after_verification_and_uses_verified_snapshot(self):
+        from unittest.mock import patch
+        from subprocess import CompletedProcess
+        from scripts.check_native_hierarchy_bundle import export_verified_hierarchy
+        from tests.test_kicad_hierarchy import XML
+        with TemporaryDirectory() as d:
+            root=Path(d)
+            main=root/"main.kicad_sch"
+            child=root/"child.kicad_sch"
+            main.write_bytes(b"root")
+            child.write_bytes(b"child")
+            expected={p.name:sha256(p.read_bytes()).hexdigest() for p in (main,child)}
+            def fake_cad(args, **kwargs):
+                stage=Path(kwargs["cwd"])
+                self.assertNotEqual(stage,root)
+                self.assertEqual((stage/main.name).read_bytes(),b"root")
+                self.assertEqual((stage/child.name).read_bytes(),b"child")
+                self.assertFalse((stage/"extra.kicad_sch").exists())
+                (stage/"export.xml").write_bytes(XML)
+                return CompletedProcess(args,0,b"",b"")
+            (root/"extra.kicad_sch").write_bytes(b"unreviewed")
+            with patch("scripts.check_native_hierarchy_bundle.subprocess.run",side_effect=fake_cad) as cad:
+                result=export_verified_hierarchy(root,expected,main.name)
+                self.assertEqual(result["coverage"]["observed_contact_count"],4)
+                self.assertFalse(result["source_certified"])
+                cad.assert_called_once()
+                child.unlink()
+                with self.assertRaisesRegex(ValueError,"Missing expected source"):
+                    export_verified_hierarchy(root,expected,main.name)
+                cad.assert_called_once()

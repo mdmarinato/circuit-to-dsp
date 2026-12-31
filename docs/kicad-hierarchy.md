@@ -69,3 +69,18 @@ inventory from the original source hierarchy. The standalone XML inspector's
 optional `--contact-coverage` flag separately lists absent declared contact
 identities, without guessing whether a contact is intentionally unconnected.
 Neither check qualifies DSP or authorizes flattening or model selection.
+
+The reproducible preflight/export entry point accepts a reviewed inventory
+manifest, snapshots the verified bytes into a temporary directory and runs
+KiCad only after all expected files have passed. Unlisted files in the source
+directory are not copied. A manifest is not an automatic hierarchy discovery
+tool; the trusted source inventory and original project must be reviewed first.
+
+```sh
+python scripts/check_native_hierarchy_bundle.py --directory /path/to/source \
+  --manifest database/source-revision-audits/eddy-maximus-181.json
+```
+
+The [repeat through the actual CLI](../database/source-revision-audits/eddy-maximus-182.json)
+observed all 366 declared contacts again and refused the missing-child
+control before launching CAD. This is still an inspection-only path.
