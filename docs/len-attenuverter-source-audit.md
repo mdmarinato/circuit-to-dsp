@@ -43,3 +43,9 @@ Pinned TL074 single-op-amp vendor macro original execution refused; separate exa
 Disjoint 9 training/8 heldout frequency grids on actual translated TL074 basis responses with both inputs patched and both output normals, 816 measured AC outputs, 30 direct/cross active and 18 idle bases. Fixed 0/1 fit passes 0/30, stable 1/2 and 2/3 each pass 30/30, 3/4 passes 6 with 24 rank-deficient refusals retained. Idle peak <8.89e-11 V. Analog fit only, no generated DSP or physical claim.
 
 [Disjoint signal-fit receipt](../database/source-revision-audits/len-attenuverter-signal-fit-233.json).
+
+## Checkpoint 234
+
+Frozen simplest passing 1/2 direct/cross basis fit (no refit) measured against independent new 8 frequency points and all 8 input/output normal masks, 96 basis cases, 1,536 actual translated-vendor AC observations. All 192 active/idle output verdicts pass (66 active, 126 idle); max 7.10e-6 dB / 2.30e-6 degrees, idle <7.18e-11 V. Ideal references and fixed contacts only, not a compiled or physical device.
+
+[Frozen normal-mask holdout receipt](../database/source-revision-audits/len-attenuverter-mask-holdout-234.json).
