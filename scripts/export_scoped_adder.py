@@ -21,6 +21,7 @@ RECEIPTS={
     "len-adder-proper-impedance-217.json":"37f8c20f4fcc4dfa455796fdc42b6b319be31791c045e5ddf65a6a66f28b1cae",
     "len-adder-boundary-host-224.json":"327343ad5a93df0f452236132cb7c203e9a54e146b6eb550d6467463f9b41e8d",
 }
+PORTABILITY_SHA="699f22abd33b9b62c1645073ea83d60837605e7cdc119e0a83bd54bbf1a8c420"
 FACTOR=8
 LIMITS=(.001,.05)
 GATES=("JS_absolute","native_absolute","JS_wire_relative","native_wire_relative")
@@ -36,7 +37,17 @@ def verified_receipt(name,root=ROOT):
     return json.loads(data)
 
 
-def select(rail,boundary,root=ROOT):
+def portability_profile(rail,boundary,root=ROOT):
+    data=(root/"database/source-revision-audits/len-adder-scoped-portability-302.json").read_bytes()
+    if digest(data)!=PORTABILITY_SHA:raise ValueError("Exact portability receipt differs.")
+    r=json.loads(data)
+    matches=[v for v in r["profiles"] if v["rail_v"]==rail and tuple(v["boundary"])==tuple(boundary)]
+    if len(matches)!=1 or r["whole_circuit_DSP_qualified"] is not False:
+        raise ValueError("Missing exact scoped portability profile.")
+    return matches[0],r["harness"]
+
+
+def select(rail,boundary,root=ROOT,*,recompute=False):
     if type(rail) is not int or rail not in (12,15) or tuple(boundary) not in BOUNDARIES or any(type(v) is not int for v in boundary):
         raise ValueError("Require one exact qualified rail/source/load boundary.")
     fit=verified_receipt("len-adder-fit-204.json",root)
@@ -56,11 +67,35 @@ def select(rail,boundary,root=ROOT):
         raise ValueError("Failed scoped host witness.")
     pop=[v for v in fit["results"] if v["rail_v"]==rail and v["denominator_order"]==3]
     z=[v["fit"] for v in port["results"] if v["rail_v"]==rail and v["order"]==4 and v["qualified_for_discrete_study"]]
-    src=combined_source(pop,z,BASE*FACTOR,tuple(boundary))
-    host=harness(FACTOR);identity=hosts[0]["identities"]
+    identity=hosts[0]["identities"]
+    if recompute:
+        src=combined_source(pop,z,BASE*FACTOR,tuple(boundary))
+        host=harness(FACTOR)
+    else:
+        witness,host=portability_profile(rail,boundary,root)
+        src=witness["source"]
+        if witness["original_identity"]!=identity:
+            raise ValueError("Portability and original compiler identity differ.")
     if digest(src.encode())!=identity["source_sha256"] or digest(host.encode())!=identity["harness_sha256"]:
         raise ValueError("Generated Vult or host differs from recorded evidence.")
     return src,host,identity,rows
+
+
+def qualify_compiler(exe,actual,expected,rail,boundary):
+    # Compiler's display line is not erased or conflated with the original.
+    # An alternate implementation must pass the complete actual bit witness.
+    if set(actual)!=set(expected) or any(actual[k]!=expected[k] for k in expected if k!="compiler"):
+        raise ValueError("Generated code/harness identity differs from pinned host receipt.")
+    if not isinstance(actual["compiler"],str) or not actual["compiler"]:
+        raise ValueError("Missing actual compiler identity.")
+    from scripts.check_scoped_adder_portability import capture
+    reference,_=portability_profile(rail,boundary)
+    witness=capture(exe)
+    if witness!=reference["exact_trace_witness"]:
+        raise ValueError("Actual compiled trace differs from pinned portability witness.")
+    return {"mode":"original_compiler_exact_witness" if actual["compiler"]==expected["compiler"] else "alternate_compiler_exact_witness",
+            "actual_compiler":actual["compiler"],"original_compiler":expected["compiler"],
+            "witness_receipt_sha256":PORTABILITY_SHA,"exact_trace_witness":witness}
 
 
 def export(rail,boundary,destination):
@@ -71,7 +106,7 @@ def export(rail,boundary,destination):
     with TemporaryDirectory(prefix=".scoped-adder-",dir=destination.parent) as tmp:
         stage=Path(tmp)/"bundle";stage.mkdir()
         with native_executable(src,BASE*FACTOR,harness=host) as (exe,actual):
-            if actual!=expected:raise ValueError("Compiler/generated identity differs from pinned host receipt.")
+            qualification=qualify_compiler(exe,actual,expected,rail,boundary)
             for name in ASSETS[:-2]:
                 shutil.copy2(exe.parent/name,stage/name)
         shutil.copy2(ROOT/"plugins/vultin.h",stage/"vultin.h")
@@ -90,7 +125,7 @@ def export(rail,boundary,destination):
                   "status":"scoped_reference","rail_v":rail,"source_load_ohm":list(boundary),"inputs":6,"outputs":2,
                   "all_jacks_plugged":True,"base_rate_hz":BASE,"internal_rate_hz":BASE*FACTOR,"latency_samples":64,
                   "source_revision":"df2c9bce0b41f2facde5b948054e239a5dcf9d07","source_case":"len-popp-precision-adder",
-                  "receipt_sha256":RECEIPTS,"host_identity":expected,"signal_witness_count":len(rows),
+                  "receipt_sha256":RECEIPTS,"host_identity":actual,"original_host_identity":expected,"compiler_qualification":qualification,"signal_witness_count":len(rows),
                   "limits_db_deg":list(LIMITS),"source_completeness":"partial","whole_circuit_DSP_qualified":False,
                   "actual_vendor_model_qualified":False,"plugin_qualified":False,"physical_fidelity":"not_run",
                   "files":{n:digest((stage/n).read_bytes()) for n in ASSETS}}

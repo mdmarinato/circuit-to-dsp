@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 import numpy as np
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from scripts.export_scoped_adder import select,BASE,FACTOR
+from scripts.export_scoped_adder import select,qualify_compiler,BASE,FACTOR
 from scripts.check_len_adder_host import native_render
 from scripts.check_native_polyphase_host import native_executable
 
@@ -55,7 +55,7 @@ def run(rail,boundary,rate,input_path,destination):
     data=p.read_bytes();x=parse_input(data,rate)
     source,host,expected,witness=select(rail,boundary)
     with native_executable(source,BASE*FACTOR,harness=host) as (exe,actual):
-        if actual!=expected:raise ValueError("Compiler/generated identity differs from pinned host receipt.")
+        qualification=qualify_compiler(exe,actual,expected,rail,boundary)
         output=native_render(exe,x)
     if output.shape!=(len(x),2) or not np.isfinite(output).all():raise ValueError("Invalid actual output shape.")
     s=io.StringIO(newline="");w=csv.writer(s,lineterminator="\n");w.writerow(OUTPUT_HEADER)
@@ -67,7 +67,7 @@ def run(rail,boundary,rate,input_path,destination):
             "input_channels":list(INPUT_HEADER),"output_channels":list(OUTPUT_HEADER),
             "peak_input_v":float(np.max(abs(x))),"peak_output_v":float(np.max(abs(output))),
             "input_bound_v":MAX_ABS_V,"rail_v":rail,"source_load_ohm":list(boundary),
-            "host_identity":actual,"script_scope":"fixed small-signal reference; arbitrary waveform not independently certified",
+            "host_identity":actual,"original_host_identity":expected,"compiler_qualification":qualification,"script_scope":"fixed small-signal reference; arbitrary waveform not independently certified",
             "source_completeness":"partial","whole_circuit_DSP_qualified":False,"plugin_qualified":False,"physical_fidelity":"not_run"}
     destination.parent.mkdir(parents=True,exist_ok=True)
     with TemporaryDirectory(prefix=".adder-run-",dir=destination.parent) as tmp:
