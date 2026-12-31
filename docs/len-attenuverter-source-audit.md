@@ -166,3 +166,17 @@ fixed jack states and missing output load (not numerical zero). Invalid input
 cannot create partial output. Test with disconnected J3 verifies actual input-2
 excitation yields exact zero while its disconnected path stays disconnected.
 Arbitrary input waveform itself is not separately certified.
+
+## Checkpoint 319
+
+A separate actual CSV runner holdout uses new independent 420/19,830 Hz and
+1,780/14,970 Hz tones at a bounded 0.04 V combined peak, 4,096 settling samples,
+4,800 coherent samples and 512 zero tail. Across all 48 fixed profiles, every
+file input/output hash and actual host identity is recorded; output retains two
+columns and 64 samples of latency. All 132 active and 252 idle observations
+meet unchanged gates; worst 0.000492765 dB / 0.0117045 degrees and
+2.17646e-9 V/unit idle. This validates the actual bounded file runner at these
+independent stimuli, not arbitrary input, DC offset, original reference,
+PCB, plugin or physical equivalence.
+
+[Actual CSV runner holdout](../database/source-revision-audits/len-attenuverter-scoped-runner-319.json).
