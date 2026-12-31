@@ -182,7 +182,10 @@ physical-guard refused decks remain uncompiled. The
 [measured second holdout](evidence/native-guard-horizon-holdout-2026-12-31.md)
 passes all 30 feasible observations at the frozen selected horizon,
 including five separate extensions, without changing old short
-horizon or physical guard decisions.
+horizon or physical guard decisions. The
+[preregistered shared sustained study](evidence/native-second-holdout-shared-preregister-2026-12-31.md)
+freezes all eleven feasible new decks and two synthetic amplitude
+stresses with exact scalar/shared identity and unchanged gates.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
