@@ -138,3 +138,20 @@ HP meets 1.10× for both phase-major (1.1464×) and interleaved
 remain unchanged; results are workload- and machine-specific.
 The interleaved layout is not universally faster than phase-major.
 No callback, multi-instance or physical equivalence qualification.
+
+## Checkpoint 613: offline single-instance block deadlines
+
+[Diagnostic](../../scripts/check_len_filter2_phase_major_block_timing.py)
+and [receipt](../../database/source-revision-audits/len-filter2-phase-major-block-timing-613.json)
+compare historical and phase-major hosts with preallocated
+input/output buffers, 3 s warm-up and 49,152 fresh frames.
+For each mode the 64/128/256/512-frame block partitions and
+both layouts produce identical raw output hashes. Only the
+processing loop is timed; no scheduling, DAW, device, or
+paced callback is present. Of 4,320 blocks per layout,
+79 historical and 60 phase-major exceed their nominal
+48 kHz block duration. LP had zero missed durations in this
+one run; BP and HP retain observed misses. This is positive
+evidence of the exact partition-independent output for this
+input, and negative evidence against claiming deadline-safe
+execution. No default/realtime promotion.
