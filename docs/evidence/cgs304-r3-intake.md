@@ -43,3 +43,20 @@ with independent finite-gain KCL (worst 3.68e-16). Omitting
 one input is detected with almost unit error. Actual fitted
 capacitor, source loading, TL072 behavior and complete mixer
 remain unqualified.
+
+## Checkpoint 651: generic remote-feedback load budget
+
+[Diagnostic](../../scripts/check_cgs304_remote_feedback.py)
+and [receipt](../../database/source-revision-audits/cgs304-remote-feedback-651.json)
+exercise a separate standard inverting feedback stage with
+load sensed after the series output resistance rather than
+before it. Across five forced inputs and five hypothetical
+loads all 25 actual ngspice DC cases agree with independent
+finite-gain KCL. Only 23/25 have theoretical amplifier voltage
+demand inside nominal ±12 V rails: a 100 Ω load with ±5 V
+input needs approximately ±21.52 V and 50 mA. The mathematical
+result is therefore not a valid rail-limited circuit behavior.
+Moving the feedback pickup ahead of the output resistor is
+detected. Actual current limiting, stability and TL072 model
+are not qualified. This is a standard substage analysis,
+not a reproduction of the entire manufacturer drawing.
