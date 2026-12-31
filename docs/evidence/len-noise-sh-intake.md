@@ -27,3 +27,22 @@ refused; a zero exit code is not valid circuit extraction.
 [Exact intake receipt](../../database/source-revision-audits/len-noise-sh-intake-533.json).
 No synthetic netlist, white/pink noise, S&H, internal timer, board
 or physical equivalence is certified.
+
+## Exact legacy symbol pin geometry (checkpoint 534)
+
+The [literal pin geometry diagnostic](../../scripts/check_len_noise_sh_literal_pins.py)
+uses the source's own unchanged local symbol library, and the official
+[KiCad symbols 5.1.10 power library](https://gitlab.com/kicad/libraries/kicad-symbols/-/raw/5.1.10/power.lib)
+(tag points to 6dec5004b6a2679c19d4857bda2f90c5ab3a5726) with exact
+SHA-256 45f1d0bb79a64566db52e189f9109c430fb364b4b4882397bcc9f9ebadf5516f.
+This restores the documentary definitions of +12VA and −12VA as a
+version-matched reconstruction, not proof of the author's actual
+installed symbols. The script applies each literal legacy component
+unit, convert selector and orthogonal orientation matrix to the
+declared symbol pin coordinates; 281 pin declarations result (236
+non-power and 45 power). Eight coordinate groups have coincident pins;
+U3 pins 7 and 14 appear in two units each and are kept separately.
+The sole pinless declaration is the original Delptronics MCS board H1.
+[Receipt](../../database/source-revision-audits/len-noise-sh-literal-pins-534.json).
+No wire graph or external PCB connectivity is assumed from geometric
+coincidence. No author library replacement or source mutation.
