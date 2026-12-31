@@ -57,3 +57,22 @@ change; no repeated electrical identity pin is inferred.
 This is an exact version-matched symbol reconstruction, not
 the author's actual installed library, net graph, board continuity,
 firmware execution or physical certification.
+
+## Literal legacy graph with original stamp identities (checkpoint 565)
+
+[Diagnostic](../../scripts/check_len_digilfo_wire_graph.py) and
+[receipt](../../database/source-revision-audits/len-digilfo-wire-graph-565.json)
+apply the already tested explicit wire-endpoint, junction and label
+rules to the root and child sheets. The only hierarchical child
+has no declared sheet pins. There are 287 segments, 49 explicit
+junctions, 21 global labels, eight local labels, 20 explicit
+no-connects and 75 unsplit crossings kept disconnected. All 279
+pin declarations are represented in 85 partitions: 65 connected or
+named and 20 explicit no-connect; no unmarked single-pin or
+wire-only partitions. The original named CV-IN-1 and POT-IN-1
+share one partition by the literal anchors; no alias is invented.
+Five unannotated original symbol stamps are explicitly retained:
+two C?, one FTDI J?, and two #PWR? instances. They are not
+renumbered and non-power electrical identities use their stamps.
+The actual original CAD export remains unqualified; no board
+assembly, firmware execution or physical fidelity is asserted.
