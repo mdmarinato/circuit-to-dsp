@@ -1768,6 +1768,100 @@
         "database/source-revision-audits/len-vcf4p-ideal-q-530.json",
         "database/source-revision-audits/len-vcf4p-r31-history-532.json"
       ]
+    },
+    {
+      "id": "len-popp-noise-sh",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Noise / Sample & Hold",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "legacy_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH.sch",
+          "sha256": "f17ceee7c550d6df975272053c2ac446f7e8e6620efba1b9f9c755ce101ace68",
+          "selector": "Original legacy root"
+        },
+        {
+          "format": "legacy_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Main.sch",
+          "sha256": "903ca269eaaa1803a04dad7076e5157e4b57ac75aec9bd61f03e84ae81ea7f76",
+          "selector": "Original main child"
+        },
+        {
+          "format": "legacy_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/PanelMisc.sch",
+          "sha256": "96d586d2ee53699270771a3c65b28836dc93ada6f226c1d42b930d5a495ea4f9",
+          "selector": "Original panel/power child"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH.lib",
+          "sha256": "7c965ff6b8639b081680a7673fcfb3ae8aee8355bc3ac725919004f50cc979f6",
+          "selector": "Original local legacy symbol definitions"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH.dcm",
+          "sha256": "3edaf78b25030c04a69963a154a9b5ce1c45ff102dafa2dd42228ecf049608b3",
+          "selector": "Original library metadata"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH.pro",
+          "sha256": "a4cbdd3071246d47c0c0541b34579691771a9ef34d2dd68db2253bcbc7d35378",
+          "selector": "Original legacy project"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH.kicad_pcb",
+          "sha256": "9d838341e6b229423c2627f5a94a26f619cf8f0f54a7181baa88bd303ae3d839",
+          "selector": "Original placement guide only, not complete fabricated board"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/Noise-SH-BOM.csv",
+          "sha256": "1e3fd990fa80be1b17bfe182d5a9b5beafd8973b634404d6121bbc481cbd6e74",
+          "selector": "Original BOM"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/sym-lib-table",
+          "sha256": "55702fffc9ae60b17107843e0e9f9b8e06a5dd474458e3c2396bc2bb63efb0fa",
+          "selector": "Original symbol library references"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/fp-lib-table",
+          "sha256": "bf5217c2d31b46fc2b0fdd562ae6d9395b08abf805c7911f651d7375aa39570b",
+          "selector": "Original footprint library references"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/README.md",
+          "sha256": "a82842a0abb30fa65253e4eaf37246e6007c1f34f98f7b23622194c558ff642a",
+          "selector": "Author notes and explicit CC BY-SA 4.0"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/schematic.pdf",
+          "sha256": "cbee28fef1c2ea7568ef9c4dfd6d8b5719afa956d6b7bfb608af711ea9bb4578",
+          "selector": "Original schematic PDF"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Noise-SH/layout-guide.pdf",
+          "sha256": "9661aff473d02637768125a31add8046e564888601a88404e26fe923349600fe",
+          "selector": "Original layout guide"
+        }
+      ],
+      "application": "Original legacy noise, internal/external sample and hold trigger and variable slew module; not synthesized noise or guessed hold circuit.",
+      "observed": "Thirteen pinned original assets and 3 literal reachable legacy sheets. 123 component-unit declarations, 71 non-power references, 29 local symbol definitions; six external power-symbol references are not author-pinned. KiCad 10.0.8 exact-source export exits 0 but has zero components, nets and contacts; same exact local-library cache alias control also emits empty netlist. Both are refused. Author explicitly identifies PCB as placement guide on external Delptronics boards, not complete fabricated board.",
+      "next_gate": "Recover verified legacy connectivity with exact documented symbol dependencies and original compatible toolchain, distinguish external hardware and stochastic noise from deterministic hold/clock stages; no electrical or physical claim yet.",
+      "reuse": "Item-specific Len Popp CC BY-SA 4.0 per original README; original artifacts not redistributed.",
+      "repo_evidence": [
+        "docs/evidence/len-noise-sh-intake.md",
+        "database/source-revision-audits/len-noise-sh-intake-533.json"
+      ]
     }
   ]
 }
