@@ -198,3 +198,24 @@ than being silently attributed to measurement precision. This is
 an observed translated model/ideal-short boundary, not proof of
 an actual physical oscillation, actual endpoint resistance, installed
 TL074BCN or entire S&H. No source alteration or tolerance change.
+
+## Primary InterFET J309 device-reference evidence (checkpoint 543)
+
+[Diagnostic](../../scripts/check_len_noise_sh_j309.py) and
+[receipt](../../database/source-revision-audits/len-noise-sh-j309-543.json)
+bind the source BOM's actual InterFET J309 manufacturer and three
+literal Q3 S/D/G source partitions. The official [InterFET CTC-023
+reference-model document](https://interfet.com/wp-content/uploads/jfet-spice-modeling-ctc-023-interfet.pdf)
+is verified by SHA-256 ab2ae384ea84b31e94311a109efd0b07e09279c2364e43fc059f53e4338508cb.
+All three published J309-L/M/H models and the manufacturer's
+suggested GMin=102 fS are parsed from the N0072SL table, not invented
+or re-fitted. Only the documentary MFG token is not submitted in
+the SPICE model syntax; numeric parameters remain exact. The
+PDF and model table are not redistributed. Six forced VGS and
+four VDS values at 27°C for each of three reference corners give
+72/72 actual DC drain-current observations within 1 nA of the
+independent piecewise channel equation, max 9.981×10⁻¹³ A.
+Wrong VTO=0 changes one result by 19.644 mA. Gate currents are
+recorded but not independently validated as physical leakage.
+No manufacturer reference corner establishes the installed part,
+actual gate pulse, sample/hold acquisition or physical fidelity.
