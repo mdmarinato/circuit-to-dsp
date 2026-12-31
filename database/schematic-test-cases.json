@@ -1055,6 +1055,52 @@
         "database/source-revision-audits/len-mixer2-causal-multitone-279.json",
         "database/source-revision-audits/len-mixer2-binary32-boundary-280.json"
       ]
+    },
+    {
+      "id": "len-popp-audiout",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Audiout Stereo Output",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Audiout/Audiout.kicad_sch",
+          "sha256": "5c843d20f730b7c98d44407ca9d932149042f52dd38d7cf61064b2c6871cc878",
+          "selector": "Original root schematic"
+        },
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Audiout/PanelPower.kicad_sch",
+          "sha256": "90a5f808e4c9a2f7f2dc0590a8a247b28e335d0f442951ad6b7f312a972dea66",
+          "selector": "Original panel/power child schematic"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Audiout/Audiout.kicad_pcb",
+          "sha256": "b71b63a3e4d5e6865409f5d456964bfeec818c7697f4cb8ea516b9b4ed999765",
+          "selector": "Original same-revision PCB"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Audiout/Audiout.kicad_pro",
+          "sha256": "b4c5120ac94f1716a579c54d83e592896aed8573042f36a91ecd8367433f501b",
+          "selector": "Original project configuration"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Audiout/README.md",
+          "sha256": "af605c23fd1ed7cae61ba5cf7753936cb2a0da513e91f640e4e02c515427c044",
+          "selector": "Author module notes and CC BY 4.0 license"
+        }
+      ],
+      "application": "Stereo Eurorack input with left normalling to right, separately controlled balanced line and stereo headphone outputs; preserve all ports and +5 V supply.",
+      "observed": "Exact pinned two-file native hierarchy export without diagnostic: 58 components, 47 nets, 199/199 declared contacts, 20 cross-instance nets, no pinless/absent contacts. Same PCB comparator refuses four anonymous unassigned plated pads, two each RV1/RV2. No source certification, DSP or physical equivalence.",
+      "next_gate": "Run exact original DRC and literal component/power/output/normal ledger, then verify signal and load roles with original electrical-model evidence before any DSP claim.",
+      "reuse": "Len Popp item-level CC BY 4.0 per pinned README; original CAD and artwork not redistributed.",
+      "repo_evidence": [
+        "docs/len-audiout-source-audit.md",
+        "database/source-revision-audits/len-audiout-intake-281.json"
+      ]
     }
   ]
 }
