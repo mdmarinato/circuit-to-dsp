@@ -127,3 +127,19 @@ library/footprint remapping and installed jack continuity are
 unresolved; no schematic repair or physical switch statement.
 The different audio-taper orderable control is refused.
 Third-party documents are not redistributed.
+
+## Checkpoint 600: archived pot tolerance boundary
+
+[Diagnostic](../../scripts/check_super_scanner_pot_bounds.py) and
+[receipt](../../database/source-revision-audits/super-scanner-pot-bounds-600.json)
+retain the original R1/R5 topology and the author-archived
+P0915N document's nominal 100 kΩ, ±20% total tolerance and
+20 Ω residual upper bound. Three totals (80/100/120 kΩ),
+ideal electrical endpoints, explicit 20 Ω endpoint segments
+and electrical midpoint are diagnostic conditions rather
+than actual shaft positions. For forced CV1=3 V, CV3=−1 V
+and reference=5 V, all 33 translated TL072 family DC cases
+agree within 0.248 mV. The R5 midpoint total tolerance
+changes the independent root output by 0.20113 V.
+The actual installed pot and residual/contact behavior remain
+unmeasured; no hardware or whole-circuit DSP claim.
