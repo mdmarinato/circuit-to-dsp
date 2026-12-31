@@ -68,3 +68,9 @@ Exact original MBR150RLG and [manufacturer MBR150/D June 2025 Rev. 9](https://ww
 128/128 actual isolated DC translated-macro signal cases with +/-12 V nominal or +/-15 V diagnostic ideal rails and original 10 µF/100 nF nominal caps. Positive/negative current demands 45.577–56.776 mA / 45.559–56.788 mA; within the numerical typical diode graph domain, but not a qualified physical demand. Separate no external load unity-follower controls at 25 C +/-15 V with one/four independent macro instances, near-zero output 10.97 µV, give approximately 14.194 mA per instance. The official [TI SLOS080W July 2025](https://www.ti.com/lit/ds/symlink/tl074.pdf) TL07xBC no-load quiescent table gives 1.4 mA typical, 2.5 mA max per amplifier. This closed-loop near-zero check is not the exact manufacturer open-loop test, but both controls exceed the current screen by more than 5.67x. Retain rejection; no extrapolation, diode-drop inference, replacement current, or actual power qualification.
 
 [Ideal-rail demand and quiescent control receipt](../database/source-revision-audits/len-bus-driver-supply-254.json).
+
+## Checkpoint 255
+
+Actual simultaneous independent synthetic AC multitone through 48 kHz causal 8x host, three disjoint tones per input, all 32 fixed configurations. Each implementation passes all 240 active and 912 idle spectral comparisons under both absolute and wire-relative criteria; max absolute 0.000269 dB / 0.002069 degrees, idle peak 2.22e-9 V/unit. Joint versus isolated sum and JS partition differences zero for these test inputs, native reset and bus-terminal relation exact, JS/native peak 1.74e-8 V (not exact bits), final 64 samples below 1.31e-49 V. This is AC signal superposition, not a gate threshold, dynamic switch, rail behavior or hardware result.
+
+[Simultaneous multitone host receipt](../database/source-revision-audits/len-bus-driver-nonimpulse-255.json).
