@@ -3,12 +3,12 @@
 <title>Circuit2DSP · Source case catalog</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2;overflow-wrap:anywhere}*,*::before,*::after{box-sizing:border-box}body{width:100%;max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5;min-width:0}a{color:#8ed7df;overflow-wrap:anywhere;word-break:break-word}#catalog-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;min-width:0;max-width:100%;align-items:end}#catalog-filter p{grid-column:1/-1;margin:.25rem 0}label{display:flex;flex-direction:column;gap:.35rem;margin:0;min-width:0;max-width:100%}input,select,button{font:inherit;color:inherit;background:#243340;border:1px solid #8ba0ad;border-radius:.3rem;padding:.4rem;width:100%;min-width:0;max-width:100%}[hidden]{display:none!important}main,section,details,summary,nav,ul,li,p,h1,h2,h3{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}nav li{flex:0 1 auto;min-width:0;max-width:100%}code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}@media(max-width:600px){body{padding:.85rem}#catalog-filter{grid-template-columns:minmax(0,1fr)}nav ul{gap:.45rem .85rem}}</style></head><body>
 <a href="circuit-studio.html">Circuit library / Studio</a><h1>Registered source case catalog</h1>
-<p id="catalog-totals"><strong>43 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
+<p id="catalog-totals"><strong>44 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
 <p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>
 <nav aria-label="Case status"><ul>
 <li><a href="#known_profile">Known scoped profile: 8</a></li>
 <li><a href="#observed_review">Observed, review required: 9</a></li>
-<li><a href="#observed_blocked">Observed, blocked: 24</a></li>
+<li><a href="#observed_blocked">Observed, blocked: 25</a></li>
 <li><a href="#planned">Planned: 2</a></li>
 </ul></nav>
 <div id="catalog-filter" hidden role="group" aria-label="Filter registered cases">
@@ -481,7 +481,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (24)</h2>
+<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (25)</h2>
 <details id="case-bmc055-vcf" data-state="observed_blocked" data-source="barton"><summary>BMC055 Sallen-Key VCF</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Filter VCF candidate, not the authored ideal Sallen-Key.</p>
@@ -1280,6 +1280,40 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-j309-hold-545.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-j309-hold-545.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-j309-base-deps-546.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-j309-base-deps-546.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-noise-sh-timer-rc-547.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-noise-sh-timer-rc-547.json</a></li>
+</ul>
+</details>
+<details id="case-len-popp-fx" data-state="observed_blocked" data-source="len-popp-synth"><summary>Len Popp Digital Effects / Accu-Bell ABE-01</summary>
+<p><strong>Registered source:</strong> Len Popp Synth · previously audited passive attenuator</p>
+<p><strong>Scope:</strong> Original effects module, external Accu-Bell Effector; author describes stereo chorus/reverb and mono echo on both outputs.</p>
+<p><strong>Observed evidence:</strong> Seven exact original assets, 2 reachable sheets, 66 components, 42 nets, 206 unit-declared and observed numbered contacts. Strict native schematic and PCB comparison refuse missing or duplicate unit pins; six pinless inventory refs, four board-excluded, two anonymous NPTH and eight anonymous plated pads. ABE-01 has thirteen declared terminals including +8V, input, five controls, VPOT and two differential output pairs; reviewed source contains no internal DSP implementation. Author notes mechanical socket-fit alternative.</p>
+<p><strong>Remaining gate:</strong> Verify exact board/header ABE-01 mapping and original external module documentation; preserve source limitations and qualify analog stages independently, without guessed effects or physical claims.</p>
+<p><strong>Reuse:</strong> Len Popp CC BY 4.0 per item README; no original CAD, artwork or external DSP implementation redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/README.md" rel="noopener noreferrer" target="_blank">project_page · Author effect and mechanical notes, explicit CC BY 4.0</a>
+<br><small>SHA-256 <code>7f36c0af83e682b7e7b77dd351d0c1db1136a83841f50c9fd667de02ceae3478</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/FX.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original root schematic</a>
+<br><small>SHA-256 <code>3f7a4f8147f459e26062132d54cc77c01c3bce3935480e4d8cce018e27653222</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/PanelPower.kicad_sch" rel="noopener noreferrer" target="_blank">kicad_schematic · Original reachable control and power sheet</a>
+<br><small>SHA-256 <code>63f83da9b5d39f413b1e32db4e9d0b1ec1894c26c77b6fb458074547232ccec8</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/FX.kicad_pcb" rel="noopener noreferrer" target="_blank">cad_project · Original same-revision PCB</a>
+<br><small>SHA-256 <code>4de73a6824cfae36efdfcd07e6ac278475cc520731139970c0478583622be84d</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/FX.kicad_pro" rel="noopener noreferrer" target="_blank">cad_project · Original project configuration</a>
+<br><small>SHA-256 <code>6cefdbf465aeffa86bbea29dcba7c8a0bc8dcb3a18e235809a0218b33f481c9b</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/FX-BOM.csv" rel="noopener noreferrer" target="_blank">cad_project · Original BOM, external ABE-01 part</a>
+<br><small>SHA-256 <code>5473e9ac54056c6dfa49178262372441f0ac6214289dc3cdfa82966fabba488e</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/FX/schematic.pdf" rel="noopener noreferrer" target="_blank">pdf · Original schematic PDF</a>
+<br><small>SHA-256 <code>79703983662fba50313308b43f28c45e8301830e795fc5388a22ca82724af564</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/len-fx-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/len-fx-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-intake-549.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-intake-549.json</a></li>
 </ul>
 </details>
 </section>
