@@ -117,3 +117,22 @@ are nondecreasing; the sine first/last entry is 32768 with range
 0–65535. This is actual regenerated published data, not a new
 oscillator design, author Windows binary identity, AVR execution
 or physical equivalence.
+
+## Historical official AVR recipe compile (checkpoint 568)
+
+[Diagnostic](../../scripts/check_len_digilfo_avr_build.py) and
+[receipt](../../database/source-revision-audits/len-digilfo-avr-build-568.json)
+reuse the independently pinned official toolchain artifacts from
+the Envelope2 study, with the same author's Arduino IDE 1.8.18
+declaration. This is a documented reconstruction, not proof
+of the actual user's or author's historical build installation.
+Official AVR core 1.8.3 and GCC 7.3.0 build the unchanged original
+DigiLFO sketch, TimedTask and exact numtables.h for ATmega328P,
+16 MHz, using the historical Uno recipe and Arduino.h injection.
+Two fresh builds generate identical loadable Intel HEX SHA-256
+97c7a71e7fc98af520a1cef8303698843dc2d55398f30b657b1d4f5be9ff9a09,
+with debug-path-dependent ELF hashes kept separate. Sections:
+6818 B text, 152 B data, 285 B BSS (6970 B flash, 437 B static
+SRAM). The exact first ELF is preserved locally for emulation;
+no binary is redistributed. This confirms compilation, not actual
+AVR execution, timing, SPI electrical behavior, or physical fidelity.
