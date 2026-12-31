@@ -18,7 +18,12 @@ from scripts.scoped_capture_trace import parse_trace, validate_shared_grid, RATE
 from scripts.scoped_capture_score import score_window
 from scripts.scoped_capture_plan import load_plan, PLAN_BYTES
 from scripts.scoped_capture_calibration import bind_calibration
-from scripts.scoped_capture_attenuverter import predict, INPUT_HEADER, OUTPUT_HEADER, digest
+from scripts.scoped_capture_native import digest
+from scripts.scoped_capture_models import resolve_model
+
+
+def predict(inputs, model):
+    return resolve_model(model).predict(inputs, model)
 
 
 def compare(receipt, held_id):
@@ -41,16 +46,17 @@ def compare(receipt, held_id):
         return content
 
     limits = data["predeclared_limits"]
-    plan = load_plan(artifact(limits["record"], PLAN_BYTES))
     model = artifact(data["model"], PLAN_BYTES)
+    adapter = resolve_model(model)
+    plan = load_plan(artifact(limits["record"], PLAN_BYTES), adapter)
     require(digest(model) == plan.model_sha256 == original["model_sha256"], "Receipt model differs from plan.")
     require(plan.sha256 == original["limits_sha256"], "Receipt frozen limits differ from plan.")
     calibration = data["calibration"]
     calibrated = bind_calibration(artifact(calibration["record"], PLAN_BYTES),
                                    plan, calibration, limits["criteria"])
     require(pair["sample_rate_hz"] == RATE, "Capture sample rate differs from plan.")
-    inputs = parse_trace(artifact(pair["input"], MAX_BYTES), INPUT_HEADER, input_trace=True)
-    outputs = parse_trace(artifact(pair["output"], MAX_BYTES), OUTPUT_HEADER)
+    inputs = parse_trace(artifact(pair["input"], MAX_BYTES), adapter.input_channels, input_trace=True)
+    outputs = parse_trace(artifact(pair["output"], MAX_BYTES), adapter.output_channels)
     require(len(inputs.times) == len(outputs.times) == plan.frames, "Capture frame count differs from plan.")
     grid = validate_shared_grid(inputs, outputs, rate=RATE, clock_limit=plan.clock_limit,
                                 clock_uncertainty=calibrated["clock_uncertainty"])
@@ -66,6 +72,8 @@ def compare(receipt, held_id):
     return {
         "scope": "actual_scoped_native_numeric_only_conditioned_on_operator_declaration",
         "held_out_id": pair["id"], "receipt_sha256": original["receipt_sha256"],
+        "model_schema": adapter.schema, "input_channels": list(adapter.input_channels),
+        "output_channels": list(adapter.output_channels),
         "model_sha256": plan.model_sha256, "limits_sha256": plan.sha256,
         "calibration_sha256": calibrated["calibration_sha256"],
         "input_sha256": inputs.sha256, "output_sha256": outputs.sha256,
