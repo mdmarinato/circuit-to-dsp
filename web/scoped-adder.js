@@ -49,9 +49,24 @@
     return rows;
   }
   function testCsv(){return 'in1,in2,in3,in4,in5,in6\n'+testFrames().map(r=>r.map(v=>v.toFixed(9)).join(',')).join('\n')+'\n';}
-  function renderFixture(identifier,runtime){
+  function parseInput(text,rate){
+    if(rate!==48000)throw Error('Explicit 48000 Hz required.');
+    if(typeof text!=='string'||!text.length||text.length>8*1024*1024||/[^\x00-\x7f]/.test(text))throw Error('Require bounded ASCII CSV.');
+    const rows=text.split(/\r\n|\n|\r/);
+    if(rows[rows.length-1]==='')rows.pop();
+    if(rows.shift()!=='in1,in2,in3,in4,in5,in6'||!rows.length||rows.length>65536)throw Error('Require exact header and bounded frames.');
+    const number=/^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?$/;
+    return rows.map(row=>{
+      const fields=row.split(',');
+      if(fields.length!==6||fields.some(v=>!number.test(v)))throw Error('Require six plain numeric fields.');
+      const values=fields.map(Number);
+      if(values.some(v=>!Number.isFinite(v)||Math.abs(v)>.1))throw Error('Voltage outside ±0.1 V.');
+      return values;
+    });
+  }
+  function renderFrames(identifier,runtime,frames){
     if(!allowed.has(identifier)||typeof runtime?.render!=='function')throw Error('Fixed runtime unavailable.');
-    const frames=testFrames(),output=runtime.render(identifier,frames);
+    const output=runtime.render(identifier,frames);
     if(!Array.isArray(output)||output.length!==frames.length)throw Error('Invalid output length.');
     const peak=[0,0],sumSquares=[0,0];
     for(const row of output){
@@ -60,13 +75,19 @@
     }
     return {identifier,frames:output.length,latency:64,peak,rms:sumSquares.map(v=>Math.sqrt(v/output.length)),csv:'out1,out2\n'+output.map(r=>r.join(',')).join('\n')+'\n'};
   }
-  if (typeof module!=='undefined' && module.exports) module.exports={profiles,commands,testCsv,renderFixture};
+  function renderFixture(identifier,runtime){return renderFrames(identifier,runtime,testFrames());}
+  if (typeof module!=='undefined' && module.exports) module.exports={profiles,commands,testCsv,renderFixture,parseInput,renderFrames};
   if (typeof window==='undefined') return;
   const byId=id=>document.getElementById(id);
   const selector=byId('scoped-profile'),state=byId('scoped-status'),link=byId('scoped-download');
   const exportCommand=byId('scoped-export-command'),runCommand=byId('scoped-run-command'),evidence=byId('scoped-evidence');
   const renderButton=byId('scoped-render'),outputButton=byId('scoped-output-csv'),renderStatus=byId('scoped-render-status');
+  const file=byId('scoped-file'),rate=byId('scoped-rate'),renderFile=byId('scoped-render-file');
   let items=[],result=null,revision=0;
+  function updateButtons(){
+    const ready=!selector.disabled&&typeof window.scopedAdderRuntime?.render==='function';
+    renderButton.disabled=!ready;renderFile.disabled=!ready||file.files?.length!==1||!rate.checked;
+  }
   function clearRender(message){revision++;result=null;outputButton.disabled=true;renderStatus.textContent=message;}
   function downloadCsv(csv,name){
     const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
@@ -74,7 +95,7 @@
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   function disable(message) {
-    selector.disabled=true;renderButton.disabled=true;clearRender(message);
+    selector.disabled=true;renderButton.disabled=true;renderFile.disabled=true;clearRender(message);
     selector.replaceChildren(new Option('No profile loaded',''));
     link.hidden=true;link.removeAttribute('href');state.textContent=message;
     exportCommand.textContent='';runCommand.textContent='';evidence.textContent='';
@@ -83,7 +104,7 @@
     const item=items.find(v=>v.id===selector.value);
     if (!item) {disable('Reference unavailable.');return;}
     clearRender('Ready to run the selected fixed profile.');
-    renderButton.disabled=typeof window.scopedAdderRuntime?.render!=='function';
+    updateButtons();
     if(renderButton.disabled)renderStatus.textContent='Fixed local runtime unavailable.';
     const c=commands(item,window.location.protocol==='file:');
     link.href=c.download;link.hidden=false;
@@ -97,21 +118,34 @@
   }
   selector.addEventListener('change',update);
   byId('scoped-test-csv').addEventListener('click',()=>downloadCsv(testCsv(),'adder-six-channel-test.csv'));
-  renderButton.addEventListener('click',()=>{
+  function run(useFile){
     const item=items.find(v=>v.id===selector.value);
-    if(!item||renderButton.disabled)return;
+    if(!item||(useFile?renderFile.disabled:renderButton.disabled))return;
     clearRender('Running local numerical reference…');const runRevision=revision;
-    renderButton.disabled=true;
-    setTimeout(()=>{
+    renderButton.disabled=true;renderFile.disabled=true;
+    const picked=useFile?file.files[0]:null;
+    setTimeout(async()=>{
       if(runRevision!==revision)return;
       try{
-        result=renderFixture(item.id,window.scopedAdderRuntime);
+        let frames=null;
+        if(useFile){
+          if(!picked||!picked.size||picked.size>8*1024*1024)throw Error('Invalid file size.');
+          const bytes=new Uint8Array(await picked.arrayBuffer());
+          if(runRevision!==revision)return;
+          if(bytes.some(b=>b>127))throw Error('Non-ASCII input.');
+          frames=parseInput(new TextDecoder().decode(bytes),48000);
+        }
+        if(runRevision!==revision)return;
+        result=useFile?renderFrames(item.id,window.scopedAdderRuntime,frames):renderFixture(item.id,window.scopedAdderRuntime);
         renderStatus.textContent=result.frames+' samples per output; latency '+result.latency+' samples (retained). Peak V: '+result.peak.map(v=>v.toExponential(4)).join(' / ')+'; RMS V: '+result.rms.map(v=>v.toExponential(4)).join(' / ')+'. Numerical reference only.';
         outputButton.disabled=false;
-      }catch(error){clearRender('Local numerical reference failed. No output available.');}
-      renderButton.disabled=false;
+      }catch(error){if(runRevision!==revision)return;clearRender('Local numerical reference refused: require the exact bounded six-channel CSV and fixed runtime. No output available.');}
+      updateButtons();
     },0);
-  });
+  }
+  renderButton.addEventListener('click',()=>run(false));
+  renderFile.addEventListener('click',()=>run(true));
+  for(const input of [file,rate])input.addEventListener('change',()=>{clearRender('Input selection changed. Run again to obtain new output.');updateButtons();});
   outputButton.addEventListener('click',()=>{
     if(result&&result.identifier===selector.value)downloadCsv(result.csv,result.identifier+'-numerical-output.csv');
   });

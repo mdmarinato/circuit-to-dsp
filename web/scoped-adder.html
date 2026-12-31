@@ -35,6 +35,11 @@ pre{background:#202b35;padding:.65rem;white-space:pre-wrap;overflow-wrap:anywher
 <h2>Run locally</h2>
 <p><button id="scoped-test-csv" type="button">Download six-channel test CSV</button> · 0.2-second synthetic input fixture at 48 kHz, ±0.025 V per input; no capture.</p>
 <p><button id="scoped-render" type="button" disabled>Run local numerical test</button> <button id="scoped-output-csv" type="button" disabled>Download two-output CSV</button></p>
+<fieldset><legend>Use your own local six-channel voltage CSV</legend>
+<label for="scoped-file">Local CSV <input id="scoped-file" type="file" accept=".csv,text/csv"></label>
+<label><input id="scoped-rate" type="checkbox"> I confirm the file uses 48,000 samples/s, six independent voltage channels.</label>
+<p>Plain ASCII CSV, exact header in1,in2,in3,in4,in5,in6; 1–65,536 rows, ±0.1 V per value, at most 8 MiB. No quoted fields, normalization or resampling. Arbitrary waveforms are not independently certified.</p>
+<button id="scoped-render-file" type="button" disabled>Run selected local CSV</button></fieldset>
 <p id="scoped-render-status" role="status">Select a verified profile first.</p>
 <p>The browser runs only the fixed translated signal reference; no microphone, audio playback, upload, or physical validation. Output retains the 64-sample latency.</p>
 <p>The archive contains source and exact observation witness hashes, no executable. The repository commands compile and validate the local toolchain before output. CSV input uses six independent voltage columns, explicit 48 kHz and ±0.1 V. No hidden mixing or resampling.</p>

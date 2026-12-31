@@ -63,3 +63,21 @@ test('actual local fixture uses the fixed six-profile runtime, preserves both ou
   assert.throws(()=>renderFixture('not-a-profile',runtime));
   assert.throws(()=>renderFixture(profiles(entries())[0].id,{render:()=>[[NaN,0]]}));
 });
+
+test('explicit rate, exact plain ASCII input grammar and bounded six-input voltage frames',()=>{
+  const {parseInput,testCsv,renderFixture,renderFrames}=require('../web/scoped-adder.js');
+  const header='in1,in2,in3,in4,in5,in6\n';
+  assert.deepEqual(parseInput(header+'-.1,+.1,0,1e-3,-0,0.\n',48000),[[-.1,.1,0,.001,-0,0]]);
+  assert.equal(parseInput(header+'0,0,0,0,0,0\r\n',48000).length,1);
+  for(const text of [header,header+'0,0,0,0,0\n',header+'0,0,0,0,0,0,0\n',header+'0,0,0,0,0,0\n\n',header+'0,0,0,0,0,NaN\n',
+      header+'0,0,0,0,0,Infinity\n',header+'0,0,0,0,0,.1000001\n',header+'0,0,0,0,0,0x1\n',header+'0,0,0,0,0, 0\n',
+      header+'0,0,0,0,0,"0"\n',header+'0,0,0,0,0,é\n',header+'0,0,0,0,0,1e999\n',header+'0,0,0,0,0,0\n'.repeat(65537)])
+    assert.throws(()=>parseInput(text,48000));
+  assert.throws(()=>parseInput(header+'0,0,0,0,0,0\n',44100));
+  assert.throws(()=>parseInput(header+'0,0,0,0,0,0\n','48000'));
+  assert.throws(()=>parseInput('a'.repeat(8*1024*1024+1),48000));
+  assert.equal(parseInput(header+'0,0,0,0,0,0\n'.repeat(65536),48000).length,65536);
+  require('../web/scoped-adder-kernels.js');
+  const runtime=require('../web/scoped-adder-runtime.js'),identifier=profiles(entries())[0].id;
+  assert.equal(renderFrames(identifier,runtime,parseInput(testCsv(),48000)).csv,renderFixture(identifier,runtime).csv);
+});

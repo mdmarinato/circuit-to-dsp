@@ -91,3 +91,11 @@ A profile change or failure invalidates the previous output. No audio context, c
 upload, live plugin, hardware measurement, or full-circuit qualification is implied.
 The actual six-profile numerical fixture, reproducibility, and both HTTP mount routes
 are tested by Node and Python; real browser interaction is a separate validation gate.
+
+The page also accepts a local plain ASCII numeric CSV with exactly the documented header.
+The operator explicitly confirms 48 kHz, accepts the six independent voltage columns,
+and selects the file. The local parser refuses quoted, non-numeric, non-ASCII,
+incomplete, over-length or out-of-bound inputs, rather than attempting conversion.
+An 8 MiB/65,536 frame cap applies before processing. The file bytes never leave the page;
+changing the file, profile or rate confirmation invalidates previous or pending results.
+Arbitrary input remains a fixed-scope numerical calculation, not a new qualification.
