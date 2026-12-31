@@ -55,3 +55,20 @@ reports name GND and fourteen name front-header net labels.
 Original ignored check settings are enumerated, not changed.
 No waiver or physical continuity is inferred from the
 CP580 matched numbered metadata.
+
+## Original DRC endpoint attribution (checkpoint 582)
+
+[Diagnostic](../../scripts/check_len_wavefolder_v1_drc_attribution.py)
+and [receipt](../../database/source-revision-audits/len-wavefolder-v1-drc-attribution-582.json).
+The exact original two placement outlines distinguish the front
+and component areas. Eighteen of nineteen unconnected reports
+are within the front area itself: all fourteen non-GND reports
+are exact same-net numbered J10-to-control/jack pad endpoints;
+four GND reports also stay within the front area. One GND
+report crosses areas. They are **not** all inter-board mating
+errors, and the external Delptronics control-board traces are
+not verified. Two semantic DRC repetitions agree. All 116 parity
+net warning subjects are exact source-to-board label changes
+already captured in CP580; the 60 remaining parity warnings are
+Datasheet fields. No DRC waiver, soldered continuity, external
+assembly or physical source certification.
