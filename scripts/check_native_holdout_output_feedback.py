@@ -63,9 +63,10 @@ def prior_map(old_path,tail_path,spectral_path):
     return result
 
 
-def output_harness(mode):
+def output_harness(mode,factor=8):
     if mode not in NTF:raise ValueError("Unknown frozen output filter.")
-    base=feedback.host_harness(8,"all")
+    if factor not in (4,8):raise ValueError("Frozen output-filter factor required.")
+    base=feedback.host_harness(factor,"all")
     if base.count("int main(int argc,char**argv){")!=1:raise ValueError("Unexpected native entry boundary.")
     body=base.split("int main(int argc,char**argv){")[0]
     body=feedback.replace_once(body,"float process(float x, bool wire) {","float process(float x, bool wire, double& preout) {")

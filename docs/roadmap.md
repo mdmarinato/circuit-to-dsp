@@ -156,7 +156,11 @@ bits; the historical decimal transport dominated their apparent gain
 error. The capacitor still needs a different output filter. The
 [preregistered wider exact-bit policy](evidence/native-bits-policy-preregister-2026-12-31.md)
 freezes baseline and Nyq1-for-C strategies on 75 existing observations
-(including the five unchanged physical guard blocks).
+(including the five unchanged physical guard blocks). The
+[measured wider exact-bit policy](evidence/native-bits-policy-2026-12-31.md)
+retains all 40 development and 27/35 holdout original-horizon passes;
+all six separately extended impulses pass under the policy. No previous
+short-horizon or pole-guard refusal is overwritten.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.

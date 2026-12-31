@@ -21,8 +21,8 @@ from scripts import check_polyphase_host_fidelity as poly
 OUTPUT_SHA="712e62605b3fd24640f7bf026b0a2892462209ff3338d42d5358dd934f50f44f"
 
 
-def bit_harness(mode):
-    body=output.output_harness(mode)
+def bit_harness(mode,factor=8):
+    body=output.output_harness(mode,factor)
     body=feedback.replace_once(body,"#include <cstring>","#include <cstring>\n#include <cstdint>\n#include <cinttypes>")
     return feedback.replace_once(body,'    std::printf("%.10g %.17g\\n",y,preout);',
         '    static_assert(sizeof(float)==sizeof(uint32_t), "Expected 32 bits");\n'
