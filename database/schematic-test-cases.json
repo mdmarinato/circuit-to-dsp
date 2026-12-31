@@ -2591,12 +2591,14 @@
         }
       ],
       "application": "Dual independent two-input blend with grounded-wiper loading and second gain stage.",
-      "observed": "Exact current author page and PDF match archived source. Schematic page 2 raster needs_review; graph/convert 422. PDF schematic/planning text second stage 220 kΩ, first-run PCB silkscreen explicitly documented as 100 kΩ error; fitted resistor unknown. Supply bypass drawing/text 0.01 µF versus BOM 0.1 µF. Original unloaded divider description needs analysis including visible summing resistors. Native pin/net and complete DSP not qualified.",
-      "next_gate": "Verify source-faithful loaded blend transfer including both input paths and both endpoint/center states; conditional op-amp and output loading, exact native wiring and actual fitted parts/physical measurement before complete certification.",
+      "observed": "Exact current author page and PDF match archived source. Schematic page 2 raster needs_review; graph/convert 422. PDF schematic/planning text second stage 220 kΩ, first-run PCB silkscreen explicitly documented as 100 kΩ error; fitted resistor unknown. Supply bypass drawing/text 0.01 µF versus BOM 0.1 µF. Original unloaded divider description needs analysis including visible summing resistors. Native pin/net and complete DSP not qualified. Actual loaded ideal DC120/120: active endpoint divider 1/3, midpoint 1/4 instead of unloaded estimates; second feedback 100 kΩ substitution detected. Conditional translated TL074 AC360/432, 72 case refusals at 40/60 kHz; 748/756 null observations pass. Installed parts and physical control orientation unknown.",
+      "next_gate": "Obtain authentic complete native pin/net, reconcile fitted feedback resistor and bypass capacitor values, qualify physical pot orientation/end resistance, exact TL074 behavior and measured dual-channel response before complete/playable DSP.",
       "reuse": "Author-published project documentation; redistribution rights unreviewed, link and derived analysis only.",
       "repo_evidence": [
         "docs/evidence/bmc062-intake.md",
-        "database/source-revision-audits/bmc062-intake-655.json"
+        "database/source-revision-audits/bmc062-intake-655.json",
+        "database/source-revision-audits/bmc062-loaded-blend-656.json",
+        "database/source-revision-audits/bmc062-loaded-tl074-657.json"
       ]
     }
   ]

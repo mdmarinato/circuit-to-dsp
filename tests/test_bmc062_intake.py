@@ -25,3 +25,12 @@ class BMC062IntakeTest(TestCase):
         self.assertEqual({a["sha256"]for a in c["assets"]},set(HASHES.values()))
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc062-simple-blend"',1)[1].split("</details>",1)[0]
         self.assertNotIn('class="scoped-reference"',card)
+        for name in ("loaded-blend-656","loaded-tl074-657"):
+            path="database/source-revision-audits/bmc062-"+name+".json"
+            self.assertIn(path,c["repo_evidence"])
+            self.assertIn(path,card)
+            r=json.loads((ROOT/path).read_text())
+            self.assertFalse(r["whole_circuit_DSP_qualified"])
+            self.assertEqual(r["physical_fidelity"],"not_run")
+        self.assertIn("72 case refusals",c["observed"])
+        self.assertIn("active endpoint divider 1/3, midpoint 1/4",card)
