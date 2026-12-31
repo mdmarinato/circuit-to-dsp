@@ -127,3 +127,13 @@ latency. Actual compiled trace witness, exact open loaded-zero/closed alias
 relation, file identities and six separate peaks in report; invalid input
 does not publish output. Tests exercise both real compiled open and closed
 profiles. No gate threshold, power or connected bus-device claim.
+
+## Checkpoint 335
+
+Independent actual file-runner holdout with disjoint 830/18,370 Hz and
+2,390/15,730 Hz inputs, 4,096 settling samples, 4,800 coherent samples
+and 512 zero tail. Across the exact 32 fixed conditions, all 160 active
+and 608 idle signal observations pass unchanged limits; max error
+0.000435960 dB / 0.00241781 degrees, idle 2.66570e-9 V/unit. Every
+actual CSV file identity, selected host and known terminal relation captured.
+This is bounded signal evidence only, not power, logic threshold or hardware.
