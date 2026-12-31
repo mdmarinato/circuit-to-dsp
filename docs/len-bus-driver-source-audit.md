@@ -175,3 +175,11 @@ fixed closed alias/open loaded-zero terminal relation. All profile basis
 and disconnected-input controls, repeat reset and partition tests pass.
 Separate independent implementation and analog holdout required before
 Studio numerical execution. Original power/physical refusals remain.
+
+## Checkpoint 340
+
+Independent earlier causal JS interpolation/decimation oracle, with Python
+polyphase and separately compiled Vult JavaScript, compared against the new
+fixed browser-compatible runtime for all 32 conditions. Across all six
+observations and 512 dyadic independent input frames, difference stays below
+1e-12 V. This qualifies implementation agreement, not new analog or hardware.
