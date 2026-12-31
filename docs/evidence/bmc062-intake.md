@@ -21,3 +21,22 @@ The original prose divider estimates need to be checked with
 the visible summing resistors as loads, not accepted as
 physical transfer evidence. No native pin/net or complete
 DSP is certified.
+
+## Checkpoint 656: loaded blend rather than unloaded divider
+
+[Diagnostic](../../scripts/check_bmc062_loaded_blend.py)
+and [receipt](../../database/source-revision-audits/bmc062-loaded-blend-656.json)
+exercise the standard visible blend-channel boundary with
+hypothetical linear amplifiers, both input paths and explicit
+source/output load alternatives. All 120 actual ngspice DC
+cases agree with independent ideal KCL (worst 31.35 µV,
+100 µV limit). The summing resistors load the grounded-wiper
+dividers: for an ideal source and virtual summing ground,
+the active endpoint divider is 1/3, the midpoint divider
+is 1/4, not the simplified unloaded 1/2 and 1/3 estimates.
+Equal same-polarity midpoint input produces nominal 1.1 V/V
+before the output series resistor; opposite-polarity inputs
+cancel. Substitution of the documented erroneous 100 kΩ
+silkscreen value for 220 kΩ feedback is detected by 0.300 V.
+Actual fitted resistor, rotary behavior, real op-amp and
+complete physical fidelity remain unknown.
