@@ -201,7 +201,10 @@ freezes six causal bounded-state candidates on two targets and
 twelve controls at unchanged qualification limits. The
 [measured constrained feedback comparison](evidence/native-bounded-output-feedback-2026-12-31.md)
 recovers both targets under all three bounded carry modes while
-resetting debt introduces an inductor coherence refusal.
+resetting debt introduces an inductor coherence refusal. The
+[preregistered wider bounded replay](evidence/native-bounded-wider-preregister-2026-12-31.md)
+freezes 70 nV carry on the complete second independent cohort,
+with every original, extended and sustained gate preserved.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
