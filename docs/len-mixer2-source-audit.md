@@ -38,3 +38,9 @@ Original 1N4148-T50R detector/protection positions and WP59SURKCGKW dual LEDs re
 Actual independent analytic replay of the 48 previously untested complementary fixed input masks, both J4 positions, both resistance profiles and all six basis drivers. 1,152/1,152 additional ideal open-detector cases, 48,384 complex probes; max 2.79e-8 V. Combined with the retained CP259 receipt: all 64 fixed input masks, 1,536 separate cases and 64,512 observations pass. This expands fixed signal-scope coverage only, not actual detector diode state, finite amplifier, dynamic contacts or physical certification.
 
 [Additional fixed-contact reference receipt](../database/source-revision-audits/len-mixer2-all-masks-262.json).
+
+## Checkpoint 263
+
+Actual unloaded source divider at ideal +12 and diagnostic +15 V, 75k/11k/36k/200Ω, agrees with independent node equations (max residual below 8.9e-16 V). At +12 V VREF-5/4/LO measure 4.635025/3.554828/0.019640 V, not the literal label values. Separate family-typical detector DC graph equation with 100k resistor and DC-open capacitor; explicit comparator input omitted. Seven of 11 raw-drive cases within the measured graph domain, four outside refused (−5, 0, 0.25, 11 V). 12 V low reference would require 0.1964 µA, outside 1–100 µA graph: no crossing inferred. The high/intermediate reference raw-voltage graph equations are 5.0948–5.1029 V and 4.0014–4.0095 V, graph-reading uncertainty only. No actual comparator threshold, LED level, power, diode dynamic behavior or physical equivalence claimed.
+
+[Unloaded divider and bounded graph equations](../database/source-revision-audits/len-mixer2-reference-detector-263.json).
