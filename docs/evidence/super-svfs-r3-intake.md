@@ -255,3 +255,27 @@ V2164 −100…+20 dB gain range refuses 18 (five overlap).
 51 conditional amplifier-boundary and 38 combined passes.
 No actual reference, diode law, V2164 control behavior,
 resonance angle or fitted physical response is qualified.
+
+## Checkpoint 626: negative-reference conditional current budget
+
+[Diagnostic](../../scripts/check_super_svfs_negative_reference.py)
+and [receipt](../../database/source-revision-audits/super-svfs-negative-reference-626.json)
+retain the source's 150 Ω resistor between negative rail
+and LM4040-10V reference plus both conditional frequency
+pot branches. The original BOM does not specify manufacturer
+or grade. The previously archived exact [TI LM4040 candidate
+family document](https://www.ti.com/lit/ds/symlink/lm4040.pdf),
+SLOS456Q, supplies a conservative 135 µA industrial full-range
+10 V D-grade minimum and 15 mA maximum for this diagnostic;
+it is not assumed to be the installed part.
+
+Impose post-protection rail −10…−13 V, reference magnitude
+9.9/10/10.1 V and four pairs of electrical pot fractions.
+All 60 native current/voltage observations agree with the
+independent budget; only 33 lie inside the candidate's
+current interval. 27 refusals are preserved (all 12 at −13 V,
+and low-headroom conditions at −10/−10.05 V).
+Doubling the 150 Ω changes current by 6.667 mA. The reference
+is forced, not regulated by a real device; actual rail diode
+drops, temperature, dynamic impedance, reference and
+installed pot behavior remain unqualified.
