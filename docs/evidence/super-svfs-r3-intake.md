@@ -126,3 +126,21 @@ feedback resistor changes the DC comparison by 1.9999 V.
 Channel B U6 remains absent from the BOM and is not assigned
 a grade or substitute. No actual installed U5 TL074PW
 or complete next-stage response is qualified.
+
+## Checkpoint 620: conditional channel A precision clamp and gain range
+
+[Diagnostic](../../scripts/check_super_svfs_control_boundary.py)
+and [receipt](../../database/source-revision-audits/super-svfs-control-boundary-620.json)
+retain the original visibly reviewed 100 kΩ inverter/transfer,
+30 kΩ control feedback, D6 and D8 clamp routes. Two
+currents into the virtual summing ports are explicitly forced
+from −60/0/+60 µA. D6/D8 states and a 0.65 V diagnostic drop
+are imposed, not an actual 1N4148WS model. Two identical
+control-port resistance alternatives per case are 2/5/10 kΩ.
+Translated TL074-family DC matches independent KCL in all
+27 cases (max 41.5 µV), but three 3.6 V control conditions
+are outside the manufacturer nominal −100…+20 dB interval
+(−109.09 dB extrapolation refused). Combined qualification
+24/27; doubling the original 30 kΩ changes the comparison
+by 1.8 V. Actual diode I–V, control input loading, V2164
+law/temperature and assembled filter remain unqualified.
