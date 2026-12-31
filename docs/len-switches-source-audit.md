@@ -165,3 +165,16 @@ components. Four mutations per source reject (changed net, removed
 component, pinless contact, removed exclusion); volatile path/date
 only accepted. Default strict refusal, source certification false,
 original board DRC/parity and physical limits unchanged.
+
+## Checkpoint 387
+
+Opt-in original board pad metadata comparison, requiring the exact
+reviewed hierarchy fingerprint and original board SHA-256, with default
+path unchanged. Switches 326 numbered PCB pads match all 326 schematic
+contacts with zero differing net labels, values or partitions; four
+pinless non-plated mounting positions still appear as unexplained in
+the ordinary comparator, so declared-facts match remains false.
+Four original NPTH and four padless graphic footprints are retained.
+Filter2 opt-in advances to the actual next refusal: anonymous electrical
+board pad. Any changed board byte refuses. Original DRC and actual
+copper continuity, physical source and DSP qualification remain open.

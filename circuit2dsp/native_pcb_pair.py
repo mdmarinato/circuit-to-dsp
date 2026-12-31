@@ -8,7 +8,7 @@ from collections import defaultdict
 
 from circuit2dsp.native_hierarchy_source import _parse_native, _literal
 from circuit2vult.kicad import parse_kicad_xml, inspect_kicad_xml, KiCadHierarchyRequired
-from circuit2vult.kicad_hierarchy import inspect_hierarchy
+from circuit2vult.kicad_hierarchy import inspect_hierarchy, inspect_pinned_reviewed_hierarchy
 
 
 def _children(node, key):
@@ -90,6 +90,30 @@ def compare_schematic_pcb(xml, pcb):
         topology=inspect_hierarchy(xml)
         s={"components":topology["components"],"nets":topology["net_count"],
            "pin_contacts":topology["pin_contacts"]}
+    return _compare_validated_schematic_pcb(xml, pcb, s)
+
+
+_PINNED_REVIEWED_BOARD_SHA256 = {
+    "Switches":"719cd065ff49e7f107bd2eb5a228b65ba0fe109c529f828552d5c1807dca227e",
+    "Filter2":"a775265940bd0e2a0083b8d8ea1b74e9a511da3339dbc87fb060139a6a501cf7",
+}
+
+
+def compare_pinned_reviewed_schematic_pcb(xml, pcb):
+    """Exact opt-in declared pad diagnostic, no copper/certification waiver."""
+    topology, coverage = inspect_pinned_reviewed_hierarchy(xml)
+    name = coverage["reviewed_source"]
+    if sha256(pcb).hexdigest() != _PINNED_REVIEWED_BOARD_SHA256[name]:
+        raise ValueError("Not the exact pinned reviewed board.")
+    s={"components":topology["components"],"nets":topology["net_count"],"pin_contacts":topology["pin_contacts"]}
+    result = _compare_validated_schematic_pcb(xml, pcb, s)
+    result.update(scope="exact_pinned_reviewed_schematic_xml_vs_board_declared_pad_nets_only",
+                  reviewed_source=name, normalized_export_sha256=coverage["normalized_export_sha256"],
+                  default_gate_unchanged=True)
+    return result
+
+
+def _compare_validated_schematic_pcb(xml, pcb, s):
     b=pcb_inventory(pcb); root=parse_kicad_xml(xml)
     parts={c.get("ref"):c for c in root.findall("components/comp")}
     source_contacts={(pin.get("ref"),pin.get("pin")):net.get("name")
