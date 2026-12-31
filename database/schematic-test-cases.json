@@ -696,14 +696,15 @@
         }
       ],
       "application": "Whole-source circuit candidate with two buffered 1:3 channels, normalization, indicators and power.",
-      "observed": "Original KiCad schematic and same-revision PCB: all 124 numbered pad contacts and 31 electrical footprint values match exact XML declarations. A1 cable explicitly excluded; four padless board graphics separate. Mutated J6.T net and footprint value detected. Logical source assignment evidence only, no DSP or copper continuity. Original project DRC recorded 13 unconnected items on exactly the 13 shared connector net labels; actual connector mating remains unverified.",
+      "observed": "Original KiCad schematic and same-revision PCB: all 124 numbered pad contacts and 31 electrical footprint values match exact XML declarations. A1 cable explicitly excluded; four padless board graphics separate. Mutated J6.T net and footprint value detected. Logical source assignment evidence only, no DSP or copper continuity. Original project DRC recorded 13 unconnected items on exactly the 13 shared connector net labels; actual connector mating remains unverified. Manufacturer TL074 single-amplifier PSpice macro refused on ngspice POLY support. Separately translated exact linear POLY diagnostic measured six remote-sense followers, four masks and 144 AC output values each at ±15 and ±12 V; maximum gain deviation 0.000279 dB, phase deviation 0.346448 degrees. LED paths, package and physical fidelity unqualified.",
       "next_gate": "Independent whole-module TL074/LED/power/source-load model including connector mating and jack states; physical continuity and reference captures.",
       "reuse": "Len Popp CC BY 4.0, pinned project README; no native CAD or artwork redistributed.",
       "repo_evidence": [
         "database/source-revision-audits/len-buff-mult-188.json",
         "docs/native-pcb-source-pair.md",
         "tests/test_native_pcb_pair.py",
-        "database/source-revision-audits/len-board-drc-189.json"
+        "database/source-revision-audits/len-board-drc-189.json",
+        "database/source-revision-audits/len-buff-mult-tl074-190.json"
       ]
     }
   ]

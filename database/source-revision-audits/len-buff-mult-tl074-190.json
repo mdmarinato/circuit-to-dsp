@@ -1,0 +1,67 @@
+{
+  "scope": "vendor_single_channel_TL074_six_signal_feedback_paths_only",
+  "source_sha256": "4e309f8501609a8219da2a83215dc03c802bcfd03a97712a8ae7f278aebadd9a",
+  "manufacturer_model_sha256": "a5f384a32ed660490d7ad57b82ddad836dfcf3b462d9dd8987e8fd4de603b1f3",
+  "tested_loads_ohm": [
+    10000,
+    47000,
+    100000,
+    22000,
+    68000,
+    150000
+  ],
+  "external_source_resistance_ohm": 1000,
+  "frequencies_hz": [
+    20,
+    1000,
+    20000
+  ],
+  "jack_masks": 4,
+  "rails_v": {
+    "12": {
+      "output_AC_values": 144,
+      "max_abs_gain_deviation_db": 0.00027849832032037603,
+      "max_abs_phase_deviation_deg": 0.3464476045017223,
+      "max_abs_idle_output_V_per_unit_AC": 0.0
+    },
+    "15": {
+      "output_AC_values": 144,
+      "max_abs_gain_deviation_db": 0.000278498320306875,
+      "max_abs_phase_deviation_deg": 0.34644760449397227,
+      "max_abs_idle_output_V_per_unit_AC": 0.0
+    }
+  },
+  "excluded": [
+    "two LED feedback indicator paths",
+    "package coupling",
+    "connector/cable parasitics",
+    "physical hardware"
+  ],
+  "physical_fidelity": "not_run",
+  "DSP_qualified": false,
+  "source_counts": {
+    "components": 32,
+    "nets": 27,
+    "pin_contacts": 124
+  },
+  "variant": "explicit_linear_POLY_translation",
+  "model_source": {
+    "official_product": "https://www.ti.com/product/TL074",
+    "archive": "https://www.ti.com/lit/zip/SLOJ068",
+    "archive_sha256": "c20622bd9f4eb6e5fd2277ecab9810b7979574e194b10393807db964369960ef",
+    "entry": "TL074.301",
+    "header_nominal_supply_v": 15,
+    "use": "Local consultation only; no manufacturer model redistributed."
+  },
+  "original_model_observed": {
+    "status": "refused",
+    "engine": "ngspice-44.2 shared library",
+    "diagnostic": "MIF-ERROR - unable to find definition of model a$poly$e.xu1.egnd",
+    "translation_verified_against_unmodified_model": false
+  },
+  "translation": {
+    "terminal_DOS_EOF_removed_after_hash_check": true,
+    "linear_POLY_statements_translated": 2,
+    "no_fit_or_new_coefficients": true
+  }
+}

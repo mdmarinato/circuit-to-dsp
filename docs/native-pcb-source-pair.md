@@ -72,3 +72,44 @@ physical certificate is inferred.
 The local `scripts/check_native_board_drc.py` entry point requires a
 three-file SHA-256 manifest, snapshots only those bytes, selects all
 severities and schematic parity, and keeps the nonzero violation result.
+
+## Manufacturer TL074 signal-branch diagnostic
+
+The [official TL074 product page](https://www.ti.com/product/TL074)
+links [SLOJ068](https://www.ti.com/lit/zip/SLOJ068), whose single TL074.301
+entry is a five-terminal **single-amplifier** PSpice macromodel specifying
+nominal ±15 V. The original Buffered Multiple supplies ±12 V and uses
+six remote-sense followers with 270 Ω series output resistors; each
+feedback connection senses the actual output node, not the internal
+amplifier output. The source graph and normalized jack contacts were
+checked against the exact native schematic before simulation.
+
+The unmodified original macro refused on this installed ngspice 44.2
+shared library with the diagnostic `MIF-ERROR - unable to find definition
+of model a$poly$e.xu1.egnd`. That refusal is retained. A **separate**
+diagnostic translates only its two linear POLY statements to algebraic
+behavioral sources with the same stated coefficients and direction; the
+exact terminal DOS EOF marker and CR transport are removed after hash
+verification. No fitted parameters or new device values were added.
+The translated result has not been cross-qualified against an engine
+running the original macro.
+
+With six independent macro instances, four explicit jack states, two
+AC basis sources, 20/1000/20000 Hz, and explicit external source and
+unequal load resistances, 144 follower output observations were obtained
+at each of ±15 and ±12 V. Relative to the modeled input, the largest
+gain deviation is 0.000279 dB and phase deviation 0.346448 degrees.
+The ±12 result is an exploratory extrapolation of the manufacturer's
+nominal ±15 model, not a vendor characterization. The two LED-feedback
+arms, coupling within the shared physical TL074 packages, non-ideal
+supply network, mating connector and cable parasitics are not simulated.
+No DSP or hardware equivalence is qualified. See the
+[exact model identity and diagnostic receipt](../database/source-revision-audits/len-buff-mult-tl074-190.json).
+
+Reproduce the separate local diagnostic with the exact source and model
+archive entry; the manufacturer model is not redistributed:
+
+```sh
+python scripts/check_len_buff_mult_tl074.py --schematic /path/to/Buff-Mult.kicad_sch \
+  --model /path/to/TL074.301 --translate-linear-poly
+```
