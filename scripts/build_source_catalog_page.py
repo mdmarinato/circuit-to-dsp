@@ -12,6 +12,13 @@ LABELS={"known_profile":"Known scoped profile","observed_review":"Observed, revi
         "observed_blocked":"Observed, blocked","observed_dc":"Observed DC","observed_measurement":"Observed measurement","planned":"Planned"}
 ORDER=("known_profile","observed_review","observed_blocked","observed_dc","observed_measurement","planned")
 REPO="https://github.com/mdmarinato/circuit-to-dsp/blob/main/"
+# Explicit reviewed page mapping only; registry state alone never enables
+# playback or creates a link to a DSP export.
+SCOPED_PAGES={
+    "len-popp-precision-adder":("scoped-adder.html","Open fixed Adder signal reference"),
+    "len-popp-dual-attenuverter":("scoped-attenuverter.html","Open fixed Attenuverter signal reference"),
+    "len-popp-bus-driver":("scoped-bus-driver.html","Open fixed Bus Driver signal reference"),
+}
 def render(registry,catalog,root=ROOT):
     src={v["id"]:v for v in registry["sources"]}
     if len(src)!=len(registry["sources"]):raise ValueError("Duplicate registered source.")
@@ -46,6 +53,11 @@ def render(registry,catalog,root=ROOT):
             html.append(f'<p><strong>Registered source:</strong> {escape(src[c["source_id"]]["title"])}</p>')
             for field,label in (("application","Scope"),("observed","Observed evidence"),("next_gate","Remaining gate"),("reuse","Reuse")):
                 html.append(f'<p><strong>{label}:</strong> {escape(c[field])}</p>')
+            if c["id"] in SCOPED_PAGES:
+                page,label=SCOPED_PAGES[c["id"]]
+                if c["state"]!="observed_review" or not (root/"web"/page).is_file():
+                    raise ValueError("Explicit scoped signal page mapping no longer matches the reviewed record.")
+                html.append(f'<p><a class="scoped-reference" href="{page}">{escape(label)}</a> · bounded opt-in numerical reference, not complete hardware.</p>')
             html.append('<h3>Original source references</h3><ul>')
             for a in c["assets"]:
                 url=a["url"];parsed=urlsplit(url)
