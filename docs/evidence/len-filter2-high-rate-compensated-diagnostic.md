@@ -92,3 +92,20 @@ and generated Vult core identities are unchanged. This is
 stronger than spectral equality on these particular inputs,
 not a proof for all inputs/controls/hardware or a callback
 deadline qualification.
+
+## Checkpoint 608: controlled paired phase-major throughput
+
+[Diagnostic](../../scripts/check_len_filter2_phase_major_benchmark.py)
+and [receipt](../../database/source-revision-audits/len-filter2-phase-major-benchmark-608.json)
+compare original and phase-major hosts on the same 3.1 s
+full synthetic workload with identical exact historical
+spectral bytes checked on every run. Compile time excluded;
+five paired runs alternate order on one Linux x86-64 machine.
+Median wall seconds original→candidate: LP 0.60668→0.59394,
+BP 1.28962→1.18185, HP 2.55470→2.41869. Speedups 1.0214×,
+1.0912×, 1.0562× respectively. **All three refuse the
+preregistered 1.10× improvement target**, despite modest
+observed gains. HP observed 1.2817× audio-duration throughput,
+not an audio callback or multi-instance guarantee. Preserve
+the exact-bit verified diagnostic; do not promote it to a
+realtime/default implementation.
