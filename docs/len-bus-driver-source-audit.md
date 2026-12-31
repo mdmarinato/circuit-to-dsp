@@ -38,3 +38,9 @@ Four separate internal buffer fits with both inputs patched, split by rail, fixe
 Frozen both 0/1 and 1/2 fit orders; 64 actual translated-reference basis cases covering all four input masks, switch positions, both rails and both source impedances, eight new disjoint frequencies. 3,072 actual AC observations; each order passes all 80 active and 304 idle port verdicts without refit. 0/1 max 0.000427 dB / 0.0000312 degrees, 1/2 max 1.74e-14 dB / 1.96e-14 degrees. Keep internal bus-buffer outputs distinct from external bus terminals; an open external bus has only the defined bench load. Analog reference fit only, not a compiled or physical circuit.
 
 [Frozen all-mask holdout receipt](../database/source-revision-audits/len-bus-driver-holdout-249.json).
+
+## Checkpoint 250
+
+Actual joint Vult JS/native four separate states and two bus terminal observations, 64 compiled configurations (32 each at 48 and 384 kHz). 4,096-sample impulses; exact closed-bus alias/open loaded-zero observations. Each implementation at 48 kHz passes 2,528/2,688 nominal observations, retains 160 refusals; 2,304 mapped in-range pass and 384 above 40 kHz are expressly refused. At 384 kHz all 2,688 nominal and 2,688 mapped observations pass per implementation (max nominal phase 0.003126 degrees). Max JS/native impulse difference 5.32e-6 V, final 64-sample residual 1.51e-10 V; no bit identity or infinite-tail inference. This is internal-rate discrete signal only; actual causal oversampling and hardware remain separate.
+
+[Compiled discrete receipt](../database/source-revision-audits/len-bus-driver-discrete-250.json).
