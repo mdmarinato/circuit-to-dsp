@@ -56,3 +56,9 @@ Actual original pinned TL074 macro parser refusal (undefined POLY, circuit not p
 Disjoint normalized proper rational fits of the actual translated finite open-detector outputs, using both input groups explicitly patched. 48 cases, 2,208 AC observations, 13 training and 10 independent holdout frequencies. Measured 72 active paths: 48 direct, 12 normal forward and 12 normal reverse; 24 idle pass. Training magnitude normalization preserves small reverse paths. Stable holdout counts by order: 0/1 0/72; 1/2 48/72 (direct); 2/3 60/72 (direct/forward); 3/4 all 72/72 including reverse (max 6.79e-11 dB / 1.49e-9 degrees); 4/5 20/72; 5/6 0/72. Keep all higher-order rank/unstable and holdout failures; no refit or original full-device claim.
 
 [Disjoint finite fit receipt](../database/source-revision-audits/len-mixer2-signal-fit-265.json).
+
+## Checkpoint 266
+
+Frozen complete stable order 3/4 two-output transfer population, no refit; 768 actual translated-vendor selected fixed jack/source states over eight new frequencies disjoint from both fit grids, 12,288 AC observations. Every 576 active and 960 idle output verdict passes (max 0.000172 dB / 0.00682 degrees; idle observed zero). Explicit finite reverse normal path retained and isolated when patched. This is finite signal scope for 16 of 64 input masks only; detector remains explicitly open, no native/physical certification.
+
+[Frozen selected-mask finite holdout](../database/source-revision-audits/len-mixer2-fit-holdout-266.json).
