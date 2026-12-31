@@ -136,3 +136,28 @@ with debug-path-dependent ELF hashes kept separate. Sections:
 SRAM). The exact first ELF is preserved locally for emulation;
 no binary is redistributed. This confirms compilation, not actual
 AVR execution, timing, SPI electrical behavior, or physical fidelity.
+
+## Actual AVR three-word SPI and timing capture (checkpoint 569)
+
+[Harness](../../scripts/len_digilfo_avr_probe.c),
+[diagnostic](../../scripts/check_len_digilfo_avr_frames.py) and
+[receipt](../../database/source-revision-audits/len-digilfo-avr-frames-569.json)
+execute the exact CP568 ELF in the previously verified simavr
+revision/library, not a reconstructed oscillator. Three 16 MHz,
+5 V emulator scenarios independently drive ADC and waveform/range
+pins: low-range zero CV sine; maximum CV with alternate waveform
+switch; maximum CV sine. Two repetitions per test reproduce the
+raw traces exactly. All 7473 completed ISR frames contain the
+original **DAC1 A → DAC1 B → DAC2 A**, six bytes rising within
+the correct inhibited LDAC/CS port selection and one output
+latch per frame. Both observed modes run (1464 alternate frames,
+6009 sine frames). Timer1 compare cadence is independently
+measured at nominal 800 cycles; pending-to-ISR latency spans
+0–113 cycles. ISR durations are 635 cycles for sine, 459 for
+alternate, all less than the nominal 800-cycle period in these
+observations. Latch intervals vary (629–911 cycles overall),
+not falsely treated as uniform physical DAC updates. Wrong
+chip select and wrong CTC compare mutations are refused.
+The actual independent numerical waveform/word oracle remains a
+separate next gate, as do electrical SPI edges, analog DAC,
+source board and physical fidelity.
