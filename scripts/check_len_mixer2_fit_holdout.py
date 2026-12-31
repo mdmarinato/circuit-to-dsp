@@ -29,10 +29,12 @@ def predict(fits,rail,mask,q,patched,drv,port):
     return evaluate(fits[key],FREQS) if mask[drv] and key in fits else np.zeros(len(FREQS),complex)
 
 
-def measure(directory,model_path):
+def measure(directory,model_path,*,patterns=PATTERNS):
+    if not patterns or any(len(v)!=6 or any(type(x) is not bool for x in v) for v in patterns) or len(set(patterns))!=len(patterns):
+        raise ValueError("Require unique exact boolean mask population.")
     if source_review(directory)["coverage"]["observed_contact_count"]!=226:raise ValueError("Source ledger differs.")
     model=translate_linear_poly(model_bytes(model_path,TL074_SHA));fits=qualified_fits()
-    cases=list(itertools.product((12,15),PATTERNS,(False,True),FRACTIONS,range(6)))
+    cases=list(itertools.product((12,15),patterns,(False,True),FRACTIONS,range(6)))
     actual=ac_responses({str(i):vendor_deck(model,mask,patched,q,driver,rail)
                          for i,(rail,mask,patched,q,driver) in enumerate(cases)},FREQS,probes=PORTS)
     rows=[]
@@ -51,7 +53,7 @@ def measure(directory,model_path):
             else:row.update(pass_holdout=False,reason="Near-zero expected or actual active path.")
             rows.append(row)
     return {"scope":"frozen_open_detector_mixer2_finite_3_4_selected_mask_holdout","frequency_hz":FREQS,
-            "fit_order":ORDER,"limits_db_deg":LIMITS,"idle_limit_v":IDLE_LIMIT,"input_masks":PATTERNS,
+            "fit_order":ORDER,"limits_db_deg":LIMITS,"idle_limit_v":IDLE_LIMIT,"input_masks":patterns,
             "basis_cases":len(cases),"AC_output_observations":len(cases)*len(FREQS)*len(PORTS),
             "results":rows,"refitted":False,"all_input_masks_tested":False,"actual_detector_qualified":False,
             "whole_circuit_DSP_qualified":False,"actual_vendor_model_qualified":False,"physical_fidelity":"not_run"}

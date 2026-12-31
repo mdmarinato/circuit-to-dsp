@@ -62,3 +62,9 @@ Disjoint normalized proper rational fits of the actual translated finite open-de
 Frozen complete stable order 3/4 two-output transfer population, no refit; 768 actual translated-vendor selected fixed jack/source states over eight new frequencies disjoint from both fit grids, 12,288 AC observations. Every 576 active and 960 idle output verdict passes (max 0.000172 dB / 0.00682 degrees; idle observed zero). Explicit finite reverse normal path retained and isolated when patched. This is finite signal scope for 16 of 64 input masks only; detector remains explicitly open, no native/physical certification.
 
 [Frozen selected-mask finite holdout](../database/source-revision-audits/len-mixer2-fit-holdout-266.json).
+
+## Checkpoint 267
+
+Frozen complete 3/4 finite output fit replay of the complementary 48 fixed input masks, no refit. Actual 2,304 translated-vendor cases, 36,864 AC observations, all 1,728 active and 2,880 idle output verdicts pass (max 0.000165 dB / 0.00656 degrees). Combined with CP266, all 64 fixed input masks, 3,072 cases and 49,152 actual observations at the independent holdout frequencies. Still explicit open detector, no compiled or physical qualification.
+
+[Frozen complementary finite masks receipt](../database/source-revision-audits/len-mixer2-fit-all-masks-267.json).
