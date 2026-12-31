@@ -232,3 +232,19 @@ outputs, leaving 136 original-limit refusals: four at 20 kHz,
 and 5.766°. No threshold changes, no claim of exact package or
 real matched-gang performance, actual wet/dry source impedance,
 whole effect or physical fidelity.
+
+## Conditional passive ABE control network (checkpoint 560)
+
+[Diagnostic](../../scripts/check_len_fx_controls.py) and
+[receipt](../../database/source-revision-audits/len-fx-controls-560.json)
+retain original SW1 selecting R1 4.7 kΩ or R2 47 kΩ with R3
+47 kΩ to GND, and the three independent 100 kΩ control pots.
+Force a declared VPOT stimulus (1 or 3 V), independent 100 kΩ,
+1 MΩ or 10 MΩ control loads and four sets of electrical resistance
+fractions, not a claimed ABE reference voltage, actual input
+impedance or shaft angle. Across 48 cases, all 240 native
+node-voltage/supply-current observations agree with independent KCL
+within 10⁻⁹ (maximum 6.67×10⁻¹⁶); wrongly replacing R1 by 47 kΩ
+changes one case by 1.40094. No mode threshold, program identity,
+switch transition, VPOT output impedance or physical behavior is
+inferred.
