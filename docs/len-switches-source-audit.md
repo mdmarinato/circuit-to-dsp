@@ -55,3 +55,13 @@ maximum 1.15e-16 V. Both wrong R and wrong C controls refused.
 The 24 ms isolated time constant is not an observed mute time,
 gate load, actual PNP collector, JFET transfer or click-free switching.
 Exact semiconductor and logic model qualification still required.
+
+## Checkpoint 377
+
+All 16 fixed jack populations, four explicit source-driver choices,
+two source impedances and three AC frequencies: 128 actual ngspice
+passive input-load cases, 1,536/1,536 complex node observations agree
+with independent normal-group parallel resistance equations, maximum
+1.12e-16 V. Wrong channel-3 normal to ground rejected (0.961538 V
+error). No actual jack switching/contact resistance, opamp input load,
+JFET model, control circuit, DSP or hardware qualification.
