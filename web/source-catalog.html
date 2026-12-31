@@ -1454,8 +1454,8 @@
 <details id="case-ss-scanner-r2" data-state="observed_blocked" data-source="super-synthesis"><summary>SCANNER revision 2 (four-channel CV scanner)</summary>
 <p><strong>Registered source:</strong> Super Synthesis Eurorack</p>
 <p><strong>Scope:</strong> Four-way crossfader CV control, not an actual audio VCA.</p>
-<p><strong>Observed evidence:</strong> Nine exact author assets at pinned revision, CC0 explicit in both README files. Native DipTrace schematic intake/convert 415; two-page vector PDF review needs_review on both pages, graph/convert 422. Full authoritative pin/net export not available.</p>
-<p><strong>Remaining gate:</strong> Review PDF hierarchy and manufacturing BOM/placement without inferring missing contacts; obtain authoritative native pin/net export and physical evidence before whole-circuit DSP.</p>
+<p><strong>Observed evidence:</strong> Nine exact author assets at pinned revision, CC0 explicit in both README files. Native DipTrace schematic intake/convert 415; two-page vector PDF review needs_review on both pages, graph/convert 422. Full authoritative pin/net export not available. All 98 BOM/placement identities match, 86 bottom/12 top within the board outline. Manual PDF review: 26 root and 18 per instance, 261 visible numbered contacts including explicit NC; five even J2 pins not shown, physical channel suffix mapping unknown. R1 crossfades two summing inputs; R24 goes to J4 normal, not tip. Conditional translated TL072 family DC 60/81 with 21 overdrive refusals; offset ladder 18/18 (144 observations); conditional translated TL074 A/C 24/48 with 24 overdrive refusals. No actual diode or grade model, no hardware/DSP promotion.</p>
+<p><strong>Remaining gate:</strong> Obtain native DipTrace authoritative pin/net export including unshown pins and physical instance mapping, actual diode and op-amp grade data, verify jack contacts, routed continuity, complete CV cascade, and physical measurements before playable DSP.</p>
 <p><strong>Reuse:</strong> Author project CC0 at pinned revision; third-party model/datasheet rights separate.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/README.md" rel="noopener noreferrer" target="_blank">project_page · Original ROOT-README.md</a>
@@ -1489,6 +1489,11 @@
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/super-scanner-r2-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/super-scanner-r2-intake.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-intake-592.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-intake-592.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-manufacturing-593.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-manufacturing-593.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-visual-ledger-594.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-visual-ledger-594.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-cv-dc-595.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-cv-dc-595.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-offsets-596.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-offsets-596.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-channel-597.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-channel-597.json</a></li>
 </ul>
 </details>
 </section>

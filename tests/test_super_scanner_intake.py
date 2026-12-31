@@ -26,3 +26,14 @@ class SuperScannerIntakeTest(TestCase):
         self.assertEqual(len(c["assets"]),9)
         self.assertEqual({a["sha256"]for a in c["assets"]},set(HASHES.values()))
         self.assertNotIn('class="scoped-reference"',(ROOT/"web/source-catalog.html").read_text().split('id="case-ss-scanner-r2"',1)[1].split("</details>",1)[0])
+        names=("super-scanner-manufacturing-593.json","super-scanner-visual-ledger-594.json","super-scanner-cv-dc-595.json","super-scanner-offsets-596.json","super-scanner-channel-597.json")
+        card=(ROOT/"web/source-catalog.html").read_text().split('id="case-ss-scanner-r2"',1)[1].split("</details>",1)[0]
+        for name in names:
+            self.assertIn("database/source-revision-audits/"+name,c["repo_evidence"])
+            self.assertIn(name,card)
+            receipt=json.loads((ROOT/"database/source-revision-audits"/name).read_text())
+            self.assertFalse(receipt["whole_circuit_DSP_qualified"])
+            self.assertEqual(receipt["physical_fidelity"],"not_run")
+        self.assertIn("R24",c["observed"])
+        self.assertIn("24",c["observed"])
+        self.assertIn("physical",c["next_gate"])
