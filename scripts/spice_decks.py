@@ -1,20 +1,39 @@
 """Generate reproducible SPICE decks for the circuit2vult comparison benches."""
 
 import argparse
+import json
 import math
+import subprocess
 from pathlib import Path
 import sys
-import tempfile
 
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from circuit2dsp.spice_runtime import load_spice
+from circuit2dsp.circuit_graph import is_spice_end_record, normalize_record_text
+
+
+def reference_statements(netlist):
+    """Validate the authored benchmark envelope before discarding its delimiters."""
+    error = "Use one complete .netlist/.end reference deck."
+    if not isinstance(netlist, str):
+        raise ValueError(error)
+    rows = normalize_record_text(netlist).strip().splitlines()
+    if (len(rows) < 3 or rows[0].strip().lower() != ".netlist"
+            or rows[-1].strip().lower() != ".end"):
+        raise ValueError(error)
+    statements = [row for row in rows[1:-1] if row.strip()]
+    if (not any(not row.lstrip().startswith("*") for row in statements)
+            or any(is_spice_end_record(row) or row.split(None, 1)[0].lower() == ".netlist"
+                   for row in statements)):
+        raise ValueError(error)
+    return statements
 
 
 def ac_deck(netlist, title="Linear test circuit", sweep=False, *, opamp=None):
     """Wrap a workbench netlist with the unity AC stimulus used in verification."""
     lines = [title, "VIN in 0 AC 1"]
-    for statement in netlist.splitlines()[1:-1]:
+    for statement in reference_statements(netlist):
         name, *pins = statement.split()
         # In SPICE, VR would be a voltage source. Use the nominal rheostat value.
         if name.upper().startswith("VR"):
@@ -31,45 +50,58 @@ def ac_deck(netlist, title="Linear test circuit", sweep=False, *, opamp=None):
     return "\n".join([*lines, ".end", ""])
 
 
-def ac_responses(variants, frequencies, *, probes=None, opamp=None):
-    """Return OUT by default or all requested node voltages from the same AC solve."""
+def ac_responses(variants, frequencies, *, probes=None, opamp=None, current_probes=(), voltage_current_probes=()):
+    """Return OUT by default, or node voltages then explicit inductor currents.
+
+    Explicit current probes are positive from the first inductor terminal
+    to the second, as reported by ngspice. No arbitrary vector expressions
+    are accepted. Explicit independent V / controlled E current probes
+    are separate from the inductor list, with the same positive-terminal
+    orientation. The existing voltage-only interface is unchanged.
+    """
     nodes = ("out",) if probes is None else tuple(probes)
-    if not nodes or any(not n.isascii() or not n.isalnum() for n in nodes):
-        raise ValueError("Use simple internal AC node names.")
-    vectors = " ".join(f"v({node})" for node in nodes)
-    spice = load_spice()
-    spice.ngSpice_Init(*([None] * 7))
-
-    def command(text):
-        if spice.ngSpice_Command(text.encode()):
-            raise RuntimeError(f"ngspice command failed: {text}")
-
-    # ngspice keeps wrdata settings across repeated ngSpice_Init calls.
-    command("unset wr_singlescale")
-    responses = {}
-    with tempfile.TemporaryDirectory() as tmp:
-        circuit = Path(tmp) / "branch.cir"
-        result = Path(tmp) / "response.txt"
-        for name, netlist in variants.items():
-            circuit.write_text(ac_deck(netlist, opamp=opamp))
-            command(f"source {circuit}")
-            readings = []
-            for frequency in frequencies:
-                command(f"ac lin 1 {frequency:.12g} {frequency:.12g}")
-                result.unlink(missing_ok=True)
-                command(f"wrdata {result} {vectors}")
-                # wrdata writes a frequency, real and imaginary column per node.
-                fields = list(map(float, result.read_text().split()))
-                if len(fields) != 3 * len(nodes):
-                    raise ValueError("Incomplete ngspice response.")
-                values = []
-                for offset in range(0, len(fields), 3):
-                    actual, real, imag = fields[offset:offset + 3]
-                    if not math.isclose(actual, frequency, rel_tol=1e-8):
-                        raise ValueError("ngspice returned an unexpected frequency")
-                    values.append(complex(real, imag))
-                readings.append(values[0] if probes is None else values)
-            responses[name] = readings
+    currents = tuple(current_probes)
+    voltage_currents=tuple(voltage_current_probes)
+    if (not nodes or any(type(n) is not str or not n.isascii() or not n.isalnum() for n in nodes)
+            or any(type(n) is not str or not n.isascii() or not n.isalnum() or not n.lower().startswith("l")
+                   for n in currents)
+            or any(type(n) is not str or not n.isascii() or not n.isalnum() or n[0].lower() not in ("v","e")
+                   for n in voltage_currents)
+            or len({n.casefold() for n in (*currents,*voltage_currents)})!=len(currents)+len(voltage_currents)):
+        raise ValueError("Use distinct simple AC node, inductor and explicit voltage-branch names.")
+    vector_names = [f"v({node})" for node in nodes] + [f"i({name})" for name in (*currents,*voltage_currents)]
+    # ngspice options can survive loading the next circuit in a shared
+    # library (e.g. CSHUNT). Run every reference deck in a fresh worker
+    # instead of trying to reset an incomplete list of global settings.
+    frequencies=[float(f) for f in frequencies]
+    if not frequencies or not all(math.isfinite(f) and f>0 for f in frequencies):
+        raise ValueError("AC frequencies must be finite and positive.")
+    responses={}
+    root=Path(__file__).resolve().parents[1]
+    for name,netlist in variants.items():
+        request={"deck":ac_deck(netlist,opamp=opamp),"frequencies":frequencies,"vectors":vector_names}
+        try:
+            result=subprocess.run([sys.executable,"-m","scripts.spice_ac_worker"],
+                                  input=json.dumps(request,allow_nan=False),text=True,capture_output=True,
+                                  cwd=root,check=True,timeout=120)
+        except subprocess.SubprocessError as exc:
+            raise ValueError("Isolated ngspice AC reference failed.") from exc
+        try:
+            raw=json.loads(result.stdout)
+            if type(raw) is not list or len(raw)!=len(frequencies):
+                raise ValueError("Incomplete isolated ngspice response.")
+            readings=[]
+            for row in raw:
+                if (type(row) is not list or len(row)!=len(vector_names)
+                        or any(type(pair) is not list or len(pair)!=2
+                               or any(type(v) not in (int,float) or not math.isfinite(v) for v in pair)
+                               for pair in row)):
+                    raise ValueError("Malformed isolated ngspice response.")
+                values=[complex(*pair) for pair in row]
+                readings.append(values[0] if probes is None and not currents and not voltage_currents else values)
+        except (ValueError,TypeError,OverflowError) as exc:
+            raise ValueError("Incomplete isolated ngspice response.") from exc
+        responses[name]=readings
     return responses
 
 
@@ -121,10 +153,8 @@ def diode_probes(netlist, stimulus, sample_rate, probes, *, sweep=True):
 
     probes = tuple(probes)
     if (not probes or len(set(probes)) != len(probes)
-            or any(not NODE.fullmatch(node) or node in {"0", "in"} for node in probes)):
+            or any(type(node) is not str or not NODE.fullmatch(node) or node in {"0", "in"} for node in probes)):
         raise ValueError("Use distinct internal probe names.")
-    expressions = " ".join(f"v({node})" for node in probes)
-
     stimulus = np.asarray(stimulus, dtype=float)
     if (stimulus.ndim != 1 or len(stimulus) < 2 or not np.isfinite(stimulus).all()
             or not np.isfinite(sample_rate) or sample_rate <= 0):
@@ -132,45 +162,43 @@ def diode_probes(netlist, stimulus, sample_rate, probes, *, sweep=True):
     if not sweep and stimulus[0] != 0:
         raise ValueError("Reactive comparisons must start at zero input.")
 
-    spice = load_spice()
-    spice.ngSpice_Init(*([None] * 7))
-
-    def command(text):
-        if spice.ngSpice_Command(text.encode()):
-            raise RuntimeError(f"ngspice command failed: {text}")
-
     times = np.arange(len(stimulus)) / sample_rate
-    step = 1 / sample_rate
     lines = ["Diode comparison", "VIN in 0 DC 0 PWL("]
     lines.extend(f"+ {t:.16g} {v:.16g}" for t, v in zip(times, stimulus))
-    lines.extend(["+ )", *netlist.splitlines()[1:-1], ".temp 27",
+    lines.extend(["+ )", *reference_statements(netlist), ".temp 27",
                   ".options tnom=27 reltol=1e-8 abstol=1e-14 vntol=1e-10"])
     lines.extend(f".model {model} D(IS={current} N={emission})"
                  for model, (current, emission) in MODELS.items())
-    with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "diodes.cir"
-        path.write_text("\n".join([*lines, ".end", ""]))
-        command(f"source {path}")
-        command("unset wr_singlescale")
-        command("set numdgt=16")
-
-        def measure(analysis, name):
-            output = Path(tmp) / name
-            command(analysis)
-            command(f"wrdata {output} v(in) {expressions}")
-            data = np.loadtxt(output)
-            if data.ndim != 2 or data.shape[1] != 2 + 2 * len(probes) or not np.isfinite(data).all():
-                raise ValueError("Incomplete ngspice trace.")
-            return data[:, 0], data[:, 1], {node: data[:, 3 + 2*i] for i, node in enumerate(probes)}
-
-        dc_in = dc_out = None
+    request={"deck":"\n".join([*lines,".end",""]),"stimulus":stimulus.tolist(),
+             "sample_rate":float(sample_rate),"probes":list(probes),"sweep":bool(sweep)}
+    root=Path(__file__).resolve().parents[1]
+    try:
+        result=subprocess.run([sys.executable,"-m","scripts.spice_transient_worker"],
+                              input=json.dumps(request,allow_nan=False),text=True,capture_output=True,
+                              cwd=root,check=True,timeout=180)
+    except subprocess.SubprocessError as exc:
+        raise ValueError("Isolated ngspice transient reference failed.") from exc
+    try:
+        raw=json.loads(result.stdout)
+        if type(raw) is not dict or raw.keys()!={"dc_in","dc_out","audio"}:
+            raise ValueError("Malformed isolated transient reference.")
+        def trace(x,length):
+            if (type(x) is not list or len(x)!=length
+                    or any(type(v) not in (int,float) or not math.isfinite(v) for v in x)):
+                raise ValueError("Incomplete isolated transient samples.")
+            return np.asarray(x,dtype=float)
+        def traces(x,length):
+            if type(x) is not dict or x.keys()!=set(probes):
+                raise ValueError("Incomplete isolated transient probe set.")
+            return {node:trace(x[node],length) for node in probes}
+        dc_in=dc_out=None
         if sweep:
-            _, dc_in, dc_out = measure("dc vin -1 1 0.01", "dc.txt")
-            if len(dc_in) != 201 or not np.allclose(dc_in, np.linspace(-1, 1, 201), atol=1e-9, rtol=0):
-                raise ValueError("Unexpected DC sweep.")
-        max_step = step / (4 if sweep else 32)
-        t, vin, vout = measure(f"tran {step:.16g} {times[-1]:.16g} 0 {max_step:.16g}", "audio.txt")
-        if (t[0] > 0 or t[-1] < times[-1] - 1e-12 or not np.all(np.diff(t) > 0)
-                or not np.allclose(np.interp(times, t, vin), stimulus, atol=1e-7, rtol=0)):
-            raise ValueError("Transient stimulus does not match the Vult samples.")
-    return dc_in, dc_out, {node: np.interp(times, t, y) for node, y in vout.items()}
+            dc_in=trace(raw["dc_in"],201)
+            dc_out=traces(raw["dc_out"],201)
+            if not np.allclose(dc_in,np.linspace(-1,1,201),atol=1e-9,rtol=0):
+                raise ValueError("Unexpected isolated DC sweep.")
+        elif raw["dc_in"] is not None or raw["dc_out"] is not None:
+            raise ValueError("Unexpected isolated DC data.")
+        return dc_in,dc_out,traces(raw["audio"],len(stimulus))
+    except (ValueError,TypeError,OverflowError) as exc:
+        raise ValueError("Incomplete isolated ngspice transient response.") from exc

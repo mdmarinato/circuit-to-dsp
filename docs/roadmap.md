@@ -12,6 +12,12 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
+The [consolidation and prioritized qualification gates](evidence/consolidation-2026-12-30.md)
+summarize the current evidence across graph recognition, explicit exports,
+software fidelity, Studio, host and release boundaries. The next product
+milestone is one complete, independently measured drawing-to-DSP
+workflow rather than promotion of any incomplete research population.
+
 The [Parts planner](stock.md) compares nominal values and quantities independently of circuit recognition. The next evaluation needs labeled photos of distinct parts under varied lighting, including unreadable controls. Record wrong suggestions and false positives separately from ambiguous results. A match does not establish physical equivalence.
 
 The [0.9.0 integration PR](https://github.com/mdmarinato/circuit2dsp/pull/84) starts at main `05c34fe` and collects [#78](https://github.com/mdmarinato/circuit2dsp/pull/78) through [#83](https://github.com/mdmarinato/circuit2dsp/pull/83). See the [release archive](../downloads/README.md) for packaged builds. Use the PR for commit history, verification and handoff.
@@ -28,6 +34,211 @@ The [0.9.0 integration PR](https://github.com/mdmarinato/circuit2dsp/pull/84) st
 | 6. Export | [Vult, C++17, reports](engine-study.md), [local VST3, CLAP and LADSPA](plugins.md), AudioWorklet playback | Verify portable WebAssembly and worklets, SPICE and KiCad round trips, Faust feasibility, embedded and standalone targets. Test individual DAWs, channels, state and automation. |
 | 7. Monotron | [Component and probe coverage](references.md#monotron-scope), control and supply evidence, feedback and delay approximations | Resolve power and control contacts, reconstruct VCO/LFO around F1/F2, sweep filter and feedback, characterize the PT2399 clock. Verify AUX and headphones with a calibrated physical unit. |
 | 8. Infrastructure | [Parallel audits](testing.md), [pinned deployment with rollback](deployment.md#update-an-existing-vps), [release archive](../downloads/README.md) | Keep heavy builds offline. Measure VPS memory, bound caches by size and invalidate by reference, model and tool versions. Run release checks, preserve checksums and leave a reproducible PR handoff for every advance. |
+
+### Experimental linear reference
+
+The [R/C/V/G MNA checkpoint](evidence/experimental-linear-mna-2026-12-30.md)
+fixes independent voltage-source constraints and verifies an authored
+differential transconductance fixture against closed-form and ngspice
+responses. This is an offline prototype check, not an OTA device model
+or a new supported automatic export profile. The [controlled-source
+checkpoint](evidence/experimental-mna-controlled-2026-12-30.md) adds
+independent current and differential voltage-controlled voltage stamps,
+with separate source-column and branch-current ordering checks. The
+[one-state kernel checkpoint](evidence/experimental-mna-kernel-2026-12-30.md)
+eliminates algebraic variables for a deliberately bounded topology and
+compares actual compiled Vult JavaScript and C++ with independent references.
+The [coupled two-state checkpoint](evidence/experimental-mna-two-state-2026-12-30.md)
+adds two independent grounded states, internal probe comparisons and a
+target-rounding stability gate; the capacitor-swap control demonstrates
+why checking only the output can miss an internal error. The
+[negative-feedback export cross-check](evidence/experimental-mna-feedback-export-2026-12-30.md)
+verifies the existing finite-amplifier CLI against an independent
+MNA realization for a follower and a loaded inverting stage.
+The [oriented floating-state checkpoint](evidence/experimental-mna-floating-states-2026-12-30.md)
+retains original capacitor branch voltages, detects redundant states
+and cross-checks two existing passive CLI profiles. An [opt-in
+offline cross-audit](evidence/experimental-mna-cross-audit-2026-12-30.md)
+checks bounded R/C text graphs, all internal and capacitor probes,
+and the existing checked product output without changing conversion. The
+[frozen example corpus](evidence/experimental-mna-example-corpus-2026-12-30.md)
+records all 17 source identities, four eligible cases and 13 explicit
+exclusions; it requires complete probe coverage before passing. An
+[opt-in checked CLI receipt](evidence/experimental-mna-cli-receipt-2026-12-30.md)
+now requires that audit before publication when explicitly requested,
+without replacing the existing export gate or changing the default source.
+An [experimental inductor-current reduction](evidence/experimental-mna-inductor-states-2026-12-30.md)
+retains oriented ideal L current states and cross-checks five existing
+RL/RLC examples. The opt-in gate remains R/C-only pending separate
+mixed-state corpus qualification. The [separate R/L/C offline audit](evidence/experimental-mna-rlc-audit-2026-12-30.md)
+checks directly measured native ngspice inductor-current probes on
+five examples; a current-only mutation fails despite a correct output.
+The [frozen inductive corpus](evidence/experimental-mna-rlc-corpus-2026-12-30.md)
+requires five eligible examples and all 18 probes, with separate A/V
+current units and original terminal orientation. The [explicit inductive CLI
+receipt](evidence/experimental-mna-rlc-cli-receipt-2026-12-30.md)
+adds a separate opt-in publication gate for those bounded R/L/C text
+graphs while retaining the original R/C and default export paths.
+The optional [native float32 corpus cross-audit](evidence/experimental-mna-native-corpus-2026-12-30.md)
+checks all 30 experimental probes and identifies two existing RLC
+product realizations that miss the stricter sample-level criterion;
+that qualification remains incomplete. The [series-RLC precision
+attribution](evidence/experimental-mna-second-order-precision-2026-12-30.md)
+reproduces the emitted native arithmetic, separates coefficient and
+operation rounding, and qualifies a separate MNA candidate without
+changing or weakening the default product. A [separate explicit candidate
+CLI export](evidence/experimental-mna-series-candidate-cli-2026-12-30.md)
+now requires both original and alternate product gates, waveform
+equivalence and the strict native cross-audit before publishing that
+series RLC MNA source. The [varied non-impulse qualification](evidence/experimental-mna-series-variant-qualification-2026-12-30.md)
+checks 15 value/order pairs with seeded noise and step input; two
+miss the stricter native waveform limit in the initial realization.
+[Balanced LC coordinates and an additional publication gate](evidence/experimental-mna-lc-balance-2026-12-30.md)
+resolve those two failures across the unchanged population/limits and
+require the non-impulse check for explicitly requested candidates.
+The [complex-frequency MNA witness](evidence/mna-frequency-witness-2026-12-30.md)
+records typed complex points and reconciles exact probe/source
+identities and existing pointwise limits before opt-in publication.
+The [MNA bundle verifier](evidence/mna-bundle-verifier-2026-12-30.md)
+reconciles the complete RC/RLC/candidate receipt and optional
+local remeasurement; it does not authenticate prior execution.
+A [bounded text preflight and full CLI population replay](evidence/mna-cli-boundary-corpus-2026-12-30.md)
+checks all 51 explicit profile/example selections and refuses
+nontext or oversized opted-in inputs before recognition.
+The [waveform peak-pair witnesses](evidence/mna-waveform-witness-2026-12-30.md)
+link the deterministic impulse and nonimpulse sample identities,
+reconcile recorded peak pairs and enforce the unchanged limits;
+full trace remeasurement remains a separate check.
+The [independent complex-probe conservation study](evidence/mna-conservation-2026-12-30.md)
+checks Kirchhoff and branch relations across all 12 prior eligible
+CLI selections and detects consistently flipped current/voltage
+points even when individual error summaries still match.
+The follow-up requires this graph coherence gate before opt-in
+publication and re-derives the recorded report during local receipt
+verification and optional remeasurement.
+The [exact ideal-feedback MNA constraint](evidence/experimental-mna-ideal-feedback-2026-12-30.md)
+adds a separate voltage-nullator/output-current abstraction and
+qualifies the nominal Sallen-Key example without changing CLI scope.
+The [varied ideal Sallen-Key study](evidence/experimental-mna-sallen-key-qualification-2026-12-30.md)
+finds one of five cases meets the full product/candidate native gate;
+four candidate non-impulse checks pass but the slow corner remains unqualified.
+The [compensated delta-state precision study](evidence/experimental-mna-sallen-compensated-2026-12-30.md)
+qualifies five independent candidates and all 25 non-impulse probes,
+while isolating the remaining original-product decimal coefficient
+error; original JS equivalence remains incomplete (4/5).
+An [independent observable-coordinate Sallen-Key recurrence](evidence/experimental-sallen-observable-2026-12-30.md)
+avoids that coefficient cancellation in a separate graph-derived
+source, but preserves the failed original-equivalence gate and
+leaves ordinary export unchanged.
+A [preregistered long-duration migration study](evidence/sallen-product-migration-2026-12-30.md)
+retains 18 value/order cases and three negative controls; near-Nyquist
+float32 failures leave the prospective migration at 15/18 without
+changing the ordinary export.
+The [signed complementary recurrence](evidence/sallen-signed-migration-2026-12-30.md)
+recovers all 18 prior cases but passes only 6/10 prospective
+holdouts, identifying the remaining high-Q native limitation.
+The [explicit signed correction CLI](evidence/sallen-signed-cli-2026-12-30.md)
+prevents unqualified publication per input, while retaining the
+ordinary source and every existing MNA gate.
+A [high-Q two-word comparison](evidence/sallen-two-word-2026-12-30.md)
+recovers the four signed falsifiers with different explicit
+forms, but neither form qualifies the full high-Q population;
+no alternative is silently substituted.
+The [ordered two-word follow-up](evidence/sallen-ordered-pair-2026-12-30.md)
+recovers all 15 previous failures with explicit binary operation boundaries:
+28/28 attempts pass the unchanged research gates. Existing CLI sources remain unchanged.
+A [new prospective ordered holdout](evidence/sallen-ordered-holdout-2026-12-30.md)
+adds 20/20 eligible passes and four original guarded attempts,
+including signed-transition and asymmetric-resistance cases.
+A [tail diagnostic](evidence/sallen-tail-diagnostic-2026-12-30.md)
+confirms the two extreme original refusals against independent long
+reference traces; the existing measurable-tail limit is preserved.
+A [research report verifier](evidence/sallen-ordered-study-receipt-2026-12-30.md)
+binds both ordered populations, sources, gates and controls; it does
+not replace the existing product receipt verifier.
+An [experimental voltage-branch current probe](evidence/experimental-mna-voltage-branch-current-2026-12-30.md)
+recovers independent and controlled algebraic branch currents
+with oriented metadata and direct ngspice comparison; a wider
+active-current native qualification remains incomplete.
+The [active-current conservation study](evidence/mna-active-conservation-2026-12-30.md)
+retains six authored fixtures, classifies the blocked algebraic
+case and separates native binary32 representability floors
+from arithmetic errors. No active CLI expansion.
+The [equilibrated active study](evidence/mna-equilibrated-active-2026-12-30.md)
+recovered the blocked inverting holdout with an explicit scaled solve
+and original-equation residual check: all 52 JS probes qualified,
+but only two of six cases passed every native criterion.
+The [active receipt verifier](evidence/mna-active-witness-2026-12-30.md)
+reconciles the same denominator and independently checks the nearest
+binary32 witnesses, keeping incomplete receipt evidence incomplete.
+The [two-word state candidate](evidence/mna-active-two-word-2026-12-30.md)
+improved native conservation to five of six cases, but recovered no
+individual native refusals; compiler expression ordering needs review.
+The separate [ordered pair candidate](evidence/mna-active-ordered-pair-2026-12-30.md)
+retains binary operation boundaries and recovers the three representable
+refusals: 47/52 native probes, all six conservation checks. Five scalar
+output floors remain too large; no active product scope expansion.
+A [nonimpulse full-MNA reference](evidence/mna-active-nonimpulse-2026-12-30.md)
+checks the same six cases on dyadic step and seeded noise: 52/52 JS and
+49/52 native probes pass; three raw voltage floors remain above the gate.
+The [ordered active receipt verifiers](evidence/mna-active-ordered-receipts-2026-12-30.md)
+reconcile the ordered impulse and nonimpulse witnesses with optional
+full remeasurement while preserving incomplete qualification. A [split-observation diagnostic](evidence/mna-active-split-observation-2026-12-30.md)
+reconstructs the two existing native observation words externally and
+qualifies 14/14 diagnostic observations, including the eight unchanged
+scalar refusals, without altering any scalar source or product gate.
+A [continuous amplitude-strata study](evidence/mna-active-amplitude-2026-12-30.md)
+measures 156 ordered observations: 52/52, 49/52 and 46/52 native
+at three levels, with all nine refusals at the scalar binary32 floor.
+The [ordered series RLC study](evidence/mna-ordered-series-2026-12-30.md)
+checks 45 mixed-unit observations across fifteen frozen cases:
+all pass and 44 ordered native maxima reach the scalar floor,
+with the weak-damping guard unchanged.
+A [prospective ordered RLC boundary study](evidence/mna-ordered-series-holdout-2026-12-30.md)
+retains 30 new observations; native improves from 16/30 to 24/30,
+but longer-lived states fail the unchanged nonimpulse terminal gate.
+A [series RLC research receipt verifier](evidence/mna-ordered-series-receipts-2026-12-30.md)
+reconstructs the independent impedance reference, source identities,
+mixed-unit witnesses and both fixed denominators without promoting refusals.
+A [longer RLC tail diagnostic](evidence/mna-ordered-series-tail-2026-12-30.md)
+reuses the four incomplete cases, preserving the original 4096-sample
+study while showing 12/12 ordered passes with appended silence.
+An [ordered two-capacitor RC study](evidence/mna-ordered-rc-2026-12-30.md)
+recovers two native impulse failures (30/30), with independent
+ngspice and all-node conservation; slower nonimpulse cases retain
+the unchanged terminal gate.
+A [longer passive RC terminal diagnostic](evidence/mna-ordered-rc-tail-2026-12-30.md)
+reproduces the original refused and complete controls, verifies all 80
+original trace prefixes, and measures 20/20 ordered JS/native passes
+with appended silence without promoting the shorter qualification.
+An [independent passive modal tail estimate](evidence/mna-passive-tail-envelope-2026-12-30.md)
+reconstructs the finite decay of 40 RC/RLC observations from the
+physical poles and first two zero-tail reference samples; the
+quiet-window estimates are diagnostic, not capture-gate changes.
+A [prospective modal holdout](evidence/mna-passive-tail-holdout-2026-12-30.md)
+measures 27 of 30 intended observations, retains the original
+weak-damping guard and explicitly flags 14 estimates beyond
+the finite observed reference capture.
+A [reference-only guarded RLC study](evidence/mna-guarded-rlc-reference-2026-12-30.md)
+checks the original CLI refusals and 6/6 physical-unit observations
+against a 524288-sample independent Decimal reference, without
+qualifying or exporting the guarded circuit.
+A [temporal graph conservation study](evidence/mna-time-conservation-2026-12-30.md)
+checks all paired trapezoidal branch relations across six passive RC/RLC
+fixtures, detects twelve polarity controls, and verifies all 90 recorded
+full sample traces without overriding individual tail refusals.
+An [active full-sample temporal conservation study](evidence/mna-active-time-conservation-2026-12-30.md)
+extends the separate diagnostic to E/O source relations and 52
+original scalar observations, retaining 49/52 native waveform
+qualification despite all six graph-coherence checks passing.
+The [signed correction bundle verifier](evidence/sallen-signed-receipt-integrity-2026-12-30.md)
+checks exact input/source/netlist and receipt identities, with an
+optional independent local software remeasurement; no authenticity
+or hardware validation is implied.
+A [separately selected two-word CLI correction](evidence/sallen-two-word-cli-2026-12-30.md)
+checks exact Q>1 per input, the requested form, and independent
+software gates before publishing; a distinct form-bound receipt
+prevents silent fallback or conflation with the signed option.
 
 ### Research-informed qualification
 

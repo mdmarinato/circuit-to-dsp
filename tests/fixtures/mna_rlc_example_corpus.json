@@ -1,0 +1,149 @@
+{
+  "schema": "circuit2dsp-mna-rlc-example-corpus-v1",
+  "base_commit": "6e2014d09fa07eef63090dbc773be15beaea3e7e",
+  "source_manifest_sha256": "5eeebdd19d95a7c07dfd5e6f90f834c8c4dbfbde2f0a636601a32747b15e54a8",
+  "cases": [
+    {
+      "name": "bridge_rc.cir",
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "diode_ac_coupled.cir",
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "diode_bridge_arm.cir",
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "diode_bridge_ladder.cir",
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "diode_clipper.cir",
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "diode_rc_clipper.cir",
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "diode_rc_ladder.cir",
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "loaded_rc.cir",
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "loaded_rl.cir",
+      "eligibility": "eligible",
+      "probes": [
+        "node:a",
+        "node:out",
+        "inductor:l1"
+      ],
+      "branch_pins": {
+        "inductor:l1": [
+          "a",
+          "out"
+        ]
+      }
+    },
+    {
+      "name": "parallel_resonator.cir",
+      "eligibility": "eligible",
+      "probes": [
+        "node:out",
+        "capacitor:c1",
+        "inductor:l1"
+      ],
+      "branch_pins": {
+        "capacitor:c1": [
+          "out",
+          "0"
+        ],
+        "inductor:l1": [
+          "out",
+          "0"
+        ]
+      }
+    },
+    {
+      "name": "rc_high_pass.cir",
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "rc_low_pass.cir",
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "sallen_key.cir",
+      "eligibility": "out_of_scope"
+    },
+    {
+      "name": "series_rlc.cir",
+      "eligibility": "eligible",
+      "probes": [
+        "node:a",
+        "node:out",
+        "capacitor:c1",
+        "inductor:l1"
+      ],
+      "branch_pins": {
+        "capacitor:c1": [
+          "out",
+          "0"
+        ],
+        "inductor:l1": [
+          "a",
+          "out"
+        ]
+      }
+    },
+    {
+      "name": "series_rlc_band_pass.cir",
+      "eligibility": "eligible",
+      "probes": [
+        "node:a",
+        "node:out",
+        "capacitor:c1",
+        "inductor:l1"
+      ],
+      "branch_pins": {
+        "capacitor:c1": [
+          "a",
+          "out"
+        ],
+        "inductor:l1": [
+          "in",
+          "a"
+        ]
+      }
+    },
+    {
+      "name": "series_rlc_high_pass.cir",
+      "eligibility": "eligible",
+      "probes": [
+        "node:a",
+        "node:out",
+        "capacitor:c1",
+        "inductor:l1"
+      ],
+      "branch_pins": {
+        "capacitor:c1": [
+          "a",
+          "out"
+        ],
+        "inductor:l1": [
+          "out",
+          "0"
+        ]
+      }
+    },
+    {
+      "name": "variable_rc.cir",
+      "eligibility": "out_of_scope"
+    }
+  ]
+}

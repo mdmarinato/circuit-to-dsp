@@ -167,6 +167,16 @@ class KiCadHierarchyRequired(ValueError):
     """A populated hierarchy must not reach single-sheet model projection."""
 
 
+def validate_net_codes(nets):
+    """Reject contradictory explicit net identities; permit older uncoded XML."""
+    codes = [net.get("code") for net in nets]
+    if not any(code is not None for code in codes):
+        return
+    if (any(code is None or not re.fullmatch(r"[1-9][0-9]{0,9}", code) for code in codes)
+            or len(set(codes)) != len(codes)):
+        raise ValueError("Missing, invalid or duplicate KiCad net code. Re-export the complete netlist.")
+
+
 def inspect_kicad_xml(data):
     """Count declared native contacts without inferring supported DSP models."""
     root = parse_kicad_xml(data)
@@ -190,6 +200,7 @@ def inspect_kicad_xml(data):
         )
     if len(sheets) != 1:
         raise KiCadHierarchyRequired("Expected a single-sheet KiCad XML netlist.")
+    validate_net_codes(root.findall("nets/net"))
     refs, names, pins = set(), set(), set()
     for part in root.findall("components/comp"):
         ref = part.get("ref", "")
@@ -356,13 +367,7 @@ def check_rheostat_symbol(part, ref, symbol, lib_pins, declarations):
         raise ValueError(f"{ref} requires stock passive numbered pin declarations 1, 2 and 3.")
     if len(declarations) != 1:
         raise ValueError(f"{ref} requires one stock potentiometer declaration.")
-    library = declarations[0]
-    for field in (*part.findall("fields/field"), *part.findall("property"),
-                  *library.findall("fields/field"), *library.findall("property")):
-        name = field.get("name", "")
-        value = " ".join((field.get("value") or field.text or "").split())
-        if name.lower().startswith(("sim.", "spice_")) and value and POT_SIM_FIELDS.get(name) != value:
-            raise ValueError(f"{ref} has an unsupported simulation override: {name}.")
+    check_simulation_overrides(ref, (part, declarations[0]), allowed=POT_SIM_FIELDS)
 
 
 BOUNDARY_FIELD = "C2D.PassiveBoundary"
@@ -416,6 +421,26 @@ def check_simulation_exclusion(ref, objects):
             )
 
 
+def check_simulation_overrides(ref, objects, *, allowed=None):
+    """Never replace explicit simulator settings with the visible BOM value."""
+    allowed = allowed or {}
+    for obj in objects:
+        for field in (*obj.findall("fields/field"), *obj.findall("property")):
+            name = field.get("name", "").strip()
+            if not name.lower().startswith(("sim.", "spice_", "spice.")):
+                continue
+            values = [" ".join(value.split()) for value in (field.get("value"), field.text)
+                      if value is not None]
+            if len(field) or any(value and allowed.get(name) != value for value in values):
+                hint = name[:64] + ("…" if len(name) > 64 else "")
+                raise KiCadConversionBlocked(
+                    "simulation_override", f"{ref} has an unsupported simulation override: {hint}.",
+                    "Verify the intended simulator model and its pin mapping in KiCad. "
+                    "Supply a supported, verified literal netlist rather than silently replacing the override.",
+                    reference=ref, field=hint,
+                )
+
+
 def reject_boundary_overrides(root):
     for obj in (*root.findall("components/comp"), *root.findall("libparts/libpart")):
         for field in (*obj.findall("fields/field"), *obj.findall("property")):
@@ -445,6 +470,39 @@ def check_boundary_passives(root, parts, symbols):
             raise ValueError(f"{ref} needs a corroborated stock two-passive-pin library declaration.")
 
 
+def check_literal_pin_declarations(part, ref, declarations):
+    """Corroborate explicit library/instance evidence before two-pin projection."""
+    # Older typed XML may omit library and instance pin declarations. If
+    # either is present, it must agree with the modeled numbered contacts.
+    diode = ref.startswith("D")
+    bad = False
+    if declarations:
+        blocks = [pins for declaration in declarations for pins in declaration.findall("pins")]
+        entries = [(pin.get("num", ""), pin.get("type", ""), pin.get("name", ""))
+                   for block in blocks for pin in block.findall("pin")]
+        if diode:
+            expected = [("1", "passive", "K"), ("2", "passive", "A")]
+            bad = sorted(entries) != expected
+        else:
+            bad = sorted((number, role) for number, role, _ in entries) != [
+                ("1", "passive"), ("2", "passive")]
+        bad = bad or len(declarations) != 1 or len(blocks) != 1
+    instance = part.findall("units/unit/pins")
+    if instance:
+        numbers = [pin.get("num", "") for block in instance for pin in block.findall("pin")]
+        bad = bad or len(instance) != 1 or sorted(numbers) != ["1", "2"]
+    if bad:
+        detail = (f"{ref} requires KiCad pin 1 (K) and pin 2 (A); the explicit "
+                  "library or instance declaration differs.") if diode else (
+                  f"{ref} requires a matching two-passive-pin library and instance declaration.")
+        raise KiCadConversionBlocked(
+            "unsupported_literal_pins", detail,
+            "Check the source symbol and all declared contacts in KiCad, then re-export the complete circuit. "
+            "Do not omit additional pins to force a two-terminal model.",
+            reference=ref,
+        )
+
+
 def read_kicad(data, *, custom_diodes=None, port_bindings=None):
     root = parse_kicad_xml(data)
     if root.tag != "export" or len(root.findall("design/sheet")) != 1:
@@ -452,6 +510,7 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
 
     if len(root.findall("components")) != 1 or len(root.findall("nets")) != 1:
         raise ValueError("Expected one KiCad component list and one net list.")
+    validate_net_codes(root.findall("nets/net"))
     lib_pins = {}
     library_parts = {}
     for symbol in root.findall("libparts/libpart"):
@@ -499,6 +558,7 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
             lib, name = library_symbol
             library = [obj for obj in root.findall("libparts/libpart")
                        if (obj.get("lib"), obj.get("part")) == (lib, name)]
+            check_simulation_overrides(ref_hint, (part, *library))
             decl = passive_boundary(part, library_symbol, library, literal)
             if (part.find("property[@name='dnp']") is not None
                     or any(decl[0] == role for role, *_ in boundaries.values())):
@@ -515,6 +575,12 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
             )
         if part.find("property[@name='dnp']") is not None:
             raise ValueError(f"Resolve the unpopulated component {ref} before conversion.")
+        if not ref.startswith("RV"):
+            # The stock ideal two-terminal passive declaration retains the
+            # visible literal and numbered pin order. Parameters, alternate
+            # model types and nonidentity pin maps are outside this profile.
+            allowed = {"Sim.Device": ref[0], "Sim.Pins": "1=1 2=2"} if ref[0] in "RCL" else {}
+            check_simulation_overrides(ref_hint, (part, *library_parts.get(library_symbol, ())), allowed=allowed)
         if ref.startswith("RV"):
             if rheostat is not None:
                 raise ValueError("The KiCad RC profile supports one strapped potentiometer.")
@@ -583,6 +649,11 @@ def read_kicad(data, *, custom_diodes=None, port_bindings=None):
             raise ValueError("Passive boundaries support only stock literal R, C and L circuits.")
         reject_boundary_overrides(root)
         check_boundary_passives(root, parts, symbols)
+    else:
+        for part in root.findall("components/comp"):
+            ref = part.get("ref")
+            if ref in parts and ref != rheostat and ref[0] in "RCLD":
+                check_literal_pin_declarations(part, ref, library_parts.get(symbols[ref], ()))
 
     def matches_role(contact, expected):
         pin_type, name = expected

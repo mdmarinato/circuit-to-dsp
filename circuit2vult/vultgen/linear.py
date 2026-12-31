@@ -18,15 +18,48 @@ class LinearComponent:
     modelo: str = ""  # Control parameters such as gain
 
 
+@dataclass(frozen=True)
+class CapacitorBranch:
+    """An oriented, original capacitor branch; node zero is ground."""
+    name: str
+    positive: int
+    negative: int
+    farads: float
+
+
+@dataclass(frozen=True)
+class InductorBranch:
+    """An oriented inductor with an explicit branch-current unknown."""
+    name: str
+    positive: int
+    negative: int
+    henries: float
+    row: int
+
+
+@dataclass(frozen=True)
+class VoltageBranch:
+    """An oriented algebraic current through an independent or controlled voltage branch."""
+    name: str
+    positive: int
+    negative: int
+    row: int
+    kind: str
+
+
 @dataclass
 class MNASystem:
-    """MNA system G x = s with node voltages followed by source currents."""
+    """MNA system C dx/dt + G x = B u, with node voltages then source currents."""
     G: np.ndarray  # Conductance matrix
-    C: np.ndarray  # Capacitance matrix
-    B: np.ndarray  # Voltage source matrix
+    C: np.ndarray  # Storage matrix: capacitance and inductance
+    B: np.ndarray  # Independent voltage/current input matrix
     node_map: Dict[str, int]  # Node indices by name
-    voltage_sources: List[str]  # Voltage source names
+    voltage_sources: List[str]  # Ordered voltage-defined branch-current names
     capacitor_nodes: List[int]  # Nodes with capacitors to ground
+    input_sources: List[str] = field(default_factory=list)  # Ordered columns of B
+    capacitor_branches: List[CapacitorBranch] = field(default_factory=list)
+    inductor_branches: List[InductorBranch] = field(default_factory=list)
+    voltage_branches: List[VoltageBranch] = field(default_factory=list)
 
 
 class LinearCircuitToVult:
@@ -68,6 +101,15 @@ class LinearCircuitToVult:
         elif idx2 == 0 and idx1 != 0:
             self.state_vars.append(f"mem_{name}")
     
+    def add_inductor(self, name: str, n1: str, n2: str, value: float):
+        """Add a positive finite inductance and an oriented current state."""
+        if not np.isfinite(value) or value <= 0 or n1 == n2:
+            raise ValueError("Inductance requires distinct terminals and a positive finite value.")
+        idx1, idx2 = self.get_node_idx(n1), self.get_node_idx(n2)
+        if idx1 == idx2:
+            raise ValueError("Inductance requires distinct terminals.")
+        self.components.append(LinearComponent(name, 'L', [idx1, idx2], value))
+
     def add_vsource(self, name: str, n1: str, n2: str, value: float = 0):
         """Add an independent voltage source."""
         idx1, idx2 = self.get_node_idx(n1), self.get_node_idx(n2)
@@ -82,7 +124,6 @@ class LinearCircuitToVult:
     def add_vcvs(self, name: str, n_out_p: str, n_out_n: str, 
                  n_ctrl_p: str, n_ctrl_n: str, gain: float):
         """Add a voltage-controlled voltage source."""
-        # A complete MNA model requires an extra constraint.
         self.components.append(LinearComponent(
             name, 'E', 
             [self.get_node_idx(n_out_p), self.get_node_idx(n_out_n),
@@ -100,6 +141,18 @@ class LinearCircuitToVult:
             gm
         ))
     
+    def add_ideal_opamp_constraint(self, name: str, n_out: str, n_inv: str, n_ninv: str):
+        """Exact linear null-input constraint; output current remains an unknown.
+
+        The model imposes V(+) = V(-) with no input current or finite
+        rails. It is an explicit ideal-feedback model, not an inferred
+        physical amplifier or a finite-gain approximation.
+        """
+        out,inv,noninv=(self.get_node_idx(n) for n in (n_out,n_inv,n_ninv))
+        if out==0 or inv==noninv:
+            raise ValueError("Ideal constraint requires non-ground output and distinct inputs.")
+        self.components.append(LinearComponent(name,"O",[out,inv,noninv],0.))
+
     def add_opamp_ideal(self, name: str, n_out: str, n_inv: str, n_ninv: str, 
                         vcc: str, vee: str):
         """Approximate an ideal op-amp with a high finite voltage gain."""
@@ -107,19 +160,40 @@ class LinearCircuitToVult:
         # The linear model assumes unlimited supply rails.
     
     def build_mna(self) -> MNASystem:
-        """Assemble the MNA matrices for node voltages and source currents."""
+        """Assemble the experimental R/L/C/V/I/G/E/O matrices.
+
+        Independent voltage sources precede independent current sources
+        in the columns of B. Voltage-defined branch currents (independent
+        V, then controlled E or O) precede inductor branch currents after
+        node voltages. Currents are positive from the first terminal to
+        the second. Independent
+        source values are supplied by the caller as u, not baked into B.
+        Unsupported stamps must not silently disappear from the circuit.
+        """
         n_nodes = len(self.node_names) - 1  # Exclude ground.
-        n_vsrc = len(self.v_source_names)
-        
-        # One unknown per non-ground node and voltage source.
-        N = n_nodes + n_vsrc
+        current_sources = [part.nome for part in self.components if part.tipo == "I"]
+        controlled_sources = [part.nome for part in self.components if part.tipo in {"E","O"}]
+        voltage_sources = self.v_source_names + controlled_sources
+        input_sources = self.v_source_names + current_sources
+        inductors = [part for part in self.components if part.tipo == "L"]
+        source_names = voltage_sources + current_sources + [part.nome for part in inductors]
+        if len({name.casefold() for name in source_names}) != len(source_names):
+            raise ValueError("Source names must be unique.")
+
+        # One unknown per non-ground node and voltage-defined branch.
+        N = n_nodes + len(voltage_sources) + len(inductors)
         G = np.zeros((N, N))
         C = np.zeros((N, N))
-        B = np.zeros((N, n_vsrc))
-        
-        # Index voltage sources in B.
-        vsrc_to_idx = {name: i for i, name in enumerate(self.v_source_names)}
-        
+        B = np.zeros((N, len(input_sources)))
+
+        # Separate branch-current rows from independent stimulus columns.
+        vsrc_to_idx = {name: i for i, name in enumerate(voltage_sources)}
+        input_to_idx = {name: i for i, name in enumerate(input_sources)}
+        inductor_branches = [InductorBranch(part.nome, *part.nos, part.valor,
+                                            n_nodes + len(voltage_sources) + i)
+                             for i, part in enumerate(inductors)]
+        inductor_rows = {branch.name: branch.row for branch in inductor_branches}
+
         for comp in self.components:
             if comp.tipo == 'R':
                 g = comp.valor  # Conductance
@@ -147,22 +221,45 @@ class LinearCircuitToVult:
                 elif n2 != 0:
                     C[n2-1, n2-1] += c
             
-            elif comp.tipo == 'V':
-                # Stamp the voltage source into B.
-                n1, n2 = comp.nos
-                vsrc_idx = vsrc_to_idx.get(comp.nome, -1)
-                if vsrc_idx >= 0:
-                    if n1 != 0:
-                        B[n1-1, vsrc_idx] = 1
-                        B[n_vsrc + vsrc_idx, n1-1] = 1
-                    if n2 != 0:
-                        B[n2-1, vsrc_idx] = -1
-                        B[n_vsrc + vsrc_idx, n2-1] = -1
-            
-            elif comp.tipo == 'I':
-                # Current sources contribute to the right-hand side.
-                pass
-            
+            elif comp.tipo == "L":
+                row = inductor_rows[comp.nome]
+                for node, sign in zip(comp.nos, (1, -1)):
+                    if node:
+                        G[node-1, row] += sign  # KCL: positive current leaves n1.
+                        G[row, node-1] -= sign  # L di/dt = V(n1) - V(n2).
+                C[row, row] = comp.valor
+
+            elif comp.tipo in {"V", "E"}:
+                n1, n2 = comp.nos[:2]
+                row = n_nodes + vsrc_to_idx[comp.nome]
+                for node, sign in ((n1, 1), (n2, -1)):
+                    if node != 0:
+                        G[node - 1, row] += sign
+                        G[row, node - 1] += sign
+                if comp.tipo == "V":
+                    B[row, input_to_idx[comp.nome]] = 1
+                else:
+                    # V(out+) - V(out-) - gain * (V(ctrl+) - V(ctrl-)) = 0.
+                    for node, sign in zip(comp.nos[2:], (-1, 1)):
+                        if node != 0:
+                            G[row, node - 1] += sign * comp.valor
+
+            elif comp.tipo == "O":
+                out,inv,noninv=comp.nos
+                row=n_nodes+vsrc_to_idx[comp.nome]
+                G[out-1,row]+=1.  # Output branch current leaves OUT.
+                # Exact nullator input constraint, no input KCL current.
+                if noninv:
+                    G[row,noninv-1]+=1.
+                if inv:
+                    G[row,inv-1]-=1.
+
+            elif comp.tipo == "I":
+                # Positive current flowing from n1 into n2 is a sink at n1.
+                for node, sign in zip(comp.nos, (-1, 1)):
+                    if node != 0:
+                        B[node - 1, input_to_idx[comp.nome]] += sign
+
             elif comp.tipo == 'G':  # VCCS
                 gm = comp.valor
                 n_out_p, n_out_n, n_ctrl_p, n_ctrl_n = comp.nos
@@ -175,24 +272,28 @@ class LinearCircuitToVult:
                     elif out_n != 0:
                         pass  # Ground control
             
-            elif comp.tipo == 'E':  # VCVS
-                # V_out = gain * (V_ctrl_p - V_ctrl_n)
-                # A complete VCVS stamp requires a controlled constraint.
-                gain = comp.valor
-                n_out_p, n_out_n, n_ctrl_p, n_ctrl_n = comp.nos
-                # Approximate the source using a VCCS.
-                pass
-        
-        return MNASystem(G, C, B, self.node_to_idx.copy(), self.v_source_names.copy(), 
-                         self.state_vars.copy())
+            else:
+                raise NotImplementedError(
+                    f"Experimental MNA does not implement the {comp.tipo} stamp."
+                )
+
+        voltage_parts = {part.nome:part for part in self.components if part.tipo in {"V","E","O"}}
+        voltage_branches = [VoltageBranch(name, voltage_parts[name].nos[0],
+                                          0 if voltage_parts[name].tipo=="O" else voltage_parts[name].nos[1],
+                                          n_nodes+i,voltage_parts[name].tipo)
+                            for i,name in enumerate(voltage_sources)]
+        capacitor_branches = [CapacitorBranch(part.nome, *part.nos, part.valor)
+                              for part in self.components if part.tipo == "C"]
+        return MNASystem(G, C, B, self.node_to_idx.copy(), voltage_sources,
+                         self.state_vars.copy(), input_sources, capacitor_branches, inductor_branches, voltage_branches)
     
     def discretize_trapezoidal(self, mna: MNASystem) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-        """Apply the trapezoidal rule to C dv/dt + G v = B u using the average input over each step."""
+        """Return A, A_prev, B_disc where A x[n] = A_prev x[n-1] + B_disc (u[n]+u[n-1])."""
         n = mna.G.shape[0]
         dt = self.dt
         
         # Discrete system matrices
-        # A * v[n] = A_prev * v[n-1] + B_disc * u_avg
+        # A * x[n] = A_prev * x[n-1] + B_disc * (u[n] + u[n-1])
         A = mna.C / dt + mna.G / 2
         A_prev = mna.C / dt - mna.G / 2
         B_disc = mna.B / 2

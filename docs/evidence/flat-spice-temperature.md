@@ -61,3 +61,35 @@ with `+`. It recognizes the ngspice `.opt` prefix, including `.option` and
 `.options`, and preserves ordinary inputs and options mentioned only in
 full-line or inline comments. The numerical control does not demonstrate
 temperature-aware DSP or qualify a physical diode.
+
+
+## Attached operating-temperature record
+
+An explicit .temp card can also be recognized with attached punctuation.
+Fresh isolated ngspice DC/transient workers used the same nominal DSI
+parameters and swept VIN from −1 V to +1 V in 0.01 V increments. At
+0.7 V, the clean deck produces 0.441461635 V while each of these
+cards produces 0.320266179 V:
+
+- `.temp 80` (canonical control)
+- `.temp"80`
+- `.temp"80"`
+- `.TEMP" 80"`
+- `.temp+80`
+
+The difference is 121.195 mV; a full-line comment leaves the nominal
+voltage unchanged. The four attached forms previously passed flat diode
+projection. This is a measured model-condition discrepancy, not
+temperature-aware DSP. The importer now detects the operating-temperature
+record boundary while retaining the existing post-.end refusal order and
+original line numbers. Standalone editor and original Markdown intake
+also refuse the explicit operating-temperature card before loading a
+nominal state. The existing temperature-option checks are unchanged.
+
+Reproduce with `python -m unittest tests.test_spice_temperature_record`
+and `make studio-import-check`. The baseline failed 26 Python subtests
+and the new Node test. After the fix 46 focused Python and all 19 Node
+control-flow tests passed. All ten HTTP routes now return the specific
+temperature refusal (before the WDF device limitation where applicable).
+The browser runner includes the new forms, but a real browser was not
+available in this run. No physical diode measurement is implied.

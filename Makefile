@@ -5,7 +5,7 @@ RC_REPORT ?= build/rc-fidelity.json
 NETLIST_REPORT ?= build/verified-netlists.json
 INDEPENDENT_SCAN_REPORT ?= build/independent-scans.json
 
-.PHONY: verify unit-tests scan-check audio-check catalog-check studio-check studio-import-check
+.PHONY: verify unit-tests unit-tests-isolated verify-isolated scan-check audio-check catalog-check studio-check studio-import-check
 .PHONY: prepare-reference fidelity-report recognition-report degraded-report netlist-report
 
 # Keep the busiest independent checks first when GNU Make has parallel slots.
@@ -17,6 +17,13 @@ prepare-reference:
 
 unit-tests: prepare-reference
 	$(PYTHON) -m unittest discover -s tests -v
+
+# Use when the toolchain needs writable config/cache on a read-only HOME.
+unit-tests-isolated:
+	$(PYTHON) scripts/run_isolated_checks.py unit-tests
+
+verify-isolated:
+	$(PYTHON) scripts/run_isolated_checks.py verify
 
 scan-check: recognition-report degraded-report
 
@@ -46,7 +53,7 @@ netlist-report: prepare-reference
 
 # Fast control-flow regression; the real browser check still runs separately.
 studio-import-check:
-	$(NODE) --test tests/test_t_feedback_studio.cjs
+	$(NODE) --test tests/test_t_feedback_studio.cjs tests/test_spice_initial_studio.cjs
 
 studio-check: prepare-reference
 	$(PYTHON) scripts/check_studio.py

@@ -110,6 +110,13 @@ if __name__ == "__main__":
                 }
             subprocess.run(["node", ROOT / "scripts/check_studio.cjs"], cwd=ROOT,
                            input=json.dumps(request), text=True, check=True)
+            origin = f"http://127.0.0.1:{server.server_port}"
+            # Authored circuit refusal/recovery checks do not require the external
+            # pinned deck. CI exercises both mounts and the standalone page.
+            subprocess.run(["node", ROOT / "scripts/check_spice_initial_state_browser.cjs",
+                            "--owned-only", origin + "/", origin + "/circuit2vult/",
+                            (ROOT / "web/circuit-studio.html").as_uri()],
+                           cwd=ROOT, check=True, timeout=240)
         finally:
             server.shutdown()
             worker.join()

@@ -51,6 +51,21 @@ Run `python scripts/compare_coupled.py fixtures/solver/floating_bridge.cir --out
 Run `make fidelity-report` for electrical measurements only. The default output is `build/rc-fidelity.json`. It measures 10 kΩ and 100 nF RC low-pass and high-pass filters at 48 kHz. It includes analytical responses, compiled Vult, and ngspice at nominal and bilinear-mapped frequencies. A 1% resistance mutation verifies that the comparison detects an implementation change. [Studio upload audit](testing.md#studio-upload-audit)
 
 The CI runs the same `make verify` command. It checks the tracked lab in memory and writes the scan report to `build/degraded-scans.json` by default. Set `SCAN_REPORT` to use a different path.
+For AC verification, each reference deck is measured in a separate ngspice worker process so simulator options cannot leak from a previous circuit. See [AC isolation evidence](evidence/spice-ac-isolation-2026-12-30.md).
+Use the [fixed corpus comparator](evidence/validation-corpus-replay-comparator-2026-12-30.md) when checking that replayed classifications and recorded source identities survive a revision.
+Transient/DC references also run in a fresh process per circuit, keeping the DC sweep and PWL transient in that worker. See [transient isolation evidence](evidence/spice-transient-isolation-2026-12-30.md).
+
+In restricted build environments with a read-only home directory,
+KiCad and Fontconfig may fail before evaluating a fixture. Run
+`make PYTHON=.venv/bin/python unit-tests-isolated` (or
+`verify-isolated` for the full target). This invokes the identical
+Make checks with private temporary writable XDG cache, config,
+data and state directories, preserves the selected Python and
+propagates the original exit code. It does not skip any checks or
+change repository or user KiCad settings. Use this only for the
+self-contained fixture tests, not for schematics requiring personal
+library configuration.
+
 
 To intentionally regenerate the lab, run `python scripts/build_lab.py --compiler node_modules/.bin/vultc`. The lab build regenerates the tracked `web/monotron.html` using the locked Vult compiler. It links to the official reference PDF and embeds the exact compiler input and generated JavaScript. Playback requires only the HTML and a browser.
 
@@ -73,6 +88,93 @@ For a separate connectivity check, pass a trusted component netlist with `--refe
 ```sh
 python circuit2vult/circuit2vult.py fixtures/raster/high_pass_scan.pdf --reference examples/rc_high_pass.cir --out build/scan
 ```
+
+For an additional bounded offline R/C implementation cross-check, pass
+`--mna-audit` with a plain text netlist containing one or two independent
+capacitor states.
+
+```sh
+python circuit2vult/circuit2vult.py examples/bridge_rc.cir --mna-audit --out build/rc-audited
+```
+
+This opt-in flag requires the existing comparison to pass, then checks
+all supported internal node and oriented capacitor probes against ngspice
+and the exact product output against an independent MNA kernel. The
+`report.json` receipt binds the input and product source. A blocked or
+failed extra check prevents export; default behavior is unchanged.
+It cannot be combined with WDF, finite op-amp or attenuator options.
+See the [scope and limits](evidence/experimental-mna-cli-receipt-2026-12-30.md).
+For fixed inductive R/L/C text graphs containing one or two independent
+storage elements, the separate mutually exclusive flag
+`--mna-audit-rlc` requires direct oriented ngspice inductor-current
+checks as well.
+
+```sh
+python circuit2vult/circuit2vult.py examples/series_rlc_high_pass.cir --mna-audit-rlc --out build/rlc-audited
+```
+
+The R/L/C profile has separate [scope and evidence](evidence/experimental-mna-rlc-cli-receipt-2026-12-30.md).
+It does not widen the original R/C flag or change the default CLI.
+For the specifically verified three-component series RLC topology,
+the separate explicit --mna-kernel-rlc candidate export requires
+both the original and alternate product comparison as well as native
+float32 and all probe checks.
+
+    python circuit2vult/circuit2vult.py examples/series_rlc_high_pass.cir --mna-kernel-rlc --out build/rlc-native-candidate
+
+See the [candidate scope and receipt](evidence/experimental-mna-series-candidate-cli-2026-12-30.md).
+The candidate normalizes its LC states and additionally requires the
+[fixed native non-impulse waveform check](evidence/experimental-mna-lc-balance-2026-12-30.md)
+before publication. The default export and unrelated profiles do not change.
+Verify an MNA audit bundle with the exact profile (rc, rlc, or rlc-kernel):
+
+    python -m scripts.verify_mna_receipt build/rlc-native-candidate --input examples/series_rlc_high_pass.cir --profile rlc-kernel
+
+Optional --remeasure reruns the corresponding software gates. Older
+receipts without complex point and waveform witnesses require regeneration;
+see [integrity and remeasurement limits](evidence/mna-bundle-verifier-2026-12-30.md).
+
+For a separately checked *numerical correction* of an ideal unity-gain
+Sallen-Key low-pass, explicitly request the signed observable realization:
+
+```sh
+python circuit2vult/circuit2vult.py examples/sallen_key.cir --signed-sallen-key --out build/sallen-precision
+```
+
+The option is restricted to the existing five-component topology in
+plain text (at most 64 KiB), fixed 48 kHz. The original checked export
+must pass first; the alternate source must then pass the original AC
+comparison, an independent exact-literal decimal reference,
+65,536-frame compiled JS and native C++ float32 waveforms,
+native impulse/tail and wrapper/reset checks. The report binds both
+source identities and the input. No fallback artifact is produced
+when any extra check fails. The correction compares to independent
+references rather than claiming the old rounded source is equivalent.
+This is not an MNA export or a change to an existing MNA equivalence
+gate. It cannot be combined with the MNA, finite op-amp, WDF or
+attenuator options. Some high-Q cases still refuse; the default
+and Studio export remain unchanged. See
+[scope, replay and limits](evidence/sallen-signed-cli-2026-12-30.md).
+Verify a saved signed correction bundle against its original input:
+
+    python -m scripts.verify_sallen_signed_receipt build/sallen-precision --input examples/sallen_key.cir
+
+Add --remeasure to rerun both software gates. This checks local
+integrity and optionally behavior, not cryptographic authenticity.
+See the [receipt verification limits](evidence/sallen-signed-receipt-integrity-2026-12-30.md).
+
+For an explicitly selected high-Q two-word numerical correction,
+use --sallen-two-word direct or --sallen-two-word signed with an
+existing ideal unity-gain Sallen-Key text netlist. The exact Q>1
+scope, ordinary original gate and all independent per-input limits
+are mandatory; there is no automatic fallback between forms.
+
+    python circuit2vult/circuit2vult.py owned.cir --sallen-two-word direct --out build/precision-direct
+    python -m scripts.verify_sallen_signed_receipt build/precision-direct --input owned.cir --two-word direct
+
+The verifier must be given the same explicit form. The previous
+signed-sallen-key option and default remain unchanged. See
+[scope and evidence](evidence/sallen-two-word-cli-2026-12-30.md).
 
 Use explicit stages for experimental block extraction, including `--end vultgen` for the Monotron reference. The SPICE stage generates a deck. Run `circuit2vult/spice.py` with component JSON, net JSON, a destination deck and `--sim` to request a separate simulation. Missing device libraries or a simulation error can block that step.
 
