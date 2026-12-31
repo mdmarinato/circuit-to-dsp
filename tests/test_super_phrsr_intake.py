@@ -28,10 +28,24 @@ class SuperPHRSRIntakeTest(TestCase):
         d=json.loads((ROOT/"database/schematic-test-cases.json").read_text())
         r=next(c for c in d["cases"]if c["id"]=="ss-phrsr-r7")
         self.assertEqual(r["state"],"observed_blocked")
-        self.assertEqual({a["sha256"]for a in r["assets"]},set(HASHES.values()))
+        further=json.loads((ROOT/"database/source-revision-audits/super-phrsr-firmware-identity-641.json").read_text())["additional_exact_firmware_assets"]
+        expected=set(HASHES.values())|{v["sha256"]for k,v in further.items()if not k.endswith(".map")}
+        self.assertEqual({a["sha256"]for a in r["assets"]},expected)
+        self.assertEqual(len(expected),25)
         binary=[a for a in r["assets"]if a["format"]=="firmware_binary"]
-        self.assertEqual(len(binary),1)
-        self.assertEqual(binary[0]["sha256"],HASHES["firmware/PHRSR_2024.elf"])
+        self.assertEqual(len(binary),3)
+        self.assertIn(HASHES["firmware/PHRSR_2024.elf"],{a["sha256"]for a in binary})
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-ss-phrsr-r7"',1)[1].split("</details>",1)[0]
         self.assertNotIn('class="scoped-reference"',card)
         self.assertIn("not executed",card)
+        for name in ("manufacturing-639","visual-firmware-640","firmware-identity-641","dac-output-642",
+                     "dac-output-tl072-643","adc-panel-644","step-state-645","clock-events-646"):
+            path="database/source-revision-audits/super-phrsr-"+name+".json"
+            self.assertIn(path,r["repo_evidence"])
+            self.assertIn(path,card)
+            receipt=json.loads((ROOT/path).read_text())
+            self.assertFalse(receipt["whole_circuit_DSP_qualified"])
+            self.assertEqual(receipt["physical_fidelity"],"not_run")
+        for evidence in ("10,856","24 numerical refusals","60 synthetic double callback","VAOL-3MAE2"):
+            self.assertIn(evidence,r["observed"])
+            self.assertIn(evidence,card)

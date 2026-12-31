@@ -2496,16 +2496,72 @@
           "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/PHRSR_V4.ioc",
           "sha256": "0b2c9d730c4dfb0713ac192b5d1012e7314e86a9c1c2fd111673cd001861cc3a",
           "selector": "Original firmware/PHRSR_V4/PHRSR_V4.ioc"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Core/Inc/stm32F334_config.h",
+          "sha256": "7027f7a5b9f437ff89db8e6d1253c90ba0d0cda82d9cbd52b00be66ef9fa313a",
+          "selector": "Original firmware/PHRSR_V4/Core/Inc/stm32F334_config.h"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Core/Inc/expo_lut.h",
+          "sha256": "f7215a22cddebdc9423753d92755c17f600ed8818a9482342ad0f62c5d40098d",
+          "selector": "Original firmware/PHRSR_V4/Core/Inc/expo_lut.h"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Core/Src/system_stm32f30x.c",
+          "sha256": "9f3ceb5a8ca1dd393402d383dbb21fd238778eeea0e37fe86509d12caabee475",
+          "selector": "Original firmware/PHRSR_V4/Core/Src/system_stm32f30x.c"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Core/Startup/startup_stm32.s",
+          "sha256": "a30e18493c41247587647df259f07c7376cb9dafd6328561996760787fe2416b",
+          "selector": "Original firmware/PHRSR_V4/Core/Startup/startup_stm32.s"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/STM32F334K4TX_FLASH.ld",
+          "sha256": "00fa08481b091b3d24af17f7433799e2a3218305e6bf328ea3660707903971d1",
+          "selector": "Original firmware/PHRSR_V4/STM32F334K4TX_FLASH.ld"
+        },
+        {
+          "format": "firmware_binary",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Debug/PHRSR_V4.elf",
+          "sha256": "791edc911dd05f689f91fe9dfa8ae9862963255dc9c05fd996c002a1fe25eb29",
+          "selector": "Original firmware/PHRSR_V4/Debug/PHRSR_V4.elf (identity only; not executed)"
+        },
+        {
+          "format": "firmware_binary",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Debug/PHRSR_V4.bin",
+          "sha256": "71b1de1300e74fddfacd88e541c735a965a56d83c251ea74e142b3a3fb37ac52",
+          "selector": "Original firmware/PHRSR_V4/Debug/PHRSR_V4.bin (identity only; not executed)"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Debug/makefile",
+          "sha256": "29a55b3a29f070a66f1d704e54a984c0b918d6286a116b547f6e6a440db9c35c",
+          "selector": "Original firmware/PHRSR_V4/Debug/makefile"
         }
       ],
       "application": "Original hybrid sequencer signal/clock/control emulation, not a normal audio-effect filter.",
-      "observed": "17 original assets pinned by SHA-256 and Git blob; explicit CC0 author READMEs. Two-page vector PDF both needs_review; graph/convert 422; native DCH graph/convert 415. Original hardware BOM specifies STM32F334K8, V4 firmware project explicitly targets STM32F334K4Tx, supplied PHRSR_2024.elf is ARM ELF32 (identity only). Selected firmware assets are not a full source archive; no executable flashed or run, no source-to-binary equivalence or physical qualification.",
-      "next_gate": "Verify manufacturing references, native pin/net export, actual MCU memory/board revision and exact complete firmware build mapping; compare author-authored state/timing and analog IO with independent references before any DSP or physical claim.",
+      "observed": "17 original assets pinned by SHA-256 and Git blob; explicit CC0 author READMEs. Two-page vector PDF both needs_review; graph/convert 422; native DCH graph/convert 415. Original hardware BOM specifies STM32F334K8, V4 firmware project explicitly targets STM32F334K4Tx, supplied PHRSR_2024.elf is ARM ELF32 (identity only). Selected firmware assets are not a full source archive; no executable flashed or run, no source-to-binary equivalence or physical qualification. Additional nine exact archived firmware assets: different whole-file 2024 and Debug ELFs share all 10,856 load-image bytes with original BIN, not proof of source rebuild. Main BOM/placement58/58; C8 DNP despite placement, panel archives distinct despite same outline. Ten visible MCU pins, original sequence B→AOUT and A→BOUT, GPIO falling edge; PDF LEDs VAOL-3MAE2 versus BOM VAOL-3LAE2, actual orderable unknown. Static ADC ranks match source DC/RATE, IOC and startup clock descriptions differ; no actual timer period. Conditional DAC feedback 57/81 strict ideal (24 numerical refusals), translated TL072 DC27/27 AC80/81 (CLK 60 kHz refusal); panel passive360/360 with verified stimulus. Isolated source step routine2048/2048 and mock clock handler960/960, including 60 synthetic double callback cases, no hardware reachability claim or ELF execution.",
+      "next_gate": "Reconcile actual board/BOM/firmware target and LED configuration, obtain complete native pin/net export and exact firmware build dependency correspondence; test actual ADC/DAC, clock dividers, interrupt/button timing, transistor/LED/analog models and physical response before complete/playable DSP.",
       "reuse": "Original author project CC0 at pinned revision; third-party STM32 dependencies, models and datasheets retain separate rights.",
       "repo_evidence": [
         "docs/evidence/super-phrsr-r7-intake.md",
         "database/source-revision-audits/super-phrsr-intake-638.json",
-        "docs/evidence/diptrace-schematic-xml-review.md"
+        "docs/evidence/diptrace-schematic-xml-review.md",
+        "database/source-revision-audits/super-phrsr-manufacturing-639.json",
+        "database/source-revision-audits/super-phrsr-visual-firmware-640.json",
+        "database/source-revision-audits/super-phrsr-firmware-identity-641.json",
+        "database/source-revision-audits/super-phrsr-dac-output-642.json",
+        "database/source-revision-audits/super-phrsr-dac-output-tl072-643.json",
+        "database/source-revision-audits/super-phrsr-adc-panel-644.json",
+        "database/source-revision-audits/super-phrsr-step-state-645.json",
+        "database/source-revision-audits/super-phrsr-clock-events-646.json"
       ]
     }
   ]
