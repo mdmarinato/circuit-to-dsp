@@ -50,17 +50,19 @@ def polynomial(pair):
 def sections(fit,rate):
     if rate not in RATES or fit.get("status")!="fit":raise ValueError("Require frozen measured fit/allowed rate.")
     b=np.asarray(fit["numerator"],float);a=np.asarray(fit["denominator"],float)
-    if b.shape!=(4,) or a.shape!=(5,) or not np.isfinite(b).all() or not np.isfinite(a).all() or a[0]!=1 or not b[-1] or not a[-1]:
-        raise ValueError("Require measured proper 3/4 polynomial.")
+    digital=(fit.get("digital_proxy") is True and fit.get("denominator_changed") is False and rate==384000)
+    expected_num=5 if digital else 4
+    if b.shape!=(expected_num,) or a.shape!=(5,) or not np.isfinite(b).all() or not np.isfinite(a).all() or a[0]!=1 or not b[-1] or not a[-1]:
+        raise ValueError("Require measured proper 3/4 or explicit fixed-denominator 4/4 candidate.")
     z=np.polynomial.polynomial.polyroots(b);p=np.polynomial.polynomial.polyroots(a)
-    if len(z)!=3 or len(p)!=4 or np.any(p.real>=0) or not np.isfinite(z).all() or not np.isfinite(p).all():
+    if len(z)!=expected_num-1 or len(p)!=4 or np.any(p.real>=0) or not np.isfinite(z).all() or not np.isfinite(p).all():
         raise ValueError("Invalid analog roots.")
     k=rate/(math.pi*SCALE_HZ)
     zd=(k+z)/(k-z);pd=(k+p)/(k-p)
     gain=(b[-1]/a[-1])*np.prod(k-z)/np.prod(k-p)
     if not np.isfinite(gain) or abs(gain.imag)>1e-9*max(abs(gain.real),1e-30) or gain.real==0 or np.any(abs(pd)>=1):
         raise ValueError("Invalid discrete gain or unstable pole.")
-    zp=pair_roots(np.r_[zd,-1]);pp=pair_roots(pd)
+    zp=pair_roots(zd if digital else np.r_[zd,-1]);pp=pair_roots(pd)
     # Distribute signed gain to avoid a need for a small DC-value division.
     scale=math.sqrt(abs(float(gain.real)))
     return tuple((polynomial(zp[i])*scale*(math.copysign(1,float(gain.real)) if i==0 else 1),polynomial(pp[i])) for i in range(2))

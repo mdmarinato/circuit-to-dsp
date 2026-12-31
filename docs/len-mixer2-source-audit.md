@@ -86,3 +86,9 @@ Independent actual nominal audio-band translated-vendor grid, seven new frequenc
 Separate digital nominal-field correction: freeze the exact stable fourth-order analog-fit denominator in bilinear proxy and fit only real numerator coefficients to actual nominal training observations within the audio band. Original holdout and seven new independent actual AC frequencies (672 observations) are not used for fitting. At 48 kHz both order 3/4 and 4/4 candidates fail all 72 active path verdicts. At 384 kHz order 3/4 passes 60/72 previous and 48/72 independent; equal-degree 4/4 candidate passes all 72 on both grids (independent max 0.000466 dB / 0.001654 degrees). This is a separate stable-denominator digital compensation with possible direct feedthrough, not the original analog model or an actual compiled/causal host. Preserve all failure controls, no default/physical claim.
 
 [Nominal-band digital-proxy candidate and independent heldout evidence](../database/source-revision-audits/len-mixer2-nominal-numerator-270.json).
+
+## Checkpoint 271
+
+Separate 4/4 digital nominal correction at 384 kHz, eight actual joint Vult JS and C++ compiled configurations, both banks patched, seven fresh nominal frequencies. JS 504/504 active and 168/168 idle pass; native 492/504 active, all 168 idle pass. All 12 native refusals concern low-frequency second-bank to first-output reverse normal (10 at 110 Hz; one at 460 Hz; one at 975 Hz). Max native error 0.001932 dB / 0.097379 degrees, JS max 0.000435 dB / 0.001527 degrees; max JS/native impulse difference 0.000178353 V. Equal-degree candidate therefore remains unqualified for full native precision. Stable frozen denominator preserved; no actual causal host, detector, power, plugin or physical claim.
+
+[Actual compiled separate nominal correction and native refusals](../database/source-revision-audits/len-mixer2-nominal-discrete-271.json).
