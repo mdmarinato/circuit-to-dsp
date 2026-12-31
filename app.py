@@ -157,11 +157,13 @@ class ConverterHandler(BaseHTTPRequestHandler):
             return
         # Static scoped Attenuverter inventory and source-only ZIP: fixed paths
         # and pinned bytes, never a compiler invocation or uploaded source.
-        if asset in ("/scoped-attenuverter.html", "/scoped-attenuverter.js"):
+        if asset in ("/scoped-attenuverter.html", "/scoped-attenuverter.js", "/scoped-bus-driver.html", "/scoped-bus-driver.js"):
             mime = "text/html" if asset.endswith(".html") else "text/javascript"
             self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
             return
-        attenuverter_assets = {
+        scoped_assets = {
+            "/scoped-bus-driver-data.js": ("efbd85fa566e5c8467a870b51e521c9d9aee8a6c743b9cb6fb8f3f9c2dc7470f", "text/javascript; charset=utf-8", None),
+            "/scoped-bus-driver-sources.zip": ("239900d0ce0a3dd671d132d613ad12e99a59b922e889f724a7f1822e038de681", "application/zip", "scoped-bus-driver-sources.zip"),
             "/scoped-attenuverter-data.js": ("fca9847fb6bb5532e8e0cc8e55f28017bca6f30b68c5007241c7e6bbca2c0c67", "text/javascript; charset=utf-8", None),
             "/scoped-attenuverter-sources.zip": ("0f06435386b2880e1865f6bfdbf314234209fac83fa25893edef4beabd3346f4", "application/zip", "scoped-attenuverter-sources.zip"),
             "/scoped-attenuverter-kernels.js": ("312445ca08392f1402db133e0db6a6947b7c4b0a795aa895f709597e0fb87768", "text/javascript; charset=utf-8", None),
@@ -169,8 +171,8 @@ class ConverterHandler(BaseHTTPRequestHandler):
             "/scoped-signal-csv.js": ("9e354209976faf95916cbf6dc95d8a1e1ddf72e434542caf87af231646251e4c", "text/javascript; charset=utf-8", None),
             "/scoped-attenuverter-runtime-evidence.js": ("c5e379029db00ce9792dc7d6e4c104a979b309e4f3da4fbd22cee5b9f6c379ba", "text/javascript; charset=utf-8", None),
         }
-        if asset in attenuverter_assets:
-            expected, mime, filename = attenuverter_assets[asset]
+        if asset in scoped_assets:
+            expected, mime, filename = scoped_assets[asset]
             try:
                 data = (ROOT / "web" / asset[1:]).read_bytes()
                 if hashlib.sha256(data).hexdigest() != expected:

@@ -154,3 +154,13 @@ Generate deterministic static metadata and a single 32-condition source-only ZIP
 for offline use, with actual SHA-256 and byte length in the inventory. The
 mandatory fast Studio check verifies reproduction from pinned receipts; no
 compiler or executable on the download path.
+
+## Checkpoint 338
+
+Separate fixed Bus Driver reference Studio page, selectable rail, CV/gate
+patch, fixed DPDT condition and source impedance. It labels six observations
+and exact bench loads, power-current refusal and no actual bus interaction.
+Per-choice runner evidence and idle-only unknown gain/phase; exact local
+commands and a source-only archive. HTTP root/prefixed service mounts
+verify exact static asset digests and refuse tampering. No live audio or
+browser numerical runtime yet. Node and actual HTTP checks passed.

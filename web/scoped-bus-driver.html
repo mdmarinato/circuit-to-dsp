@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bus Driver · scoped signal reference</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2}
+body{max-width:52rem;margin:0 auto;padding:1.2rem;line-height:1.5}a{color:#8ed7df}h1{line-height:1.15}
+fieldset{border:1px solid #667a89;padding:1rem;margin:1rem 0;min-width:0}
+label{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}
+select,button{font:inherit;padding:.6rem;background:#243340;color:#fff;border:1px solid #8ba0ad;border-radius:.35rem;max-width:100%}
+pre{background:#202b35;padding:.65rem;white-space:pre-wrap;overflow-wrap:anywhere}
+:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}
+</style></head><body>
+<p><a href="circuit-studio.html">Circuit library / Studio</a> · Scoped joint signal reference</p>
+<h1>Len Popp Bus Driver</h1>
+<p><strong>AC-deviation reference only.</strong> CV and gate voltage-deviation inputs, six observation nodes,
+48 kHz external / 384 kHz internal, 64 samples latency. 32 fixed conditions of one circuit, not 32 distinct circuits.
+<a href="https://github.com/Len42/Synth/tree/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Bus-Driver" target="_blank" rel="noopener">Original project, Len Popp CC BY 4.0.</a></p>
+<p><strong>Power remains refused:</strong> the translated op-amp quiescent current control exceeded the manufacturer screen.
+No actual power, digital gate threshold, dynamic switch, multi-device bus interaction, original vendor model,
+plugin or physical qualification. The ±15 V setting is diagnostic, not original ±12 V.</p>
+<p>Six observations in order: CV front, CV bus buffer, gate front, gate bus buffer, bus CV terminal, bus gate terminal.
+The two buffers are not the two bus terminals. In the fixed model a closed switch aliases each terminal to its matching
+buffer; an open terminal is loaded-zero, not an independent driver or physical impedance measurement.</p>
+<fieldset><legend>Fixed reviewed condition</legend>
+<label>Rail <select id="bus-rail" disabled><option value="12">±12 V nominal</option><option value="15">±15 V diagnostic</option></select></label>
+<label>CV input <select id="bus-cv" disabled><option value="1">Patched</option><option value="0">Unpatched (ignored)</option></select></label>
+<label>Gate input <select id="bus-gate" disabled><option value="1">Patched</option><option value="0">Unpatched (ignored)</option></select></label>
+<label>Fixed bus switch <select id="bus-switch" disabled><option value="0">Open (loaded-zero terminals)</option><option value="1">Closed (matching buffer/terminal)</option></select></label>
+<label>Patched input source <select id="bus-source" disabled><option value="0">0 Ω</option><option value="1000">1 kΩ</option></select></label>
+<p>Fixed bench loads: CV front 10 kΩ, bus CV 22 kΩ, gate front 47 kΩ, bus gate 100 kΩ.</p>
+<p id="bus-status" role="status">Reading exact fixed inventory…</p>
+<p id="bus-evidence" aria-live="polite"></p>
+<a id="bus-download" hidden download>Download all 32 source-only conditions (ZIP)</a>
+</fieldset>
+<h2>Run the selected condition locally</h2>
+<p>Source-only archive, no executable. Use the trusted repository exporter and bounded CSV runner.
+Exact header <code>in1,in2</code> (CV, gate AC deviations); 48,000 frames/s, up to 65,536 frames, ±0.1 V each.
+Output columns retain all six named observations. No arbitrary waveform or actual gate threshold certification.</p>
+<h3>Export admitted local host</h3><pre id="bus-export"></pre>
+<h3>Run local CSV</h3><pre id="bus-run"></pre>
+<noscript>JavaScript is required to select the fixed source reference.</noscript>
+<script src="scoped-bus-driver-data.js"></script><script src="scoped-bus-driver.js"></script>
+</body></html>
