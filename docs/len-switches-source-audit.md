@@ -19,3 +19,14 @@ components, four anonymous non-plated mounting holes (H2/H4/H7/H9);
 no anonymous plated pads observed. No broad exclusion, source
 certification, DSP or physical claim. Original DRC and exact
 switch/control model evidence remain required.
+
+## Checkpoint 374
+
+Actual original board DRC via KiCad 10.0.8, unchanged input files:
+exit 5, 126 general violations (two courtyard errors, 124 warnings),
+16 unconnected errors (four rail/ground and 12 LED/mute/switch nets),
+102 schematic parity warnings. Preserve original ignored-check list
+and exact reported nets; no repair, assumed connector continuity or
+waiver. Original CAD board is split across boards and author describes
+interconnections, but these measurements do not establish installed
+bridge continuity or physical fidelity.

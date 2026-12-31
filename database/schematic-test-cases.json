@@ -1273,12 +1273,13 @@
         }
       ],
       "application": "Author-described four-channel JFET soft muting, illuminated pushbuttons and normalled inputs; topology and switch behavior pending.",
-      "observed": "Six exact pinned file identities verified against Git tree and SHA-256. Native export three reachable sheets without diagnostic: 109 components, 72 nets, 326/326 unique declared contacts represented. Strict schematic and board comparator refuse missing or duplicate declared unit pins. Eleven literal pinless components, four anonymous non-plated mounting holes; no anonymous plated pads observed. Original board DRC and exact model/control behavior not yet reviewed; no complete-source, DSP or physical qualification.",
-      "next_gate": "Run original board DRC and inspect exact unit/physical mounting declarations, then independently verify normalled jack and soft-switch topology.",
+      "observed": "Six exact pinned file identities verified against Git tree and SHA-256. Native export three reachable sheets without diagnostic: 109 components, 72 nets, 326/326 unique declared contacts represented. Strict schematic and board comparator refuse missing or duplicate declared unit pins. Eleven literal pinless components, four anonymous non-plated mounting holes; no anonymous plated pads observed. Original DRC exit 5: 126 general violations (2 errors,124 warnings),16 unconnected items,102 parity warnings. Exact model/control behavior not yet reviewed; no complete-source, DSP or physical qualification.",
+      "next_gate": "Inspect literal pinless/duplicate unit declarations, exact normalled jack and soft-switch topology; retain all original DRC refusals.",
       "reuse": "Len Popp CC BY 4.0 per pinned README; no original CAD/artwork redistributed.",
       "repo_evidence": [
         "docs/len-switches-source-audit.md",
-        "database/source-revision-audits/len-switches-intake-372.json"
+        "database/source-revision-audits/len-switches-intake-372.json",
+        "database/source-revision-audits/len-switches-drc-374.json"
       ]
     }
   ]
