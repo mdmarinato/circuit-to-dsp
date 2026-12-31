@@ -89,3 +89,17 @@ All 336 wiper observations meet 0.001 dB/0.05-degree gate; base-drive
 observation only 144/336, with 192 failures retained, max error 0.000374805 dB
 and 0.797439 degrees over the unchanged ideal criterion. No folded output,
 actual transistor model, whole circuit or physical qualification.
+
+## Checkpoint 352
+
+Exact isolated output amplifier U2B/U2A with original 10 kΩ input,
+200 kΩ feedback, 1 kΩ series resistor, 10 µF coupling capacitor and
+100 kΩ pull-down, explicit external collector-drive and jack-load bench
+conditions (not actual BJT load/source). Original TL072 macro execution
+refused; separate exact reviewed linear-POLY algebraic translation.
+32 fixed cases, seven frequencies, two nodes, 448 actual normalized
+small-signal AC observations. Independent ideal inverting/coupling equation
+matches ideal control within 4.20e-7 V. Each finite node only 64/224 passes
+unchanged ideal criterion; 320 refusals retained, worst 0.246404 dB and
+13.9221 degrees. No actual BJT collector source, capacitor ESR, folded-output,
+original model, whole circuit or hardware claim.
