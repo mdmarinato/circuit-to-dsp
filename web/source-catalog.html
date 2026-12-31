@@ -3,12 +3,12 @@
 <title>Circuit2DSP · Source case catalog</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2;overflow-wrap:anywhere}*,*::before,*::after{box-sizing:border-box}body{width:100%;max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5;min-width:0}a{color:#8ed7df;overflow-wrap:anywhere;word-break:break-word}#catalog-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;min-width:0;max-width:100%;align-items:end}#catalog-filter p{grid-column:1/-1;margin:.25rem 0}label{display:flex;flex-direction:column;gap:.35rem;margin:0;min-width:0;max-width:100%}input,select,button{font:inherit;color:inherit;background:#243340;border:1px solid #8ba0ad;border-radius:.3rem;padding:.4rem;width:100%;min-width:0;max-width:100%}[hidden]{display:none!important}main,section,details,summary,nav,ul,li,p,h1,h2,h3{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}nav li{flex:0 1 auto;min-width:0;max-width:100%}code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}@media(max-width:600px){body{padding:.85rem}#catalog-filter{grid-template-columns:minmax(0,1fr)}nav ul{gap:.45rem .85rem}}</style></head><body>
 <a href="circuit-studio.html">Circuit library / Studio</a><h1>Registered source case catalog</h1>
-<p id="catalog-totals"><strong>44 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
+<p id="catalog-totals"><strong>45 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
 <p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>
 <nav aria-label="Case status"><ul>
 <li><a href="#known_profile">Known scoped profile: 8</a></li>
 <li><a href="#observed_review">Observed, review required: 9</a></li>
-<li><a href="#observed_blocked">Observed, blocked: 25</a></li>
+<li><a href="#observed_blocked">Observed, blocked: 26</a></li>
 <li><a href="#planned">Planned: 2</a></li>
 </ul></nav>
 <div id="catalog-filter" hidden role="group" aria-label="Filter registered cases">
@@ -481,7 +481,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (25)</h2>
+<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (26)</h2>
 <details id="case-bmc055-vcf" data-state="observed_blocked" data-source="barton"><summary>BMC055 Sallen-Key VCF</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Filter VCF candidate, not the authored ideal Sallen-Key.</p>
@@ -1326,6 +1326,70 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-mix-tl074-559.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-mix-tl074-559.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-controls-560.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-controls-560.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-fx-tap-boundary-561.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-fx-tap-boundary-561.json</a></li>
+</ul>
+</details>
+<details id="case-len-popp-digilfo" data-state="observed_blocked" data-source="len-popp-synth"><summary>Len Popp Voltage-Controlled Digital LFO</summary>
+<p><strong>Registered source:</strong> Len Popp Synth · previously audited passive attenuator</p>
+<p><strong>Scope:</strong> Original ATmega328P voltage-controlled digital LFO with three simultaneous switchable waveform outputs, not reconstructed firmware.</p>
+<p><strong>Observed evidence:</strong> Seventeen pinned source/firmware assets, two legacy sheets, 110 component-unit declarations (63 non-power and 47 power), 58 distinct non-power reference strings. Two unannotated 100N C? symbols with different original stamps; no invented annotations. Two external DAC symbol references MCP4821/MCP4822 not author-library pinned. Original KiCad10.0.8 exact export and exact cache alias both exit 0 but emit zero components, nets and contacts; both refused. Author describes external Delptronics placement guide and Arduino IDE1.8.18; original MIT-style firmware/generator source available but not compiled/executed.</p>
+<p><strong>Remaining gate:</strong> Recover literal exact connectivity and resolve unannotated original parts, external DAC symbols and MCS board; reproduce original firmware/table workflow independently, verify original timer and output words before DSP or physical claim.</p>
+<p><strong>Reuse:</strong> Item design Len Popp CC BY 4.0; original sketch, task header and generator implementation separately state MIT-style permissions. No original artifacts redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/README.md" rel="noopener noreferrer" target="_blank">project_page · Original README.md</a>
+<br><small>SHA-256 <code>c9d1023377c3bb257576b214e6fc7242ad3198a9f08fb195e59282248bf9815b</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.sch" rel="noopener noreferrer" target="_blank">legacy_schematic · Original LFO-DigiVC.sch</a>
+<br><small>SHA-256 <code>b67bc8e90d08d579cc9ff42626b2d4eb9910085db6aed0fe0b237e6bc17e5b5c</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/Main.sch" rel="noopener noreferrer" target="_blank">legacy_schematic · Original Main.sch</a>
+<br><small>SHA-256 <code>6e0fb66ad6aa931f47caa4f4021691156880f79153b47aa76ea16db02b270c2e</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.lib" rel="noopener noreferrer" target="_blank">cad_project · Original LFO-DigiVC.lib</a>
+<br><small>SHA-256 <code>aa568dd3c7edb8d45359aac5880ccac63f36ccfb531ea8503e0ca9d1a2b0c71d</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.dcm" rel="noopener noreferrer" target="_blank">cad_project · Original LFO-DigiVC.dcm</a>
+<br><small>SHA-256 <code>3edaf78b25030c04a69963a154a9b5ce1c45ff102dafa2dd42228ecf049608b3</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.pro" rel="noopener noreferrer" target="_blank">cad_project · Original LFO-DigiVC.pro</a>
+<br><small>SHA-256 <code>5eb1fb22a7bfa129e7c593d7a0a7bafed33a82229a0725ab0e98719928219d83</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.kicad_pcb" rel="noopener noreferrer" target="_blank">cad_project · Original LFO-DigiVC.kicad_pcb</a>
+<br><small>SHA-256 <code>f78e8462394ee39499e1d56d20334a4e18d72fe8a7ee3699a8efcba0ee8fc3d2</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC-BOM.csv" rel="noopener noreferrer" target="_blank">cad_project · Original LFO-DigiVC-BOM.csv</a>
+<br><small>SHA-256 <code>c45958f02018ea617799fa16ad2d1450c9fbf0023a0c42600773ef7bc167d2c0</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/fp-lib-table" rel="noopener noreferrer" target="_blank">cad_project · Original fp-lib-table</a>
+<br><small>SHA-256 <code>d605ba25b00d21477cfbfe7f6de1c2799be4a2dc0157a6d551c3b7ddbf1d2c0d</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/sym-lib-table" rel="noopener noreferrer" target="_blank">cad_project · Original sym-lib-table</a>
+<br><small>SHA-256 <code>b773d8abbd552ceb3dba2b5538fff85b8122c21f20aaefd6b985752b6fce4899</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/schematic.pdf" rel="noopener noreferrer" target="_blank">pdf · Original schematic.pdf</a>
+<br><small>SHA-256 <code>eb31ad875c81add630f28f1179c8cadb21e52a9f16f60a7089645d94feffef20</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/layout-guide.pdf" rel="noopener noreferrer" target="_blank">pdf · Original layout-guide.pdf</a>
+<br><small>SHA-256 <code>2750107bbb0667ce245d3cb692c956d8451f5d7a180a16485fadcf2bb4857a65</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/DigiLFO/DigiLFO.ino" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/DigiLFO/DigiLFO.ino</a>
+<br><small>SHA-256 <code>d69803e6fb1fe029e6efb4f2b946cfd2962120e0d79c2924833f885f4bbb7b75</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/DigiLFO/TimedTask.h" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/DigiLFO/TimedTask.h</a>
+<br><small>SHA-256 <code>027797d9eb80f652d5612efb032317f67c91b39ddd6a9cef3235320decd454dc</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/DigiLFO/numtables.h" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/DigiLFO/numtables.h</a>
+<br><small>SHA-256 <code>5fafbfeee4c55933abcbcde3506448d1b8a15d47e51a163188835a499847c0dd</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/MakeLookupTables/MakeLookupTables.cpp" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/MakeLookupTables/MakeLookupTables.cpp</a>
+<br><small>SHA-256 <code>73c953118fef40ea2c60c961a467aceaa2b5b757fedf9087b3bd547ea7b0bcb6</code></small>
+</li>
+<li><a href="https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/MakeLookupTables/MakeLookupTables.h" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/MakeLookupTables/MakeLookupTables.h</a>
+<br><small>SHA-256 <code>759ad5ffd36d7f171b524b1fd4aa906c1804a939d5388c2139a347c621268bd4</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/len-digilfo-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/len-digilfo-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/len-digilfo-intake-563.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/len-digilfo-intake-563.json</a></li>
 </ul>
 </details>
 </section>

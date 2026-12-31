@@ -1945,6 +1945,124 @@
         "database/source-revision-audits/len-fx-controls-560.json",
         "database/source-revision-audits/len-fx-tap-boundary-561.json"
       ]
+    },
+    {
+      "id": "len-popp-digilfo",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Voltage-Controlled Digital LFO",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/README.md",
+          "sha256": "c9d1023377c3bb257576b214e6fc7242ad3198a9f08fb195e59282248bf9815b",
+          "selector": "Original README.md"
+        },
+        {
+          "format": "legacy_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.sch",
+          "sha256": "b67bc8e90d08d579cc9ff42626b2d4eb9910085db6aed0fe0b237e6bc17e5b5c",
+          "selector": "Original LFO-DigiVC.sch"
+        },
+        {
+          "format": "legacy_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/Main.sch",
+          "sha256": "6e0fb66ad6aa931f47caa4f4021691156880f79153b47aa76ea16db02b270c2e",
+          "selector": "Original Main.sch"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.lib",
+          "sha256": "aa568dd3c7edb8d45359aac5880ccac63f36ccfb531ea8503e0ca9d1a2b0c71d",
+          "selector": "Original LFO-DigiVC.lib"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.dcm",
+          "sha256": "3edaf78b25030c04a69963a154a9b5ce1c45ff102dafa2dd42228ecf049608b3",
+          "selector": "Original LFO-DigiVC.dcm"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.pro",
+          "sha256": "5eb1fb22a7bfa129e7c593d7a0a7bafed33a82229a0725ab0e98719928219d83",
+          "selector": "Original LFO-DigiVC.pro"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC.kicad_pcb",
+          "sha256": "f78e8462394ee39499e1d56d20334a4e18d72fe8a7ee3699a8efcba0ee8fc3d2",
+          "selector": "Original LFO-DigiVC.kicad_pcb"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/LFO-DigiVC-BOM.csv",
+          "sha256": "c45958f02018ea617799fa16ad2d1450c9fbf0023a0c42600773ef7bc167d2c0",
+          "selector": "Original LFO-DigiVC-BOM.csv"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/fp-lib-table",
+          "sha256": "d605ba25b00d21477cfbfe7f6de1c2799be4a2dc0157a6d551c3b7ddbf1d2c0d",
+          "selector": "Original fp-lib-table"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/sym-lib-table",
+          "sha256": "b773d8abbd552ceb3dba2b5538fff85b8122c21f20aaefd6b985752b6fce4899",
+          "selector": "Original sym-lib-table"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/schematic.pdf",
+          "sha256": "eb31ad875c81add630f28f1179c8cadb21e52a9f16f60a7089645d94feffef20",
+          "selector": "Original schematic.pdf"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/layout-guide.pdf",
+          "sha256": "2750107bbb0667ce245d3cb692c956d8451f5d7a180a16485fadcf2bb4857a65",
+          "selector": "Original layout-guide.pdf"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/DigiLFO/DigiLFO.ino",
+          "sha256": "d69803e6fb1fe029e6efb4f2b946cfd2962120e0d79c2924833f885f4bbb7b75",
+          "selector": "Original firmware/DigiLFO/DigiLFO.ino"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/DigiLFO/TimedTask.h",
+          "sha256": "027797d9eb80f652d5612efb032317f67c91b39ddd6a9cef3235320decd454dc",
+          "selector": "Original firmware/DigiLFO/TimedTask.h"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/DigiLFO/numtables.h",
+          "sha256": "5fafbfeee4c55933abcbcde3506448d1b8a15d47e51a163188835a499847c0dd",
+          "selector": "Original firmware/DigiLFO/numtables.h"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/MakeLookupTables/MakeLookupTables.cpp",
+          "sha256": "73c953118fef40ea2c60c961a467aceaa2b5b757fedf9087b3bd547ea7b0bcb6",
+          "selector": "Original firmware/MakeLookupTables/MakeLookupTables.cpp"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/LFO-DigiVC/firmware/MakeLookupTables/MakeLookupTables.h",
+          "sha256": "759ad5ffd36d7f171b524b1fd4aa906c1804a939d5388c2139a347c621268bd4",
+          "selector": "Original firmware/MakeLookupTables/MakeLookupTables.h"
+        }
+      ],
+      "application": "Original ATmega328P voltage-controlled digital LFO with three simultaneous switchable waveform outputs, not reconstructed firmware.",
+      "observed": "Seventeen pinned source/firmware assets, two legacy sheets, 110 component-unit declarations (63 non-power and 47 power), 58 distinct non-power reference strings. Two unannotated 100N C? symbols with different original stamps; no invented annotations. Two external DAC symbol references MCP4821/MCP4822 not author-library pinned. Original KiCad10.0.8 exact export and exact cache alias both exit 0 but emit zero components, nets and contacts; both refused. Author describes external Delptronics placement guide and Arduino IDE1.8.18; original MIT-style firmware/generator source available but not compiled/executed.",
+      "next_gate": "Recover literal exact connectivity and resolve unannotated original parts, external DAC symbols and MCS board; reproduce original firmware/table workflow independently, verify original timer and output words before DSP or physical claim.",
+      "reuse": "Item design Len Popp CC BY 4.0; original sketch, task header and generator implementation separately state MIT-style permissions. No original artifacts redistributed.",
+      "repo_evidence": [
+        "docs/evidence/len-digilfo-intake.md",
+        "database/source-revision-audits/len-digilfo-intake-563.json"
+      ]
     }
   ]
 }

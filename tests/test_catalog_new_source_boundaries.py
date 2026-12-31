@@ -6,6 +6,7 @@ from unittest import TestCase
 from scripts.build_source_catalog_page import ROOT,TARGET,SCOPED_PAGES
 
 CASES={
+ "len-popp-digilfo":("len-digilfo-intake-563.json",()),
  "len-popp-fx":("len-fx-intake-549.json",("len-fx-board-partition-550.json","len-fx-drc-551.json","len-fx-drc-attribution-552.json","len-fx-topology-553.json","len-fx-regulator-evidence-554.json","len-fx-wet-dc-555.json","len-fx-wet-ac-556.json","len-fx-input-ac-557.json","len-fx-mix-ideal-558.json","len-fx-mix-tl074-559.json","len-fx-controls-560.json","len-fx-tap-boundary-561.json",)),
  "len-popp-noise-sh":("len-noise-sh-intake-533.json",("len-noise-sh-literal-pins-534.json","len-noise-sh-wire-graph-535.json","len-noise-sh-board-partition-536.json","len-noise-sh-forced-signal-538.json","len-noise-sh-tl072-signal-539.json","len-noise-sh-header-boundary-540.json","len-noise-sh-slew-541.json","len-noise-sh-tl074-slew-542.json","len-noise-sh-j309-543.json","len-noise-sh-j309-acquire-544.json","len-noise-sh-j309-hold-545.json","len-noise-sh-j309-base-deps-546.json","len-noise-sh-timer-rc-547.json")),
  "len-popp-vcf4p":("len-vcf4p-intake-519.json",("len-vcf4p-drc-520.json","len-vcf4p-topology-521.json","len-vcf4p-parts-522.json","len-vcf4p-board-partition-523.json","len-vcf4p-drc-attribution-524.json","len-vcf4p-output-525.json","len-vcf4p-input-bias-526.json","len-vcf4p-passive-cells-527.json","len-vcf4p-control-528.json","len-vcf4p-ideal-gm-529.json","len-vcf4p-ideal-q-530.json","len-vcf4p-r31-history-532.json")),
@@ -70,3 +71,8 @@ class NewSourceBoundaryTests(TestCase):
         self.assertIn("25 common-mode refusals",fx["observed"])
         self.assertIn("136",fx["observed"])
         self.assertIn("physical",fx["next_gate"])
+
+        digi=cases["len-popp-digilfo"]
+        self.assertIn("C?",digi["observed"])
+        self.assertIn("zero components",digi["observed"])
+        self.assertIn("firmware",digi["next_gate"])
