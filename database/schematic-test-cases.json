@@ -1222,8 +1222,8 @@
         }
       ],
       "application": "Two source-reviewed manually controlled state-variable multimode filters and normalled input; two fixed low-pass signal profiles measured, whole-device behavior still blocked.",
-      "observed": "Exact five pinned source bytes match registered revision Git blob SHA-1 and SHA-256. Native export two sheets no diagnostic: 76 components, 56 nets, 238/238 unique declared contacts represented. Strict hierarchy and board comparator refuse missing or duplicate declared unit pins. Six literal pinless components, 12 anonymous plated pads and two non-plated mounting pads retained. No source completeness, simulation, DSP or physical qualification. Actual original DRC exit5: 96 general warnings, 18 unconnected errors and 72 parity warnings. Copper, strict source and physical refusals remain. Complete literal state-variable contact ledger and fixed switch mapping if intended bridge is present. Actual ideal joint normal 4,704/4,704 complex observations pass; finite translated active comparisons 876/2,940 pass and 2,064 refuse. Two exact fixed dual-patched low-pass profiles pass fresh sustained JS/native signal at 48,000-sample settling; eight original short-settle implementation refusals retained. Actual transient raw offset remains about 26.9 microvolts with matched FIR boundary; no startup or full-device qualification.",
-      "next_gate": "Resolve exact bridge copper, vendor/physical model and remaining mode/rate/settling and DC/transient limitations; no unrestricted export or physical equivalence.",
+      "observed": "Exact five pinned source bytes match registered revision Git blob SHA-1 and SHA-256. Native export two sheets no diagnostic: 76 components, 56 nets, 238/238 unique declared contacts represented. Strict hierarchy and board comparator refuse missing or duplicate declared unit pins. Six literal pinless components, 12 anonymous plated pads and two non-plated mounting pads retained. No source completeness, simulation, DSP or physical qualification. Actual original DRC exit5: 96 general warnings, 18 unconnected errors and 72 parity warnings. Copper, strict source and physical refusals remain. Complete literal state-variable contact ledger and fixed switch mapping if intended bridge is present. Actual ideal joint normal 4,704/4,704 complex observations pass; finite translated active comparisons 876/2,940 pass and 2,064 refuse. Two exact fixed dual-patched low-pass profiles pass fresh sustained JS/native signal at 48,000-sample settling; eight original short-settle implementation refusals retained. Actual transient raw offset remains about 26.9 microvolts with matched FIR boundary; no startup or full-device qualification. Exact opt-in pinned XML topology now preserves all 76 component instances and 238/238 contacts, including H103 excluded pinless BOM position; default strict gate remains unchanged. Exact original board opt-in independently refuses anonymous electrical pads.",
+      "next_gate": "Original anonymous plated pads and switch bridge copper remain unresolved; preserve default refusal, vendor/physical and remaining mode/rate/settling/DC limitations.",
       "reuse": "Len Popp CC BY 4.0 per pinned README, no original CAD/artwork redistributed.",
       "repo_evidence": [
         "docs/len-filter2-source-audit.md",
@@ -1246,7 +1246,10 @@
         "database/source-revision-audits/len-filter2-switch-356.json",
         "database/source-revision-audits/len-filter2-topology-355.json",
         "database/source-revision-audits/len-filter2-transient-371.json",
-        "database/source-revision-audits/len-filter2-transient-fir-373.json"
+        "database/source-revision-audits/len-filter2-transient-fir-373.json",
+        "database/source-revision-audits/len-reviewed-pinless-attribution-385.json",
+        "database/source-revision-audits/len-pinned-reviewed-hierarchy-386.json",
+        "database/source-revision-audits/len-pinned-reviewed-board-387.json"
       ]
     },
     {
@@ -1293,8 +1296,8 @@
         }
       ],
       "application": "Four source-reviewed JFET soft-mute channels, illuminated pushbuttons and normalled inputs; exact semiconductor/control behavior pending.",
-      "observed": "Six exact pinned file identities verified against Git tree and SHA-256. Native export three reachable sheets without diagnostic: 109 components, 72 nets, 326/326 unique declared contacts represented. Strict schematic and board comparator refuse missing or duplicate declared unit pins. Eleven literal pinless components, four anonymous non-plated mounting holes; no anonymous plated pads observed. Original DRC exit 5: 126 general violations (2 errors,124 warnings),16 unconnected items,102 parity warnings. Exact model/control behavior not yet reviewed; no complete-source, DSP or physical qualification. Complete 109/326 literal ledger, normalled four-jack chain, paired J109-D26Z shunts and exact SN74HCS74DR feedback reviewed; eight mutations refused. Actual isolated 240k/100n mute RC 24/24 and passive normal load 1,536/1,536 observations pass; wrong controls refuse. Exact TI behavioral logic model downloaded, original transient attempt refused without trace. No actual switching, model, timing or click-free claim.",
-      "next_gate": "Investigate original TI model execution refusal and exact J109-D26Z/2N3906TAR manufacturer model evidence; retain copper, timing, and device qualification refusals.",
+      "observed": "Six exact pinned file identities verified against Git tree and SHA-256. Native export three reachable sheets without diagnostic: 109 components, 72 nets, 326/326 unique declared contacts represented. Strict schematic and board comparator refuse missing or duplicate declared unit pins. Eleven literal pinless components, four anonymous non-plated mounting holes; no anonymous plated pads observed. Original DRC exit 5: 126 general violations (2 errors,124 warnings),16 unconnected items,102 parity warnings. Exact model/control behavior not yet reviewed; no complete-source, DSP or physical qualification. Complete 109/326 literal ledger, normalled four-jack chain, paired J109-D26Z shunts and exact SN74HCS74DR feedback reviewed; eight mutations refused. Actual isolated 240k/100n mute RC 24/24 and passive normal load 1,536/1,536 observations pass; wrong controls refuse. Exact TI behavioral logic model downloaded, original transient attempt refused without trace. No actual switching, model, timing or click-free claim. Exact TI model failed all three ngspice compatibility modes at missing code-model definition. Exact J109-D26Z and 2N3906TAR numbered pad identities 36/36 match; exact model downloads not obtained. Finite input 588/1,176 active buffer output comparisons pass; finite output 96/192 pass, remaining ideal-reference phase refusals retained. Conditional 12-ohm linear shunt screen is not mute-depth evidence. Exact opt-in pinned hierarchy retains all 109 components and 326 contacts. Original PCB numbered contact partitions match 326/326; four exact NPTH mechanical positions explain comparator residual without waiver, all 16 DRC endpoint net labels occur in literal mating contacts but installed continuity unverified.",
+      "next_gate": "Exact J109/PNP model and TI logic execution/timing unresolved; independently qualify actual installed connector/copper and finite nonlinear behavior before whole-device/DSP qualification.",
       "reuse": "Len Popp CC BY 4.0 per pinned README; no original CAD/artwork redistributed.",
       "repo_evidence": [
         "docs/len-switches-source-audit.md",
@@ -1303,7 +1306,17 @@
         "database/source-revision-audits/len-switches-input-normals-377.json",
         "database/source-revision-audits/len-switches-logic-model-378.json",
         "database/source-revision-audits/len-switches-mute-rc-376.json",
-        "database/source-revision-audits/len-switches-topology-375.json"
+        "database/source-revision-audits/len-switches-topology-375.json",
+        "database/source-revision-audits/len-switches-drc-endpoints-389.json",
+        "database/source-revision-audits/len-switches-finite-input-382.json",
+        "database/source-revision-audits/len-switches-finite-output-383.json",
+        "database/source-revision-audits/len-switches-logic-compat-380.json",
+        "database/source-revision-audits/len-switches-mechanical-388.json",
+        "database/source-revision-audits/len-switches-resistive-mute-bound-384.json",
+        "database/source-revision-audits/len-switches-semiconductor-evidence-381.json",
+        "database/source-revision-audits/len-reviewed-pinless-attribution-385.json",
+        "database/source-revision-audits/len-pinned-reviewed-hierarchy-386.json",
+        "database/source-revision-audits/len-pinned-reviewed-board-387.json"
       ]
     }
   ]
