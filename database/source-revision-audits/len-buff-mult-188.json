@@ -1,0 +1,66 @@
+{
+  "scope": "schematic_xml_vs_board_declared_pad_nets_only",
+  "schematic_sha256": "c46f3921e48eaddc8174ba4f6931af345a17ceaea7b29049b5c4c03845583cbf",
+  "pcb_sha256": "7f4515b0833e16c919faecb7ea4c5a621ea4d0d25f96b3eb93d854ca8432fc36",
+  "schematic_components": 32,
+  "schematic_nets": 27,
+  "schematic_contacts": 124,
+  "pcb_numbered_pad_identities": 124,
+  "pcb_electrical_refs": 31,
+  "pcb_footprints": 35,
+  "explicitly_excluded_schematic_refs": [
+    "A1"
+  ],
+  "padless_board_footprints": [
+    "G1",
+    "G2",
+    "G3",
+    "G4"
+  ],
+  "same_net_duplicate_pads": 0,
+  "anonymous_mechanical_pads": 0,
+  "declared_facts_match": true,
+  "differences": {
+    "schematic_contacts_without_pads": [],
+    "board_pads_without_schematic_contacts": [],
+    "changed_net_labels": [],
+    "value_changes": [],
+    "unexplained_schematic_refs_without_board_pads": [],
+    "declared_schematic_pin_contacts_missing_from_xml": [],
+    "unexplained_refs_without_explicit_units": [],
+    "excluded_refs_with_board_pads": [],
+    "schematic_contacts_without_explicit_unit_declarations": []
+  },
+  "source_certified": false,
+  "physical_fidelity": "not_run",
+  "copper_continuity_verified": false,
+  "native_schematic_sha256": "4e309f8501609a8219da2a83215dc03c802bcfd03a97712a8ae7f278aebadd9a",
+  "controls": {
+    "changed_net_labels": [
+      {
+        "contact": [
+          "J6",
+          "T"
+        ],
+        "schematic": "OUT-2-1",
+        "board": "GND"
+      }
+    ],
+    "value_changes": [
+      {
+        "ref": "J6",
+        "schematic": "WQP-PJ398",
+        "board": "other"
+      }
+    ]
+  },
+  "source": {
+    "revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+    "project_url": "https://github.com/Len42/Synth/tree/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Buff-Mult",
+    "native_git_blob": "8474d721713348fea372d304d7889dc9efab2a50",
+    "pcb_git_blob": "60a583a1e9a277c77a12b5f0b0a9c628453146d5",
+    "readme_sha256": "87df7445c3677cf194a2f45ecd61965f2b2afbee3ef1649ca1a6767103a2349b",
+    "author": "Len Popp",
+    "rights": "README CC BY 4.0; no original source assets redistributed"
+  }
+}

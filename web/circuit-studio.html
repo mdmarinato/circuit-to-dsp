@@ -486,6 +486,7 @@
 <div role="tabpanel" id="overview" aria-labelledby="overview-tab">
 <dl id="metadata" class="readings"></dl>
 <p id="scope-note"></p>
+<p id="source-completeness-status" role="status" data-state="unverified">Original-source completeness not certified for this circuit.</p>
 <div class="actions">
 <button id="inspect-checks">View validation →</button>
 <a id="original-source" class="btn" target="_blank" rel="noopener" hidden>Open source file</a>
@@ -605,7 +606,12 @@
 <button id="dismiss" aria-label="Close library">×</button></div>
 <input type="search" id="search" placeholder="Search circuits, categories or designers" aria-label="Search circuits" autofocus>
 <p id="library-search-status" class="sr" role="status"></p>
+<label class="library-completeness"><input type="checkbox" id="complete-source-only"> Complete source graph only (not physical validation)</label>
 <div class="actions" id="categories"></div><div id="entries"></div>
+<details id="joint-references">
+<summary>Whole-circuit joint references (not mono effects)</summary>
+<p><a href="harald-710a.html" target="_blank" rel="noopener">Harald 710A passive multiple · 10 terminals</a> · complete reviewed drawing, ideal numerical reference; no physical validation.</p>
+</details>
 <details id="public-files">
 <summary>Public source examples</summary>
 <ul>
@@ -731,6 +737,7 @@
   </form>
 </dialog>
 <script src="library.js?v=0.10.1"></script>
+<script src="source-completeness.js?v=0.10.1"></script>
 <script src="compressor-wav.js?v=0.10.1"></script>
 <script src="drive-wav-client.js?v=0.10.1"></script>
 <script src="schmitt-keys.js"></script>
@@ -778,6 +785,17 @@ const hostedStudio=['/', '/studio'].includes(location.pathname.slice(mount.lengt
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 const $=s=>document.querySelector(s),SI={g:1e9,meg:1e6,k:1e3,m:1e-3,u:1e-6,n:1e-9,p:1e-12};
 let C=[],nodes,NI,N,M,Ainv,fs=48000,probe,pos={},x=new Float64Array(1),ctx,proc,playing=0,ph=0,ring=new Float32Array(300),rin=new Float32Array(300),rw=0,dirty=0,ES=[];
+const sourceCompletenessTracker=createSourceCompletenessTracker();
+function refreshSourceCompleteness(ready=true){
+  const status=sourceCompletenessTracker.update(modelSourceFingerprint(C,nodes),ready);
+  const note=$('#source-completeness-status');
+  note.dataset.state=status.state;
+  if(note.textContent!==status.text)note.textContent=status.text;
+}
+function clearSourceCompleteness(){
+  sourceCompletenessTracker.reset();
+  refreshSourceCompleteness(false);
+}
 const fmt=v=>{const a=Math.abs(v);for(const[s,u]of[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']])if(a>=s*.9995)return+(v/s).toPrecision(3)+u;return v.toPrecision(3)};
 function engineeringValue(text,kind){
   const unit={R:'ohm',C:'f',L:'h'}[kind];
@@ -1046,7 +1064,13 @@ function drawPartKey(){
 }
 function draw(){layout();drawPartKey();let s='<defs><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><path d="M30 470H970" fill="none" stroke="var(--ground)" stroke-width="2"/><text class="nt" x="500" y="506">GROUND · 0 V</text>';
  C.forEach((c,k)=>{const col='--part-'+c.k;
-  if(c.k=='O'){const q=[c.o,c.a,c.b].map(n=>pos[n]),mx=(q[0].x+q[1].x+q[2].x)/3,my=(q[0].y+q[1].y+q[2].y)/3;
+  if(c.k=='O'){
+   // Ground is a rail, not a positioned probe node. Route an explicit ground
+   // terminal to that rail without adding a node or changing the netlist.
+   const terminals=[c.o,c.a,c.b],live=terminals.filter(n=>n!==0).map(n=>pos[n]);
+   if(!live.length||live.some(p=>!p))throw Error('Missing op-amp terminal layout');
+   const ground={x:live.reduce((sum,p)=>sum+p.x,0)/live.length,y:470};
+   const q=terminals.map(n=>n===0?ground:pos[n]),mx=(q[0].x+q[1].x+q[2].x)/3,my=(q[0].y+q[1].y+q[2].y)/3;
    s+=`<g class="comp" data-c="${c.n}"><path class="base" d="M${q[0].x} ${q[0].y}L${mx} ${my}L${q[1].x} ${q[1].y}M${mx} ${my}L${q[2].x} ${q[2].y}"/><path d="M${mx-18} ${my-18}L${mx+22} ${my}L${mx-18} ${my+18}Z" fill="none" stroke="var(--part-O)" stroke-width="3.5" filter="url(#g)"/><text x="${mx}" y="${my+34}">${c.n}</text></g>`;return}
   const {path,x,y,angle}=branchGeometry(c);
   const symbol=`<g transform="translate(${x} ${y}) rotate(${angle})" class="symbol" aria-hidden="true">
@@ -1273,7 +1297,8 @@ function changeContacts(state){
     $('#pick-another-file').hidden=false;
   }
 }
-function load(t,graph,preview,title="Edited netlist",contacts=null,retainAttenuator=false){
+function load(t,graph,preview,title="Edited netlist",contacts=null,retainAttenuator=false,catalogEntry=null){
+  clearSourceCompleteness();
   if(!retainAttenuator && attenuatorChoice){
     clearAttenuatorChoice();
     cancelPendingUpload();
@@ -1323,6 +1348,10 @@ function load(t,graph,preview,title="Edited netlist",contacts=null,retainAttenua
   $('#msg').textContent='';
   $('#net').value=t.replace(/^\s+/,'');
   showGraphSources(graph,preview);
+  if(!graph&&!retainAttenuator&&(!contacts||contacts.values.size===0)){
+    sourceCompletenessTracker.bind(catalogEntry,library,t,modelSourceFingerprint(C,nodes));
+  }
+  refreshSourceCompleteness(circuitReady);
   return true;
 }
 function frame(){
@@ -1359,6 +1388,7 @@ $('#svg').addEventListener('keydown',event=>{
 const hl=n=>{document.querySelectorAll('.hl').forEach(e=>e.classList.remove('hl'));n.forEach(a=>a&&document.querySelectorAll(`[data-c~="${a}"]`).forEach(e=>e.classList.add('hl')))};
 document.addEventListener('mouseover',e=>{const t=e.target.closest&&e.target.closest('[data-c]');hl(t?t.dataset.c.split(' '):[])});
 $('#net').addEventListener('input',()=>{
+  clearSourceCompleteness();
   const text=$('#net').value;
   cancelPendingUpload();
   uploadVersion++;
@@ -1391,6 +1421,7 @@ $('#download-vult').onclick=()=>{
   if(downloadableVult)downloadVult(downloadableVult,'circuit.vult');
 };
 function invalidateVult(){
+  refreshSourceCompleteness(circuitReady);
   vultRevision++;
   setVultDownload();
   clearTimeout(vultTimer);
@@ -2092,6 +2123,7 @@ const referenceAudio=$('#reference-result audio');
 referenceAudio.addEventListener('play',()=>{pauseGeneratedSynth();stopLive();window.music?.stop();});
 let referenceAudioUrl;
 function clearReferenceResult(){
+  clearSourceCompleteness();
   window.music?.stopForChange();
   stopLive();
   liveSession=null;
@@ -2289,6 +2321,10 @@ function showOriginalSource(item,upload){
       frame.title='Original Falstad simulation';
       frame.src=simulation.href;
       content.append(simulation,frame);
+    }else if(source.endsWith('.kicad_sch')){
+      const notice=document.createElement('p');
+      notice.textContent='Open the original native CAD file using the link above. The normalized simulation model is not the original drawing.';
+      content.append(notice);
     }else{
       const original=document.createElement('pre');
       original.textContent=item.deck || item.netlist;
@@ -2725,6 +2761,7 @@ const importTitles={
   canceled:'Upload canceled'
 };
 function clearImportState(preserveGenerated=false){
+  clearSourceCompleteness();
   clearPortBinding();
   clearAttenuatorChoice();
   if(!preserveGenerated)clearGeneratedSynth();
@@ -2795,6 +2832,9 @@ function showNativeTopology(topology,bindings,markers){
   const roles=bindings?' · Input '+bindings.in+' · Output '+bindings.out+' · Return '+bindings.return:'';
   summary.textContent='KiCad XML · '+components+' components · '+nets+' nets · '+pin_contacts+' pin contacts'+roles;
   summary.textContent+=' · Simulation exclusions may be absent from KiCad XML. Verify the intended circuit variant against the SPICE export.';
+  if(topology.scope==='hierarchical_topology_only')
+    summary.textContent+=' · '+topology.declared_pin_contacts+' declared contacts; '+
+      topology.absent_declared_pin_contacts+' absent from net rows. Original source inventory not verified.';
   if(markers?.length)summary.textContent+=' · Explicit unloaded markers: '+markers.join('; ')+
     '. This model does not include an attached cable, probe or load. No hardware measurement.';
   summary.hidden=false;
@@ -3031,12 +3071,14 @@ async function openFile(file){
       const sourceHash=await digest(await file.arrayBuffer());
       if(version!==uploadVersion || request.signal.aborted)return;
       const counts=[topology.sheets,topology.components,topology.nets,topology.pin_contacts,
-        topology.cross_instance_net_count];
+        topology.cross_instance_net_count,topology.declared_pin_contacts,topology.absent_declared_pin_contacts];
       if(type!==kicadXmlType || sourceHash!==topology.source_sha256 ||
          Object.keys(model).length!==2 || typeof model.message!=='string' ||
          counts.some(count=>!Number.isSafeInteger(count)||count<0) ||
          topology.sheets<2 || topology.components<1 || topology.nets<1 ||
-         topology.pin_contacts<topology.nets || topology.cross_instance_net_count>topology.nets)
+         topology.pin_contacts<topology.nets || topology.cross_instance_net_count>topology.nets ||
+         topology.original_inventory_verified!==false ||
+         topology.declared_pin_contacts-topology.pin_contacts!==topology.absent_declared_pin_contacts)
         throw Error('The KiCad hierarchy inspection did not match the uploaded file.');
       showNativeTopology(topology);
       setImportState('inspected',model.message);

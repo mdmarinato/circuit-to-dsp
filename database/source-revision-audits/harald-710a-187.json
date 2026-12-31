@@ -1,0 +1,11 @@
+{
+  "scope": "actual_generated_web_callback_only",
+  "driver_pairs": 25,
+  "output_values": 3250,
+  "max_error_v": 6.408762409648716e-14,
+  "tolerance_v": 1e-07,
+  "physical_fidelity": "not_run",
+  "web_callback_sha256": "20038ae4c6132e9cbcf4fe8a5b0ac99895410c311643a6ee0cbba3ca5cfb0871",
+  "source_receipt": "database/source-revision-audits/harald-710a-186.json",
+  "browser": "not_run_locally; CI regression added"
+}

@@ -521,7 +521,17 @@ async function main() {
     assert.equal(await page.locator("#net").inputValue(), originalNetlist);
     await page.click("#pre");
     await page.fill("#search","Barton");
-    assert.equal(await page.locator("#entries button").count(),1);
+    // The expanded source catalogue now exposes seven Barton entries.
+    // Assert their exact identities, the multiple-result announcement, and
+    // that Enter does not silently select a circuit from ambiguous results.
+    const bartonIds = await page.locator("#entries button").evaluateAll(items => items.map(item => item.dataset.id));
+    assert.deepEqual([...bartonIds].sort(), [
+      "bmc011", "bmc037-follower", "bmc067-inverter", "bmc068-negative",
+      "bmc068-positive", "bmc074-negative", "bmc074-positive"
+    ]);
+    assert.equal(await page.locator("#library-search-status").innerText(), "7 circuit results.");
+    await page.keyboard.press("Enter");
+    assert.ok(await page.locator("#library").evaluate(el => el.open));
     await page.getByRole("button",{name:/Wave Animator/}).click();
     await page.locator("#reference-result").waitFor({ state: "visible" });
     assert.equal(await page.locator("#bench #circuit-name").textContent(), "BMC011 Wave Animator");
@@ -756,6 +766,14 @@ async function main() {
     await page.selectOption("#mode","io");
     assert.ok(await page.locator("#prepare").isDisabled());
     await page.click("#pre");
+    // Complete native source graph is separate from playable scopes or hardware.
+    await page.locator("#complete-source-only").check();
+    const completeIds = await page.locator("#entries button").evaluateAll(items => items.map(item => item.dataset.id));
+    assert.deepEqual([...completeIds].sort(), ["diode-bridge-arm","diode-clipper","len-popp-attenuator","rc-high-pass","rc-ladder","rc-low-pass","rlc-band-pass","rlc-high-pass","rlc-low-pass","sallen-key","variable-rc"]);
+    assert.match(await page.locator('#entries button[data-id="len-popp-attenuator"] small').innerText(), /Complete source graph.*hardware unmeasured/);
+    assert.match(await page.locator('#entries button[data-id="rc-low-pass"] small').innerText(), /Complete authored ideal schematic.*hardware unmeasured/);
+    await page.locator("#complete-source-only").uncheck();
+    assert.ok(await page.locator("#entries button").count() > completeIds.length);
     await page.fill("#search", "no-such-circuit");
     assert.equal(await page.innerText("#library-search-status"), "No circuit results.");
     await page.keyboard.press("Enter");
@@ -773,6 +791,27 @@ async function main() {
     assert.ok(!await page.locator("#library").evaluate(el => el.open));
     assert.equal(await page.evaluate(() => document.activeElement.id), "pre");
     assert.equal(await page.innerText("#current"), "RC low-pass");
+    assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"verified");
+    await page.evaluate(()=>{
+      const slider=document.querySelector('input[data-n="R1"]');
+      slider.value="0.5";slider.dispatchEvent(new Event('input'));
+    });
+    assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"modified");
+    await page.evaluate(()=>openEntry(library.find(i=>i.id==="rc-low-pass")));
+    assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"verified");
+    await page.evaluate(()=>{
+      const field=document.querySelector('#net');field.value+='\n';field.dispatchEvent(new Event('input'));
+    });
+    assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"unverified");
+    await page.evaluate(()=>openEntry(library.find(i=>i.id==="rc-low-pass")));
+    assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"verified");
+    await page.evaluate(()=>openEntry(library.find(i=>i.id==="rc-ladder")));
+    assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"verified");
+    assert.match(await page.locator("#source-completeness-status").innerText(),/text definition.*nominal/);
+    await page.locator("#load-contact").click();
+    assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"unverified");
+    await page.evaluate(()=>openEntry(library.find(i=>i.id==="rc-low-pass")));
+    assert.equal(await page.locator("#source-completeness-status").getAttribute("data-state"),"verified");
     const convertRoute = "**/convert";
     let resumeConvert;
     const proceedConvert = new Promise(resolve => { resumeConvert = resolve; });

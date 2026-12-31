@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "source": {
+    "path": "fixtures/falstad/relaxation-oscillator.ctz",
+    "sha256": "4330f3774661f1a28e7b5cc6e30d1270070e09f7d60df1eacf04da8e74e42874",
+    "decoded_sha256": "76b6e8c94fdcfc9d9026a9bc65bedf2c43632e7953c8b884fc71d599be32247a"
+  },
+  "model": {
+    "path": "web/references/falstad_oscillator.vult",
+    "sha256": "2804d37a0191abb26eea85ac573118839bea598e72ddd2243c9c715a50dc8d2f"
+  },
+  "status": "partial",
+  "decoded_record_inventory": {"$": 1, "a": 2, "w": 12, "r": 5, "c": 1, "211": 2, "R": 1, "g": 1, "174": 1, "o": 2},
+  "observed_parameters": {
+    "resistor_values_ohm": [1000, 10000, 10000, 10000, 100000],
+    "capacitor_value_f": 3.9000000000000005e-8,
+    "capacitor_initial_voltage_token": "0.001",
+    "potentiometer_value_ohm": 100000,
+    "potentiometer_position_token": "0.005",
+    "rail_voltage_token": "5",
+    "opamp_count": 2
+  },
+  "unresolved": [
+    "Two amplifier instances, explicit wires and capacitor initial voltage token are present in source. The Vult model is an analytic steady-state phase oscillator with one phase state, not their exact graph or startup trajectory.",
+    "Existing saved trace comparison aligns steady cycles and evaluates frequency and output waveform only. It is not a fresh CircuitJS capture or all source node/pin and component simulation proof.",
+    "No finite device or paired physical output measurement; opaque simulator flags are not assigned invented meanings."
+  ]
+}

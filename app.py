@@ -30,7 +30,7 @@ from circuit2vult.kicad import (LEGACY_SCHEMATIC_MESSAGE, KiCadConversionBlocked
 from circuit2vult.kicad_attenuator import inspect_attenuator, project_attenuator
 from circuit2vult.kicad_drive import drive_kicad_artifacts
 from circuit2vult.kicad_compressor import kicad_compressor_artifacts
-from circuit2vult.kicad_hierarchy import inspect_hierarchy
+from circuit2vult.kicad_hierarchy import inspect_hierarchy_with_coverage
 from circuit2vult.kicad_leveler import kicad_leveler_artifacts
 from circuit2vult.kicad_timer_pair import timer_pair_kicad_artifacts
 from circuit2vult.memory_upload import leveler_artifacts, is_leveler_candidate
@@ -145,15 +145,18 @@ class ConverterHandler(BaseHTTPRequestHandler):
             self.send_header("Location", "/circuit2vult/")
             self.end_headers()
             return
-        if self.route in ("/", "/studio"):
+        if self.route in ("/", "/studio", "/circuit-studio.html"):
             self.reply(200, "text/html; charset=utf-8", (ROOT / "web/circuit-studio.html").read_bytes())
             return
         asset = self.route.partition("?")[0]
+        if asset == "/harald-710a.html":
+            self.reply(200, "text/html; charset=utf-8", (ROOT / "web/harald-710a.html").read_bytes())
+            return
         if asset == "/stock-skill.md":
             skill = ROOT / "skills/circuit2dsp-stock/SKILL.md"
             self.reply(200, "text/markdown; charset=utf-8", skill.read_bytes(), "SKILL.md")
             return
-        if asset in ("/studio.css", "/stock.js", "/live.js", "/live-kernels.js", "/audit.js", "/music.js", "/drawing-editor.js", "/music-worklet.js", "/performance.js", "/dsp-core.js", "/library.js", "/inspection.js", "/ac-review.js", "/instruments.js", "/comparison.js", "/compressor-wav.js", "/drive-wav-client.js", "/drive-wav-worker.js", "/schmitt-keys.js"):
+        if asset in ("/studio.css", "/stock.js", "/live.js", "/live-kernels.js", "/audit.js", "/music.js", "/drawing-editor.js", "/music-worklet.js", "/performance.js", "/dsp-core.js", "/library.js", "/source-completeness.js", "/harald-710a-model.js", "/inspection.js", "/ac-review.js", "/instruments.js", "/comparison.js", "/compressor-wav.js", "/drive-wav-client.js", "/drive-wav-worker.js", "/schmitt-keys.js"):
             mime = "text/css" if asset.endswith(".css") else "text/javascript"
             self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
             return
@@ -516,7 +519,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
                            ("X-KiCad-Ports", "X-KiCad-Attenuator")):
                         raise ValueError("Hierarchical KiCad XML supports inspection only, not model selection.") from exc
                     try:
-                        evidence = inspect_hierarchy(data)
+                        evidence, coverage = inspect_hierarchy_with_coverage(data)
                     except ValueError as issue:
                         raise ValueError(f"{exc} Hierarchy inspection refused: {issue}") from issue
                     sheets = len(evidence["sheets"])
@@ -530,15 +533,23 @@ class ConverterHandler(BaseHTTPRequestHandler):
                         completeness = (f"{empty_children} declared {noun} no components in this export. "
                                         "If that is unexpected, open the full project with all child schematic "
                                         "files and export again. ")
+                    missing = len(coverage["absent_declared_contacts"])
+                    if missing:
+                        completeness += (f"{missing} declared pin contacts are absent from net rows. "
+                                         "No connection or no-connect is inferred. ")
                     self.reply_json(200, {
                         "native_topology": {
                             "scope": evidence["scope"], "source_sha256": evidence["source_sha256"],
                             "sheets": sheets, "components": evidence["components"],
                             "nets": evidence["net_count"], "pin_contacts": evidence["pin_contacts"],
                             "cross_instance_net_count": cross,
+                            "declared_pin_contacts": coverage["declared_contact_count"],
+                            "absent_declared_pin_contacts": missing,
+                            "original_inventory_verified": False,
                         },
                         "message": f"KiCad hierarchy inspected: {sheets} sheets, {cross} cross-sheet nets. "
-                                   f"{completeness}No DSP model was generated. The previous circuit remains active.",
+                                   f"{completeness}Original source file inventory is not verified by XML inspection. "
+                                   "No DSP model was generated. The previous circuit remains active.",
                     })
                     return
                 digest = hashlib.sha256(data).hexdigest()

@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "id": "len-popp-attenuator",
+  "name": "Len Popp Passive Attenuator · complete source graph",
+  "designer": "Len Popp",
+  "type": "analog",
+  "source_id": "len-popp-synth",
+  "source_asset": "https://raw.githubusercontent.com/Len42/Synth/df2c9bce0b41f2facde5b948054e239a5dcf9d07/misc/Attenuator/Attenuator.kicad_sch",
+  "source_case": "len-popp-passive-attenuator",
+  "source_revision": {
+    "sha256": "ba19951dba0c65584dc760a07a2ba7da532219d5e3850cdfbf3ce727d180230a",
+    "selector": "Native KiCad single sheet at revision df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+    "reuse": "CC BY 4.0, author Len Popp; consultation and factual reduced contact fixture only; no native source artwork redistributed.",
+    "license_evidence": "https://raw.githubusercontent.com/Len42/Synth/df2c9bce0b41f2facde5b948054e239a5dcf9d07/misc/Attenuator/README.md",
+    "license_evidence_sha256": "a9469ce24b87357dff4a26de69b36dc88c86496a07833ceba8d87bcb3b1ce208"
+  },
+  "example": {
+    "listed": true,
+    "status": "reference"
+  },
+  "source_completeness": {
+    "status": "source_graph_verified",
+    "profile": "len-popp-attenuator-native-2024-v1",
+    "contact_fixture": "fixtures/len-popp/attenuator-contacts.xml",
+    "contact_fixture_sha256": "614cf26a3f0fcb74f0593da504c90aa11350b7ac97c09b23d389c91fe3ed4538",
+    "evidence": "docs/source-completeness.md"
+  },
+  "studio": {
+    "category": "Utilities",
+    "mode": "simulation",
+    "netlist": ".netlist\nr1 in pad 10000\nr2 pad out 10000\nr3 pad 0 1200\nrload out 0 100000\n.end",
+    "spice": true,
+    "scope_note": "Complete source graph · ideal loaded reference"
+  },
+  "validation": {
+    "pin_audit": {
+      "status": "passed",
+      "evidence": "docs/source-completeness.md"
+    },
+    "simulation": {
+      "status": "passed",
+      "evidence": "docs/source-completeness.md"
+    },
+    "studio": {
+      "status": "pending",
+      "note": "Catalog integration tested, historical source browser tests were separate."
+    },
+    "automatic_topology": {
+      "status": "pending",
+      "note": "Native exact CAD source supported, arbitrary drawings/PCB extraction unverified."
+    },
+    "paired_physical_audio": {
+      "status": "pending"
+    }
+  },
+  "limitations": "Ideal voltage source, both TS plugs inserted, declared 100 kΩ load in this catalog view. Bidirectional loaded ideal verification; physical tolerances, contact damage, PCB manufacture and actual measurements unverified."
+}

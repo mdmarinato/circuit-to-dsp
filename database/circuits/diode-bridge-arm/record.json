@@ -14,5 +14,14 @@
     "mode": "simulation",
     "netlist": ".netlist\nR1 in a 2k2\nR2 a out 10k\nR3 out 0 4k7\nD1 a out DSCHOTTKY\n.end",
     "dc_reference": true
+  },
+  "source_revision": {
+    "sha256": "47cd2fa22d75ecadf7090532e5503311a3350fef8622a6a744fa8e92f4c28850",
+    "selector": "Repository-authored original ideal text circuit definition. Generic ideal DSCHOTTKY junction, no manufacturer or measured hardware."
+  },
+  "source_completeness": {
+    "status": "source_graph_verified",
+    "profile": "owned-ideal-text-v1",
+    "evidence": "docs/source-completeness.md"
   }
 }

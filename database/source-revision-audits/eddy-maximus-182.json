@@ -1,0 +1,32 @@
+{
+  "scope": "reviewed_inventory_export_only",
+  "verified_file_count": 4,
+  "verified_sha256": {
+    "VCO_Maximus.kicad_sch": "36da3b5a405a7c962864560034f1a275418d47985f9165fbf69e175be3b4df2b",
+    "vco_max_control_board.kicad_sch": "39490a6b4a7487a10aef918852f78bc93da731ed28b58dd19d7d5f46f8bc3421",
+    "vco_max_main_circuit.kicad_sch": "e5832503c267e072cc97ddcf5e0243120446ba84783c26b643254fd05df7a55f",
+    "vco_max_pinheaders.kicad_sch": "571700e136ae13e821a519ebacba5e971f394c5f234dc498a22a80e2432849bb"
+  },
+  "root": "VCO_Maximus.kicad_sch",
+  "coverage": {
+    "scope": "hierarchical_declared_contact_coverage_only",
+    "source_sha256": "f1281a800c3fe17c9ee8f96e87b984e460715a96370441f1d6715fb34b4f1b47",
+    "sheet_count": 4,
+    "components": 114,
+    "net_count": 89,
+    "cross_instance_net_count": 21,
+    "declared_contact_count": 366,
+    "observed_contact_count": 366,
+    "absent_declared_contacts": [],
+    "all_declared_contacts_represented": true,
+    "source_certified": false,
+    "physical_fidelity": "not_run"
+  },
+  "source_certified": false,
+  "physical_fidelity": "not_run",
+  "manifest": "database/source-revision-audits/eddy-maximus-181.json",
+  "missing_source_control": {
+    "exit": 1,
+    "message": "Missing expected source file: vco_max_pinheaders.kicad_sch"
+  }
+}

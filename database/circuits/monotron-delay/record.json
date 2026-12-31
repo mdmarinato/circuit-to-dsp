@@ -14,5 +14,6 @@
     "mode": "instrument",
     "netlist": ".netlist\nR71 in series 4.7k\nC21 series out 3300p\nR73 in out 5.6k\nRLOAD out 0 10k\n.end",
     "spice": true
-  }
+  },
+  "source_completeness": {"status": "partial", "note": "Scoped reference, not certified full source graph."}
 }

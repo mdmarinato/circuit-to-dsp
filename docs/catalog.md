@@ -10,6 +10,8 @@ Start with native schematics when available. Link PDFs, photos and verified tran
 
 Entries marked `unreviewed` are links for consultation. Collection for republication or training requires an item-level rights review. Keep independently verified circuits and their derived renderings together when assigning training and evaluation splits.
 
+The [source-completeness policy and first complete-graph pilot](source-completeness.md) distinguish exact source pin coverage from partial stage examples and physical fidelity. The catalog includes an explicit complete-source-only filter.
+
 ## Circuit records
 
 Use `database/circuits/<id>/record.json` and a dedicated section in this guide for each design revision. Link only the exact manuals, photos and audio used for the module in work. For a simulation, start with the [RC low-pass record](../database/circuits/rc-low-pass/record.json). Set the functional category and mode under `studio`. Put one complete netlist between `.netlist` and `.end`. Enable `spice` only for reviewed AC decks with an OUT terminal. Place additional models, netlists, validation evidence and redistributable audio in the corresponding circuit directory as needed.
@@ -25,6 +27,8 @@ For a physical module, use the [BMC011 record](../database/circuits/bmc011/recor
 - **Conversion** records the input matching method, repo-relative SPICE and Vult paths, and the local WAV path and stimulus settings. Keep the Vult model, runnable SPICE deck and render command tracked. The Studio renders the WAV from the compiled Vult model.
 - **Validation** records independent results for pin audit, simulation, Studio upload/playback, automatic topology extraction and paired physical audio. Use `passed` or `pending` with links to evidence and the test input.
 - **Studio listing** uses `example.listed` and `example.status`. Use `reference` for a working example still in testing. The Studio lists a `validated` entry only after all five checks pass. Register its conversion in `ConverterHandler.circuit_examples` to make it playable.
+
+The [registered-source utility expansion](source-catalog-scoped-utilities.md) adds six ideal fixed-output references from BMC037, BMC067, BMC068 and BMC074. These are deliberately not whole-module or physical validations.
 
 The BMC011 record links to the front-panel photo, manual and three original demos. These files are excluded from the source archive. The generated preview can be rebuilt with `python scripts/check_bmc011.py --audio-dir database/circuits/bmc011/local`.
 

@@ -1,0 +1,220 @@
+{
+  "scope": "fitted_translated_macro_discrete_diagnostic_only",
+  "limits_db_deg": [
+    0.001,
+    0.05
+  ],
+  "impulse_samples": 8192,
+  "implementation": [
+    {
+      "rate": 48000,
+      "rail": 12,
+      "JS_native_max_abs_impulse": 5.3030891148872494e-08,
+      "JS_cross_bus": 0.0,
+      "native_cross_bus": 0.0
+    },
+    {
+      "rate": 48000,
+      "rail": 15,
+      "JS_native_max_abs_impulse": 5.302989561188631e-08,
+      "JS_cross_bus": 0.0,
+      "native_cross_bus": 0.0
+    },
+    {
+      "rate": 96000,
+      "rail": 12,
+      "JS_native_max_abs_impulse": 5.3243353847348684e-08,
+      "JS_cross_bus": 0.0,
+      "native_cross_bus": 0.0
+    },
+    {
+      "rate": 96000,
+      "rail": 15,
+      "JS_native_max_abs_impulse": 5.3243371499894776e-08,
+      "JS_cross_bus": 0.0,
+      "native_cross_bus": 0.0
+    },
+    {
+      "rate": 192000,
+      "rail": 12,
+      "JS_native_max_abs_impulse": 5.18378874062031e-08,
+      "JS_cross_bus": 0.0,
+      "native_cross_bus": 0.0
+    },
+    {
+      "rate": 192000,
+      "rail": 15,
+      "JS_native_max_abs_impulse": 5.183883487053231e-08,
+      "JS_cross_bus": 0.0,
+      "native_cross_bus": 0.0
+    },
+    {
+      "rate": 384000,
+      "rail": 12,
+      "JS_native_max_abs_impulse": 2.8027000054109408e-08,
+      "JS_cross_bus": 0.0,
+      "native_cross_bus": 0.0
+    },
+    {
+      "rate": 384000,
+      "rail": 15,
+      "JS_native_max_abs_impulse": 2.8026000076231128e-08,
+      "JS_cross_bus": 0.0,
+      "native_cross_bus": 0.0
+    }
+  ],
+  "original_vendor_model_qualified": false,
+  "whole_circuit_DSP_qualified": false,
+  "physical_fidelity": "not_run",
+  "observation_count": 408,
+  "rates": [
+    {
+      "rate": 48000,
+      "observations": 84,
+      "nominal": {
+        "compared": 84,
+        "JS_passed": 60,
+        "native_passed": 60,
+        "JS_max_db_deg": [
+          0.0012404505927879682,
+          0.641202964465525
+        ],
+        "native_max_db_deg": [
+          0.001240336013613822,
+          0.6412033796897578
+        ],
+        "refused_hz": [
+          15000,
+          20000
+        ]
+      },
+      "mapped": {
+        "compared": 72,
+        "JS_passed": 72,
+        "native_passed": 72,
+        "JS_max_db_deg": [
+          0.000158858401370551,
+          7.244448360860124e-06
+        ],
+        "native_max_db_deg": [
+          0.00015873814250116192,
+          9.025642415809713e-06
+        ],
+        "refused_hz": [
+          20000
+        ]
+      }
+    },
+    {
+      "rate": 96000,
+      "observations": 108,
+      "nominal": {
+        "compared": 108,
+        "JS_passed": 72,
+        "native_passed": 72,
+        "JS_max_db_deg": [
+          0.0051231620963419315,
+          1.281805597877234
+        ],
+        "native_max_db_deg": [
+          0.005123464960473683,
+          1.2818013350475206
+        ],
+        "refused_hz": [
+          20000,
+          30000,
+          40000
+        ]
+      },
+      "mapped": {
+        "compared": 84,
+        "JS_passed": 84,
+        "native_passed": 84,
+        "JS_max_db_deg": [
+          0.00016984735699306024,
+          7.94247678655773e-06
+        ],
+        "native_max_db_deg": [
+          0.000170199387962066,
+          8.804984304713227e-06
+        ],
+        "refused_hz": [
+          30000,
+          40000
+        ]
+      }
+    },
+    {
+      "rate": 192000,
+      "observations": 108,
+      "nominal": {
+        "compared": 108,
+        "JS_passed": 96,
+        "native_passed": 96,
+        "JS_max_db_deg": [
+          0.0008362711928843907,
+          0.1193792744454851
+        ],
+        "native_max_db_deg": [
+          0.0008363503241339177,
+          0.11937965919770312
+        ],
+        "refused_hz": [
+          40000
+        ]
+      },
+      "mapped": {
+        "compared": 96,
+        "JS_passed": 96,
+        "native_passed": 96,
+        "JS_max_db_deg": [
+          0.00038098556464372167,
+          2.4820762682840168e-05
+        ],
+        "native_max_db_deg": [
+          0.0003810731308441977,
+          2.4662213023674542e-05
+        ],
+        "refused_hz": [
+          40000
+        ]
+      }
+    },
+    {
+      "rate": 384000,
+      "observations": 108,
+      "nominal": {
+        "compared": 108,
+        "JS_passed": 108,
+        "native_passed": 108,
+        "JS_max_db_deg": [
+          0.0006467050302526052,
+          0.025790414516776244
+        ],
+        "native_max_db_deg": [
+          0.0006466947469808744,
+          0.025790171514731976
+        ],
+        "refused_hz": []
+      },
+      "mapped": {
+        "compared": 96,
+        "JS_passed": 96,
+        "native_passed": 96,
+        "JS_max_db_deg": [
+          0.000328048183519218,
+          2.0030946686839482e-05
+        ],
+        "native_max_db_deg": [
+          0.00032805982145008825,
+          2.0323132748544936e-05
+        ],
+        "refused_hz": [
+          40000
+        ]
+      }
+    }
+  ],
+  "max_JS_formula_abs_error": 9.6123006015711e-13,
+  "max_native_formula_abs_error": 1.0231595606398681e-07
+}

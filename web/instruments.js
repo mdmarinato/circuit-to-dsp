@@ -23,21 +23,30 @@ function circuitMark(group) {
   return svg;
 }
 function circuitSummary(item) {
-  if (!hostedStudio && item.mode === 'module') return 'Requires local service';
-  return {
+  if (!hostedStudio && item.mode === 'module') return 'Requires local service · partial source reference';
+  if (item.source_completeness === 'source_graph_verified') {
+    if (item.status === 'validated') return 'Source graph and validation gates passed';
+    return item.complete_source_kind === 'authored-ideal' ? 'Complete authored ideal schematic · hardware unmeasured' : item.complete_source_kind === 'authored-text' ? 'Complete authored ideal text definition · hardware unmeasured' : 'Complete source graph · hardware unmeasured';
+  }
+  if (item.source_completeness === 'partial') return 'Partial source reference · hardware unmeasured';
+  if (item.scope_note) return item.scope_note + ' · completeness unassessed';
+  const description = {
     module:'Nominal module model', instrument:'Behavioral instrument',
     logic:'Analog logic model', player:'Oscillator reference', drive:'Amplifier model'
   }[item.mode] || (item.ac ? 'AC reference' : item.dc ? 'DC reference' : 'Circuit simulation');
+  return description + ' · completeness unassessed';
 }
 let revision = 0, measurementTimer, analysis, validation, compiled, matched, comparisonEvidence;
 function renderLibrary() {
   const query = $('#search').value.trim().toLowerCase();
+  const completeOnly = $('#complete-source-only').checked;
   const entries = $('#entries');
   entries.scrollTop=0;
   entries.replaceChildren();
   for (const group of categories.slice(1)) {
     if (category !== 'All' && group !== category) continue;
     const results = library.filter(item => item.category === group &&
+      (!completeOnly || item.source_completeness === 'source_graph_verified') &&
       [item.name, item.id, item.category, item.designer].join(' ').toLowerCase().includes(query));
     results.sort((a,b) => position(a)-position(b) || a.name.localeCompare(b.name));
     if (!results.length) continue;
@@ -105,6 +114,7 @@ $('#pre').onclick = () => {
   $('#entries').scrollTop=0;
 };
 $('#search').oninput = renderLibrary;
+$('#complete-source-only').onchange = renderLibrary;
 $('#search').onkeydown = event => {
   if (event.isComposing) return;
   if (event.key === 'Escape') {
@@ -220,7 +230,7 @@ async function loadEntry(item) {
   clearReferenceResult();
   selectTab('overview-tab');
   $('#measure-tab').click();
-  load(item.netlist, null, null, item.name, configureContacts(item));
+  load(item.netlist, null, null, item.name, configureContacts(item), false, item);
 }
 
 // Use fresh solver state for offline tests. Never disturb the listening probe or live history.
@@ -410,6 +420,7 @@ function plot(points) {
 }
 new ResizeObserver(()=>{ if(analysis?.ramp_transfer)plotTransfer(analysis.ramp_transfer);else if(analysis?.dc_transfer)plotTransfer(analysis.dc_transfer);else if(analysis)plot(analysis.response); }).observe($('#response'));
 function invalidateAnalysis({preserveSavedRuns=false}={}) {
+  refreshSourceCompleteness(circuitReady);
   // Saved runs replay their own netlists, probe and stimulus.
   const keepPair = preserveSavedRuns && modePicker.value==='runs';
   revision++;

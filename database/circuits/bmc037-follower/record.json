@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "bmc037-follower",
+  "name": "BMC037 Eurobuffer · ideal single output",
+  "designer": "Barton Musical Circuits",
+  "type": "analog",
+  "source_id": "barton",
+  "source_asset": "https://www.bartonmusicalcircuits.com/eurobuffer/documentation.pdf",
+  "source_case": "bmc037-eurobuffer",
+  "source_revision": {
+    "sha256": "bc9119bd43c0c9fe96688a898004ea123e451e0b9d184d2aecc1798f46599b70",
+    "selector": "2015-09-28, page 3, IC1C and R1; fixed plugged input and 100 kΩ output load",
+    "reuse": "Consultation only; no source artwork redistributed."
+  },
+  "example": {
+    "listed": true,
+    "status": "reference"
+  },
+  "studio": {
+    "category": "Utilities",
+    "mode": "simulation",
+    "netlist": ".netlist\nO1 buf buf in\nR1 buf out 1k\nRLOAD out 0 100k\n.end",
+    "spice": true,
+    "scope_note": "Ideal fixed setting · hardware unmeasured"
+  },
+  "validation": {
+    "pin_audit": {
+      "status": "pending",
+      "note": "Scoped manual review, not full-module independent pin audit."
+    },
+    "simulation": {
+      "status": "passed",
+      "evidence": "docs/source-catalog-scoped-utilities.md"
+    },
+    "studio": {
+      "status": "pending",
+      "note": "Catalog index and compiled Vult checked; real browser not yet checked."
+    },
+    "automatic_topology": {
+      "status": "pending",
+      "note": "Authored ideal stage, not automatic schematic extraction."
+    },
+    "paired_physical_audio": {
+      "status": "pending"
+    }
+  },
+  "limitations": "Ideal single channel; other outputs, jack normalisation, power supply, TL074 dynamics and physical capture not tested.",
+  "source_completeness": {
+    "status": "partial",
+    "note": "Scoped reference, not certified full source graph.",
+    "audit": "database/circuits/bmc037-follower/source-audit.json"
+  }
+}

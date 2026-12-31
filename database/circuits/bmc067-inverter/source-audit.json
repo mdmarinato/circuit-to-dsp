@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "source": {
+    "url": "https://www.bartonmusicalcircuits.com/4hp/4invert/documentation.pdf",
+    "sha256": "cf9c93190ac1cc9591c79c8ae813108f5ae14e680cd48e370f438bc25370b91c",
+    "selector": "Page 2 complete drawing, page 3 BOM; official project page linked only the manual and drill image for this check."
+  },
+  "status": "partial",
+  "scope": "Complete observed drawing population ledger and visible amplifier/header pin assignments; not a native pin-for-pin source certificate.",
+  "population": [
+    {"locator": "TL074 quad package", "count": 1, "drawing_value": "TL074", "bom_value": "TL074", "status": "observed"},
+    {"locator": "IN1–IN4 series and amplifier feedback resistors", "count": 8, "drawing_value": "100k", "bom_value": "100k", "status": "observed"},
+    {"locator": "OUT1–OUT4 output series resistors", "count": 4, "drawing_value": "1k", "bom_value": "1k", "status": "observed"},
+    {"locator": "R6 and R18 supply feed resistors", "count": 2, "drawing_value": "10", "bom_value": "10", "status": "observed"},
+    {"locator": "C1 and C2 supply electrolytics", "count": 2, "drawing_value": "10u", "bom_value": "10u", "status": "observed"},
+    {"locator": "C3 and C4 supply bypass capacitors", "count": 2, "drawing_value": "0.01u", "bom_value": "0.1u", "status": "conflict"},
+    {"locator": "IN1–IN4 and OUT1–OUT4 jack symbols", "count": 8, "drawing_value": "jack symbols", "bom_value": "PJ-323M-compatible", "status": "pin_identity_unresolved"},
+    {"locator": "X1 2x5 power connector", "count": 1, "drawing_value": "2510-", "bom_value": "2x5 2.54mm", "status": "observed"}
+  ],
+  "visible_amplifier_pins": {
+    "1": "channel1_output_before_series_resistor",
+    "2": "channel1_inverting_sum",
+    "3": "ground",
+    "4": "positive_supply_after_R6",
+    "5": "ground",
+    "6": "channel3_inverting_sum",
+    "7": "channel3_output_before_series_resistor",
+    "8": "channel4_output_before_series_resistor",
+    "9": "channel4_inverting_sum",
+    "10": "ground",
+    "11": "negative_supply_after_R18",
+    "12": "ground",
+    "13": "channel2_inverting_sum",
+    "14": "channel2_output_before_series_resistor"
+  },
+  "visible_X1_pins": {
+    "1": "negative_supply_before_R18",
+    "2": "negative_supply_before_R18",
+    "3": "ground",
+    "4": "ground",
+    "5": "ground",
+    "6": "ground",
+    "7": "ground",
+    "8": "ground",
+    "9": "positive_supply_before_R6",
+    "10": "positive_supply_before_R6"
+  },
+  "unresolved": [
+    "Page 2 drawing and text specify 0.01u for C3/C4, while page 3 parts list states 0.1u. Both alternatives retained; as-built value is unknown.",
+    "Jack symbols show tips, return and unused switching terminals, but physical pin numbering and explicit numbered no-connects are not present in the drawing; do not infer footprint pin identity.",
+    "Signal resistor manufacturer reference designators are not readable/printed in the source drawing. Locators above are descriptions, not invented designators.",
+    "No original native CAD linked on the checked official project page; no independently paired hardware measurements or finite TL074 model qualified."
+  ]
+}

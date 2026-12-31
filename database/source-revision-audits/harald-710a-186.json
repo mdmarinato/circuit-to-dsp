@@ -1,0 +1,97 @@
+{
+  "graph": {
+    "scope": "reviewed_pdf_contact_graph_only",
+    "source_sha256": "17b6cd3ccc8596d77c869f182475cfa4ff60fe3d8489e0c8d5cf325f3104cb02",
+    "components": 10,
+    "numbered_contacts": 30,
+    "connected_contact_count": 20,
+    "explicit_no_connect_count": 10,
+    "connected_groups": [
+      [
+        "Con_1.1",
+        "Con_2.1",
+        "Con_3.1",
+        "Con_4.1",
+        "Con_5.1"
+      ],
+      [
+        "Con_6.1",
+        "Con_7.1",
+        "Con_8.1",
+        "Con_9.1",
+        "Con_10.1"
+      ],
+      [
+        "Con_1.3",
+        "Con_2.3",
+        "Con_3.3",
+        "Con_4.3",
+        "Con_5.3",
+        "Con_6.3",
+        "Con_7.3",
+        "Con_8.3",
+        "Con_9.3",
+        "Con_10.3"
+      ]
+    ],
+    "explicit_no_connects": [
+      "Con_1.2",
+      "Con_2.2",
+      "Con_3.2",
+      "Con_4.2",
+      "Con_5.2",
+      "Con_6.2",
+      "Con_7.2",
+      "Con_8.2",
+      "Con_9.2",
+      "Con_10.2"
+    ],
+    "nonphysical_markers": [
+      "PWR_FLAG on ground"
+    ],
+    "physical_fidelity": "not_run",
+    "native_cad_verified": false
+  },
+  "ideal_DSP": {
+    "driver_pairs": 25,
+    "AC_reference_values": 1500,
+    "JS_values": 3250,
+    "native_values": 3250,
+    "source_ohms": [
+      1000,
+      220
+    ],
+    "external_port_loads_before_driver_exclusion": [
+      100000,
+      47000,
+      22000,
+      1000000,
+      null,
+      150000,
+      68000,
+      null,
+      33000,
+      470000
+    ],
+    "frequencies_hz": [
+      20,
+      1000,
+      20000
+    ],
+    "tolerance_v": 1e-07,
+    "max_JS_error_v": 6.408762409648716e-14,
+    "max_native_error_v": 7.1280196189960066e-09,
+    "max_AC_frequency_variation": 0.0,
+    "wrong_route_error_v": 0.22125884583374,
+    "physical_fidelity": "not_run"
+  },
+  "source": {
+    "designer": "Harald",
+    "title": "S700 clone 710A Multiple V 1.0.1",
+    "project_url": "https://haraldswerk.de/Roland_S700_clone/S700_clone_710A_Multiple/S700_clone_710A_Multiple.html",
+    "archive_url": "https://haraldswerk.de/Roland_S700_clone/S700_clone_710A_Multiple/S700_clone_710A_Multiple_101_docs.zip",
+    "archive_sha256": "ea74ce87965c7f660b104e25acd4d04673e6c4d74c2cd9a1e5d58715418fe6a4",
+    "entry": "S700_710A_Multiple_Jack_101_schematic.pdf",
+    "rights": "Consultation only; original artwork not redistributed"
+  }
+}

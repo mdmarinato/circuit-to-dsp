@@ -1,0 +1,112 @@
+{
+  "scope": "literal_native_sheet_dependencies_only",
+  "cases": [
+    {
+      "source": "eddy-maximus",
+      "full": {
+        "scope": "reviewed_inventory_export_only",
+        "verified_file_count": 4,
+        "verified_sha256": {
+          "VCO_Maximus.kicad_sch": "36da3b5a405a7c962864560034f1a275418d47985f9165fbf69e175be3b4df2b",
+          "vco_max_control_board.kicad_sch": "39490a6b4a7487a10aef918852f78bc93da731ed28b58dd19d7d5f46f8bc3421",
+          "vco_max_main_circuit.kicad_sch": "e5832503c267e072cc97ddcf5e0243120446ba84783c26b643254fd05df7a55f",
+          "vco_max_pinheaders.kicad_sch": "571700e136ae13e821a519ebacba5e971f394c5f234dc498a22a80e2432849bb"
+        },
+        "root": "VCO_Maximus.kicad_sch",
+        "coverage": {
+          "scope": "hierarchical_declared_contact_coverage_only",
+          "source_sha256": "74e0906746751a625b2efc6ee7943ac481d988ac352f32618a1d4ab60e81ee85",
+          "sheet_count": 4,
+          "components": 114,
+          "net_count": 89,
+          "cross_instance_net_count": 21,
+          "declared_contact_count": 366,
+          "observed_contact_count": 366,
+          "absent_declared_contacts": [],
+          "all_declared_contacts_represented": true,
+          "source_certified": false,
+          "physical_fidelity": "not_run"
+        },
+        "native_dependencies": {
+          "scope": "literal_native_sheet_dependencies_only",
+          "reachable_file_count": 4,
+          "declared_sheet_instances": 4,
+          "source_certified": false
+        },
+        "source_certified": false,
+        "physical_fidelity": "not_run"
+      },
+      "manifest_omissions": [
+        {
+          "removed_from_manifest": "vco_max_control_board.kicad_sch",
+          "source_file_still_present": true,
+          "refused": "Referenced child missing from reviewed inventory: vco_max_control_board.kicad_sch"
+        },
+        {
+          "removed_from_manifest": "vco_max_main_circuit.kicad_sch",
+          "source_file_still_present": true,
+          "refused": "Referenced child missing from reviewed inventory: vco_max_main_circuit.kicad_sch"
+        },
+        {
+          "removed_from_manifest": "vco_max_pinheaders.kicad_sch",
+          "source_file_still_present": true,
+          "refused": "Referenced child missing from reviewed inventory: vco_max_pinheaders.kicad_sch"
+        }
+      ]
+    },
+    {
+      "source": "bleepsound-cd40106",
+      "full": {
+        "scope": "reviewed_inventory_export_only",
+        "verified_file_count": 4,
+        "verified_sha256": {
+          "CD40106_VCO.kicad_sch": "901af3641297098af595153563a8801825c7ccec42abe45771f4d81187e0b847",
+          "Power.kicad_sch": "985a96400ac2b464398d0f96d938499c27b9a74ce1b58d1f40a2fa6ee427957c",
+          "WaveConverter.kicad_sch": "da7e61ca3f8c67a974e437c8ec5badc35d9f991f911c6e3a14cec6a5900a9697",
+          "octave_switch.kicad_sch": "d3cd7c613cc39bfc9933ef25e7952ccff85ea57a5aefdc5cdbfd2719e37fa69f"
+        },
+        "root": "CD40106_VCO.kicad_sch",
+        "coverage": {
+          "scope": "hierarchical_declared_contact_coverage_only",
+          "source_sha256": "5c076e35d4cd56d3ef7ad003fffc2badd5bfdcb03fb48db14995f449922aa8de",
+          "sheet_count": 4,
+          "components": 127,
+          "net_count": 93,
+          "cross_instance_net_count": 9,
+          "declared_contact_count": 375,
+          "observed_contact_count": 375,
+          "absent_declared_contacts": [],
+          "all_declared_contacts_represented": true,
+          "source_certified": false,
+          "physical_fidelity": "not_run"
+        },
+        "native_dependencies": {
+          "scope": "literal_native_sheet_dependencies_only",
+          "reachable_file_count": 4,
+          "declared_sheet_instances": 4,
+          "source_certified": false
+        },
+        "source_certified": false,
+        "physical_fidelity": "not_run"
+      },
+      "manifest_omissions": [
+        {
+          "removed_from_manifest": "Power.kicad_sch",
+          "source_file_still_present": true,
+          "refused": "Referenced child missing from reviewed inventory: Power.kicad_sch"
+        },
+        {
+          "removed_from_manifest": "WaveConverter.kicad_sch",
+          "source_file_still_present": true,
+          "refused": "Referenced child missing from reviewed inventory: WaveConverter.kicad_sch"
+        },
+        {
+          "removed_from_manifest": "octave_switch.kicad_sch",
+          "source_file_still_present": true,
+          "refused": "Referenced child missing from reviewed inventory: octave_switch.kicad_sch"
+        }
+      ]
+    }
+  ],
+  "physical_fidelity": "not_run"
+}

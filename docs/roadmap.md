@@ -18,6 +18,10 @@ software fidelity, Studio, host and release boundaries. The next product
 milestone is one complete, independently measured drawing-to-DSP
 workflow rather than promotion of any incomplete research population.
 
+The [registered-source utility expansion](source-catalog-scoped-utilities.md) now lists six scoped ideal outputs from four Barton designs, with independent numerical controls and explicit hardware limits. Prioritize complete source revisions, staged jack/control behaviors, and physical captures before promoting any of these references.
+
+The [complete-source graph gate](source-completeness.md) now accounts for all native component contacts on the passive Len Popp reference and blocks scope inflation. Extend this contract to full multi-channel Barton designs, power and control wiring, while keeping unknown BOM conflicts and hardware fidelity unresolved.
+
 The [Parts planner](stock.md) compares nominal values and quantities independently of circuit recognition. The next evaluation needs labeled photos of distinct parts under varied lighting, including unreadable controls. Record wrong suggestions and false positives separately from ambiguous results. A match does not establish physical equivalence.
 
 The [0.9.0 integration PR](https://github.com/mdmarinato/circuit2dsp/pull/84) starts at main `05c34fe` and collects [#78](https://github.com/mdmarinato/circuit2dsp/pull/78) through [#83](https://github.com/mdmarinato/circuit2dsp/pull/83). See the [release archive](../downloads/README.md) for packaged builds. Use the PR for commit history, verification and handoff.
@@ -36,6 +40,201 @@ The [0.9.0 integration PR](https://github.com/mdmarinato/circuit2dsp/pull/84) st
 | 8. Infrastructure | [Parallel audits](testing.md), [pinned deployment with rollback](deployment.md#update-an-existing-vps), [release archive](../downloads/README.md) | Keep heavy builds offline. Measure VPS memory, bound caches by size and invalidate by reference, model and tool versions. Run release checks, preserve checksums and leave a reproducible PR handoff for every advance. |
 
 ### Experimental linear reference
+
+The [internal-rate and nominal-frequency study](evidence/nominal-rate-fidelity-2026-12-31.md)
+compares 40 physical voltage observations at four internal rates with
+ordinary and single-anchor mappings; all 12 compiled spots qualify
+against discrete theory, while nominal broadband accuracy remains a
+separate rate/resampling question. The [causal base-rate diagnostic](evidence/oversampled-host-fidelity-2026-12-31.md)
+measures all 64 actual compiled interpolation/decimation paths and
+three state witnesses, preserving delay and raw traces. Polyphase
+resource efficiency and native/host gates remain separate. A
+[streaming polyphase diagnostic](evidence/polyphase-host-fidelity-2026-12-31.md)
+preserves all 48 direct-host trace identities, reduces the structural
+FIR multiplication count by the factor and retains causal delay,
+image/alias and block-state controls. The [native binary32 follow-up](evidence/native-polyphase-host-2026-12-31.md)
+measures all 15 selections and retains 10 native refusals; final
+representation floors are below the absolute limit, requiring
+separate arithmetic attribution before any product admission. The [FIR precision attribution](evidence/native-host-precision-attribution-2026-12-31.md)
+replays all fifteen native observations; widened FIR accumulation
+recovers one case while nine refusals remain, with separate
+actual-kernel-only projections. The [physical-state precision study](evidence/native-physical-state-precision-2026-12-31.md)
+compares compensated and ordered two-word native scalar kernels:
+13/15 each qualify, and the ordered form recovers all waveform
+checks while two inductor frequency refusals remain. The [spectral attribution](evidence/native-inductor-spectral-attribution-2026-12-31.md)
+replays eight exact traces and finds that independently rounding the
+JS inductor output to binary32 alone misses the low-frequency
+relative gate, motivating a separately measured quantization-feedback
+experiment rather than a relaxed threshold. The [native residual-feedback study](evidence/native-quantization-feedback-2026-12-31.md)
+reproduces all 15 baselines and measures 60 alternatives; only the
+joint input, kernel and output realization recovers both remaining
+frequency refusals without a regression (15/15 implementation,
+8/15 separate nominal target). Native spectral/image and plugin
+qualification remain open. The [preregistered spectral and sustained-signal checks](evidence/native-spectral-dynamics-preregister-2026-12-31.md)
+separate isolated native stages from actual kernel multitone probes. The
+[measured follow-up](evidence/native-spectral-dynamics-2026-12-31.md)
+passes 33/33 images, 13/13 aliases, three wire probes and all 30
+sustained native multitone attempts. A
+[diagnostic plugin wrapper contract](evidence/native-plugin-wrapper-preregister-2026-12-31.md)
+freezes native CLAP/VST3 rate, latency, block/reset and channel probes.
+The [raw ABI diagnostic measurements](evidence/native-diagnostic-plugin-abi-2026-12-31.md)
+pass all 228 fixed attempts (114 per format), including measured
+latency, byte-exact bypass, independent stereo and reset controls;
+actual DAW verification and any product admission remain open. The
+[preregistered callback resource probe](evidence/native-plugin-callback-resources-preregister-2026-12-31.md)
+checks bounded allocator interposition and caller floating-point
+control preservation separately from short timing measurements.
+The [measured resource probe](evidence/native-plugin-callback-resources-2026-12-31.md)
+replays all 228 ABI attempts, reports zero observed exported allocator
+calls and zero caller-control changes over 468,816 process and five
+explicit CLAP reset callbacks; all fresh binary receipts and output
+traces match the prior evidence. A
+[preregistered adaptive nominal-rate study](evidence/native-adaptive-rate-preregister-2026-12-31.md)
+freezes all 40 physical observations and prospectively chooses one
+common causal rate/mapping per deck before actual native validation.
+The [measured common-rate cohort](evidence/native-adaptive-rate-2026-12-31.md)
+retains 40/40 native waveform, implementation and nominal passes,
+15/15 conservation checks, but only 36/40 full qualifications:
+four independent compiled-JS agreement refusals remain. The
+[preregistered high-precision attribution](evidence/native-js-roundoff-attribution-preregister-2026-12-31.md)
+separates rounded coefficient and recurrence error from candidate
+error on all four refusals and matched positive controls. In the
+[measured attribution](evidence/native-js-roundoff-attribution-2026-12-31.md)
+the independent Decimal reference localizes the discrepancy to
+the original direct-form compiled JS recurrence, while the original
+refusals and threshold remain intact. A
+[preregistered independent stable reference](evidence/native-independent-reference-preregister-2026-12-31.md)
+uses implicit physical-state equations and Decimal cross-checks
+for all 40 frozen observations without erasing original outcomes.
+The [measured stable reference](evidence/native-independent-reference-2026-12-31.md)
+reproduces the original 36/40 result and independently qualifies
+40/40 under the alternative diagnostic contract, including raw
+conservation and resistance/omission negatives; no product admission.
+The [preregistered shared observation study](evidence/native-shared-observations-preregister-2026-12-31.md)
+freezes one tuple-returning physical state and shared interpolation
+while retaining exact independent observation/residual/decimator
+behavior across all 40 outputs. The [measured shared realization](evidence/native-shared-observations-2026-12-31.md)
+reproduces all 160 candidate JS/native traces exactly and
+reduces the summed structural FIR count by 32.14%, while
+retaining the 36/40 original and 40/40 alternative statuses. The
+[preregistered shared raw ABI test](evidence/native-shared-abi-preregister-2026-12-31.md)
+freezes mono-input fan-out to two or three ordered physical
+observations, with explicit unsupported-rate bypass and guarded
+callback compatibility checks. The [measured fan-out ABI](evidence/native-shared-abi-2026-12-31.md)
+passes 84/84 actual CLAP/VST3 attempts and the exact previous
+228-row compatibility replay, with zero observed exported
+allocator calls or caller MXCSR changes in the bounded guard. The
+[preregistered out-of-sample holdout](evidence/native-adaptive-holdout-preregister-2026-12-31.md)
+freezes 13 new decks and 35 outputs covering rate-selection and
+slow-tail/high-Q edge cases before compiling any selected pair.
+The [measured holdout](evidence/native-adaptive-holdout-2026-12-31.md)
+retains all 35 outputs: 30 measured, five original pole-margin
+blocks, 25 alternative per-output qualifications, with slow-tail
+and high-resonance inductor frequency refusals retained. The
+[preregistered holdout tail and pole-feasibility audit](evidence/native-holdout-tail-preregister-2026-12-31.md)
+keeps the original guard and tests separate longer zero-extension
+impulses without promoting the original refusals. The [measured tail audit](evidence/native-holdout-tail-2026-12-31.md)
+finds no feasible common pair for either originally blocked deck,
+replays all 24 old prefix hashes, and settles every extended tail,
+while retaining the moderate capacitor relative-frequency refusal.
+The [preregistered spectral residual study](evidence/native-holdout-spectral-attribution-preregister-2026-12-31.md)
+freezes the three remaining relative-frequency refusals and four
+matched passing controls to isolate the actual input/kernel/FIR/output
+rounding layers without changing the pass gate. The [measured residual attribution](evidence/native-holdout-spectral-attribution-2026-12-31.md)
+replays all original raw hashes and quantizers, and localizes the
+three remaining refusals to dominant final-rounding residuals;
+the captured pre-output responses all pass the relative gate. The
+[preregistered output residual-filter comparison](evidence/native-holdout-output-feedback-preregister-2026-12-31.md)
+freezes eight actual native output quantizers on seven observations
+without changing any upstream arithmetic or numerical limits. The
+[measured comparison](evidence/native-holdout-output-feedback-2026-12-31.md)
+recovers the low moderate capacitor using Nyq1 without losing a matched
+control, but neither inductor is recovered by any variant. Isolate the
+scalar decimal transport from the emitted binary32 bits before
+interpreting the remaining relative-frequency error. The
+[preregistered actual scalar-bit comparison](evidence/native-holdout-bits-preregister-2026-12-31.md)
+retains all prior dispositions and separates these two residuals.
+The [measured bit attribution](evidence/native-holdout-bits-2026-12-31.md)
+recovers both baseline high-resonance inductors with exact scalar
+bits; the historical decimal transport dominated their apparent gain
+error. The capacitor still needs a different output filter. The
+[preregistered wider exact-bit policy](evidence/native-bits-policy-preregister-2026-12-31.md)
+freezes baseline and Nyq1-for-C strategies on 75 existing observations
+(including the five unchanged physical guard blocks). The
+[measured wider exact-bit policy](evidence/native-bits-policy-2026-12-31.md)
+retains all 40 development and 27/35 holdout original-horizon passes;
+all six separately extended impulses pass under the policy. No previous
+short-horizon or pole-guard refusal is overwritten. The
+[preregistered shared exact-bit policy](evidence/native-shared-bits-policy-preregister-2026-12-31.md)
+requires exact scalar-equivalent shared tuple traces on the same
+measured decks and unchanged refusals. The
+[measured shared exact-bit policy](evidence/native-shared-bits-policy-2026-12-31.md)
+reproduces all 292 scalar lane/stimulus witnesses, preserves every
+scalar disposition and cuts structural FIR work by 32.46% in this
+frame-weighted workload. The [preregistered raw ABI policy](evidence/native-shared-bits-abi-preregister-2026-12-31.md)
+freezes actual CLAP/VST3 callback checks for three diagnostic fan-out
+modules, preserving original and extended dispositions. The
+[measured raw ABI policy](evidence/native-shared-bits-abi-2026-12-31.md)
+passes all 132 ABI/bit/resource rows and 126 numeric rows, retaining
+the six original short-horizon refusals and separate extended passes.
+The [second preregistered independent holdout](evidence/native-guard-horizon-holdout-preregister-2026-12-31.md)
+freezes new component values, guard-aware common selection and a
+bounded prospective modal-decay horizon without weakening gates. The
+[frozen prediction plan](evidence/native-guard-horizon-holdout-plan-2026-12-31.md)
+selects 11/13 feasible decks and two 16384-frame horizons. Both
+physical-guard refused decks remain uncompiled. The
+[measured second holdout](evidence/native-guard-horizon-holdout-2026-12-31.md)
+passes all 30 feasible observations at the frozen selected horizon,
+including five separate extensions, without changing old short
+horizon or physical guard decisions. The
+[preregistered shared sustained study](evidence/native-second-holdout-shared-preregister-2026-12-31.md)
+freezes all eleven feasible new decks and two synthetic amplitude
+stresses with exact scalar/shared identity and unchanged gates. The
+[measured shared sustained study](evidence/native-second-holdout-shared-2026-12-31.md)
+reproduces all 250 lane/stimulus witnesses and preserves prior
+short/selected dispositions, but refuses two new full-amplitude
+waveforms under the unchanged absolute limit. The
+[preregistered sustained peak attribution](evidence/native-sustained-peak-attribution-preregister-2026-12-31.md)
+separates exact emitted scalar rounding from upstream error and
+checks feasible binary32 codes without changing the limits. The
+[measured peak attribution](evidence/native-sustained-peak-attribution-2026-12-31.md)
+finds a feasible pointwise binary32 code on every captured sample,
+but unconditional nearest rounding fails inductor coherence. The
+[preregistered constrained feedback comparison](evidence/native-bounded-output-feedback-preregister-2026-12-31.md)
+freezes six causal bounded-state candidates on two targets and
+twelve controls at unchanged qualification limits. The
+[measured constrained feedback comparison](evidence/native-bounded-output-feedback-2026-12-31.md)
+recovers both targets under all three bounded carry modes while
+resetting debt introduces an inductor coherence refusal. The
+[preregistered wider bounded replay](evidence/native-bounded-wider-preregister-2026-12-31.md)
+freezes 70 nV carry on the complete second independent cohort,
+with every original, extended and sustained gate preserved. The
+[measured wider bounded replay](evidence/native-bounded-wider-2026-12-31.md)
+recovers both new sustained refusals across the complete known
+cohort: 60/60 sustained lane/stimuli, all selected/extended gates
+preserved, no original-horizon or physical-guard promotion. The
+[preregistered new amplitude sweep](evidence/native-bounded-amplitude-sweep-preregister-2026-12-31.md)
+freezes six genuinely new synthetic amplitudes and distinguishes
+cap impossibility from external waveform representability. The
+[measured new amplitude sweep](evidence/native-bounded-amplitude-sweep-2026-12-31.md)
+passes all four decks at the sampled amplitudes through 1.0,
+with explicit higher-amplitude binary32 impossibility and
+independent-reference precision refusals retained. The
+[preregistered binary64 output diagnostic](evidence/native-binary64-output-preregister-2026-12-31.md)
+freezes actual raw 64-bit return on the same upstream path and
+keeps historical binary32 outcomes separately. The
+[measured raw binary64 return](evidence/native-binary64-output-2026-12-31.md)
+recovers all four high-amplitude binary32 waveform refusals while
+retaining both separate independent-reference precision refusals. The
+[preregistered shared raw binary64 and capability audit](evidence/native-shared-binary64-preregister-2026-12-31.md)
+requires exact scalar/shared raw return and actual supported
+precision negotiation from existing owned modules. The
+[measured shared binary64 and capability audit](evidence/native-shared-binary64-2026-12-31.md)
+replays all 91 scalar/shared returns exactly; all six existing
+DPF diagnostic binaries lack advertised 64-bit support.
+A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
+rebuilds the existing supported profiles under DPF and Pedalboard;
+it does not qualify the experimental multirate kernel or a DAW.
 
 The [R/C/V/G MNA checkpoint](evidence/experimental-linear-mna-2026-12-30.md)
 fixes independent voltage-source constraints and verifies an authored
@@ -256,7 +455,7 @@ decision establishes a benefit, acceptable cost, and compatible rights.
 | 4, 6. Fidelity and export | Read the actual emitted coefficient bits and state precision for one resonant biquad. Start with a near-unit-pole RLC case and check the compiled native and browser paths before output clipping or bypass. Use [Gappa's rounding model](https://gappa.gitlabpages.inria.fr/gappa/) only if a numerical check leaves a proof gap. | Positive stability margin at every claimed precision, a decaying zero-input tail, and a coefficient mutation that fails. Record coefficient bits, compiler/backend, FMA and subnormal behavior. The near-unit-pole case is a hypothesis, not a confirmed exporter defect. |
 | 1. Transcription | Compare [KiCad PDF Viewer](https://gitlab.com/damped/kicad-pdf-viewer/-/blob/bcc2774af0bf5236fa1ba7ead9fdc36bb5be8c6c/crates/kicad-pdf/src/index.rs) with the existing reader and same-revision KiCad XML. Use 12 matched PDF/XML designs, including at least four hierarchical designs with repeated references, and eight negatives. | Compare exact sheet path, reference, field, and hotspot. Require unique identities and zero false-ready outcomes; look for a 20 percentage-point hotspot coverage gain on unresolved cases. Report p90 time per page separately. A hotspot or a component label never establishes a pin connection. |
 | 3. Devices | Preserve external D/S and internal D′/S′ in an authored MOS fixture with asymmetric nonzero series resistance and explicitly attached gate charge. Use [Xyce MOS1](https://github.com/Xyce/Xyce/blob/0fc3a22783e3be1f046901f40203b7b89032fa17/src/DeviceModelPKG/OpenModels/N_DEV_MOSFET1.C#L1412-L1427) as an external reference, not code to embed. | Compare both node pairs, terminal currents and charge at two timesteps. Aim for at most 2 mV on the chosen voltage traces; show at least 10× error for a misplaced gate capacitor or swapped series resistance. Check collapse at zero resistance. This is a step beyond the [ideal overlap fixture](ideal-cmos-gate-drain-overlap.md), not CD4049 qualification. |
-| 6. Export | Exercise the already identified [CLAP validator](https://github.com/free-audio/clap-validator/releases/tag/0.4.1) on one authored instrument and one mono effect from the same frozen build. | No failed required checks; list optional skips, reject one invalid metadata control, and rerun the existing compiled-C99 comparison unchanged. A pass is protocol evidence, not a DAW or fidelity result. |
+| 6. Export | [CLAP validator protocol audit](evidence/clap-validator-protocol-2026-12-31.md): 64/88 successes, 23 optional skips, one reproduced validator crash on parameterless profiles; positive/negative metadata controls and compiled-C99 receipts verified. | Full official validator qualification remains incomplete; resolve the validator issue without mutating the supported parameter schema. No DAW or fidelity inference. |
 
 #### Follow-up experiments
 

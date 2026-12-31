@@ -1,0 +1,354 @@
+{
+  "source_url": "https://github.com/BleepSound/cd40106_vco/tree/6f40484e0270650dfd7ca1640d91a308abf33657/kicad-global",
+  "manifest": {
+    "root": "CD40106_VCO.kicad_sch",
+    "expected_files": {
+      "CD40106_VCO.kicad_sch": "901af3641297098af595153563a8801825c7ccec42abe45771f4d81187e0b847",
+      "Power.kicad_sch": "985a96400ac2b464398d0f96d938499c27b9a74ce1b58d1f40a2fa6ee427957c",
+      "WaveConverter.kicad_sch": "da7e61ca3f8c67a974e437c8ec5badc35d9f991f911c6e3a14cec6a5900a9697",
+      "octave_switch.kicad_sch": "d3cd7c613cc39bfc9933ef25e7952ccff85ea57a5aefdc5cdbfd2719e37fa69f"
+    },
+    "git_blobs": {
+      "CD40106_VCO.kicad_sch": "8bb6d495337285018b322e30c23cd2bb605df347",
+      "Power.kicad_sch": "b684a70484313098ea94434874c2a0dd2a7b86fa",
+      "WaveConverter.kicad_sch": "fb10aa4294ea6f50e30ab6ab7bf7352a863354d4",
+      "octave_switch.kicad_sch": "00c07d4ef8dc9ec32e8df58cf6eec079165de71a"
+    },
+    "revision": "6f40484e0270650dfd7ca1640d91a308abf33657"
+  },
+  "full": {
+    "scope": "reviewed_inventory_export_only",
+    "verified_file_count": 4,
+    "verified_sha256": {
+      "CD40106_VCO.kicad_sch": "901af3641297098af595153563a8801825c7ccec42abe45771f4d81187e0b847",
+      "Power.kicad_sch": "985a96400ac2b464398d0f96d938499c27b9a74ce1b58d1f40a2fa6ee427957c",
+      "WaveConverter.kicad_sch": "da7e61ca3f8c67a974e437c8ec5badc35d9f991f911c6e3a14cec6a5900a9697",
+      "octave_switch.kicad_sch": "d3cd7c613cc39bfc9933ef25e7952ccff85ea57a5aefdc5cdbfd2719e37fa69f"
+    },
+    "root": "CD40106_VCO.kicad_sch",
+    "coverage": {
+      "scope": "hierarchical_declared_contact_coverage_only",
+      "source_sha256": "55cc067923c978c6fbd57b791d5a5e75bd3f268da6d933d8a3540594832115a5",
+      "sheet_count": 4,
+      "components": 127,
+      "net_count": 93,
+      "cross_instance_net_count": 9,
+      "declared_contact_count": 375,
+      "observed_contact_count": 375,
+      "absent_declared_contacts": [],
+      "all_declared_contacts_represented": true,
+      "source_certified": false,
+      "physical_fidelity": "not_run"
+    },
+    "source_certified": false,
+    "physical_fidelity": "not_run"
+  },
+  "omitted_child_controls": [
+    {
+      "omitted": "Power.kicad_sch",
+      "export_exit": 0,
+      "export_messages_present": false,
+      "coverage": {
+        "scope": "hierarchical_declared_contact_coverage_only",
+        "source_sha256": "5519607b4911eb508cfcce44eb48611290d5c42fc3bebaea5b0e3a4b3462c25d",
+        "sheet_count": 4,
+        "components": 111,
+        "net_count": 86,
+        "cross_instance_net_count": 9,
+        "declared_contact_count": 335,
+        "observed_contact_count": 313,
+        "absent_declared_contacts": [
+          {
+            "ref": "U1",
+            "pin": "11"
+          },
+          {
+            "ref": "U1",
+            "pin": "4"
+          },
+          {
+            "ref": "U2",
+            "pin": "10"
+          },
+          {
+            "ref": "U2",
+            "pin": "11"
+          },
+          {
+            "ref": "U2",
+            "pin": "12"
+          },
+          {
+            "ref": "U2",
+            "pin": "13"
+          },
+          {
+            "ref": "U2",
+            "pin": "14"
+          },
+          {
+            "ref": "U2",
+            "pin": "3"
+          },
+          {
+            "ref": "U2",
+            "pin": "4"
+          },
+          {
+            "ref": "U2",
+            "pin": "5"
+          },
+          {
+            "ref": "U2",
+            "pin": "6"
+          },
+          {
+            "ref": "U2",
+            "pin": "7"
+          },
+          {
+            "ref": "U2",
+            "pin": "8"
+          },
+          {
+            "ref": "U2",
+            "pin": "9"
+          },
+          {
+            "ref": "U4",
+            "pin": "4"
+          },
+          {
+            "ref": "U4",
+            "pin": "8"
+          },
+          {
+            "ref": "U5",
+            "pin": "4"
+          },
+          {
+            "ref": "U5",
+            "pin": "8"
+          },
+          {
+            "ref": "U6",
+            "pin": "11"
+          },
+          {
+            "ref": "U6",
+            "pin": "6"
+          },
+          {
+            "ref": "U7",
+            "pin": "11"
+          },
+          {
+            "ref": "U7",
+            "pin": "4"
+          }
+        ],
+        "all_declared_contacts_represented": false,
+        "source_certified": false,
+        "physical_fidelity": "not_run"
+      },
+      "guard_exit": 1,
+      "guard_message": "ValueError: Missing expected source file: Power.kicad_sch"
+    },
+    {
+      "omitted": "WaveConverter.kicad_sch",
+      "export_exit": 0,
+      "export_messages_present": false,
+      "coverage": {
+        "scope": "hierarchical_declared_contact_coverage_only",
+        "source_sha256": "2cf5e76f515644083a0b0e44f8e6688fda3b4bb4997ab3383e65b105a7b71c99",
+        "sheet_count": 4,
+        "components": 98,
+        "net_count": 68,
+        "cross_instance_net_count": 6,
+        "declared_contact_count": 312,
+        "observed_contact_count": 286,
+        "absent_declared_contacts": [
+          {
+            "ref": "U6",
+            "pin": "1"
+          },
+          {
+            "ref": "U6",
+            "pin": "10"
+          },
+          {
+            "ref": "U6",
+            "pin": "12"
+          },
+          {
+            "ref": "U6",
+            "pin": "13"
+          },
+          {
+            "ref": "U6",
+            "pin": "14"
+          },
+          {
+            "ref": "U6",
+            "pin": "15"
+          },
+          {
+            "ref": "U6",
+            "pin": "16"
+          },
+          {
+            "ref": "U6",
+            "pin": "2"
+          },
+          {
+            "ref": "U6",
+            "pin": "3"
+          },
+          {
+            "ref": "U6",
+            "pin": "4"
+          },
+          {
+            "ref": "U6",
+            "pin": "5"
+          },
+          {
+            "ref": "U6",
+            "pin": "7"
+          },
+          {
+            "ref": "U6",
+            "pin": "8"
+          },
+          {
+            "ref": "U6",
+            "pin": "9"
+          },
+          {
+            "ref": "U7",
+            "pin": "1"
+          },
+          {
+            "ref": "U7",
+            "pin": "10"
+          },
+          {
+            "ref": "U7",
+            "pin": "12"
+          },
+          {
+            "ref": "U7",
+            "pin": "13"
+          },
+          {
+            "ref": "U7",
+            "pin": "14"
+          },
+          {
+            "ref": "U7",
+            "pin": "2"
+          },
+          {
+            "ref": "U7",
+            "pin": "3"
+          },
+          {
+            "ref": "U7",
+            "pin": "5"
+          },
+          {
+            "ref": "U7",
+            "pin": "6"
+          },
+          {
+            "ref": "U7",
+            "pin": "7"
+          },
+          {
+            "ref": "U7",
+            "pin": "8"
+          },
+          {
+            "ref": "U7",
+            "pin": "9"
+          }
+        ],
+        "all_declared_contacts_represented": false,
+        "source_certified": false,
+        "physical_fidelity": "not_run"
+      },
+      "guard_exit": 1,
+      "guard_message": "ValueError: Missing expected source file: WaveConverter.kicad_sch"
+    },
+    {
+      "omitted": "octave_switch.kicad_sch",
+      "export_exit": 0,
+      "export_messages_present": false,
+      "coverage": {
+        "scope": "hierarchical_declared_contact_coverage_only",
+        "source_sha256": "23dacc7dffa3864f4b05431a5faddbbc6854f762854e420352969805d4a79b22",
+        "sheet_count": 4,
+        "components": 105,
+        "net_count": 72,
+        "cross_instance_net_count": 6,
+        "declared_contact_count": 313,
+        "observed_contact_count": 301,
+        "absent_declared_contacts": [
+          {
+            "ref": "U4",
+            "pin": "1"
+          },
+          {
+            "ref": "U4",
+            "pin": "2"
+          },
+          {
+            "ref": "U4",
+            "pin": "3"
+          },
+          {
+            "ref": "U4",
+            "pin": "5"
+          },
+          {
+            "ref": "U4",
+            "pin": "6"
+          },
+          {
+            "ref": "U4",
+            "pin": "7"
+          },
+          {
+            "ref": "U5",
+            "pin": "1"
+          },
+          {
+            "ref": "U5",
+            "pin": "2"
+          },
+          {
+            "ref": "U5",
+            "pin": "3"
+          },
+          {
+            "ref": "U5",
+            "pin": "5"
+          },
+          {
+            "ref": "U5",
+            "pin": "6"
+          },
+          {
+            "ref": "U5",
+            "pin": "7"
+          }
+        ],
+        "all_declared_contacts_represented": false,
+        "source_certified": false,
+        "physical_fidelity": "not_run"
+      },
+      "guard_exit": 1,
+      "guard_message": "ValueError: Missing expected source file: octave_switch.kicad_sch"
+    }
+  ]
+}

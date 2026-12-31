@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "bmc068-positive",
+  "name": "BMC068 Unity Mixer · ideal positive output",
+  "designer": "Barton Musical Circuits",
+  "type": "analog",
+  "source_id": "barton",
+  "source_asset": "https://www.bartonmusicalcircuits.com/4hp/unitymix/documentation.pdf",
+  "source_case": "bmc068-unity-mixer",
+  "source_revision": {
+    "sha256": "862be51ea92ebdd8753a811b399872aaf42606aba51f6d57439b7208c4bb26fd",
+    "selector": "Page 2, IN1→+OUT, IN2–IN5 unplugged, 100 kΩ load",
+    "reuse": "Consultation only; no source artwork redistributed."
+  },
+  "example": {
+    "listed": true,
+    "status": "reference"
+  },
+  "studio": {
+    "category": "Utilities",
+    "mode": "simulation",
+    "netlist": ".netlist\nRSHUNT in 0 100k\nRIN in sum 100k\nRUNPLUGGED sum 0 50k\nRF neg sum 100k\nO1 neg sum 0\nRIN2 neg sum2 100k\nRF2 pos sum2 100k\nO2 pos sum2 0\nRISO pos out 1k\nRLOAD out 0 100k\n.end",
+    "spice": true,
+    "scope_note": "Ideal fixed setting · hardware unmeasured"
+  },
+  "validation": {
+    "pin_audit": {
+      "status": "pending",
+      "note": "Scoped manual review, not full-module independent pin audit."
+    },
+    "simulation": {
+      "status": "passed",
+      "evidence": "docs/source-catalog-scoped-utilities.md"
+    },
+    "studio": {
+      "status": "pending",
+      "note": "Catalog index and compiled Vult checked; real browser not yet checked."
+    },
+    "automatic_topology": {
+      "status": "pending",
+      "note": "Authored ideal stage, not automatic schematic extraction."
+    },
+    "paired_physical_audio": {
+      "status": "pending"
+    }
+  },
+  "limitations": "Catalog example is single driven input with four inputs open. Separate joint ideal prototype covers five input masks and both outputs; nonideal TL072, exact native source pin graph and conflicting bypass values remain unqualified.",
+  "source_completeness": {
+    "status": "partial",
+    "note": "Scoped reference, not certified full source graph.",
+    "audit": "database/circuits/bmc068-positive/source-audit.json"
+  }
+}

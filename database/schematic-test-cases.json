@@ -71,7 +71,7 @@
       "id": "bmc037-eurobuffer",
       "source_id": "barton",
       "title": "BMC037 Eurobuffer",
-      "state": "observed_review",
+      "state": "known_profile",
       "assets": [
         {
           "format": "pdf",
@@ -87,16 +87,23 @@
         }
       ],
       "application": "Ideal buffer and explicit jack-normalization emulator.",
-      "observed": "Both Studio mounts refused graph intake for the schematic page, the manual’s embedded populated prototype PCB, and the separate front panel (422 each). All three opened for review (200), with no port labels and no export. Candidate geometry did not establish continuity or PCB revision; no DSP run.",
-      "next_gate": "First isolate one follower. With ideal source, 1 kΩ series and declared 100 kΩ load expect 100/101 V/V; then exercise plugged/unplugged jack and block photo-only input.",
+      "observed": "Both Studio mounts refused graph intake for the schematic page, the manual’s embedded populated prototype PCB, and the separate front panel (422 each). All three opened for review (200), with no port labels and no export. Candidate geometry did not establish continuity or PCB revision; no DSP run. Subsequently, the source-matched IC1C/R1 ideal fixed single-output reference passed independent SPICE and compiled Vult checks. The original whole-module intake refusals remain unchanged. An ideal independent jack-contact matrix then classified all 16 masks and passed 20 active-input basis cases on all 12 outputs (720 frequency observations); eight masks with an unrooted first input refused full-circuit qualification. Full observed drawing population ledger accounts for 36 positions and numbered amplifier/header pins; physical jack pin numbers remain unspecified. All eight rooted masks now execute actual simultaneous 12-output Vult JS and native C++ tuple callbacks; eight leading-floating masks refuse.",
+      "next_gate": "Resolve native full physical jack/power source graph, actual finite TL074 and paired hardware; standalone ideal multiport prototype is not a shipping Studio/DAW plugin.",
       "reuse": "External reference; no redistribution permission established.",
-      "repo_evidence": []
+      "repo_evidence": [
+        "docs/source-catalog-scoped-utilities.md",
+        "database/circuits/bmc037-follower/record.json",
+        "tests/test_bmc037_normalisation.py",
+        "database/circuits/bmc037-follower/source-audit.json",
+        "tests/test_bmc037_joint_fanout.py",
+        "docs/source-completeness.md"
+      ]
     },
     {
       "id": "bmc074-affine",
       "source_id": "barton",
       "title": "BMC074 Attenuating Offset Inverting Processor",
-      "state": "planned",
+      "state": "known_profile",
       "assets": [
         {
           "format": "pdf",
@@ -106,10 +113,19 @@
         }
       ],
       "application": "Controlled gain and offset plugin or two-output utility emulation.",
-      "observed": "Original manual verified; native CAD and physical control calibration not established.",
-      "next_gate": "Define source/load, headroom and pot positions explicitly; independently sweep both polarities and offset; preserve CV/DC semantics and refuse ambiguous output state.",
+      "observed": "Original manual verified; native CAD and physical control calibration not established. Channel 1 fixed full-gain, centered-offset ideal positive and negative signal paths passed independent SPICE and compiled Vult checks; these are scoped references, not two independently verified physical modules. Independent 25-position loaded-potential sweep of both ideal signed paths passed 10,050 DC and 400 PWL comparisons vs compiled Vult affine diagnostics; wrong offset sign and wrong summing resistance disagree. Existing centered/full-gain catalog entries retain their scope. Whole ideal two-channel affine callback: all 625 control combinations, 20,000 signed outputs, actual JS passes 1e-7 V with 3.143e-8 V worst. Native binary32 refused: 7,000 misses, 6,200 nearest-binary32 floor misses, 3.452e-7 V worst. Full source population ledger36, jack/fitted connector/reference identities and physical model unresolved. Separate handwritten IEEE binary64 C++ ideal evaluator (not generated Vult) matches same 20,000 SPICE outputs within 3.143e-8V, JS difference 5.33e-14V, invalid control/input/overflow no output mutation; generated binary32 refusal retained.",
+      "next_gate": "Actual qualified plugin/host I/O and complete original physical pin/BOM and finite TL074 evidence; standalone binary64 diagnostic is not a plugin.",
       "reuse": "External reference; no redistribution permission established.",
-      "repo_evidence": []
+      "repo_evidence": [
+        "docs/source-catalog-scoped-utilities.md",
+        "database/circuits/bmc074-negative/record.json",
+        "database/circuits/bmc074-positive/record.json",
+        "tests/test_bmc074_affine_controls.py",
+        "database/circuits/bmc074-positive/source-audit.json",
+        "tests/test_bmc074_joint_affine.py",
+        "docs/source-completeness.md",
+        "tests/test_bmc074_binary64.py"
+      ]
     },
     {
       "id": "harald-vcoiv-401a",
@@ -403,16 +419,19 @@
         }
       ],
       "application": "A bounded AS3340 core or calibrated oscillator panel prototype.",
-      "observed": "Fresh XML and OrCAD export agreed on 366 pin IDs and 89 net groups (shared KiCad engine). Studio rejected multi-sheet import, no DSP. Author JPEG schematic and populated-board images both opened shape review (no ports); neither exported DSP.",
-      "next_gate": "Select a traced stage with explicit boundaries or implement hierarchy only after ownership/port tests; require measured tuning curve, PWM and sync under stated loads.",
+      "observed": "Four original schematic files verified by Git blobs and SHA-256. Fresh XML has 114 components, 89 nets and all 366 declared contacts. Omitting pinheaders child still exits zero and declares four sheets/89 nets, but has only 106 components and 306 contacts. Native inspection only; no DSP.",
+      "next_gate": "Require the complete reviewed native inventory before any hierarchy conversion; no inferred contacts or stage substitution. Require actual AS3340 tuning, PWM and sync reference under stated loads.",
       "reuse": "No root license found at the pinned revision; source consultation only.",
-      "repo_evidence": []
+      "repo_evidence": [
+        "database/source-revision-audits/eddy-maximus-181.json",
+        "docs/kicad-hierarchy.md"
+      ]
     },
     {
       "id": "bent-apc",
       "source_id": "bent-wavefield",
       "title": "Atari Punk Console",
-      "state": "observed_review",
+      "state": "observed_blocked",
       "assets": [
         {
           "format": "kicad_schematic",
@@ -426,16 +445,19 @@
         }
       ],
       "application": "Two-timer panel emulator only at an explicitly modeled boundary.",
-      "observed": "Published/fresh XML 8/9/28 vs 13/14/41; both confirm U1.3→U2.2 and stay inspection-only. Author PDF is review-only.",
+      "observed": "Published/fresh XML 8/9/28 vs 13/14/41; five added components, C1 .01uf to .1uf, VR1 470K to 500K, 3 removed and 8 added contact partitions. Fresh export warns about annotation and lacks 11 declared U3 contacts. Both versions stay inspection-only.",
       "next_gate": "Resolve exact revision and missing pin/power evidence, then compare LM555 trigger, pulse width and bounded output independently. Do not substitute the ideal timer profile.",
       "reuse": "No general source license verified; reference only.",
-      "repo_evidence": []
+      "repo_evidence": [
+        "database/source-revision-audits/bent-apc-180.json",
+        "docs/source-revision-comparison.md"
+      ]
     },
     {
       "id": "bent-baby8",
       "source_id": "bent-wavefield",
       "title": "Baby8 sequencer",
-      "state": "observed_review",
+      "state": "observed_blocked",
       "assets": [
         {
           "format": "kicad_schematic",
@@ -449,10 +471,13 @@
         }
       ],
       "application": "Clock/reset/one-hot sequencing emulator.",
-      "observed": "Published/fresh XML 49/42/118 vs 48/42/116; both inspection-only. Observed LM555 to CD4017 clock relation retained; wiring/value differences need revision proof.",
+      "observed": "Published/fresh XML 49/42/118 vs 48/42/116; one removed J1 GATE connector, nine changed 470K to 500K values, two replaced contact partitions. Neither version is certified; no assumed correct revision.",
       "next_gate": "Confirm exact clock/reset/gate and load, then validate one full sequence against independent trace with missed clock, reset and CV output controls.",
       "reuse": "No general source license verified; reference only.",
-      "repo_evidence": []
+      "repo_evidence": [
+        "database/source-revision-audits/bent-baby-180.json",
+        "docs/source-revision-comparison.md"
+      ]
     },
     {
       "id": "th-vco1-original",
@@ -529,6 +554,162 @@
       "next_gate": "Measure interval, duty and phase in every switch position; check offset/load and reset; keep logic separate from ideal audio oscillator profiles.",
       "reuse": "No reuse license verified for the specific assets; reference only.",
       "repo_evidence": []
+    },
+    {
+      "id": "bmc067-quad-inverter",
+      "source_id": "barton",
+      "title": "BMC067 Quad Voltage Inverter",
+      "state": "known_profile",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/4invert/index.html",
+          "selector": "Official master-index module link"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/4invert/documentation.pdf",
+          "sha256": "cf9c93190ac1cc9591c79c8ae813108f5ae14e680cd48e370f438bc25370b91c",
+          "selector": "Page 2 drawing and functional description; document identity pinned by hash."
+        }
+      ],
+      "application": "Ideal scoped voltage utility reference.",
+      "observed": "Exact official source selected from registered Barton master index. The declared ideal single-input scope passed independent SPICE and compiled Vult checks; not whole-module or automatic extraction. Full source population audit identified 28 drawing/BOM positions, 14 amplifier pins and 10 header pins. Four independent ideal signal channels in one compiled JS/native Vult tuple agree against 48 independent AC observations and simultaneous signals. Page 2 C3/C4 0.01u conflicts with page 3 BOM 0.1u; jack physical pin identities and signal resistor designators unresolved. The full source graph remains partial.",
+      "next_gate": "Obtain authoritative native source or independent physical pin and BOM evidence to resolve conflicts; verify actual finite TL074/power behavior, plugin/Studio multiport and paired physical captures.",
+      "reuse": "External reference; no redistribution permission established.",
+      "repo_evidence": [
+        "docs/source-catalog-scoped-utilities.md",
+        "database/circuits/bmc067-inverter/record.json",
+        "database/circuits/bmc067-inverter/source-audit.json",
+        "tests/test_bmc067_complete_signal_matrix.py",
+        "docs/source-completeness.md"
+      ]
+    },
+    {
+      "id": "bmc068-unity-mixer",
+      "source_id": "barton",
+      "title": "BMC068 Unity Mixer",
+      "state": "known_profile",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/unitymix/index.html",
+          "selector": "Official master-index module link"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/unitymix/documentation.pdf",
+          "sha256": "862be51ea92ebdd8753a811b399872aaf42606aba51f6d57439b7208c4bb26fd",
+          "selector": "Page 2 drawing and functional description; document identity pinned by hash."
+        }
+      ],
+      "application": "Ideal scoped voltage utility reference.",
+      "observed": "Exact official source selected from registered Barton master index. The declared ideal single-input scope passed independent SPICE and compiled Vult checks; not whole-module or automatic extraction. An ideal explicit jack-arm oracle covered all 32 patch masks, 80 active-input bases and all-unplugged zero, both outputs at three frequencies (486 observations). The aggregate compiled mono models matched; a shipping multiport callback remains unverified. One joint ideal five-input/two-output Vult tuple executed all 32 masks in JS and native binary32 against independently wired unequal output loads. Page 2 bypass 0.01u conflicts with page 3 BOM 0.1u; exact physical jack pin numbers and source reference designators unresolved.",
+      "next_gate": "Resolve authoritative original pin/BOM graph, finite TL072 and paired hardware; actual standalone ideal simultaneous I/O is not a shipping multiport Studio/DAW plugin.",
+      "reuse": "External reference; no redistribution permission established.",
+      "repo_evidence": [
+        "docs/source-catalog-scoped-utilities.md",
+        "database/circuits/bmc068-negative/record.json",
+        "database/circuits/bmc068-positive/record.json",
+        "tests/test_bmc068_mixer_inputs.py",
+        "database/circuits/bmc068-positive/source-audit.json",
+        "tests/test_bmc068_joint_mixer.py",
+        "docs/source-completeness.md"
+      ]
+    },
+    {
+      "id": "len-popp-passive-attenuator",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Passive Attenuator",
+      "state": "known_profile",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://raw.githubusercontent.com/Len42/Synth/df2c9bce0b41f2facde5b948054e239a5dcf9d07/misc/Attenuator/Attenuator.kicad_sch",
+          "sha256": "ba19951dba0c65584dc760a07a2ba7da532219d5e3850cdfbf3ce727d180230a",
+          "selector": "Pinned single-sheet native source, all 5 physical components"
+        },
+        {
+          "format": "project_page",
+          "url": "https://raw.githubusercontent.com/Len42/Synth/df2c9bce0b41f2facde5b948054e239a5dcf9d07/misc/Attenuator/README.md",
+          "sha256": "a9469ce24b87357dff4a26de69b36dc88c86496a07833ceba8d87bcb3b1ce208",
+          "selector": "Author description, bidirectional passive design and CC BY 4.0 authorization"
+        }
+      ],
+      "application": "Complete source graph for passive two-jack attenuator, ideal loaded signal model.",
+      "observed": "Previously documented native KiCad pilot. Independent pin partition audit accounts for all five components, twelve physical contacts, four connected nets and two explicit no-connects. Scope is native source topology and ideal resistance, not measured hardware. Same-revision original PCB matches all 12 pad assignments and five raw values; original DRC found no unconnected items but 27 general issues and five parity warnings. Deleting one trace in a temporary copy preserves pad metadata while causing one unconnected DRC error.",
+      "next_gate": "Real browser for the catalog, paired physical capture with declared source/load and tolerance; preserve exact native pin contract.",
+      "reuse": "CC BY 4.0 Len Popp, exact project README. No original artwork vendored.",
+      "repo_evidence": [
+        "docs/factory-real-attenuator.md",
+        "docs/source-completeness.md",
+        "database/circuits/len-popp-attenuator/record.json",
+        "database/source-revision-audits/len-board-drc-189.json",
+        "docs/native-pcb-source-pair.md"
+      ]
+    },
+    {
+      "id": "harald-710a-multiple",
+      "source_id": "haraldswerk",
+      "title": "Harald S700 clone 710A Passive Multiple V 1.0.1",
+      "state": "known_profile",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://haraldswerk.de/Roland_S700_clone/S700_clone_710A_Multiple/S700_clone_710A_Multiple.html",
+          "selector": "Author 2x5 passive multiple project"
+        },
+        {
+          "format": "archive",
+          "url": "https://haraldswerk.de/Roland_S700_clone/S700_clone_710A_Multiple/S700_clone_710A_Multiple_101_docs.zip",
+          "sha256": "ea74ce87965c7f660b104e25acd4d04673e6c4d74c2cd9a1e5d58715418fe6a4",
+          "selector": "S700_710A_Multiple_Jack_101_schematic.pdf, SHA-256 17b6cd3ccc8596d77c869f182475cfa4ff60fe3d8489e0c8d5cf325f3104cb02"
+        }
+      ],
+      "application": "Whole-drawing ideal two-bus ten-terminal passive multiple; explicit external driver and load states.",
+      "observed": "Exact PDF and vector check: 10 numbered jacks, 30 contacts, 20 connected and 10 explicit no-connects. Actual Vult JS and C++ joint callbacks pass all 25 one-driver-per-bus configurations against 1,500 independent ngspice AC values; 3,250 output observations each. No native CAD or physical measurements. No mono substitution.",
+      "next_gate": "Expose full joint multiport reference without a mono substitute; require native CAD or physical pin continuity, real source/load and cable/contact effects before physical equivalence.",
+      "reuse": "Reference only; no original artwork or native source redistributed.",
+      "repo_evidence": [
+        "database/source-revision-audits/harald-710a-186.json",
+        "docs/harald-710a-multiple.md",
+        "tests/test_harald_710a.py"
+      ]
+    },
+    {
+      "id": "len-popp-buffered-multiple",
+      "source_id": "len-popp-synth",
+      "title": "Len Popp Buffered Multiple",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "kicad_schematic",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Buff-Mult/Buff-Mult.kicad_sch",
+          "sha256": "4e309f8501609a8219da2a83215dc03c802bcfd03a97712a8ae7f278aebadd9a",
+          "selector": "Original native single-sheet schematic"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/Len42/Synth/blob/df2c9bce0b41f2facde5b948054e239a5dcf9d07/modules/Buff-Mult/Buff-Mult.kicad_pcb",
+          "sha256": "7f4515b0833e16c919faecb7ea4c5a621ea4d0d25f96b3eb93d854ca8432fc36",
+          "selector": "Same-revision board, declared numbered pad assignments"
+        }
+      ],
+      "application": "Whole-source circuit candidate with two buffered 1:3 channels, normalization, indicators and power.",
+      "observed": "Original KiCad schematic and same-revision PCB: all 124 numbered pad contacts and 31 electrical footprint values match exact XML declarations. A1 cable explicitly excluded; four padless board graphics separate. Mutated J6.T net and footprint value detected. Logical source assignment evidence only, no DSP or copper continuity. Original project DRC recorded 13 unconnected items on exactly the 13 shared connector net labels; actual connector mating remains unverified. Manufacturer TL074 single-amplifier PSpice macro refused on ngspice POLY support. Separately translated exact linear POLY diagnostic measured six remote-sense followers, four masks and 144 AC output values each at ±15 and ±12 V; maximum gain deviation 0.000279 dB, phase deviation 0.346448 degrees. LED paths, package and physical fidelity unqualified. Restricted six-output 4x external-source approximation passed all four fixed masks (672 comparisons per compiler) and independent small-signal multitone (288 each); explicit fixed source/load holdouts retain failures. Whole-source ledger accounts for 32 components and 124 contacts including omitted LED/power/package/mating. Exact Kingbright part identified, no LED SPICE model verified.",
+      "next_gate": "A measured or separately verified WP937GYW nonlinear model and TL074 package/LED/power interaction, actual connector mating, independent transient and variable load/source validation, then physical comparison. No whole-device certification yet.",
+      "reuse": "Len Popp CC BY 4.0, pinned project README; no native CAD or artwork redistributed.",
+      "repo_evidence": [
+        "database/source-revision-audits/len-buff-mult-188.json",
+        "docs/native-pcb-source-pair.md",
+        "tests/test_native_pcb_pair.py",
+        "database/source-revision-audits/len-board-drc-189.json",
+        "database/source-revision-audits/len-buff-mult-tl074-190.json",
+        "database/source-revision-audits/len-buff-mult-external-195.json",
+        "database/source-revision-audits/len-buff-mult-nonimpulse-196.json",
+        "database/source-revision-audits/len-buff-mult-loading-197.json",
+        "database/source-revision-audits/len-buff-mult-scope-198.json"
+      ]
     }
   ]
 }

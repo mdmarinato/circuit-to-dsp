@@ -1,0 +1,135 @@
+{
+  "scope": "translated_macro_analog_fit_only",
+  "training_hz": [
+    20,
+    1000,
+    20000
+  ],
+  "holdout_hz": [
+    125,
+    500,
+    2000,
+    5000,
+    10000,
+    15000,
+    30000,
+    40000
+  ],
+  "gain_limit_db": 0.001,
+  "phase_limit_deg": 0.05,
+  "fits": [
+    {
+      "rail_v": 12,
+      "output": 1,
+      "gain": 0.9999742183821012,
+      "pole_hz": 3307616.9431296326,
+      "max_holdout_gain_error_db": 0.0005984522831430077,
+      "max_holdout_phase_error_deg": 4.7741134528228336e-05,
+      "holdout_pass": true
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "gain": 0.9999742150010144,
+      "pole_hz": 3416014.791130039,
+      "max_holdout_gain_error_db": 0.0005794664496302551,
+      "max_holdout_phase_error_deg": 4.475961417304056e-05,
+      "holdout_pass": true
+    },
+    {
+      "rail_v": 12,
+      "output": 3,
+      "gain": 0.9999742145166969,
+      "pole_hz": 3432126.5475981063,
+      "max_holdout_gain_error_db": 0.0005767468183665053,
+      "max_holdout_phase_error_deg": 4.4340399744279256e-05,
+      "holdout_pass": true
+    },
+    {
+      "rail_v": 12,
+      "output": 4,
+      "gain": 0.9999742160394316,
+      "pole_hz": 3381974.646030853,
+      "max_holdout_gain_error_db": 0.0005852975303874204,
+      "max_holdout_phase_error_deg": 4.5665090332248806e-05,
+      "holdout_pass": true
+    },
+    {
+      "rail_v": 12,
+      "output": 5,
+      "gain": 0.9999742147188091,
+      "pole_hz": 3425384.4424549104,
+      "max_holdout_gain_error_db": 0.0005778817599991625,
+      "max_holdout_phase_error_deg": 4.4515104094593124e-05,
+      "holdout_pass": true
+    },
+    {
+      "rail_v": 12,
+      "output": 6,
+      "gain": 0.9999742143735337,
+      "pole_hz": 3436918.285846159,
+      "max_holdout_gain_error_db": 0.0005759429003605154,
+      "max_holdout_phase_error_deg": 4.421685857220095e-05,
+      "holdout_pass": true
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "gain": 0.9999742183821023,
+      "pole_hz": 3307616.9432036234,
+      "max_holdout_gain_error_db": 0.0005984522831285418,
+      "max_holdout_phase_error_deg": 4.7741134528526464e-05,
+      "holdout_pass": true
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "gain": 0.9999742150010161,
+      "pole_hz": 3416014.7912065396,
+      "max_holdout_gain_error_db": 0.0005794664496167536,
+      "max_holdout_phase_error_deg": 4.4759614168567704e-05,
+      "holdout_pass": true
+    },
+    {
+      "rail_v": 15,
+      "output": 3,
+      "gain": 0.999974214516698,
+      "pole_hz": 3432126.5476749167,
+      "max_holdout_gain_error_db": 0.0005767468183539682,
+      "max_holdout_phase_error_deg": 4.434039973682459e-05,
+      "holdout_pass": true
+    },
+    {
+      "rail_v": 15,
+      "output": 4,
+      "gain": 0.9999742160394327,
+      "pole_hz": 3381974.646106573,
+      "max_holdout_gain_error_db": 0.0005852975303700614,
+      "max_holdout_phase_error_deg": 4.5665090328869334e-05,
+      "holdout_pass": true
+    },
+    {
+      "rail_v": 15,
+      "output": 5,
+      "gain": 0.9999742147188109,
+      "pole_hz": 3425384.4425316215,
+      "max_holdout_gain_error_db": 0.0005778817599846966,
+      "max_holdout_phase_error_deg": 4.4515104095189415e-05,
+      "holdout_pass": true
+    },
+    {
+      "rail_v": 15,
+      "output": 6,
+      "gain": 0.9999742143735346,
+      "pole_hz": 3436918.285923105,
+      "max_holdout_gain_error_db": 0.0005759429003556934,
+      "max_holdout_phase_error_deg": 4.4216858562857797e-05,
+      "holdout_pass": true
+    }
+  ],
+  "passed": 12,
+  "total": 12,
+  "original_vendor_model_qualified": false,
+  "DSP_qualified": false,
+  "physical_fidelity": "not_run"
+}

@@ -18,7 +18,8 @@ class SchematicTestBank(TestCase):
     def setUp(self):
         self.catalog = json.loads((ROOT / "database/schematic-test-cases.json").read_bytes())
         registry = json.loads((ROOT / "database/schematic-sources.json").read_bytes())
-        self.ids = {entry["id"] for entry in registry["sources"]}
+        self.sources = registry["sources"]
+        self.ids = {entry["id"] for entry in self.sources}
 
     def test_every_registered_source_has_a_case(self):
         rows = validate(self.catalog, self.ids)
@@ -74,7 +75,10 @@ class SchematicTestBank(TestCase):
         summary = json.loads((directory / "2026-12-23-summary.json").read_bytes())
         self.assertEqual(sha256(zipped).hexdigest(), summary["snapshot_sha256"])
         snapshot = json.loads(gzip.decompress(zipped))
-        self.assertEqual({entry["source_id"] for entry in snapshot["sources"]}, self.ids)
+        historical = {entry["id"] for entry in self.sources
+                      if entry.get("registered_on", "2026-12-23") <= snapshot["observed_date"]}
+        self.assertEqual({entry["source_id"] for entry in snapshot["sources"]}, historical)
+        self.assertTrue(all(entry.get("prior_evidence") for entry in self.sources if entry["id"] not in historical))
         for src in snapshot["sources"]:
             self.assertNotEqual(src["mode"], "blocked")
             if src["mode"] == "github_tree_metadata":

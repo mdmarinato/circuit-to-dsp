@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_asset": "examples/series_rlc.cir",
+  "source_asset": "fixtures/kicad/series_rlc.kicad_sch",
   "id": "rlc-low-pass",
   "name": "Series RLC low-pass",
   "designer": "Circuit2DSP",
@@ -14,5 +14,17 @@
     "mode": "simulation",
     "netlist": ".netlist\nR1 in a 300\nL1 a out 100m\nC1 out 0 100n\n.end",
     "spice": true
+  },
+  "source_revision": {
+    "sha256": "25d3031934a37d2cb0917b667ece14cca1775da8f84571fb49c04f2c4775696e",
+    "selector": "Repository-authored ideal single-sheet KiCad fixture, not a physical device.",
+    "independent_netlist": "examples/series_rlc.cir"
+  },
+  "source_completeness": {
+    "status": "source_graph_verified",
+    "profile": "owned-ideal-kicad-v1",
+    "contact_fixture": "fixtures/kicad/complete-series_rlc-contacts.xml",
+    "contact_fixture_sha256": "c9f4ed25174dbc9d5448a5b7a33817920035755a2549c8e4b4281c4581245cf7",
+    "evidence": "docs/source-completeness.md"
   }
 }

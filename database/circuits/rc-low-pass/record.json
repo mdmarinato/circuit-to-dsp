@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_asset": "examples/rc_low_pass.cir",
+  "source_asset": "fixtures/kicad/rc.kicad_sch",
   "id": "rc-low-pass",
   "name": "RC low-pass",
   "designer": "Circuit2DSP",
@@ -14,5 +14,17 @@
     "mode": "simulation",
     "netlist": ".netlist\nR1 in out 10k\nC1 out 0 100n\n.end",
     "spice": true
+  },
+  "source_revision": {
+    "sha256": "84114d8692e8126f08c2bbd75557f4feb526c21ec626d16577007451837fef9c",
+    "selector": "Repository-authored ideal single-sheet KiCad fixture, not a physical device.",
+    "independent_netlist": "examples/rc_low_pass.cir"
+  },
+  "source_completeness": {
+    "status": "source_graph_verified",
+    "profile": "owned-ideal-kicad-v1",
+    "contact_fixture": "fixtures/kicad/complete-rc-contacts.xml",
+    "contact_fixture_sha256": "faeb8782263e267f52f997c98d58b4232527a095f546e201d1ea4f13ac9e21dd",
+    "evidence": "docs/source-completeness.md"
   }
 }

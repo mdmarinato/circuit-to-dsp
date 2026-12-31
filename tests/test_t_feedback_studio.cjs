@@ -24,7 +24,7 @@ function harness(mount, reply, httpStatus = 200, native = false) {
   const previous = {netlist: 'previous RC netlist', graph: {id:'previous RC graph'}};
   const state = {...previous};
   const nodes = new Map();
-  let loads = 0, exportRequests = 0, directExports = 0, graphDownload;
+  let loads = 0, exportRequests = 0, directExports = 0, graphDownload, coverageClears = 0;
   function $(id) {
     if (!nodes.has(id)) nodes.set(id, {
       hidden: true, dataset: {}, textContent: '', contains: () => false,
@@ -41,6 +41,7 @@ function harness(mount, reply, httpStatus = 200, native = false) {
     activeFile: undefined, interruptedFile: undefined, pendingUpload: undefined, pendingUploadFile: undefined,
     schematicInspection: {reset() {}},
     clearPortBinding() {}, clearAttenuatorChoice() {}, clearGeneratedSynth() {},
+    clearSourceCompleteness() { ++coverageClears; },
     showPdfIntake() {}, clearReferenceResult() {}, stopLive() {}, stopComparison() {},
     C: [1], nm: () => 'OUT', probe: 0, selectTab() {}, showOriginalSource() {},
     load(netlist, graph) { ++loads; Object.assign(state, {netlist, graph}); return true; },
@@ -61,7 +62,7 @@ function harness(mount, reply, httpStatus = 200, native = false) {
   });
   vm.runInContext(code, context, {filename: 'circuit-studio.html: import control flow'});
   return {$, file, previous, state, open: () => context.openFile(file),
-    calls: () => ({loads, exportRequests, directExports}), download: () => graphDownload};
+    calls: () => ({loads, exportRequests, directExports}), download: () => graphDownload, coverageClears: () => coverageClears};
 }
 
 for (const mount of ['', '/circuit2vult']) {
@@ -75,6 +76,7 @@ for (const mount of ['', '/circuit2vult']) {
     };
     const h = harness(mount, reply);
     await h.open();
+    assert.ok(h.coverageClears()>0, "Unverified import must clear old completeness evidence.");
     assert.deepEqual(h.state, h.previous);
     assert.deepEqual(h.calls(), {loads: 0, exportRequests: 0, directExports: 0});
     assert.equal(h.$('#import-status').dataset.state, 'unsupported');
@@ -91,6 +93,7 @@ for (const mount of ['', '/circuit2vult']) {
     const reply = {graph: {components: [{id: 'R1', kind:'r'}]}, netlist: 'recognized RC', pages: []};
     const h = harness(mount, reply);
     await h.open();
+    assert.ok(h.coverageClears()>0, "New graph must not retain catalog completeness.");
     assert.deepEqual(h.state, {netlist: reply.netlist, graph: reply.graph});
     assert.deepEqual(h.calls(), {loads: 1, exportRequests: 1, directExports: 0});
     assert.equal(h.$('#import-status').dataset.state, 'recognized');
@@ -99,9 +102,15 @@ for (const mount of ['', '/circuit2vult']) {
 
   test((mount || '/') + ' native hierarchy reports counts and refuses mixed or stale replies', async () => {
     const report = {native_topology: {scope:'hierarchical_topology_only', source_sha256:'0'.repeat(64),
-      sheets:4, components:127, nets:93, pin_contacts:375, cross_instance_net_count:9},
+      sheets:4, components:127, nets:93, pin_contacts:375, cross_instance_net_count:9,
+      declared_pin_contacts:375, absent_declared_pin_contacts:0, original_inventory_verified:false},
       message:'The previous circuit remains active.'};
-    for (const [reply, expected] of [[report,'inspected'], [{...report,netlist:'do not load'},'failed'],
+    const partial = {...report,native_topology:{...report.native_topology,
+      pin_contacts:313,declared_pin_contacts:335,absent_declared_pin_contacts:22}};
+    for (const [reply, expected] of [[report,'inspected'], [partial,'inspected'],
+      [{...report,native_topology:{...report.native_topology,original_inventory_verified:true}},'failed'],
+      [{...partial,native_topology:{...partial.native_topology,absent_declared_pin_contacts:0}},'failed'],
+      [{...report,netlist:'do not load'},'failed'],
       [{...report,native_topology:{...report.native_topology,source_sha256:'1'.repeat(64)}},'failed']]) {
       const h = harness(mount, reply, 200, true);
       await h.open();
@@ -109,7 +118,11 @@ for (const mount of ['', '/circuit2vult']) {
       assert.deepEqual(h.calls(), {loads:0, exportRequests:0, directExports:0});
       assert.equal(h.$('#import-status').dataset.state, expected);
       assert.equal(h.$('#save-graph').hidden, true);
-      if (expected==='inspected') assert.match(h.$('#import-native-topology').textContent, /375 pin contacts/);
+      if (expected==='inspected') {
+        assert.match(h.$('#import-native-topology').textContent, /Original source inventory not verified/);
+        assert.match(h.$('#import-native-topology').textContent,
+          reply===partial ? /22 absent from net rows/ : /375 pin contacts/);
+      }
     }
   });
 

@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "source": {
+    "path": "examples/differential_drive.sp",
+    "sha256": "8828f70944a08260c3212199770edfafdc11eb7e2179b72ee3a13c806087e58d"
+  },
+  "model": {
+    "path": "web/references/differential_drive.vult",
+    "sha256": "05f8e1a0b6a7ecfc618ef1318ff5ee2c6f6cb1e84b7be40969f0b575993000a8"
+  },
+  "status": "partial",
+  "source_element_inventory": {
+    "VIN": "0.1 V, 110 Hz test sinusoidal source",
+    "VCC": "12 V collector supply",
+    "ITAIL": "1 mA ideal tail sink",
+    "Q1": "matched NPN, left collector, IN base, common emitter",
+    "Q2": "matched NPN, right collector, ground base, common emitter",
+    "R1": "4.7k collector load",
+    "R2": "4.7k collector load",
+    "BAMP": "behavioral gain 2 limited to ±5 V, right-minus-left",
+    "R3": "1k output series resistor",
+    "C1": "10n output capacitor"
+  },
+  "source_directives": {
+    ".model": "MATCHED NPN(IS=1e-15 BF=1e6)",
+    ".temp": "27",
+    ".tran": "2u 20m",
+    ".end": "present"
+  },
+  "unresolved": [
+    "The Vult model computes a reduced pair imbalance and sampled output state; it does not preserve raw collector/emitter/common-mode nodes or explicit VCC circuit state.",
+    "Default compiled ideal beta uses the beta=0 ideal branch rather than explicit BF=1e6. Input limiting to ±1 V and parameterized controls are model choices, not source circuit identities.",
+    "No exact native complete physical graph or paired physical capture. Existing independent SPICE transient comparisons are model qualification, not a whole-source implementation certificate."
+  ]
+}

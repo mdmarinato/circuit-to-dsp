@@ -1,0 +1,130 @@
+{
+  "scope": "separate_translated_TL074_wrong_feedback_control_only",
+  "native_source_sha256": "4e309f8501609a8219da2a83215dc03c802bcfd03a97712a8ae7f278aebadd9a",
+  "vendor_model_sha256": "a5f384a32ed660490d7ad57b82ddad836dfcf3b462d9dd8987e8fd4de603b1f3",
+  "frequency_hz": [
+    20,
+    125,
+    500,
+    1000,
+    5000,
+    10000,
+    15000,
+    20000
+  ],
+  "configurations": 8,
+  "all_output_AC_values": 384,
+  "observations": [
+    {
+      "rail_v": 12,
+      "output": 1,
+      "load_ohm": 10000,
+      "delta_at_20hz_db": -0.23140781979247657,
+      "ideal_local_sense_divider_db": -0.23140887194556403,
+      "max_abs_delta_db": 0.23140781979247657,
+      "max_remote_phase_deg": 0.3464476045017223
+    },
+    {
+      "rail_v": 12,
+      "output": 2,
+      "load_ohm": 47000,
+      "delta_at_20hz_db": -0.0497546684717276,
+      "ideal_local_sense_divider_db": -0.049754887343928925,
+      "max_abs_delta_db": 0.0497546684717276,
+      "max_remote_phase_deg": 0.33545416333762307
+    },
+    {
+      "rail_v": 12,
+      "output": 3,
+      "load_ohm": 100000,
+      "delta_at_20hz_db": -0.023420196302184736,
+      "ideal_local_sense_divider_db": -0.023420298828014524,
+      "max_abs_delta_db": 0.023420196302184736,
+      "max_remote_phase_deg": 0.3338794258506075
+    },
+    {
+      "rail_v": 12,
+      "output": 4,
+      "load_ohm": 22000,
+      "delta_at_20hz_db": -0.10595025332420042,
+      "ideal_local_sense_divider_db": -0.10595072423663879,
+      "max_abs_delta_db": 0.10595025332420042,
+      "max_remote_phase_deg": 0.33883052906004124
+    },
+    {
+      "rail_v": 12,
+      "output": 5,
+      "load_ohm": 68000,
+      "delta_at_20hz_db": -0.034419651923988395,
+      "ideal_local_sense_divider_db": -0.03441980290882116,
+      "max_abs_delta_db": 0.034419651923988395,
+      "max_remote_phase_deg": 0.33453658604007297
+    },
+    {
+      "rail_v": 12,
+      "output": 6,
+      "load_ohm": 150000,
+      "delta_at_20hz_db": -0.015620478787427112,
+      "ideal_local_sense_divider_db": -0.015620547069910003,
+      "max_abs_delta_db": 0.015620478787427112,
+      "max_remote_phase_deg": 0.3334139373489626
+    },
+    {
+      "rail_v": 15,
+      "output": 1,
+      "load_ohm": 10000,
+      "delta_at_20hz_db": -0.23140781979247557,
+      "ideal_local_sense_divider_db": -0.23140887194556403,
+      "max_abs_delta_db": 0.23140781979247557,
+      "max_remote_phase_deg": 0.34644760449397227
+    },
+    {
+      "rail_v": 15,
+      "output": 2,
+      "load_ohm": 47000,
+      "delta_at_20hz_db": -0.049754668471734396,
+      "ideal_local_sense_divider_db": -0.049754887343928925,
+      "max_abs_delta_db": 0.049754668471734396,
+      "max_remote_phase_deg": 0.33545416333011085
+    },
+    {
+      "rail_v": 15,
+      "output": 3,
+      "load_ohm": 100000,
+      "delta_at_20hz_db": -0.02342019630218377,
+      "ideal_local_sense_divider_db": -0.023420298828014524,
+      "max_abs_delta_db": 0.02342019630218377,
+      "max_remote_phase_deg": 0.33387942584313546
+    },
+    {
+      "rail_v": 15,
+      "output": 4,
+      "load_ohm": 22000,
+      "delta_at_20hz_db": -0.10595025332419945,
+      "ideal_local_sense_divider_db": -0.10595072423663879,
+      "max_abs_delta_db": 0.10595025332419945,
+      "max_remote_phase_deg": 0.338830529052455
+    },
+    {
+      "rail_v": 15,
+      "output": 5,
+      "load_ohm": 68000,
+      "delta_at_20hz_db": -0.03441965192399324,
+      "ideal_local_sense_divider_db": -0.03441980290882116,
+      "max_abs_delta_db": 0.03441965192399324,
+      "max_remote_phase_deg": 0.3345365860325809
+    },
+    {
+      "rail_v": 15,
+      "output": 6,
+      "load_ohm": 150000,
+      "delta_at_20hz_db": -0.015620478787427112,
+      "ideal_local_sense_divider_db": -0.015620547069910003,
+      "max_abs_delta_db": 0.015620478787427112,
+      "max_remote_phase_deg": 0.33341393734149793
+    }
+  ],
+  "unmodified_vendor_model_qualified": false,
+  "physical_fidelity": "not_run",
+  "DSP_qualified": false
+}

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source_asset": "examples/diode_clipper.cir",
+  "source_asset": "fixtures/kicad/diode_clipper.kicad_sch",
   "id": "diode-clipper",
   "name": "Symmetric diode clipper",
   "designer": "Circuit2DSP",
@@ -14,5 +14,17 @@
     "mode": "simulation",
     "netlist": ".netlist\nR1 in out 4k7\nR2 out 0 47k\nD1 out 0 DSI\nD2 0 out DSI\n.end",
     "dc_reference": true
+  },
+  "source_revision": {
+    "sha256": "6aec89a853c9957a69418d60eea057aa81db7a008bef507bf403f839c442ce94",
+    "selector": "Repository-authored ideal single-sheet KiCad fixture, not a physical device.",
+    "independent_netlist": "examples/diode_clipper.cir"
+  },
+  "source_completeness": {
+    "status": "source_graph_verified",
+    "profile": "owned-ideal-kicad-v1",
+    "contact_fixture": "fixtures/kicad/complete-diode_clipper-contacts.xml",
+    "contact_fixture_sha256": "6d2a795a423b3e22938778431979078ad6215a0e378ee89255e6f3796ca714f8",
+    "evidence": "docs/source-completeness.md"
   }
 }

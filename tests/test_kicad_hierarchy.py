@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from circuit2vult.kicad import inspect_kicad_xml
-from circuit2vult.kicad_hierarchy import inspect_hierarchy
+from circuit2vult.kicad_hierarchy import inspect_hierarchy, audit_hierarchy_contact_coverage
 
 XML = b'''<export version="E"><design>
 <sheet name="/" tstamps="/"/><sheet name="/Voice/" tstamps="/12345678/"/>
@@ -38,6 +38,21 @@ class HierarchyInspectionTests(unittest.TestCase):
         self.assertFalse({"netlist", "model", "wav", "source", "vult"} & out.keys())
         with self.assertRaisesRegex(ValueError, "single-sheet"):
             inspect_kicad_xml(XML)
+
+    def test_coverage_counts_missing_declared_contact_without_inference(self):
+        full = audit_hierarchy_contact_coverage(XML)
+        self.assertEqual((full["declared_contact_count"], full["observed_contact_count"]), (4, 4))
+        self.assertTrue(full["all_declared_contacts_represented"])
+        self.assertFalse(full["source_certified"])
+        # Keep all three nets populated but omit one of the shared ground contacts.
+        partial = audit_hierarchy_contact_coverage(XML.replace(b'<node ref="R2" pin="1"/>', b""))
+        self.assertEqual((partial["declared_contact_count"], partial["observed_contact_count"]), (4, 3))
+        self.assertEqual(partial["absent_declared_contacts"], [{"ref": "R2", "pin": "1"}])
+        self.assertFalse(partial["all_declared_contacts_represented"])
+        self.assertFalse(partial["source_certified"])
+        self.assertEqual(partial["physical_fidelity"], "not_run")
+        with self.assertRaises(ValueError):
+            audit_hierarchy_contact_coverage(XML.replace(b'<node ref="R2" pin="1"/>', b'<node ref="R2" pin="9"/>'))
 
     def test_refuses_ambiguous_or_unbound_topology(self):
         for raw in (
@@ -92,4 +107,9 @@ class HierarchyInspectionTests(unittest.TestCase):
             report = json.loads(subprocess.check_output(
                 [sys.executable, "-m", "circuit2vult.kicad_hierarchy", str(source)], timeout=5))
             self.assertEqual(report["components"], 2)
+            coverage = json.loads(subprocess.check_output(
+                [sys.executable, "-m", "circuit2vult.kicad_hierarchy", str(source),
+                 "--contact-coverage"], timeout=5))
+            self.assertEqual(coverage["declared_contact_count"], 4)
+            self.assertFalse(coverage["source_certified"])
             self.assertEqual(list(Path(tmp).iterdir()), [source])

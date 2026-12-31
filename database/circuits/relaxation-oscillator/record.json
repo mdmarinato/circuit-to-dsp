@@ -4,7 +4,31 @@
     "source": "fixtures/falstad/relaxation-oscillator.ctz",
     "note": "Also requires two suitable op-amp channels and a 5 V supply.",
     "parts": [
-      ["R", "10k", 3], ["R", "100k", 1], ["R", "1k", 1], ["VR", "100k", 1], ["C", "39n", 1]
+      [
+        "R",
+        "10k",
+        3
+      ],
+      [
+        "R",
+        "100k",
+        1
+      ],
+      [
+        "R",
+        "1k",
+        1
+      ],
+      [
+        "VR",
+        "100k",
+        1
+      ],
+      [
+        "C",
+        "39n",
+        1
+      ]
     ]
   },
   "source_asset": "fixtures/falstad/relaxation-oscillator.ctz",
@@ -20,5 +44,10 @@
     "category": "Oscillators",
     "mode": "player",
     "path": "references/falstad-oscillator.html"
+  },
+  "source_completeness": {
+    "status": "partial",
+    "audit": "database/circuits/relaxation-oscillator/source-audit.json",
+    "note": "Audited original source inventory; reduced behavioral model does not establish the complete projected original circuit."
   }
 }

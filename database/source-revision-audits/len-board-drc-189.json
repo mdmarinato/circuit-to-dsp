@@ -1,0 +1,281 @@
+{
+  "revision": "df2c9bce0b41f2facde5b948054e239a5dcf9d07",
+  "checks": [
+    {
+      "source": "len-buff-mult",
+      "drc": {
+        "scope": "original_board_DRC_diagnostic_only",
+        "kicad_version": "10.0.8",
+        "exit_code": 5,
+        "groups": {
+          "violations": {
+            "count": 66,
+            "types": [
+              {
+                "type": "lib_footprint_issues",
+                "severity": "warning",
+                "count": 35
+              },
+              {
+                "type": "silk_edge_clearance",
+                "severity": "warning",
+                "count": 31
+              }
+            ]
+          },
+          "unconnected_items": {
+            "count": 13,
+            "types": [
+              {
+                "type": "unconnected_items",
+                "severity": "error",
+                "count": 13
+              }
+            ]
+          },
+          "schematic_parity": {
+            "count": 35,
+            "types": [
+              {
+                "type": "extra_footprint",
+                "severity": "warning",
+                "count": 4
+              },
+              {
+                "type": "footprint_symbol_field_mismatch",
+                "severity": "warning",
+                "count": 31
+              }
+            ]
+          }
+        },
+        "ignored_checks": [
+          "footprint_filters_mismatch",
+          "missing_courtyard",
+          "npth_inside_courtyard",
+          "pth_inside_courtyard",
+          "track_not_centered_on_via",
+          "tuning_profile_track_geometries"
+        ],
+        "unconnected_reported_same_net_labels": [
+          "GND",
+          "IN-1",
+          "IN-2",
+          "LED-1-1",
+          "LED-1-2",
+          "LED-2-1",
+          "LED-2-2",
+          "OUT-1-1",
+          "OUT-1-2",
+          "OUT-1-3",
+          "OUT-2-1",
+          "OUT-2-2",
+          "OUT-2-3"
+        ],
+        "physical_fidelity": "not_run",
+        "copper_certified": false,
+        "source_sha256": {
+          "Buff-Mult.kicad_sch": "4e309f8501609a8219da2a83215dc03c802bcfd03a97712a8ae7f278aebadd9a",
+          "Buff-Mult.kicad_pcb": "7f4515b0833e16c919faecb7ea4c5a621ea4d0d25f96b3eb93d854ca8432fc36",
+          "Buff-Mult.kicad_pro": "e6cc412e37c88be9fa8879298965df0b6eb7ca86be6a61cad0bb913665563103"
+        }
+      },
+      "connector_metadata": {
+        "matching_pin_assignments": 13,
+        "same_net_labels_match_reported_unconnected_set": true,
+        "connector_mating_verified": false
+      }
+    },
+    {
+      "source": "len-attenuator",
+      "drc": {
+        "scope": "original_board_DRC_diagnostic_only",
+        "kicad_version": "10.0.8",
+        "exit_code": 5,
+        "groups": {
+          "violations": {
+            "count": 27,
+            "types": [
+              {
+                "type": "courtyards_overlap",
+                "severity": "error",
+                "count": 3
+              },
+              {
+                "type": "lib_footprint_issues",
+                "severity": "warning",
+                "count": 5
+              },
+              {
+                "type": "silk_edge_clearance",
+                "severity": "warning",
+                "count": 4
+              },
+              {
+                "type": "silk_over_copper",
+                "severity": "warning",
+                "count": 2
+              },
+              {
+                "type": "silk_overlap",
+                "severity": "warning",
+                "count": 4
+              },
+              {
+                "type": "track_dangling",
+                "severity": "warning",
+                "count": 9
+              }
+            ]
+          },
+          "unconnected_items": {
+            "count": 0,
+            "types": []
+          },
+          "schematic_parity": {
+            "count": 5,
+            "types": [
+              {
+                "type": "footprint_symbol_field_mismatch",
+                "severity": "warning",
+                "count": 5
+              }
+            ]
+          }
+        },
+        "ignored_checks": [
+          "footprint_filters_mismatch",
+          "missing_courtyard",
+          "npth_inside_courtyard",
+          "pth_inside_courtyard",
+          "track_not_centered_on_via",
+          "tuning_profile_track_geometries"
+        ],
+        "unconnected_reported_same_net_labels": [],
+        "physical_fidelity": "not_run",
+        "copper_certified": false,
+        "source_sha256": {
+          "Attenuator.kicad_sch": "ba19951dba0c65584dc760a07a2ba7da532219d5e3850cdfbf3ce727d180230a",
+          "Attenuator.kicad_pcb": "e159963ec7b8450cc6b91c04700c9a9f8080140586e9a85add003f5b7d07094d",
+          "Attenuator.kicad_pro": "fa85e282f9639ee038eed6f69171837a8f1f19f1288dfa959cc5a3a27da65482"
+        }
+      },
+      "pair": {
+        "scope": "schematic_xml_vs_board_declared_pad_nets_only",
+        "schematic_sha256": "c6936893757928b28c84d424c3e24119c015ca83cff7948da89445e5ea165273",
+        "pcb_sha256": "e159963ec7b8450cc6b91c04700c9a9f8080140586e9a85add003f5b7d07094d",
+        "schematic_components": 5,
+        "schematic_nets": 6,
+        "schematic_contacts": 12,
+        "pcb_numbered_pad_identities": 12,
+        "pcb_electrical_refs": 5,
+        "pcb_footprints": 5,
+        "explicitly_excluded_schematic_refs": [],
+        "padless_board_footprints": [],
+        "same_net_duplicate_pads": 0,
+        "anonymous_mechanical_pads": 0,
+        "declared_facts_match": true,
+        "differences": {
+          "schematic_contacts_without_pads": [],
+          "board_pads_without_schematic_contacts": [],
+          "changed_net_labels": [],
+          "value_changes": [],
+          "unexplained_schematic_refs_without_board_pads": [],
+          "declared_schematic_pin_contacts_missing_from_xml": [],
+          "unexplained_refs_without_explicit_units": [],
+          "excluded_refs_with_board_pads": [],
+          "schematic_contacts_without_explicit_unit_declarations": []
+        },
+        "source_certified": false,
+        "physical_fidelity": "not_run",
+        "copper_continuity_verified": false,
+        "native_schematic_sha256": "ba19951dba0c65584dc760a07a2ba7da532219d5e3850cdfbf3ce727d180230a"
+      },
+      "removed_trace_control": {
+        "removed_segments": 1,
+        "removed_net_label": "Net-(J1-PadT)",
+        "drc": {
+          "scope": "original_board_DRC_diagnostic_only",
+          "kicad_version": "10.0.8",
+          "exit_code": 5,
+          "groups": {
+            "violations": {
+              "count": 26,
+              "types": [
+                {
+                  "type": "courtyards_overlap",
+                  "severity": "error",
+                  "count": 3
+                },
+                {
+                  "type": "lib_footprint_issues",
+                  "severity": "warning",
+                  "count": 5
+                },
+                {
+                  "type": "silk_edge_clearance",
+                  "severity": "warning",
+                  "count": 4
+                },
+                {
+                  "type": "silk_over_copper",
+                  "severity": "warning",
+                  "count": 2
+                },
+                {
+                  "type": "silk_overlap",
+                  "severity": "warning",
+                  "count": 4
+                },
+                {
+                  "type": "track_dangling",
+                  "severity": "warning",
+                  "count": 8
+                }
+              ]
+            },
+            "unconnected_items": {
+              "count": 1,
+              "types": [
+                {
+                  "type": "unconnected_items",
+                  "severity": "error",
+                  "count": 1
+                }
+              ]
+            },
+            "schematic_parity": {
+              "count": 5,
+              "types": [
+                {
+                  "type": "footprint_symbol_field_mismatch",
+                  "severity": "warning",
+                  "count": 5
+                }
+              ]
+            }
+          },
+          "ignored_checks": [
+            "footprint_filters_mismatch",
+            "missing_courtyard",
+            "npth_inside_courtyard",
+            "pth_inside_courtyard",
+            "track_not_centered_on_via",
+            "tuning_profile_track_geometries"
+          ],
+          "unconnected_reported_same_net_labels": [
+            "Net-(J1-PadT)"
+          ],
+          "physical_fidelity": "not_run",
+          "copper_certified": false,
+          "source_sha256": {
+            "Attenuator.kicad_sch": "ba19951dba0c65584dc760a07a2ba7da532219d5e3850cdfbf3ce727d180230a",
+            "Attenuator.kicad_pcb": "20ee43b4e3fcbe51e04c4b71612fa06587b1f5fe973d4b4937afa6be5677edb6",
+            "Attenuator.kicad_pro": "fa85e282f9639ee038eed6f69171837a8f1f19f1288dfa959cc5a3a27da65482"
+          }
+        },
+        "declared_pad_assignments_still_match": true
+      }
+    }
+  ]
+}

@@ -108,6 +108,22 @@
       "status": "registered",
       "rights": "unreviewed",
       "priority": "secondary"
+    },
+    {
+      "id": "len-popp-synth",
+      "title": "Len Popp Synth · previously audited passive attenuator",
+      "url": "https://github.com/Len42/Synth",
+      "type": "github",
+      "look_for": [
+        "native-schematic",
+        "build-notes"
+      ],
+      "status": "registered",
+      "rights": "item-level CC BY 4.0 for the pinned Attenuator project; other designs not reviewed",
+      "priority": "secondary",
+      "intake": "selected-module-only",
+      "registered_on": "2026-12-31",
+      "prior_evidence": "docs/factory-real-attenuator.md"
     }
   ]
 }
