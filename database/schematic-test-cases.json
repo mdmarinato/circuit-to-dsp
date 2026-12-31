@@ -2388,6 +2388,125 @@
         "database/source-revision-audits/super-vcas-attenuverter-ac-636.json",
         "docs/evidence/diptrace-schematic-xml-review.md"
       ]
+    },
+    {
+      "id": "ss-phrsr-r7",
+      "source_id": "super-synthesis",
+      "title": "PHRSR revision 7 (firmware-aware sequencer)",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/README.md",
+          "sha256": "dbf939f3ab56530f294809c5b8628ff82728e0cd8f7bb26f9e06b449c5464927",
+          "selector": "Original ROOT-README.md"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/README.md",
+          "sha256": "b73b49967df23d9fa4b02aa2ef76d7831ee2740d893edc7149ab190437d20f7a",
+          "selector": "Original PRODUCTION-README.md"
+        },
+        {
+          "format": "pdf",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/PHRSR_REV7_SCHEMATIC.pdf",
+          "sha256": "42a107b601f144e3c04926ad46885e2f87c7e17ee9fbfe29ad9bda4570223ee3",
+          "selector": "Original PHRSR_REV7_SCHEMATIC.pdf"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/PHRSR_REV7_PANEL.ai",
+          "sha256": "e03d8109cd3876ce35f40d43ddf4c00b2688d5fe101773b0783929cc10dcb94e",
+          "selector": "Original PHRSR_REV7_PANEL.ai"
+        },
+        {
+          "format": "diptrace_schematic",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/diptrace/PHRSR_2021_V7.dch",
+          "sha256": "35b3761cb9f4b875adcdaf536d7af8abdd03ba862ee415ed2a0e733e1bce315e",
+          "selector": "Original diptrace/PHRSR_2021_V7.dch"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/diptrace/PHRSR_2021_V7.dip",
+          "sha256": "daddbf7fb56f1f00ae3a406836354452d618eaa477e6bd2d323b27ec4b14b997",
+          "selector": "Original diptrace/PHRSR_2021_V7.dip"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/diptrace/PHRSR_2022_PANEL.dip",
+          "sha256": "35b4b9ab3e048ef8d10335cf8c73c0bc451d0babd499374bf1a5131a68c45195",
+          "selector": "Original diptrace/PHRSR_2022_PANEL.dip"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/jlcpcb/PHRSR_2021_V7_JLCBOM.csv",
+          "sha256": "633aafdb06af479905b1f225b40d0809a1fdebc33a03e50fb6bd032f17da5771",
+          "selector": "Original jlcpcb/PHRSR_2021_V7_JLCBOM.csv"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/jlcpcb/PHRSR_2021_V7_JLCXY.csv",
+          "sha256": "2b828afc2ec2a51f9043378717547b70424163e5aaf75ff5b5257540f9f3bc8f",
+          "selector": "Original jlcpcb/PHRSR_2021_V7_JLCXY.csv"
+        },
+        {
+          "format": "archive",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/jlcpcb/PHRSR_2021_V7_gerber.zip",
+          "sha256": "63ea7c7d983caa7ff4e9b0665b03c95aac92ab3bb81d96384e98d702705de2db",
+          "selector": "Original jlcpcb/PHRSR_2021_V7_gerber.zip"
+        },
+        {
+          "format": "archive",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/jlcpcb/PHRSR_2022_PANEL_gerber.zip",
+          "sha256": "b221f9c939bc4ea488f5fdfc2d68bc1d624a3fcf40e16a2cd57905df533b15ca",
+          "selector": "Original jlcpcb/PHRSR_2022_PANEL_gerber.zip"
+        },
+        {
+          "format": "archive",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/jlcpcb/PHRSR_2023_PANEL_NOBORDER_gerber.zip",
+          "sha256": "8ee1dec0649202ff037b67a92bf5f3688476b7402b5412c437c577d82b6698a0",
+          "selector": "Original jlcpcb/PHRSR_2023_PANEL_NOBORDER_gerber.zip"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/README.md",
+          "sha256": "185ded6f006e6f91ae1ade96cc7b5c6edc8471baa117c282cb27477e05cec228",
+          "selector": "Original firmware/README.md"
+        },
+        {
+          "format": "firmware_binary",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_2024.elf",
+          "sha256": "54353d87e0b147baec83bfc8398b87ea329a3834c2d5e4178acd4d654069a268",
+          "selector": "Original firmware/PHRSR_2024.elf (identity only; not executed)"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Core/Src/main.c",
+          "sha256": "fb8305e5a1513035a0de48ef83736e0de2b627e8bf512dfc9dd3515016d1915f",
+          "selector": "Original firmware/PHRSR_V4/Core/Src/main.c"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Core/Inc/pin_map.h",
+          "sha256": "d0c3d2ea8bcb9d8df48fabc50ada9a4371394bf540432dcf019f8dfbaee4edb7",
+          "selector": "Original firmware/PHRSR_V4/Core/Inc/pin_map.h"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/PHRSR_V4.ioc",
+          "sha256": "0b2c9d730c4dfb0713ac192b5d1012e7314e86a9c1c2fd111673cd001861cc3a",
+          "selector": "Original firmware/PHRSR_V4/PHRSR_V4.ioc"
+        }
+      ],
+      "application": "Original hybrid sequencer signal/clock/control emulation, not a normal audio-effect filter.",
+      "observed": "17 original assets pinned by SHA-256 and Git blob; explicit CC0 author READMEs. Two-page vector PDF both needs_review; graph/convert 422; native DCH graph/convert 415. Original hardware BOM specifies STM32F334K8, V4 firmware project explicitly targets STM32F334K4Tx, supplied PHRSR_2024.elf is ARM ELF32 (identity only). Selected firmware assets are not a full source archive; no executable flashed or run, no source-to-binary equivalence or physical qualification.",
+      "next_gate": "Verify manufacturing references, native pin/net export, actual MCU memory/board revision and exact complete firmware build mapping; compare author-authored state/timing and analog IO with independent references before any DSP or physical claim.",
+      "reuse": "Original author project CC0 at pinned revision; third-party STM32 dependencies, models and datasheets retain separate rights.",
+      "repo_evidence": [
+        "docs/evidence/super-phrsr-r7-intake.md",
+        "database/source-revision-audits/super-phrsr-intake-638.json",
+        "docs/evidence/diptrace-schematic-xml-review.md"
+      ]
     }
   ]
 }
