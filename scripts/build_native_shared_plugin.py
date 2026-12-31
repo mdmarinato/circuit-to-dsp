@@ -30,7 +30,11 @@ def owned_sources(selection):
 
 
 def build(selection,dpf,work):
-    case,source,host,identity,name=owned_sources(selection)
+    return _build_owned(selection,dpf,work,owned_sources(selection),SCHEMA)
+
+
+def _build_owned(selection,dpf,work,owned,schema):
+    case,source,host,identity,name=owned
     rate=selection[1];outputs=len(case.outputs)
     dpf=Path(dpf).resolve();work=Path(work).resolve()
     if subprocess.check_output(["git","-C",dpf,"rev-parse","HEAD"],text=True).strip()!=DPF_REV:
@@ -107,17 +111,21 @@ BUILD_CXX_FLAGS += -fno-fast-math -ffp-contract=off -std=c++17
                      work/"Makefile",work/"DistrhoPluginInfo.h",work/"vultin.h",
                      *sorted((work/"bin").rglob("*.clap")),*sorted((work/"bin").rglob("*.so")))}
     receipt={"scope":"shared diagnostic only","selection":list(selection),"output_order":list(case.outputs),
-             "identity":identity,"name":name,"dpf_revision":DPF_REV,"wrapper_schema":SCHEMA,
+             "identity":identity,"name":name,"dpf_revision":DPF_REV,"wrapper_schema":schema,
              "compiler":subprocess.check_output(["g++","--version"],text=True).splitlines()[0],"files":files}
     (work/"receipt.json").write_text(json.dumps(receipt,indent=2)+"\n")
     return receipt
 
 
 def validate(selection,folder,receipt):
-    case,source,host,identity,name=owned_sources(selection)
+    return _validate_owned(selection,folder,receipt,owned_sources(selection),SCHEMA)
+
+
+def _validate_owned(selection,folder,receipt,owned,schema):
+    case,source,host,identity,name=owned
     if (receipt["identity"]!=identity or receipt["selection"]!=list(selection) or receipt["name"]!=name or
         receipt["scope"]!="shared diagnostic only" or receipt["output_order"]!=list(case.outputs) or
-        receipt["wrapper_schema"]!=SCHEMA or receipt["dpf_revision"]!=DPF_REV):
+        receipt["wrapper_schema"]!=schema or receipt["dpf_revision"]!=DPF_REV):
         raise ValueError("Owned shared receipt differs.")
     for rel,digest in receipt["files"].items():
         p=folder/rel

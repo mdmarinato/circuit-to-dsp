@@ -169,7 +169,10 @@ reproduces all 292 scalar lane/stimulus witnesses, preserves every
 scalar disposition and cuts structural FIR work by 32.46% in this
 frame-weighted workload. The [preregistered raw ABI policy](evidence/native-shared-bits-abi-preregister-2026-12-31.md)
 freezes actual CLAP/VST3 callback checks for three diagnostic fan-out
-modules, preserving original and extended dispositions.
+modules, preserving original and extended dispositions. The
+[measured raw ABI policy](evidence/native-shared-bits-abi-2026-12-31.md)
+passes all 132 ABI/bit/resource rows and 126 numeric rows, retaining
+the six original short-horizon refusals and separate extended passes.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
