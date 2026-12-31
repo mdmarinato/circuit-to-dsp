@@ -137,3 +137,13 @@ and 608 idle signal observations pass unchanged limits; max error
 0.000435960 dB / 0.00241781 degrees, idle 2.66570e-9 V/unit. Every
 actual CSV file identity, selected host and known terminal relation captured.
 This is bounded signal evidence only, not power, logic threshold or hardware.
+
+## Checkpoint 336
+
+Deterministic source-only archive with the 32 fixed conditions of one Bus
+Driver circuit, per-choice exact compiler/source/trace and actual file-runner
+evidence, six named observations, and four explicit bench loads. Idle-only
+conditions have null gain and phase, not invented measurements. No
+executable or original CAD/vendor model included; trusted compiler admission
+is separate. Original power refusal and bus interaction/hardware limitations
+remain explicit.
