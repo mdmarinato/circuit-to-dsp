@@ -48,7 +48,7 @@ def measure(directory,part_dir):
     wrong=ac_responses({"wrong":deck(10000,.5,None,wrong=True)},(1000,),probes=("wiper",))["wrong"][0][0]
     neg=float(abs(wrong-reference(10000,.5,None,1000.)))
     if neg<=LIMIT:raise ValueError("Wrong source 100nF escaped")
-    bad_stimulus=ac_responses({"bad":deck(10000,.5,None).replace("Vdrive ref","Vref ref")},(1000,),probes=("ref","wiper"))["bad"][0][0]
+    bad_stimulus=ac_responses({"bad":deck(10000,.5,None).replace("Vdrive ref 0 AC 1","Vdrive ref 0 AC 0")},(1000,),probes=("ref","wiper"))["bad"][0][0]
     if abs(bad_stimulus-1)<=LIMIT:raise ValueError("Malformed stimulus mutation escaped")
     return {"scope":"PHRSR_original_RATE_DC_panel_RC_with_conditional_static_ADC_loads",
             "archived_exact_10K_pot_document":docs["P0915N.pdf"],

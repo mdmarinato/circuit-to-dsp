@@ -186,3 +186,20 @@ hardware reachability or fault is asserted. A one-count
 early-clock mutation is detected in 210 cases. No real ISR,
 ADC, GPIO, timer, MMIO or firmware image is executed;
 there is no hardware timing or whole-circuit qualification.
+
+## Checkpoint 648: prevent silent reference-stimulus rewriting
+
+The workbench AC reference wrapper historically treats bare
+VR names as nominal rheostats. The CP644 experiment exposed
+that explicit SPICE voltage sources such as VREF with AC/DC
+were also rewritten passively. The wrapper now preserves
+explicit voltage excitation keywords, retaining the ordinary
+VR1 resistor convention for a bare nominal resistance.
+An actual paired ngspice regression checks the explicit
+reference at unity and its loaded output at one-half, as
+well as the legacy rheostat divider. Explicit waveform
+syntax is preserved. The CP644 diagnostic now tests a
+deliberately zero excitation independently of naming, retains
+the same unity-stimulus guard and reproduces its exact receipt.
+This is a reference-harness correction, not a promotion of
+a previously refused source or an actual circuit claim.

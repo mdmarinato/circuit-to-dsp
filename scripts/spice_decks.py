@@ -35,8 +35,14 @@ def ac_deck(netlist, title="Linear test circuit", sweep=False, *, opamp=None):
     lines = [title, "VIN in 0 AC 1"]
     for statement in reference_statements(netlist):
         name, *pins = statement.split()
-        # In SPICE, VR would be a voltage source. Use the nominal rheostat value.
-        if name.upper().startswith("VR"):
+        # Bare VR names are the workbench rheostat convention. Explicit
+        # SPICE voltage-source excitation (including VREF and VRAMP) must
+        # not be silently converted into a passive resistor.
+        source_keywords = {"AC", "DC", "PULSE", "SIN", "EXP", "PWL", "SFFM", "AM",
+                           "TRNOISE", "TRRANDOM"}
+        explicit_excitation = any(token.upper().split("(", 1)[0] in source_keywords
+                                  for token in pins[2:])
+        if name.upper().startswith("VR") and not explicit_excitation:
             statement = "R" + statement.strip()
         if name.upper().startswith("O"):
             output, minus, plus = pins
