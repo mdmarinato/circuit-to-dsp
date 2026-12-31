@@ -2288,7 +2288,7 @@
         }
       ],
       "application": "Dual state-variable filter with independent LP/BP/HP and voltage-controlled behavior.",
-      "observed": "Nine exact author assets, CC0 explicit in both READMEs. Actual native DipTrace graph/convert 415; four-page vector PDF all review needs_review, graph/convert 422. Native pin/net export unavailable. Exact 111 BOM/placement identities, 91 bottom and 20 top inside main GKO outline. Visual channel B PDF U6 units/power are absent from original BOM; U3 orderable V2164, no substitution. Unprinted component designators and numbered pins not invented. Separate read-only DipTrace XML structural review passes synthetic controls only; no authentic native XML has been obtained.",
+      "observed": "Nine exact author assets, CC0 explicit in both READMEs. Actual native DipTrace graph/convert 415; four-page vector PDF all review needs_review, graph/convert 422. Native pin/net export unavailable. Exact 111 BOM/placement identities, 91 bottom and 20 top inside main GKO outline. Visual channel B PDF U6 units/power are absent from original BOM; U3 orderable V2164, no substitution. Unprinted component designators and numbered pins not invented. Separate read-only DipTrace XML structural review passes synthetic controls only; no authentic native XML has been obtained. Exact primary V2164D/M family document, source 510Ω compensation retained (manufacturer example 500Ω), actual suffix/native numbering unknown. Forced passive input 36/36, isolated integrator DC three refusals (hypothetical return not source), visible channel A inverter DC15/15 AC32/36, CV clamp24/27 combined. Conditional ideal full loop 12/15 stable, three unstable (135/135 formal AC); translated loop 456/648, 192 AC refusals and no full-frequency case pass. Conditional pulse 18/18 at declared limits, joint panel/control38/63 with independent guards, negative reference33/60 with 27 current-budget refusals. No physical model or complete DSP.",
       "next_gate": "Obtain authentic complete native DipTrace XML including embedded pin definitions, reconcile U6 source/BOM revision, prove exact V2164 device behavior, native board footprint mapping and measured physical response before complete/playable DSP.",
       "reuse": "Author project CC0 at pinned revision; separate third-party model and datasheet terms.",
       "repo_evidence": [
@@ -2296,7 +2296,18 @@
         "database/source-revision-audits/super-svfs-intake-603.json",
         "database/source-revision-audits/super-svfs-manufacturing-604.json",
         "database/source-revision-audits/super-svfs-visual-boundary-605.json",
-        "docs/evidence/diptrace-schematic-xml-review.md"
+        "docs/evidence/diptrace-schematic-xml-review.md",
+        "database/source-revision-audits/super-svfs-control-boundary-620.json",
+        "database/source-revision-audits/super-svfs-fixed-ideal-loop-621.json",
+        "database/source-revision-audits/super-svfs-fixed-loop-transient-623.json",
+        "database/source-revision-audits/super-svfs-fixed-translated-loop-622.json",
+        "database/source-revision-audits/super-svfs-input-inverter-619.json",
+        "database/source-revision-audits/super-svfs-integrator-bias-618.json",
+        "database/source-revision-audits/super-svfs-negative-reference-626.json",
+        "database/source-revision-audits/super-svfs-panel-control-joint-625.json",
+        "database/source-revision-audits/super-svfs-panel-cv-624.json",
+        "database/source-revision-audits/super-svfs-v2164-616.json",
+        "database/source-revision-audits/super-svfs-vca-input-617.json"
       ]
     }
   ]

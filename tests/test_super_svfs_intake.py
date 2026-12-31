@@ -37,3 +37,16 @@ class SuperSVFsIntakeTest(TestCase):
         self.assertIn("U6",c["observed"])
         self.assertIn("V2164",c["observed"])
         self.assertIn("physical",c["next_gate"])
+        further=("super-svfs-v2164-616.json","super-svfs-vca-input-617.json","super-svfs-integrator-bias-618.json",
+                 "super-svfs-input-inverter-619.json","super-svfs-control-boundary-620.json","super-svfs-fixed-ideal-loop-621.json",
+                 "super-svfs-fixed-translated-loop-622.json","super-svfs-fixed-loop-transient-623.json",
+                 "super-svfs-panel-cv-624.json","super-svfs-panel-control-joint-625.json","super-svfs-negative-reference-626.json")
+        for name in further:
+            self.assertIn("database/source-revision-audits/"+name,c["repo_evidence"])
+            self.assertIn(name,card)
+            receipt=json.loads((ROOT/"database/source-revision-audits"/name).read_text())
+            self.assertFalse(receipt["whole_circuit_DSP_qualified"])
+            self.assertEqual(receipt["physical_fidelity"],"not_run")
+        self.assertIn("192 AC refusals",c["observed"])
+        self.assertIn("three unstable",c["observed"])
+        self.assertIn("27 current-budget refusals",c["observed"])
