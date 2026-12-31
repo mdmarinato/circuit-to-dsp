@@ -31,3 +31,9 @@ Exact native six unity input buffers, two inverting summing stages and two remot
 Actual 5.6 pF compensation capacitors C1/C2 connect raw op-amp output before 270 Ω to inverting input. Across 168 measured output observations, omitting them shifts phase up to 0.832410854 degrees; incorrectly moving them past the series resistor shifts phase up to 0.026376359 degrees. Both alterations detected without changing the original. No whole-device claim.
 
 [Measured receipt](../database/source-revision-audits/len-adder-compensation-203.json).
+
+## Checkpoint 204
+
+Disjoint fixed training (7) and held-out (8) frequency grids: 360 actual AC output observations. All twelve one-pole candidates fail the 0.001 dB gain gate. All twelve stable 2/3-order rational fits pass the fixed 0.001 dB / 0.05-degree holdout; largest held-out gain and phase residual below 1.4e-11 dB / 4.7e-12 degrees. All-plugged fixed-boundary fit only.
+
+[Measured receipt](../database/source-revision-audits/len-adder-fit-204.json).
