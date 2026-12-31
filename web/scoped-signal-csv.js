@@ -22,9 +22,10 @@
       return values;
     });
   }
-  function fixture(){
+  function fixture(kind="attenuverter"){
     // Independent coherent synthetic excitation of two channels, not a recording.
-    const tones=[[570,19130],[1930,16870]],amps=[.025,.015],rows=[];
+    if(!["attenuverter","bus-driver"].includes(kind))throw Error("Unknown synthetic fixture.");
+    const tones=kind==="bus-driver"?[[1130,17930],[2570,15170]]:[[570,19130],[1930,16870]],amps=[.025,.015],rows=[];
     for(let i=0;i<9600;i++)rows.push(tones.map(fs=>Number(fs.reduce((sum,h,j)=>sum+amps[j]*Math.sin(2*Math.PI*h*i/rate),0).toFixed(9))));
     return rows;
   }
@@ -36,20 +37,22 @@
        throw Error('Require exact bounded voltage frames.');
     return h+'\n'+frames.map(r=>r.map(numericText).join(',')).join('\n')+'\n';
   }
-  function render(runtime,identifier,frames,channels){
+  function render(runtime,identifier,frames,channels,names=["out1","out2"]){
+    const allowedNames=[["out1","out2"],["cvfront","cvbusbuffer","gatefront","gatebusbuffer","buscv","busgate"]];
+    if(!allowedNames.some(v=>JSON.stringify(v)===JSON.stringify(names)))throw Error("Unknown output observation columns.");
     // Validate every input before the fixed runtime is touched; do not silently mix.
     csv(frames,channels);
     if(typeof runtime?.render!=='function')throw Error('Fixed runtime unavailable.');
     const output=runtime.render(identifier,frames);
     if(!Array.isArray(output)||output.length!==frames.length)throw Error('Invalid output length.');
-    const peak=[0,0],squares=[0,0];
+    const peak=Array(names.length).fill(0),squares=Array(names.length).fill(0);
     for(const row of output){
-      if(!Array.isArray(row)||row.length!==2||row.some(v=>typeof v!=='number'||!Number.isFinite(v)))throw Error('Invalid output frame.');
+      if(!Array.isArray(row)||row.length!==names.length||row.some(v=>typeof v!=='number'||!Number.isFinite(v)))throw Error('Invalid output frame.');
       row.forEach((v,i)=>{peak[i]=Math.max(peak[i],Math.abs(v));squares[i]+=v*v;});
     }
     if(squares.some(v=>!Number.isFinite(v)))throw Error('Nonfinite output measurement.');
     return {identifier,frames:output.length,latency:64,peak,rms:squares.map(v=>Math.sqrt(v/output.length)),
-            csv:'out1,out2\n'+output.map(r=>r.map(numericText).join(',')).join('\n')+'\n'};
+            csv:names.join(',')+'\n'+output.map(r=>r.map(numericText).join(',')).join('\n')+'\n'};
   }
   const api=Object.freeze({parse,fixture,csv,render,maxBytes,maxFrames});
   if(typeof module!=='undefined'&&module.exports)module.exports=api;

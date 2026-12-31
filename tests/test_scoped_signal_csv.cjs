@@ -22,3 +22,16 @@ test('actual two-output summary retains latency and refuses malformed output',()
  assert.throws(()=>u.render({render:()=>[[1e308,1e308]]},id,[[0,0]],2));
  assert.throws(()=>u.render(h,id,[[0]],2));
 });
+test('six named Bus Driver observations and exact fixed fixture, retains separate terminal aliases',()=>{
+ require('../web/scoped-bus-driver-kernels.js');const h=require('../web/scoped-bus-driver-runtime.js');
+ const x=u.fixture('bus-driver'),names=['cvfront','cvbusbuffer','gatefront','gatebusbuffer','buscv','busgate'];
+ assert.equal(x.length,9600);assert.deepEqual(u.parse(u.csv(x,2),2,48000),x);
+ const a=u.render(h,'bus-driver-12-11-0-1000',x,2,names);
+ assert.equal(a.csv.split('\n')[0],names.join(','));assert.equal(a.peak.length,6);
+ assert.ok(a.peak.slice(0,4).every(v=>v>0));assert.deepEqual(a.peak.slice(4),[0,0]);
+ const b=u.render(h,'bus-driver-12-11-1-1000',x,2,names);
+ assert.equal(b.peak[4],b.peak[1]);assert.equal(b.peak[5],b.peak[3]);
+ assert.throws(()=>u.render(h,'bus-driver-12-11-1-1000',x,2,['out1','out2']));
+ assert.throws(()=>u.render(h,'bus-driver-12-11-1-1000',x,2,names.slice().reverse()));
+ assert.throws(()=>u.fixture('unknown'));
+});

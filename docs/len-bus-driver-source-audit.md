@@ -193,3 +193,12 @@ nominal translated TL074 AC. All 160 active and 608 idle observations for
 degrees, idle 1.51225e-14 V/unit). Actual source and JS identities, exact repeat,
 block continuity and fixed terminal relation retained. Node numerical execution,
 not live browser audio, power, gate threshold or hardware qualification.
+
+## Checkpoint 342
+
+Extend the shared strict local CSV utility to the exact six named Bus Driver
+observation header and a deterministic two-input bounded fixture, preserving
+the prior two-output default and signed-zero numeric serialization. Actual
+runtime tests check open loaded-zero versus closed alias, all six separate
+peak/RMS and output columns, and refuse a reordered or incorrect observation
+header. Attenuverter regression and HTTP asset gate pass after helper update.
