@@ -33,3 +33,33 @@ State remains **observed_blocked**: source and firmware reviewed, not a
 compiled or timed AVR device, complete DSP or physical circuit. Next:
 original firmware/runtime dependencies and exact pin/clock/lookup-table
 semantics, independent actual numerical and I/O-boundary checks.
+
+## Actual original firmware slices, independent integer and SPI checks
+
+CP453 compiled the exact original desktop lookup generator with explicit
+standard-library include prelude on Linux, regenerating all 3,330 table
+entries; header bytes match after CRLF normalization only. CP454 completed
+the literal 69-component/228-contact ledger and 19 mating pin pairs; six
+copied topology mutations were refused. Source Timer1 CTC OCR1A=799,
+/1 prescale and 16 MHz resonator imply a conditional 20 kHz compare rate;
+actual AVR timing was not measured. Six BOM value/part-code conflicts
+(C11/C12, R8/R9, R16/R17) remain unresolved, not guessed.
+
+CP455 compiled exact original extracted ADSR core with bounded host I/O,
+explicit word width and little-endian check. CP456 compared nine original
+and fresh host scenarios with an independent fixed-width integer reference:
+all 73,286 frames and 146,572 channel values matched; the wrong logarithmic
+divisor control was detected. CP457 compiled the exact DAC send function
+and timer/gate interrupt logic on explicitly instrumented host SPI/port
+stubs. All 146,572 words matched the independent pre-increment channel
+values, B then A, CS low/LDAC high for both transfers and CS high/LDAC low
+on completion; swapped-channel control was detected. This is logical
+host instrumentation only. AVR binary, compiler integer promotions,
+actual interrupt scheduling, SPI clock/electrical timing, analog output
+stage and complete physical/DSP behavior remain unqualified.
+
+[CP453 lookup tables](../../database/source-revision-audits/len-envelope2-tables-453.json),
+[CP454 topology](../../database/source-revision-audits/len-envelope2-topology-454.json),
+[CP455 host core](../../database/source-revision-audits/len-envelope2-host-core-455.json),
+[CP456 independent reference](../../database/source-revision-audits/len-envelope2-core-reference-456.json),
+[CP457 SPI](../../database/source-revision-audits/len-envelope2-spi-457.json).

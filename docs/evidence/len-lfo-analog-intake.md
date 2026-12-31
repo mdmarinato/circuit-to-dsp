@@ -62,3 +62,31 @@ Receipts:
 [CP442 board](../../database/source-revision-audits/len-lfo-analog-board-442.json),
 [CP443 parts](../../database/source-revision-audits/len-lfo-analog-parts-443.json),
 [CP444 isolated passive](../../database/source-revision-audits/len-lfo-analog-passive-444.json).
+
+## Actual isolated comparator/integrator and conditional oscillator
+
+CP446 exercised the original passive DC threshold/rate network with externally
+forced feedback rails: all 240 observations across 60 cases passed independent
+equations; an incorrect rail-bias resistor was detected.
+CP447 exercised the isolated translated TL074 integrator with the literal
+10 nF/470 nF capacitors, explicit initial condition and forced input:
+eight slopes passed the predeclared 0.001 relative tolerance. The wrong
+capacitor control was detected. CP448 exercised the isolated translated
+comparator with externally driven ramps: twelve single transitions observed,
+including nominal ±12 V and diagnostic ±15 V. Large summing excursions were
+observed, not qualified as physical behavior.
+
+CP449 closed the translated comparator/integrator core with the original
+selected passive timing branches, **without the BJT/LED loading**. Eighteen
+of 24 bounded scenarios showed periodic traces. All twelve explicitly
+perturbed UIC runs and six natural 10 nF runs were periodic; six natural
+470 nF runs did not reach periodic traces within the predeclared observation
+bound. These failures remain results, not evidence of a broken physical
+unit or a repaired oscillator. Actual assembled startup, waveform shaper,
+sine/square outputs, complete device DSP and physical equivalence remain
+unqualified.
+
+[CP446 threshold](../../database/source-revision-audits/len-lfo-analog-threshold-446.json),
+[CP447 integrator](../../database/source-revision-audits/len-lfo-analog-integrator-447.json),
+[CP448 comparator](../../database/source-revision-audits/len-lfo-analog-comparator-448.json),
+[CP449 core](../../database/source-revision-audits/len-lfo-analog-core-449.json).
