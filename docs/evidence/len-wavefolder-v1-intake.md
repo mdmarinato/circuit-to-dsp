@@ -42,3 +42,16 @@ Wrong Q1 connection and missing header contact controls are
 refused. This is pad metadata on the original component
 placement guide, not actual construction-set copper or
 mating continuity; the default strict gate is unchanged.
+
+## Original project DRC and schematic parity (checkpoint 581)
+
+[Diagnostic](../../scripts/check_len_wavefolder_v1_drc.py) and
+[receipt](../../database/source-revision-audits/len-wavefolder-v1-drc-581.json).
+Native unchanged KiCad 10.0.8 DRC/parity exits 5, with 126
+general warnings (61 footprint-library, 65 silk-edge clearance),
+19 unconnected errors and 176 parity warnings (60 footprint
+symbol field mismatches, 116 net conflicts). Five unconnected
+reports name GND and fourteen name front-header net labels.
+Original ignored check settings are enumerated, not changed.
+No waiver or physical continuity is inferred from the
+CP580 matched numbered metadata.
