@@ -64,3 +64,17 @@ Key receipts:
 [compensated repeat](../../database/source-revision-audits/len-filter2-high-rate-compensated-435.json),
 [fresh compensated holdout](../../database/source-revision-audits/len-filter2-compensated-holdout-436.json),
 [performance](../../database/source-revision-audits/len-filter2-compensated-performance-437.json).
+
+## Further diagnostic: exact phase-major FIR interpolation
+
+The separate candidate transposes interpolation coefficients by
+phase into contiguous memory and precomputes multiplication by
+the power-of-two factor, preserving the exact ordered accumulation,
+original decimator taps, filter core, rates, settling and guards.
+Actual native CP436 compensated spectral output, CP436 wire
+spectral output and CP429 wire impulse trace match byte-for-byte
+at all 32x/64x/128x factors; repeated candidate output also
+matches. No performance or deadline claim from a concurrent
+test run. This establishes exact replay for these historical
+observations, not general signal equivalence, measured hardware
+or realtime plugin qualification.
