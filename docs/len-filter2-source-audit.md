@@ -147,3 +147,15 @@ Against actual nominal CP362 observations, 0/0/4 of 24 pass unchanged
 limits, with 20 retained failures even at 384 kHz (max 0.136645 dB /
 0.173717 degrees). No compiled execution or causal host claim; mapped
 frequency agreement is not nominal analog equivalence.
+
+## Checkpoint 364
+
+Circuit-independent relative frequency-warp minimax scale across 0–20 kHz,
+no fitting to response. Frozen actual CP362 comparison at internal rates
+384/768 kHz, 1.536/3.072/6.144 MHz: ordinary passes 4,4,8,8,24;
+relative minimax passes 0,0,0,12,24. Lower-rate losses/refusals explicitly
+retained. At 6.144 MHz mathematical ordinary max 0.000531152 dB /
+0.000677464 degrees; relative minimax max 0.000334018 dB / 0.002317
+degrees. Neither choice proves actual oversampling, latency or CPU;
+mathematical feasibility only. Investigate direct discrete fitting before
+increasing real host rate or changing default.
