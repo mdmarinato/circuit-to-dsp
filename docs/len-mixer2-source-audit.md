@@ -80,3 +80,9 @@ Actual joint six-input/two-output Vult JS and C++ signal approximation with two 
 Independent actual nominal audio-band translated-vendor grid, seven new frequencies 75 Hz–20 kHz, 48 basis cases, 672 AC output observations. Frozen 3/4 fit ordinary frequency-map diagnostic at five mathematical internal rates (504 active comparisons each): 384 kHz 384 pass; 768 kHz 468; 1.536 MHz 480; 3.072 MHz 492; 6.144 MHz 504/504. Max nominal gain error decreases from 0.077626 to 0.000302 dB. 6.144 MHz is only a diagnostic 128x internal mapping, **not** a compiled real-time host, resampling or feasible-CPU claim. Lower-rate refusals and tiny reverse paths retained. Actual detector and hardware remain unqualified.
 
 [Independent nominal mapping-rate receipt](../database/source-revision-audits/len-mixer2-rate-map-269.json).
+
+## Checkpoint 270
+
+Separate digital nominal-field correction: freeze the exact stable fourth-order analog-fit denominator in bilinear proxy and fit only real numerator coefficients to actual nominal training observations within the audio band. Original holdout and seven new independent actual AC frequencies (672 observations) are not used for fitting. At 48 kHz both order 3/4 and 4/4 candidates fail all 72 active path verdicts. At 384 kHz order 3/4 passes 60/72 previous and 48/72 independent; equal-degree 4/4 candidate passes all 72 on both grids (independent max 0.000466 dB / 0.001654 degrees). This is a separate stable-denominator digital compensation with possible direct feedthrough, not the original analog model or an actual compiled/causal host. Preserve all failure controls, no default/physical claim.
+
+[Nominal-band digital-proxy candidate and independent heldout evidence](../database/source-revision-audits/len-mixer2-nominal-numerator-270.json).
