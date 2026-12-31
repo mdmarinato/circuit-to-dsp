@@ -94,3 +94,10 @@ def predict(inputs, model):
         "host_identity": actual, "prediction_model_bound": True,
         "hardware_verified": False, "fit_verified": False, "independence_verified": False,
     }
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) != 1:
+        raise SystemExit("Use python -m scripts.scoped_capture_attenuverter; no arguments.")
+    sys.stdout.buffer.write(identity_bytes())
