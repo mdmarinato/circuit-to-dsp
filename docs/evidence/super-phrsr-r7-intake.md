@@ -230,3 +230,21 @@ as distinct counterexamples. The .ioc 8 MHz and initial
 Initial pending interrupts, actual oscillator drift, ISR
 entry/time, installed firmware and physical board response
 remain unqualified; no actual hardware cadence is asserted.
+
+## Checkpoint 670: steady synthetic internal clock sequence
+
+[Diagnostic](../../scripts/check_super_phrsr_steady_clock.py)
+and [receipt](../../database/source-revision-audits/super-phrsr-steady-clock-670.json)
+re-use the isolated original TIM3 handler with mock GPIO/ADC
+and DAC, holding all buttons released and external GPIO high.
+114,688 successive synthetic handler invocations at four
+fixed ADC-code conditions match an independent integer phase
+and edge-delay oracle exactly. Rates 0/1024/2048/4095 produce
+3/32/120/446 step callbacks within their respective trace
+lengths. The falling-bit update advances once per full
+2^28 phase cycle, not each half-cycle. The nominal static
+timer ratio from CP669 implies ideal steady step rates of
+about 0.08477, 2.86248, 10.45157 and 38.75710 Hz.
+These rates are calculated from exact nominal timer ticks,
+not observed hardware clock, oscillator accuracy or ISR
+timing. No actual firmware image was executed or flashed.
