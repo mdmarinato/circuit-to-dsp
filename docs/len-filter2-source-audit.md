@@ -42,3 +42,17 @@ recorded. H102/H104 each has one actual anonymous non-plated mounting
 hole with no assigned net; no general importer waiver or board certification.
 All seven altered contact controls refused. Actual switch connection
 table still requires manufacturer and footprint review.
+
+## Checkpoint 356
+
+Exact [NKK A24JP](https://www.nkkswitches.com/products/toggle-switches/a-series/a24jp)
+ON-ON-ON switch. Official [A-series datasheet page A7](https://www.nkkswitches.com/pdf/Atoggles.pdf#page=4)
+visually reviewed through web rendering (direct local PDF retrieval returned
+HTTP 403; no PDF byte hash invented). Manufacturer contact pairs up 2–3
+and 5–6, center 2–3 and 5–4, down 2–1 and 5–4; external 3–5 bridge required.
+Exact board custom footprint declares the two physical bridge holes and
+one F.Cu custom anchor with the same literal pad number 3/net; original
+schematic explicitly notes the bridge. Derived **fixed diagnostic** modes
+with intended bridge are HP/BP/LP; missing or incorrect bridge controls
+differ. No actual copper continuity, switch transient, orientation or
+hardware qualification, original board/DRC refusal retained.
