@@ -558,12 +558,15 @@
         }
       ],
       "application": "Ideal scoped voltage utility reference.",
-      "observed": "Exact official source selected from registered Barton master index. The declared ideal single-input scope passed independent SPICE and compiled Vult checks; not whole-module or automatic extraction.",
-      "next_gate": "Verify all independent signals, finite op-amp behavior, automatic pin extraction and paired physical captures.",
+      "observed": "Exact official source selected from registered Barton master index. The declared ideal single-input scope passed independent SPICE and compiled Vult checks; not whole-module or automatic extraction. Full source population audit identified 28 drawing/BOM positions, 14 amplifier pins and 10 header pins. Four independent ideal signal channels in one compiled JS/native Vult tuple agree against 48 independent AC observations and simultaneous signals. Page 2 C3/C4 0.01u conflicts with page 3 BOM 0.1u; jack physical pin identities and signal resistor designators unresolved. The full source graph remains partial.",
+      "next_gate": "Obtain authoritative native source or independent physical pin and BOM evidence to resolve conflicts; verify actual finite TL074/power behavior, plugin/Studio multiport and paired physical captures.",
       "reuse": "External reference; no redistribution permission established.",
       "repo_evidence": [
         "docs/source-catalog-scoped-utilities.md",
-        "database/circuits/bmc067-inverter/record.json"
+        "database/circuits/bmc067-inverter/record.json",
+        "database/circuits/bmc067-inverter/source-audit.json",
+        "tests/test_bmc067_complete_signal_matrix.py",
+        "docs/source-completeness.md"
       ]
     },
     {
