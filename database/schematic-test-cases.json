@@ -2604,6 +2604,34 @@
         "docs/evidence/ideal-loaded-blend-profile.md",
         "database/source-revision-audits/ideal-loaded-blend-profile-659.json"
       ]
+    },
+    {
+      "id": "bmc047-balanced-outs",
+      "source_id": "barton",
+      "title": "BMC047 Balanced Outs (four-channel template)",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/balanced/index.html",
+          "sha256": "fa8df491ff4cc1dffa7d373980b591bb4c9732318060eb38340adb739c479371",
+          "selector": "Original module page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/balanced/documentation.pdf",
+          "sha256": "7ebf00097443b9c10add1454ecbb1c8d4a72d3b01ae524e84f6aabe561f6515d",
+          "selector": "Original documentation updated 2019-08-31, schematic page 2"
+        }
+      ],
+      "application": "Four-channel capacitor-coupled differential output stage and load balance.",
+      "observed": "Exact current author page/PDF match archived hashes. Documented one-channel repeated template, raster schematic page 2 needs_review, graph/convert 422. Visible A100K attenuator, buffered positive leg, 10 kΩ unity inverting negative leg, each leg two 10 µF back-to-back capacitors, 10 kΩ reference and 1 kΩ series output. Author documents reversed MOTM supply silkscreen; actual connector/pin mapping and fitted board not verified. No phantom-power, component or complete DSP qualification.",
+      "next_gate": "Measure conditional differential and common-mode response with explicit balanced and unequal loads, capacitor alternatives and finite device behavior; preserve native channel mapping, connector/power safety and actual measured hardware blockers.",
+      "reuse": "Original author-published source links; redistribution rights unreviewed, no drawing or production artifact copied.",
+      "repo_evidence": [
+        "docs/evidence/bmc047-intake.md",
+        "database/source-revision-audits/bmc047-intake-672.json"
+      ]
     }
   ]
 }
