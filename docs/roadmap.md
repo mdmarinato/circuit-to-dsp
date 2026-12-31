@@ -147,7 +147,9 @@ without changing any upstream arithmetic or numerical limits. The
 recovers the low moderate capacitor using Nyq1 without losing a matched
 control, but neither inductor is recovered by any variant. Isolate the
 scalar decimal transport from the emitted binary32 bits before
-interpreting the remaining relative-frequency error.
+interpreting the remaining relative-frequency error. The
+[preregistered actual scalar-bit comparison](evidence/native-holdout-bits-preregister-2026-12-31.md)
+retains all prior dispositions and separates these two residuals.
 A [local plugin matrix](evidence/local-native-plugin-matrix-2026-12-31.md)
 rebuilds the existing supported profiles under DPF and Pedalboard;
 it does not qualify the experimental multirate kernel or a DAW.
