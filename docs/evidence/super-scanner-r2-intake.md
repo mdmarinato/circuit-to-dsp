@@ -88,3 +88,21 @@ the translated TL074 family macromodel. Doubling the upper
 ladder resistor changes the comparison by 0.6668 V.
 No actual LM4040 5 V reference supply, D7 conduction,
 exact TL074PW grade, or full cascade is qualified.
+
+## Checkpoint 597: conditional single scan-channel A/C stages
+
+[Diagnostic](../../scripts/check_super_scanner_channel.py) and
+[receipt](../../database/source-revision-audits/super-scanner-channel-597.json)
+retain the original R16/R17/R22 100 kΩ, R18/R21 20 kΩ,
+R19/R23 100 kΩ networks. IN, NEXT and LAST are forced.
+D7 is explicitly open or clamped at an arbitrary **diagnostic**
+0.65 V forward-drop condition, not an inferred device law.
+The independent ideal relations are A = 2×plusA − IN
+and C = 5×(A − LAST), with explicit raw C load. Actual
+translated TL074 family DC agrees in 24/48 cases (12
+open and 12 clamped); 24 are retained ±8 V ideal
+overdrive refusals, worst in-range error 1.456 mV.
+Doubling R19 changes the comparison by 3.3315 V.
+D6 output rectifier, LED feedback, physical J4 normal
+contact and actual 1N4148WS model are not qualified;
+this is not a full scanner or playable DSP.
