@@ -44,3 +44,9 @@ Frozen both 0/1 and 1/2 fit orders; 64 actual translated-reference basis cases c
 Actual joint Vult JS/native four separate states and two bus terminal observations, 64 compiled configurations (32 each at 48 and 384 kHz). 4,096-sample impulses; exact closed-bus alias/open loaded-zero observations. Each implementation at 48 kHz passes 2,528/2,688 nominal observations, retains 160 refusals; 2,304 mapped in-range pass and 384 above 40 kHz are expressly refused. At 384 kHz all 2,688 nominal and 2,688 mapped observations pass per implementation (max nominal phase 0.003126 degrees). Max JS/native impulse difference 5.32e-6 V, final 64-sample residual 1.51e-10 V; no bit identity or infinite-tail inference. This is internal-rate discrete signal only; actual causal oversampling and hardware remain separate.
 
 [Compiled discrete receipt](../database/source-revision-audits/len-bus-driver-discrete-250.json).
+
+## Checkpoint 251
+
+Actual causal 48 kHz host with eightfold interpolation, unmodified bilinear frozen kernel compiled JS/native, and decimation, all 32 fixed configurations and two drivers, 13 frequencies and six ports. Each implementation passes all 1,040 active and 3,952 idle observations for both absolute delay-aligned and independent wire-relative criteria (4,992 each). Max absolute 0.0003563 dB / 0.003126 degrees, wire-relative 3.64e-7 dB / 0.003126 degrees. Wire delay 64 samples, JS partition exact, native reset exact, exact closed terminal alias/open loaded-zero, peak JS/native impulse difference 2.96e-8 V (not bit identity). The previous native-rate 48 kHz refusals remain; this separate host does not qualify power, nonlinear behavior, dynamic switch, bus interaction, plugin or hardware.
+
+[Causal host receipt](../database/source-revision-audits/len-bus-driver-host-251.json).
