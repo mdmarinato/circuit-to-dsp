@@ -203,3 +203,30 @@ deliberately zero excitation independently of naming, retains
 the same unity-stimulus guard and reproduces its exact receipt.
 This is a reference-harness correction, not a promotion of
 a previously refused source or an actual circuit claim.
+
+## Checkpoint 669: compiled static timer cadence
+
+[Diagnostic](../../scripts/check_super_phrsr_static_timer.py)
+and [receipt](../../database/source-revision-audits/super-phrsr-static-timer-669.json)
+pin the original author's [archived listing](https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Debug/PHRSR_V4.list)
+and match 51 selected little-endian Thumb instruction rows to
+the exact CP641 archived 10,856-byte load image, including
+reset/SystemInit, clock tree register settings, TIM3 setup,
+ARR/PSC register writes and EGR update generation. A modified
+instruction byte is refused. This is static correspondence;
+no firmware has executed.
+
+The primary [STM32F334 datasheet DS9994 Rev 9, clock tree](https://www.st.com/resource/en/datasheet/stm32f334k4.pdf#page=19)
+and [RM0364 Rev 4, upcounter](https://www.st.com/resource/en/reference_manual/rm0364-stm32f334xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=482)
+show the HSI/PLL and divided APB1 timer path, with inclusive
+zero-to-ARR counting. [RM0364 CKD](https://www.st.com/resource/en/reference_manual/rm0364-stm32f334xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=524)
+defines digital-filter sampling division, not a divide-by-four
+counter clock. Nominal HCLK is 64 MHz, PCLK1 32 MHz,
+TIM3 input 64 MHz and steady overflow cadence exactly
+64,000,000/45,001 Hz (1422.190617986 Hz, 703.140625 µs).
+Wrong CKD division and exclusive ARR calculations are retained
+as distinct counterexamples. The .ioc 8 MHz and initial
+72 MHz variable are not used as the selected timer clock.
+Initial pending interrupts, actual oscillator drift, ISR
+entry/time, installed firmware and physical board response
+remain unqualified; no actual hardware cadence is asserted.
