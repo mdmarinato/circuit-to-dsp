@@ -9,7 +9,9 @@ from scripts.compare_physical_voltage import exact_number, require
 from scripts.check_daw_session_evidence import keys, no_duplicate_keys
 from scripts.scoped_capture_trace import RATE, MAX_ROWS
 from scripts.scoped_capture_score import ScoreWindow
-from scripts.scoped_capture_attenuverter import INPUT_HEADER, OUTPUT_HEADER, LATENCY, identity_bytes, digest
+from scripts.scoped_capture_attenuverter import OUTPUT_HEADER
+from scripts.scoped_capture_native import digest
+from scripts.scoped_capture_models import ATTENUVERTER, MODELS
 
 PLAN_KIND = "scoped_attenuverter_capture_window_plan"
 CLOCK = "time_grid_error_s"
@@ -26,6 +28,7 @@ class CapturePlan:
     clock_limit: Fraction
     voltage_limits: dict
     sha256: str
+    model: object = ATTENUVERTER
 
 
 def decimal(value):
@@ -33,9 +36,14 @@ def decimal(value):
     return exact_number(str(value))
 
 
-def criteria_values(criteria):
-    require(isinstance(criteria, dict) and set(criteria) == {CLOCK, *VOLTAGE},
-            "Require exactly the clock and two named voltage criteria.")
+def voltage_names(model):
+    return tuple(lane + "_max_abs_voltage_error" for lane in model.output_channels)
+
+
+def criteria_values(criteria, model=ATTENUVERTER):
+    require(model in MODELS, "Unsupported scoped model.")
+    require(isinstance(criteria, dict) and set(criteria) == {CLOCK, *voltage_names(model)},
+            "Require exactly the clock and named voltage criteria.")
     values = {}
     for name, rule in criteria.items():
         keys(rule, {"operator", "value", "unit"}, "scope criterion")
@@ -48,19 +56,20 @@ def criteria_values(criteria):
     return values
 
 
-def load_plan(raw):
+def load_plan(raw, model=ATTENUVERTER):
+    require(model in MODELS, "Unsupported scoped model.")
     require(isinstance(raw, bytes) and 0 < len(raw) <= PLAN_BYTES, "Require bounded plan bytes.")
     data = json.loads(raw, object_pairs_hook=no_duplicate_keys, parse_float=Decimal)
     keys(data, {"version", "kind", "model_sha256", "sample_rate_hz", "frames",
                 "input_channels", "output_channels", "voltage_semantics", "window", "criteria"}, "capture plan")
-    require(type(data["version"]) is int and data["version"] == 1 and data["kind"] == PLAN_KIND,
+    require(type(data["version"]) is int and data["version"] == 1 and data["kind"] == model.plan_kind,
             "Unexpected capture plan schema or kind.")
-    model = data["model_sha256"]
-    require(isinstance(model, str) and re.fullmatch("[a-f0-9]{64}", model) and
-            model == digest(identity_bytes()), "Exact declared model differs.")
+    model_sha = data["model_sha256"]
+    require(isinstance(model_sha, str) and re.fullmatch("[a-f0-9]{64}", model_sha) and
+            model_sha == digest(model.identity_bytes()), "Exact declared model differs.")
     require(type(data["sample_rate_hz"]) is int and data["sample_rate_hz"] == RATE,
             "Exact capture rate differs.")
-    require(data["input_channels"] == list(INPUT_HEADER) and data["output_channels"] == list(OUTPUT_HEADER),
+    require(data["input_channels"] == list(model.input_channels) and data["output_channels"] == list(model.output_channels),
             "Exact ordered named channels required.")
     require(data["voltage_semantics"] == "declared_ac_deviation_v",
             "AC-deviation voltage semantics must be explicit; no DC correction.")
@@ -71,17 +80,18 @@ def load_plan(raw):
     require(all(type(v) is int for v in w.values()), "Frozen window needs integer indices.")
     window = ScoreWindow(w["start"], w["count"], w["transport_delay_samples"], w["model_delay_samples"])
     require(window.start >= 0 and window.count >= 1 and 0 <= window.transport_delay < frames and
-            window.model_delay == LATENCY and
+            window.model_delay == model.latency and
             window.start + window.count + max(window.transport_delay, window.model_delay) <= frames,
             "Frozen window/delay exceeds declared frame count or model latency differs.")
-    values = criteria_values(data["criteria"])
-    return CapturePlan(model, frames, window, data["criteria"], values[CLOCK],
-                       dict(zip(OUTPUT_HEADER, (values[k] for k in VOLTAGE))), digest(raw))
+    values = criteria_values(data["criteria"], model)
+    return CapturePlan(model_sha, frames, window, data["criteria"], values[CLOCK],
+                       dict(zip(model.output_channels, (values[k] for k in voltage_names(model)))),
+                       digest(raw), model)
 
 
 def bind_criteria(plan, criteria, uncertainties):
     """Require exact matching receipt criteria and explicit uncertainty units."""
-    declared, receipt = criteria_values(plan.criteria), criteria_values(criteria)
+    declared, receipt = criteria_values(plan.criteria, plan.model), criteria_values(criteria, plan.model)
     require(declared == receipt, "Receipt criteria differ from hashed plan.")
     require(isinstance(uncertainties, dict) and set(uncertainties) == set(declared),
             "Missing or extra calibration uncertainty.")
@@ -93,4 +103,4 @@ def bind_criteria(plan, criteria, uncertainties):
         require(0 <= value <= 10**6, "Invalid calibration uncertainty.")
         values[name] = value
     require(values[CLOCK] <= plan.clock_limit, "Clock uncertainty alone exceeds declared limit.")
-    return values[CLOCK], dict(zip(OUTPUT_HEADER, (values[k] for k in VOLTAGE)))
+    return values[CLOCK], dict(zip(plan.model.output_channels, (values[k] for k in voltage_names(plan.model))))
