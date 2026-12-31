@@ -197,3 +197,22 @@ nine 60 kHz dry-output phase cases refuse (max 2.236°).
 Maximum gain deviation 0.001722 dB. No changes to the source, no
 ABE input-bias or actual dual-gang load claim, no internal DSP or
 physical fidelity.
+
+## Conditional original dual-gang mix and output transfer (checkpoint 558)
+
+[Diagnostic](../../scripts/check_len_fx_mix_ideal.py) and
+[receipt](../../database/source-revision-audits/len-fx-mix-ideal-558.json)
+bind the exact RV4 dual 100 kΩ LIN gang, 20 kΩ input resistors,
+100 kΩ/5.6 pF amplifier feedback, 10 µF output coupling,
+100 kΩ cap discharge/load and 270 Ω series outputs. The two
+wet inputs and shared dry input are deliberately forced by ideal
+zero-impedance sources, not solved from unresolved ABE output
+or actual dry buffer impedance. Five matched fixed-resistance
+fractions, including explicit ideal endpoint shorts, do not certify
+real shaft angle, taper tolerance or channel tracking. Three output
+loads and three one-hot port drives, nine frequencies and four
+wiper/line probes produce 1620/1620 actual ngspice complex
+observations within 10⁻⁶ of independent loaded-wiper and transfer
+equations; maximum 3.0×10⁻⁸. Doubling the second 20 kΩ input
+resistor changes one response by 0.34096. No actual TL074 package,
+external module, physical pot or complete effect is qualified.
