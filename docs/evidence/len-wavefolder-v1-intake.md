@@ -133,3 +133,18 @@ zero target limit. All 54 zero targets are exactly zero in
 this diagnostic. Nonzero max 0.000488 dB and 1.197°.
 No real pot angle, physical panel mating, BJT base current
 or fold signal behavior is certified.
+
+## Original folded collector conditional DC transfer (checkpoint 586)
+
+[Diagnostic](../../scripts/check_len_wavefolder_v1_collector_dc.py) and
+[receipt](../../database/source-revision-audits/len-wavefolder-v1-collector-dc-586.json)
+retain the exact 10 kΩ collector-to-summing resistors, 120 kΩ
+first / 200 kΩ second feedback and original downstream coupling.
+Actual translated TL074/TL072 macromodels were driven by explicitly
+forced collector currents from −60 to +60 µA. Twelve qualified
+points agree with independent current/resistance KCL within 55 µV;
+both second-stage ±60 µA points are retained refusals (ideal ±12 V
+outside the declared ±8 V linear guard). Doubling the first feedback
+resistor changes the comparison by 2.39996 V. No transistor current
+is generated or inferred, and no nonlinear folding or physical
+equivalence is certified.
