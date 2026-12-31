@@ -158,3 +158,23 @@ returned a verification page, not a readable PDF. No attempt was
 made to bypass that response. This documentary observation provides
 no author-matched 4 HP board revision, installed mating continuity,
 or physical jack assignment. Both alternatives and the block remain.
+
+## Conditional hold slew transfer (checkpoint 541)
+
+[Diagnostic](../../scripts/check_len_noise_sh_slew.py) and
+[receipt](../../database/source-revision-audits/len-noise-sh-slew-541.json).
+The exact literal U4 follower networks, C18 1 µF, R18 1 kΩ
+and RV8 1 MΩ with original BOM LOG taper are audited. Under the
+explicit conditional same-number mating hypothesis only, RV8 pin 1
+meets the first follower output, and pins 2/3 meet C18 and the second
+follower input. Drive the first follower with a forced held voltage,
+excluding the unqualified JFET, leakage and trigger circuit. Four
+fixed electrical resistance cases (0 as an ideal short, 10 kΩ,
+100 kΩ and 1 MΩ) do not imply any angular setting or realistic
+end resistance. Three explicit loads and eight frequencies yield
+288/288 complex observations within 10⁻⁶ of the independent RC
+closed form, maximum 2.0×10⁻⁹. Doubling C18 produces a 0.31623
+complex error at the original nominal 1-second pole frequency
+0.15915 Hz. This is a conditional slew transfer, not whole S&H
+operation, real pot taper position, external mating or physical
+fidelity.
