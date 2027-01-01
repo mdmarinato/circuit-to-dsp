@@ -77,3 +77,15 @@ output numerator is `b^3`. At A=100,000 the largest complex error was
 profiles remain refused; the LED, frequency-dependent amplifier,
 power and physical output impedance remain outside this conditional
 comparison. [Receipt](../../database/source-revision-audits/bmc106-finite-ac-983.json).
+
+### CP984 — independent capacitor-state transient
+
+Six stable conditional profiles, including equal minimum gangs at
+0.99 resonance fraction, passed 9,600 samples at 48 kHz on each of five
+nodes. The independent state uses the actual voltage across C1 and C2,
+and a matrix exponential with piecewise-linear synthetic drive, without
+changing the earlier ideal-domain refusals. Maximum measured difference
+was 5.179 µV at the near-marginal profile (20 µV preset limit).
+This is an offline finite memoryless amplifier comparison, not a
+physical TL064 slew, overload, LED, or whole-circuit certification.
+[Receipt](../../database/source-revision-audits/bmc106-pulse-transient-984.json).
