@@ -111,3 +111,16 @@ return yields 0.020743 V/V error at the test point.
 Actual transistor input impedance and DC bias are not
 certified.
 [Receipt](../../database/source-revision-audits/bmc115-input-boundary-1070.json).
+
+### CP1071 — board artwork corroborates drawing-only labels
+
+The page-5 overview visibly labels 120 kΩ, 2.2 kΩ, 100 pF
+and the fixed 220 Ω resistor. It also labels IN_LEV/IRES/XRES
+A100K and CUTOFF/FCV B100K, corroborating the drawing rather
+than the BOM counts. The nine pad labels agree with page-6
+wiring roles (five signal jack tips, 0V ground, and SA/SB/SC).
+TL084P artwork is compatible with the generic TL084 BOM,
+not proof of a fitted manufacturer or grade. The artwork is
+not a native connectivity file, and no physical installed
+values or continuity are inferred.
+[Receipt](../../database/source-revision-audits/bmc115-board-roles-1071.json).
