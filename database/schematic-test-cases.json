@@ -3841,6 +3841,34 @@
         "database/source-revision-audits/bmc066-visible-connectivity-880.json",
         "database/source-revision-audits/bmc066-vult-holdouts-887.json"
       ]
+    },
+    {
+      "id": "bmc101-electret-microphone",
+      "source_id": "barton",
+      "title": "BMC101 Electret Microphone",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/microphone/index.html",
+          "sha256": "e2c653b6141cc961358a4a0f522f4c3456a364d69351da3141101d336b84925f",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/microphone/documentation.pdf",
+          "sha256": "a117547ea7188f8fcbd270abf936ce1d48dba8c7d9bf08894f85b2d7386d7a2f",
+          "selector": "Original 2023-03-20 p2 schematic p3/p4 BOM p4 PCB"
+        }
+      ],
+      "application": "Electret capsule preamplifier, clipped audio, adjustable envelope and gate outputs.",
+      "observed": "Original TL074, electret capsule bias 33 kΩ/100 kΩ divider and 33 kΩ series feed, variable gain, second-stage 47 kΩ/10 kΩ and back-to-back zeners, 4.7 µF envelope, gate pot and comparator. Drawing has two fixed 100 kΩ absent from BOM, two fixed 10 kΩ vs BOM one; actual fitted unknown. BOM permits 1N4732, 1N4733 or similar. Author capsule link exists but actual electroacoustic model is not qualified. Native PDF graph/convert HTTP 422; offboard jack numbered contacts and PCB continuity unverified.",
+      "next_gate": "Reconcile visible pins, resistor discrepancies, loaded microphone bias, conditional gain and envelope/gate branches; obtain exact fitted capsule and zener evidence, actual PCB contact continuity and physical measurements.",
+      "reuse": "Original source links, hashes and factual review only; source artwork not redistributed and author samples not fetched.",
+      "repo_evidence": [
+        "docs/evidence/bmc101-electret-microphone.md",
+        "database/source-revision-audits/bmc101-intake-889.json"
+      ]
     }
   ]
 }
