@@ -2819,10 +2819,16 @@
           "url": "https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf",
           "sha256": "6d11482db69bc6a7f3fb7418f35c5eee4d14aed0d75c472f7f944cb5fa7902a7",
           "selector": "Family typical graph, bounded candidate not fitted part"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.taydaelectronics.com/datasheets/files/A-2557.pdf",
+          "sha256": "36cf86e977cce728195c58af98d6f2f7cd8f542cb3a3a49172592c467fd98fed",
+          "selector": "Author-linked candidate return jack drawing"
         }
       ],
       "application": "Two DC inputs, AC input, split positive/negative precision rectifiers, normalized returns and recombination.",
-      "observed": "Exact original page 3 shows six amplifier sections, eight diodes, equal 100 kΩ summing/feedback resistors, 0.1 µF AC input and three 1 kΩ outputs. Drawing upper NEGOUT and lower POSOUT while prose describes opposite position; preserve actual fitted polarity as unknown. Visible NEGOUT-to-NEGRET and POSOUT-to-POSRET normalization, no numbered native mapping. Graph/convert 422, schematic review needs_review; no complete DSP or physical qualification. Conditional input-sum AC120/120; forced active/bypass precision rectifier96/96 with16 zero-state refusals; conditional mathematically ideal normal routing and sign recombiner120/120 across four masks. Generic independently compiled JS/native FOH/sign route73,728 scalars per host passes; no actual diode switching, native or physical qualification. Self-consistent bounded family typical graph branch60/60 supported,30 below/6 above/8 zero refused. Separate translated TL072/TL074 candidate208/240 with32 selected-segment refusals; adjacent recheck recovers24 interior cases,8 below the lower endpoint still refuse. Earlier refusal history preserved; no actual waveform crossover or native board claim.",
+      "observed": "Exact original page 3 shows six amplifier sections, eight diodes, equal 100 kΩ summing/feedback resistors, 0.1 µF AC input and three 1 kΩ outputs. Drawing upper NEGOUT and lower POSOUT while prose describes opposite position; preserve actual fitted polarity as unknown. Visible NEGOUT-to-NEGRET and POSOUT-to-POSRET normalization, no numbered native mapping. Graph/convert 422, schematic review needs_review; no complete DSP or physical qualification. Conditional input-sum AC120/120; forced active/bypass precision rectifier96/96 with16 zero-state refusals; conditional mathematically ideal normal routing and sign recombiner120/120 across four masks. Generic independently compiled JS/native FOH/sign route73,728 scalars per host passes; no actual diode switching, native or physical qualification. Self-consistent bounded family typical graph branch60/60 supported,30 below/6 above/8 zero refused. Separate translated TL072/TL074 candidate208/240 with32 selected-segment refusals; adjacent recheck recovers24 interior cases,8 below the lower endpoint still refuse. Earlier refusal history preserved; no actual waveform crossover or native board claim. Independent generic ideal ngspice PWL held-out172,800 scalar comparisons per compiled host. Author-linked PJ-323M candidate numbered roles confirm part drawing only; original physical switch/PCB mapping not verified.",
       "next_gate": "Verify exact native numbered topology, jack mapping, actual polarity and finite rectifier behavior; separate ideal switched branch and actual diode/amp response, preserve source discrepancy.",
       "reuse": "Original author links only; no source drawing or demo audio redistributed.",
       "repo_evidence": [
@@ -2834,7 +2840,9 @@
         "database/source-revision-audits/ideal-rectifier-recombiner-runtime-727.json",
         "database/source-revision-audits/bmc097-bounded-diode-729.json",
         "database/source-revision-audits/bmc097-candidate-rectifier-dc-730.json",
-        "database/source-revision-audits/bmc097-candidate-rectifier-adjacent-731.json"
+        "database/source-revision-audits/bmc097-candidate-rectifier-adjacent-731.json",
+        "database/source-revision-audits/ideal-rectifier-recombiner-holdout-733.json",
+        "database/source-revision-audits/bmc097-jack-reference-734.json"
       ]
     },
     {
@@ -2854,15 +2862,39 @@
           "url": "https://www.bartonmusicalcircuits.com/envelope/Documentation.pdf",
           "sha256": "c9b83b87ff7e039e5f75731c854d1ef68e7df72aaa130461f5efcfbe30297c60",
           "selector": "Original author-linked case-sensitive build documentation; schematic page 3, BOM page 5"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.ti.com/lit/ds/symlink/cd4066b.pdf",
+          "sha256": "fa9d767c96a509b8d2a25086fcc93d5ddae3b4e90e6a3f889089c788776520bd",
+          "selector": "TI CD4066B candidate pin and documented test bounds (not fitted part)"
+        },
+        {
+          "format": "spice_model",
+          "url": "https://www.ti.com/lit/zip/SLOJ068",
+          "sha256": "c20622bd9f4eb6e5fd2277ecab9810b7979574e194b10393807db964369960ef",
+          "selector": "Previously pinned TI TL074 family single-section archive; translated diagnostic only"
         }
       ],
       "application": "Peak track/hold envelope, reset/transfer and anti-hang discharge switches, gate threshold.",
-      "observed": "Exact page 3/BOM shows 100 pF feedback capacitor while explanatory prose says 470 pF; fitted value unknown. Visible CD4066N supply +12 V/0 V, separately bipolar op-amps. Four visible switches for transfer/reset/discharge; gate output GO after diode/2.7 kΩ/2.2 kΩ divider, wiring text says ground jack rather than gate. Actual native pin/net, fitted timing, switch and gate behavior unqualified. Graph/convert 422, full-page schematic review 422 (crop to fewer labels).",
+      "observed": "Exact page 3/BOM shows 100 pF feedback capacitor while explanatory prose says 470 pF; fitted value unknown. Visible CD4066N supply +12 V/0 V, separately bipolar op-amps. Four visible switches for transfer/reset/discharge; gate output GO after diode/2.7 kΩ/2.2 kΩ divider, wiring text says ground jack rather than gate. Actual native pin/net, fitted timing, switch and gate behavior unqualified. Graph/convert 422, full-page schematic review 422 (crop to fewer labels). Conditional passive thresholds81/81, input alternatives235/256 plus21 numerical and32 grounded-wiper refusals; reset pulse12/12. Candidate CD4066B numbered switch roles agree but 12 V Ron/control limits not guaranteed. Forced current budget120/120,92 within continuous reference with28 outside (not pulse safety). Isolated hold20/20 and forced combined phase32/32; gate threshold54/54 and divider24/24, no exact 5 V hardware. Separate translated TL074 input318/512,194 refused; comparator108/108 sign and18 equality refusals. No actual switch-state timing/physical waveform.",
       "next_gate": "Resolve fitted capacitor and native GO/power/switch pin routing; separately verify nominal comparator divider, loaded timing and gate thresholds, actual switch/hold and physical measurements. Do not infer threshold or taper from prose alone.",
       "reuse": "Original author links only; no drawings or demo audio redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc075-intake.md",
-        "database/source-revision-audits/bmc075-intake-735.json"
+        "database/source-revision-audits/bmc075-intake-735.json",
+        "database/source-revision-audits/bmc075-thresholds-736.json",
+        "database/source-revision-audits/bmc075-input-branch-737.json",
+        "database/source-revision-audits/bmc075-reset-pulse-738.json",
+        "database/source-revision-audits/bmc075-cd4066-reference-739.json",
+        "database/source-revision-audits/bmc075-switch-current-budget-740.json",
+        "database/source-revision-audits/bmc075-hold-transient-741.json",
+        "database/source-revision-audits/bmc075-gate-reference-742.json",
+        "database/source-revision-audits/bmc075-gate-divider-743.json",
+        "database/source-revision-audits/bmc075-tl074-input-744.json",
+        "database/source-revision-audits/bmc075-tl074-input-744.json.gz",
+        "database/source-revision-audits/bmc075-hold-phase-matrix-745.json",
+        "database/source-revision-audits/bmc075-tl074-comparator-746.json"
       ]
     }
   ]

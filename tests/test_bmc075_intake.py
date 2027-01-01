@@ -29,9 +29,17 @@ class BMC075IntakeTest(TestCase):
         data=json.loads((ROOT/"database/schematic-test-cases.json").read_text())
         row=next(c for c in data["cases"]if c["id"]=="bmc075-envelope-follower")
         self.assertEqual(row["state"],"observed_review")
-        self.assertEqual({a["sha256"]for a in row["assets"]},set(HASHES.values()))
+        self.assertEqual({a["sha256"]for a in row["assets"][:2]},set(HASHES.values()))
         self.assertIn("100 pF",row["observed"])
         self.assertIn("470 pF",row["observed"])
         self.assertIn("ground jack",row["observed"])
+        self.assertIn("194 refused",row["observed"])
+        self.assertIn("18 equality refusals",row["observed"])
+        self.assertIn("database/source-revision-audits/bmc075-tl074-input-744.json.gz",row["repo_evidence"])
+        for path in row["repo_evidence"]:
+            if path.endswith(".json"):
+                receipt=json.loads((ROOT/path).read_text())
+                self.assertFalse(receipt["whole_circuit_DSP_qualified"])
+                self.assertEqual(receipt["physical_fidelity"],"not_run")
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc075-envelope-follower"',1)[1].split("</details>",1)[0]
         self.assertNotIn('class="scoped-reference"',card)

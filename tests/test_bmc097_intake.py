@@ -37,6 +37,8 @@ class BMC097IntakeTest(TestCase):
         self.assertIn("NEGOUT",row["observed"])
         self.assertIn("prose",row["observed"])
         self.assertIn("16 zero-state refusals",row["observed"])
+        self.assertIn("172,800 scalar comparisons",row["observed"])
+        self.assertIn("database/source-revision-audits/bmc097-jack-reference-734.json",row["repo_evidence"])
         self.assertIn("32 selected-segment refusals",row["observed"])
         self.assertIn("8 below the lower endpoint still refuse",row["observed"])
         self.assertIn("database/source-revision-audits/bmc097-candidate-rectifier-adjacent-731.json",row["repo_evidence"])

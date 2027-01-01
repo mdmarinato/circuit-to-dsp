@@ -659,7 +659,7 @@
 <details id="case-bmc097-rectifier-recombiner" data-state="observed_review" data-source="barton"><summary>BMC097 Rectifier and Recombiner</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Two DC inputs, AC input, split positive/negative precision rectifiers, normalized returns and recombination.</p>
-<p><strong>Observed evidence:</strong> Exact original page 3 shows six amplifier sections, eight diodes, equal 100 kΩ summing/feedback resistors, 0.1 µF AC input and three 1 kΩ outputs. Drawing upper NEGOUT and lower POSOUT while prose describes opposite position; preserve actual fitted polarity as unknown. Visible NEGOUT-to-NEGRET and POSOUT-to-POSRET normalization, no numbered native mapping. Graph/convert 422, schematic review needs_review; no complete DSP or physical qualification. Conditional input-sum AC120/120; forced active/bypass precision rectifier96/96 with16 zero-state refusals; conditional mathematically ideal normal routing and sign recombiner120/120 across four masks. Generic independently compiled JS/native FOH/sign route73,728 scalars per host passes; no actual diode switching, native or physical qualification. Self-consistent bounded family typical graph branch60/60 supported,30 below/6 above/8 zero refused. Separate translated TL072/TL074 candidate208/240 with32 selected-segment refusals; adjacent recheck recovers24 interior cases,8 below the lower endpoint still refuse. Earlier refusal history preserved; no actual waveform crossover or native board claim.</p>
+<p><strong>Observed evidence:</strong> Exact original page 3 shows six amplifier sections, eight diodes, equal 100 kΩ summing/feedback resistors, 0.1 µF AC input and three 1 kΩ outputs. Drawing upper NEGOUT and lower POSOUT while prose describes opposite position; preserve actual fitted polarity as unknown. Visible NEGOUT-to-NEGRET and POSOUT-to-POSRET normalization, no numbered native mapping. Graph/convert 422, schematic review needs_review; no complete DSP or physical qualification. Conditional input-sum AC120/120; forced active/bypass precision rectifier96/96 with16 zero-state refusals; conditional mathematically ideal normal routing and sign recombiner120/120 across four masks. Generic independently compiled JS/native FOH/sign route73,728 scalars per host passes; no actual diode switching, native or physical qualification. Self-consistent bounded family typical graph branch60/60 supported,30 below/6 above/8 zero refused. Separate translated TL072/TL074 candidate208/240 with32 selected-segment refusals; adjacent recheck recovers24 interior cases,8 below the lower endpoint still refuse. Earlier refusal history preserved; no actual waveform crossover or native board claim. Independent generic ideal ngspice PWL held-out172,800 scalar comparisons per compiled host. Author-linked PJ-323M candidate numbered roles confirm part drawing only; original physical switch/PCB mapping not verified.</p>
 <p><strong>Remaining gate:</strong> Verify exact native numbered topology, jack mapping, actual polarity and finite rectifier behavior; separate ideal switched branch and actual diode/amp response, preserve source discrepancy.</p>
 <p><strong>Reuse:</strong> Original author links only; no source drawing or demo audio redistributed.</p>
 <h3>Original source references</h3><ul>
@@ -678,6 +678,9 @@
 <li><a href="https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf" rel="noopener noreferrer" target="_blank">pdf · Family typical graph, bounded candidate not fitted part</a>
 <br><small>SHA-256 <code>6d11482db69bc6a7f3fb7418f35c5eee4d14aed0d75c472f7f944cb5fa7902a7</code></small>
 </li>
+<li><a href="https://www.taydaelectronics.com/datasheets/files/A-2557.pdf" rel="noopener noreferrer" target="_blank">pdf · Author-linked candidate return jack drawing</a>
+<br><small>SHA-256 <code>36cf86e977cce728195c58af98d6f2f7cd8f542cb3a3a49172592c467fd98fed</code></small>
+</li>
 </ul>
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc097-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc097-intake.md</a></li>
@@ -689,12 +692,14 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-bounded-diode-729.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-bounded-diode-729.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-candidate-rectifier-dc-730.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-candidate-rectifier-dc-730.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-candidate-rectifier-adjacent-731.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-candidate-rectifier-adjacent-731.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-rectifier-recombiner-holdout-733.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-rectifier-recombiner-holdout-733.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-jack-reference-734.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-jack-reference-734.json</a></li>
 </ul>
 </details>
 <details id="case-bmc075-envelope-follower" data-state="observed_review" data-source="barton"><summary>BMC075 Envelope Follower</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Peak track/hold envelope, reset/transfer and anti-hang discharge switches, gate threshold.</p>
-<p><strong>Observed evidence:</strong> Exact page 3/BOM shows 100 pF feedback capacitor while explanatory prose says 470 pF; fitted value unknown. Visible CD4066N supply +12 V/0 V, separately bipolar op-amps. Four visible switches for transfer/reset/discharge; gate output GO after diode/2.7 kΩ/2.2 kΩ divider, wiring text says ground jack rather than gate. Actual native pin/net, fitted timing, switch and gate behavior unqualified. Graph/convert 422, full-page schematic review 422 (crop to fewer labels).</p>
+<p><strong>Observed evidence:</strong> Exact page 3/BOM shows 100 pF feedback capacitor while explanatory prose says 470 pF; fitted value unknown. Visible CD4066N supply +12 V/0 V, separately bipolar op-amps. Four visible switches for transfer/reset/discharge; gate output GO after diode/2.7 kΩ/2.2 kΩ divider, wiring text says ground jack rather than gate. Actual native pin/net, fitted timing, switch and gate behavior unqualified. Graph/convert 422, full-page schematic review 422 (crop to fewer labels). Conditional passive thresholds81/81, input alternatives235/256 plus21 numerical and32 grounded-wiper refusals; reset pulse12/12. Candidate CD4066B numbered switch roles agree but 12 V Ron/control limits not guaranteed. Forced current budget120/120,92 within continuous reference with28 outside (not pulse safety). Isolated hold20/20 and forced combined phase32/32; gate threshold54/54 and divider24/24, no exact 5 V hardware. Separate translated TL074 input318/512,194 refused; comparator108/108 sign and18 equality refusals. No actual switch-state timing/physical waveform.</p>
 <p><strong>Remaining gate:</strong> Resolve fitted capacitor and native GO/power/switch pin routing; separately verify nominal comparator divider, loaded timing and gate thresholds, actual switch/hold and physical measurements. Do not infer threshold or taper from prose alone.</p>
 <p><strong>Reuse:</strong> Original author links only; no drawings or demo audio redistributed.</p>
 <h3>Original source references</h3><ul>
@@ -704,10 +709,28 @@
 <li><a href="https://www.bartonmusicalcircuits.com/envelope/Documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original author-linked case-sensitive build documentation; schematic page 3, BOM page 5</a>
 <br><small>SHA-256 <code>c9b83b87ff7e039e5f75731c854d1ef68e7df72aaa130461f5efcfbe30297c60</code></small>
 </li>
+<li><a href="https://www.ti.com/lit/ds/symlink/cd4066b.pdf" rel="noopener noreferrer" target="_blank">pdf · TI CD4066B candidate pin and documented test bounds (not fitted part)</a>
+<br><small>SHA-256 <code>fa9d767c96a509b8d2a25086fcc93d5ddae3b4e90e6a3f889089c788776520bd</code></small>
+</li>
+<li><a href="https://www.ti.com/lit/zip/SLOJ068" rel="noopener noreferrer" target="_blank">spice_model · Previously pinned TI TL074 family single-section archive; translated diagnostic only</a>
+<br><small>SHA-256 <code>c20622bd9f4eb6e5fd2277ecab9810b7979574e194b10393807db964369960ef</code></small>
+</li>
 </ul>
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc075-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc075-intake.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-intake-735.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-intake-735.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-thresholds-736.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-thresholds-736.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-input-branch-737.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-input-branch-737.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-reset-pulse-738.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-reset-pulse-738.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-cd4066-reference-739.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-cd4066-reference-739.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-switch-current-budget-740.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-switch-current-budget-740.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-hold-transient-741.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-hold-transient-741.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-gate-reference-742.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-gate-reference-742.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-gate-divider-743.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-gate-divider-743.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-tl074-input-744.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-tl074-input-744.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-tl074-input-744.json.gz" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-tl074-input-744.json.gz</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-hold-phase-matrix-745.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-hold-phase-matrix-745.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-tl074-comparator-746.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-tl074-comparator-746.json</a></li>
 </ul>
 </details>
 </section>
