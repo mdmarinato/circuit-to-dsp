@@ -25,3 +25,15 @@ physical measurements remain unknown. Actual graph/convert paths
 reject this raster schematic; the full-page review also returns 422 with 'Crop the scan to fewer labels.' No partial crop is treated as the complete original.
 
 Replay: `python scripts/check_bmc075_intake.py --directory /path/to/exact/source`.
+
+CP736: the original passive negative reference ladder (470 kΩ, 10 kΩ,
+1 kΩ) and positive reference ladder (100 kΩ, 1 kΩ) are solved under
+the nominal ±12 V source and separately identified hypothetical
+11.4/12.6 V rail magnitudes. Three hypothetical comparator loads
+(open, 1 MΩ, 10 MΩ) independently at each tap. Actual ngspice
+81/81 matches independent conductance equations, with worst
+1.67e-16 V difference. Nominal open-loaded taps are approximately
+−0.274428 V, −0.024948 V and +0.118812 V, consistent with the
+rounded prose. Wrong 100 kΩ middle ladder resistor differs by 1.848 V.
+No actual comparator output saturation, switching threshold, pulse
+timing or CD4066 state qualification is inferred.
