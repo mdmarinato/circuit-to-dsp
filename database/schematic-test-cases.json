@@ -4255,6 +4255,34 @@
         "database/source-revision-audits/bmc106-tl064-pin-roles-985.json",
         "database/source-revision-audits/bmc106-visible-connectivity-980.json"
       ]
+    },
+    {
+      "id": "bmc107-dual-comparator",
+      "source_id": "barton",
+      "title": "BMC107 Dual Comparator With Logic Outputs",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/dualcomp/index.html",
+          "sha256": "90ae2b1ab2f3da88fa056d38b9e1c238b5bb8f7478d27e6bcdb60c27197370e0",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/dualcomp/documentation.pdf",
+          "sha256": "0ccc3228e401b9efe9dd1d14ec646966e989b6f408429b36644f236afffc173d",
+          "selector": "Original 2023-11-04 p3 schematic p4 BOM p5 wiring p6 15 V variants"
+        }
+      ],
+      "application": "Two threshold comparators and four relative-state logic outputs.",
+      "observed": "Original schematic TL062P vs BOM TL022 dual comparator; actual fitted device unresolved. 14 1N4148 diodes, two threshold CV normals to ground, four logic outputs. Author 15 V output series resistor change from 2.7 kΩ to 3.3 kΩ and optional threshold feed changes preserved separately. Raster graph/review/convert HTTP 422; physical timing and gate voltage unknown.",
+      "next_gate": "Audit visible roles, loaded potentiometer thresholds, separate raw comparator states and diode logic, both documented supply variants, and exact fitted devices and jack contacts.",
+      "reuse": "Original source links and hashes only; no artwork or author audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc107-dual-comparator.md",
+        "database/source-revision-audits/bmc107-intake-989.json"
+      ]
     }
   ]
 }
