@@ -25,3 +25,7 @@ class BMC107IntakeTests(TestCase):
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc107-dual-comparator"',1)[1].split("</details>",1)[0]
         self.assertIn("TL062P",card);self.assertIn("TL022",card);self.assertIn("HTTP 422",card)
         self.assertNotIn('class="scoped-reference"',card)
+        for phrase in ("175 visible","0.6667 V","12 refusals","8 further","49,152 scalar","30/30"):
+            self.assertIn(phrase,card)
+        for cp in range(989,998):
+            self.assertTrue(any(s.endswith(f"-{cp}.json")for s in r["repo_evidence"]))

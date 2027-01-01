@@ -2834,8 +2834,8 @@
 <details id="case-bmc107-dual-comparator" data-state="observed_blocked" data-source="barton"><summary>BMC107 Dual Comparator With Logic Outputs</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Two threshold comparators and four relative-state logic outputs.</p>
-<p><strong>Observed evidence:</strong> Original schematic TL062P vs BOM TL022 dual comparator; actual fitted device unresolved. 14 1N4148 diodes, two threshold CV normals to ground, four logic outputs. Author 15 V output series resistor change from 2.7 kΩ to 3.3 kΩ and optional threshold feed changes preserved separately. Raster graph/review/convert HTTP 422; physical timing and gate voltage unknown.</p>
-<p><strong>Remaining gate:</strong> Audit visible roles, loaded potentiometer thresholds, separate raw comparator states and diode logic, both documented supply variants, and exact fitted devices and jack contacts.</p>
+<p><strong>Observed evidence:</strong> Original TL062P schematic vs TL022 BOM: 30/30 candidate pin roles coincide, fitted dual unknown. 175 visible incidences, 180 loaded threshold cases; grounded CV midpoint shifts the positive endpoint by 0.6667 V in the conditional model. 72 forced diode logic cases and 144 gate-divider cases; high gate range 2.5628–6 V under imposed swing/load. Generic static junction 32/32 numeric, 20/32 intended logic, 12 refusals; 16 near-boundary holdouts identify 8 further below-boundary refusals. Vult JS/native exact 49,152 scalar ideal decisions per host only for admitted strong raw words. Original raster graph/review/convert HTTP 422. Actual TL062/TL022, diode, LED, jack wiring and gate timing unqualified.</p>
+<p><strong>Remaining gate:</strong> Resolve actual dual device, board/pins and threshold CV loading; obtain real 1N4148, amplifier overload/timing and six output-level captures under verified loads and rail variants. Preserve all weak-swing failures and no full export until source and evidence complete.</p>
 <p><strong>Reuse:</strong> Original source links and hashes only; no artwork or author audio redistributed.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://www.bartonmusicalcircuits.com/dualcomp/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
@@ -2848,6 +2848,14 @@
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc107-dual-comparator.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc107-dual-comparator.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc107-intake-989.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc107-intake-989.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc107-candidate-pin-roles-996.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc107-candidate-pin-roles-996.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc107-forced-logic-992.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc107-forced-logic-992.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc107-gate-dividers-993.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc107-gate-dividers-993.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc107-loaded-threshold-991.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc107-loaded-threshold-991.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc107-logic-boundary-995.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc107-logic-boundary-995.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc107-logic-vult-997.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc107-logic-vult-997.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc107-shockley-logic-994.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc107-shockley-logic-994.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc107-visible-connectivity-990.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc107-visible-connectivity-990.json</a></li>
 </ul>
 </details>
 </section>
