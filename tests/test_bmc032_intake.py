@@ -28,4 +28,6 @@ class BMC032IntakeTests(TestCase):
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc032-blended-bandpass"',1)[1].split("</details>",1)[0]
         self.assertIn("220 kΩ",card)
         self.assertIn("HTTP 422",card)
+        self.assertIn("864/864",card)
+        self.assertIn("49,152",card)
         self.assertNotIn('class="scoped-reference"',card)

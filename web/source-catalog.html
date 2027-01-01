@@ -2456,8 +2456,8 @@
 <details id="case-bmc032-blended-bandpass" data-state="observed_blocked" data-source="barton"><summary>BMC032 Blended Bandpass</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Manually tuned bandpass with resonant feedback and dry/wet inversion blend.</p>
-<p><strong>Observed evidence:</strong> Original TL074/TL072 visible drawing, two 0.02 µF integrators, 470 Ω series with B100K dual gang frequency, B100K resonance, A100K blend, SPDT inversion. Author prose nominal gain 2; exact output feedback 220 kΩ and 100 kΩ input resistors give 2.2 virtual-ground term before loaded blend. Original supply 10 Ω filters and 10 µF capacitors. Native graph/convert HTTP 422; actual rail voltage, package/PCB numbering and hardware unqualified.</p>
-<p><strong>Remaining gate:</strong> Review visible integrator and feedback routes, dual gang and blend endpoints, transfer and stability under explicit conditions; qualify full numbered graph and hardware separately.</p>
+<p><strong>Observed evidence:</strong> Original TL074/TL072 visible drawing, two 0.02 µF integrators, 470 Ω series with B100K dual gang frequency, B100K resonance, A100K blend, SPDT inversion. Author prose nominal gain 2; exact output feedback 220 kΩ and 100 kΩ input resistors give 2.2 virtual-ground term before loaded blend. Original supply 10 Ω filters and 10 µF capacitors. Native graph/convert HTTP 422; actual rail voltage, package/PCB numbering and hardware unqualified. Visible source population 88 logical terminal incidences excluding connector. Loaded blend80/80; ideal endpoint2.2/3 and equal midpoint1.1, not inferred mechanical taper. Equal gang core180/180 and forced unequal gang144/144 ideal AC, joined visible path864/864 nine-node comparisons. Core FOH transient18/18 (147,456 frames); fixed Vult JS and native each18/18, joined fixed Vult/JS/native/ngspice6/6 (49,152 frames per host, four outputs). Native whole graph, actual opamp loop stability, physical pot/switch/PCB and actual real-time plugin remain unqualified.</p>
+<p><strong>Remaining gate:</strong> Check independent signal and frequency holdouts at production sample rates, preserve finite or physical stability refusals; obtain native numbered contacts, vendor-model behavior and physical measurements before whole-circuit 1:1 qualification.</p>
 <p><strong>Reuse:</strong> Original source links/hashes and scoped factual review only; no source artwork redistribution.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://www.bartonmusicalcircuits.com/bandpass/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author project page</a>
@@ -2470,6 +2470,14 @@
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc032-blended-bandpass.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc032-blended-bandpass.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc032-intake-859.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc032-intake-859.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc032-visible-connectivity-860.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc032-visible-connectivity-860.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc032-blend-dc-861.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc032-blend-dc-861.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc032-core-ac-862.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc032-core-ac-862.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc032-dual-gang-863.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc032-dual-gang-863.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc032-complete-signal-ac-864.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc032-complete-signal-ac-864.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc032-core-transient-865.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc032-core-transient-865.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc032-core-vult-866.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc032-core-vult-866.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc032-full-vult-867.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc032-full-vult-867.json</a></li>
 </ul>
 </details>
 </section>

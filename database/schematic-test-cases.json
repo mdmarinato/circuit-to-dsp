@@ -3736,12 +3736,20 @@
         }
       ],
       "application": "Manually tuned bandpass with resonant feedback and dry/wet inversion blend.",
-      "observed": "Original TL074/TL072 visible drawing, two 0.02 µF integrators, 470 Ω series with B100K dual gang frequency, B100K resonance, A100K blend, SPDT inversion. Author prose nominal gain 2; exact output feedback 220 kΩ and 100 kΩ input resistors give 2.2 virtual-ground term before loaded blend. Original supply 10 Ω filters and 10 µF capacitors. Native graph/convert HTTP 422; actual rail voltage, package/PCB numbering and hardware unqualified.",
-      "next_gate": "Review visible integrator and feedback routes, dual gang and blend endpoints, transfer and stability under explicit conditions; qualify full numbered graph and hardware separately.",
+      "observed": "Original TL074/TL072 visible drawing, two 0.02 µF integrators, 470 Ω series with B100K dual gang frequency, B100K resonance, A100K blend, SPDT inversion. Author prose nominal gain 2; exact output feedback 220 kΩ and 100 kΩ input resistors give 2.2 virtual-ground term before loaded blend. Original supply 10 Ω filters and 10 µF capacitors. Native graph/convert HTTP 422; actual rail voltage, package/PCB numbering and hardware unqualified. Visible source population 88 logical terminal incidences excluding connector. Loaded blend80/80; ideal endpoint2.2/3 and equal midpoint1.1, not inferred mechanical taper. Equal gang core180/180 and forced unequal gang144/144 ideal AC, joined visible path864/864 nine-node comparisons. Core FOH transient18/18 (147,456 frames); fixed Vult JS and native each18/18, joined fixed Vult/JS/native/ngspice6/6 (49,152 frames per host, four outputs). Native whole graph, actual opamp loop stability, physical pot/switch/PCB and actual real-time plugin remain unqualified.",
+      "next_gate": "Check independent signal and frequency holdouts at production sample rates, preserve finite or physical stability refusals; obtain native numbered contacts, vendor-model behavior and physical measurements before whole-circuit 1:1 qualification.",
       "reuse": "Original source links/hashes and scoped factual review only; no source artwork redistribution.",
       "repo_evidence": [
         "docs/evidence/bmc032-blended-bandpass.md",
-        "database/source-revision-audits/bmc032-intake-859.json"
+        "database/source-revision-audits/bmc032-intake-859.json",
+        "database/source-revision-audits/bmc032-visible-connectivity-860.json",
+        "database/source-revision-audits/bmc032-blend-dc-861.json",
+        "database/source-revision-audits/bmc032-core-ac-862.json",
+        "database/source-revision-audits/bmc032-dual-gang-863.json",
+        "database/source-revision-audits/bmc032-complete-signal-ac-864.json",
+        "database/source-revision-audits/bmc032-core-transient-865.json",
+        "database/source-revision-audits/bmc032-core-vult-866.json",
+        "database/source-revision-audits/bmc032-full-vult-867.json"
       ]
     }
   ]
