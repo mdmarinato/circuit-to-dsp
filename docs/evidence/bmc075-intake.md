@@ -145,3 +145,16 @@ losslessly as gzip with exact compact summary and row count.
 This is a candidate model comparison, not determination of the
 installed capacitor, taper, actual noise, or physical envelope
 follower behavior.
+
+CP745: conditional initialized two-capacitor fixed conductance network
+covers all eight forced combinations of transfer/reset/anti-hang
+discharge, two hypothetical on resistances and two smooth end
+configurations. Actual ngspice 32/32 agrees with independent
+two-state eigenmode equations over 4,096 samples at 1 MHz from
+10 V/1 V initial voltages, worst 7.472 µV. Explicit 1 TΩ
+diagnostic references keep the off-state isolated capacitors observable;
+the original source does not acquire these resistors. Forcing an
+unseen concurrent discharge changes the trace by 4.750 V.
+These masks are a test matrix, not physically reachable switch states:
+comparator timing, rectifier charging current and actual CD4066
+tolerances remain unresolved.
