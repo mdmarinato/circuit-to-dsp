@@ -123,3 +123,17 @@ SMT orderable; NJR lists the D and M 16-lead packages.
 The files remain separate, with their original identities
 and hashes. No manufacturer equivalence, board connectivity,
 or nonlinear OTA transfer has been established.
+
+## Revision-specific differential input bias (CP937)
+
+[Receipt](../../database/source-revision-audits/bmc053-rejection-trim-937.json)
+and [replay](../../scripts/check_bmc053_rejection_trim.py) include
+the separate revision audio feeds/shunts and the common
+100 kΩ rejection tracks and feed resistors. The differential
+voltages are checked with both OTA input pairs imposed as
+high impedance, not as an actual OTA model. Two revisions,
+three audio electrical fractions, three signed drive states,
+five independent trim pairs and two rail magnitudes give
+180/180 DC comparisons at 100 nV (maximum 2.67e-15 V).
+Real diode/bias behavior, OTA input impedance, rejection
+calibration and gain remain unqualified.
