@@ -2721,6 +2721,34 @@
         "database/source-revision-audits/bmc103-jack-document-702.json",
         "database/source-revision-audits/bmc103-bounded-inverse-706.json"
       ]
+    },
+    {
+      "id": "bmc094-trimmed-balanced-outs",
+      "source_id": "barton",
+      "title": "BMC094 Trimmed Balanced Outs",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/trimbal/index.html",
+          "sha256": "0ee91ba9ade99f9cbaeca9fed8fa5e74ea931edafc4735830c5dab53916e14f5",
+          "selector": "Original author project page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/trimbal/documentation.pdf",
+          "sha256": "83469e5af52f90fd5ad3194381c24ed072c63a620d5c64436097aec4de92e8e4",
+          "selector": "Original build documentation, one-channel schematic page 2, BOM page 3"
+        }
+      ],
+      "application": "Eight-channel balanced outputs with individual trim rheostats; wirepad and DB25 assembly variants.",
+      "observed": "Exact original source shows one of eight repeated channels, four TL084 DIP packages; 68 kΩ input series with 50 kΩ trim rheostat wiper tied to ground end; separate optional 10 kΩ microphone configuration. Equal 10 kΩ inverter, per-leg 100 Ω and parallel 10 µF nonpolarized/10 nF coupling. Wirepad and DB25 variants have different board sizes; DB25 Tascam designation is not native numbered mapping. Calibration text BMC84 vs BMC094 cover; power filtering described but not drawn. Graph/convert 422 and schematic needs_review. No full pin/net or physical qualification.",
+      "next_gate": "Verify source revision, complete eight-channel numbered pin/net and power topology, both PCB variants and DB25 mapping, actual trim and output load; independently compare conditional signal path before considering full DSP.",
+      "reuse": "Original author links only, no source drawings or board artifacts redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc094-intake.md",
+        "database/source-revision-audits/bmc094-intake-709.json"
+      ]
     }
   ]
 }
