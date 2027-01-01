@@ -132,3 +132,12 @@ actual compiled JS/native host); worst native error 17.46 nV. The
 zero-crossing sign filter is a mathematical ideal only; no diode graph
 below-domain interpolation, actual switching waveform, original fitted
 part or native hardware qualification follows.
+
+CP734: the independently verified BMC097 page 4 BOM annotation links
+the same Tayda PJ-323M candidate orderable as BMC103 and BMC094,
+quantity eight. The exact A-2557 drawing indicates contacts 3 sleeve,
+4 tip, 5 normal with closed pair 4/5. The original source's two visible
+functional return normals are POSOUT-to-POSRET and NEGOUT-to-NEGRET
+(after the first 1 kΩ output resistors). No native numbered contacts,
+actual footprint mapping, fitted switch continuity or real polarity
+has been inferred from the vendor drawing.
