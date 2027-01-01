@@ -4,15 +4,24 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Retry the current version at its full, previously tagged main SHA
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 jobs:
   checks:
+    if: github.event_name == 'push' || github.ref == 'refs/heads/main'
     permissions:
       contents: read
     uses: ./.github/workflows/check.yml
+    with:
+      revision: ${{ inputs.revision }}
   publish:
     permissions:
       contents: write
@@ -22,19 +31,35 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: '22'
       - name: Package the tagged source and POC 00 reference
         shell: bash
-        run: bash scripts/package_release.sh "$GITHUB_REF_NAME" release
+        env:
+          RETRY_SHA: ${{ inputs.revision }}
+        run: |
+          # Keep the reviewed guard outside the source archives on a retry.
+          cp scripts/check_release_preflight.py "$RUNNER_TEMP/check_release_preflight.py"
+          tag="$GITHUB_REF_NAME"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            test "$GITHUB_REF" = refs/heads/main
+            [[ "$RETRY_SHA" =~ ^[0-9a-f]{40}$ ]]
+            tag="v$(node -p 'require("./package.json").version')"
+            test "$(git rev-parse "refs/tags/$tag^{commit}")" = "$RETRY_SHA"
+            git rev-list --first-parent HEAD | grep -Fx "$RETRY_SHA"
+            git switch --detach "$RETRY_SHA"
+          fi
+          bash scripts/package_release.sh "$tag" release
+          echo "RELEASE_TAG=$tag" >> "$GITHUB_ENV"
       - name: Publish verified package
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           candidate="$(git rev-parse HEAD)"
           release_state() {
-            python3 scripts/check_release_preflight.py "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" "$candidate" release
+            python3 "$RUNNER_TEMP/check_release_preflight.py" "$GITHUB_REPOSITORY" "$RELEASE_TAG" "$candidate" release
           }
           state="$(release_state)"
           if [[ "$state" == identical ]]; then
@@ -42,8 +67,8 @@ jobs:
             exit 0
           fi
           test "$state" = absent
-          version="${GITHUB_REF_NAME#v}"
-          notes="downloads/$GITHUB_REF_NAME/README.md"
+          version="${RELEASE_TAG#v}"
+          notes="downloads/$RELEASE_TAG/README.md"
           test -s "$notes"
           digest=$(sha256sum "release/circuit2dsp-$version.tar.gz" | cut -d ' ' -f 1)
           {
@@ -54,8 +79,8 @@ jobs:
           if [[ "$version" == *-rc.* ]]; then
             flags+=(--prerelease --latest=false)
           fi
-          if ! gh release create "$GITHUB_REF_NAME" release/* "${flags[@]}" \
-            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Circuit2DSP ${GITHUB_REF_NAME#v}" \
+          if ! gh release create "$RELEASE_TAG" release/* "${flags[@]}" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --title "Circuit2DSP ${RELEASE_TAG#v}" \
             --notes-file "$RUNNER_TEMP/notes.md"; then
             # A simultaneous publisher may have won. Only accept exact public bytes.
             test "$(release_state)" = identical
