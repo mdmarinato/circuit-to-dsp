@@ -4294,6 +4294,34 @@
         "database/source-revision-audits/bmc107-board-artwork-1001.json",
         "database/source-revision-audits/bmc107-overlap-brackets-1000.json"
       ]
+    },
+    {
+      "id": "bmc109-vc-distortion",
+      "source_id": "barton",
+      "title": "BMC109 VC Distortion",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/vcdist/index.html",
+          "sha256": "33651f5c659ce5882e91ba8d65896bc1d327845fadcdbc554e51e35337651616",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/vcdist/documentation.pdf",
+          "sha256": "67d142679a7cea2cc54e16daa275b29fa3afa583bef3ee7a86a4a52ec78c283c",
+          "selector": "Original five-page documentation p2 schematic p3/4 BOM p4 board calibration p5 modifications"
+        }
+      ],
+      "application": "Two voltage-controlled distortion channels using emitter-coupled transistor pairs and opposing LED clipping.",
+      "observed": "Two drawn 2N3904 emitter pairs (four transistors) are omitted from the BOM. Output noninverting stage literal ideal gain 3.2 from 220 kΩ / 100 kΩ vs prose 2.2. Original mixed image PDF graph/convert HTTP 422; actual fitted transistor/LED identity, balance trim and clipping behavior remain unqualified.",
+      "next_gate": "Audit all visible roles; verify each passive and finite-gain block from the drawing, then candidate device and trim behavior without repairing the original discrepancies.",
+      "reuse": "Original links and hashes only; no source art or audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc109-vc-distortion.md",
+        "database/source-revision-audits/bmc109-intake-1003.json"
+      ]
     }
   ]
 }
