@@ -13,3 +13,16 @@ verified coupled system. Original raster graph/convert return HTTP 422.
 Actual clock/reset timing, fitted switch transfer, regulator,
 interboard/pin continuity and output loading remain unqualified.
 No original audio or artwork redistributed.
+
+### CP1032 — visible numbered signal roles
+
+The p3 source routes all eight step wipers to the four
+identical mux channel pin groups (13,14,15,12,1,5,2,4).
+Their A/B/C controls (11/10/9) use sliding Q1–Q3,
+Q2–Q4, Q3–Q5 and Q4–Q6 windows. Q7 is drawn unused.
+The four buffer outputs and eight wipers, clock/reset, 5 V
+and ground account for sixteen distinct visible inter-board
+labels; label numbers 9 and 11 are not shown, not inferred
+as physical open contacts. The crowded power drawing and
+actual header row order remain separate unknowns.
+[Receipt](../../database/source-revision-audits/bmc112-signal-roles-1032.json).
