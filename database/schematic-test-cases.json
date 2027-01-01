@@ -2937,6 +2937,34 @@
         "database/source-revision-audits/bmc079-visible-connectivity-755.json",
         "database/source-revision-audits/bmc079-rail-filters-756.json"
       ]
+    },
+    {
+      "id": "bmc080-diode-ladder-low-pass",
+      "source_id": "barton",
+      "title": "BMC080 Diode Ladder Low Pass Filter",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/diodelpf/index.html",
+          "sha256": "6a29c9119b9a093f35d242e95e0faf88d21b90555bbd88d5d341bd7cb5483d6e",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/diodelpf/documentation.pdf",
+          "sha256": "7dffd64e311f2124b39483e061b54436ca529f4ec6363362a3fe9e67b2d92915",
+          "selector": "Original p3 schematic, p4 prose, p5 BOM"
+        }
+      ],
+      "application": "Four-pole diode ladder low-pass with two cutoff CV inputs and AC-coupled resonance feedback.",
+      "observed": "Page 3 shows two seven-diode columns, four 0.1 µF ladder capacitors, three 2N3904 and one 2N3906, TL071P differential output, 10 µF coupling and 10 kΩ/470 kΩ pairs. The two rail bypass capacitors are 0.1 µF on the schematic but 0.01 µF in prose and BOM; fitted values unknown. ±12 V specified, ±15 V author-untested. Graph/convert 422; p3 review needs_review. Native numbered mapping, fitted diode/BJT, nonlinear ladder and actual hardware unqualified.",
+      "next_gate": "Reconcile original power bypass alternatives and verify visible/current-control, differential and resonance boundaries; preserve native pin and physical measurement blockers.",
+      "reuse": "Original author links and source hashes only; no source artwork or demo audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc080-intake.md",
+        "database/source-revision-audits/bmc080-intake-758.json"
+      ]
     }
   ]
 }
