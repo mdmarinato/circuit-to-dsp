@@ -47,3 +47,14 @@ buffer spans 0.3003125 s under that conditional rate.
 A changed ARR is refused against the IOC. These are
 source-derived timing relationships, not measured
 oscillator/interrupt rates or MCU execution.
+
+CP802: independent bounded ELF32 section and symbol parsing
+locates two original read-only table objects. All 1,024 uint16
+sine entries and all 1,024 binary32 exponential entries
+exactly match the archived ELF bytes. Crucially, the C source
+supplies only 1,021 explicit exponential initializers; C
+implicitly zero-fills the final three entries, and those
+zeros are present in the original ELF rather than being
+invented or silently completed. Byte mutations and a
+truncated ELF are rejected. Table identity is not proof
+of entire executable reproducibility or MCU execution.
