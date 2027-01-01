@@ -114,3 +114,16 @@ imposed leakage, so nominal range and logic threshold
 are distinct. Actual weak-pullup register settings,
 switch bounce and firmware-selected modes remain unknown.
 [Receipt](../../database/source-revision-audits/bmc116-toggle-inputs-1087.json).
+
+### CP1088 — forced PIC output and source jack loading
+
+The pin-5 signal drives the stipulated unity buffer,
+1 kΩ output resistor and a 10 kΩ LED branch. Under five
+imposed PIC pad levels, three independent output loads
+and two generic LED laws, all 30 DC comparisons pass.
+At an imposed 5 V pad and 1 kΩ receiving load, the
+source series resistor alone reduces the ideal output
+to about 2.5 V. The source's 0–5 V pulse description
+is not a guarantee at every load; no actual GPIO drive,
+TL074 swing, LED curve or program timing is inferred.
+[Receipt](../../database/source-revision-audits/bmc116-output-load-1088.json).
