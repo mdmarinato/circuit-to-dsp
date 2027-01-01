@@ -28,3 +28,7 @@ class BMC106IntakeTests(TestCase):
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc106-resonant-glide"',1)[1].split("</details>",1)[0]
         self.assertIn("A500K",card);self.assertIn("untested",card);self.assertIn("HTTP 422",card)
         self.assertNotIn('class="scoped-reference"',card)
+        for phrase in ("125 visible", "230,400 scalar", "94 stable", "5 marginal", "26 unstable", "28/28", "108/108"):
+            self.assertIn(phrase,card)
+        for cp in range(979,988):
+            self.assertTrue(any(s.endswith(f"-{cp}.json")for s in r["repo_evidence"]))
