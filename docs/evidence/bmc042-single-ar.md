@@ -118,3 +118,21 @@ current is 6 mA in these probes; the incorrect 100 Ω LED series
 mutation gives a 27 mA current error. The LED drop is not an
 identified fitted model and this is not TL072 output-current
 compliance or any physical headroom qualification.
+
+## Manufacturer PIC function and acquisition boundaries (CP877)
+
+[Receipt](../../database/source-revision-audits/bmc042-pic-datasheet-877.json)
+and [replay](../../scripts/check_bmc042_pic_datasheet.py) pin the
+[Microchip PIC12F683 DS41211D](https://ww1.microchip.com/downloads/en/DeviceDoc/41211D_.pdf)
+manufacturer edition and compare all eight visible roles to the
+candidate device functions. GP3 digital input depends on its
+configuration, and GP4/GP5 serving both switch roles depend
+on oscillator selection. Actual configuration, oscillator,
+PR2 and prescaler remain absent: PWM frequency and resolution
+cannot be inferred. The manufacturer's analog-source
+recommendation is 10 kΩ, whereas a 100 kΩ ideal pot can reach
+25 kΩ unloaded Thevenin resistance; five diagnostic fractions
+are above that recommendation. Its visible wiper capacitor
+does not by itself establish actual acquisition time or
+firmware control mapping. Absolute-maximum stress ratings
+are not normal operating qualification.
