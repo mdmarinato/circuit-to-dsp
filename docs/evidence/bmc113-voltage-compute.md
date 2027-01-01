@@ -65,3 +65,16 @@ correct selectors. Twelve equal-input branch choices are also
 refused in this single-branch model. Actual losing-amplifier
 overload, current sharing, diode I–V and switching are not included.
 [Receipt](../../database/source-revision-audits/bmc113-selector-states-1023.json).
+
+### CP1024 — passive both-open selector alternative
+
+The twelve CP1023 reverse-current cases are independently
+replayed with both selector diodes imposed open. All 12
+pass the pull/series/load voltage-divider comparison. In each
+case the amplifier input error direction is consistent with
+both diodes off; the passive jack level deviates by up to
+3.919 V from the nominal unloaded max/min result.
+This is a conditional passive branch, not a fitted amplifier
+saturation/leakage proof. The earlier twelve functional refusals
+remain in the source evidence.
+[Receipt](../../database/source-revision-audits/bmc113-selector-open-1024.json).
