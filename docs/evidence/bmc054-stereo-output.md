@@ -208,3 +208,16 @@ KCL reference at 100 nV. Misrouting the second right bus to
 left changes a selected measurement by 0.276 V. This is a
 conditional ideal line variant, not stock certification or
 actual two-board pin/copper/power/ground/headphone qualification.
+
+## Eight-input alternate compiled line path (CP924)
+
+[Receipt](../../database/source-revision-audits/bmc054-eight-input-vult-924.json)
+and [replay](../../scripts/check_bmc054_eight_input_vult.py) compile
+the distinct CP923 conditional eight-input variant, retaining eight
+simultaneous inputs and two independent line outputs. Three fixed
+profiles with 4,096 bounded synthetic frames each pass in both
+Vult JavaScript and native C++, 24,576 comparisons per host against
+independent ngspice DC basis solves. Native maximum difference is
+48.0 nV at the unchanged 2 µV guard, JS 100 nV; partition, reset,
+replay and input limits are retained. This is not stock hardware,
+physical two-board interconnection, or plugin ABI qualification.
