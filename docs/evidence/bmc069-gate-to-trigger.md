@@ -19,3 +19,7 @@ Each of the four original outputs uses a switching diode, 2.7 kΩ series resista
 ## Two source rail filters and threshold coupling
 
 Both filtered supply rails feed the shared 100 kΩ / 1 kΩ rise and fall dividers separately. With imposed asymmetric rail loads and threshold receiver resistances, 432/432 ngspice AC observations of the driven rail and divider and isolated opposite rail agree with independent complex transfer expressions within 1e-10 V/V. These forced resistances are diagnostic boundaries, not TL074 input impedance or actual supply current. Ground-plane continuity, component ESR and physical threshold remain unresolved. See `database/source-revision-audits/bmc069-rail-threshold-1113.json`.
+
+## Compiled diagnostic four-edge kernel
+
+A standalone compiled C++ kernel implements the original conditional passive RC paths and ideal fixed threshold signs, with explicit normalled/independent inputs and separate rise/fall states for both lanes. Against an independent SciPy causal filter, all 12/12 stimulus/source cases pass: 24,576 frames, 49,152 voltage values and 98,304 four-output sign decisions, zero decision mismatches and worst voltage error under 5e-14 V. Decisions at an exact tie are marked unknown, not fabricated. This is a compiled diagnostic for the bounded ideal RC/threshold roles only, not an actual TL074 comparator model, Vult/plugin integration, jack contact state or complete physical DSP. See `database/source-revision-audits/bmc069-scoped-edge-kernel-1114.json`.
