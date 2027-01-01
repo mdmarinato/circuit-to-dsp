@@ -139,3 +139,16 @@ the corresponding C source conversion is outside the unsigned
 representable range and was not executed as C. Neither synthetic
 modulation boundary cases nor instruction counts establish actual
 clock timing, analog LFO behavior, or a complete reverb implementation.
+
+## Archived shared-delay index cycle (CP829)
+
+[Receipt](../../database/source-revision-audits/super-room-arm-ring-829.json)
+and [replay](../../scripts/check_super_room_arm_ring.py) isolate the
+archived initialization and tick functions. Four seeded legal initial
+states each traverse all 15,000 ring indexes. All 60,000 write/index
+frames match the independent integer reference with four wraps.
+Initialization sets the pointer, size, scale and delay accumulator
+but preserves the incoming write/index fields; it does not clear
+the ring. The seeded synthetic ring remained byte-identical.
+This does not establish full firmware startup, audio timing or
+physical continuity.
