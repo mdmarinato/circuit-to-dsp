@@ -13,6 +13,12 @@ npm ci
 make verify
 ```
 
+The review dependency file additionally pins SciPy and mpmath for
+the independent pole/FOH and high-precision nodal verification scripts.
+These are review dependencies, not dependencies of the deployed runtime
+(`requirements.txt` remains separate). The full suite exercises these
+checks without optional skips.
+
 ## Verify and rebuild
 
 Run `CIRCUIT_PREFIX=1 python scripts/check_studio.py` to check the legacy Freeforge path. Use `python .github/check-references.py` in a Git checkout to verify local documentation links.
