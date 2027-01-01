@@ -3,7 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 import subprocess
 
-from scripts.check_bmc077_visible_roles import BUF
+from scripts.check_bmc077_visible_roles import AMP, BUF
 
 BUFFER = "0d1ae0a435e619f3f6272b4464b1288346ca4a5b6b81d8ecd6d4794651b81016"
 PAIRS = ((3, 2), (5, 4), (7, 6), (9, 10), (11, 12), (14, 15))
@@ -64,3 +64,30 @@ def buffer_limits(directory):
             "min_drive_magnitude_mA_at_25C_rail_inputs": {"sink_at_0.4V": 3.2, "source_at_4.6V": .65},
             "max_delay_ns_25C_20ns_edges_50pF_200k": {"LH": 140, "HL": 110},
             "output_impedance_known": False}
+
+
+AMPLIFIER = "e884f5ddb351d5652c811182d05e696dc57f101c3c7a40b63f23d072e3b9136a"
+
+
+def amp_pins(roles=AMP):
+    expected = ["amp_out", "minus_feedback", "ladder1", "vn",
+                "gnd", "gnd", "visible_unwired_stub", "vp"]
+    if roles != dict(enumerate(expected, 1)):
+        raise ValueError("TL072 drawing differs")
+    return {"orderable": "TL072CP", "revision": "SLOS080W", "sha256": AMPLIFIER,
+            "functions": ["1OUT", "1IN-", "1IN+", "VCC-", "2IN+", "2IN-", "2OUT", "VCC+"],
+            "drawing": expected, "feedback_ground_prose_pin": 7, "drawing_pin": 2,
+            "supply_span_v": [4.5, 40], "recommended_input_at_ideal_pm12_v": [-8, 12.1],
+            "pm15_only": {"common_mode_min_span_v": [-11, 11],
+                          "min_peak_v_full_range_at_2k": 10, "min_peak_v_full_range_at_10k": 12},
+            "pm12_swing_verified": False, "unused_section_stable": None}
+
+
+def review_amp(directory):
+    review(directory / "tl072.pdf", AMPLIFIER, (
+        "SLOS080W", "TL072CP Active Production PDIP (P) | 8", "Table 4-3. Pin Functions: TL072x",
+        "1IN– 2 Input Inverting input", "2OUT 7 Output Output",
+        "All other devices 4.5 40", "All other devices (VCC–) + 4 (VCC+) + 0.1",
+        "5.8 Electrical Characteristics (DC) for TL07xC", "VCM ±11", "RL ≥ 2 kΩ ±10",
+        "RL ≥ 10 kΩ ±12"))
+    return amp_pins()

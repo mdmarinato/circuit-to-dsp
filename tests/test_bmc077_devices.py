@@ -19,3 +19,10 @@ class Devices(TestCase):
                          [None, 0, 0, None, None, 1, 1, None])
         for rail in (4.75, 5.25):
             self.assertIsNone(d.classify(4.5, rail))
+
+    def test_feedback_conflict_and_second_section(self):
+        amp = d.amp_pins()
+        self.assertEqual(amp["functions"][6], "2OUT")
+        self.assertFalse(amp["pm12_swing_verified"])
+        with self.assertRaises(ValueError):
+            d.amp_pins({**d.AMP, 7: "minus_feedback"})
