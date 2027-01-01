@@ -49,3 +49,18 @@ alias nodes exactly. The ideal resonance coefficient ranges from 66/133
 to 2, not from zero to 2. The fitted LED, amplifier output impedance,
 actual taper and full feedback stability are not qualified by this
 experiment. [Receipt](../../database/source-revision-audits/bmc106-resonance-dc-981.json).
+
+### CP982 — exact ideal-domain stability refusal
+
+With ideal memoryless followers, the second-pole voltage y obeys
+`tau1*tau2*y'' + (tau1 + tau2 - tau1*K)*y' + y = x`, where
+`tau_i=(1k+500k*g_i)*1uF` and `K=2*(33+100*f)/133`.
+The two electrical gang fractions are varied independently as a conditional
+mismatch exploration, not as independent physical controls. Exact rational
+coefficient signs classify 94/125 profiles as stable, five as marginal
+(all equal gangs at maximum ideal resonance), and 26 as unstable.
+Marginal and unstable profiles are refused as stable DSP configurations,
+not artificially damped. Grounding the first capacitor in the deliberately
+wrong topology would falsely classify the extreme mismatch as stable.
+These are ideal linear poles, not observed oscillation or fitted-gang
+tolerance. [Receipt](../../database/source-revision-audits/bmc106-ideal-stability-982.json).
