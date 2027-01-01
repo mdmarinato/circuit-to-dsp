@@ -27,3 +27,21 @@ filter integrator capacitor drawing 22 nF differs from
 two filter channels but shows only channel 1 in detail.
 No second numbered channel is inferred, no actual DG202
 switching or whole-circuit DSP is qualified.
+
+## Partial visible connectivity of both revisions (CP960)
+
+[Receipt](../../database/source-revision-audits/bmc034-visible-connectivity-960.json)
+and [replay](../../scripts/check_bmc034_visible_connectivity.py)
+retain 139 visible logical incidences for each clock
+revision and the single detailed filter drawing. The
+LF347 roles preserve CT on pin 12 and the control
+threshold on pin 13. The original 47 kΩ clock normal
+change and different frequency summing feed are kept
+separate. DG202 pins 1/2/3 and 14/15/16 appear in the
+two drawn switch sections; pins 8/9 are named as
+controls only in the author text. The other switch
+signal contacts and pin 12 are not drawn. Only TL072
+power contacts are visible; the other filter is not
+duplicated or assigned by assumption. The first PCB
+ground-jumper population and external connector
+numbered assignments remain unresolved.
