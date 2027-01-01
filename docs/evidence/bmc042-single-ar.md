@@ -33,3 +33,17 @@ The drawing's five 0.01 µF capacitors versus BOM three are
 preserved as a discrepancy. The visible plain/Schottky-symbol
 diode roles do not establish fitted part identity. No actual
 PCB continuity or firmware execution is inferred.
+
+## Conditional PWM output AC filter (CP871)
+
+[Receipt](../../database/source-revision-audits/bmc042-pwm-ac-871.json)
+and [replay](../../scripts/check_bmc042_pwm_ac.py) evaluate the
+literal 33 kΩ/0.1 µF reconstruction filter, conditional finite
+ideal buffer and 1 kΩ output series resistor. Three imposed
+PWM source resistances, three output loads and nine diagnostic
+frequencies give 81/81 transfer comparisons at 100 nV/V.
+The zero-source-resistance time constant is 3.3 ms and ideal
+corner 48.229 Hz; substituting 3.3 kΩ produces 0.722 V/V error.
+The PWM frequency, driver impedance, LED loading, actual
+buffer swing and firmware are not supplied by this small-signal
+test.
