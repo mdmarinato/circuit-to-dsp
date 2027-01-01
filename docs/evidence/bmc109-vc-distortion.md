@@ -91,3 +91,16 @@ shift from an unloaded input is 9.360 mV. Neither this current
 range nor the resulting base voltage is a fitted 2N3904
 operating point.
 [Receipt](../../database/source-revision-audits/bmc109-base-loading-1009.json).
+
+### CP1010 — finite collector balance track under forced currents
+
+The 2 kΩ trimpot wiper is tied to the positive rail; the two
+10 kΩ collector feeds therefore have resistance 10k+2k*f
+and 12k−2k*f. All 70 forced collector-current SPICE cases
+agree with independent voltage budget equations. The exact equal
+voltage fraction is `(12k*Ib−10k*Ia)/(2k*(Ia+Ib))`.
+Six of fourteen rail/current-pair cases have no unique or no in-track
+solution. No extrapolated calibration is assigned; actual current
+dependence on voltages and the author's square-wave feedthrough
+calibration require measured or qualified device evidence.
+[Receipt](../../database/source-revision-audits/bmc109-trim-budget-1010.json).
