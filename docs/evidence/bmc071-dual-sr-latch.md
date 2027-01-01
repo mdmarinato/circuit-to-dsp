@@ -39,3 +39,7 @@ Both conflicting source RC populations drive four independent translated TL074 c
 ## Author saw-input rising-segment holdout (CP1139)
 
 The original manual explicitly allows saw-wave inputs. A rested synthetic 0–5 V linear rising segment was evaluated for both disputed capacitor values at 10 ms, 100 ms and 500 ms. Six independent ngspice and closed-form comparisons pass at the original threshold. At 100 ms, the drawn 0.01 µF population peaks at 0.0500 V and never crosses 12/101 V; the BOM 0.1 µF population peaks at approximately 0.49998 V and crosses at an ideal 2.713 ms (first observed sample 2.729 ms). Both cross at 10 ms and neither crosses at 500 ms. This is an isolated analog input holdout, not the actual fitted capacitor or comparator/NOR state. See `database/source-revision-audits/bmc071-saw-holdout-1139.json`.
+
+## Artwork corroboration (CP1140)
+
+The original page-4 board artwork, 84 × 36 mm with 14 mm jack spacing, visibly labels all four jack-adjacent capacitor sites and three IC-area ceramic sites .01. This independently corroborates the schematic/prose 0.01 µF labels rather than the 0.1 µF BOM. The photographed fitted components do not establish actual capacitance, and the source explicitly omits ground traces. TL074P, 4001N and all six W/T/S jack footprint labels are visible, but native numbered physical contacts and continuity remain unqualified. See `database/source-revision-audits/bmc071-board-population-1140.json`.
