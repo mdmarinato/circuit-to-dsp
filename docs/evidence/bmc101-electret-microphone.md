@@ -48,3 +48,17 @@ In this ideal boundary an exactly 5 V bias node would require a
 negative capsule terminal; the author's approximate voltage is not
 a calibrated model. Actual capsule current, acoustic response,
 local supply voltage and fitted resistor population remain unknown.
+
+## Conditional first gain and input coupling (CP892)
+
+[Receipt](../../database/source-revision-audits/bmc101-gain-ac-892.json)
+and [replay](../../scripts/check_bmc101_gain_ac.py) impose a source
+at the microphone terminal with three source impedances, five
+electrical gain-resistance fractions and nine AC frequencies.
+94 of 135 finite ideal comparisons pass the 100 nV/V limit;
+41 numeric refusals remain, maximum 258.2 nV/V. Maximum ideal
+closed-loop gain is 455.545 V/V; this is not a large-signal
+opamp result. Omitting the drawn 100 kΩ input return is rejected
+rather than permitting an unconstrained DC input, despite its
+absence in the BOM. No physical taper or capsule impedance is
+inferred from the imposed fractions/impedances.
