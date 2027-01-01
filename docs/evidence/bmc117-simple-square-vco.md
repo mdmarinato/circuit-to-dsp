@@ -27,3 +27,7 @@ The [Microchip PIC12F683 data sheet DS41211D](https://ww1.microchip.com/download
 ## Joined filters and conditional clamp transients
 
 A forced PWL input drives the source active filter and passive 1 kΩ/10 nF stage with two imposed piecewise-linear clamp parameter pairs. An independent two-state stiff ODE and finite ideal amplifier ngspice deck agree in 8/8 cases (512 frames, 192 kHz, worst 12.693 µV against 100 µV). 490 samples cross the candidate PIC input absolute-voltage boundary of -0.3 V to VDD + 0.3 V under these generic clamp assumptions. This is not a fitted 1N60P curve, actual source impedance, real amplifier, sampled ADC or firmware trace. The flags remain conditional refusals. See `database/source-revision-audits/bmc117-joined-filter-transient-1105.json`.
+
+## Source square-output comparator threshold
+
+The two 100 kΩ resistors create a nominal half-supply threshold at the inverting input. With three imposed rails, three threshold receiver load boundaries and seven forced PIC levels, 63/63 ngspice divider comparisons pass within 1e-9 V. The ideal sign is derived independently from the imposed voltage and divider; one equal-input tie remains unknown, and three forced PIC levels exceed their imposed VDD, flagged separately. None of this tests actual comparator output, offset, recovery, GPIO characteristics or oscillator timing. See `database/source-revision-audits/bmc117-output-threshold-1106.json`.
