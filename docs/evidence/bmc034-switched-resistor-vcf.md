@@ -62,3 +62,20 @@ forced supply magnitude; these are necessary physical
 headroom refusals, not successful LF347 states. The
 electrical fractions do not certify actual A/B tapers
 or the physical control response.
+
+## Changed clock normal and independent external port (CP962)
+
+[Receipt](../../database/source-revision-audits/bmc034-clock-normal-962.json)
+and [replay](../../scripts/check_bmc034_clock_normal.py)
+separate the original direct internal-clock normal
+from the version 1.1 47 kΩ series normal into the
+unchanged 100 kΩ CT return. The normalled DC ratio
+changes from one to 100/147 (0.680272). Three
+imposed jack states, three independent source pairs,
+three external source resistances and two revisions
+give 54/54 comparisons at 100 nV/A. The open case
+retains the CT ground reference; external insertion
+does not load the disconnected internal branch.
+The contact states and voltages are imposed, not
+evidence of actual physical jack mapping, transition
+behavior or LF347 input and oscillator dynamics.
