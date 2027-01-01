@@ -120,3 +120,17 @@ extrapolated. The BMC030 BOM allows generic 1N4148 or other small
 signal switching diodes; this conditional candidate is not fitted
 part identification, capacitor charging, reverse leakage, actual
 amplifier output impedance or physical equivalence.
+
+## High-gain necessary rail envelope (CP857)
+
+[Receipt](../../database/source-revision-audits/bmc030-preamp-bounds-857.json)
+and [replay](../../scripts/check_bmc030_preamp_bounds.py) exercise
+new switch, electrical gain, source resistance, input-amplitude and
+frequency combinations using the conditional finite-gain preamp.
+For the two author supply variants, 192 eligible diagnostic
+observations pass at 1 µV, while 96 input/amplification combinations
+are refused because an ideal internal voltage reaches or exceeds
+the forced rail. The linear diagnostic is not a physical clipping
+model; the necessary rail bound alone cannot establish actual
+TL074 output headroom or distortion. No refused point is counted
+as a physical or DSP approval.
