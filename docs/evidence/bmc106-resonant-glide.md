@@ -64,3 +64,16 @@ not artificially damped. Grounding the first capacitor in the deliberately
 wrong topology would falsely classify the extreme mismatch as stable.
 These are ideal linear poles, not observed oscillation or fitted-gang
 tolerance. [Receipt](../../database/source-revision-audits/bmc106-ideal-stability-982.json).
+
+### CP983 — finite memoryless AC reference in stable ideal domain
+
+Seven admissible electrical profiles, three imposed output loads and ten
+frequencies (0.1–5000 Hz) passed all 210 complex comparisons at five
+nodes against independent transfer equations. For follower gain
+`b=A/(A+1)` and resonance gain `k=A/(1+A/2)*(33+100f)/133`, the
+denominator is `(1+s*tau1)*(1+s*tau2)-s*tau1*k*b*b`; the buffered
+output numerator is `b^3`. At A=100,000 the largest complex error was
+26.73 pV/V against 1 µV/V. All 31 earlier marginal and unstable ideal
+profiles remain refused; the LED, frequency-dependent amplifier,
+power and physical output impedance remain outside this conditional
+comparison. [Receipt](../../database/source-revision-audits/bmc106-finite-ac-983.json).
