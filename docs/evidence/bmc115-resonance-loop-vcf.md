@@ -175,3 +175,16 @@ the assumed junction current directions. The source-specific
 establishes actual base currents, tail equality or installed
 transistor bias.
 [Receipt](../../database/source-revision-audits/bmc115-current-budget-1076.json).
+
+### CP1077 — separate candidate BJT numbering and gain boundary
+
+Map the original four source symbol roles to the previously
+pinned onsemi 2N3904/2N3906 TO-92 candidate pin table (E/B/C
+at 1/2/3). The source PNP collector is the 1 kΩ return
+node, distinct from its base control sum. The candidate
+minimum gain test is specified at 100 µA, VCE magnitude
+1 V and 25 °C, whereas the previously bounded individual
+diode graph starts at 1 µA. Do not extend the candidate
+gain below that condition or claim the actual fitted
+footprint matches the candidate numbering.
+[Receipt](../../database/source-revision-audits/bmc115-bjt-candidates-1077.json).
