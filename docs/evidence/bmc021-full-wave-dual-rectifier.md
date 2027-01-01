@@ -93,3 +93,16 @@ and three further holdouts exceed the original 30 µV ideal guard.
 All forced forward branch currents have the expected sign, but the
 imposed drops are not device I/V models. Exact zero branch selection
 remains unqualified. No physical or full-circuit claim changes.
+
+## Author-optional limiter omitted output AC (CP845)
+
+[Receipt](../../database/source-revision-audits/bmc021-output-ac-845.json)
+and [replay](../../scripts/check_bmc021_output_ac.py) isolate the
+second original 0.1 µF coupling capacitor, 100 kΩ input, 200 kΩ
+feedback and 1 kΩ series output. The author expressly permits
+omitting the limiter branch, so this test is the omitted-branch
+configuration, not the fitted limiter. Three imposed source
+resistances, three loads and eight frequencies give 72/72
+comparisons at the 10 µV/V guard (maximum 6.0 µV/V). Omitting the
+coupling capacitor produces 1.716 V/V error. Actual amplifier,
+limiter device dynamics and electrical I/O remain unqualified.
