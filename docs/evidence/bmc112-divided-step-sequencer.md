@@ -82,3 +82,17 @@ The p2 2.6 V and p3 2.7 V statements remain distinct.
 These imposed wiper loads are not actual multiplexer leakage
 or buffer input impedance, and the regulator is not modeled.
 [Receipt](../../database/source-revision-audits/bmc112-range-loading-1036.json).
+
+### CP1037 — passive reset AC coupling
+
+The original 10 nF reset capacitor and 100 kΩ return give
+a nominal 1 ms time constant before external source resistance.
+Independent PWL capacitor propagation matches all eight SPICE
+cases (4096 samples at 48 kHz, worst 0.378 µV). The drawn
+100 kΩ/1 kΩ threshold is 12/101 V, approximately the prose
+0.12 V. The imposed 5 V long pulse releases to about −4.948 V
+at the coupled comparator input; positive threshold occupancy
+varies with drive and duration. These are passive voltages and
+sample counts, not actual comparator overdrive, pulse output,
+CMOS recognition or reset/clock timing.
+[Receipt](../../database/source-revision-audits/bmc112-reset-coupling-1037.json).
