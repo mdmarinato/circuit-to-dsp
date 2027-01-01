@@ -133,3 +133,19 @@ resistor transfer within 6.74e-15 V/V, separating the loaded
 candidate follower deviation from the passive transfer.
 No physical impedance recommendation, large-signal safety,
 or actual right volume wiring follows.
+
+## Original PCB placement and offboard jack roles (CP919)
+
+[Receipt](../../database/source-revision-audits/bmc054-pcb-layout-919.json)
+and [replay](../../scripts/check_bmc054_pcb_layout.py) review the
+original page 4 placement image and written wiring instructions.
+The 98 × 40 mm board image shows both quad footprints, all
+listed resistor/capacitor footprints, four three-pad level
+footprints, four six-pad pan footprints and one six-pad HVOL
+footprint. The author describes mono signal tips and the stereo
+tip/ring/sleeve roles for HL/HR/0V. The colored omission marks
+belong to the alternate eight-input build; the two blue 1 kΩ
+positions refer to the separate headphone-level modification.
+The image contains pad placement, but no numbered HVOL contacts
+or visible copper paths to resolve the right-side ambiguity.
+No PCB connectivity or eight-input netlist is inferred.
