@@ -27,3 +27,16 @@ timing or physical equivalence is inferred. No demo audio or
 original drawing redistributed.
 
 Replay: `python scripts/check_bmc079_intake.py --directory /path/to/exact/source`.
+
+CP749: original visible threshold branches forced to ideal buffer
+voltages −5, 0 and +5 V, seven electrical fraction pairs (including
+explicit hypothetical gang mismatch), and all four separately
+documented rail/resistor configurations: ±12 V with 1 MΩ or the
+±15 V variant with 1, 1.2 or 1.5 MΩ. Actual ngspice yields
+84/84 conditional DC tap comparisons; the lower threshold always
+lies below and the upper threshold above the forced buffer in
+this tested domain. Worst numerical error 1.78e-15 V. Wrongly
+feeding both thresholds from positive rails changes the lower
+threshold by 1.148 V. These are not fitted dual-gang taper/matching,
+finite buffer loading, actual comparator state/timing, or
+hardware qualification.
