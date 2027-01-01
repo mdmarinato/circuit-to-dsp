@@ -78,3 +78,16 @@ This is a conditional passive branch, not a fitted amplifier
 saturation/leakage proof. The earlier twelve functional refusals
 remain in the source evidence.
 [Receipt](../../database/source-revision-audits/bmc113-selector-open-1024.json).
+
+### CP1025 — conditional zero-current load boundary
+
+For a negative HIGH (positive LOW) selected node magnitude
+`m`, the required forward branch current vanishes when
+`Rload=100k*m/(12−m)−1k`. With three imposed winner
+magnitudes and two drops, 24 holdouts at 99%/101% of
+each computed boundary agree numerically and classify the
+correct current direction. Twelve below-boundary cases are
+refused. Conditional zero-current load spans about 19 kΩ to
+199 kΩ; this is not a physical required load specification
+or diode switching guarantee. Previous refusals remain.
+[Receipt](../../database/source-revision-audits/bmc113-selector-load-boundary-1025.json).
