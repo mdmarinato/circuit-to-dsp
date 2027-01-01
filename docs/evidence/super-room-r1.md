@@ -1,0 +1,24 @@
+# Super Synthesis ROOM Rev1: selected original source intake
+
+The [original production project](https://github.com/supersynthesis/eurorack/tree/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM)
+is pinned to upstream revision 95bfdeef4712208439dd99124231f5c0bdf0751f.
+The original root and production README identify CC0 for
+the author's own information; separate third-party
+libraries retain their respective licenses. Forty-one
+selected original design and firmware files are identified
+by exact SHA-256 and Git blob SHA-1. The author native
+schematic/board are binary DipTrace DTSCH/DTBOARD, not
+a parsed logical graph.
+
+BOM target STM32G431KBU3 and Cube project STM32G431KBUx
+are recorded separately. The archive includes the
+ROOM_2024.elf and debug counterpart, and a separately
+named binary and listing. The identified ELF32 ARM
+hard-float entry is 0x08000e81. The original source
+contains a shared-delay allpass/reverb signal route
+with feedback and modulation, but this intake is not
+source-to-binary correspondence or MCU execution.
+
+Actual native graph/convert requests both refuse HTTP
+415. No original native pin/net export or whole-circuit
+DSP and physical qualification is claimed.

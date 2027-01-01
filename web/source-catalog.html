@@ -3,12 +3,12 @@
 <title>Circuit2DSP · Source case catalog</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2;overflow-wrap:anywhere}*,*::before,*::after{box-sizing:border-box}body{width:100%;max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5;min-width:0}a{color:#8ed7df;overflow-wrap:anywhere;word-break:break-word}#catalog-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;min-width:0;max-width:100%;align-items:end}#catalog-filter p{grid-column:1/-1;margin:.25rem 0}label{display:flex;flex-direction:column;gap:.35rem;margin:0;min-width:0;max-width:100%}input,select,button{font:inherit;color:inherit;background:#243340;border:1px solid #8ba0ad;border-radius:.3rem;padding:.4rem;width:100%;min-width:0;max-width:100%}[hidden]{display:none!important}main,section,details,summary,nav,ul,li,p,h1,h2,h3{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}nav li{flex:0 1 auto;min-width:0;max-width:100%}code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}@media(max-width:600px){body{padding:.85rem}#catalog-filter{grid-template-columns:minmax(0,1fr)}nav ul{gap:.45rem .85rem}}</style></head><body>
 <a href="circuit-studio.html">Circuit library / Studio</a><h1>Registered source case catalog</h1>
-<p id="catalog-totals"><strong>62 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
+<p id="catalog-totals"><strong>63 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
 <p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>
 <nav aria-label="Case status"><ul>
 <li><a href="#known_profile">Known scoped profile: 8</a></li>
 <li><a href="#observed_review">Observed, review required: 21</a></li>
-<li><a href="#observed_blocked">Observed, blocked: 32</a></li>
+<li><a href="#observed_blocked">Observed, blocked: 33</a></li>
 <li><a href="#planned">Planned: 1</a></li>
 </ul></nav>
 <div id="catalog-filter" hidden role="group" aria-label="Filter registered cases">
@@ -880,7 +880,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (32)</h2>
+<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (33)</h2>
 <details id="case-bmc055-vcf" data-state="observed_blocked" data-source="barton"><summary>BMC055 Sallen-Key VCF</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Filter VCF candidate, not the authored ideal Sallen-Key.</p>
@@ -2239,6 +2239,139 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-chorus-mcu-pins-815.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-chorus-mcu-pins-815.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-chorus-arm-mux-816.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-chorus-arm-mux-816.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-chorus-arm-tim3-817.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-chorus-arm-tim3-817.json</a></li>
+</ul>
+</details>
+<details id="case-ss-room-r1" data-state="observed_blocked" data-source="super-synthesis"><summary>Super Synthesis ROOM Rev1</summary>
+<p><strong>Registered source:</strong> Super Synthesis Eurorack</p>
+<p><strong>Scope:</strong> Original digital shared-delay reverb/allpass processing with analog signal and panel control interface.</p>
+<p><strong>Observed evidence:</strong> Pinned CC0 original Rev1 DipTrace schematic and board, BOM, XY, Gerber and selected original STM32 firmware with 41 exact Git and SHA-256 source identities. BOM STM32G431KBU3, Cube target STM32G431KBUx, ELF32 ARM hard-float identity only, not executed. Actual native graph and convert HTTP 415; no native pin/net or complete source-to-binary proof.</p>
+<p><strong>Remaining gate:</strong> Reconcile original manufacturing membership/outline and distinguish duplicate ELF from separate BIN; inspect exact isolated shared-delay and callback behavior before digital/analog qualification.</p>
+<p><strong>Reuse:</strong> Original author CC0 project references and hashes; third-party STM32 dependencies retain separate rights.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Debug/ROOM_2024.elf" rel="noopener noreferrer" target="_blank">firmware_binary · Original Debug-ROOM_2024.elf (identity only; not executed)</a>
+<br><small>SHA-256 <code>e0c332e9e22b134e79a42c6eda3d1b09536fb31605fdf763036e2b6bc945fac2</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/README.md" rel="noopener noreferrer" target="_blank">project_page · Original PRODUCTION-README.md</a>
+<br><small>SHA-256 <code>b73b49967df23d9fa4b02aa2ef76d7831ee2740d893edc7149ab190437d20f7a</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/ROOM_2024.elf" rel="noopener noreferrer" target="_blank">firmware_binary · Original ROOM_2024.elf (identity only; not executed)</a>
+<br><small>SHA-256 <code>e0c332e9e22b134e79a42c6eda3d1b09536fb31605fdf763036e2b6bc945fac2</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/README.md" rel="noopener noreferrer" target="_blank">project_page · Original ROOT-README.md</a>
+<br><small>SHA-256 <code>dbf939f3ab56530f294809c5b8628ff82728e0cd8f7bb26f9e06b449c5464927</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Debug/Reverb.bin" rel="noopener noreferrer" target="_blank">firmware_binary · Original Reverb.bin (identity only; not executed)</a>
+<br><small>SHA-256 <code>a09fb3f69479087fefdea13c5089920ba1b8e37dfcb511925c8815ce205574ca</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Reverb.ioc" rel="noopener noreferrer" target="_blank">firmware_source · Original Reverb.ioc</a>
+<br><small>SHA-256 <code>c8cf46b39f79be6ef976ade68444d701bf3319ad3e719e5f5ca2b05078e73eee</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Debug/Reverb.list" rel="noopener noreferrer" target="_blank">firmware_source · Original Reverb.list</a>
+<br><small>SHA-256 <code>49806b455b1b1bb18172f6e4d7f2dae408f3f5dcba83b7b207caf8a16cffbc44</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Src/adc.c" rel="noopener noreferrer" target="_blank">firmware_source · Original adc.c</a>
+<br><small>SHA-256 <code>74a18f39642f79a435a0844e30e8b5c029ad64627124817790756f33a0b76c6c</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Inc/adc.h" rel="noopener noreferrer" target="_blank">firmware_source · Original adc.h</a>
+<br><small>SHA-256 <code>ffbf193c856cfab399196328522e6cc917ad6db8f60461bb1e469a185f967558</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Lib/big_sine_wave.c" rel="noopener noreferrer" target="_blank">firmware_source · Original big_sine_wave.c</a>
+<br><small>SHA-256 <code>db3519f4525fa2ebc1af12d920e74d0a1fe10af8859703c286b5700b718b1a04</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Lib/include/big_sine_wave.h" rel="noopener noreferrer" target="_blank">firmware_source · Original big_sine_wave.h</a>
+<br><small>SHA-256 <code>f0ba7fc00513943da6476a99a027e4083f66b80609836a5a8a957f7bded51244</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Lib/c_filters.c" rel="noopener noreferrer" target="_blank">firmware_source · Original c_filters.c</a>
+<br><small>SHA-256 <code>7584b2001f2b7f89f6281d26dd81e62f5c23cbbaf3fd863c1b9cc5566f737972</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Lib/include/c_filters.h" rel="noopener noreferrer" target="_blank">firmware_source · Original c_filters.h</a>
+<br><small>SHA-256 <code>f23e9c773ae6d2ddf1a6f9bbd37dc76d59e80f4e77f149fd8442a097dc80592c</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Src/dac.c" rel="noopener noreferrer" target="_blank">firmware_source · Original dac.c</a>
+<br><small>SHA-256 <code>538814ce7ba206cf3f3a5af696f14e2d0ab045a29daa0571117a831c4fbf8897</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Lib/delay.c" rel="noopener noreferrer" target="_blank">firmware_source · Original delay.c</a>
+<br><small>SHA-256 <code>0a5b9daa5997c9878b82a0aee9f5c2e96cd8cb027f00c9bd133b06572775b090</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Lib/include/delay.h" rel="noopener noreferrer" target="_blank">firmware_source · Original delay.h</a>
+<br><small>SHA-256 <code>73b41661ea96e7a2e531f6159bf3e9749aac5cff764bc9719e38ec515def8225</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Lib/dynamic_smooth.c" rel="noopener noreferrer" target="_blank">firmware_source · Original dynamic_smooth.c</a>
+<br><small>SHA-256 <code>0a95c9881d397b78996bc7f67655a08dc10ce5ca29fad1f250d1b0f31ba136ad</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Lib/include/dynamic_smooth.h" rel="noopener noreferrer" target="_blank">firmware_source · Original dynamic_smooth.h</a>
+<br><small>SHA-256 <code>80a4f6ac0805d7151d9af25468366c7bfa89974a62e86fb68b29819b6ef4c5b1</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Lib/float_expo_table.c" rel="noopener noreferrer" target="_blank">firmware_source · Original float_expo_table.c</a>
+<br><small>SHA-256 <code>49151712734e1095f97e00bd001c7cdb3332a81615ebe392d16c5b5a52537f56</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Lib/include/float_expo_table.h" rel="noopener noreferrer" target="_blank">firmware_source · Original float_expo_table.h</a>
+<br><small>SHA-256 <code>cbcb5121056a99a842a82c9e4fe8e90d464485540a96ac498ac624e86b29d7dd</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Src/gpio.c" rel="noopener noreferrer" target="_blank">firmware_source · Original gpio.c</a>
+<br><small>SHA-256 <code>21885a474fe71b03b9bf0d71289f4a29146053ae4efa928f9bf7d00882c3209c</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Lib/lerp.c" rel="noopener noreferrer" target="_blank">firmware_source · Original lerp.c</a>
+<br><small>SHA-256 <code>61459f1607d59db87c44f4cce66a9b639c809507583c7db977f0871df81ab309</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Lib/include/lerp.h" rel="noopener noreferrer" target="_blank">firmware_source · Original lerp.h</a>
+<br><small>SHA-256 <code>718782dea5c6b60f9aea76808a8c197738f4b238cf19946dab73f3fb6ba52be0</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Src/main.c" rel="noopener noreferrer" target="_blank">firmware_source · Original main.c</a>
+<br><small>SHA-256 <code>35b10a807c57d132f8c75d1230d3841eaef0c71dd75966500e2d785e8d79aca0</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Inc/main.h" rel="noopener noreferrer" target="_blank">firmware_source · Original main.h</a>
+<br><small>SHA-256 <code>61912c951d052db15f4a14d996e2b9ab21d97e08b4c5d19e4b4950c841b67498</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Debug/makefile" rel="noopener noreferrer" target="_blank">firmware_source · Original makefile</a>
+<br><small>SHA-256 <code>8e3e44d4617b179ae453aea6f71874953659975fa1c557758cd7c75c7b7edac6</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/diptrace/room_REV1.dch" rel="noopener noreferrer" target="_blank">diptrace_schematic · Original room_REV1.dch</a>
+<br><small>SHA-256 <code>f4c630aca02cae2922ec873b524360afd18153e4b95eb724badb0fc86490b2cc</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/diptrace/room_REV1.dip" rel="noopener noreferrer" target="_blank">cad_project · Original room_REV1.dip</a>
+<br><small>SHA-256 <code>aace6ff5968e625257ae90f0346562e38593a5ac7e70726c0b8af339a84a64c5</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/jlcpcb/room_REV1_JLCBOM.csv" rel="noopener noreferrer" target="_blank">cad_project · Original room_REV1_JLCBOM.csv</a>
+<br><small>SHA-256 <code>ec09e59a4d36d59150aaea858c4e94af2700f8eb8cbaa5361ee4476660627c58</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/jlcpcb/room_REV1_JLCXY.csv" rel="noopener noreferrer" target="_blank">cad_project · Original room_REV1_JLCXY.csv</a>
+<br><small>SHA-256 <code>c6eec4abdd0921da09349506a0d0a761eeba66832320872cc853516847ab967f</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/jlcpcb/room_REV1_gerber.zip" rel="noopener noreferrer" target="_blank">archive · Original room_REV1_gerber.zip</a>
+<br><small>SHA-256 <code>747d9ae434f6b0b32751a04423ecee6434748049f87572d465d593cdd2c3681a</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Src/sandbox.c" rel="noopener noreferrer" target="_blank">firmware_source · Original sandbox.c</a>
+<br><small>SHA-256 <code>d2753097b077661f72251d56f58966a1612e2e8354404a6d8e8f48f97e6fc62d</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Inc/sandbox.h" rel="noopener noreferrer" target="_blank">firmware_source · Original sandbox.h</a>
+<br><small>SHA-256 <code>af4b53a452e3b20c44319c6864070ecdea7e02db25972fcaf9b0c1e43c90a308</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Lib/shared_delays.c" rel="noopener noreferrer" target="_blank">firmware_source · Original shared_delays.c</a>
+<br><small>SHA-256 <code>2f4007766d820c34332c450ebf6142fa103e268339908f4f61c080c7148d69e9</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Lib/include/shared_delays.h" rel="noopener noreferrer" target="_blank">firmware_source · Original shared_delays.h</a>
+<br><small>SHA-256 <code>5dfc4f67e611c69cbd8dcaa9e5733bc6f843d769ef7000c0221514e6bdf4d72b</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Inc/stm32g4xx_hal_conf.h" rel="noopener noreferrer" target="_blank">firmware_source · Original stm32g4xx_hal_conf.h</a>
+<br><small>SHA-256 <code>a8ef02e4ea8fc26df80f7db1b6beac008bc6b8b35f3a811d3158585238b8bb60</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Src/stm32g4xx_it.c" rel="noopener noreferrer" target="_blank">firmware_source · Original stm32g4xx_it.c</a>
+<br><small>SHA-256 <code>2c9c65773e3bd201558dd5b6694a4125b2555f5dd53f28aef691c6812e0a11e4</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Src/tanh_lookup_table.c" rel="noopener noreferrer" target="_blank">firmware_source · Original tanh_lookup_table.c</a>
+<br><small>SHA-256 <code>ade2c04e2f162211ba78c0f08a5b7a8492400a3090986136d25d27dcbadee1dc</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Inc/tanh_lookup_table.h" rel="noopener noreferrer" target="_blank">firmware_source · Original tanh_lookup_table.h</a>
+<br><small>SHA-256 <code>6499531fe0648989538052e40607ce22970bce5d1a76b96681c0f2aab2b62bff</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Src/tim.c" rel="noopener noreferrer" target="_blank">firmware_source · Original tim.c</a>
+<br><small>SHA-256 <code>56afdb1f38a5cec51822adcbd221cfd13eccb0b3e1f7dc77806b31e4042413a5</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/super-room-r1.md" rel="noopener noreferrer" target="_blank">docs/evidence/super-room-r1.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-room-intake-818.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-room-intake-818.json</a></li>
 </ul>
 </details>
 </section>
