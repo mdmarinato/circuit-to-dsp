@@ -34,3 +34,17 @@ TL074 section pin numbers are not a package allocation, and
 unnumbered physical trim/transistor pin assignments remain
 unqualified. This does not promote either revision to a full
 netlist or physical model.
+
+## Separate revision input network loading (CP931)
+
+[Receipt](../../database/source-revision-audits/bmc053-audio-input-revisions-931.json)
+and [replay](../../scripts/check_bmc053_audio_input_revisions.py)
+impose the driven audio-buffer voltage and high impedance OTA
+input nodes, preserving both loaded branches and the 100 kΩ
+attenuator. Revision 1 uses 4.7 kΩ/10 Ω, revision 2 100 kΩ/470 Ω.
+30/30 DC cases agree with ngspice within 100 nV. At an imposed
+5 V and electrical midpoint, the wiper is respectively
+0.2152 V/1.6693 V and each OTA plus input 0.457 mV/7.809 mV,
+over 17 times different. These are passive conditional values,
+not real OTA bias/loading, distortion, transconductance or a
+calibration claim. The revisions remain separate.
