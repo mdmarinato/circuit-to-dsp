@@ -46,3 +46,17 @@ input shunts are 50 kΩ combined, not 100 kΩ. Incorrectly
 normalizing from the buffered output changes a diagnostic
 by 0.379 V. This is a finite ideal follower and imposed jack
 condition, not actual TL072 drive or PCB/jack qualification.
+
+## Compiled fixed six-output conditional route (CP882)
+
+[Receipt](../../database/source-revision-audits/bmc066-six-vult-882.json)
+and [replay](../../scripts/check_bmc066_six_vult.py) generate a
+generic fixed ideal route preserving all six output values,
+four jack states and three paired source/load profiles. Compiled
+Vult JavaScript and native C++ both pass 12/12 profiles,
+covering 294,912 scalar comparisons per host. JS partition and
+reset replay and native repeated traces are exact; native float32
+error is at most 82.4 nV. The amplitude guard rejects unsupported
+host inputs. This is a six-output conditional ideal test, not
+actual TL072 behavior, plugin ABI, jack continuity or physical
+fidelity.
