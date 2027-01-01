@@ -61,3 +61,18 @@ absolute guard. At the electrical center each loaded gain is
 equal-power pan. A same-direction mutation produces a 3.67 V
 discrepancy. Actual coupled mechanical tracking, taper and
 finite summing-amplifier behavior have not been established.
+
+## Four-input simultaneous dual DC line mix (CP913)
+
+[Receipt](../../database/source-revision-audits/bmc054-line-mix-913.json)
+and [replay](../../scripts/check_bmc054_line_mix.py) join the four
+loaded level stages, all eight loaded pan tracks, two finite ideal
+100 kΩ feedback summing stages and two 1 kΩ line series resistors.
+Five fixed profiles, four simultaneous signed input vectors and
+three line-load pairs yield 60/60 DC cases, 600 internal/line
+observations against an independent Thevenin/KCL solution at
+100 nV. Erroneous same-direction pan changes the selected result
+by 4.75 V. External bus pads are explicitly unconnected; the
+headphone network is outside this zero-output-impedance ideal
+line scope. This is the stock four-input path, not the eight-input
+modification or real TL074 headroom/drive.
