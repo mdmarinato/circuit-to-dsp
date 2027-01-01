@@ -116,3 +116,17 @@ is nonpositive (not a forward-tail condition); six rows repeat
 the prior rail refusal. These are imposed endpoint voltages, not
 a solved NPN base/emitter operating point or cutoff proof.
 [Receipt](../../database/source-revision-audits/bmc109-tail-budget-1011.json).
+
+### CP1012 — candidate onsemi 2N3904 pin roles and gain conditions
+
+The exact previously reviewed [onsemi 2N3904 datasheet](https://www.onsemi.com/download/data-sheet/pdf/2n3904-d.pdf)
+supplies candidate TO-92 E/B/C numbering for the four drawn
+transistor roles; the omitted BOM still does not identify an actual
+manufacturer or footprint. Its gain test rows start at 0.1 mA
+collector current and VCE=1 V at 25 °C. Of 327 positive
+tail-budget conditions not already rail-refused, 81 have even
+the total forced tail current below 0.1 mA. Under forward
+nonnegative collector/base currents the individual collector cannot
+exceed that budget. No hFE is assigned below the documented test
+or at a different VCE; this is not a measured operating point.
+[Receipt](../../database/source-revision-audits/bmc109-candidate-bjt-1012.json).
