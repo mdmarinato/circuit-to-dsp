@@ -22,3 +22,13 @@ source-to-binary correspondence or MCU execution.
 Actual native graph/convert requests both refuse HTTP
 415. No original native pin/net export or whole-circuit
 DSP and physical qualification is claimed.
+
+CP819: original ROOM Rev1 BOM and XY data have
+52/52 matching unique designators (44 bottom, 8 top).
+All placement centers lie inside the exact Gerber outline
+(approximately 10–39 mm × 10–110 mm). The ROOM Rev1 ZIP
+contains board layer filenames labelled **plate_REV1**,
+including plate_REV1.GKO; this difference is retained
+and actual manufacturing batch identity is not inferred.
+Three renamed, duplicated and out-of-outline controls
+are detected. This is not a PCB pin/net match.
