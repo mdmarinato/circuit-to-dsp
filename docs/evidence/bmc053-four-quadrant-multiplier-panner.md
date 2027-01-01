@@ -48,3 +48,17 @@ attenuator. Revision 1 uses 4.7 kΩ/10 Ω, revision 2 100 kΩ/470 Ω.
 over 17 times different. These are passive conditional values,
 not real OTA bias/loading, distortion, transconductance or a
 calibration claim. The revisions remain separate.
+
+## Common visible input coupling and bypass states (CP932)
+
+[Receipt](../../database/source-revision-audits/bmc053-input-switches-932.json)
+and [replay](../../scripts/check_bmc053_input_switches.py) preserve
+both original 0.1 µF coupling capacitors and 100 kΩ returns,
+with independent imposed shunts across the two coupling
+capacitors. Four bypass states, two paired source impedances,
+three independent/combined input vectors and nine frequencies
+give 216/216 AC and 24/24 DC finite ideal comparisons at
+100 nV or V/V. The DC-coupled cases close the intended bypass
+contact; open cases block DC in this static boundary. Actual
+toggle layout, switching transient and TL072 behavior remain
+unqualified.
