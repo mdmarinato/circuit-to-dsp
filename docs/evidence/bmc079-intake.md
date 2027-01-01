@@ -52,3 +52,15 @@ decisions, 98,299 agree exactly; five margin frames are refused,
 not assigned a real comparator state. A 100 kΩ instead of 1 MΩ
 time rheostat differs by 1.775 V. No fitted taper, diode-OR
 waveform, actual gate voltage, or hardware timing is inferred.
+
+CP751: the nominal ±12 V 2.7 kΩ / 2.2 kΩ divider and the separate
+documented ±15 V 3.3 kΩ / 2.2 kΩ alternative are both measured
+with five imposed post-diode voltages and four hypothetical receiver
+loads. Actual ngspice matches independent loaded DC equations in
+40/40 cases. At forced rail voltage after the diode, the unloaded
+nominal comparisons give 5.3878 V and 6.0000 V respectively;
+that is not a claim that the comparator delivers the rail after
+a real diode or that the gate is exactly +5 V. Reusing the 12 V
+divider in the 15 V variant changes the conditional output by
+0.7347 V. Actual raw comparator saturation, diode and LED loading,
+logic threshold and physical hardware remain unqualified.
