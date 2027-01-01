@@ -120,3 +120,24 @@ give 432/432 finite ideal complex comparisons of all
 six internal/loaded outputs at 100 nV/V (maximum
 2.80e-14 V/V). This is not a modulated clocked filter
 or a DG202 model; no unshown second channel is inferred.
+
+## Switch family candidate timing boundary (CP965)
+
+[Receipt](../../database/source-revision-audits/bmc034-switch-candidate-965.json)
+and [replay](../../scripts/check_bmc034_switch_candidate.py)
+pin the [Vishay DG201B/DG202B manufacturer document](https://www.vishay.com/docs/61554/dg201b.pdf)
+(Rev. B, September 2026). This is an improved-family
+**candidate**, not the author's installed DG202CJN.
+The original manufacturer and distributor-hosted
+document URLs returned HTTP 503; no equivalent part
+is substituted. The candidate 16 pin roles match the
+visible/prose names, but the five unshown board contacts
+remain unknown, including the candidate NC pin 12.
+
+At its nominal ±15 V fixture the DG202B is normally
+open with high minimum 2.4 V, low maximum 0.8 V and
+turn-on/off maxima of 300/200 ns. The ideal symmetric
+±15 V profile from CP963 has a half-period of 284.85 ns,
+below the candidate maximum turn-on time. This is a
+conditional timing-budget concern, not the actual
+oscillator frequency or installed switch timing.
