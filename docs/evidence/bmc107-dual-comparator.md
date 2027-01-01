@@ -136,3 +136,17 @@ earlier 12 weak-level/eight below-boundary refusals. These are
 comparator-input voltage requests, not jack output voltages, physical
 gate overlap, duration, actual overload recovery, or a fitted device.
 [Receipt](../../database/source-revision-audits/bmc107-asymmetric-logic-999.json).
+
+### CP1000 — voltage brackets for asymmetric input-request overlap
+
+With one imposed raw source fixed at +9 V, the generic static
+junction equations put the BOTH input zero crossing at −0.481165 V
+and the corresponding ONLY crossing at +4.781625 V for ±12 V.
+For ±15 V the crossings are −0.486937 V and +4.779307 V.
+The swapped channels give the same boundaries. Sixteen independent
+SPICE brackets at ±10 mV around those roots pass all numeric and
+sign-side comparisons; eight inside brackets show overlapping
+requests. The span is an input-voltage range, not a time duration
+or an assertion about actual comparator recovery or gate jacks.
+CP999's four functional refusals remain.
+[Receipt](../../database/source-revision-audits/bmc107-overlap-brackets-1000.json).
