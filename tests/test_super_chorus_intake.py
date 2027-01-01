@@ -26,8 +26,11 @@ class SuperChorusIntakeTests(TestCase):
         d=json.loads((ROOT/"database/schematic-test-cases.json").read_text())
         r=next(c for c in d["cases"]if c["id"]=="ss-chorus-r1")
         self.assertEqual(r["state"],"observed_blocked")
-        self.assertEqual({a["sha256"]for a in r["assets"]},{a["sha256"]for a in ASSETS.values()})
+        from scripts.check_super_chorus_archive import EXTRA
+        expected={a["sha256"]for a in ASSETS.values()}|{a["sha256"]for k,a in EXTRA.items()if not k.endswith(".map")}
+        self.assertEqual({a["sha256"]for a in r["assets"]},expected)
+        self.assertEqual(len(r["assets"]),33)
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-ss-chorus-r1"',1)[1].split("</details>",1)[0]
         self.assertNotIn('class="scoped-reference"',card)
-        for token in ("HTTP 415","STM32G431KBU3","not executed","super-chorus-intake-799.json"):
+        for token in ("HTTP 415","STM32G431KBU3","not executed","super-chorus-intake-799.json","26,602","0.5","0.01","208,621 refused","1,982,400/1,982,400","1,464,000/1,464,000","super-chorus-arm-lerp-807.json.gz","super-chorus-portable-js-813.json"):
             self.assertIn(token,card)

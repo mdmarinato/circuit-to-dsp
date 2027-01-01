@@ -3285,15 +3285,55 @@
           "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/tim.c",
           "sha256": "08df0c6a0a3d1c7cab3c5acf40eb85440ed64db131e5325877d454fa7032d1be",
           "selector": "Original tim.c"
+        },
+        {
+          "format": "firmware_binary",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Debug/chorus_G431.bin",
+          "sha256": "80cb4ed6439fc1abd915a65c7413c9938e525f6ef193a06a2f650909b5e3a255",
+          "selector": "Original separate debug chorus_G431.bin"
+        },
+        {
+          "format": "firmware_binary",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Debug/chorus_G431.elf",
+          "sha256": "b54fbf09b5ce7fe0001ba79f34114f11e2f81a7738ecd92e869bba0f20477ef2",
+          "selector": "Original separate debug chorus_G431.elf"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Debug/chorus_G431.list",
+          "sha256": "f17e69bab3fde23c72bf8ef112a5d639d5bccb874c169738de9298baaa6f8317",
+          "selector": "Original separate debug chorus_G431.list"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Debug/makefile",
+          "sha256": "88e0cb1d5d8c22429c611b32c562d09c9a13e370a310a7fc0f42d2c7b8e02e9e",
+          "selector": "Original separate debug makefile"
         }
       ],
       "application": "Original digital modulated delay/chorus signal module with analog input, output and panel controls.",
-      "observed": "Pinned CC0 original Rev1 DipTrace schematic/board, BOM, placement and Gerber; selected original STM32 source and CHORUS_2024.elf. 29 exact Git blob plus SHA-256 identities. BOM STM32G431KBU3, Cube target STM32G431KBUx; ELF32 ARM EABI5 hard-float, not executed. Native graph/convert HTTP 415; no original PDF in selected revision, no native pin/net or complete firmware equivalence.",
-      "next_gate": "Reconcile original manufacturing membership and source/ELF timing and lookup evidence; preserve native pin/net, independent host and physical qualification boundaries.",
+      "observed": "Pinned CC0 original Rev1 DipTrace schematic/board, BOM, placement and Gerber; selected original STM32 source and CHORUS_2024.elf. 29 exact Git blob plus SHA-256 identities. BOM STM32G431KBU3, Cube target STM32G431KBUx; ELF32 ARM EABI5 hard-float, not executed. Native graph/convert HTTP 415; no original PDF in selected revision, no native pin/net or complete firmware equivalence. Original 66/66 BOM/placement identities, all centers inside native Gerber; copper/numbered pin graph unqualified. Distinct nominal source clocks and declared filter/smoothing rates. Actual archived ELF tables 2,048 exact entries, upper three exponential indices remain implicit zero. Current original C delay control coefficient 0.5 vs archived ELF 0.01; duplicate ELF exact but separate BIN differs in 26,602 overlapping byte positions. Actual isolated archive lerp matches source host2,080/2,080 while ten cyclic wrap conditions refuse. Actual archived control 216/216 against fused reference; source/ELF155/216 exact. Original C source host exact against own reference; against archived signal 309,779/518,400 exact and 208,621 refused. Archive-specific independent fused reference1,982,400/1,982,400 exact including held-out trials; portable JS and C++ each1,464,000/1,464,000 exact with six identical held-out traces. No original native graph, fitted binary, peripheral timing, Vult/plugin or physical 1:1 qualification.",
+      "next_gate": "Obtain exact native DipTrace pin/net export and analog I/O topology, fitted binary identity, and physical input/control/output measurements; retain source-versus-archive discrepancies and separately verify any Vult, Studio or plugin integration.",
       "reuse": "Original author project CC0 at pinned revision; third-party STM32 dependencies retain separate rights. Source references and hashes only.",
       "repo_evidence": [
         "docs/evidence/super-chorus-r1.md",
-        "database/source-revision-audits/super-chorus-intake-799.json"
+        "database/source-revision-audits/super-chorus-intake-799.json",
+        "database/source-revision-audits/super-chorus-manufacturing-800.json",
+        "database/source-revision-audits/super-chorus-clock-801.json",
+        "database/source-revision-audits/super-chorus-elf-tables-802.json",
+        "database/source-revision-audits/super-chorus-controls-803.json",
+        "database/source-revision-audits/super-chorus-interpolation-804.json",
+        "database/source-revision-audits/super-chorus-interpolation-804.json.gz",
+        "database/source-revision-audits/super-chorus-signal-host-805.json",
+        "database/source-revision-audits/super-chorus-archive-806.json",
+        "database/source-revision-audits/super-chorus-arm-lerp-807.json",
+        "database/source-revision-audits/super-chorus-arm-lerp-807.json.gz",
+        "database/source-revision-audits/super-chorus-arm-controls-808.json",
+        "database/source-revision-audits/super-chorus-arm-signal-809.json",
+        "database/source-revision-audits/super-chorus-archived-reference-810.json",
+        "database/source-revision-audits/super-chorus-archived-holdout-811.json",
+        "database/source-revision-audits/super-chorus-portable-cpp-812.json",
+        "database/source-revision-audits/super-chorus-portable-js-813.json"
       ]
     }
   ]
