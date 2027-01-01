@@ -2680,6 +2680,34 @@
         "database/source-revision-audits/ideal-attenuverting-mixer-695.json",
         "database/source-revision-audits/ideal-attenuverting-mixer-holdout-696.json"
       ]
+    },
+    {
+      "id": "bmc103-clipper-bank",
+      "source_id": "barton",
+      "title": "BMC103 4HP Clipper Bank",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/4hpclip/index.html",
+          "sha256": "a4a31c8a133857f363616547b34a080f562af6760cd853c4af9c3c6c0a07dcb8",
+          "selector": "Original project page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4hpclip/documentation.pdf",
+          "sha256": "68c7cef2d5e145641aac558cad074239ee3770b6f3b7a2ebca15950e59dddc1e",
+          "selector": "March 20, 2023 documentation; schematic page 2, BOM page 3"
+        }
+      ],
+      "application": "Four DC-coupled clipper cells with cascaded input normals.",
+      "observed": "Exact original source hashes verified. Hard silicon and hard red LED ground clamps; soft silicon and soft red LED feedback clamps. Visible soft LED makeup feedback 330 kΩ absent from parts list; installed value unknown. Exact red LED part and physical jack mapping unknown. Mixed/raster schematic review needs_review; graph/convert 422. No complete DSP or physical qualification.",
+      "next_gate": "Reconcile fitted feedback resistance, exact LED orderable and numbered contacts; independently measure each loaded nonlinear stage, original supply and full board.",
+      "reuse": "Original author-published source links only; no drawings or production artifacts redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc103-intake.md",
+        "database/source-revision-audits/bmc103-intake-699.json"
+      ]
     }
   ]
 }

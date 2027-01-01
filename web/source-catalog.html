@@ -3,11 +3,11 @@
 <title>Circuit2DSP · Source case catalog</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2;overflow-wrap:anywhere}*,*::before,*::after{box-sizing:border-box}body{width:100%;max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5;min-width:0}a{color:#8ed7df;overflow-wrap:anywhere;word-break:break-word}#catalog-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;min-width:0;max-width:100%;align-items:end}#catalog-filter p{grid-column:1/-1;margin:.25rem 0}label{display:flex;flex-direction:column;gap:.35rem;margin:0;min-width:0;max-width:100%}input,select,button{font:inherit;color:inherit;background:#243340;border:1px solid #8ba0ad;border-radius:.3rem;padding:.4rem;width:100%;min-width:0;max-width:100%}[hidden]{display:none!important}main,section,details,summary,nav,ul,li,p,h1,h2,h3{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}nav li{flex:0 1 auto;min-width:0;max-width:100%}code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}@media(max-width:600px){body{padding:.85rem}#catalog-filter{grid-template-columns:minmax(0,1fr)}nav ul{gap:.45rem .85rem}}</style></head><body>
 <a href="circuit-studio.html">Circuit library / Studio</a><h1>Registered source case catalog</h1>
-<p id="catalog-totals"><strong>53 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
+<p id="catalog-totals"><strong>54 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
 <p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>
 <nav aria-label="Case status"><ul>
 <li><a href="#known_profile">Known scoped profile: 8</a></li>
-<li><a href="#observed_review">Observed, review required: 13</a></li>
+<li><a href="#observed_review">Observed, review required: 14</a></li>
 <li><a href="#observed_blocked">Observed, blocked: 31</a></li>
 <li><a href="#planned">Planned: 1</a></li>
 </ul></nav>
@@ -199,7 +199,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="observed_review"><h2 id="observed_review">Observed, review required (13)</h2>
+<section aria-labelledby="observed_review"><h2 id="observed_review">Observed, review required (14)</h2>
 <details id="case-harald-vcoiv-401a" data-state="observed_review" data-source="haraldswerk"><summary>VCO IV 401 A</summary>
 <p><strong>Registered source:</strong> Haralds Werk</p>
 <p><strong>Scope:</strong> Raster review regression for oscillator schematics.</p>
@@ -584,6 +584,25 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc049-rev1-erratum-694.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc049-rev1-erratum-694.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-attenuverting-mixer-695.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-attenuverting-mixer-695.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-attenuverting-mixer-holdout-696.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-attenuverting-mixer-holdout-696.json</a></li>
+</ul>
+</details>
+<details id="case-bmc103-clipper-bank" data-state="observed_review" data-source="barton"><summary>BMC103 4HP Clipper Bank</summary>
+<p><strong>Registered source:</strong> Barton Musical Circuits</p>
+<p><strong>Scope:</strong> Four DC-coupled clipper cells with cascaded input normals.</p>
+<p><strong>Observed evidence:</strong> Exact original source hashes verified. Hard silicon and hard red LED ground clamps; soft silicon and soft red LED feedback clamps. Visible soft LED makeup feedback 330 kΩ absent from parts list; installed value unknown. Exact red LED part and physical jack mapping unknown. Mixed/raster schematic review needs_review; graph/convert 422. No complete DSP or physical qualification.</p>
+<p><strong>Remaining gate:</strong> Reconcile fitted feedback resistance, exact LED orderable and numbered contacts; independently measure each loaded nonlinear stage, original supply and full board.</p>
+<p><strong>Reuse:</strong> Original author-published source links only; no drawings or production artifacts redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.bartonmusicalcircuits.com/4hpclip/index.html" rel="noopener noreferrer" target="_blank">project_page · Original project page</a>
+<br><small>SHA-256 <code>a4a31c8a133857f363616547b34a080f562af6760cd853c4af9c3c6c0a07dcb8</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/4hpclip/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · March 20, 2023 documentation; schematic page 2, BOM page 3</a>
+<br><small>SHA-256 <code>68c7cef2d5e145641aac558cad074239ee3770b6f3b7a2ebca15950e59dddc1e</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc103-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc103-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc103-intake-699.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc103-intake-699.json</a></li>
 </ul>
 </details>
 </section>
