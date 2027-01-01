@@ -79,3 +79,15 @@ pull-down gives −4.19 to −4.49 µV). The model still predicts STAY
 high in those cases; they are not silently set to zero or removed.
 Swapped comparator polarity is detected. No actual diode-OR,
 dynamic switching, raw gate or hardware qualification follows.
+
+CP753: translated TL074 RISE and FALL candidate with both original
+threshold networks retained but the buffer and delayed signal
+independently imposed. The four documented supply/resistor
+combinations, three independent electrical gang pairs and three
+buffer voltages give 252 non-equal DC cases and 72 exact-threshold
+refusals. All 252 satisfy both polarity and node guards (largest
+node deviation 4.772 µV); the reversed RISE input mutation changes
+the candidate output sign. The ±15 V nominal macro and extrapolated
+±12 V results remain separate. This does not establish a dynamic
+comparator transition, actual diode loading, gate timing, fitted
+gang tracking, or complete hardware equivalence.
