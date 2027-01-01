@@ -31,6 +31,7 @@ class BMC059IntakeTests(TestCase):
         self.assertIn('30 tie refusals',card)
         self.assertIn('108 refusals',card)
         self.assertIn('supply216/216',card)
-        self.assertEqual(len(r['repo_evidence']),10)
+        self.assertIn('adjacent-center routing mutation refused',card)
+        self.assertEqual(len(r['repo_evidence']),11)
         self.assertEqual(len(r['assets']),3)
         self.assertNotIn('class="scoped-reference"',card)

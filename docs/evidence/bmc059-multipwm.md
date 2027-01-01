@@ -152,3 +152,24 @@ rail drives, three imposed rail load states and nine
 frequencies, 216/216 comparisons (maximum 2.29e-16 V/V).
 Installed bypass capacitance, actual power coupling
 and dynamic package currents remain unqualified.
+
+## Independent qualitative scope-photo holdout (CP969)
+
+The original author documentation page 2 shows triangle
+input and 3-, 5- and 8-level output scope photos. The
+[receipt](../../database/source-revision-audits/bmc059-ramp-holdout-969.json)
+and [replay](../../scripts/check_bmc059_ramp_holdout.py)
+use those photos only as a qualitative holdout; no demo
+sound, calibrated timing or voltage trace is reproduced.
+An independently generated straight up/down ramp crosses
+the imposed equally spaced thresholds in both orders.
+Both Vult JavaScript and native mixers preserve 3/5/8
+levels, crossing group sequence and the three equally
+spaced interior 5MX intervals (256/256/256 samples
+in the synthetic fixture), with 12,288 scalar
+comparisons per host against CP952. Moving one center
+selection to an adjacent comparator preserves five
+levels but fails uniform interior spacing on both
+hosts. This strengthens group routing evidence without
+changing any previous equality, level or physical
+comparator refusal.

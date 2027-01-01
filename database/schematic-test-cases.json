@@ -4096,7 +4096,7 @@
         }
       ],
       "application": "Parallel seven-comparator waveshaper with separate 3MX, 5MX and 8MX summed outputs.",
-      "observed": "47 kΩ feedback in schematic; author 62 kΩ alternative for ±15 V. Bypass capacitors 0.01 µF described vs 0.1 µF BOM, six visible; actual fitted unknown. Ladder endpoint taps visible before 1 kΩ feed resistors; prose ambiguous. Original image PDF graph/convert HTTP 422. Actual TL074 comparator switching and PCB contacts unqualified. 167 visible incidences, resistor BOM counts match. Conditional threshold DC40/40, 256/256 imposed comparator words, compiled Vult JS/native 12,288 scalar comparisons per host, ladder30/30, ideal decision60/60 with 30 tie refusals, supply216/216. Translated TL074 candidate 108/108 static signs; 0/108 imposed-level matches (108 refusals) at 10 mV, worst 1.478 V. Actual comparator recovery and PCB unqualified.",
+      "observed": "47 kΩ feedback in schematic; author 62 kΩ alternative for ±15 V. Bypass capacitors 0.01 µF described vs 0.1 µF BOM, six visible; actual fitted unknown. Ladder endpoint taps visible before 1 kΩ feed resistors; prose ambiguous. Original image PDF graph/convert HTTP 422. Actual TL074 comparator switching and PCB contacts unqualified. 167 visible incidences, resistor BOM counts match. Conditional threshold DC40/40, 256/256 imposed comparator words, compiled Vult JS/native 12,288 scalar comparisons per host, ladder30/30, ideal decision60/60 with 30 tie refusals, supply216/216. Translated TL074 candidate 108/108 static signs; 0/108 imposed-level matches (108 refusals) at 10 mV, worst 1.478 V. Actual comparator recovery and PCB unqualified. Synthetic ramp holdout: 3/5/8 level crossings, uniform 5MX interior intervals; adjacent-center routing mutation refused even though five levels remain.",
       "next_gate": "Acquire authoritative PCB package/pin mapping and fitted bypass values, then characterize actual TL074 open-loop saturation, common mode, recovery, dynamic transfer and measured hardware. Preserve imposed-level and tie refusals until evidence resolves them.",
       "reuse": "Original source links/hashes only; no source artwork redistribution or author sound samples.",
       "repo_evidence": [
@@ -4109,7 +4109,8 @@
         "database/source-revision-audits/bmc059-threshold-loading-954.json",
         "database/source-revision-audits/bmc059-ideal-decisions-955.json",
         "database/source-revision-audits/bmc059-tl074-comparator-candidate-956.json",
-        "database/source-revision-audits/bmc059-power-alternatives-957.json"
+        "database/source-revision-audits/bmc059-power-alternatives-957.json",
+        "database/source-revision-audits/bmc059-ramp-holdout-969.json"
       ]
     },
     {
