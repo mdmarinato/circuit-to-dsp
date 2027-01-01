@@ -120,3 +120,15 @@ the 1 µA lower graph endpoint remain explicitly refused; no extrapolation
 or forced zero is permitted. CP730's original 32 single-segment
 refusals and CP729's 44 out-of-domain/zero refusals remain recorded.
 No actual diode curve, switching or hardware equivalence follows.
+
+CP733: independent held-out deterministic mixed PWL signal (not music)
+drives the three original nominal input branches and both return
+signals under each fixed patch mask. Actual ngspice ideal sign-filter
+sources, explicit resistive loading and finite-gain sum stages provide
+an independent comparison, with the AC coupling capacitor solved by
+ngspice rather than the compiled recurrence. All four fixed return
+masks pass 4,800 frames and nine outputs each (172,800 observations per
+actual compiled JS/native host); worst native error 17.46 nV. The
+zero-crossing sign filter is a mathematical ideal only; no diode graph
+below-domain interpolation, actual switching waveform, original fitted
+part or native hardware qualification follows.
