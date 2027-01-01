@@ -52,3 +52,11 @@ does not move to known_profile or acquire playback. Package inventory now
 requires all new page assets, builder and diagnostics while preserving
 historical member sets. Twelve catalog and eight BMC047 tests plus the Node
 catalog filter pass. Browser CI remains mandatory at integration.
+
+CP686 supplies a deterministic original-source-only ZIP, SHA-256
+a4251f9b59acaeda7073b5971a323ff648dabf356fa5f965c36b3be9e96ba963. Four named
+load directories contain exact Vult source, two original numerical
+receipts and manifest with byte counts and hashes. All four extracted
+sources compiled using Vult; receipt mutation refuses. The exact archive
+has a pinned download at both HTTP mounts, tamper refusal and required
+package membership. No manufacturer drawing or executable is distributed.

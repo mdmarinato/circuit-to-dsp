@@ -1,5 +1,6 @@
 /* Mandatory actual-browser test: bounded local one-input ideal differential reference. */
 const assert=require("node:assert/strict"),fs=require("node:fs");
+const {createHash}=require("node:crypto");
 const {launchFactoryBrowser}=require("./factory_browser.cjs");
 async function download(page,control){
  const pending=page.waitForEvent("download");await page.locator(control).click();
@@ -20,7 +21,11 @@ async function check(browser,target,width){
   await page.goto(target,{waitUntil:"load"});
   const enabled=id=>page.waitForFunction(id=>!document.getElementById(id).disabled,id);
   const disabled=async id=>assert.ok(await page.locator("#"+id).isDisabled());
-  await enabled("balanced-load");ready=true;
+  await enabled("balanced-load");
+  const source=await download(page,'a[download][href="ideal-balanced-coupling-source.zip"]');
+  assert.equal(source.name,"ideal-balanced-coupling-source.zip");
+  assert.equal(createHash("sha256").update(source.bytes).digest("hex"),"a4251f9b59acaeda7073b5971a323ff648dabf356fa5f965c36b3be9e96ba963");
+  ready=true;
   await disabled("balanced-render");await disabled("balanced-output-csv");await disabled("balanced-file-render");
   const fixture=await download(page,"#balanced-test-csv");
   assert.equal(fixture.name,"ideal-balanced-one-input-test.csv");assert.match(fixture.bytes.toString("ascii"),/^in1\n0\n/);

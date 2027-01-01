@@ -37,3 +37,12 @@ class HttpIdealBalancedCouplingTest(TestCase):
             for n in ASSETS:
                 _,b=self.request("/"+n,503)
                 self.assertIn(b"evidence is unavailable",b)
+
+    def test_source_only_download(self):
+        for prefix in ("","/circuit2vult"):
+            h,b=self.request(prefix+"/ideal-balanced-coupling-source.zip",200)
+            self.assertEqual(h["Content-Disposition"],'attachment; filename="ideal-balanced-coupling-source.zip"')
+            self.assertEqual(b,(ROOT/"web/ideal-balanced-coupling-source.zip").read_bytes())
+        original=Path.read_bytes
+        with patch.object(Path,"read_bytes",lambda p:b"changed" if p.name=="ideal-balanced-coupling-source.zip" else original(p)):
+            self.request("/ideal-balanced-coupling-source.zip",503)
