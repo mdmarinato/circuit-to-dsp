@@ -31,3 +31,7 @@ A forced PWL input drives the source active filter and passive 1 kΩ/10 nF stage
 ## Source square-output comparator threshold
 
 The two 100 kΩ resistors create a nominal half-supply threshold at the inverting input. With three imposed rails, three threshold receiver load boundaries and seven forced PIC levels, 63/63 ngspice divider comparisons pass within 1e-9 V. The ideal sign is derived independently from the imposed voltage and divider; one equal-input tie remains unknown, and three forced PIC levels exceed their imposed VDD, flagged separately. None of this tests actual comparator output, offset, recovery, GPIO characteristics or oscillator timing. See `database/source-revision-audits/bmc117-output-threshold-1106.json`.
+
+## Author PCB artwork and wiring
+
+Page 4 identifies a 62 × 40 mm board, 25.4 mm pot and mounting-hole spacing, TL074P, 12F683, 7805L and 20 MHz crystal labels, and all four control labels. Four wirepad labels appear top-to-bottom as GD, O, CV and 1V, with associated sleeve/tip wiring described by the author. The diagram and BOM preserve the 7805L versus 7805 TO-92 label distinction. The author's explicit ground-plane omission means visual copper cannot resolve missing native connectivity or electrical continuity; numbered power connector contacts and fitted components remain unqualified. See `database/source-revision-audits/bmc117-board-roles-1107.json`.
