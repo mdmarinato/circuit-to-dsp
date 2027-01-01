@@ -25,3 +25,16 @@ are opposite. The package-role groups derive from visible
 section numbers, not actual PCB assignment; numbered physical
 jack pins remain unknown.
 [Receipt](../../database/source-revision-audits/bmc113-visible-connectivity-1020.json).
+
+### CP1021 — simultaneous finite arithmetic outputs
+
+The literal -SUM, +SUM and A-B paths with 100 kΩ feeds,
+feedback and 1 kΩ output series resistors are exercised with
+five imposed voltages per input and two load choices.
+All 50 finite-memoryless-amplifier SPICE cases agree at
+six nodes (worst 54.1 pV against 10 nV). Eight raw
+amplifier outputs exceed the nominal ±12 V rail and
+remain necessary rail refusals despite the numeric match.
+Actual TL074 loading, swing and downstream rectifier
+input are not established.
+[Receipt](../../database/source-revision-audits/bmc113-arithmetic-dc-1021.json).
