@@ -86,3 +86,14 @@ comparisons (4,096 frames each, 20 µV limit). Ideal decay constants
 span 4.7 ms to 4.7047 s; the wrong 100 Ω rather than 1 kΩ minimum
 resistor changes the diagnostic by 0.697 V. This is not a diode
 tracking, actual tapered pot, tantalum leakage, or hardware result.
+
+## Conditional gate threshold (CP895)
+
+[Receipt](../../database/source-revision-audits/bmc101-gate-threshold-895.json)
+and [replay](../../scripts/check_bmc101_gate_threshold.py) retain
+the 1 MΩ feed and 100 kΩ threshold track, with two forced local
+rails, six electrical fractions and three explicitly imposed wiper
+load states. All 36 DC comparisons pass 100 nV against ngspice.
+The unloaded maximum threshold is one eleventh of the local rail;
+actual comparator input loading, offset, transition behavior,
+pot tolerance and physical gate thresholds remain unqualified.
