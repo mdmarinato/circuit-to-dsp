@@ -4652,6 +4652,34 @@
         "database/source-revision-audits/bmc070-trigger-inputs-1122.json",
         "database/source-revision-audits/bmc070-visible-roles-1120.json"
       ]
+    },
+    {
+      "id": "bmc071-dual-sr-latch",
+      "source_id": "barton",
+      "title": "BMC071 Dual SR Latch",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/2latch/index.html",
+          "sha256": "03eb98d144f4e7badbde386c6525c20a1388f34ef946b1bd0d800e0012d6ae09",
+          "selector": "Original author page BMC71"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/2latch/documentation.pdf",
+          "sha256": "88b19d3655d89b9e0b0c807d1679484df8adcfb7e107332684848097e810fd61",
+          "selector": "Original four-page PDF; p2 schematic, p3 BOM, p4 board"
+        }
+      ],
+      "application": "Dual active-high Set/Reset latches using CD4001 NOR and four TL074-conditioned inputs.",
+      "observed": "Source drawing/prose 0.01 µF ceramic versus BOM 0.1 µF (7 capacitors); 100 kΩ input time constant 1 ms versus 10 ms. Source nominal +5 V output. Simultaneous Set/Reset and power-up initial state unverified. Raster graph/convert HTTP 422; visual review HTTP 200 needs review. Native topology and actual capacitor population unresolved.",
+      "next_gate": "Audit all visible comparator and NOR numbered roles, component values and native jack contact evidence. Test both RC values, four simultaneous input conditions and invalid simultaneous release, output loading and hardware timing. Preserve ambiguity.",
+      "reuse": "Source links/hashes only; no author art or audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc071-dual-sr-latch.md",
+        "database/source-revision-audits/bmc071-intake-1129.json"
+      ]
     }
   ]
 }
