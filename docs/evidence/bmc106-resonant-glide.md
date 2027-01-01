@@ -115,3 +115,14 @@ and ideal marginal and unstable controls cannot generate a fixed profile.
 This is a fixed offline conditional two-capacitor state, not a plugin
 callback or a model of the actual LED/TL064/power and jack wiring.
 [Receipt](../../database/source-revision-audits/bmc106-fixed-vult-986.json).
+
+### CP987 — supply filters under imposed conditions
+
+Each drawn rail contains 10 Ω, a 10 µF bulk capacitor and two
+0.01 µF bypass capacitors. Independent AC transfer of this exact
+visible RC population agrees with 108 SPICE cases (both ±12/±15 V
+imposed supply options, separate excited rails, three forced loads,
+nine frequencies). Maximum complex error 2.49e-16 V/V; the other rail
+remains zero in this isolated ideal circuit. The real IC supply current,
+ESR, power distribution, common ground coupling, and numbered connector
+pinout are not verified. [Receipt](../../database/source-revision-audits/bmc106-rail-rc-987.json).
