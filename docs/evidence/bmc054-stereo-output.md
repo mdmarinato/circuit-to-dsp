@@ -162,3 +162,17 @@ three imposed signed AC vectors, two line loads and seven frequencies.
 headphone network is outside this test, the sections do not establish
 shared-package coupling, ±12 V remains extrapolative, and native POLY
 is not qualified. No physical line or headphone claim.
+
+## Translated candidate stock line DC headroom boundary (CP921)
+
+[Receipt](../../database/source-revision-audits/bmc054-candidate-dc-921.json)
+and [replay](../../scripts/check_bmc054_candidate_dc.py) impose
+six independent candidate sections, two local rail magnitudes,
+five fixed profiles, five signed DC vectors and two line loads.
+Of 100 cases, four are refused before simulation because the
+ideal internal stage magnitude meets or exceeds the forced rails.
+94/96 remaining cases agree within 10 mV; two numerical refusals
+remain, worst 1.542 V. This excludes the headphone branch and
+cannot establish actual TL074 package swing, current, shared rails,
+or board behavior. Neither the rail nor numerical refusal is
+reclassified as passed.
