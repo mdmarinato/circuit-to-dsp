@@ -37,6 +37,8 @@ Use a verified commit on `main`. Record the changes and test limits in the [chan
 
 Run `bash scripts/package_release.sh vVERSION release` from a clean checkout to test packaging in a new directory. Push the matching tag to run the [release workflow](../.github/workflows/release.yml). It runs the checks, builds ZIP and tar.gz archives and packages the standalone player. Download all four assets, verify the three hashes and save the published `SHA256SUMS.txt` alongside the versioned notes. [Hosting](../docs/deployment.md) is a separate step.
 
+If the publisher fails after a tag is pushed, inspect the failure and the public release state first. Leave the tag in place. After the publishing fix passes review and CI on main, the authorized maintainer can retry **Publish release** from main with the exact 40-character tagged commit in `revision`. The workflow reruns the three checks on that commit and requires the current version tag to match it on main’s first-parent history. Only the preflight guard comes from the updated checkout. The archives, player and notes come from the tagged commit. A conflicting publication still stops the workflow.
+
 Use `vX.Y.Z-rc.N` for public testing. The workflow marks candidates as pre-releases and keeps the current stable release as Latest. Publish a stable `vX.Y.Z` only after approval.
 
 Keep only the current stable release public after verification. Move earlier releases and superseded candidates to drafts. Preserve the tags, assets and changelog. Link historical entries to their source tags.

@@ -74,7 +74,9 @@ def preflight(repository, tag, commit, directory, read):
         raise ValueError("Expected the exact checked-out Git commit.")
     expected = local_digests(tag, directory)
     repo = "repos/" + repository
-    current = read(f"{repo}/commits/{quote('tags/' + tag, safe='')}")
+    # A merge can exceed the metadata cap through its file patches alone.
+    # The resolved commit SHA is present on every page, including for annotated tags.
+    current = read(f"{repo}/commits/{quote('tags/' + tag, safe='')}?per_page=1")
     if current.get("sha") != commit:
         raise ValueError("The remote release tag does not point at this exact source.")
     release = read(f"{repo}/releases/tags/{tag}", allow_missing=True)
