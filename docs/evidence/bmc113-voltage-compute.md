@@ -38,3 +38,17 @@ remain necessary rail refusals despite the numeric match.
 Actual TL074 loading, swing and downstream rectifier
 input are not established.
 [Receipt](../../database/source-revision-audits/bmc113-arithmetic-dc-1021.json).
+
+### CP1022 — literal ABS_DIF magnitude discrepancy
+
+The drawn rectifier has unity half-wave gain but its recombiner
+uses the direct difference through 200 kΩ and the half-wave
+node through 100 kΩ, with 100 kΩ feedback. The literal ideal
+result is `abs(A−B)/2`, not the prose unity absolute value.
+Independent finite-gain nodal equations and SPICE agree for
+36/36 forced nonzero difference/drop/load cases (worst
+2.67e-15 V or A). The largest finite-model deviation from
+half-magnitude is 0.276 mV; six exact transition branch
+choices are refused. The actual fitted diode, output voltage
+and any undocumented PCB correction are not inferred.
+[Receipt](../../database/source-revision-audits/bmc113-abs-difference-1022.json).
