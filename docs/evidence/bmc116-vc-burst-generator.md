@@ -101,3 +101,16 @@ boundary. This does not model fitted junction behavior,
 PIC internal protection, conversion settling or the
 actual firmware sampling schedule.
 [Receipt](../../database/source-revision-audits/bmc116-adc-transient-1086.json).
+
+### CP1087 — independent random/mode input pull-downs
+
+Treat each source switch as either disconnected or
+connected to the 5 V rail, with the 100 kΩ bus pull-down
+and imposed leakage, no internal weak pull-up. All 72
+conditional DC cases match and meet the candidate TTL
+decision thresholds. Twenty-four conditions nevertheless
+have a small negative or above-supply voltage under the
+imposed leakage, so nominal range and logic threshold
+are distinct. Actual weak-pullup register settings,
+switch bounce and firmware-selected modes remain unknown.
+[Receipt](../../database/source-revision-audits/bmc116-toggle-inputs-1087.json).
