@@ -61,3 +61,16 @@ at 5 V. Across accepted scenarios, 26 meet the GPIO-high
 and four the MCLR-high bound. Actual comparator recovery,
 reverse leakage and firmware configuration stay unqualified.
 [Receipt](../../database/source-revision-audits/bmc116-gate-divider-1083.json).
+
+### CP1084 — isolated twin CV conditioner and variant limits
+
+The two identically drawn CV conditioners use loaded B100K
+main/modulation tracks, 100 kΩ feedback and 220 kΩ
+input/reference resistors (270 kΩ alternative under
+the source's 15 V suggestion). All 120 DC comparisons
+across the two conditional supply/component variants pass
+before the clamp. Thirty-four raw outputs exceed 5 V,
+24 are negative and one exceeds nominal amplifier rails.
+These are boundary conditions requiring clamp and amplifier
+evidence, not PIC input values or a firmware mapping.
+[Receipt](../../database/source-revision-audits/bmc116-cv-control-1084.json).
