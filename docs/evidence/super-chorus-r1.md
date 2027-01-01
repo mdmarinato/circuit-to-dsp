@@ -71,3 +71,15 @@ archived source ISR's right shift maps raw 12-bit ADC
 codes 4084–4095 to the three zero entries. Actual slider
 voltage/ADC span, timing and physical tracking are
 unqualified. No table entries are corrected.
+
+CP804: actual unmodified interpolation source is
+compiled in an isolated host using a 15,000-sample
+deterministic integer buffer. Of 2,080 exact fractional
+positions tested against independent cyclic interpolation,
+2,070 match and ten last-to-first fractional positions
+are refused (up to 1,404.375 sample counts). A separately
+labelled hypothetical wrap-condition change passes all
+2,080 without modifying the original source. All ten
+original mismatches and both traces remain explicit in
+the lossless receipt. This is not a change to archived
+firmware or a physical-device reproduction.
