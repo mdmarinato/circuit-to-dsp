@@ -121,3 +121,15 @@ The finite memoryless follower and 1 kΩ output series are
 explicit; voltage dependence, actual Ron, charge injection,
 buffer input current and measured switch timing remain unqualified.
 [Receipt](../../database/source-revision-audits/bmc112-mux-loaded-buffer-1040.json).
+
+### CP1041 — passive clock input and threshold
+
+The original clock jack has a 100 kΩ pulldown and the
+comparator reference uses 100 kΩ/1 kΩ. Under two forced
+rails, seven input levels and three source resistances,
+all 42 independent SPICE DC cases match the divider
+equations (worst 8.89e-16 V). The ideal inverting
+comparator decision depends on the actual passive input
+margin rather than an assumed external voltage crossing.
+No TL062 output level or propagation/CMOS timing is inferred.
+[Receipt](../../database/source-revision-audits/bmc112-clock-threshold-1041.json).
