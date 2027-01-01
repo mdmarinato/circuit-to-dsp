@@ -75,3 +75,18 @@ is rail/101 (118.812 mV or 148.515 mV), versus the author's
 approximate rail/100 wording. The unloaded gate endpoint is
 rail/2; actual comparator current, threshold offset, switching
 and physical rail voltages remain unqualified.
+
+## Conditional comparator output dividers (CP854)
+
+[Receipt](../../database/source-revision-audits/bmc030-output-dividers-854.json)
+and [replay](../../scripts/check_bmc030_output_dividers.py) keep the
+author's 1.2 kΩ (12 V) and 1.5 kΩ (15 V) series-resistor alternatives
+distinct. Forced comparator saturation levels and hypothetical
+gate-diode drops produce 72/72 loaded divider comparisons at 10 nV.
+With an explicitly forced rail-to-rail voltage, the unloaded square
+peaks are 5.455 V and 6.000 V, not exactly the author's nominal 5 V;
+the actual amplifier swing is unknown. Omitting the author 15 V
+resistor change yields 0.805 V error in the mutation. The diode's
+forward drop and off-state are imposed, and actual LED loading,
+comparator saturation, switching and measured outputs are not
+qualified.
