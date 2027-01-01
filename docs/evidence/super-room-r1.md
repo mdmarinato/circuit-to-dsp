@@ -72,3 +72,16 @@ because the C source performs a conversion before
 checking the guard; the prior archived no-write
 refusal is retained separately. No physical effect
 or whole reverb equivalence is claimed.
+
+## Nominal clock and ADC configuration (CP823)
+
+[Receipt](../../database/source-revision-audits/super-room-clock-823.json)
+and [replay](../../scripts/check_super_room_clock.py) record HSI 16 MHz,
+PLL M/N/R 1/14/4, nominal timer clock 56 MHz, TIM2 32,921.8107 Hz and
+TIM3 6,999.1251 Hz. These differ from authored 32 kHz sample and 53 kHz
+smoother constants. The archived LFO literal 80531.140625 matches the
+source coefficient at binary32 precision; the conditional parameter
+ratio is 0.6172878 at the declared timer configuration. ADC1 is ten-bit,
+ADC2 twelve-bit, and the authored signal centering is 2047 counts.
+These are source/IOC/ELF observations, not measurements of actual clocks,
+interrupt latency, analog input range or board behavior.
