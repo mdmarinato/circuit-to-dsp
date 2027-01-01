@@ -135,3 +135,18 @@ def impedance_stress():
                      "min_rth": min(r for _, r in values), "max_rth": max(r for _, r in values),
                      "max_untrimmed_change_v": max(abs(v-5*i/64) for i, (v, _) in enumerate(values))})
     return rows
+
+
+def drive_demand():
+    """Solve the passive loading at forced 0.4/4.6 V. Currents positive into ladder."""
+    import numpy as np
+    g = np.diag([1.5, 2.5, 2.5, 2.5, 2.5, 2.]) - np.eye(6, k=1) - np.eye(6, k=-1)
+    sources = np.array([[4.6 if b else .4 for b in bits(i)] for i in range(64)])
+    nodes = np.linalg.solve(g, sources.T / 2).T
+    currents = (sources-nodes)/200000
+    if not np.allclose(currents.sum(axis=1), nodes[:, 5]/200000, rtol=0, atol=1e-15):
+        raise ValueError("Ladder current imbalance")
+    return {"branches": currents.size, "max_source_A": float(currents.max()),
+            "max_sink_A": float(-currents.min()),
+            "exceed_min_drive": int(((currents > .00065) | (currents < -.0032)).sum()),
+            "source_peak_sum_A": float(currents.clip(min=0).sum(axis=1).max())}

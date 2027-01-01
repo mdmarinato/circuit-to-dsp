@@ -41,3 +41,9 @@ class Stress(TestCase):
         self.assertEqual(rows[0]["max_untrimmed_change_v"], 0)
         self.assertGreater(rows[-1]["max_rth"], rows[-1]["min_rth"])
         self.assertLess(rows[-1]["full_code_v"], 4.921875)
+
+    def test_both_current_directions(self):
+        row = s.drive_demand()
+        self.assertEqual((row["branches"], row["exceed_min_drive"]), (384, 0))
+        self.assertGreater(min(row["max_sink_A"], row["max_source_A"]), 0)
+        self.assertLess(row["source_peak_sum_A"], .001)
