@@ -129,3 +129,19 @@ An equal-resistor substitution gives a 0.612 V discrepancy. This
 does not treat the raw comparator output as 12 V after the diode,
 does not infer LED loading or diode drop, and does not establish
 a hardware logic-high amplitude or exact 5 V gate.
+
+CP744: exact previously pinned TI TL074 family model, with the
+two explicit linear POLY translations only (original engine refusal
+preserved), evaluated on the original visible AC input stage with
+both documentary 100 pF and 470 pF feedback capacitor branches.
+Nominal model ±15 V and circuit ±12 V extrapolation are separate,
+eight non-grounded electrical fractions, two source resistances,
+eight frequencies. At predeclared 0.1 dB / 2° comparison limits,
+318/512 pass. The 194 refusals occur at 1 kHz (18) and
+5/10/20/40 kHz (44 each), with both capacitor variants and rails
+retained. The 21 prior ideal numerical and 32 grounded-wiper
+endpoint refusals are not erased. The full receipt is linked
+losslessly as gzip with exact compact summary and row count.
+This is a candidate model comparison, not determination of the
+installed capacitor, taper, actual noise, or physical envelope
+follower behavior.
