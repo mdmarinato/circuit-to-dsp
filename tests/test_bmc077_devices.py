@@ -13,3 +13,9 @@ class Devices(TestCase):
                 d.buffer_pins({**d.BUF, **altered})
         with self.assertRaises(ValueError):
             d.review_buffer(Path("missing"))
+
+    def test_uncertain_threshold_and_off_table(self):
+        self.assertEqual([d.classify(x, 5) for x in (-1, 0, 1.5, 1.51, 3.49, 3.5, 5, 6)],
+                         [None, 0, 0, None, None, 1, 1, None])
+        for rail in (4.75, 5.25):
+            self.assertIsNone(d.classify(4.5, rail))

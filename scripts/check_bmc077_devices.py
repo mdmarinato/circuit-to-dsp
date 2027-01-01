@@ -39,3 +39,28 @@ def review_buffer(directory):
         "CD4050B device is a noninverting hex buffer",
         "Table 7-2. Function Table for CD4050B INPUT OUTPUT A, B, C, D, E, F G, H, I, J, K, L H H L L"))
     return buffer_pins()
+
+
+def classify(vin, supply):
+    """Only the 5 V column, within the imposed input span, at the pins."""
+    if supply != 5 or not 0 <= vin <= 5:
+        return None
+    if vin <= 1.5:
+        return 0
+    if vin >= 3.5:
+        return 1
+    return None
+
+
+def buffer_limits(directory):
+    review(directory / "cd4050b.pdf", BUFFER, (
+        "VCC 3 18 V", "VOUT = 0.5V, VCC = 5V, Full temperature range 1.5",
+        "VOUT = 4.5V, VCC = 5V TA = 25°C 3.5",
+        "VOUT = 0.4V, VIN = 0 or 5V, VCC = 5V TA = 25°C 3.2 6.4",
+        "VOUT = 4.6V, VIN = 0 or 5V, VCC = 5V TA = 25°C –0.65 –1.2",
+        "TA = 25°C, Input tr and tf = 20ns, CL = 50pF, RL = 200kΩ",
+        "VIN = 5V, VCC = 5V 70 140", "VIN = 5V, VCC = 5V 55 110"))
+    return {"recommended_supply_v": [3, 18], "vcc_v": 5, "vil_max_v": 1.5, "vih_min_v": 3.5,
+            "min_drive_magnitude_mA_at_25C_rail_inputs": {"sink_at_0.4V": 3.2, "source_at_4.6V": .65},
+            "max_delay_ns_25C_20ns_edges_50pF_200k": {"LH": 140, "HL": 110},
+            "output_impedance_known": False}
