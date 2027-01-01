@@ -74,3 +74,17 @@ before the clamp. Thirty-four raw outputs exceed 5 V,
 These are boundary conditions requiring clamp and amplifier
 evidence, not PIC input values or a firmware mapping.
 [Receipt](../../database/source-revision-audits/bmc116-cv-control-1084.json).
+
+### CP1085 — generic external ADC clamps and stress boundary
+
+The literal 1 kΩ series resistor and two external diode
+directions are tested under two deliberately generic
+forward/slope laws and imposed PIC leakage. All 54 DC
+comparisons pass; 40 outputs are outside the nominal
+0–5 V range and 24 outside the PIC candidate absolute
+voltage rating of −0.3 V to VDD+0.3 V (5.3 V at 5 V).
+This compares a hypothetical external clamp only, not
+an installed 1N60P curve or PIC internal protection.
+Absolute maximum ratings are stress limits, not
+functional operation guarantees.
+[Receipt](../../database/source-revision-audits/bmc116-adc-clamps-1085.json).
