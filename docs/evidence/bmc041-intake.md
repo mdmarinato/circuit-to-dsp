@@ -96,3 +96,16 @@ rejected. The float32 host guard is a distinct reported
 precision layer, not a relaxation of CP786's 100 nV
 simulator guard. No physical clipping, taper, bandwidth,
 plugin ABI or whole-device equivalence is established.
+
+CP794: actual independent ngspice decks at eight novel
+DC input pairs per supported profile compare all four
+loaded outputs against both compiled hosts and the
+mathematical reference (128 cases, 512 unique scalars
+per host). At the unchanged respective thresholds,
+124/128 pass every check; four independent simulator
+and JS comparisons exceed 100 nV (up to 132.73 nV
+and 132.71 nV). All 128 native float32 comparisons
+meet their separate 2 µV guard (worst 1.096 µV).
+No averaging, rounding or threshold changes hide those
+four additional refusals. Earlier rail and numerical
+refusals remain preserved.
