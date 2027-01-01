@@ -138,3 +138,17 @@ level assumption rather than qualifying it. The
 original POLY engine, ±12 V extrapolation, actual
 open-loop recovery, saturation, slew, shared package
 and whole waveshaper remain unqualified.
+
+## Two unresolved bypass populations (CP957)
+
+[Receipt](../../database/source-revision-audits/bmc059-power-alternatives-957.json)
+and [replay](../../scripts/check_bmc059_power_alternatives.py)
+preserve the original 10 Ω and 10 µF rail filters and
+three bypass capacitors per rail. The schematic prose
+0.01 µF and BOM 0.1 µF alternatives produce 10.03 µF
+and 10.30 µF ideal totals per rail. Both are measured
+separately at two forced rail magnitudes, two independent
+rail drives, three imposed rail load states and nine
+frequencies, 216/216 comparisons (maximum 2.29e-16 V/V).
+Installed bypass capacitance, actual power coupling
+and dynamic package currents remain unqualified.
