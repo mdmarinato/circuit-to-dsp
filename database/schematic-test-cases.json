@@ -4457,6 +4457,34 @@
         "database/source-revision-audits/bmc114-centered-leakage-1060.json",
         "database/source-revision-audits/bmc114-diode-candidates-1061.json"
       ]
+    },
+    {
+      "id": "bmc115-resonance-loop-vcf",
+      "source_id": "barton",
+      "title": "BMC115 Resonance Loop VCF",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/resloop/index.html",
+          "sha256": "66afb9683ece32fc942003a02e5d2d6b847a559b3e263c030095f5199d494a41",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/resloop/documentation.pdf",
+          "sha256": "f59b7da4fdd075a90799f046f54f4877e88686f9ddbd454946f81ba1f29552a2",
+          "selector": "Original six-page documentation; p3 schematic, p4–5 BOM, p5 board, p6 wiring"
+        }
+      ],
+      "application": "Four-pole diode ladder derived from BMC080, internal resonance and switchable external send/return path.",
+      "observed": "Original p3 drawing has 120 kΩ input coupling feed; prose also mentions 100 kΩ. Drawing includes 2.2 kΩ bias return and 100 pF feedback capacitor absent from BOM. Raster graph/convert HTTP 422. Physical topology, pot taper, fitted LEDs and loop stability not qualified.",
+      "next_gate": "Audit all visible source roles, reconcile input/feedback/bias components and switch roles. Preserve missing values from BOM, qualify conditional stages separately from actual feedback stability.",
+      "reuse": "Source links/hashes only; no author artwork/audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc115-resonance-loop-vcf.md",
+        "database/source-revision-audits/bmc115-intake-1063.json"
+      ]
     }
   ]
 }
