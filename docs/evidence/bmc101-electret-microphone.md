@@ -21,3 +21,16 @@ Original graph and conversion refuse the image PDF (HTTP 422).
 The source artwork and author sound samples are not redistributed;
 no samples were fetched. No full DSP, electroacoustic capsule model
 or physical fidelity is claimed.
+
+## Literal visible contact review (CP890)
+
+[Receipt](../../database/source-revision-audits/bmc101-visible-connectivity-890.json)
+and [replay](../../scripts/check_bmc101_visible_connectivity.py) retain
+103 logical terminal incidences: 16 resistors, nine capacitors, three
+potentiometers, five diode/LED symbols, two capsule terminals, 14
+numbered TL074 contacts, 10 Eurorack contacts, four alternate power
+connector contacts and four wirepads. Gain contact 3 is explicitly
+unconnected in the drawing; release contacts 1 and 2 are tied.
+The visible zeners have their anodes joined; actual zener type and
+capsule terminal behavior are not determined. The actual board
+remap, offboard numbered jack contacts, and continuity are unqualified.
