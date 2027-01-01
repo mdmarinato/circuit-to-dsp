@@ -20,3 +20,16 @@ while the review route returns needs_review. The author source itself is not dis
 
 Replay: `python scripts/check_bmc103_intake.py --directory /path/to/exact/source`.
 The receipt is a scoped documentary review, not a complete circuit model.
+
+## Conditional normal-chain loading
+
+Under explicitly forced-open diode and ideal virtual-ground assumptions, actual
+ngspice DC agrees with independently calculated grouped source loading for all
+16 input patch masks at 1 kΩ and 10 kΩ hypothetical source resistance (32 cases).
+The first unpatched input is forced to ground; subsequent unpatched inputs
+use the preceding input rather than always input 1. Four distinct low-signal
+test voltages, all eight internal input/clip observations and the original
+100 kΩ feeds, hard clamp shunts and soft feedback ratios are retained. The
+always-first mutation differs by over 10 mV. This exercise is not a nonlinear
+clipping model, actual jack-contact mapping or whole-circuit qualification.
+Replay: `python scripts/check_bmc103_normal_chain.py`.
