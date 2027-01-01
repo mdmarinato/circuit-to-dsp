@@ -3715,6 +3715,34 @@
         "database/source-revision-audits/bmc030-envelope-diode-856.json",
         "database/source-revision-audits/bmc030-preamp-bounds-857.json"
       ]
+    },
+    {
+      "id": "bmc032-blended-bandpass",
+      "source_id": "barton",
+      "title": "BMC032 Blended Bandpass",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/bandpass/index.html",
+          "sha256": "32f2b49fe12f86926a72b46ce96bbd38eb41a7198735af97dceb2fd461bebcf7",
+          "selector": "Original author project page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/bandpass/documentation.pdf",
+          "sha256": "fdc9c718e8cf29f1a2aed0fd0cc1a105400e9670396b71294061a4aae77c589c",
+          "selector": "Original May 11 2015 PDF p3 drawing p4 BOM"
+        }
+      ],
+      "application": "Manually tuned bandpass with resonant feedback and dry/wet inversion blend.",
+      "observed": "Original TL074/TL072 visible drawing, two 0.02 µF integrators, 470 Ω series with B100K dual gang frequency, B100K resonance, A100K blend, SPDT inversion. Author prose nominal gain 2; exact output feedback 220 kΩ and 100 kΩ input resistors give 2.2 virtual-ground term before loaded blend. Original supply 10 Ω filters and 10 µF capacitors. Native graph/convert HTTP 422; actual rail voltage, package/PCB numbering and hardware unqualified.",
+      "next_gate": "Review visible integrator and feedback routes, dual gang and blend endpoints, transfer and stability under explicit conditions; qualify full numbered graph and hardware separately.",
+      "reuse": "Original source links/hashes and scoped factual review only; no source artwork redistribution.",
+      "repo_evidence": [
+        "docs/evidence/bmc032-blended-bandpass.md",
+        "database/source-revision-audits/bmc032-intake-859.json"
+      ]
     }
   ]
 }
