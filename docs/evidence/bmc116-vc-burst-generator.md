@@ -127,3 +127,15 @@ to about 2.5 V. The source's 0–5 V pulse description
 is not a guarantee at every load; no actual GPIO drive,
 TL074 swing, LED curve or program timing is inferred.
 [Receipt](../../database/source-revision-audits/bmc116-output-load-1088.json).
+
+### CP1089 — original artwork amplifier identity discrepancy
+
+The board artwork explicitly labels TL064P, while the
+BOM specifies TL074 or another quad amplifier. The
+12F683 and 7805L artwork labels match the drawing;
+the BOM calls the regulator 78L05. All four tracks are
+marked B100K. Six signal/control labels match the
+wiring list verbatim; +5/GND artwork correspond to
++5V/GD wording. This corroborates intended roles,
+not native continuity or the installed quad identity.
+[Receipt](../../database/source-revision-audits/bmc116-board-roles-1089.json).
