@@ -4,6 +4,7 @@ from hashlib import sha256
 from tempfile import TemporaryDirectory
 from unittest import TestCase
 from scripts.check_super_room_intake import ROOT,ASSETS,pinned
+from scripts.check_super_room_clock import EXTRA
 class SuperRoomIntakeTests(TestCase):
     def test_receipt(self):
         raw=(ROOT/"database/source-revision-audits/super-room-intake-818.json").read_bytes()
@@ -21,7 +22,9 @@ class SuperRoomIntakeTests(TestCase):
         d=json.loads((ROOT/"database/schematic-test-cases.json").read_text())
         r=next(c for c in d["cases"]if c["id"]=="ss-room-r1")
         self.assertEqual(r["state"],"observed_blocked")
-        self.assertEqual({a["sha256"]for a in r["assets"]},{a["sha256"]for k,a in ASSETS.items()if not k.endswith(".map")})
+        self.assertEqual({a["sha256"]for a in r["assets"]},({a["sha256"]for k,a in ASSETS.items()if not k.endswith(".map")}|{a["sha256"]for a in EXTRA.values()}))
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-ss-room-r1"',1)[1].split("</details>",1)[0]
         self.assertIn("HTTP 415",card)
+        self.assertIn("324/324",card)
+        self.assertIn("96 legal ADC1",card)
         self.assertNotIn('class="scoped-reference"',card)

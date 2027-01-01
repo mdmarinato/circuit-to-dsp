@@ -3602,11 +3602,23 @@
           "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Src/tim.c",
           "sha256": "56afdb1f38a5cec51822adcbd221cfd13eccb0b3e1f7dc77806b31e4042413a5",
           "selector": "Original tim.c"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Lib/lfo.c",
+          "sha256": "dff97a865066fad3af91ef54644fa2c9bab20923bce034533de3f9c0382a23cb",
+          "selector": "Original lfo.c"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/ROOM/firmware/Reverb/Core/Lib/include/lfo.h",
+          "sha256": "0b3e93b1b53c86198ec9c88c9854eae79cc5748efab3e100be3628c7bd1ae357",
+          "selector": "Original lfo.h"
         }
       ],
       "application": "Original digital shared-delay reverb/allpass processing with analog signal and panel control interface.",
-      "observed": "Pinned CC0 original Rev1 DipTrace schematic and board, BOM, XY, Gerber and selected original STM32 firmware with 41 exact Git and SHA-256 source identities. BOM STM32G431KBU3, Cube target STM32G431KBUx, ELF32 ARM hard-float identity only, not executed. Actual native graph and convert HTTP 415; no native pin/net or complete source-to-binary proof. Original BOM/XY52/52, all placement centers inside native Gerber; outer ROOM Rev1 ZIP internal plate_REV1 label discrepancy retained. Duplicate archived ELF byte-identical; separate BIN differs in17,130 overlapping byte positions. 194 selected archived listing instruction/literal rows match the ELF load payload. Actual isolated archived shared allpass424/424 independent fused-operation cases including four guarded no-write refusals; no complete signal chain, analog or physical fidelity claim.",
-      "next_gate": "Reconcile original manufacturing membership/outline and distinguish duplicate ELF from separate BIN; inspect exact isolated shared-delay and callback behavior before digital/analog qualification.",
+      "observed": "Pinned CC0 original Rev1 DipTrace schematic and board, BOM, XY, Gerber and selected STM32 firmware with 43 exact Git and SHA-256 source identities. BOM STM32G431KBU3, Cube target STM32G431KBUx. Native graph/convert HTTP 415; no native numbered pin/net or complete source-to-binary proof. BOM/XY52/52; original outer ROOM ZIP internal plate_REV1 label discrepancy retained. Duplicate archived ELF byte-identical; separate BIN differs in17,130 overlapping bytes. 194 archived listing rows match. Isolated archived allpass424/424 fused cases including four guarded no-write refusals; source nonfused423/423, 417/423 match archive (six last-bit differences). Nominal timer clocks differ from authored sample rate constants; all 2,048 original table entries match archive, including three implicit zeros. Archived isolated control/coefficients324/324; 96 legal ADC1 mux callbacks retained four-state array bounds and synthetic GPIO writes. No actual ADC, hardware continuity, complete signal chain or physical fidelity claim.",
+      "next_gate": "Replay exact archived signal chain, retain independent source and ELF differences; secure complete native numbered-pin export, analog device models, measured electrical behavior and whole-circuit qualification.",
       "reuse": "Original author CC0 project references and hashes; third-party STM32 dependencies retain separate rights.",
       "repo_evidence": [
         "docs/evidence/super-room-r1.md",
@@ -3614,7 +3626,13 @@
         "database/source-revision-audits/super-room-manufacturing-819.json",
         "database/source-revision-audits/super-room-archive-820.json",
         "database/source-revision-audits/super-room-arm-allpass-821.json",
-        "database/source-revision-audits/super-room-arm-allpass-821.json.gz"
+        "database/source-revision-audits/super-room-arm-allpass-821.json.gz",
+        "database/source-revision-audits/super-room-source-allpass-822.json",
+        "database/source-revision-audits/super-room-source-allpass-822.json.gz",
+        "database/source-revision-audits/super-room-clock-823.json",
+        "database/source-revision-audits/super-room-elf-tables-824.json",
+        "database/source-revision-audits/super-room-arm-controls-825.json",
+        "database/source-revision-audits/super-room-arm-mux-826.json"
       ]
     }
   ]
