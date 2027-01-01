@@ -79,3 +79,22 @@ difference between the 0.1 µF schematic and 0.01 µF prose/BOM
 branches. This does not choose the fitted capacitance or
 qualify a ±15 V build. Physical capacitor ESR, supply impedance,
 actual load and package coupling remain outside this bench.
+
+CP763: complete visual population review of the original page-3
+schematic against independently extracted page-5 BOM text.
+The visible inventory contains 22 resistors, 14 directionally
+oriented diodes, 13 capacitors, four pots, four BJTs and one
+TL071. All seven diode branches in each column, all four
+cross-capacitor taps, the pot ties, electrolytic polarities,
+logical BJT E/B/C, all eight op-amp pins (three explicitly open:
+1, 5, 8) and the ten numbered Eurorack contacts are recorded.
+This covers 140 logical terminal incidences for the reviewed
+Eurorack variant including those open pins. Separate BOM vs
+schematic bypass values remain unresolved. Negative tests
+detect omission, reversed diode, swapped PNP E/C, reversed
+negative-rail bulk capacitor and an invented connection to
+the open op-amp pin. Trim contact numbering, actual TO-92
+numbered pin assignment, external jack numbering and remaining
+MOTM contact numbering are unknown. This is source-bound visual
+review, not proof of native PCB reference designators, netlist,
+ground fill, continuity or complete DSP/hardware fidelity.
