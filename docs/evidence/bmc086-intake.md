@@ -160,3 +160,16 @@ ramps and holds, not a physical or musical demonstration.
 Actual diode saturation, native TL074 dynamics, real loop
 stability and all 50 excluded graph bias conditions remain
 unqualified.
+
+CP782: original generic six-state fixed-profile FOH update
+generated into Vult, compiled and executed in both JavaScript
+and native C++ hosts. Nine explicitly bounded resistance/
+resonance profiles, all using the CP781 engineering stimulus
+at 192 kHz, give 294,912 scalar comparisons per host.
+Maximum JS deviation is 1.842e-11 V and native binary32
+1.234 µV under the same 20 µV comparison guard. JS split/
+repeat and fresh native process repeats are exact; the native
+runner rejects an out-of-range sample. Fixed coefficients
+are not arbitrary real-time knob interpolation, an actual
+plugin ABI or device callback qualification. No source music,
+physical diode or whole-module equivalence is implied.
