@@ -3035,7 +3035,7 @@
         }
       ],
       "application": "Four-pole voltage-controlled diode high-pass filter with positive resonance feedback.",
-      "observed": "Original p2 shows 32 diodes in four eight-diode columns, four 0.047 µF series capacitors, four unity buffers, 470 kΩ input and resonance paths with 100 kΩ/100 pF feedback, final 10 µF-coupled inverter and two TL074 packages. Project page claims ±15 V compatible but BOM note says untested with optional 120 kΩ/150 kΩ FREQ-wiper resistors. Prose says two CV inputs yet single CVIN wirepad and three-jack BOM; prose says entry AC coupled yet no entry coupling capacitor before first amplifier. Graph/convert 422; p2 review needs_review. Native package-unit and fitted variant, actual diode control and resonance unqualified. Conditional direct-entry DC12/12 and input/return AC384/384 (1 V DC gives −0.2128 V before first series capacitor). Loaded cutoff variants72/72; no undocumented second CV. Forward graph22/22 supported,15 nonforward/11 below/24 above refused. Four ideal buffered stage AC352/352 and closed linearized resonance704/704, all50 prior bias refusals retained. Actual loop stability and full hardware remain unqualified.",
+      "observed": "Original p2 shows 32 diodes in four eight-diode columns, four 0.047 µF series capacitors, four unity buffers, 470 kΩ input and resonance paths with 100 kΩ/100 pF feedback, final 10 µF-coupled inverter and two TL074 packages. Project page claims ±15 V compatible but BOM note says untested with optional 120 kΩ/150 kΩ FREQ-wiper resistors. Prose says two CV inputs yet single CVIN wirepad and three-jack BOM; prose says entry AC coupled yet no entry coupling capacitor before first amplifier. Graph/convert 422; p2 review needs_review. Native package-unit and fitted variant, actual diode control and resonance unqualified. Conditional direct-entry DC12/12 and input/return AC384/384 (1 V DC gives −0.2128 V before first series capacitor). Loaded cutoff variants72/72; no undocumented second CV. Forward graph22/22 supported,15 nonforward/11 below/24 above refused. Four ideal buffered stage AC352/352 and closed linearized resonance704/704, all50 prior bias refusals retained. Actual loop stability and full hardware remain unqualified. Visual BOM reconciliation: 13R,12 capacitors,32 diodes,3 pots,2 TL074 packages,161 logical terminal incidences; actual IC unit membership and native header numbers unknown. Conditional ideal loop pole check66/88 raw comparisons;22 repeated-root refusals retained and22/22 separate factored checks. Offline PWL9/9; generic fixed Vult JS/native294,912 comparisons per host and new independent ngspice holdout192,000 per host, all5 new profiles pass; no physical nonlinear or plugin ABI claim.",
       "next_gate": "Verify visible population and conditional input sum, cutoff, stage and closed-loop boundaries; preserve CV input, entry coupling and rail-variant ambiguities, native pin and physical blockers.",
       "reuse": "Original author links and hashes only; no source artwork or demo audio redistributed.",
       "repo_evidence": [
@@ -3047,7 +3047,12 @@
         "database/source-revision-audits/bmc086-linearized-stages-776.json",
         "database/source-revision-audits/bmc086-linearized-stages-776.json.gz",
         "database/source-revision-audits/bmc086-closed-linear-loop-777.json",
-        "database/source-revision-audits/bmc086-closed-linear-loop-777.json.gz"
+        "database/source-revision-audits/bmc086-closed-linear-loop-777.json.gz",
+        "database/source-revision-audits/bmc086-visible-connectivity-779.json",
+        "database/source-revision-audits/bmc086-linear-loop-poles-780.json",
+        "database/source-revision-audits/bmc086-linear-loop-transient-781.json",
+        "database/source-revision-audits/ideal-hp-loop-runtime-782.json",
+        "database/source-revision-audits/ideal-hp-loop-holdout-783.json"
       ]
     }
   ]
