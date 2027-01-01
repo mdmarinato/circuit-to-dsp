@@ -58,3 +58,17 @@ new write position and stored sample. Maximum 61
 instructions observed under the bounded function
 execution. This is an isolated allpass operation, not
 a complete reverb, boot or physical analog claim.
+
+CP822: the unmodified original ROOM shared-allpass C
+source is compiled in an isolated HAL-free host using
+the exact declared 32 kHz scale. All 423 supported or
+positive guarded cases match the independent non-fused
+reference; 417/423 match the actual archived fused
+function exactly. Six last-bit output differences
+remain (maximum 0.0001220703125 sample counts), while
+integer stored values and write positions agree in
+all 423. The negative-fraction source case is not run
+because the C source performs a conversion before
+checking the guard; the prior archived no-write
+refusal is retained separately. No physical effect
+or whole reverb equivalence is claimed.
