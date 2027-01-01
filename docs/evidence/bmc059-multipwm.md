@@ -55,3 +55,20 @@ ladder endpoints at the amplifier outputs; comparator
 inputs are imposed unloaded. Physical input loading,
 threshold ambiguity, package identity and actual switching
 remain unqualified.
+
+## All imposed comparator output words (CP952)
+
+[Receipt](../../database/source-revision-audits/bmc059-mix-states-952.json)
+and [replay](../../scripts/check_bmc059_mix_states.py)
+preserve 3MX, 5MX and 8MX group membership and their
+200 kΩ, 470 kΩ and 750 kΩ input resistors respectively.
+Both author-specified output feedback cases (47 kΩ
+with nominal ±12 V, 62 kΩ at ±15 V) are tested with
+distinct output loads and imposed ±10 V or ±12 V
+comparator outputs. All 128 possible binary drive words
+per case give 256/256 finite ideal DC comparisons at
+100 nV, maximum 2.67e-15 V. The drives are imposed;
+not every word is physically reachable with a single
+input and monotone threshold ladder. TL074 saturation,
+signal dynamics and load-dependent output remain
+unqualified.
