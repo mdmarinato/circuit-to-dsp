@@ -97,3 +97,17 @@ against separate ideal equations. The joined deck guards unique
 component labels and the wet route in both switch positions.
 Actual supply, fitted opamp behavior, native graph and complete
 physical/DSP qualification remain distinct and unqualified.
+
+## Conditional core transient (CP865)
+
+[Receipt](../../database/source-revision-audits/bmc032-core-transient-865.json)
+and [replay](../../scripts/check_bmc032_core_transient.py) integrate the
+independent two-state ideal equations with an augmented
+first-order-hold matrix exponential and compare actual ngspice
+transients for three forced gang pairs, three resonance settings
+and synthetic pulse/multitone inputs at 192 kHz. All 18 traces of
+8,192 frames pass (147,456 four-node frames; max 1.36 µV under
+20 µV guard); forcing the wrong integrator resistance changes
+the mutation by 0.138 V. These are scoped ideal core transients,
+not actual parts, analog loop stability, hardware or a compiled
+plugin qualification.
