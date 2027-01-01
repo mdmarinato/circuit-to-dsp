@@ -78,3 +78,44 @@ def corners(fraction):
             "worst_ohm": values[worst].tolist(),
             "max_endpoint_INL_lsb": float(abs(63*output/output[:, -1:] - np.arange(64)).max()),
             "max_endpoint_DNL_lsb": float(abs(63*steps/output[:, -1:] - 1).max())}
+
+
+def spice_bank(resistors=NOMINAL, drive=(0., 0.), rail=5., stage=None):
+    """One isolated .op deck with 64 disconnected copies, sharing only ground."""
+    from scripts.check_bmc054_level_dc import spice
+    from scripts.check_super_vcas_slider_cv import segment
+    lines = ["BMC077 64 static words"]
+    probes = []
+    for code in range(64):
+        tag = f"c{code}_"
+        for i, bit in enumerate(bits(code)):
+            node = f"{tag}n{i}"
+            src = f"{tag}b{i}"
+            lines.append(f"V{src} {src} 0 {rail*bit:.17g}")
+            lines.append(f"R{src} {src} {node} {resistors[i]+drive[bit]:.17g}")
+            if i:
+                lines.append(f"R{node} {tag}n{i-1} {node} {resistors[5+i]:.17g}")
+        lines.append(f"R{tag}t {tag}n5 0 {resistors[-1]:.17g}")
+        if stage is None:
+            probes.append(tag+"n0")
+        else:
+            trim, load = stage
+            lines.extend([f"G{tag}a 0 {tag}int {tag}n0 {tag}neg 1",
+                          f"R{tag}a {tag}int 0 1e9", f"E{tag}a {tag}amp 0 {tag}int 0 1",
+                          f"R{tag}g {tag}neg 0 100k", segment(tag+"trim", tag+"amp", tag+"neg", trim),
+                          f"R{tag}o {tag}amp {tag}out 1k"])
+            if load is not None:
+                lines.append(f"R{tag}l {tag}out 0 {load:.17g}")
+            probes.append(tag+"out")
+    return spice(lines+[".op", ".end"], tuple(probes))
+
+
+def verify_ladder(resistors=NOMINAL, drive=(0., 0.)):
+    from scripts.check_bmc077_ladder_codes import LIMIT
+    reference = [ladder(i, resistors, drive)[0] for i in range(64)]
+    actual = spice_bank(resistors, drive)
+    errors = [abs(a-b) for a, b in zip(reference, actual, strict=True)]
+    if not all(e <= LIMIT for e in errors):
+        raise ValueError("Ladder voltage disagreement")
+    return {"passed": len(actual), "limit_v": LIMIT, "peak_error_v": max(errors),
+            "carry_step_v": actual[32]-actual[31], "full_code_v": actual[-1]}

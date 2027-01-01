@@ -29,3 +29,8 @@ class Stress(TestCase):
             i, r = report["worst_start"], report["worst_ohm"]
             self.assertAlmostEqual(s.ladder(i+1, r)[0]-s.ladder(i, r)[0], report["min_step_v"], places=12)
         self.assertGreater(report["nonmonotonic"], 0)
+
+    def test_spice_confirms_reversal(self):
+        sample = s.verify_ladder(s.corners(.05)["worst_ohm"])
+        self.assertEqual(sample["passed"], 64)
+        self.assertLess(sample["carry_step_v"], -.175)
