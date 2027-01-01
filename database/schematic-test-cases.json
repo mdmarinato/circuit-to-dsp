@@ -4027,6 +4027,34 @@
         "database/source-revision-audits/bmc053-ota-candidates-936.json",
         "database/source-revision-audits/bmc053-rejection-trim-937.json"
       ]
+    },
+    {
+      "id": "bmc050-manual-voltage",
+      "source_id": "barton",
+      "title": "BMC050 Manual Voltage",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/manvolt/index.html",
+          "sha256": "c3a7191ba1b32b08def6b920baa24b587d8ae414ad7430ba78f57c61f3257fdf",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/manvolt/documentation.pdf",
+          "sha256": "f7dbd7dd9a703ef3498ec47f8b6377a88f75c3d50779bb1c424460af5b6e5d1d",
+          "selector": "Original 2017-06-11 p2 schematic, BOM and PCB"
+        }
+      ],
+      "application": "Manual CV source, sample/track and slew, gate and trigger; D/S/G/T outputs.",
+      "observed": "Drawing CD4066 sample tap before 1 kΩ D resistor, prose after it. Actual PCB tap unresolved; six unused switch contacts unshown. Image PDF graph/convert HTTP 422. No exact switch timing, physical contacts or complete DSP qualification.",
+      "next_gate": "Inventory visible roles and both tap hypotheses, compare bounded conditional DC and transient routes without inventing switch or board connectivity.",
+      "reuse": "Original source links/hashes only; no source artwork redistribution or sound samples.",
+      "repo_evidence": [
+        "docs/evidence/bmc050-manual-voltage.md",
+        "database/source-revision-audits/bmc050-intake-939.json"
+      ]
     }
   ]
 }
