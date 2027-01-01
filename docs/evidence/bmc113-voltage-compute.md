@@ -116,3 +116,17 @@ The drawn half-magnitude ABS_DIF remains, with no unity
 correction applied. Earlier rail and exact-transition refusals,
 selector limitations and actual device loads remain distinct.
 [Receipt](../../database/source-revision-audits/bmc113-joined-arithmetic-1027.json).
+
+### CP1029 — conditional generic selector with both branches
+
+A distinct static diagnostic includes both selector amplifiers,
+explicitly bounded memoryless at the nominal ±12 V rail, and
+the repository's generic silicon Shockley junction (not a
+fitted 1N4148). Independent scalar KCL matches 60/66
+ngspice cases within 20 µV (worst 0.182 µV); six exact
+DC points were missing in ngspice and are retained as
+numerical refusals. Thirty cases include equal inputs, not
+a single-winner tie assumption. Original reverse-current
+and transition refusals remain. No actual TL074 saturation,
+headroom, diode charge or physical timing is implied.
+[Receipt](../../database/source-revision-audits/bmc113-generic-selector-1029.json).
