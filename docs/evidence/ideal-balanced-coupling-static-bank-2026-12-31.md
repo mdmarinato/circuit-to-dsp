@@ -1,0 +1,11 @@
+# Static matched ideal differential bank (CP680)
+
+The four hypothetical 600, 2,000, 10,000 and 100,000 ohm differential loads
+compile the exact generic FOH sources in CP677. The builder refuses any mutated
+CP677 or CP679 receipt and checks source identity, qualification scope and
+complete route export before writing static JS. CP679 independently exercised
+the multitone holdout only for 2,000 and 100,000 ohm; the bank exposes that
+distinction. Actual Node factory tests confirm independent initialization,
+finite antiphase results and deterministic reproduction. This does not
+qualify the complete BMC047, real fitted capacitance, TL074, phantom power,
+hardware, plugin, or physical fidelity. This is not yet a UI or live input.
