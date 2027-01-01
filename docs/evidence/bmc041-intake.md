@@ -55,3 +55,18 @@ the original 114.283 nV mismatch still exceeds the unchanged
 100 nV guard. All 22 prior rail refusals remain. The result
 does not establish the cause inside the simulator or justify
 altering the qualification threshold.
+
+CP791: original visual component population independently
+reconciled against BOM: 32 resistors (26 × 100 kΩ, four
+1 kΩ, two 10 Ω), eight capacitors, two pots and three
+op-amp packages. All eight TL074 repeated signal-unit
+groups, both TL074 power-pin pairs, all eight TL072
+pin roles, the four independent output paths, both pot
+pin groups and ten numbered X1 power contacts account
+for 132 logical terminal incidences in the Eurorack
+variant. The native membership of repeated TL074 units
+and off-panel jack/MOTM pin numbers are not inferred.
+Omitted component, wrong spread-sum node, swapped
+differential input and reversed bulk polarity mutations
+are rejected. Actual native PCB continuity and physical
+fidelity remain unqualified.
