@@ -157,3 +157,13 @@ repeat within each archived run was verified. The
 source-versus-archive delay-coefficient divergence and
 fused arithmetic are retained as independent constraints.
 No physical ADC/DAC or whole module fidelity is claimed.
+
+CP810: an independent archived operation-order reference
+uses the actual ELF literal pool, fused binary32
+operation boundaries and the archived 0.01 delay control
+coefficient. All 518,400 observations exactly match
+the four isolated archived ELF profiles, preserving the
+original wrap condition and actual table zeros. This
+does not erase the earlier 208,621 source-versus-ELF
+refusals or ten mathematical-cyclic refusals, and it
+does not model the fitted analog signal chain.
