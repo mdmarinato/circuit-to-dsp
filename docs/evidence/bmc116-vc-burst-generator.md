@@ -139,3 +139,16 @@ wiring list verbatim; +5/GND artwork correspond to
 +5V/GD wording. This corroborates intended roles,
 not native continuity or the installed quad identity.
 [Receipt](../../database/source-revision-audits/bmc116-board-roles-1089.json).
+
+### CP1090 — distinct TI TL064 and TL074 candidates
+
+The pinned [TI TL06xx](https://www.ti.com/lit/ds/symlink/tl062.pdf)
+and [TL07xx](https://www.ti.com/lit/ds/symlink/tl072.pdf)
+documents agree on all fourteen quad roles, but specify
+200 µA versus 1.4 mA typical per amplifier at the same
+±15 V, no-load, 25 °C condition. Four sections alone
+would imply 8 mV versus 56 mV across an ideal 10 Ω rail
+feed. The artwork TL064P and BOM TL074 are not proof of
+a fitted vendor/grade. No extrapolation to the ±12 V
+circuit or the comparator timing/recovery is made.
+[Receipt](../../database/source-revision-audits/bmc116-quad-candidates-1090.json).
