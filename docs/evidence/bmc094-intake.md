@@ -49,3 +49,19 @@ and internal ground reference. No shunt is silently added to the source:
 all side loads are hypothetical receiver loads. Pure differential-only
 DC return, actual capacitor ESR/leakage, connector mapping, phantom
 tolerance and full installed channel remain unqualified.
+
+CP712: the official [TI TL084 product page](https://www.ti.com/product/TL084)
+links the actual TL084/TL084A/TL084B PSpice archive
+[SLOJ071](https://www.ti.com/lit/zip/SLOJ071), one member TL084.301, and
+[TL08xx datasheet](https://www.ti.com/lit/ds/symlink/tl084.pdf).
+The exact ZIP, member and datasheet hashes are recorded without
+redistributing those files. Datasheet p7 Table 4-5 confirms the visible
+buffer and inverter pin roles; it does not supply the original missing
+eight-channel native netlist. The 1989 family model is nominal ±15 V
+and has single-section five-port ordering. Removing only the verified
+terminal DOS EOF marker for transport, the original model fails a
+1 kHz follower probe in the current local ngspice engine: POLY model
+definition unavailable, circuit not parsed, output vector absent even
+though API calls return zero. This is an engine-specific refusal, not
+evidence that the vendor model or hardware is invalid. No silently
+substituted TL074, TL084H or other grade.
