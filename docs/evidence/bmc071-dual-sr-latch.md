@@ -15,3 +15,7 @@ Both source ceramic populations (0.01 and 0.1 µF) are evaluated on all four 100
 ## Settled Boolean state diagnostic
 
 The two original cross-coupled NOR pairs are represented as possible settled state sets, not single invented initial states. Idle preserves a known state or the unknown stable possibilities; simultaneous active Set and Reset gives both outputs low (forbidden), and simultaneous release retains both complementary stable possibilities until an unambiguous Set/Reset arrives. The independently enumerated NOR fixed-point oracle matches 73,728 single-latch decisions across three initial masks and 524,288 dual-latch decisions across 65,536 four-step sequences. This is a settled Boolean diagnostic, not a model of finite gate delay, metastability, real power-up or simultaneous release ordering. See `database/source-revision-audits/bmc071-latch-states-1132.json`.
+
+## Compiled settled-state diagnostic
+
+A standalone C++ implementation independently enumerates the NOR fixed points and compares the full byte traces against the Python possible-state receipts. All four trace groups and 598,016 decisions are byte-identical, including known, unknown and forbidden masks. This is a compiled bounded-state diagnostic of the source Boolean feedback roles only; it does not simulate actual CD4001 propagation, initial state or release races and is not Vult, plugin or whole-circuit certification. See `database/source-revision-audits/bmc071-compiled-latch-1133.json`.
