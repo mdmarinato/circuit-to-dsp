@@ -83,3 +83,15 @@ The full 1,440-row receipt is retained losslessly as deterministic gzip,
 with hash and row count in the compact JSON summary, to avoid oversized
 connector transfers. The checker emits the original JSON bytes; compare
 them against the uncompressed SHA-256 in the summary.
+
+CP714: actual PWL positive/negative step sequence through the original
+parallel capacitors and 100 Ω legs, with four differential loads and
+three explicit receiver-side ground shunt pairs. An independent two-state
+first-order-hold solution using the load conductance and modal time
+constants checks 19,200 frames at 48 kHz (two leg observables) per case.
+All 12 cases pass; worst error 2.482 nV, wrong series capacitor error
+0.1261 V. Asymmetric receiver generates conditional common-mode peak
+24.24 mV, unlike matched loads. Pure differential-only DC conductance
+matrix is rank 1; no absolute output reference is inferred or silently
+added. Original actual capacitor/driver/device/package and whole-module
+behavior remain unqualified.
