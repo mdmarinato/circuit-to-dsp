@@ -4315,12 +4315,26 @@
         }
       ],
       "application": "Two voltage-controlled distortion channels using emitter-coupled transistor pairs and opposing LED clipping.",
-      "observed": "Two drawn 2N3904 emitter pairs (four transistors) are omitted from the BOM. Output noninverting stage literal ideal gain 3.2 from 220 kΩ / 100 kΩ vs prose 2.2. Original mixed image PDF graph/convert HTTP 422; actual fitted transistor/LED identity, balance trim and clipping behavior remain unqualified.",
-      "next_gate": "Audit all visible roles; verify each passive and finite-gain block from the drawing, then candidate device and trim behavior without repairing the original discrepancies.",
+      "observed": "Original four drawn 2N3904 omitted BOM and literal final gain 3.2 vs prose 2.2. 173 visible incidences; 267 gain/control/differential/clipping cases numerically pass, with 2 rail and 6 exact transition refusals, 30 forced outputs above nominal 5 V. Input base load 75/75, trim 70/70 with six no-unique/outside-track cases, tail 72/72 of 450 conditional budgets. 81 positive in-rail tail budgets below candidate minimum gain-test collector current. Authored static NPN DC/AC 72/72 each; original nonlinear transient 4/6 (two refusals), separate linearized replay 6/6; compiled JS/native 49,152 perturbation scalars per host. Original graph/convert HTTP 422. Actual fitted device, LED, balance trim and physical entire circuit remain unresolved.",
+      "next_gate": "Resolve omitted transistor BOM and source gain discrepancy, verify original fitted 2N3904/LED and amplifier models, calibrated balance, dynamic and physical captures. Preserve the two original nonlinear transient refusals and all source/rail/transition conditions; no complete export.",
       "reuse": "Original links and hashes only; no source art or audio redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc109-vc-distortion.md",
-        "database/source-revision-audits/bmc109-intake-1003.json"
+        "database/source-revision-audits/bmc109-intake-1003.json",
+        "database/source-revision-audits/bmc109-base-loading-1009.json",
+        "database/source-revision-audits/bmc109-candidate-bjt-1012.json",
+        "database/source-revision-audits/bmc109-differential-ac-1007.json",
+        "database/source-revision-audits/bmc109-forced-clipping-1008.json",
+        "database/source-revision-audits/bmc109-generic-pair-ac-1014.json",
+        "database/source-revision-audits/bmc109-generic-pair-dc-1013.json",
+        "database/source-revision-audits/bmc109-generic-pair-pulse-1015.json",
+        "database/source-revision-audits/bmc109-linearized-pair-replay-1016.json",
+        "database/source-revision-audits/bmc109-linearized-vult-1017.json",
+        "database/source-revision-audits/bmc109-loaded-control-1006.json",
+        "database/source-revision-audits/bmc109-output-gain-1005.json",
+        "database/source-revision-audits/bmc109-tail-budget-1011.json",
+        "database/source-revision-audits/bmc109-trim-budget-1010.json",
+        "database/source-revision-audits/bmc109-visible-connectivity-1004.json"
       ]
     }
   ]

@@ -26,3 +26,7 @@ class BMC109IntakeTests(TestCase):
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc109-vc-distortion"',1)[1].split("</details>",1)[0]
         self.assertIn("2N3904",card);self.assertIn("3.2",card);self.assertIn("HTTP 422",card)
         self.assertNotIn('class="scoped-reference"',card)
+        for phrase in ("173 visible","267 gain","6 exact transition","81 positive","4/6","49,152"):
+            self.assertIn(phrase,card)
+        for cp in range(1003,1018):
+            self.assertTrue(any(s.endswith(f"-{cp}.json")for s in r["repo_evidence"]))
