@@ -185,3 +185,16 @@ bounds alone the comparator divider would be
 placement, transient regulation and rail voltage remain
 unqualified.
 [Receipt](../../database/source-revision-audits/bmc116-regulator-candidate-1093.json).
+
+### CP1094 — passive gate threshold under imposed supply
+
+The literal 100 kΩ/10 kΩ reference divider at 5 V
+produces 0.454545 V, rather than assuming prose 0.5 V
+exactly. The signal jack has a 100 kΩ bus pull-down.
+All 63 independent DC comparisons across three imposed
+regulator voltages, seven source levels and three
+source impedances pass. The ideal comparator decision
+changes with actual loaded input and reference;
+the original TL064/TL074 recovery and timing remain
+unqualified.
+[Receipt](../../database/source-revision-audits/bmc116-gate-threshold-1094.json).
