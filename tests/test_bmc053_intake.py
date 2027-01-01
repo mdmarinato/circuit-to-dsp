@@ -25,4 +25,11 @@ class BMC053IntakeTests(TestCase):
         self.assertEqual({a["sha256"]for a in r["assets"]if "bartonmusicalcircuits.com"in a["url"]},set(HASHES.values()))
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc053-four-quadrant-multiplier-panner"',1)[1].split("</details>",1)[0]
         self.assertIn("DIP",card);self.assertIn("SMT",card);self.assertIn("HTTP 422",card)
+        self.assertIn('215 incidences',card)
+        self.assertIn('AC216/216',card)
+        self.assertIn('power432/432',card)
+        self.assertIn('324 hypothetical',card)
+        self.assertIn('differential180/180',card)
+        self.assertEqual(len(r['repo_evidence']),10)
+        self.assertEqual(len(r['assets']),5)
         self.assertNotIn('class="scoped-reference"',card)

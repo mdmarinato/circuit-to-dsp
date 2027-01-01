@@ -3997,15 +3997,35 @@
           "url": "https://www.bartonmusicalcircuits.com/4qmp/documentation2.pdf",
           "sha256": "5498e9e989ef2c20588f74b43efb39aae41dd4d5db4396012a34b6c5baa16807",
           "selector": "Original revision 2 2022-02-26 SMT schematic/BOM, links earlier revision"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.ti.com/lit/ds/symlink/lm13700.pdf",
+          "sha256": "8b2239a8b97659008b7373e29cf4401cacc76c377b50a6d0c90ed52ecfc7acee",
+          "selector": "TI SNOSBW2F, 2015, p3; candidate pin functions only"
+        },
+        {
+          "format": "pdf",
+          "url": "https://media.digikey.com/pdf/Data%20Sheets/NJR%20PDFs/NJM13600%2C13700.pdf",
+          "sha256": "66e84e2b9293ea652b55fe1c1da6fe9b675760e7beac94329f4763a643246243",
+          "selector": "New Japan Radio, 2003-03-19, p1; distributor-hosted manufacturer document; candidate pin functions only"
         }
       ],
       "application": "Dual controlled VCA paths, panning outputs and balanced four-quadrant difference output.",
-      "observed": "Rev1 DIP 13700, 4.7 kΩ audio input feeds and 10 Ω shunts; rev2 SMT 13700 BOM with 100 kΩ feeds and 470 Ω shunts. Drawing symbol NJM13700N, actual manufacturer/orderable unknown. Both drawings show eight 0.01 µF bypass symbols vs six BOM. Input AC bypass pads, offset switching jack normalization to 5 V, separate +O/-O/4O; calibration trimmers. Both original image PDFs graph/convert HTTP 422. Actual OTA response, installed parts and PCB unqualified.",
-      "next_gate": "Inventory separate revision terminal roles and changed input networks; bound switch/attenuator, CV and output paths, verify exact OTA/candidate regulation and real board pin mapping rather than inventing a complete circuit.",
+      "observed": "Rev1 DIP 13700, 4.7 kΩ audio input feeds and 10 Ω shunts; rev2 SMT 13700 BOM with 100 kΩ feeds and 470 Ω shunts. Drawing symbol NJM13700N, actual manufacturer/orderable unknown. Both drawings show eight 0.01 µF bypass symbols vs six BOM. Input AC bypass pads, offset switching jack normalization to 5 V, separate +O/-O/4O; calibration trimmers. Both original image PDFs graph/convert HTTP 422. Actual OTA response, installed parts and PCB unqualified. Rev2 visible inventory 215 incidences; 30/30 separate audio split, AC216/216 and DC24/24 bypass, CV54/54, output balance75/75, power432/432 (324 hypothetical BOM subset cases), 16/16 candidate OTA functions and 12 visible roles, differential180/180. All electrical checks are conditional; unshown buffer pins 7–10 and fitted bypass population unresolved.",
+      "next_gate": "Acquire authoritative installed OTA orderable, board numbered connectivity including hidden sections, actual PNP/diode/OTA response, bypass populations, calibration and physical measurements; no inferred complete graph or whole-circuit DSP.",
       "reuse": "Original source links/hashes only; no source artwork redistribution or author sound sample fetch.",
       "repo_evidence": [
         "docs/evidence/bmc053-four-quadrant-multiplier-panner.md",
-        "database/source-revision-audits/bmc053-intake-929.json"
+        "database/source-revision-audits/bmc053-intake-929.json",
+        "database/source-revision-audits/bmc053-visible-connectivity-930.json",
+        "database/source-revision-audits/bmc053-audio-input-revisions-931.json",
+        "database/source-revision-audits/bmc053-input-switches-932.json",
+        "database/source-revision-audits/bmc053-cv-summing-933.json",
+        "database/source-revision-audits/bmc053-output-balance-934.json",
+        "database/source-revision-audits/bmc053-power-rc-935.json",
+        "database/source-revision-audits/bmc053-ota-candidates-936.json",
+        "database/source-revision-audits/bmc053-rejection-trim-937.json"
       ]
     }
   ]
