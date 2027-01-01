@@ -137,3 +137,16 @@ The collector drives and diode resistances are imposed;
 the return feedback path stays open, so actual bias,
 nonlinear behavior and stability remain unqualified.
 [Receipt](../../database/source-revision-audits/bmc115-joined-readout-1072.json).
+
+### CP1074 — source diode columns with bounded candidate graph
+
+The two seven-diode columns use the previously pinned
+family-typical 1N4148 forward graph, independently of the
+actual fitted diodes. The BMC115 deck retains its own
+four 10 nF cross-capacitors. A new set of imposed signed
+collector current pairs has 36/81 cases inside the graph
+domain; all 36 pass both voltage and current comparisons.
+The remaining 45 are refused rather than extrapolated.
+This does not qualify the actual BJT bias states, reverse
+current or diode capacitance.
+[Receipt](../../database/source-revision-audits/bmc115-diode-columns-1074.json).
