@@ -11,3 +11,7 @@ All 96 rows of the six explicitly documented logic populations are extracted fro
 ## Compiled three-output logic diagnostic
 
 A standalone C++ implementation composes the two original intermediate gates and master gate and enumerates possible joint output tuples when any external logic input is unknown. All 486/486 cases (six populations × 81 ternary input combinations) match the independent oracle derived from the 96 original author table rows. All six trace hashes match; 310 cases retain more than one possible joint output tuple rather than coercing unknown inputs or independently inventing impossible master-output combinations. This is Boolean compilation only, not Vult/plugin, analog threshold or physical chip verification. See `database/source-revision-audits/bmc072-compiled-logic-1143.json`.
+
+## Visible original pin and component roles
+
+The source drawing reconciles 21 fixed resistors, two drawn 0.01 µF ceramic and two 10 µF capacitors, four 1N4148 and three LED directions, seven W/T/S jack functions and all 14 numbered roles each of LM339N and 4081N. All four comparators are used; 4081 pins 12 and 13 are grounded, pin 11 visibly has an unwired output stub. The positive input rail alone feeds the 7805L drawing label (BOM 7805 TO-92), and both logic/comparator supplies are +5 V and ground. Header pins 1/2 share a visibly unterminated group, not proven native no-connects; omitted artwork ground connections and fitted alternative chip pinout remain unqualified. See `database/source-revision-audits/bmc072-visible-roles-1144.json`.
