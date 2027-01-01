@@ -38,3 +38,17 @@ amplifier. Actual ngspice matches the independent complex KCL oracle
 for 120/120 cases, worst 4.000 µV/V. Omitting the AC capacitor changes
 the 5 Hz response by 0.954 V/V. Actual TL074 loading, diode behavior,
 native contact/routing and full module remain unqualified.
+
+CP725: each precision half-wave orientation is tested in its forced
+active and bypass states. The feedback resistor senses the rectified
+node, not the raw op-amp output. Only imposed voltage values from the
+previously pinned typical 1N4148 family graph at 10 and 50 µA are used
+to exercise the topology; those currents are not assumed to be actual
+branch currents. Actual ngspice with explicit finite-gain ideal amplifier,
+two source resistances, two loads and signed nonzero inputs agrees
+with the independent conditional branch equations in 96/96 cases
+(worst 10.94 µV). Sixteen zero-input branch choices are explicitly
+refused rather than claiming exact zero or physical switching. Moving
+feedback before the output diode changes the observed output by 0.352 V
+for either direction. Actual diode I–V, crossover, saturation, board
+polarity and physical qualification remain unknown.
