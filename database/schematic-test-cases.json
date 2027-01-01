@@ -4515,12 +4515,22 @@
         }
       ],
       "application": "PIC12F683 burst generator with count/time and random modes, 50% duty-cycle author description.",
-      "observed": "Source describes 2.5–25 Hz, counts 1–16 and 65 ms–1 s. No original firmware linked in the provided source; timing, RNG and control sampling unverified. Gate comparator prose ~11 V to ~5 V conflicts with drawn 220 kΩ/100 kΩ divider (3.4375 V before diode drop under forced 11 V). Raster graph/convert HTTP 422. Full-page schematic review also requests a crop (HTTP 422).",
-      "next_gate": "Audit analog control, clamp and comparator nodes and PIC candidate input specifications. Obtain exact original firmware before any assertion of digital equivalence.",
+      "observed": "Source describes 2.5–25 Hz, counts 1–16 and 65 ms–1 s. No original firmware linked in the provided source; timing, RNG and control sampling unverified. Gate comparator prose ~11 V to ~5 V conflicts with drawn 220 kΩ/100 kΩ divider (3.4375 V before diode drop under forced 11 V). Raster graph/convert HTTP 422. Full-page schematic review also requests a crop (HTTP 422). Visible roles: all eight PIC pins and fourteen quad pins; artwork TL064P versus BOM TL074, no fitted inference. Candidate GP3 GPIO high threshold 2 V versus MCLR 4 V at 5 V; under forced 11 V gate divider candidate 3.229–3.367 V, 48/48 bounded cases and 12 graph refusals. Raw CV 120/120; generic ADC clamp 54/54 with 24 absolute-voltage boundary refusals; dynamic RC 8/8; toggles 72/72; output loads 30/30. Exact ADC sampling, firmware, fitted device and physical contacts remain blocked.",
+      "next_gate": "Obtain the exact original PIC program and configuration, fitted TL064/TL074/diode identity and regulator evidence. Candidate threshold and clamp boundary checks do not establish actual ADC acquisition, random behavior or timing.",
       "reuse": "Source links/hashes only; no author art or audio redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc116-vc-burst-generator.md",
-        "database/source-revision-audits/bmc116-intake-1080.json"
+        "database/source-revision-audits/bmc116-intake-1080.json",
+        "database/source-revision-audits/bmc116-visible-roles-1081.json",
+        "database/source-revision-audits/bmc116-pic-candidate-1082.json",
+        "database/source-revision-audits/bmc116-gate-divider-1083.json",
+        "database/source-revision-audits/bmc116-cv-control-1084.json",
+        "database/source-revision-audits/bmc116-adc-clamps-1085.json",
+        "database/source-revision-audits/bmc116-adc-transient-1086.json",
+        "database/source-revision-audits/bmc116-toggle-inputs-1087.json",
+        "database/source-revision-audits/bmc116-output-load-1088.json",
+        "database/source-revision-audits/bmc116-board-roles-1089.json",
+        "database/source-revision-audits/bmc116-quad-candidates-1090.json"
       ]
     }
   ]
