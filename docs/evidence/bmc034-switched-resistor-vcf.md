@@ -45,3 +45,20 @@ power contacts are visible; the other filter is not
 duplicated or assigned by assumption. The first PCB
 ground-jumper population and external connector
 numbered assignments remain unresolved.
+
+## Revision-specific frequency control paths (CP961)
+
+[Receipt](../../database/source-revision-audits/bmc034-frequency-controls-961.json)
+and [replay](../../scripts/check_bmc034_frequency_controls.py)
+retain version 1's 4.7 kΩ negative track-end feed and
+100 kΩ frequency wiper feed, versus version 1.1's
+direct negative end and 180 kΩ frequency feed. The
+common 100 kΩ FMOD feed and feedback are unchanged.
+Five independent electrical fraction profiles, four
+signed CV voltages and two forced rail magnitudes give
+80/80 finite ideal DC comparisons, maximum 7.11e-15 V.
+Four ideal requested thresholds are at or beyond the
+forced supply magnitude; these are necessary physical
+headroom refusals, not successful LF347 states. The
+electrical fractions do not certify actual A/B tapers
+or the physical control response.
