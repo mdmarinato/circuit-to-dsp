@@ -32,3 +32,18 @@ The original BOM contains two 10 Ω resistors, four 0.1 µF and two
 wiring is not reconstructed. The numbered power and actual jack
 contacts remain unqualified. A missing component and an invented
 gain-pot contact are refused by the source review guard.
+
+## Conditional preamp AC and gain switch (CP851)
+
+[Receipt](../../database/source-revision-audits/bmc030-preamp-ac-851.json)
+and [replay](../../scripts/check_bmc030_preamp_ac.py) evaluate the
+drawn resistor version of the 470 kΩ input element separately from
+the original wording discrepancy. The 0.1 µF coupling stages,
+gain switch, gain rheostat, audio buffer and output load are
+included. Two switch states, five electrical fractions, three
+source resistances, two loads and eight frequencies yield 480/480
+finite-gain small-signal comparisons at 1 µV/V (maximum 0.307 nV/V).
+Leaving the drawn bypass open when commanded closed produces
+8.15 V/V error. This is normalized conditional small-signal
+analysis, not a claim that high gain can swing a one-volt physical
+input within the supply rails or that the mechanical taper is known.
