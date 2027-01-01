@@ -105,3 +105,16 @@ zero. Removing that branch yields 1.86 V error. The forced
 diode drops and PIC input load are not fitted device models;
 the author's nominal 0–5 V description cannot certify actual
 PIC input limits or regulator behavior from these tests.
+
+## Conditional LED and output current budget (CP876)
+
+[Receipt](../../database/source-revision-audits/bmc042-led-load-876.json)
+and [replay](../../scripts/check_bmc042_led_load.py) retain the
+visible separate 1 kΩ LED and output resistors with an imposed
+buffer voltage, a hypothetical LED drop and external load.
+Five levels, three drops and three loads yield 45/45 comparisons
+to the current-budget equations. Maximum combined demanded
+current is 6 mA in these probes; the incorrect 100 Ω LED series
+mutation gives a 27 mA current error. The LED drop is not an
+identified fitted model and this is not TL072 output-current
+compliance or any physical headroom qualification.
