@@ -60,3 +60,18 @@ error is at most 82.4 nV. The amplitude guard rejects unsupported
 host inputs. This is a six-output conditional ideal test, not
 actual TL072 behavior, plugin ABI, jack continuity or physical
 fidelity.
+
+## Translated TL072 family candidate AC (CP883)
+
+[Receipt](../../database/source-revision-audits/bmc066-candidate-ac-883.json)
+and [replay](../../scripts/check_bmc066_candidate_ac.py) reuse the
+previously pinned [TI TL072 model archive](https://www.ti.com/lit/zip/SLOJ067)
+with the reviewed linear POLY translation, using two independent
+candidate sections and forced 12 V/15 V rails. Four input masks,
+three forced AC input vectors, two source/load sets and seven
+frequencies yield 336/336 all-node responses and 3,360/3,360
+individual checks against the separate finite ideal reference,
+including 1,960/1,960 null observations. Original model's native
+POLY support remains unqualified and 12 V is an extrapolation
+diagnostic. Actual fitted opamp, supply network, jack mapping
+and physical circuit remain unqualified.
