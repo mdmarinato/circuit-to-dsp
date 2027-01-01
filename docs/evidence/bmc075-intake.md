@@ -109,3 +109,13 @@ otherwise isolated other capacitor observable. All 20 cases pass
 within 0.191 nV. This does not imply the original diode continues
 or ceases charging during transfer, actual comparator/switch phase
 timing, 12 V on-resistance, or physical fidelity.
+
+CP742: original gate threshold B100K pot supplied through the visible
+10 kΩ resistor. Actual ngspice checks all 54 combinations of nominal
+12 V and separately forced 11.4/12.6 V, six electrical fractions,
+and unloaded/1 MΩ/10 MΩ hypothetical comparator loading against
+independent DC equations. Nominal open-loaded wiper spans 0 to
+10.9091 V, not a presumed calibrated 0–10 V. The omitted rail-feed
+resistor mutant changes the threshold at the upper endpoint by
+1.091 V. Actual fitted taper, gate comparator high/low voltage,
+and native board behavior remain unverified.
