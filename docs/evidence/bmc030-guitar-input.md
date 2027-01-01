@@ -61,3 +61,17 @@ voltages match to below 100 nV/V. Shorting one capacitor produces
 0.328 V/V error. This does not establish the floating midpoint's
 actual DC bias, leakage, polarity stress or fitted amplifier and
 capacitance.
+
+## Square and gate DC threshold dividers (CP853)
+
+[Receipt](../../database/source-revision-audits/bmc030-thresholds-853.json)
+and [replay](../../scripts/check_bmc030_thresholds.py) compare the
+drawn 100 kΩ/1 kΩ square threshold divider and 100 kΩ-fed gate
+pot against independent loaded divider equations. Forced 12 V
+and 15 V supplies, seven gate electrical fractions and three
+explicit hypothetical comparator input loads yield 42/42
+operating points at 10 nV. The exact unloaded square threshold
+is rail/101 (118.812 mV or 148.515 mV), versus the author's
+approximate rail/100 wording. The unloaded gate endpoint is
+rail/2; actual comparator current, threshold offset, switching
+and physical rail voltages remain unqualified.
