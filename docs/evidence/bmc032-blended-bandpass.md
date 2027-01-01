@@ -127,3 +127,19 @@ and trace hashes identify these runs, not an asserted portable
 bit-identical coefficient generation across every platform.
 This is a fixed ideal core, not full circuit, a plugin callback
 or hardware qualification.
+
+## Compiled fixed joined signal path (CP867)
+
+[Receipt](../../database/source-revision-audits/bmc032-full-vult-867.json)
+and [replay](../../scripts/check_bmc032_full_vult.py) compile six
+fixed conditional profiles of the joined visible input buffer,
+two-state core, switch polarity, loaded blend and output. Both
+Vult-generated JavaScript and native C++ and the actual ngspice
+transient are compared against the independent ideal model
+on synthetic pulse or multitone inputs. All six profiles of
+8,192 frames pass the 20 µV guard (49,152 frames of four outputs
+per host). Maximum native-vs-SPICE error 1.37 µV and
+JS-vs-SPICE error 1.35 µV. Partition and repeated host checks
+remain scoped to this fixed conditional representation;
+there is no native complete graph, fitted-amplifier, plugin
+real-time or physical qualification.
