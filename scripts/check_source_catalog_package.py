@@ -15,7 +15,8 @@ REQUIRED=LOADED_BLEND_664_REQUIRED+("web/ideal-balanced-coupling.html","web/idea
         "web/ideal-balanced-coupling-kernels.js","web/ideal-balanced-coupling-runtime.js",
         "web/ideal-balanced-coupling-csv.js","scripts/build_ideal_balanced_coupling_kernels.py",
         "scripts/check_ideal_balanced_coupling_runtime.py","scripts/check_ideal_balanced_coupling_browser.cjs",
-        "web/ideal-balanced-coupling-source.zip","scripts/build_ideal_balanced_coupling_source.py")
+        "web/ideal-balanced-coupling-source.zip","scripts/build_ideal_balanced_coupling_source.py",
+        "scripts/run_ideal_balanced_coupling.py")
 def digest(x):return sha256(x).hexdigest()
 def check(package,version,root:Path=ROOT):
     name=f"circuit2dsp-{version}"

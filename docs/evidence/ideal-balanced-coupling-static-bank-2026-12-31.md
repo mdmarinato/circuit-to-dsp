@@ -60,3 +60,12 @@ receipts and manifest with byte counts and hashes. All four extracted
 sources compiled using Vult; receipt mutation refuses. The exact archive
 has a pinned download at both HTTP mounts, tamper refusal and required
 package membership. No manufacturer drawing or executable is distributed.
+
+CP687 adds local native CSV processing with the exact source-only bank,
+explicit fixed load/rate, whole-input validation before compilation and
+atomic no-replace output. Actual native C++ and static JS process the same
+19,200-frame engineering example for the four fixed loads, 153,600 compared
+scalar outputs per host, exact signed antiphase and worst JS/native
+difference 40.28 nV (2 kΩ). Invalid samples, rate, load and existing output
+are refused before compilation. This is digital numerical parity only,
+not a hardware, DAW or device qualification.

@@ -36,6 +36,9 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere}input[type=number]{width:7rem}bu
 </fieldset>
 <p id="balanced-output" role="status">Reading exact ideal reference…</p>
 <p><button id="balanced-output-csv" disabled>Download positive/negative CSV</button></p>
+<h2>Run locally from the complete repository package</h2>
+<p>Requires the Vult and C++ toolchain. The native runner takes the same one-column input and refuses existing output files.</p>
+<pre><code>python scripts/run_ideal_balanced_coupling.py --input input.csv --out output.csv --rate 48000 --load-ohm 600</code></pre>
 <noscript>No runtime or output is loaded without JavaScript.</noscript>
 <script src="ideal-balanced-coupling-kernels.js"></script>
 <script src="ideal-balanced-coupling-runtime.js"></script>

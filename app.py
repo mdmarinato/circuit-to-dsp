@@ -169,7 +169,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
             return
         scoped_assets = {
             "/ideal-balanced-coupling-source.zip": ("a4251f9b59acaeda7073b5971a323ff648dabf356fa5f965c36b3be9e96ba963", "application/zip", "ideal-balanced-coupling-source.zip"),
-            "/ideal-balanced-coupling.html": ("1bc20b27cb6bf9fc56b0f439663b48c52ea306eb9b65b1cb6ab8844d23a10b5d", "text/html; charset=utf-8", None),
+            "/ideal-balanced-coupling.html": ("11c91e570a1e849082155710aa39aef6990f73105bdfcc78f22a34b72af488bb", "text/html; charset=utf-8", None),
             "/ideal-balanced-coupling.js": ("f24c7680b000d10c30b4a16da8b5973e2ebf438dafd9c5badf976880e102a5f1", "text/javascript; charset=utf-8", None),
             "/ideal-balanced-coupling-kernels.js": ("da1f6fe50dffafd918fa1717a50fcd0b922e5ecc032b2244f01169ca58a56f4e", "text/javascript; charset=utf-8", None),
             "/ideal-balanced-coupling-runtime.js": ("876f36c810ee88550e383ee29646aa2f96057ce9b730dad1a5cdcba5578ae6be", "text/javascript; charset=utf-8", None),

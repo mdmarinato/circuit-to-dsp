@@ -54,6 +54,7 @@ class SourceCatalogPackageTests(TestCase):
                   "web/ideal-balanced-coupling-kernels.js","web/ideal-balanced-coupling-runtime.js",
                   "web/ideal-balanced-coupling-csv.js","scripts/build_ideal_balanced_coupling_kernels.py",
                   "scripts/check_ideal_balanced_coupling_runtime.py","scripts/check_ideal_balanced_coupling_browser.cjs",
-                  "web/ideal-balanced-coupling-source.zip","scripts/build_ideal_balanced_coupling_source.py"):
+                  "web/ideal-balanced-coupling-source.zip","scripts/build_ideal_balanced_coupling_source.py",
+                  "scripts/run_ideal_balanced_coupling.py"):
             self.assertIn(n,REQUIRED)
             self.assertTrue((ROOT/n).is_file())
