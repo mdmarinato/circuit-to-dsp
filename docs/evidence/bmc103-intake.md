@@ -33,3 +33,20 @@ test voltages, all eight internal input/clip observations and the original
 always-first mutation differs by over 10 mV. This exercise is not a nonlinear
 clipping model, actual jack-contact mapping or whole-circuit qualification.
 Replay: `python scripts/check_bmc103_normal_chain.py`.
+
+## Forced conditional silicon load lines
+
+The exact onsemi 1N914/1N4148 family datasheet was retrieved anew, with the same
+SHA-256 and 25 °C typical 1–100 µA graph readings as the existing Mixer2
+detector evidence. It is an explicitly conditional family reference, because
+the BMC103 author specifies a generic 1N4148, not a verified manufacturer
+orderable. For each of nine typical graph points, both polarities and
+10 kΩ/100 kΩ hypothetical output loads, an independent KCL reference
+predicts the input needed to impose the graph voltage. An actual ngspice
+forced-voltage diagnostic checks clip voltage, loaded nominal makeup output,
+and required clamp current for hard and soft silicon cells (72/72).
+The 1.2 MΩ hard shunt and 22 kΩ soft feedback mutation controls both fail.
+The graph interval represents reading uncertainty, not part variation.
+No diode curve is fitted or extrapolated; reverse leakage/capacitance,
+finite amplifier behavior, red LED parts and actual board behavior remain
+unqualified. Replay: `python scripts/check_bmc103_silicon_loadline.py --diode /path/to/exact/1n914-d.pdf`.
