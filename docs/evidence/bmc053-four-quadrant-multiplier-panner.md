@@ -107,3 +107,19 @@ two forced supply magnitudes, three imposed load states and
 nine frequencies the maximum error is 2.49e-16 V/V. Actual
 ground coupling, package current and installed population
 remain unresolved.
+
+## Candidate OTA manufacturer functions (CP936)
+
+[TI LM13700, 2015, p3](https://www.ti.com/lit/ds/symlink/lm13700.pdf)
+and the [New Japan Radio 2003 manufacturer document, p1](https://media.digikey.com/pdf/Data%20Sheets/NJR%20PDFs/NJM13600%2C13700.pdf)
+(hosted by DigiKey) provide the 16 candidate pin roles.
+The [receipt](../../database/source-revision-audits/bmc053-ota-candidates-936.json)
+and [replay](../../scripts/check_bmc053_ota_candidates.py) reconcile
+16/16 candidate functions and the 12 visible revision-2
+roles. Pins 2/15 are visibly open; 7–10 have manufacturer
+buffer functions but their board contacts are unshown.
+The schematic symbol NJM13700N is not a confirmed installed
+SMT orderable; NJR lists the D and M 16-lead packages.
+The files remain separate, with their original identities
+and hashes. No manufacturer equivalence, board connectivity,
+or nonlinear OTA transfer has been established.
