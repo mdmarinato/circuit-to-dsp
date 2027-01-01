@@ -203,3 +203,16 @@ guaranteed original-device performance. The documented
 no-load current condition is ±15 V, not source ±12 V.
 Keep the candidate histories separate.
 [Receipt](../../database/source-revision-audits/bmc115-tl084-candidate-1078.json).
+
+### CP1079 — conditional candidate readout bandwidth contrast
+
+Use two explicitly assumed single-pole amplifier responses
+with DC open-loop gain 200,000 and the separate 3 MHz and
+5.25 MHz typical GBW values from the candidate history.
+The finite-pole decks and independent complex reference
+agree in all 192 cases (worst 26 pV/V). At 20 kHz, the
+normalized differential raw gain changes by 44.65 V/V
+between the two assumptions. This is neither a fitted
+vendor macromodel nor a guarantee of source module
+frequency response or stability.
+[Receipt](../../database/source-revision-audits/bmc115-readout-bandwidth-1079.json).
