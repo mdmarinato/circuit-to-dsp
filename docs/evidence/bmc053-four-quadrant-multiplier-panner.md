@@ -77,3 +77,18 @@ three offset cases and two forced rail values give 54/54
 comparisons (max mixed voltage/current error 2.67e-15,
 limit 1e-7). No PNP, diode conduction, OTA bias current,
 calibration, or whole-circuit behavior is qualified.
+
+## Conditional three-output balance network (CP934)
+
+[Receipt](../../database/source-revision-audits/bmc053-output-balance-934.json)
+and [replay](../../scripts/check_bmc053_output_balance.py) preserve
+the original negative-lane inverter, two 47 kΩ balance feeds
+with a 100 kΩ divided electrical track, 100 kΩ summing
+feedback, final unity inverter and all three 1 kΩ output
+series resistors. Five independent signed buffered-lane
+drive pairs, five electrical balance fractions and three
+distinct triple-load sets give 75/75 finite ideal DC
+comparisons at 100 nV (maximum 1.78e-15 V). Both buffered
+lane voltages are imposed. OTA transfer, physical trim
+calibration, TL074 behavior and output drive are not
+qualified by these comparisons.
