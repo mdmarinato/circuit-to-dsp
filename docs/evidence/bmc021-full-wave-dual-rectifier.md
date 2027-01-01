@@ -80,3 +80,16 @@ comparisons under the original 30 µV limit; three exceed the limit
 explicitly refused. Reconnecting feedback to the pre-diode node
 produces a 1.20 V mutation error. No limits have been widened; real
 diode current/voltage and switching are unqualified.
+
+## Independent finite-gain diagnosis (CP844)
+
+[Receipt](../../database/source-revision-audits/bmc021-finite-rectifier-844.json)
+and [replay](../../scripts/check_bmc021_finite_rectifier.py) derive
+separate 60-digit KCL equations for the two imposed diode branches and
+recombiner. The 18 frozen CP843 cases and 18 new holdout cases match
+the finite-gain solution (36/36 at the separate 100 pV guard; maximum
+5.33 femtovolts). The three earlier ideal-target refusals are retained,
+and three further holdouts exceed the original 30 µV ideal guard.
+All forced forward branch currents have the expected sign, but the
+imposed drops are not device I/V models. Exact zero branch selection
+remains unqualified. No physical or full-circuit claim changes.
