@@ -109,3 +109,20 @@ Six cases exceed a nominal 5 V gate output under the imposed
 comparator output and drop assumptions; these are not assertions
 about actual gate voltage. Physical TL074 output swing, diode
 conduction, LED current and comparator switching remain unknown.
+
+## Candidate zener test-current domain (CP897)
+
+[Receipt](../../database/source-revision-audits/bmc101-zener-domain-897.json)
+and [replay](../../scripts/check_bmc101_zener_domain.py) pin a
+[Vishay candidate-family data sheet](https://www.vishay.com/docs/85816/1n4728a.pdf).
+Its suffixed 1N4732A and 1N4733A nominal 4.7 V and 5.1 V values
+are specified at 53 mA and 49 mA respectively. The original BOM
+does not identify a fitted manufacturer or suffix.
+With the post-coupling input explicitly bounded at ±15 V and
+an imposed virtual summing node, the 10 kΩ input provides at
+most 1.5 mA (10/10 independent ngspice current checks).
+In the intended opposite-sign feedback state the parallel
+feedback resistor consumes some of that budget. Neither
+typical nominal test point establishes the actual low-current
+reverse/forward pair voltage. No physical clipping voltage,
+opamp swing, capacitor transient, or fitted diode is inferred.
