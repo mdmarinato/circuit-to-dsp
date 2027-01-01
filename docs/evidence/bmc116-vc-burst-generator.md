@@ -224,3 +224,21 @@ independent conditioner outputs remain distinct; actual
 supply coupling, fitted clamp and firmware acquisition
 are not established.
 [Receipt](../../database/source-revision-audits/bmc116-joined-cv-1096.json).
+
+### CP1097 — conditional acquisition charge-sharing boundary
+
+The PIC candidate example uses 10 pF hold capacitance,
+5 pF pin capacitance and an assumed 1 kΩ + 7 kΩ internal
+series path. Join the source 1 kΩ feed and 10 nF
+external capacitor under an imposed ideal closed
+sampling switch. The independent two-state matrix
+exponential and ngspice transients agree in 11/12
+cases within the 10 µV limit; the remaining 11.17 µV
+numerical refusal stays explicit. For a forced 5 V
+node with prior 0 V hold, the source-capacitor model
+first meets the half-LSB charging criterion at the
+10 µs observation, versus 1 µs without the source cap.
+These are sampled conditional charge-sharing results;
+the actual ADC scheduling, amplifier settling and
+firmware acquisition time are unknown.
+[Receipt](../../database/source-revision-audits/bmc116-adc-acquisition-1097.json).
