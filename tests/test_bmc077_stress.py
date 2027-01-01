@@ -21,3 +21,11 @@ class Stress(TestCase):
                 s.ladder(value)
         with self.assertRaises(ValueError):
             s.ladder(32, s.NOMINAL[:-1])
+
+    def test_extremes_against_reduction(self):
+        for f in (.001, .01, .05):
+            report = s.corners(f)
+            self.assertEqual(report["corners"], 4096)
+            i, r = report["worst_start"], report["worst_ohm"]
+            self.assertAlmostEqual(s.ladder(i+1, r)[0]-s.ladder(i, r)[0], report["min_step_v"], places=12)
+        self.assertGreater(report["nonmonotonic"], 0)

@@ -48,3 +48,33 @@ def ladder(code, resistors=NOMINAL, drive=(0., 0.), rail=5.):
         if i:
             resistance += resistors[5+i]
     return voltage, resistance
+
+
+def corners(fraction):
+    """Enumerate all 2^12 endpoint combinations, with ideal 0/5 V drivers."""
+    import numpy as np
+    if fraction not in (.001, .01, .05):
+        raise ValueError("Unreviewed stress fraction")
+    signs = np.array(list(itertools.product((-1, 1), repeat=12)))
+    values = (1 + fraction * signs) * NOMINAL
+    # Compute the six superposition weights from the six-node conductance matrix.
+    g = 1 / values
+    matrix = np.zeros((len(g), 6, 6))
+    for i in range(6):
+        matrix[:, i, i] = g[:, i]
+    matrix[:, 5, 5] += g[:, -1]
+    for i in range(5):
+        edge = g[:, 6+i]
+        matrix[:, i, i] += edge
+        matrix[:, i+1, i+1] += edge
+        matrix[:, i, i+1] = matrix[:, i+1, i] = -edge
+    weights = np.linalg.inv(matrix)[:, 0, :] * g[:, :6]
+    output = 5 * weights @ np.array([bits(i) for i in range(64)]).T
+    steps = np.diff(output, axis=1)
+    worst, code = np.unravel_index(steps.argmin(), steps.shape)
+    return {"fraction": fraction, "corners": len(g),
+            "nonmonotonic": int(np.sum(np.any(steps <= 0, axis=1))),
+            "worst_start": int(code), "min_step_v": float(steps.min()),
+            "worst_ohm": values[worst].tolist(),
+            "max_endpoint_INL_lsb": float(abs(63*output/output[:, -1:] - np.arange(64)).max()),
+            "max_endpoint_DNL_lsb": float(abs(63*steps/output[:, -1:] - 1).max())}
