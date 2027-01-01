@@ -43,3 +43,15 @@ quarter controls and asymmetric output loading differs by
 feedback resistor to 47 kΩ differs by 0.8833 V. Being inside
 the supply boundary does not establish actual TL07xx output
 headroom, physical clipping, control taper or fitted device.
+
+CP787: separate rerun of the single CP786 numerical refusal
+and seven adjacent ±15 V controls with explicit tighter
+ngspice tolerances (reltol 1e-10, abstol 1e-14, vntol 1e-10),
+no component change. An independently solved 60-digit
+loaded-pot nodal reference agrees with the original
+double-precision oracle to within 1.78e-15 V. The stricter
+simulation returns the same errors: seven controls pass,
+the original 114.283 nV mismatch still exceeds the unchanged
+100 nV guard. All 22 prior rail refusals remain. The result
+does not establish the cause inside the simulator or justify
+altering the qualification threshold.
