@@ -104,3 +104,15 @@ solution. No extrapolated calibration is assigned; actual current
 dependence on voltages and the author's square-wave feedthrough
 calibration require measured or qualified device evidence.
 [Receipt](../../database/source-revision-audits/bmc109-trim-budget-1010.json).
+
+### CP1011 — conditional tail-current budget
+
+CP1006's exact archived control voltages are retained, including
+the two earlier rail refusals. Across three explicitly imposed
+emitter voltages (−0.55/−0.65/−0.75 V), 450 conditional budgets
+use `I=(Ve−Vcontrol)/22k`. All 72 independent corner SPICE
+checks agree within 100 pA. At 117 combinations the current
+is nonpositive (not a forward-tail condition); six rows repeat
+the prior rail refusal. These are imposed endpoint voltages, not
+a solved NPN base/emitter operating point or cutoff proof.
+[Receipt](../../database/source-revision-audits/bmc109-tail-budget-1011.json).
