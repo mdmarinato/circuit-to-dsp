@@ -55,3 +55,7 @@ console.log(JSON.stringify(bank.map(x=>[x.loadOhm,x.sourceSha256])));
         subprocess.run(["node", "--test", "tests/test_ideal_balanced_coupling_csv.cjs",
                         "tests/test_scoped_signal_csv.cjs", "tests/test_ideal_loaded_blend_csv.cjs"],
                        cwd=ROOT, check=True, capture_output=True, timeout=30)
+
+    def test_local_ui_revision_fence(self):
+        subprocess.run(["node", "--test", "tests/test_ideal_balanced_coupling_ui.cjs"],
+                       cwd=ROOT, check=True, capture_output=True, timeout=30)

@@ -36,3 +36,11 @@ reads. All five new assets and the shared CSV utility are exact SHA-256-pinned
 and tested at both HTTP mounts, including six tamper refusals. No live audio
 or microphone permission is used by this limited reference. Browser UI
 qualification is still pending; no catalog promotion yet.
+
+CP684 exercises the actual UI script with a simulated DOM: missing load,
+pending file invalidated by selection change, invalid zero-start refusal,
+successful recovery, and confirmation revocation. The real Chromium runner
+is mandatory in both static and Studio checks at root, prefixed and offline
+file mounts, 390/1000 px, with download bytes, refusal/recovery, and no capture
+or outbound HTTP. Local Chromium binary is missing, so actual browser
+execution remains pending on CI; the Node suite and syntax checks pass.

@@ -36,6 +36,11 @@ def main():
                             origin + "/circuit2vult/ideal-loaded-blend.html",
                             (ROOT / "web/ideal-loaded-blend.html").as_uri()],
                            cwd=ROOT, check=True, timeout=180)
+            subprocess.run(["node", str(ROOT / "scripts/check_ideal_balanced_coupling_browser.cjs"),
+                            origin + "/ideal-balanced-coupling.html",
+                            origin + "/circuit2vult/ideal-balanced-coupling.html",
+                            (ROOT / "web/ideal-balanced-coupling.html").as_uri()],
+                           cwd=ROOT, check=True, timeout=180)
         finally:
             server.shutdown()
             worker.join()

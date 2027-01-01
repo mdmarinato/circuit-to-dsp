@@ -137,6 +137,10 @@ if __name__ == "__main__":
                             origin + "/ideal-loaded-blend.html", origin + "/circuit2vult/ideal-loaded-blend.html",
                             (ROOT / "web/ideal-loaded-blend.html").as_uri()],
                            cwd=ROOT, check=True, timeout=180)
+            subprocess.run(["node", ROOT / "scripts/check_ideal_balanced_coupling_browser.cjs",
+                            origin + "/ideal-balanced-coupling.html", origin + "/circuit2vult/ideal-balanced-coupling.html",
+                            (ROOT / "web/ideal-balanced-coupling.html").as_uri()],
+                           cwd=ROOT, check=True, timeout=180)
             subprocess.run(["node", ROOT / "scripts/check_source_catalog_browser.cjs",
                             origin + "/source-catalog.html", origin + "/circuit2vult/source-catalog.html",
                             (ROOT / "web/source-catalog.html").as_uri()],
