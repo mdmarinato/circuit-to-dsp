@@ -37,3 +37,17 @@ positive full-scale break is 6 V or 5.55556 V respectively at the
 electrical endpoint with zero CV. This is not actual TL074 output
 headroom or loaded diode-ladder behavior.
 [Receipt](../../database/source-revision-audits/bmc114-break-control-1047.json).
+
+### CP1048 — shared five-track mixer with imposed band drives
+
+The five track ends share differential input buses, not independent
+weighted summing nodes. The reference solves their common voltage,
+five wiper currents and the differential output. Under eight electrical
+position vectors and five imposed band vectors, 38/40 independent
+DC measurements pass the 10 µV limit. Two all-pin-1 extreme cases
+exceed that numeric limit (46.65 and 15.55 µV), while ten cases in
+total exceed the nominal ±12 V output boundary. These are separate
+refusals, not fitted TL074 behavior. All-centered residual is below
+4 fV in the numerical experiment. This forced algebraic mixer is not
+the connected clipping ladder or the final zener-limited stage.
+[Receipt](../../database/source-revision-audits/bmc114-mixer-dc-1048.json).
