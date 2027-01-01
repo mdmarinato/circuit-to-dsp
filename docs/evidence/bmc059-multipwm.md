@@ -104,3 +104,19 @@ they include zero, signed nA and imposed 1 µA cases.
 The possibility of different loaded thresholds does not
 establish the actual board topology or comparator input
 current.
+
+## Explicit ideal decision and tie refusal boundary (CP955)
+
+[Receipt](../../database/source-revision-audits/bmc059-ideal-decisions-955.json)
+and [replay](../../scripts/check_bmc059_ideal_decisions.py)
+use threshold profiles from CP951 in top-greater,
+bottom-greater and equal cases at both rail magnitudes.
+The ideal decision compares the common input against
+each threshold, and the resulting imposed word is
+compared with CP952 independent mixer results and
+fresh SPICE behavioral comparator cases. 60/60
+non-tie cases agree (maximum 8.89e-16 V). Thirty
+near-tie cases are explicitly refused at a numerical
+100 nV guard rather than assigning a fabricated
+output. This guard is not physical comparator offset,
+hysteresis, rail saturation, recovery or bandwidth.
