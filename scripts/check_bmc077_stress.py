@@ -150,3 +150,37 @@ def drive_demand():
             "max_sink_A": float(-currents.min()),
             "exceed_min_drive": int(((currents > .00065) | (currents < -.0032)).sum()),
             "source_peak_sum_A": float(currents.clip(min=0).sum(axis=1).max())}
+
+
+def loaded(rail, load, target, resistors=NOMINAL, drive=(0., 0.)):
+    """Adjust on IN6 only. Preserve out-of-range targets at the nearest end stop."""
+    from scripts.check_bmc077_calibration import LIMIT, TARGETS
+    if rail not in (4.75, 5., 5.25) or load not in (None, 1000, 10000, 100000) or target not in TARGETS:
+        raise ValueError("Outside the original calibration sweep")
+    v = [ladder(i, resistors, drive, rail)[0] for i in range(64)]
+    ratio = 1 if load is None else load / (1000+load)
+    required = 100000*(target/(ratio*v[1])-1)
+    trim = min(100000, max(0, required))
+    amp = [x*(1+trim/100000) for x in v]
+    actual = spice_bank(resistors, drive, rail, (trim, load))
+    error = [abs(a*ratio-b) for a, b in zip(amp, actual, strict=True)]
+    if not all(e <= LIMIT for e in error):
+        raise ValueError("Conditioned amplifier comparison failed")
+    return {"rail_v": rail, "load_ohm": load, "target_v": target, "required_ohm": required,
+            "feasible": trim == required, "trim_ohm": trim, "numeric_matches": len(error),
+            "peak_error_v": max(error), "lsb_v": actual[1], "full_code_v": actual[63],
+            "max_target_error_v": max(abs(y-i*target) for i, y in enumerate(actual)),
+            "peak_amp_output_v": max(amp), "max_amp_demand_A": max(
+                a/(100000+trim)+(a/(1000+load) if load else 0) for a in amp),
+            "swing_verified": False}
+
+
+def calibration():
+    from scripts.check_bmc077_calibration import TARGETS, plan
+    rows = []
+    for args in itertools.product((4.75, 5., 5.25), (None, 1000, 10000, 100000), TARGETS):
+        row = loaded(*args)
+        if row["feasible"] != plan(*args)[2]:
+            raise ValueError("Trim decision changed")
+        rows.append(row)
+    return rows

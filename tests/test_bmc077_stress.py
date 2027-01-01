@@ -47,3 +47,13 @@ class Stress(TestCase):
         self.assertEqual((row["branches"], row["exceed_min_drive"]), (384, 0))
         self.assertGreater(min(row["max_sink_A"], row["max_source_A"]), 0)
         self.assertLess(row["source_peak_sum_A"], .001)
+
+    def test_full_code_loaded_end_stop(self):
+        row = s.loaded(5, 1000, 1/12)
+        self.assertFalse(row["feasible"])
+        self.assertEqual(row["trim_ohm"], 100000)
+        self.assertLess(row["peak_error_v"], 1e-7)
+        self.assertGreater(row["max_target_error_v"], .3)
+        self.assertGreater(row["max_amp_demand_A"], .004)
+        with self.assertRaises(ValueError):
+            s.loaded(5, 0, 1/12)
