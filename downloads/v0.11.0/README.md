@@ -8,7 +8,9 @@
 Open the Studio circuit library to try the bundled examples. Microphone
 and AUX input stay opt-in. Local conversion keeps designs on your machine.
 Compare the download's SHA-256 with the corresponding entry before opening it.
-[Install and verify](https://github.com/mdmarinato/circuit-to-dsp/blob/v0.11.0/docs/install.md)
+[Install and verify](https://github.com/mdmarinato/circuit-to-dsp/blob/v0.11.0/docs/install.md) ·
+[Studio controls](https://github.com/mdmarinato/circuit-to-dsp/blob/v0.11.0/docs/controls.md) ·
+[Build and test](https://github.com/mdmarinato/circuit-to-dsp/blob/v0.11.0/docs/build.md)
 
 ## Changes since 0.10.1
 
