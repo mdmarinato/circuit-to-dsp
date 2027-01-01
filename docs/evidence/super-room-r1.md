@@ -180,3 +180,16 @@ frames match the separately validated archived fused recurrence
 (CP830); the two numerical paths remain distinct. The finite forced
 growth probes do not qualify either path for stability, full module
 behavior or physical fidelity.
+
+## Archived sandbox initialization (CP832)
+
+[Receipt](../../database/source-revision-audits/super-room-arm-init-832.json)
+and [replay](../../scripts/check_super_room_arm_init.py) load the exact
+archived ELF initialized data and zeroed synthetic RAM without booting
+the firmware. The original seven delay values sum to 404.960998535 ms;
+the actual sandbox initializer returns after 177 instructions and
+matches all seven filter initializations and delay-manager fields.
+Separate forced RAM test values totaling 468.75 ms return, while
+469 ms reaches the original non-returning guard, stopped at the
+500-instruction bound. These forced tests are not changes to the
+original source; no clocks, peripherals or physical board ran.
