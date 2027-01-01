@@ -2775,8 +2775,8 @@
 <details id="case-bmc082-quad-triangle-doubler" data-state="observed_blocked" data-source="barton"><summary>BMC082 Quad Triangle Frequency Doubler</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Four AC-coupled full-wave rectifiers with three cascading normals and distinct outputs.</p>
-<p><strong>Observed evidence:</strong> Each stage input/output 10 µF coupling, original 1N4148 or other diode, PJ-323M jack candidate and 3 normals. Rail bypass .01 µF drawing/prose vs .1 µF BOM; PCB rendering explicitly omits ground. Original image PDF graph/convert HTTP 422. Actual package, diode, jack wiring and physical behavior unqualified.</p>
-<p><strong>Remaining gate:</strong> Inventory all visible section roles and normals; test conditional rectifier polarity and coupling before assigning any exact graph. Acquire exact installed devices and hardware measurements.</p>
+<p><strong>Observed evidence:</strong> Each stage input/output 10 µF coupling, original 1N4148 or other diode, PJ-323M jack candidate and 3 normals. Rail bypass .01 µF drawing/prose vs .1 µF BOM; PCB rendering explicitly omits ground. Original image PDF graph/convert HTTP 422. Actual package, diode, jack wiring and physical behavior unqualified. 158 visible incidences, 26 resistor and 14 capacitor counts. Conditional core54/60 with six finite/infinite numeric refusals and six rail refusals; exact finite replay60/60, original refusals retained. Output coupling8/8 with negative drawn-polarity bias warning; four ideal cascade stages8/8 jack normal masks. Bounded candidate diode graph9/13 and four adjacent rechecks recovered without extrapolation, six domain and one rail refusal retained. Actual diode and jack/polarity behavior unqualified.</p>
+<p><strong>Remaining gate:</strong> Acquire original PCB numbered jack and package mapping with complete ground paths, installed capacitor polarity and bias, actual diodes and dynamic TL074/diode measured transfer. Do not treat conditional ideal cascade as hardware 1:1.</p>
 <p><strong>Reuse:</strong> Original source links/hashes only; no source artwork redistribution or sound samples.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://www.bartonmusicalcircuits.com/4hp/freqdoubler/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
@@ -2785,10 +2785,23 @@
 <li><a href="https://www.bartonmusicalcircuits.com/4hp/freqdoubler/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original p3 schematic p3–4 BOM and PCB</a>
 <br><small>SHA-256 <code>f5a10429c970c3a5475f5c7fc37b302198d54e34cd62c68ad27458afd435bce3</code></small>
 </li>
+<li><a href="https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf" rel="noopener noreferrer" target="_blank">pdf · Previously reviewed typical diode-family graph 1–100 µA candidate</a>
+<br><small>SHA-256 <code>6d11482db69bc6a7f3fb7418f35c5eee4d14aed0d75c472f7f944cb5fa7902a7</code></small>
+</li>
+<li><a href="https://www.ti.com/lit/zip/SLOJ068" rel="noopener noreferrer" target="_blank">spice_model · Pinned TI TL074 candidate archive, translated POLY only</a>
+<br><small>SHA-256 <code>c20622bd9f4eb6e5fd2277ecab9810b7979574e194b10393807db964369960ef</code></small>
+</li>
 </ul>
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc082-quad-triangle-doubler.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc082-quad-triangle-doubler.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc082-intake-970.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc082-intake-970.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc082-visible-connectivity-971.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc082-visible-connectivity-971.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc082-rectifier-core-972.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc082-rectifier-core-972.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc082-finite-core-replay-973.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc082-finite-core-replay-973.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc082-output-coupling-974.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc082-output-coupling-974.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc082-ideal-cascade-975.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc082-ideal-cascade-975.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc082-candidate-diode-976.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc082-candidate-diode-976.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc082-adjacent-segment-977.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc082-adjacent-segment-977.json</a></li>
 </ul>
 </details>
 </section>

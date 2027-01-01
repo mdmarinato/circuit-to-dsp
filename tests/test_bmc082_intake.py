@@ -25,4 +25,11 @@ class BMC082IntakeTests(TestCase):
         self.assertEqual({a["sha256"]for a in r["assets"]if "bartonmusicalcircuits.com"in a["url"]},set(HASHES.values()))
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc082-quad-triangle-doubler"',1)[1].split("</details>",1)[0]
         self.assertIn("PJ-323M",card);self.assertIn("HTTP 422",card)
+        self.assertIn('158 visible',card)
+        self.assertIn('core54/60',card)
+        self.assertIn('replay60/60',card)
+        self.assertIn('negative drawn-polarity bias warning',card)
+        self.assertIn('six domain and one rail refusal retained',card)
+        self.assertEqual(len(r['repo_evidence']),9)
+        self.assertEqual(len(r['assets']),4)
         self.assertNotIn('class="scoped-reference"',card)
