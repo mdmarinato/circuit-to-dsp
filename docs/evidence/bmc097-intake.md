@@ -78,3 +78,18 @@ separate equations; sign guards, reset/repeat/partition and invalid-mask
 refusal pass. Mathematical half-wave routing is not the actual diode
 crossover or TL074/TL072 finite behavior and does not establish complete
 original schematic, fitted board polarity or physical fidelity.
+
+CP729: unlike the fixed imposed-voltage CP725 diagnostic, the active
+rectifier output branch and bypass branch are evaluated with a
+self-consistent conditional load-line current under the original
+100 kΩ feedback/input and 1 kΩ series-output resistances. A separate
+ngspice resistor/offset segment represents interpolation of the exact
+25 °C family-typical 1–100 µA manufacturer graph; the opposite diode
+is explicitly forced inactive and the amplifier gain is hypothetical.
+60/60 supported combinations pass the selected-current-segment and
+voltage/current limits (worst 11.12 nV, 0.285 pA), while 30 below-graph,
+6 above-graph and 8 zero-branch combinations are refused without numerical
+output. A pre-diode feedback mutation is detected for both signs.
+The original 16 CP725 zero-state refusals are preserved. No actual
+reverse leakage, diode switching waveform, fitted manufacturer model,
+physical board or complete hardware qualification follows.
