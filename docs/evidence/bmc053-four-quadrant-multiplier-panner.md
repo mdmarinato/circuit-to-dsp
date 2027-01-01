@@ -17,3 +17,20 @@ their BOMs. Both graph/convert requests refuse the image schematic
 (HTTP 422). Actual source contacts, OTA behavior, trimmer calibrations,
 power and PCB are unqualified. No original art or demo recordings
 are redistributed or downloaded as audio.
+
+## Revision 2 literal visible role inventory (CP930)
+
+[Receipt](../../database/source-revision-audits/bmc053-visible-connectivity-930.json)
+and [replay](../../scripts/check_bmc053_visible_connectivity.py)
+inventory 215 visible logical terminal incidences in the revision 2
+drawing, including 38 fixed resistors (matches BOM), 14 capacitor
+symbols (eight 0.01 µF rather than six BOM), eight pot/trim tracks,
+ten amplifier sections, their six visible supply contacts,
+twelve visible OTA contacts, PNP and diode symbol roles, regulator,
+power connectors and wirepads. OTA diode-bias pins 2 and 15
+are drawn open; pins 7–10 of the internal buffers are not
+shown, so actual physical connections are not inferred. Repeated
+TL074 section pin numbers are not a package allocation, and
+unnumbered physical trim/transistor pin assignments remain
+unqualified. This does not promote either revision to a full
+netlist or physical model.
