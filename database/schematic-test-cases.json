@@ -4276,8 +4276,8 @@
         }
       ],
       "application": "Two threshold comparators and four relative-state logic outputs.",
-      "observed": "Original TL062P schematic vs TL022 BOM: 30/30 candidate pin roles coincide, fitted dual unknown. 175 visible incidences, 180 loaded threshold cases; grounded CV midpoint shifts the positive endpoint by 0.6667 V in the conditional model. 72 forced diode logic cases and 144 gate-divider cases; high gate range 2.5628–6 V under imposed swing/load. Generic static junction 32/32 numeric, 20/32 intended logic, 12 refusals; 16 near-boundary holdouts identify 8 further below-boundary refusals. Vult JS/native exact 49,152 scalar ideal decisions per host only for admitted strong raw words. Original raster graph/review/convert HTTP 422. Actual TL062/TL022, diode, LED, jack wiring and gate timing unqualified.",
-      "next_gate": "Resolve actual dual device, board/pins and threshold CV loading; obtain real 1N4148, amplifier overload/timing and six output-level captures under verified loads and rail variants. Preserve all weak-swing failures and no full export until source and evidence complete.",
+      "observed": "Original TL062P schematic vs TL022 BOM: 30/30 candidate pin roles coincide, fitted dual unknown. 175 visible incidences, 180 loaded threshold cases; grounded CV midpoint shifts the positive endpoint by 0.6667 V in the conditional model. 72 forced diode logic cases and 144 gate-divider cases; high gate range 2.5628–6 V under imposed swing/load. Generic static junction 32/32 numeric, 20/32 intended logic, 12 refusals; 16 near-boundary holdouts identify 8 further below-boundary refusals. Vult JS/native exact 49,152 scalar ideal decisions per host only for admitted strong raw words. Original raster graph/review/convert HTTP 422. Actual TL062/TL022, diode, LED, jack wiring and gate timing unqualified. Original p5 artwork TL062P corroborates schematic, 11 visible pad roles agree; four asymmetric simultaneous comparator-input requests refused despite 16/16 numeric agreement, and 16 near-crossing brackets verified (8 inside overlap). No physical voltage or duration inferred.",
+      "next_gate": "Resolve actual dual device, board/pins and threshold CV loading; obtain real 1N4148, amplifier overload/timing and six output-level captures under verified loads and rail variants. Preserve all weak-swing failures and no full export until source and evidence complete. Obtain simultaneous raw comparator and BOTH/ONLY output captures, including overload and asymmetric transitions; verify actual fitted dual from board markings.",
       "reuse": "Original source links and hashes only; no artwork or author audio redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc107-dual-comparator.md",
@@ -4289,7 +4289,260 @@
         "database/source-revision-audits/bmc107-logic-boundary-995.json",
         "database/source-revision-audits/bmc107-logic-vult-997.json",
         "database/source-revision-audits/bmc107-shockley-logic-994.json",
-        "database/source-revision-audits/bmc107-visible-connectivity-990.json"
+        "database/source-revision-audits/bmc107-visible-connectivity-990.json",
+        "database/source-revision-audits/bmc107-asymmetric-logic-999.json",
+        "database/source-revision-audits/bmc107-board-artwork-1001.json",
+        "database/source-revision-audits/bmc107-overlap-brackets-1000.json"
+      ]
+    },
+    {
+      "id": "bmc109-vc-distortion",
+      "source_id": "barton",
+      "title": "BMC109 VC Distortion",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/vcdist/index.html",
+          "sha256": "33651f5c659ce5882e91ba8d65896bc1d327845fadcdbc554e51e35337651616",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/vcdist/documentation.pdf",
+          "sha256": "67d142679a7cea2cc54e16daa275b29fa3afa583bef3ee7a86a4a52ec78c283c",
+          "selector": "Original five-page documentation p2 schematic p3/4 BOM p4 board calibration p5 modifications"
+        }
+      ],
+      "application": "Two voltage-controlled distortion channels using emitter-coupled transistor pairs and opposing LED clipping.",
+      "observed": "Original four drawn 2N3904 omitted BOM and literal final gain 3.2 vs prose 2.2. 173 visible incidences; 267 gain/control/differential/clipping cases numerically pass, with 2 rail and 6 exact transition refusals, 30 forced outputs above nominal 5 V. Input base load 75/75, trim 70/70 with six no-unique/outside-track cases, tail 72/72 of 450 conditional budgets. 81 positive in-rail tail budgets below candidate minimum gain-test collector current. Authored static NPN DC/AC 72/72 each; original nonlinear transient 4/6 (two refusals), separate linearized replay 6/6; compiled JS/native 49,152 perturbation scalars per host. Original graph/convert HTTP 422. Actual fitted device, LED, balance trim and physical entire circuit remain unresolved.",
+      "next_gate": "Resolve omitted transistor BOM and source gain discrepancy, verify original fitted 2N3904/LED and amplifier models, calibrated balance, dynamic and physical captures. Preserve the two original nonlinear transient refusals and all source/rail/transition conditions; no complete export.",
+      "reuse": "Original links and hashes only; no source art or audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc109-vc-distortion.md",
+        "database/source-revision-audits/bmc109-intake-1003.json",
+        "database/source-revision-audits/bmc109-base-loading-1009.json",
+        "database/source-revision-audits/bmc109-candidate-bjt-1012.json",
+        "database/source-revision-audits/bmc109-differential-ac-1007.json",
+        "database/source-revision-audits/bmc109-forced-clipping-1008.json",
+        "database/source-revision-audits/bmc109-generic-pair-ac-1014.json",
+        "database/source-revision-audits/bmc109-generic-pair-dc-1013.json",
+        "database/source-revision-audits/bmc109-generic-pair-pulse-1015.json",
+        "database/source-revision-audits/bmc109-linearized-pair-replay-1016.json",
+        "database/source-revision-audits/bmc109-linearized-vult-1017.json",
+        "database/source-revision-audits/bmc109-loaded-control-1006.json",
+        "database/source-revision-audits/bmc109-output-gain-1005.json",
+        "database/source-revision-audits/bmc109-tail-budget-1011.json",
+        "database/source-revision-audits/bmc109-trim-budget-1010.json",
+        "database/source-revision-audits/bmc109-visible-connectivity-1004.json"
+      ]
+    },
+    {
+      "id": "bmc113-voltage-compute",
+      "source_id": "barton",
+      "title": "BMC113 Voltage Compute",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/voltcompute/index.html",
+          "sha256": "37560824e74da5dbc057c3566cccd8eb2c3576884d6bc65bbaf0e51751147e9a",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/voltcompute/documentation.pdf",
+          "sha256": "88d72adc42daee1225867775c836d626fc4f864b7812b4d542be535d11632b3b",
+          "selector": "Original four-page documentation p2 schematic p3 BOM p4 board"
+        }
+      ],
+      "application": "Two CV inputs with six simultaneous arithmetic and selector outputs.",
+      "observed": "150 visible terminal incidences across six output paths and spare amplifier. 50/50 finite arithmetic cases with 8 necessary rail refusals. ABS_DIF drawn 200 kΩ direct feed; literal ideal half-magnitude vs prose unity confirmed in 36/36 isolated and 36/36 joined cases, six exact transitions refused. HIGH/LOW 72/72 numerical, 12 reverse-current branch refusals and 12 tie refusals; independent both-open passive 12/12 and load-boundary brackets 24/24 with 12 below-boundary refusals. 48 source-loading/ground normal comparisons pass. Original graph/convert HTTP 422; actual numbered jack contacts, fitted amplifier/diodes, overload and physical behavior not qualified. Separate generic two-branch selector 60/66 original DC points, alternate equivalent stamp 66/66 with six original refusals retained. BMC112 synthetic /1-/8 paired holdouts cover 64 address pairs, 30 LOW reverse-current refusals at 10 kΩ.",
+      "next_gate": "Resolve literal ABS_DIF gain against actual PCB and measurements. Measure both selector raw amplifier outputs and output loads, ties and saturation recovery. Qualify actual devices and native graph before full export.",
+      "reuse": "Original links and hashes only; no source art or author audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc113-voltage-compute.md",
+        "database/source-revision-audits/bmc113-intake-1019.json",
+        "database/source-revision-audits/bmc113-abs-difference-1022.json",
+        "database/source-revision-audits/bmc113-arithmetic-dc-1021.json",
+        "database/source-revision-audits/bmc113-input-loading-1026.json",
+        "database/source-revision-audits/bmc113-joined-arithmetic-1027.json",
+        "database/source-revision-audits/bmc113-selector-load-boundary-1025.json",
+        "database/source-revision-audits/bmc113-selector-open-1024.json",
+        "database/source-revision-audits/bmc113-selector-states-1023.json",
+        "database/source-revision-audits/bmc113-visible-connectivity-1020.json",
+        "database/source-revision-audits/bmc113-generic-selector-1029.json",
+        "database/source-revision-audits/bmc113-selector-stamp-1030.json",
+        "database/source-revision-audits/bmc112-bmc113-paired-holdout-1035.json"
+      ]
+    },
+    {
+      "id": "bmc112-divided-step-sequencer",
+      "source_id": "barton",
+      "title": "BMC112 Divided Step Sequencer",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/divseq/index.html",
+          "sha256": "8a555541d427f229c3a5d2ee75fd909a4b7eef41611a66bec84a42627df1f4af",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/divseq/documentation.pdf",
+          "sha256": "96c0feda61dd23fc763451759306d25cfa8931c0c987ff841ee09f9f6abf6bbe",
+          "selector": "Original six-page documentation p3 diagram p4 BOM p5 two boards p6 construction"
+        }
+      ],
+      "application": "Eight shared CV step knobs with four divided addressing rates, /1, /2, /4 and /8.",
+      "observed": "Original CD4024 and four CD4051, 16 visible interboard labels and 61 candidate signal role correspondences. Settled four addresses 1,268/1,268, all 64 ordered /1-/8 address pairs. BMC113 synthetic held levels yielded 128 arithmetic and 224 selector numeric passes, 16 ties and 30 LOW load refusals at 10 kΩ. Fine mode p2 2.6 V, p3 2.7 V; literal forced-5 V unloaded 2.77778 V, 72/72 loaded bank cases. Reset coupling 8/8, conditional negative release -4.948 V. Raster graph/convert HTTP 422; actual clock/ripple/reset timing, mux and regulator and physical wiring remain unqualified. Compiled settled Vult JS/native 1,268 exact addresses per host. Conditional switch/buffer 72/72, clock passive 42/42 and range RC 8/8. Original PCB artwork headers labeled 1–16 vs schematic labels omitting 9/11 and including 17/18 (14 common), no physical remapping assumed.",
+      "next_gate": "Verify actual comparator levels, switch loading and regulator; test bounded settled digital host separately from propagation and hardware. Preserve source range discrepancy and BMC113 paired conditional refusals. Resolve source inter-board numbering mismatch with native PCB continuity before complete-circuit status.",
+      "reuse": "Original links/hashes only; no source art or author audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc112-divided-step-sequencer.md",
+        "database/source-revision-audits/bmc112-intake-1031.json",
+        "database/source-revision-audits/bmc112-bmc113-paired-holdout-1035.json",
+        "database/source-revision-audits/bmc112-cmos-candidates-1033.json",
+        "database/source-revision-audits/bmc112-range-loading-1036.json",
+        "database/source-revision-audits/bmc112-reset-coupling-1037.json",
+        "database/source-revision-audits/bmc112-settled-counter-1034.json",
+        "database/source-revision-audits/bmc112-signal-roles-1032.json",
+        "database/source-revision-audits/bmc112-clock-threshold-1041.json",
+        "database/source-revision-audits/bmc112-header-artwork-1043.json",
+        "database/source-revision-audits/bmc112-mux-loaded-buffer-1040.json",
+        "database/source-revision-audits/bmc112-range-rc-1042.json",
+        "database/source-revision-audits/bmc112-settled-vult-1039.json"
+      ]
+    },
+    {
+      "id": "bmc114-diode-break-shaper",
+      "source_id": "barton",
+      "title": "BMC114 Diode Break Shaper",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/dbreak/index.html",
+          "sha256": "6908b60e7a37f574592431d5125db62dc2a03422ed498f4b8f4d879073c9f6c6",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/dbreak/documentation.pdf",
+          "sha256": "db23d4e4febaada610380aca18397775eb202f6effc76242a692f990c0c0e0b2",
+          "selector": "Original five-page documentation; p3 schematic, p4 BOM, p5 board and wiring"
+        }
+      ],
+      "application": "Five diode-clipped voltage bands with shared adjustable break voltage, CV and five parallel attenuverters.",
+      "observed": "Original schematic and BOM reconcile 28 resistors, eight pots, twelve capacitors, ten clip diodes and ten op-amp sections; page-5 artwork dual label TL062P differs from BOM TL072. Four offboard wirepad roles match source wiring. Separate 12 V 200 kΩ and 15 V 270 kΩ break feed variants. Raster graph/convert HTTP 422. Conditional break control 72/72, mixer 38/40 ideal and 40/40 finite-gain, loaded generic ladder 44/44 with 40 unordered cases, joined DC 60/60 and transient 8/8. Original numeric and overload/ordering/±5.1 V boundary refusals remain. Exact 1N60P/1N4733, installed dual amplifier, taper, native pin and board continuity, and measured behavior unavailable. Candidate TI dual pin roles match but their ±15 V no-load currents differ sevenfold; candidate TIP 1N60P and Vishay 1N4733A bounds do not identify the installed diodes. Generic zener current only 52.48 µA, below the candidate 1 mA knee test. Individual centered-track imposed basis holdout 90/90; 80 independent mute mutant refusals, ten all-centered nulls.",
+      "next_gate": "Identify fitted vendor/grade and resolve physical package/contact and native PCB evidence; measure the actual low-current diode curves and amplifier behavior. Do not extrapolate the 1 mA knee impedance or 49 mA breakdown rating to the generic 52.48 µA experiment.",
+      "reuse": "Source links/hashes only; no author art or audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc114-diode-break-shaper.md",
+        "database/source-revision-audits/bmc114-intake-1045.json",
+        "database/source-revision-audits/bmc114-visible-roles-1046.json",
+        "database/source-revision-audits/bmc114-break-control-1047.json",
+        "database/source-revision-audits/bmc114-mixer-dc-1048.json",
+        "database/source-revision-audits/bmc114-mixer-finite-1049.json",
+        "database/source-revision-audits/bmc114-loaded-ladder-1050.json",
+        "database/source-revision-audits/bmc114-ladder-transient-1051.json",
+        "database/source-revision-audits/bmc114-zener-feedback-1052.json",
+        "database/source-revision-audits/bmc114-joined-dc-1053.json",
+        "database/source-revision-audits/bmc114-joined-transient-1054.json",
+        "database/source-revision-audits/bmc114-board-roles-1055.json",
+        "database/source-revision-audits/bmc114-input-loading-1057.json",
+        "database/source-revision-audits/bmc114-rail-rc-1058.json",
+        "database/source-revision-audits/bmc114-dual-candidates-1059.json",
+        "database/source-revision-audits/bmc114-centered-leakage-1060.json",
+        "database/source-revision-audits/bmc114-diode-candidates-1061.json"
+      ]
+    },
+    {
+      "id": "bmc115-resonance-loop-vcf",
+      "source_id": "barton",
+      "title": "BMC115 Resonance Loop VCF",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/resloop/index.html",
+          "sha256": "66afb9683ece32fc942003a02e5d2d6b847a559b3e263c030095f5199d494a41",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/resloop/documentation.pdf",
+          "sha256": "f59b7da4fdd075a90799f046f54f4877e88686f9ddbd454946f81ba1f29552a2",
+          "selector": "Original six-page documentation; p3 schematic, p4–5 BOM, p5 board, p6 wiring"
+        }
+      ],
+      "application": "Four-pole diode ladder derived from BMC080, internal resonance and switchable external send/return path.",
+      "observed": "Drawing and original PCB artwork corroborate 120 kΩ input feed, 2.2 kΩ shared bias return, 100 pF feedback capacitor and fixed 220 Ω floor. Prose also mentions 100 kΩ input feed; 2.2 kΩ and 100 pF omitted from BOM. Drawing/artwork label three A100K and two B100K controls versus BOM two/three. Drawing 1 kΩ PNP collector return differs from prose control-sum shunt. Raster graph/convert HTTP 422. Conditional ladder 320/320, cutoff alternatives 108/108, readout 864/864, resonance routes 768/768, generic LED 90/90, input coupling 128/128, joined ladder/readout 320/320. Actual fitted parts, physical contacts and closed-loop stability remain blocked. Additional conditional evidence: forced diode columns 36/36 within candidate graph with 45 domain refusals, rails 108/108, current budget 162/162 with separate necessary-condition refusals, BJT/quad candidate mappings, and two single-pole readout assumptions 192/192 (44.65 V/V conditional 20 kHz contrast). Fitted TL084 revision and actual loop behavior remain unknown.",
+      "next_gate": "Verify native board connections, installed capacitor/pot/diode/LED/BJT identities and cutoff-current behavior; only measured or independently qualified active device/loop behavior can establish feedback stability.",
+      "reuse": "Source links/hashes only; no author artwork/audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc115-resonance-loop-vcf.md",
+        "database/source-revision-audits/bmc115-intake-1063.json",
+        "database/source-revision-audits/bmc115-visible-roles-1064.json",
+        "database/source-revision-audits/bmc115-linearized-ladder-1065.json",
+        "database/source-revision-audits/bmc115-cutoff-boundary-1066.json",
+        "database/source-revision-audits/bmc115-readout-1067.json",
+        "database/source-revision-audits/bmc115-resonance-switch-1068.json",
+        "database/source-revision-audits/bmc115-led-feedback-1069.json",
+        "database/source-revision-audits/bmc115-input-boundary-1070.json",
+        "database/source-revision-audits/bmc115-board-roles-1071.json",
+        "database/source-revision-audits/bmc115-joined-readout-1072.json",
+        "database/source-revision-audits/bmc115-diode-columns-1074.json",
+        "database/source-revision-audits/bmc115-rail-rc-1075.json",
+        "database/source-revision-audits/bmc115-current-budget-1076.json",
+        "database/source-revision-audits/bmc115-bjt-candidates-1077.json",
+        "database/source-revision-audits/bmc115-tl084-candidate-1078.json",
+        "database/source-revision-audits/bmc115-readout-bandwidth-1079.json"
+      ]
+    },
+    {
+      "id": "bmc116-vc-burst-generator",
+      "source_id": "barton",
+      "title": "BMC116 VC Burst Generator",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/vcburst/index.html",
+          "sha256": "1bb11e3ac680c99cbee382327ac4ee8690aff98dd8798ae336b3adf14e7770a2",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/vcburst/documentation.pdf",
+          "sha256": "ad7c557cb132b2592ebfdc40edf8a40423855519c15faaa37f8ed6669484bbcb",
+          "selector": "Original five-page documentation; p3 schematic, p4 BOM, p5 board/wiring"
+        }
+      ],
+      "application": "PIC12F683 burst generator with count/time and random modes, 50% duty-cycle author description.",
+      "observed": "Source describes 2.5–25 Hz, counts 1–16 and 65 ms–1 s. No original firmware linked in the provided source; timing, RNG and control sampling unverified. Gate comparator prose ~11 V to ~5 V conflicts with drawn 220 kΩ/100 kΩ divider (3.4375 V before diode drop under forced 11 V). Raster graph/convert HTTP 422. Full-page schematic review also requests a crop (HTTP 422). Visible roles: all eight PIC pins and fourteen quad pins; artwork TL064P versus BOM TL074, no fitted inference. Candidate GP3 GPIO high threshold 2 V versus MCLR 4 V at 5 V; under forced 11 V gate divider candidate 3.229–3.367 V, 48/48 bounded cases and 12 graph refusals. Raw CV 120/120; generic ADC clamp 54/54 with 24 absolute-voltage boundary refusals; dynamic RC 8/8; toggles 72/72; output loads 30/30. Exact ADC sampling, firmware, fitted device and physical contacts remain blocked. Original author describes a possible private program-acquisition route with PCBs; availability, permission and exact firmware not confirmed. The 65 ms timed endpoint is shorter than the 200 ms nominal high at 2.5 Hz. Candidate regulator and gate threshold 63/63, rails 324/324, joined CV 24/24 with 18 absolute voltage and two amplifier rail refusals, conditional ADC acquisition 11/12; source-capacitor charge sharing makes the nominal half-LSB criterion later than without it.",
+      "next_gate": "Obtain exact original VC Burst PIC firmware/configuration and permission for private replay. Check short timed-window behavior and ADC acquisition schedule, identify actual regulator/quad/clamp components and native board. Do not infer firmware or physical certification.",
+      "reuse": "Source links/hashes only; no author art or audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc116-vc-burst-generator.md",
+        "database/source-revision-audits/bmc116-intake-1080.json",
+        "database/source-revision-audits/bmc116-visible-roles-1081.json",
+        "database/source-revision-audits/bmc116-pic-candidate-1082.json",
+        "database/source-revision-audits/bmc116-gate-divider-1083.json",
+        "database/source-revision-audits/bmc116-cv-control-1084.json",
+        "database/source-revision-audits/bmc116-adc-clamps-1085.json",
+        "database/source-revision-audits/bmc116-adc-transient-1086.json",
+        "database/source-revision-audits/bmc116-toggle-inputs-1087.json",
+        "database/source-revision-audits/bmc116-output-load-1088.json",
+        "database/source-revision-audits/bmc116-board-roles-1089.json",
+        "database/source-revision-audits/bmc116-quad-candidates-1090.json",
+        "database/source-revision-audits/bmc116-firmware-boundary-1092.json",
+        "database/source-revision-audits/bmc116-regulator-candidate-1093.json",
+        "database/source-revision-audits/bmc116-gate-threshold-1094.json",
+        "database/source-revision-audits/bmc116-rail-rc-1095.json",
+        "database/source-revision-audits/bmc116-joined-cv-1096.json",
+        "database/source-revision-audits/bmc116-adc-acquisition-1097.json"
       ]
     }
   ]

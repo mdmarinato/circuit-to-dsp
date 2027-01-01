@@ -122,3 +122,43 @@ out-of-range and unqualified magnitude pairs. All earlier
 weak-swing refusals stay in the evidence. This is not a
 model of comparator switching, analog gate voltage or the
 actual module. [Receipt](../../database/source-revision-audits/bmc107-logic-vult-997.json).
+
+### CP999 — asymmetric held-input overlap refusal
+
+The conditional static generic diode model agrees with SPICE in all
+16 unequal/swapped, equal and strong-word control cases across both
+rails. However, only 12/16 intended logic words pass: with raw
+(+9,+2) V at 12 V rails, BOTH input margin is +2.47519 V and 1ONLY
+input margin is +2.73108 V simultaneously. Swapping the raw voltages
+swaps the ONLY request; the 15 V case has the same overlap. All four
+functional refusals are kept distinct from numeric agreement and the
+earlier 12 weak-level/eight below-boundary refusals. These are
+comparator-input voltage requests, not jack output voltages, physical
+gate overlap, duration, actual overload recovery, or a fitted device.
+[Receipt](../../database/source-revision-audits/bmc107-asymmetric-logic-999.json).
+
+### CP1000 — voltage brackets for asymmetric input-request overlap
+
+With one imposed raw source fixed at +9 V, the generic static
+junction equations put the BOTH input zero crossing at −0.481165 V
+and the corresponding ONLY crossing at +4.781625 V for ±12 V.
+For ±15 V the crossings are −0.486937 V and +4.779307 V.
+The swapped channels give the same boundaries. Sixteen independent
+SPICE brackets at ±10 mV around those roots pass all numeric and
+sign-side comparisons; eight inside brackets show overlapping
+requests. The span is an input-voltage range, not a time duration
+or an assertion about actual comparator recovery or gate jacks.
+CP999's four functional refusals remain.
+[Receipt](../../database/source-revision-audits/bmc107-overlap-brackets-1000.json).
+
+### CP1001 — original board artwork corroboration
+
+The pinned author p5 rendering without traces visibly labels the
+dual as TL062P and quad as TL064P, corroborating p3 rather than
+resolving the TL022 BOM. All 11 visible wirepad names correspond
+to the schematic; the 10 signal wirepads map by author instructions
+to jack tips, 0V to the CV2 sleeve and the CV1/CV2 switches to
+ground. The assembled dual marking is not reliably readable.
+The artwork is not a native PCB netlist or measured copper
+continuity, and numbered physical jack pins remain unknown.
+[Receipt](../../database/source-revision-audits/bmc107-board-artwork-1001.json).
