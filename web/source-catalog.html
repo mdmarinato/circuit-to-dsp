@@ -2546,8 +2546,8 @@
 <details id="case-bmc101-electret-microphone" data-state="observed_blocked" data-source="barton"><summary>BMC101 Electret Microphone</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Electret capsule preamplifier, clipped audio, adjustable envelope and gate outputs.</p>
-<p><strong>Observed evidence:</strong> Original TL074, electret capsule bias 33 kΩ/100 kΩ divider and 33 kΩ series feed, variable gain, second-stage 47 kΩ/10 kΩ and back-to-back zeners, 4.7 µF envelope, gate pot and comparator. Drawing has two fixed 100 kΩ absent from BOM, two fixed 10 kΩ vs BOM one; actual fitted unknown. BOM permits 1N4732, 1N4733 or similar. Author capsule link exists but actual electroacoustic model is not qualified. Native PDF graph/convert HTTP 422; offboard jack numbered contacts and PCB continuity unverified.</p>
-<p><strong>Remaining gate:</strong> Reconcile visible pins, resistor discrepancies, loaded microphone bias, conditional gain and envelope/gate branches; obtain exact fitted capsule and zener evidence, actual PCB contact continuity and physical measurements.</p>
+<p><strong>Observed evidence:</strong> Original TL074, electret capsule bias 33 kΩ/100 kΩ divider and 33 kΩ series feed, variable gain, second-stage 47 kΩ/10 kΩ and back-to-back zeners, 4.7 µF envelope, gate pot and comparator. Drawing has two fixed 100 kΩ absent from BOM, two fixed 10 kΩ vs BOM one; actual fitted unknown. BOM permits 1N4732, 1N4733 or similar. Author capsule link exists but actual electroacoustic model is not qualified. Native PDF graph/convert HTTP 422; offboard jack numbered contacts and PCB continuity unverified. Literal 103 logical terminal incidences, gain contact 3 explicitly open and release 1/2 tied. Imposed bias sink DC17/17 and five polarity refusals; exactly 5 V bias would require negative capsule voltage in the imposed ideal boundary. First finite ideal gain AC94/135 with 41 numeric refusals, missing input shunt refused. Second fixed open-diode AC81/81, literal ratio −4.7. Forced-open envelope release30/30 with 4.7 ms–4.7047 s time constants; passive threshold36/36 (local rail/11 unloaded); forced gate/LED36/36 with six above nominal 5 V. Candidate Vishay A suffix test-current domain (53/49 mA) cannot be used as clipping voltage within imposed ≤1.5 mA summing-current budget (10/10).</p>
+<p><strong>Remaining gate:</strong> Resolve drawn/BOM fixed resistor counts and capsule/zener part identities; qualify the first-stage numeric refusals, actual capsule current and acoustic response, low-current zener pair, envelope attack, TL074 swing/comparator, PCB continuity and physical measurements. Keep conditional source boundaries separate from complete DSP.</p>
 <p><strong>Reuse:</strong> Original source links, hashes and factual review only; source artwork not redistributed and author samples not fetched.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://www.bartonmusicalcircuits.com/microphone/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
@@ -2556,10 +2556,21 @@
 <li><a href="https://www.bartonmusicalcircuits.com/microphone/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original 2023-03-20 p2 schematic p3/p4 BOM p4 PCB</a>
 <br><small>SHA-256 <code>a117547ea7188f8fcbd270abf936ce1d48dba8c7d9bf08894f85b2d7386d7a2f</code></small>
 </li>
+<li><a href="https://www.vishay.com/docs/85816/1n4728a.pdf" rel="noopener noreferrer" target="_blank">pdf · Candidate 1N4732A/1N4733A nominal voltage at manufacturer test currents; fitted suffix unknown</a>
+<br><small>SHA-256 <code>eb8913e493841b5d9e32c25ee452764810d6a2acb8f800203f8953df28203f79</code></small>
+</li>
 </ul>
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc101-electret-microphone.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc101-electret-microphone.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc101-intake-889.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc101-intake-889.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc101-bias-891.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc101-bias-891.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc101-envelope-release-894.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc101-envelope-release-894.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc101-gain-ac-892.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc101-gain-ac-892.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc101-gate-output-896.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc101-gate-output-896.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc101-gate-threshold-895.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc101-gate-threshold-895.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc101-second-ac-893.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc101-second-ac-893.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc101-visible-connectivity-890.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc101-visible-connectivity-890.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc101-zener-domain-897.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc101-zener-domain-897.json</a></li>
 </ul>
 </details>
 </section>
