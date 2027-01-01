@@ -68,3 +68,17 @@ these are conditional functional refusals, not hardware failures.
 No physical coupled output, source impedance, clock or reset
 timing was measured.
 [Receipt](../../database/source-revision-audits/bmc112-bmc113-paired-holdout-1035.json).
+
+### CP1036 — shared-bank fine range under explicit wiper loading
+
+With a forced ideal 5 V source and original eight 100 kΩ tracks,
+the 10 kΩ fine feed yields 2.77778 V when all wipers are
+unloaded. Across three electrical-fraction configurations,
+four settled address sets (including all four channels on one
+wiper), three imposed direct load conditions and both range
+modes, all 72 independent SPICE cases agree at nine nodes.
+The conditional lowest loaded fine-bank voltage is 2.27273 V.
+The p2 2.6 V and p3 2.7 V statements remain distinct.
+These imposed wiper loads are not actual multiplexer leakage
+or buffer input impedance, and the regulator is not modeled.
+[Receipt](../../database/source-revision-audits/bmc112-range-loading-1036.json).
