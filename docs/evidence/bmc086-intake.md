@@ -96,3 +96,18 @@ All 50 previous graph refusals are retained, not linearized
 outside the selected domain. Lossless full data is paired with
 a hash-bound compact receipt. This is normalized small-signal
 AC, not a fitted physical diode law or actual closed resonance.
+
+CP777: actually close the visible **pre-output-resistor** resonance
+feedback in the previously selected finite-ideal linearized
+signal model. The independent reference derives the loop return
+from the four cascaded HP stages and two inverting amplifiers;
+four electrical resonance fractions and eight frequencies
+for the 22 supported bias conditions give 704/704 complex
+comparisons at four nodes. Worst error 2.06e-14 V/V;
+the minimum sampled absolute return denominator is 0.1061.
+Moving the resonance feedback pickoff to the post-1 kΩ output
+changes the forced ideal result by 1.311 V/V. Fifty earlier
+bias refusals remain excluded and explicitly retained. The
+finite sampled frequency denominator is not a general stability
+proof, transient waveform, saturation, self-oscillation or
+limit-cycle validation of the real nonlinear circuit.
