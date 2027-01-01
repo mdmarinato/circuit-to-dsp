@@ -1,0 +1,5 @@
+# BMC077 Parallel DAC — source boundary
+
+The original BMC77 project page and five-page build document (case-sensitive `Documentation.pdf`) are pinned. The source describes a six-bit parallel CD4050 buffer, 100 kΩ/200 kΩ R/2R ladder and TL072 noninverting gain trim. Six bits represent codes 0–63. With ideal forced 0/5 V buffer levels, an ideal unamplified LSB would be 5/64 V and full code 63 would give 4.921875 V, not 5 V. The author's calibration target is approximately 0.0834 V (one twelfth of a volt); no fitted trim or actual accuracy is assumed. The prose references the 100 kΩ ground feedback resistor as connected to op-amp pin 7; the original drawing connects it to pin 2 and shows the other section's pin 7 as an unwired output stub. Both are retained.
+
+Raster graph/convert requests return HTTP 422; page-3 visual review HTTP 200 needs review is not a native electrical graph. The original board artwork omits ground fill and electrical continuity cannot be inferred. See `database/source-revision-audits/bmc077-intake-1154.json`.

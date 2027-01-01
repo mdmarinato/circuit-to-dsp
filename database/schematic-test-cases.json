@@ -4729,6 +4729,34 @@
         "database/source-revision-audits/bmc072-truth-tables-1142.json",
         "database/source-revision-audits/bmc072-visible-roles-1144.json"
       ]
+    },
+    {
+      "id": "bmc077-parallel-dac",
+      "source_id": "barton",
+      "title": "BMC077 Parallel DAC",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/dac/index.html",
+          "sha256": "090c281b000c73aabe453ef570f94d1479e2acfd4657b68554d2d1cb1a7ff4bf",
+          "selector": "Original author BMC77 page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/dac/Documentation.pdf",
+          "sha256": "5b268ad409b75777f871e85cb43dfe0af2e95bfaf70973b5e2aba86b711a9450",
+          "selector": "Original five-page build document, p3 schematic, p4 BOM, p5 board"
+        }
+      ],
+      "application": "Six-bit parallel CD4050 buffer/R-2R DAC and noninverting calibrated output gain.",
+      "observed": "Source ladder 100 kΩ/200 kΩ, code range 0–63, ideal forced 5 V unamplified LSB 0.078125 V and code 63 = 4.921875 V. Author calibration approximately 1/12 V (0.0834 V). Ground-feedback prose references TL072 pin 7 versus drawn pin 2; pin 7 visible unused output stub. Raster graph/convert HTTP 422, visual review HTTP 200 needs review. Native contacts and actual accuracy unqualified.",
+      "next_gate": "Audit 16-pin buffer and 8-pin op-amp roles, full six-bit ladder and termination, trim position, independent code sweeps including resistor and source output tolerance. Resolve actual logic threshold and measured voltage, ground fill and native contacts.",
+      "reuse": "Source links/hashes only; no author art or audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc077-parallel-dac.md",
+        "database/source-revision-audits/bmc077-intake-1154.json"
+      ]
     }
   ]
 }
