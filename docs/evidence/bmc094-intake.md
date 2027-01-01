@@ -126,3 +126,13 @@ per host). Worst native error 4.391 nV; exact antiphase, isolated single
 lane, reset/repeat/partition checks. This is a generic ideal signal route,
 not the fitted TL084 family response, all-channel supply interaction,
 asymmetric receiver, native connector mapping or hardware qualification.
+
+CP720: independent held-out, seeded non-musical multitone/step/sign
+stimuli are applied simultaneously to the generic eight-lane Vult route.
+Each of the sixteen (two trim totals by eight lanes) actual ngspice PWL
+comparisons uses the ideal forced driver and original parallel coupling
+network under the fixed matched receiver and hypothetical source
+conditions. All sixteen cases pass, 153,600 scalar observations per
+compiled host, worst native error 11.78 nV. The previous 192 translated
+TL084 AC refusals are unaffected; this is not electrical equivalence
+of the fitted chip, asymmetric load, board, DAW or complete module.
