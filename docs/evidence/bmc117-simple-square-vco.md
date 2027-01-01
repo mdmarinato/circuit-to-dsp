@@ -15,3 +15,7 @@ Original 100 kΩ panel tracks and 100 kΩ/1 MΩ/100 kΩ summing resistors, the 1
 ## Pitch filter AC boundary
 
 The original 100 kΩ/1 nF active feedback and 1 kΩ/10 nF passive path give ideal unloaded pole frequencies of approximately 1.592 kHz and 15.915 kHz. Using an imposed small-signal source, inactive clamp branches, finite ideal gain and independent closed-form transfers, 60/60 ngspice comparisons pass within 1e-8 V/V across three source loading cases and two mutations. Omitting the active capacitor changes the ADC-node response by up to 0.868 V/V; omitting the passive capacitor by 0.0868 V/V. Actual TL074 dynamics, clamp capacitance, ADC acquisition and firmware remain outside this test. See `database/source-revision-audits/bmc117-pitch-filter-1102.json`.
+
+## Conditional comparator output boundary
+
+Forced comparator levels from -12 V to +12 V were propagated through the original 120 kΩ/100 kΩ divider, finite ideal follower and 1 kΩ output resistor under three imposed output loads and two buffer input boundaries. All 42/42 ngspice observations agree with the independent DC expression within 1e-8 V. Four terminal cases exceed the author's nominal ±5 V under these imposed levels; they are retained, not interpreted as actual TL074 swing. No oscillator timing, real output drive or PIC program is qualified. See `database/source-revision-audits/bmc117-output-boundary-1103.json`.
