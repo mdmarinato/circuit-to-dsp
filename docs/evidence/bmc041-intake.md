@@ -137,3 +137,18 @@ Relative to an internally forced rail, loaded output
 bias changes by up to 119.03 mV; a near-shorted positive
 feed mutant differs by 119.93 mV. Prior refusals remain
 and no actual fitted TL07xx headroom/current is inferred.
+
+CP797: conditional AC check of the eight visible TL074
+signal units and two TL072 units with exact manufacturer
+candidate model bytes (TI SLOJ068/SLOJ067 members)
+and explicit POLY translation; original native engine
+qualification is not claimed. At forced internal ±15 V
+nominal and ±12 V extrapolation, all four loads and
+two input signals are retained. The unchanged independent
+0.1 dB, 2° and 0.001 V/V null criteria pass 152/252
+frequency/profile cases, 1,616/2,016 individual observations,
+including all 616 nulls. One hundred cases remain refused,
+76/126 pass at each rail. Lossless paired receipt holds
+every observation. Actual source rail network, fitted
+chips/taper, nonlinear limits, and physical hardware
+are not established.
