@@ -40,3 +40,15 @@ feeding both thresholds from positive rails changes the lower
 threshold by 1.148 V. These are not fitted dual-gang taper/matching,
 finite buffer loading, actual comparator state/timing, or
 hardware qualification.
+
+CP750: actual forced-buffer PWL replay of the visible 100 Ω plus
+A1M time rheostat/0.1 µF path. Four electrical time fractions,
+8,192 samples at 192 kHz, separate exact first-order-hold oracle.
+All four pass with worst 0.129 µV error. Three independently
+specified electrical threshold-fraction pairs are compared
+against the actual and reference passive states using an explicit
+100 µV equality margin. Of 98,304 candidate mathematical
+decisions, 98,299 agree exactly; five margin frames are refused,
+not assigned a real comparator state. A 100 kΩ instead of 1 MΩ
+time rheostat differs by 1.775 V. No fitted taper, diode-OR
+waveform, actual gate voltage, or hardware timing is inferred.
