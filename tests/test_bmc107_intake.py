@@ -29,3 +29,7 @@ class BMC107IntakeTests(TestCase):
             self.assertIn(phrase,card)
         for cp in range(989,998):
             self.assertTrue(any(s.endswith(f"-{cp}.json")for s in r["repo_evidence"]))
+        for phrase in ("four asymmetric simultaneous","8 inside overlap","11 visible pad roles"):
+            self.assertIn(phrase,card)
+        for cp in range(999,1002):
+            self.assertTrue(any(s.endswith(f"-{cp}.json")for s in r["repo_evidence"]))
