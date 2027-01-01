@@ -4372,6 +4372,34 @@
         "database/source-revision-audits/bmc113-selector-states-1023.json",
         "database/source-revision-audits/bmc113-visible-connectivity-1020.json"
       ]
+    },
+    {
+      "id": "bmc112-divided-step-sequencer",
+      "source_id": "barton",
+      "title": "BMC112 Divided Step Sequencer",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/divseq/index.html",
+          "sha256": "8a555541d427f229c3a5d2ee75fd909a4b7eef41611a66bec84a42627df1f4af",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/divseq/documentation.pdf",
+          "sha256": "96c0feda61dd23fc763451759306d25cfa8931c0c987ff841ee09f9f6abf6bbe",
+          "selector": "Original six-page documentation p3 diagram p4 BOM p5 two boards p6 construction"
+        }
+      ],
+      "application": "Eight shared CV step knobs with four divided addressing rates, /1, /2, /4 and /8.",
+      "observed": "Original CD4024 and four CD4051 muxes, range switch and reset/clock comparator. Fine mode prose 2.6 V on p2 and 2.7 V on p3; literal unloaded nominal eight 100 kΩ tracks and 10 kΩ feed gives 2.77778 V at forced 5 V. Raster graph/convert HTTP 422. Physical timing, analogue switching/load, interboard and actual jack contacts remain unqualified.",
+      "next_gate": "Audit all numbered source contacts and shared wipers; verify settled counter-address sequences, range loading and reset/clock conditional stages. BMC113 pairing only as synthetic held addresses until hardware measured.",
+      "reuse": "Original links/hashes only; no source art or author audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc112-divided-step-sequencer.md",
+        "database/source-revision-audits/bmc112-intake-1031.json"
+      ]
     }
   ]
 }
