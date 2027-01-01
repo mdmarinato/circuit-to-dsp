@@ -46,3 +46,17 @@ CV-knob independence in the source description; test the physical
 ground normal, track and amplifier before any claim of exact
 threshold behavior. No alternate circuit was presumed.
 [Receipt](../../database/source-revision-audits/bmc107-loaded-threshold-991.json).
+
+### CP992 — conditional raw diode logic
+
+Both rail alternatives, four binary words, three unequal imposed
+raw-level pairs (0.6–0.95 of rail) and three fixed diode drops produce
+72 isolated SPICE cases, all matching the six independent node
+equations and the one-hot relative truth table. The BOTH and NONE
+clamps operate on the raw outputs; each ONLY positive node rises
+through its 100 kΩ/100 kΩ divider and the other comparator
+controls the negative node, whose unclamped level is rail/11,
+not an assumed 1.2 V. Worst comparison error was 1.78e-15 V.
+These are imposed states, not actual 1N4148 I–V, equal-current sharing,
+amplifier output headroom, hysteresis or timing.
+[Receipt](../../database/source-revision-audits/bmc107-forced-logic-992.json).
