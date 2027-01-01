@@ -143,3 +143,13 @@ the 270 kΩ 15 V BOM variant. All four visible off-board pad labels
 power connector markings are +V/GND/GND/−V. Actual numbered jack
 contacts, fitted op amps and continuity remain unqualified.
 [Receipt](../../database/source-revision-audits/bmc114-board-roles-1055.json).
+
+### CP1057 — explicit electrical input track and source loading
+
+The A100k source input track is tested at five electrical fractions,
+three imposed source impedances, positive/negative drive and two
+conditional receiver loads (open and 1 MΩ). All 60/60 independent
+DC cases pass the 10 nV limit. The A marking does not supply a
+measured shaft-to-resistance law, and the hypothetical receiver
+does not qualify actual amplifier input impedance.
+[Receipt](../../database/source-revision-audits/bmc114-input-loading-1057.json).
