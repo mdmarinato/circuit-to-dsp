@@ -110,3 +110,17 @@ Eight observed LP values reached the original clamp. At most 69
 instructions executed per invocation, with writes restricted to the
 six observed fields and stack frame. No ADC peripheral, physical
 filter, full firmware boot or real-time callback is qualified.
+
+## Archived ADC callback boundary (CP826)
+
+[Receipt](../../database/source-revision-audits/super-room-arm-mux-826.json)
+and [replay](../../scripts/check_super_room_arm_mux.py) use the archived
+ADC1 callback and its GPIO writer with synthetic memory, starting
+independently from each of four legal multiplexer states. All 96
+callbacks stored into the original eight-byte channel array, advanced
+the expected four-state sequence and generated the expected GPIO
+register writes. Both array canaries remained unchanged; the ADC2
+callback argument produced no writes. Unlike the distinct CHORUS
+archive, no out-of-bounds store occurred within this tested ROOM
+domain. The actual analog mux, acquisition settling and electrical
+pin mapping remain unqualified.
