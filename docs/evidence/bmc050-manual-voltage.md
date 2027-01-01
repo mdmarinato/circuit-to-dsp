@@ -64,3 +64,23 @@ also goes negative on release. That is not an allowed
 CD4066 pin voltage or evidence of real trigger behavior:
 actual input clamps, gate drive, switch thresholds and
 trigger duration remain unqualified.
+
+## CD4066B candidate pin and 5 V specification boundary (CP943)
+
+The [TI CD4066B manufacturer datasheet](https://www.ti.com/lit/ds/symlink/cd4066b.pdf)
+(SCHS051J, August 2024, pp. 3–8) is pinned in the
+[receipt](../../database/source-revision-audits/bmc050-cd4066-candidate-943.json)
+and [replay](../../scripts/check_bmc050_cd4066_candidate.py).
+Its 14 pin roles correspond to the eight visible contacts;
+the other six candidate pin functions do not identify
+their board nets. At 5 V the specified peak on-resistance
+is 470 Ω typical, 1050 Ω maximum at 25 °C and 1300 Ω
+maximum at 125 °C, under the datasheet fixture conditions.
+The advertised 125 Ω typical value is for 15 V, not 5 V.
+The candidate control low maximum is 1 V and high minimum
+3.5 V; recommended control input interval is 0–5 V.
+Four of twelve CP942 passive positive peaks reach the
+candidate high specification, and all twelve passive
+release minima fall outside the recommended interval.
+These are conditional domain checks, not a threshold,
+pulse timing, clamp model or installed-device proof.
