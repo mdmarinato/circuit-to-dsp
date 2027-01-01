@@ -24,4 +24,7 @@ class BMC071IntakeTests(TestCase):
         for marker in ("0.01 µF","0.1 µF","HTTP 422","Simultaneous Set/Reset"):
             self.assertIn(marker,card)
         self.assertNotIn('class="scoped-reference"',card)
+        self.assertEqual(len(r["repo_evidence"]),10)
+        for marker in ("1,924","6,912","598,016","96 raw sign mismatches","32,768 untabulated"):
+            self.assertIn(marker,card)
         for path in r["repo_evidence"]:self.assertTrue((ROOT/path).is_file(),path)

@@ -4673,12 +4673,20 @@
         }
       ],
       "application": "Dual active-high Set/Reset latches using CD4001 NOR and four TL074-conditioned inputs.",
-      "observed": "Source drawing/prose 0.01 µF ceramic versus BOM 0.1 µF (7 capacitors); 100 kΩ input time constant 1 ms versus 10 ms. Source nominal +5 V output. Simultaneous Set/Reset and power-up initial state unverified. Raster graph/convert HTTP 422; visual review HTTP 200 needs review. Native topology and actual capacitor population unresolved.",
-      "next_gate": "Audit all visible comparator and NOR numbered roles, component values and native jack contact evidence. Test both RC values, four simultaneous input conditions and invalid simultaneous release, output loading and hardware timing. Preserve ambiguity.",
+      "observed": "Source drawing/prose 0.01 µF ceramic versus BOM 0.1 µF (7 capacitors); 100 kΩ input time constant 1 ms versus 10 ms. Source nominal +5 V output. Simultaneous Set/Reset and power-up initial state unverified. Raster graph/convert HTTP 422; visual review HTTP 200 needs review. Native topology and actual capacitor population unresolved. Visible roles: 18 fixed R, 9 C, 6 diode/LED directions, 14 TL074 pins and 14 4001N pins, dual cross-coupled NOR, filtered positive logic supply and ground. Four-input RC 24/24; simultaneous threshold sample counts 1,924 versus 6,912 across cap alternatives. Settled Boolean diagnostic 598,016 compiled decisions exact, unknown and forbidden states preserved. Candidate CD4001BE pin roles match, no direct 12 V guaranteed threshold/current row. Output branch demand 24/24, all 18 tabulated demands above specified minimum and six 12V cases untabulated. Translated static comparator 36/36 raw signs (24 conditional table matches, 12 untabulated). Candidate transient: 96 raw sign mismatches, 32 ambiguous and 24 classified mismatches at 10/15 V, 32,768 untabulated 12 V observations. No actual NOR dynamics, fitted caps or physical equivalence.",
+      "next_gate": "Resolve 0.01/0.1 µF fitted quantities, actual quad/NOR devices, native jack contacts and ground plane. Measure loaded Q voltage, comparator/CMOS input thresholds at installed rail, simultaneous release timing and power-up state; preserve unknown and forbidden state masks.",
       "reuse": "Source links/hashes only; no author art or audio redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc071-dual-sr-latch.md",
-        "database/source-revision-audits/bmc071-intake-1129.json"
+        "database/source-revision-audits/bmc071-intake-1129.json",
+        "database/source-revision-audits/bmc071-cd4001-candidate-1134.json",
+        "database/source-revision-audits/bmc071-comparator-logic-1136.json",
+        "database/source-revision-audits/bmc071-comparator-transient-1137.json",
+        "database/source-revision-audits/bmc071-compiled-latch-1133.json",
+        "database/source-revision-audits/bmc071-input-cap-variants-1131.json",
+        "database/source-revision-audits/bmc071-latch-states-1132.json",
+        "database/source-revision-audits/bmc071-output-demand-1135.json",
+        "database/source-revision-audits/bmc071-visible-roles-1130.json"
       ]
     }
   ]
