@@ -2781,6 +2781,34 @@
         "database/source-revision-audits/bmc094-db25-reference-716.json",
         "database/source-revision-audits/bmc094-input-jack-reference-717.json"
       ]
+    },
+    {
+      "id": "bmc097-rectifier-recombiner",
+      "source_id": "barton",
+      "title": "BMC097 Rectifier and Recombiner",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/4hprec/index.html",
+          "sha256": "b40816154c9e087f8782c66c0f634e6bc3ed2787e9eeb1a16eaf8a8fefa12e4c",
+          "selector": "Original author project page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4hprec/documentation.pdf",
+          "sha256": "1f290aec6a858c86660dbc48999f1124a27530b63a7eb168ef4f66c6e00f15c5",
+          "selector": "Original February 14, 2023 documentation; schematic page 3, BOM page 4"
+        }
+      ],
+      "application": "Two DC inputs, AC input, split positive/negative precision rectifiers, normalized returns and recombination.",
+      "observed": "Exact original page 3 shows six amplifier sections, eight diodes, equal 100 kΩ summing/feedback resistors, 0.1 µF AC input and three 1 kΩ outputs. Drawing upper NEGOUT and lower POSOUT while prose describes opposite position; preserve actual fitted polarity as unknown. Visible NEGOUT-to-NEGRET and POSOUT-to-POSRET normalization, no numbered native mapping. Graph/convert 422, schematic review needs_review; no complete DSP or physical qualification.",
+      "next_gate": "Verify exact native numbered topology, jack mapping, actual polarity and finite rectifier behavior; separate ideal switched branch and actual diode/amp response, preserve source discrepancy.",
+      "reuse": "Original author links only; no source drawing or demo audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc097-intake.md",
+        "database/source-revision-audits/bmc097-intake-723.json"
+      ]
     }
   ]
 }
