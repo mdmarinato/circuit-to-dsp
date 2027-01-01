@@ -31,3 +31,14 @@ a complete native graph, playable hardware clone, or physical
 measurement. Next: measure the conditional bias, output and
 current-control boundaries before attempting a bounded nonlinear
 ladder model; retain all component and source ambiguities.
+
+CP759: the visible B100K cutoff and 100K trim across the bipolar
+rails, A100K CV1 pot to ground, direct CV2 input, 100 kΩ/47 kΩ
+mixing resistors, 150 kΩ negative offset and 1 kΩ ground shunt
+are retained. Six electrical fraction triples, five independent
+CV pairs and three signed externally imposed PNP-base current
+conditions give 90/90 actual ngspice DC comparisons against
+independent loaded Thevenin equations, worst 3.56e-15 V. The
+wrong 100 kΩ replacement for the 47 kΩ CCV branch differs by
+0.365 V. This does not model actual PNP base current, transistor
+collector behavior, real pot taper or ladder bias.
