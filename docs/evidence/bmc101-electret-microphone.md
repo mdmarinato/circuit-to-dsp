@@ -189,3 +189,17 @@ or output magnitude is 64.1 mV, below the imposed 250 mV diagnostic
 guard. Both diode branches are explicitly forced open; this is not
 evidence that real diodes remain nonconductive, or that the capsule,
 TL074 dynamics, supply, or hardware behave identically.
+
+## Compiled fixed ideal joined path (CP903)
+
+[Receipt](../../database/source-revision-audits/bmc101-joined-vult-903.json)
+and [replay](../../scripts/check_bmc101_joined_vult.py) generate the
+CP902 fixed ideal two-state FOH model in Vult and compile executable
+JavaScript and native C++ hosts. Both pass 8/8 profiles with
+4,096 frames each, four nodes, 131,072 scalar comparisons per host;
+native worst error is 157.9 nV versus the unchanged 20 µV guard.
+JS block partition/reset replay and native repeated trace were
+checked. The input guard is ±30 µV, with out-of-bound native input
+refused. This is an imposed-source, fixed, forced-open diode
+ideal digital path, not TL074, microphone, plugin ABI or hardware
+qualification.
