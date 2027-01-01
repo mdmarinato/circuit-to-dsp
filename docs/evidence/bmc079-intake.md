@@ -64,3 +64,18 @@ a real diode or that the gate is exactly +5 V. Reusing the 12 V
 divider in the 15 V variant changes the conditional output by
 0.7347 V. Actual raw comparator saturation, diode and LED loading,
 logic threshold and physical hardware remain unqualified.
+
+CP752: separate translated TL074 candidate STAY comparator using
+the visible +rail 100 kΩ/1 kΩ threshold and 100 kΩ diode-OR
+pull-down. Post-diode comparator voltages are explicitly imposed,
+the highest positive voltage controls the ideal OR node, and both
+zero means no imposed driver. Nominal ±15 V macro and extrapolated
+±12 V are separate. Under two hypothetical raw output loads,
+164/168 non-equal conditions pass both node-voltage and sign
+guards, and 28 exact equality frames are refused. All 168
+candidate sign decisions agree; four both-low cases fail the
+strict zero-node assumption (raw modeled bias through the 100 kΩ
+pull-down gives −4.19 to −4.49 µV). The model still predicts STAY
+high in those cases; they are not silently set to zero or removed.
+Swapped comparator polarity is detected. No actual diode-OR,
+dynamic switching, raw gate or hardware qualification follows.
