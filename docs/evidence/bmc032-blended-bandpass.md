@@ -82,3 +82,18 @@ the same electrical fraction changes one holdout by 35.9 mV/V.
 The selected unequal fractions are diagnostic, not a manufacturer
 tolerance or measured tracking range; actual loop stability remains
 unqualified.
+
+## Conditional complete visible signal path (CP864)
+
+[Receipt](../../database/source-revision-audits/bmc032-complete-signal-ac-864.json)
+and [replay](../../scripts/check_bmc032_complete_signal_ac.py) join the
+visible original input inverter, two-integrator core, optional
+wet inversion, loaded grounded-wiper blend and output resistor
+under a finite hypothetical opamp gain. Three frequency-gang
+pairs, three resonance settings, two inversion states, three blend
+positions, two imposed source/load pairs and eight frequencies
+yield 864/864 nine-node comparisons at 10 µV/V (maximum 0.246 µV/V)
+against separate ideal equations. The joined deck guards unique
+component labels and the wet route in both switch positions.
+Actual supply, fitted opamp behavior, native graph and complete
+physical/DSP qualification remain distinct and unqualified.
