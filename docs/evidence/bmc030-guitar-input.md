@@ -47,3 +47,17 @@ Leaving the drawn bypass open when commanded closed produces
 8.15 V/V error. This is normalized conditional small-signal
 analysis, not a claim that high gain can swing a one-volt physical
 input within the supply rails or that the mechanical taper is known.
+
+## Conditional independent return AC (CP852)
+
+[Receipt](../../database/source-revision-audits/bmc030-return-ac-852.json)
+and [replay](../../scripts/check_bmc030_return_ac.py) exercise the
+independent source input, A100K control's electrical fraction,
+finite-gain buffer and original two opposed 10 µF electrolytics.
+The independent ideal series result is 5 µF. Five electrical
+fractions, three source impedances, three imposed loads and eight
+frequencies yield 360/360 small-signal comparisons; all four node
+voltages match to below 100 nV/V. Shorting one capacitor produces
+0.328 V/V error. This does not establish the floating midpoint's
+actual DC bias, leakage, polarity stress or fitted amplifier and
+capacitance.
