@@ -90,3 +90,18 @@ resistor change yields 0.805 V error in the mutation. The diode's
 forward drop and off-state are imposed, and actual LED loading,
 comparator saturation, switching and measured outputs are not
 qualified.
+
+## Conditional envelope release transient (CP855)
+
+[Receipt](../../database/source-revision-audits/bmc030-envelope-release-855.json)
+and [replay](../../scripts/check_bmc030_envelope_release.py) isolate the
+10 µF envelope capacitor, original 100 Ω series minimum and 500 kΩ
+electrical rheostat range, imposing the input diode open. The ideal
+release time constant spans 1 ms to 5.001 s. Five electrical fractions,
+three initialized voltages and two output loads yield 30/30
+4,096-frame transient comparisons (122,880 observations per node;
+maximum 17.1 nV). Sampling intervals follow each time constant
+for diagnostic coverage, not a real-time audio rate. A wrong 10 Ω
+minimum produces 0.697 V error. Detector charging, actual diode
+leakage, capacitor tolerance and amplifier behavior are not
+qualified.
