@@ -4544,6 +4544,34 @@
         "database/source-revision-audits/bmc116-joined-cv-1096.json",
         "database/source-revision-audits/bmc116-adc-acquisition-1097.json"
       ]
+    },
+    {
+      "id": "bmc117-simple-square-vco",
+      "source_id": "barton",
+      "title": "BMC117 Simple Square VCO",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/simplesquare/index.html",
+          "sha256": "523ace713f620062c8f7f86cfd104359c6876507d1c2ea113818c6d0f98078c0",
+          "selector": "Original author page BMC117"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/simplesquare/documentation.pdf",
+          "sha256": "4785983110502580975dae81d227dcbcf33a0846fdd031c1aade5fb5d32fdb74",
+          "selector": "Original five-page documentation; cover incorrectly BMC116, p3 schematic, p4 board/BOM"
+        }
+      ],
+      "application": "PIC12F683 square-wave oscillator with 1 V/octave and attenuated external CV inputs.",
+      "observed": "Author page BMC117; PDF cover says BMC116, retained as an identity conflict. Original 20 MHz crystal and nominal 18–3770 Hz range; firmware not linked. Forced 12 V through 120 kΩ/100 kΩ divider yields 5.4545 V unloaded, not the actual terminal voltage. Raster PDF graph/convert HTTP 422; visual review HTTP 200 needs review. No native electrical graph or physical equivalence.",
+      "next_gate": "Verify visible component and pin roles, exact original firmware and configuration, measured pitch/timing and terminal voltages. Retain missing evidence.",
+      "reuse": "Source links/hashes only; no author art or audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc117-simple-square-vco.md",
+        "database/source-revision-audits/bmc117-intake-1099.json"
+      ]
     }
   ]
 }
