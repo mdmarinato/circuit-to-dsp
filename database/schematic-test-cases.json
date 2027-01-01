@@ -4219,6 +4219,34 @@
         "database/source-revision-audits/bmc082-candidate-diode-976.json",
         "database/source-revision-audits/bmc082-adjacent-segment-977.json"
       ]
+    },
+    {
+      "id": "bmc106-resonant-glide",
+      "source_id": "barton",
+      "title": "BMC106 Resonant Glide",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/resglide/index.html",
+          "sha256": "a98394e4c72d4ed03bceac960d2ebf5e930e6b73ca630a969326b632d335e894",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/resglide/documentation.pdf",
+          "sha256": "5e4a86e70a374fdec1ae048315dac4b1bc83381589d8329916cfbeea8113c9c4",
+          "selector": "Original 2023-11-17 p3 schematic p4 BOM p5 board p6 untested modifications"
+        }
+      ],
+      "application": "Dual independent low-frequency resonant glide filters with separate slew and resonance tracks.",
+      "observed": "Two A500K dual-gang slew tracks, 1 kΩ series each, two 1 µF poles per channel, A100K resonance with 33 kΩ ground leg and gain-two feedback. Author optional B100K taper and explicitly untested modifications remain distinct. Original image PDF graph/convert HTTP 422. Actual TL064, track matching, jack wiring and physical oscillation unqualified.",
+      "next_gate": "Verify both channels' literal roles, bound resonance gain and independent slew gang tracking and stable/marginal/unstable conditional poles without assuming physical saturation or calibrated controls.",
+      "reuse": "Original source links/hashes only; no source artwork redistribution or author sound samples.",
+      "repo_evidence": [
+        "docs/evidence/bmc106-resonant-glide.md",
+        "database/source-revision-audits/bmc106-intake-979.json"
+      ]
     }
   ]
 }
