@@ -104,3 +104,24 @@ def fanout():
         if count == 3:
             split_errors.append(abs(v-(source*1e-6-current)*100000))
     return {**compare(cases), "peak_missing_fanout_v": max(split_errors)}
+
+
+def output():
+    from scripts.check_bmc071_cd4001_candidate import TABLE
+    from scripts.check_bmc071_output_demand import ref
+    cases, excess, above = [], 0, 0
+    conditions = [(r["output_high_test_v"], r["source_current_min_25c_a"]) for r in TABLE]
+    for (q, minimum), led, load in product(conditions+[(0, None), (12, None)], (1.7, 2.2),
+                                            (None, 1000, 10000, 100000)):
+        v, _, _, demand = ref(q, led, load)
+        lines = [f"V@q @drive 0 {q}", "V@s @drive @q 0", "R@a @q @out 2700",
+                 "R@b @out 0 2200", "H@amps @ma 0 V@s 1000"]
+        if q > led:
+            lines.extend(["R@led @q @led 1k", f"V@led @led 0 {led}"])
+        if load:
+            lines.append(f"R@load @out 0 {load}")
+        cases.append((lines, {"out": v, "ma": 1000*demand}))
+        excess += minimum is not None and demand > minimum
+        above += q == 12 and v > 5
+    return {**compare(cases), "rows": len(cases), "above_CD4001B_25C_minimum": excess,
+            "forced_12V_above_5V": above, "measured_output_known": False}

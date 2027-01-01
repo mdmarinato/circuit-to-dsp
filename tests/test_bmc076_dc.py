@@ -27,3 +27,9 @@ class Conditional(TestCase):
         row = d.fanout()
         self.assertEqual(row["compared"], 18)
         self.assertAlmostEqual(row["peak_missing_fanout_v"], .2)
+
+    def test_output_demand_is_not_guaranteed_swing(self):
+        row = d.output()
+        self.assertEqual((row["rows"], row["compared"]), (40, 80))
+        self.assertEqual(row["above_CD4001B_25C_minimum"], 24)
+        self.assertEqual(row["forced_12V_above_5V"], 4)
