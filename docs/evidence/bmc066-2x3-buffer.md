@@ -75,3 +75,17 @@ including 1,960/1,960 null observations. Original model's native
 POLY support remains unqualified and 12 V is an extrapolation
 diagnostic. Actual fitted opamp, supply network, jack mapping
 and physical circuit remain unqualified.
+
+## Conditional translated TL072 DC and rail refusals (CP884)
+
+[Receipt](../../database/source-revision-audits/bmc066-candidate-dc-884.json)
+and [replay](../../scripts/check_bmc066_candidate_dc.py) use the
+same translated family model at forced 12 V/15 V rails and
+holdout DC input levels, four input masks and two six-output
+load sets. Six cases are refused by the necessary ideal rail
+bound; 48 of the 58 remaining cases pass 10 mV against the
+finite ideal reference. Ten numeric refusals remain (maximum
+1.032 V), rather than widening the limit or equating the
+small-signal AC result with large-signal performance. Native
+POLY, actual fitted common-mode headroom and PCB continuity
+are not qualified.
