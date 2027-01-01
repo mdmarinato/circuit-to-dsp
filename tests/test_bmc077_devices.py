@@ -26,3 +26,14 @@ class Devices(TestCase):
         self.assertFalse(amp["pm12_swing_verified"])
         with self.assertRaises(ValueError):
             d.amp_pins({**d.AMP, 7: "minus_feedback"})
+
+    def test_supply_mismatch(self):
+        from scripts.check_bmc077_visible_roles import measure
+        visible = measure()
+        receipt = d.json.loads(Path("database/source-revision-audits/bmc077-devices-1162.json").read_text())
+        self.assertEqual(receipt["regulator"], d.regulator(visible))
+        self.assertEqual(receipt["buffer"], d.buffer_pins())
+        self.assertEqual(receipt["amplifier"], d.amp_pins())
+        self.assertFalse(receipt["regulator"]["meets_recommendation"])
+        with self.assertRaises(ValueError):
+            d.regulator(dict(visible, capacitors=visible["capacitors"][:-1]))

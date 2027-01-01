@@ -1,0 +1,110 @@
+{
+  "buffer": {
+    "orderable": "CD4050BE",
+    "revision": "SCHS046L",
+    "sha256": "0d1ae0a435e619f3f6272b4464b1288346ca4a5b6b81d8ecd6d4794651b81016",
+    "pins_1_to_16": [
+      "v5",
+      "bit1_out",
+      "bit1_in",
+      "bit2_out",
+      "bit2_in",
+      "bit3_out",
+      "bit3_in",
+      "gnd",
+      "bit4_in",
+      "bit4_out",
+      "bit5_in",
+      "bit5_out",
+      "candidate_NC_source_absent",
+      "bit6_in",
+      "bit6_out",
+      "candidate_NC_source_absent"
+    ],
+    "page_4_inverting_wording_conflicts_with_table_7_2": true,
+    "table_7_2_output_for_low_high": [
+      0,
+      1
+    ],
+    "fitted_part_verified": false
+  },
+  "limits": {
+    "recommended_supply_v": [
+      3,
+      18
+    ],
+    "vcc_v": 5,
+    "vil_max_v": 1.5,
+    "vih_min_v": 3.5,
+    "min_drive_magnitude_mA_at_25C_rail_inputs": {
+      "sink_at_0.4V": 3.2,
+      "source_at_4.6V": 0.65
+    },
+    "max_delay_ns_25C_20ns_edges_50pF_200k": {
+      "LH": 140,
+      "HL": 110
+    },
+    "output_impedance_known": false
+  },
+  "amplifier": {
+    "orderable": "TL072CP",
+    "revision": "SLOS080W",
+    "sha256": "e884f5ddb351d5652c811182d05e696dc57f101c3c7a40b63f23d072e3b9136a",
+    "functions": [
+      "1OUT",
+      "1IN-",
+      "1IN+",
+      "VCC-",
+      "2IN+",
+      "2IN-",
+      "2OUT",
+      "VCC+"
+    ],
+    "drawing": [
+      "amp_out",
+      "minus_feedback",
+      "ladder1",
+      "vn",
+      "gnd",
+      "gnd",
+      "visible_unwired_stub",
+      "vp"
+    ],
+    "feedback_ground_prose_pin": 7,
+    "drawing_pin": 2,
+    "supply_span_v": [
+      4.5,
+      40
+    ],
+    "recommended_input_at_ideal_pm12_v": [
+      -8,
+      12.1
+    ],
+    "pm15_only": {
+      "common_mode_min_span_v": [
+        -11,
+        11
+      ],
+      "min_peak_v_full_range_at_2k": 10,
+      "min_peak_v_full_range_at_10k": 12
+    },
+    "pm12_swing_verified": false,
+    "unused_section_stable": null
+  },
+  "regulator": {
+    "orderable": "LM78L05ACZ/NOPB",
+    "sha256": "be0f52138ef67c846647e20e31ab86f81eb93cc7fd835bbdb1ce4d70fc5bfaa0",
+    "pin_functions": [
+      "OUT",
+      "GND",
+      "IN"
+    ],
+    "drawn_5v_bypass_f": 1e-08,
+    "recommended_load_cap_min_f": 1e-07,
+    "meets_recommendation": false,
+    "load_in_1_to_40_mA_verified": false,
+    "regulation_verified": false
+  },
+  "whole_circuit_DSP_qualified": false,
+  "physical_qualified": false
+}

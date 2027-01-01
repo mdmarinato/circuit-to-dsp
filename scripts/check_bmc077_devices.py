@@ -1,4 +1,7 @@
 """Review candidate devices against the visible DAC. Run with local TI PDFs only."""
+import argparse
+import json
+
 from hashlib import sha256
 from pathlib import Path
 import subprocess
@@ -91,3 +94,31 @@ def review_amp(directory):
         "5.8 Electrical Characteristics (DC) for TL07xC", "VCM ±11", "RL ≥ 2 kΩ ±10",
         "RL ≥ 10 kΩ ±12"))
     return amp_pins()
+
+
+def regulator(visible):
+    from scripts.check_bmc072_regulator_candidate import SHA
+    if visible["regulator_visible_roles"] != {"1": "v5", "2": "gnd", "3": "vp"}:
+        raise ValueError("Regulator contacts differ")
+    shunts = [c for _, c, a, b in visible["capacitors"] if {a, b} == {"v5", "gnd"}]
+    if shunts != [1e-8]:
+        raise ValueError("Expected only the drawn buffer bypass")
+    return {"orderable": "LM78L05ACZ/NOPB", "sha256": SHA, "pin_functions": ["OUT", "GND", "IN"],
+            "drawn_5v_bypass_f": sum(shunts), "recommended_load_cap_min_f": 1e-7,
+            "meets_recommendation": sum(shunts) >= 1e-7,
+            "load_in_1_to_40_mA_verified": False, "regulation_verified": False}
+
+
+def measure(directory):
+    from scripts.check_bmc072_regulator_candidate import measure as check_regulator
+    from scripts.check_bmc077_visible_roles import measure as visible
+    check_regulator(directory / "lm78l.pdf")
+    return {"buffer": review_buffer(directory), "limits": buffer_limits(directory),
+            "amplifier": review_amp(directory), "regulator": regulator(visible()),
+            "whole_circuit_DSP_qualified": False, "physical_qualified": False}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("directory", type=Path)
+    print(json.dumps(measure(parser.parse_args().directory), indent=2, allow_nan=False))
