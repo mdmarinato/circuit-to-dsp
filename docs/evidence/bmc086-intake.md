@@ -127,3 +127,22 @@ wrong follower feedback, post-output resonance pickoff,
 reversed output coupling capacitor and header return change.
 Actual native ground-fill continuity and physical fidelity
 remain unverified.
+
+CP780: independent characteristic polynomial and six-state matrix
+pole diagnostic for the finite-ideal linearized closed loop.
+The first amplifier low-pass state, four HP companion states
+and output coupling state are all represented. Of 88
+supported-bias/resonance combinations, 66 nonzero-resonance
+raw polynomial root comparisons meet the fixed scaled
+1e-5 matching guard. All 22 zero-feedback cases have four
+exactly repeated stage poles; the raw expanded polynomial
+is ill-conditioned and those 22 numeric root refusals
+remain documented. Separate algebraic factorization finds
+the exact repeated pole multiplicity and agrees with the
+independent state poles in 22/22 under unchanged limits.
+All bounded ideal states are on the negative-real side of
+the guard. A deliberately reversed first-state decay at 50%
+resonance produces a positive real pole and fails agreement.
+This analytical result does not qualify the real TL074
+macro, nonlinear diode loop stability, startup, saturation,
+physical oscillation or any of the 50 excluded bias states.
