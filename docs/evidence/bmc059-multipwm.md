@@ -120,3 +120,21 @@ near-tie cases are explicitly refused at a numerical
 100 nV guard rather than assigning a fabricated
 output. This guard is not physical comparator offset,
 hysteresis, rail saturation, recovery or bandwidth.
+
+## Translated TL074 open-loop candidate static boundary (CP956)
+
+[Receipt](../../database/source-revision-audits/bmc059-tl074-comparator-candidate-956.json)
+and [replay](../../scripts/check_bmc059_tl074_comparator_candidate.py)
+retain the pinned TI TL074-family candidate, translated
+linear POLY statements and the three actual resistor
+load-group combinations with virtual summing ports
+imposed at zero. At two forced rail magnitudes, three
+common-mode voltages and six signed differential
+voltages, all 108 static output signs agree. None of
+the 108 output levels reproduce the CP952 imposed
+levels at the 10 mV comparison limit; the maximum
+deviation is 1.478 V. This exposes the earlier forced
+level assumption rather than qualifying it. The
+original POLY engine, ±12 V extrapolation, actual
+open-loop recovery, saturation, slew, shared package
+and whole waveshaper remain unqualified.
