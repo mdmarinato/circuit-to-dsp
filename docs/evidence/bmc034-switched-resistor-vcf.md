@@ -163,3 +163,23 @@ period give 6/6 cases: after the first measured anchor,
 invalidates the held-input assumption by 2.055 mV.
 No calibrated oscillator frequency, real switch
 transitions, leakage or second channel is inferred.
+
+## Revision-specific board rendering and repair warning (CP967)
+
+[Receipt](../../database/source-revision-audits/bmc034-board-renderings-967.json)
+and [replay](../../scripts/check_bmc034_board_renderings.py)
+record the author board renderings on page 6 of the
+linked version 1 and version 1.1 PDFs. The 36 visible
+fixed resistor values in the latter match its BOM,
+and both rendered IC and jack footprints remain
+distinct. The version 1.1 render labels both FREQ and
+FMOD A100K and both resonance tracks B100K, confirming
+the schematic's labels but conflicting with the
+one-A/three-B BOM. Version 1 labels FMOD B100K.
+The linked version 1 repair overlay marks the negative
+rail filter capacitor ground connection to the FMOD
+left rendered pad. The actual repair and fitted taper
+remain unknown. The 93 × 47 mm rendering is not
+a native copper netlist or continuity measurement;
+the unshown numbered second-channel connectivity
+remains unqualified.
