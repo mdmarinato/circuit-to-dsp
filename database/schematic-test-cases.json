@@ -3751,6 +3751,34 @@
         "database/source-revision-audits/bmc032-core-vult-866.json",
         "database/source-revision-audits/bmc032-full-vult-867.json"
       ]
+    },
+    {
+      "id": "bmc042-single-ar",
+      "source_id": "barton",
+      "title": "BMC042 Single AR",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/simplear/index.html",
+          "sha256": "2265c5fbf7314b9d29eb0be5e571a6b149090d1424d2cecf8d664c155b9a9e69",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/simplear/documentation.pdf",
+          "sha256": "d09d71c9c25d41cca7c2133a1837edbe9c59d406cb21004d6ed39ba1047f5627",
+          "selector": "Original 2016-03-07 document p3 schematic and p3/p4 BOM"
+        }
+      ],
+      "application": "PIC PWM attack/release or attack/decay generator with loop/time controls.",
+      "observed": "Original PIC12F683P and TL072, numbered MCU roles incl PWM output pin5, 33 kΩ/0.1 µF filter, nominal 2.5 V threshold and 0–5 V envelope, author describes16× slow time. No firmware source/binary linked in registered assets; actual timing/PWM not reconstructed. Schematic displays five 0.01 µF capacitors, BOM three, actual fitted unknown. Native graph/convert HTTP 422; actual diode, jack and board pin continuity unverified.",
+      "next_gate": "Reconcile visible numbering and capacitor population; test conditional PWM output, comparator threshold and ADC controls without inventing MCU behavior. Seek original firmware provenance before digital state-machine qualification.",
+      "reuse": "Author page/PDF links and hashes only, source artwork not redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc042-single-ar.md",
+        "database/source-revision-audits/bmc042-intake-869.json"
+      ]
     }
   ]
 }
