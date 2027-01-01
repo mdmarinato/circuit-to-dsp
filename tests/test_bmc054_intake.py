@@ -26,4 +26,8 @@ class BMC054IntakeTests(TestCase):
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc054-stereo-output"',1)[1].split("</details>",1)[0]
         self.assertIn("HVOL",card)
         self.assertIn("HTTP 422",card)
+        self.assertIn("40,960 comparisons",card)
+        self.assertIn("eight 16 Ω/20 kHz phase refusals",card)
+        self.assertIn("44 refusals",card)
+        self.assertEqual(len(r["repo_evidence"]),10)
         self.assertNotIn('class="scoped-reference"',card)
