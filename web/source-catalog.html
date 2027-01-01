@@ -2675,8 +2675,8 @@
 <details id="case-bmc050-manual-voltage" data-state="observed_blocked" data-source="barton"><summary>BMC050 Manual Voltage</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Manual CV source, sample/track and slew, gate and trigger; D/S/G/T outputs.</p>
-<p><strong>Observed evidence:</strong> Drawing CD4066 sample tap before 1 kΩ D resistor, prose after it. Actual PCB tap unresolved; six unused switch contacts unshown. Image PDF graph/convert HTTP 422. No exact switch timing, physical contacts or complete DSP qualification.</p>
-<p><strong>Remaining gate:</strong> Inventory visible roles and both tap hypotheses, compare bounded conditional DC and transient routes without inventing switch or board connectivity.</p>
+<p><strong>Observed evidence:</strong> Drawing CD4066 sample tap before 1 kΩ D resistor, prose after it. Actual PCB tap unresolved; six unused switch contacts unshown. Image PDF graph/convert HTTP 422. No exact switch timing, physical contacts or complete DSP qualification. 87 visible terminal incidences and passive BOM counts match. Conditional sample tap DC90/90, trigger RC12/12 finite ramps, closed AC486/486, closed transient12/12, open hold20/20, loaded gate/trigger36/36. Candidate 5 V CD4066B: 4/12 passive peaks reach high specification, all 12 release minima outside recommended range, 36/36 candidate supply-current condition refusals; no physical switch behavior claimed.</p>
+<p><strong>Remaining gate:</strong> Acquire original PCB net connectivity (sample tap conflict and six unshown CD4066 contacts), actual orderables, measured CD4066 threshold/clamp/charge/leakage behavior, LEDs, supply, and physical measurements. No switched timing or whole graph inferred.</p>
 <p><strong>Reuse:</strong> Original source links/hashes only; no source artwork redistribution or sound samples.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://www.bartonmusicalcircuits.com/manvolt/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
@@ -2685,10 +2685,21 @@
 <li><a href="https://www.bartonmusicalcircuits.com/manvolt/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original 2017-06-11 p2 schematic, BOM and PCB</a>
 <br><small>SHA-256 <code>f7dbd7dd9a703ef3498ec47f8b6377a88f75c3d50779bb1c424460af5b6e5d1d</code></small>
 </li>
+<li><a href="https://www.ti.com/lit/ds/symlink/cd4066b.pdf" rel="noopener noreferrer" target="_blank">pdf · SCHS051J August 2024; candidate 5 V operating boundary only</a>
+<br><small>SHA-256 <code>fa9d767c96a509b8d2a25086fcc93d5ddae3b4e90e6a3f889089c788776520bd</code></small>
+</li>
 </ul>
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc050-manual-voltage.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc050-manual-voltage.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc050-intake-939.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc050-intake-939.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc050-visible-connectivity-940.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc050-visible-connectivity-940.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc050-sample-tap-dc-941.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc050-sample-tap-dc-941.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc050-trigger-rc-942.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc050-trigger-rc-942.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc050-cd4066-candidate-943.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc050-cd4066-candidate-943.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc050-sample-closed-ac-944.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc050-sample-closed-ac-944.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc050-sample-closed-transient-945.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc050-sample-closed-transient-945.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc050-open-hold-946.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc050-open-hold-946.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc050-gate-trigger-loads-947.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc050-gate-trigger-loads-947.json</a></li>
 </ul>
 </details>
 </section>

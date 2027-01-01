@@ -4045,15 +4045,29 @@
           "url": "https://www.bartonmusicalcircuits.com/manvolt/documentation.pdf",
           "sha256": "f7dbd7dd9a703ef3498ec47f8b6377a88f75c3d50779bb1c424460af5b6e5d1d",
           "selector": "Original 2017-06-11 p2 schematic, BOM and PCB"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.ti.com/lit/ds/symlink/cd4066b.pdf",
+          "sha256": "fa9d767c96a509b8d2a25086fcc93d5ddae3b4e90e6a3f889089c788776520bd",
+          "selector": "SCHS051J August 2024; candidate 5 V operating boundary only"
         }
       ],
       "application": "Manual CV source, sample/track and slew, gate and trigger; D/S/G/T outputs.",
-      "observed": "Drawing CD4066 sample tap before 1 kΩ D resistor, prose after it. Actual PCB tap unresolved; six unused switch contacts unshown. Image PDF graph/convert HTTP 422. No exact switch timing, physical contacts or complete DSP qualification.",
-      "next_gate": "Inventory visible roles and both tap hypotheses, compare bounded conditional DC and transient routes without inventing switch or board connectivity.",
+      "observed": "Drawing CD4066 sample tap before 1 kΩ D resistor, prose after it. Actual PCB tap unresolved; six unused switch contacts unshown. Image PDF graph/convert HTTP 422. No exact switch timing, physical contacts or complete DSP qualification. 87 visible terminal incidences and passive BOM counts match. Conditional sample tap DC90/90, trigger RC12/12 finite ramps, closed AC486/486, closed transient12/12, open hold20/20, loaded gate/trigger36/36. Candidate 5 V CD4066B: 4/12 passive peaks reach high specification, all 12 release minima outside recommended range, 36/36 candidate supply-current condition refusals; no physical switch behavior claimed.",
+      "next_gate": "Acquire original PCB net connectivity (sample tap conflict and six unshown CD4066 contacts), actual orderables, measured CD4066 threshold/clamp/charge/leakage behavior, LEDs, supply, and physical measurements. No switched timing or whole graph inferred.",
       "reuse": "Original source links/hashes only; no source artwork redistribution or sound samples.",
       "repo_evidence": [
         "docs/evidence/bmc050-manual-voltage.md",
-        "database/source-revision-audits/bmc050-intake-939.json"
+        "database/source-revision-audits/bmc050-intake-939.json",
+        "database/source-revision-audits/bmc050-visible-connectivity-940.json",
+        "database/source-revision-audits/bmc050-sample-tap-dc-941.json",
+        "database/source-revision-audits/bmc050-trigger-rc-942.json",
+        "database/source-revision-audits/bmc050-cd4066-candidate-943.json",
+        "database/source-revision-audits/bmc050-sample-closed-ac-944.json",
+        "database/source-revision-audits/bmc050-sample-closed-transient-945.json",
+        "database/source-revision-audits/bmc050-open-hold-946.json",
+        "database/source-revision-audits/bmc050-gate-trigger-loads-947.json"
       ]
     }
   ]

@@ -26,4 +26,10 @@ class BMC050IntakeTests(TestCase):
         self.assertEqual({a["sha256"]for a in r["assets"]if "bartonmusicalcircuits.com"in a["url"]},set(HASHES.values()))
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc050-manual-voltage"',1)[1].split("</details>",1)[0]
         self.assertIn("before",card);self.assertIn("after",card);self.assertIn("HTTP 422",card)
+        self.assertIn('87 visible',card)
+        self.assertIn('AC486/486',card)
+        self.assertIn('36/36 candidate supply-current condition refusals',card)
+        self.assertIn('all 12 release minima',card)
+        self.assertEqual(len(r['repo_evidence']),10)
+        self.assertEqual(len(r['assets']),3)
         self.assertNotIn('class="scoped-reference"',card)
