@@ -120,3 +120,18 @@ finite-gain KCL solution in 54/54 tested combinations (1 nV guard);
 200 kΩ limiter resistor by 100 kΩ yields 0.636 V error. The author
 permits omission (CP845) and the actual fitted configuration,
 diode dynamics and module fidelity remain unknown.
+
+## Family-typical bounded diode load line (CP848)
+
+[Receipt](../../database/source-revision-audits/bmc021-bounded-diode-848.json)
+and [replay](../../scripts/check_bmc021_bounded_diode.py) reuse the
+previously reviewed [onsemi 1N914/1N4148 family data sheet](https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf)
+with its exact SHA-256 and pinned typical low-current graph readings.
+The independent finite-gain load-line calculation selects only a
+unique graph segment, then compares the same branch in ngspice.
+Ten current-domain cases match at 10 nV/1 pA; six cases with no
+unique in-range segment and one exact-zero branch remain refused.
+The opposite diode is imposed open. The BMC021 source names
+1N4148 generically; the reviewed onsemi 1N4148-T50R is a conditional
+family candidate, not a fitted-part or switching-model qualification.
+No physical fidelity or complete graph assertion is made.
