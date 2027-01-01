@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ideal matched differential coupling · numerical reference</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2}
+*,*::before,*::after{box-sizing:border-box}
+body{max-width:52rem;margin:0 auto;padding:1.2rem;line-height:1.5;overflow-wrap:anywhere}
+a{color:#8ed7df}h1{line-height:1.15}
+fieldset{border:1px solid #667a89;padding:1rem;margin:1rem 0;min-width:0}
+label{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}
+input,button,select{font:inherit;padding:.6rem;background:#243340;color:#fff;border:1px solid #8ba0ad;border-radius:.35rem;max-width:100%}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}input[type=number]{width:7rem}button{min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}
+#balanced-output{min-height:2rem}
+</style>
+</head>
+<body>
+<p><a href="source-catalog.html">Source catalog</a> · <a href="circuit-studio.html">Studio</a></p>
+<h1>Ideal matched differential coupling</h1>
+<p><strong>Bounded numerical reference only.</strong> Original generic ideal matched passive coupling informed by BMC047 source review. Not the complete circuit, actual TL074, installed capacitor tolerance, phantom power, plug-in or physical hardware.</p>
+<p>Fixed 48,000 samples/s, one ideal differential stimulus, zero initial input and separate positive/negative observations. Four hypothetical differential loads were tested with a pulse; independent multitone holdout exists only for 2 kΩ and 100 kΩ. No measured hardware equivalence.</p>
+<fieldset><legend>Choose a hypothetical differential load</legend>
+<label>Load <select id="balanced-load" disabled><option value="">Choose explicitly</option><option value="600">600 Ω</option><option value="2000">2 kΩ (multitone holdout)</option><option value="10000">10 kΩ</option><option value="100000">100 kΩ (multitone holdout)</option></select></label>
+</fieldset>
+<p><a href="ideal-balanced-coupling-source.zip" download>Download the four original generic Vult sources (ZIP)</a> · No binaries, plug-in or vendor drawing.</p>
+<h2>Run a local numerical example</h2>
+<p>0.4-second synthetic voltage probe with three tones and a settling tail. No recording, audio device or upload.</p>
+<p><button id="balanced-test-csv" disabled>Download one-input CSV</button> <button id="balanced-render" disabled>Run local example</button></p>
+<fieldset><legend>Use your own local one-input CSV</legend>
+<label>Local CSV <input id="balanced-file" type="file" accept=".csv,text/csv"></label>
+<label><input id="balanced-rate" type="checkbox"> I confirm 48,000 samples/s and zero initial input.</label>
+<p>Exact plain ASCII header <code>in1</code>, 1–65,536 rows, bounded ±0.1 V, at most 8 MiB, first sample exactly zero. No normalization or resampling.</p>
+<button id="balanced-file-render" disabled>Run selected local CSV</button>
+</fieldset>
+<p id="balanced-output" role="status">Reading exact ideal reference…</p>
+<p><button id="balanced-output-csv" disabled>Download positive/negative CSV</button></p>
+<h2>Run locally from the complete repository package</h2>
+<p>Requires the Vult and C++ toolchain. The native runner takes the same one-column input and refuses existing output files.</p>
+<pre><code>python scripts/run_ideal_balanced_coupling.py --input input.csv --out output.csv --rate 48000 --load-ohm 600</code></pre>
+<noscript>No runtime or output is loaded without JavaScript.</noscript>
+<script src="ideal-balanced-coupling-kernels.js"></script>
+<script src="ideal-balanced-coupling-runtime.js"></script>
+<script src="scoped-signal-csv.js"></script>
+<script src="ideal-balanced-coupling-csv.js"></script>
+<script src="ideal-balanced-coupling.js"></script>
+</body></html>

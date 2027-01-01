@@ -37,3 +37,12 @@ class SuperScannerIntakeTest(TestCase):
         self.assertIn("R24",c["observed"])
         self.assertIn("24",c["observed"])
         self.assertIn("physical",c["next_gate"])
+        further=("super-scanner-parts-599.json","super-scanner-pot-bounds-600.json","super-scanner-jack-601.json")
+        for name in further:
+            self.assertIn("database/source-revision-audits/"+name,c["repo_evidence"])
+            self.assertIn(name,card)
+            receipt=json.loads((ROOT/"database/source-revision-audits"/name).read_text())
+            self.assertFalse(receipt["whole_circuit_DSP_qualified"])
+            self.assertEqual(receipt["physical_fidelity"],"not_run")
+        self.assertIn("2/3 versus source symbol 1/2",c["observed"])
+        self.assertIn("five unanchored refusals",c["observed"])

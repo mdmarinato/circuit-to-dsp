@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STATES = {"known_profile", "observed_review", "observed_blocked", "observed_dc", "observed_measurement", "planned"}
 FORMATS = {"pdf", "image", "photo", "archive", "kicad_schematic", "legacy_schematic", "xml_evidence",
            "diptrace_schematic", "cad_project", "text_netlist", "circuitjs", "project_page",
-           "spice_model", "firmware_source", "measurement_data"}
+           "spice_model", "firmware_source", "firmware_binary", "measurement_data"}
 
 
 def validate(catalog, source_ids, root=ROOT):

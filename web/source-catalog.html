@@ -3,13 +3,13 @@
 <title>Circuit2DSP · Source case catalog</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2;overflow-wrap:anywhere}*,*::before,*::after{box-sizing:border-box}body{width:100%;max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5;min-width:0}a{color:#8ed7df;overflow-wrap:anywhere;word-break:break-word}#catalog-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;min-width:0;max-width:100%;align-items:end}#catalog-filter p{grid-column:1/-1;margin:.25rem 0}label{display:flex;flex-direction:column;gap:.35rem;margin:0;min-width:0;max-width:100%}input,select,button{font:inherit;color:inherit;background:#243340;border:1px solid #8ba0ad;border-radius:.3rem;padding:.4rem;width:100%;min-width:0;max-width:100%}[hidden]{display:none!important}main,section,details,summary,nav,ul,li,p,h1,h2,h3{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}nav li{flex:0 1 auto;min-width:0;max-width:100%}code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}@media(max-width:600px){body{padding:.85rem}#catalog-filter{grid-template-columns:minmax(0,1fr)}nav ul{gap:.45rem .85rem}}</style></head><body>
 <a href="circuit-studio.html">Circuit library / Studio</a><h1>Registered source case catalog</h1>
-<p id="catalog-totals"><strong>47 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
+<p id="catalog-totals"><strong>53 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
 <p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>
 <nav aria-label="Case status"><ul>
 <li><a href="#known_profile">Known scoped profile: 8</a></li>
-<li><a href="#observed_review">Observed, review required: 9</a></li>
-<li><a href="#observed_blocked">Observed, blocked: 28</a></li>
-<li><a href="#planned">Planned: 2</a></li>
+<li><a href="#observed_review">Observed, review required: 13</a></li>
+<li><a href="#observed_blocked">Observed, blocked: 31</a></li>
+<li><a href="#planned">Planned: 1</a></li>
 </ul></nav>
 <div id="catalog-filter" hidden role="group" aria-label="Filter registered cases">
 <label>Search <input id="catalog-query" type="search" autocomplete="off" placeholder="Title or evidence"></label>
@@ -199,7 +199,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="observed_review"><h2 id="observed_review">Observed, review required (9)</h2>
+<section aria-labelledby="observed_review"><h2 id="observed_review">Observed, review required (13)</h2>
 <details id="case-harald-vcoiv-401a" data-state="observed_review" data-source="haraldswerk"><summary>VCO IV 401 A</summary>
 <p><strong>Registered source:</strong> Haralds Werk</p>
 <p><strong>Scope:</strong> Raster review regression for oscillator schematics.</p>
@@ -258,6 +258,32 @@
 </ul>
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/catalog.md" rel="noopener noreferrer" target="_blank">docs/catalog.md</a></li>
+</ul>
+</details>
+<details id="case-cgs304-dc-mixer-v3" data-state="observed_review" data-source="catgirl-synth"><summary>CGS304 DC Mixer 3.0</summary>
+<p><strong>Registered source:</strong> CatGirl Synth (CGS)</p>
+<p><strong>Scope:</strong> Six-input audio/CV mixer plugin and panel model.</p>
+<p><strong>Observed evidence:</strong> All three earlier manufacturer asset SHA-256s reproduce exactly. Original two mixed PDF pages both review needs_review, graph/convert 422. Two inverting signal stages give overall noninverting polarity; second feedback senses after the 330 Ω series resistor. C1 optional population unknown. PDF supply capacitors rated 50 V, kit BOM 35 V, installed ratings unknown. PCB image is an artwork rendering, not a populated photo. No native source or complete DSP qualified. Generic isolated stages: standard six-input summer AC288/288; remote feedback DC25/25 numeric with only23 inside nominal rails, 2 rail refusals. Translated TL072 remote stage DC21/25 AC37/45; summer AC204/288, null36/36, 84 AC refusals. Optional-cap alternatives differ by 0.5003 V/V at 20 kHz; actual population unknown. Conditional stage results only, no full manufacturer drawing/netlist or DSP export.</p>
+<p><strong>Remaining gate:</strong> Resolve actual optional capacitor population and supply rating, native pin/net correspondence, fitted device current limits/load stability and physical measurement. Keep separate standard stage analyses; do not reproduce complete manufacturer drawing or production artifacts.</p>
+<p><strong>Reuse:</strong> Manufacturer drawing reserves duplication and manufacturing rights; link and metadata only.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/cgs304-schematics.pdf" rel="noopener noreferrer" target="_blank">pdf · 2021-07-27 revision 3.0</a>
+<br><small>SHA-256 <code>4f80be708cacd6ad79bf832a16f3458ab657fb58e28df767d381ca5d20c9e1c4</code></small>
+</li>
+<li><a href="https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/kc-2-cgs304.pdf" rel="noopener noreferrer" target="_blank">pdf · BOM</a>
+<br><small>SHA-256 <code>f6ba76f08b00e0914f743fe3694a7c5d659414a0435fccfaa349d6a23b9699cb</code></small>
+</li>
+<li><a href="https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/cgs304-pcb.jpg" rel="noopener noreferrer" target="_blank">image · Manufacturer PCB artwork rendering; not a populated photograph</a>
+<br><small>SHA-256 <code>d6d9498b5a97cb58d00756e5837f5b8443eefca1294a829ab7176bcdd72c508b</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/cgs304-r3-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/cgs304-r3-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/cgs304-intake-649.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/cgs304-intake-649.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/cgs304-summer-boundary-650.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/cgs304-summer-boundary-650.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/cgs304-remote-feedback-651.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/cgs304-remote-feedback-651.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/cgs304-remote-feedback-tl072-652.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/cgs304-remote-feedback-tl072-652.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/cgs304-summer-tl072-653.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/cgs304-summer-tl072-653.json</a></li>
 </ul>
 </details>
 <details id="case-th-vco1-original" data-state="observed_review" data-source="thomas-henry-vco-1"><summary>Thomas Henry VCO-1 original</summary>
@@ -480,8 +506,88 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/scoped-multiport-capture-workflow.md" rel="noopener noreferrer" target="_blank">docs/evidence/scoped-multiport-capture-workflow.md</a></li>
 </ul>
 </details>
+<details id="case-bmc062-simple-blend" data-state="observed_review" data-source="barton"><summary>BMC062 Simple Blend (dual blend)</summary>
+<p><strong>Registered source:</strong> Barton Musical Circuits</p>
+<p><strong>Scope:</strong> Dual independent two-input blend with grounded-wiper loading and second gain stage.</p>
+<p><strong>Observed evidence:</strong> Exact current author page and PDF match archived source. Schematic page 2 raster needs_review; graph/convert 422. PDF schematic/planning text second stage 220 kΩ, first-run PCB silkscreen explicitly documented as 100 kΩ error; fitted resistor unknown. Supply bypass drawing/text 0.01 µF versus BOM 0.1 µF. Original unloaded divider description needs analysis including visible summing resistors. Native pin/net and complete DSP not qualified. Actual loaded ideal DC120/120: active endpoint divider 1/3, midpoint 1/4 instead of unloaded estimates; second feedback 100 kΩ substitution detected. Conditional translated TL074 AC360/432, 72 case refusals at 40/60 kHz; 748/756 null observations pass. Installed parts and physical control orientation unknown. Separate original generic ideal loaded-blend numerical DSP has verified Vult JS/native 4-in/2-out host observations and an opt-in local numerical page at fixed source/load assumptions. This is not complete source-derived hardware or a playable plugin; real browser CI gate required before integration.</p>
+<p><strong>Remaining gate:</strong> Obtain authentic complete native pin/net, reconcile fitted feedback resistor and bypass capacitor values, qualify physical pot orientation/end resistance, exact TL074 behavior and measured dual-channel response before complete/playable DSP.</p>
+<p><strong>Reuse:</strong> Author-published project documentation; redistribution rights unreviewed, link and derived analysis only.</p>
+<p><a class="scoped-reference" href="ideal-loaded-blend.html">Open generic ideal loaded-blend numerical reference</a> · bounded opt-in numerical reference, not complete hardware.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.bartonmusicalcircuits.com/blend/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author module page</a>
+<br><small>SHA-256 <code>7dc1d1ed71a33a38363a60371bbd9575d73643d3a6d135875e3eac415389561a</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/blend/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original five-page documentation, schematic page 2</a>
+<br><small>SHA-256 <code>288f4a45fc24bb8ecc3dfe2237a2e96819d311021fbf9a4da45e5d2a72bf04b3</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc062-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc062-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc062-intake-655.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc062-intake-655.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc062-loaded-blend-656.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc062-loaded-blend-656.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc062-loaded-tl074-657.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc062-loaded-tl074-657.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/ideal-loaded-blend-profile.md" rel="noopener noreferrer" target="_blank">docs/evidence/ideal-loaded-blend-profile.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-loaded-blend-profile-659.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-loaded-blend-profile-659.json</a></li>
+</ul>
+</details>
+<details id="case-bmc047-balanced-outs" data-state="observed_review" data-source="barton"><summary>BMC047 Balanced Outs (four-channel template)</summary>
+<p><strong>Registered source:</strong> Barton Musical Circuits</p>
+<p><strong>Scope:</strong> Four-channel capacitor-coupled differential output stage and load balance.</p>
+<p><strong>Observed evidence:</strong> Exact current author page/PDF match archived hashes. Documented one-channel repeated template, raster schematic page 2 needs_review, graph/convert 422. Visible A100K attenuator, buffered positive leg, 10 kΩ unity inverting negative leg, each leg two 10 µF back-to-back capacitors, 10 kΩ reference and 1 kΩ series output. Author documents reversed MOTM supply silkscreen; actual connector/pin mapping and fitted board not verified. No phantom-power, component or complete DSP qualification. Conditional matched passive differential/common-mode AC384/384, hypothetical capacitor mismatch128/128; unequal side loads or capacitances create differential leakage under common drive. Translated TL074 one-template AC552/576 with24 refusals at20kHz; 192/192 null cases pass. Matched passive PWL transient4/4 with finite residual tail retained, generic ideal FOH Vult JS/native4/4 across153,600 scalars per host; standalone diagnostic only, no complete/playable module, actual polarity or phantom certification. Independent multitone holdout for two hypothetical loads (2k/100k), both pass; four-load static generic ideal local numerical reference, not whole-circuit qualification.</p>
+<p><strong>Remaining gate:</strong> Measure conditional differential and common-mode response with explicit balanced and unequal loads, capacitor alternatives and finite device behavior; preserve native channel mapping, connector/power safety and actual measured hardware blockers.</p>
+<p><strong>Reuse:</strong> Original author-published source links; redistribution rights unreviewed, no drawing or production artifact copied.</p>
+<p><a class="scoped-reference" href="ideal-balanced-coupling.html">Open generic ideal matched differential numerical reference</a> · bounded opt-in numerical reference, not complete hardware.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.bartonmusicalcircuits.com/balanced/index.html" rel="noopener noreferrer" target="_blank">project_page · Original module page</a>
+<br><small>SHA-256 <code>fa8df491ff4cc1dffa7d373980b591bb4c9732318060eb38340adb739c479371</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/balanced/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original documentation updated 2019-08-31, schematic page 2</a>
+<br><small>SHA-256 <code>7ebf00097443b9c10add1454ecbb1c8d4a72d3b01ae524e84f6aabe561f6515d</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc047-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc047-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc047-intake-672.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc047-intake-672.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc047-differential-boundary-673.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc047-differential-boundary-673.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc047-cap-mismatch-674.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc047-cap-mismatch-674.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc047-tl074-boundary-675.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc047-tl074-boundary-675.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc047-differential-transient-676.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc047-differential-transient-676.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-balanced-coupling-runtime-677.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-balanced-coupling-runtime-677.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-balanced-coupling-holdout-679.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-balanced-coupling-holdout-679.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/ideal-balanced-coupling-static-bank-2026-12-31.md" rel="noopener noreferrer" target="_blank">docs/evidence/ideal-balanced-coupling-static-bank-2026-12-31.md</a></li>
+</ul>
+</details>
+<details id="case-bmc049-attenuverting-mixer-r2" data-state="observed_review" data-source="barton"><summary>BMC049 Attenuverting Mixer rev 2</summary>
+<p><strong>Registered source:</strong> Barton Musical Circuits</p>
+<p><strong>Scope:</strong> Five-channel DC attenuverting mixer; conditional dual-board bus expansion.</p>
+<p><strong>Observed evidence:</strong> Current original HTML/PDF match archived exact hashes. Page 2 visible five cells (four TL074P plus one TL072P) with nominal B100K/200K/200K/100K and one TL072P inverting summer, 100K feedback, 1K series output. Revision and wiring describe five/ten channels but older text describes four/eight and two post-cell inversions, whereas visible page 2 has one. Raster schematic needs_review; graph/convert 422. Physical knob direction, expansion population, actual op-amp behavior, native netlist and complete DSP remain unqualified. Linked author rev 1 erratum explicitly identifies an extra inverter in its four-channel release; rev 2 five-cell schematic has one as drawn. Conditional independent ideal cell DC45/45; five-cell mixer152/168 meet numerical plus hypothetical 10V guard (158/168 numeric), extra unseen inversion mutant detected. Mixed TL074/TL072 AC468/672 with204 high-frequency refusals; guarded DC64/80 and16 refusals. Original generic ideal Vult JS/native6324 scalars per host and additional actual ngspice holdout960 per host pass; no complete circuit or physical equivalence.</p>
+<p><strong>Remaining gate:</strong> Match exact fitted revision, acquire native pin/net evidence and actual knob/electrical orientation; characterize MX expansion population, supply network, device frequency response and physical measurements. Preserve AC/DC candidate refusals, no default generic substitution.</p>
+<p><strong>Reuse:</strong> Original author-published source links; redistribution rights unreviewed, no drawing or production artifact copied.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.bartonmusicalcircuits.com/atnmix/index.html" rel="noopener noreferrer" target="_blank">project_page · Original current project page</a>
+<br><small>SHA-256 <code>f9b561201dfab3330babf5549c3060e11b7432bc2b4eb40196ef889df2e3c6d4</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/atnmix/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original rev 2 documentation 2023-04-17, schematic page 2</a>
+<br><small>SHA-256 <code>83b58b01a1e060207a470a5862354875cc023da87c340ef60bb77058fcf88e4d</code></small>
+</li>
+<li><a href="https://bartonmusicalcircuits.com/atnmix/documentation1.pdf" rel="noopener noreferrer" target="_blank">pdf · Historical linked rev 1 documentation 2023-01-17, explicit output inverter erratum; not rev 2 hardware</a>
+<br><small>SHA-256 <code>d04ab72ab116a4d3704ebbef96f3ce8e4e00cf753da9d65a418d0b192f392ac6</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc049-r2-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc049-r2-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc049-intake-689.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc049-intake-689.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc049-cell-dc-690.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc049-cell-dc-690.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc049-mixer-dc-691.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc049-mixer-dc-691.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc049-mixer-candidate-ac-692.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc049-mixer-candidate-ac-692.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc049-mixer-candidate-dc-693.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc049-mixer-candidate-dc-693.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc049-rev1-erratum-694.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc049-rev1-erratum-694.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-attenuverting-mixer-695.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-attenuverting-mixer-695.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-attenuverting-mixer-holdout-696.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-attenuverting-mixer-holdout-696.json</a></li>
+</ul>
+</details>
 </section>
-<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (28)</h2>
+<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (31)</h2>
 <details id="case-bmc055-vcf" data-state="observed_blocked" data-source="barton"><summary>BMC055 Sallen-Key VCF</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Filter VCF candidate, not the authored ideal Sallen-Key.</p>
@@ -1454,8 +1560,8 @@
 <details id="case-ss-scanner-r2" data-state="observed_blocked" data-source="super-synthesis"><summary>SCANNER revision 2 (four-channel CV scanner)</summary>
 <p><strong>Registered source:</strong> Super Synthesis Eurorack</p>
 <p><strong>Scope:</strong> Four-way crossfader CV control, not an actual audio VCA.</p>
-<p><strong>Observed evidence:</strong> Nine exact author assets at pinned revision, CC0 explicit in both README files. Native DipTrace schematic intake/convert 415; two-page vector PDF review needs_review on both pages, graph/convert 422. Full authoritative pin/net export not available. All 98 BOM/placement identities match, 86 bottom/12 top within the board outline. Manual PDF review: 26 root and 18 per instance, 261 visible numbered contacts including explicit NC; five even J2 pins not shown, physical channel suffix mapping unknown. R1 crossfades two summing inputs; R24 goes to J4 normal, not tip. Conditional translated TL072 family DC 60/81 with 21 overdrive refusals; offset ladder 18/18 (144 observations); conditional translated TL074 A/C 24/48 with 24 overdrive refusals. No actual diode or grade model, no hardware/DSP promotion.</p>
-<p><strong>Remaining gate:</strong> Obtain native DipTrace authoritative pin/net export including unshown pins and physical instance mapping, actual diode and op-amp grade data, verify jack contacts, routed continuity, complete CV cascade, and physical measurements before playable DSP.</p>
+<p><strong>Observed evidence:</strong> Nine exact author assets at pinned revision, CC0 explicit in both README files. Native DipTrace schematic intake/convert 415; two-page vector PDF review needs_review on both pages, graph/convert 422. Full authoritative pin/net export not available. All 98 BOM/placement identities match, 86 bottom/12 top within the board outline. Manual PDF review: 26 root and 18 per instance, 261 visible numbered contacts including explicit NC; five even J2 pins not shown, physical channel suffix mapping unknown. R1 crossfades two summing inputs; R24 goes to J4 normal, not tip. Conditional translated TL072 family DC 60/81 with 21 overdrive refusals; offset ladder 18/18 (144 observations); conditional translated TL074 A/C 24/48 with 24 overdrive refusals. No actual diode or grade model, no hardware/DSP promotion. Author-archived exact part documents: WQP switch contact pair 2/3 versus source symbol 1/2 (footprint remap unknown), P0915N B linear ±20% conditional 33/33 cases, and 35/40 conditional output return cases with five unanchored refusals. No actual physical switch or diode law.</p>
+<p><strong>Remaining gate:</strong> Obtain native DipTrace authoritative pin/net export including unshown pins, physical instance mapping and WQP footprint remapping; actual diode and op-amp grade data, jack continuity, complete CV cascade, and physical measurements before playable DSP.</p>
 <p><strong>Reuse:</strong> Author project CC0 at pinned revision; third-party model/datasheet rights separate.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/README.md" rel="noopener noreferrer" target="_blank">project_page · Original ROOT-README.md</a>
@@ -1494,28 +1600,216 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-cv-dc-595.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-cv-dc-595.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-offsets-596.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-offsets-596.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-channel-597.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-channel-597.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-parts-599.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-parts-599.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-pot-bounds-600.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-pot-bounds-600.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-scanner-jack-601.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-scanner-jack-601.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/diptrace-schematic-xml-review.md" rel="noopener noreferrer" target="_blank">docs/evidence/diptrace-schematic-xml-review.md</a></li>
+</ul>
+</details>
+<details id="case-ss-svfs-r3" data-state="observed_blocked" data-source="super-synthesis"><summary>SVFs revision 3 (dual DC-coupled state-variable filters)</summary>
+<p><strong>Registered source:</strong> Super Synthesis Eurorack</p>
+<p><strong>Scope:</strong> Dual state-variable filter with independent LP/BP/HP and voltage-controlled behavior.</p>
+<p><strong>Observed evidence:</strong> Nine exact author assets, CC0 explicit in both READMEs. Actual native DipTrace graph/convert 415; four-page vector PDF all review needs_review, graph/convert 422. Native pin/net export unavailable. Exact 111 BOM/placement identities, 91 bottom and 20 top inside main GKO outline. Visual channel B PDF U6 units/power are absent from original BOM; U3 orderable V2164, no substitution. Unprinted component designators and numbered pins not invented. Separate read-only DipTrace XML structural review passes synthetic controls only; no authentic native XML has been obtained. Exact primary V2164D/M family document, source 510Ω compensation retained (manufacturer example 500Ω), actual suffix/native numbering unknown. Forced passive input 36/36, isolated integrator DC three refusals (hypothetical return not source), visible channel A inverter DC15/15 AC32/36, CV clamp24/27 combined. Conditional ideal full loop 12/15 stable, three unstable (135/135 formal AC); translated loop 456/648, 192 AC refusals and no full-frequency case pass. Conditional pulse 18/18 at declared limits, joint panel/control38/63 with independent guards, negative reference33/60 with 27 current-budget refusals. No physical model or complete DSP.</p>
+<p><strong>Remaining gate:</strong> Obtain authentic complete native DipTrace XML including embedded pin definitions, reconcile U6 source/BOM revision, prove exact V2164 device behavior, native board footprint mapping and measured physical response before complete/playable DSP.</p>
+<p><strong>Reuse:</strong> Author project CC0 at pinned revision; separate third-party model and datasheet terms.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/README.md" rel="noopener noreferrer" target="_blank">project_page · Original ROOT-README.md</a>
+<br><small>SHA-256 <code>dbf939f3ab56530f294809c5b8628ff82728e0cd8f7bb26f9e06b449c5464927</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/README.md" rel="noopener noreferrer" target="_blank">project_page · Original PRODUCTION-README.md</a>
+<br><small>SHA-256 <code>b73b49967df23d9fa4b02aa2ef76d7831ee2740d893edc7149ab190437d20f7a</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SVFs/SVFs_REV3_SCHEMATIC.pdf" rel="noopener noreferrer" target="_blank">pdf · Original SVFs_REV3_SCHEMATIC.pdf</a>
+<br><small>SHA-256 <code>ea8944609d0828594954b70f317d890336c9f613188e7e0410b78d91f57b6f5a</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SVFs/diptrace/SVFs_REV3.dch" rel="noopener noreferrer" target="_blank">diptrace_schematic · Original diptrace/SVFs_REV3.dch</a>
+<br><small>SHA-256 <code>0f8c1f2462d1ddf6282db80647c93dc941749ec0dc940fac36b4315e1397b0b0</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SVFs/diptrace/SVFs_REV3.dip" rel="noopener noreferrer" target="_blank">cad_project · Original diptrace/SVFs_REV3.dip</a>
+<br><small>SHA-256 <code>93258cdd5264bc5bc8855456316c83ece973b2de3b3ab8b0b5891da0f364eac7</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SVFs/diptrace/SVFs_REV3_PANEL.dip" rel="noopener noreferrer" target="_blank">cad_project · Original diptrace/SVFs_REV3_PANEL.dip</a>
+<br><small>SHA-256 <code>c2b67db16ba5a920076932b52e3cee39cd8a82de7fde779e0c37a153fd232ede</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SVFs/jlcpcb/SVFs_2164_2021_REV3_JLCBOM.csv" rel="noopener noreferrer" target="_blank">cad_project · Original jlcpcb/SVFs_2164_2021_REV3_JLCBOM.csv</a>
+<br><small>SHA-256 <code>d2b766be03c746abae2a9c85a1b29f36525565d7a6282265409d54861dcedb98</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SVFs/jlcpcb/SVFs_2164_2021_REV3_JLCXY.csv" rel="noopener noreferrer" target="_blank">cad_project · Original jlcpcb/SVFs_2164_2021_REV3_JLCXY.csv</a>
+<br><small>SHA-256 <code>0dc7454ba1c47244880068aeca3c32d38becf4edaee2c75e4ca736d0b3ddfc19</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/SVFs/jlcpcb/SVFs_2164_2021_REV3_gerber.zip" rel="noopener noreferrer" target="_blank">archive · Original jlcpcb/SVFs_2164_2021_REV3_gerber.zip</a>
+<br><small>SHA-256 <code>8466202b139282548600576904084283309c2ea0b66272af5c6ce577017041e3</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/super-svfs-r3-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/super-svfs-r3-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-intake-603.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-intake-603.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-manufacturing-604.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-manufacturing-604.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-visual-boundary-605.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-visual-boundary-605.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/diptrace-schematic-xml-review.md" rel="noopener noreferrer" target="_blank">docs/evidence/diptrace-schematic-xml-review.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-control-boundary-620.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-control-boundary-620.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-fixed-ideal-loop-621.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-fixed-ideal-loop-621.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-fixed-loop-transient-623.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-fixed-loop-transient-623.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-fixed-translated-loop-622.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-fixed-translated-loop-622.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-input-inverter-619.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-input-inverter-619.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-integrator-bias-618.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-integrator-bias-618.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-negative-reference-626.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-negative-reference-626.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-panel-control-joint-625.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-panel-control-joint-625.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-panel-cv-624.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-panel-cv-624.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-v2164-616.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-v2164-616.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-svfs-vca-input-617.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-svfs-vca-input-617.json</a></li>
+</ul>
+</details>
+<details id="case-ss-vcas-r2" data-state="observed_blocked" data-source="super-synthesis"><summary>VCAs revision 2 (four VCAs and mixer routing)</summary>
+<p><strong>Registered source:</strong> Super Synthesis Eurorack</p>
+<p><strong>Scope:</strong> Four voltage-controlled amplifiers with flexible mixer routing, separate from Len Popp Quad VCA.</p>
+<p><strong>Observed evidence:</strong> Nine exact original assets, CC0 explicit in both README files; native DCH graph/convert 415, two-page vector PDF both review needs_review, graph/convert 422. Placement CSV filename rev1 versus rev2 BOM/main Gerber; no silent revision equivalence. 157/157 BOM/placement identities and exact outline, but revision labels differ. Original PDF R1 2 kΩ versus BOM 1 kΩ; installed value unknown. D5/D9 visible symbols are four DNP BOM instances. All 16 V2164 visible pin roles agree with the candidate family, actual native mapping unknown. Forced reference 90/90 numeric, only 57 positive residual budgets; conditional mixer 64/64 across eight masks with author routing 4/4 and conditional OUT2 break isolation. Exact author slider, rotary and jack documents; WQP switch pair 2/3 versus source 1/2 and ground 3, no footprint remap inferred. Loaded slider 45/45 numeric, 42 nominal candidate gain and 24 nonnegative-control range; attenuverter 75/75 DC, translated TL074 AC 84/90, six 60 kHz refusals, center null 18/18. No playable or physical qualification.</p>
+<p><strong>Remaining gate:</strong> Resolve the original R1/revision mismatch and DNP configuration, obtain authentic complete native DipTrace pin/net and physical footprint correspondence, qualify exact CJ431/TL072/TL074/V2164 device laws and measurements before complete/playable DSP.</p>
+<p><strong>Reuse:</strong> Author project CC0, separate third-party datasheet and model rights.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/README.md" rel="noopener noreferrer" target="_blank">project_page · Original ROOT-README.md</a>
+<br><small>SHA-256 <code>dbf939f3ab56530f294809c5b8628ff82728e0cd8f7bb26f9e06b449c5464927</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/README.md" rel="noopener noreferrer" target="_blank">project_page · Original PRODUCTION-README.md</a>
+<br><small>SHA-256 <code>b73b49967df23d9fa4b02aa2ef76d7831ee2740d893edc7149ab190437d20f7a</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/VCAs/VCAs_REV2_SCHEMATIC.pdf" rel="noopener noreferrer" target="_blank">pdf · Original VCAs_REV2_SCHEMATIC.pdf</a>
+<br><small>SHA-256 <code>c1f85d99b585e7b2a135f281b0db8840bd6d8217e403145b054a5547aa26b16f</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/VCAs/diptrace/VCAs_REV2.dch" rel="noopener noreferrer" target="_blank">diptrace_schematic · Original diptrace/VCAs_REV2.dch</a>
+<br><small>SHA-256 <code>09c4127f9e54b870ca41f249f5c4fc71751b9f3f5857b3a000b4b4b48c75d119</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/VCAs/diptrace/VCAs_REV2.dip" rel="noopener noreferrer" target="_blank">cad_project · Original diptrace/VCAs_REV2.dip</a>
+<br><small>SHA-256 <code>403ce72ef76dd6f9e83c57751c6e5ec4667de3835f6ccdc9d1a7eba9ce5131d1</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/VCAs/diptrace/VCAs_REV2_PANEL.dip" rel="noopener noreferrer" target="_blank">cad_project · Original diptrace/VCAs_REV2_PANEL.dip</a>
+<br><small>SHA-256 <code>c7a54609f180cbc3244dcc56cb71cede6cbd46c7965ca8d642cd34c633ee09dc</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/VCAs/jlcpcb/VCAS_2022_REV1_JLCXY.csv" rel="noopener noreferrer" target="_blank">cad_project · Original jlcpcb/VCAS_2022_REV1_JLCXY.csv</a>
+<br><small>SHA-256 <code>54b1f221a171024d228dc75ae7401368881262598f1b1450afaae28736560fd7</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/VCAs/jlcpcb/VCAS_2022_REV2_JLCBOM.csv" rel="noopener noreferrer" target="_blank">cad_project · Original jlcpcb/VCAS_2022_REV2_JLCBOM.csv</a>
+<br><small>SHA-256 <code>c6c28a3a308685afefca9b0d5600419ae8eca68b2b89057637db23171100375a</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/VCAs/jlcpcb/VCAs_2022_REV2_gerber.zip" rel="noopener noreferrer" target="_blank">archive · Original jlcpcb/VCAs_2022_REV2_gerber.zip</a>
+<br><small>SHA-256 <code>3d46d496dedb6d16c701430901b7d1d3717c2a3bc6c0e83620ebbc26d2b05820</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/super-vcas-r2-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/super-vcas-r2-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-vcas-intake-628.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-vcas-intake-628.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-vcas-manufacturing-629.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-vcas-manufacturing-629.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-vcas-visual-630.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-vcas-visual-630.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-vcas-reference-budget-631.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-vcas-reference-budget-631.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-vcas-mixer-routing-632.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-vcas-mixer-routing-632.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-vcas-parts-633.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-vcas-parts-633.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-vcas-slider-cv-634.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-vcas-slider-cv-634.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-vcas-attenuverter-635.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-vcas-attenuverter-635.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-vcas-attenuverter-ac-636.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-vcas-attenuverter-ac-636.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/diptrace-schematic-xml-review.md" rel="noopener noreferrer" target="_blank">docs/evidence/diptrace-schematic-xml-review.md</a></li>
+</ul>
+</details>
+<details id="case-ss-phrsr-r7" data-state="observed_blocked" data-source="super-synthesis"><summary>PHRSR revision 7 (firmware-aware sequencer)</summary>
+<p><strong>Registered source:</strong> Super Synthesis Eurorack</p>
+<p><strong>Scope:</strong> Original hybrid sequencer signal/clock/control emulation, not a normal audio-effect filter.</p>
+<p><strong>Observed evidence:</strong> 17 original assets pinned by SHA-256 and Git blob; explicit CC0 author READMEs. Two-page vector PDF both needs_review; graph/convert 422; native DCH graph/convert 415. Original hardware BOM specifies STM32F334K8, V4 firmware project explicitly targets STM32F334K4Tx, supplied PHRSR_2024.elf is ARM ELF32 (identity only). Selected firmware assets are not a full source archive; no executable flashed or run, no source-to-binary equivalence or physical qualification. Additional nine exact archived firmware assets: different whole-file 2024 and Debug ELFs share all 10,856 load-image bytes with original BIN, not proof of source rebuild. Main BOM/placement58/58; C8 DNP despite placement, panel archives distinct despite same outline. Ten visible MCU pins, original sequence B→AOUT and A→BOUT, GPIO falling edge; PDF LEDs VAOL-3MAE2 versus BOM VAOL-3LAE2, actual orderable unknown. Static ADC ranks match source DC/RATE, IOC and startup clock descriptions differ; no actual timer period. Conditional DAC feedback 57/81 strict ideal (24 numerical refusals), translated TL072 DC27/27 AC80/81 (CLK 60 kHz refusal); panel passive360/360 with verified stimulus. Isolated source step routine2048/2048 and mock clock handler960/960, including 60 synthetic double callback cases, no hardware reachability claim or ELF execution. Additional original listing: 51 selected Thumb instructions byte-match the exact archived load image. Primary clock/counter documentation gives nominal static TIM3 cadence 64 MHz/45001 Hz (1422.1906 Hz), not measured hardware ISR timing. 114,688 synthetic steady clock handler ticks match the integer edge oracle; no firmware ELF executed.</p>
+<p><strong>Remaining gate:</strong> Reconcile actual board/BOM/firmware target and LED configuration, obtain complete native pin/net export and exact firmware build dependency correspondence; test actual ADC/DAC, clock dividers, interrupt/button timing, transistor/LED/analog models and physical response before complete/playable DSP.</p>
+<p><strong>Reuse:</strong> Original author project CC0 at pinned revision; third-party STM32 dependencies, models and datasheets retain separate rights.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/README.md" rel="noopener noreferrer" target="_blank">project_page · Original ROOT-README.md</a>
+<br><small>SHA-256 <code>dbf939f3ab56530f294809c5b8628ff82728e0cd8f7bb26f9e06b449c5464927</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/README.md" rel="noopener noreferrer" target="_blank">project_page · Original PRODUCTION-README.md</a>
+<br><small>SHA-256 <code>b73b49967df23d9fa4b02aa2ef76d7831ee2740d893edc7149ab190437d20f7a</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/PHRSR_REV7_SCHEMATIC.pdf" rel="noopener noreferrer" target="_blank">pdf · Original PHRSR_REV7_SCHEMATIC.pdf</a>
+<br><small>SHA-256 <code>42a107b601f144e3c04926ad46885e2f87c7e17ee9fbfe29ad9bda4570223ee3</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/PHRSR_REV7_PANEL.ai" rel="noopener noreferrer" target="_blank">cad_project · Original PHRSR_REV7_PANEL.ai</a>
+<br><small>SHA-256 <code>e03d8109cd3876ce35f40d43ddf4c00b2688d5fe101773b0783929cc10dcb94e</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/diptrace/PHRSR_2021_V7.dch" rel="noopener noreferrer" target="_blank">diptrace_schematic · Original diptrace/PHRSR_2021_V7.dch</a>
+<br><small>SHA-256 <code>35b3761cb9f4b875adcdaf536d7af8abdd03ba862ee415ed2a0e733e1bce315e</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/diptrace/PHRSR_2021_V7.dip" rel="noopener noreferrer" target="_blank">cad_project · Original diptrace/PHRSR_2021_V7.dip</a>
+<br><small>SHA-256 <code>daddbf7fb56f1f00ae3a406836354452d618eaa477e6bd2d323b27ec4b14b997</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/diptrace/PHRSR_2022_PANEL.dip" rel="noopener noreferrer" target="_blank">cad_project · Original diptrace/PHRSR_2022_PANEL.dip</a>
+<br><small>SHA-256 <code>35b4b9ab3e048ef8d10335cf8c73c0bc451d0babd499374bf1a5131a68c45195</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/jlcpcb/PHRSR_2021_V7_JLCBOM.csv" rel="noopener noreferrer" target="_blank">cad_project · Original jlcpcb/PHRSR_2021_V7_JLCBOM.csv</a>
+<br><small>SHA-256 <code>633aafdb06af479905b1f225b40d0809a1fdebc33a03e50fb6bd032f17da5771</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/jlcpcb/PHRSR_2021_V7_JLCXY.csv" rel="noopener noreferrer" target="_blank">cad_project · Original jlcpcb/PHRSR_2021_V7_JLCXY.csv</a>
+<br><small>SHA-256 <code>2b828afc2ec2a51f9043378717547b70424163e5aaf75ff5b5257540f9f3bc8f</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/jlcpcb/PHRSR_2021_V7_gerber.zip" rel="noopener noreferrer" target="_blank">archive · Original jlcpcb/PHRSR_2021_V7_gerber.zip</a>
+<br><small>SHA-256 <code>63ea7c7d983caa7ff4e9b0665b03c95aac92ab3bb81d96384e98d702705de2db</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/jlcpcb/PHRSR_2022_PANEL_gerber.zip" rel="noopener noreferrer" target="_blank">archive · Original jlcpcb/PHRSR_2022_PANEL_gerber.zip</a>
+<br><small>SHA-256 <code>b221f9c939bc4ea488f5fdfc2d68bc1d624a3fcf40e16a2cd57905df533b15ca</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/jlcpcb/PHRSR_2023_PANEL_NOBORDER_gerber.zip" rel="noopener noreferrer" target="_blank">archive · Original jlcpcb/PHRSR_2023_PANEL_NOBORDER_gerber.zip</a>
+<br><small>SHA-256 <code>8ee1dec0649202ff037b67a92bf5f3688476b7402b5412c437c577d82b6698a0</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/README.md" rel="noopener noreferrer" target="_blank">project_page · Original firmware/README.md</a>
+<br><small>SHA-256 <code>185ded6f006e6f91ae1ade96cc7b5c6edc8471baa117c282cb27477e05cec228</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_2024.elf" rel="noopener noreferrer" target="_blank">firmware_binary · Original firmware/PHRSR_2024.elf (identity only; not executed)</a>
+<br><small>SHA-256 <code>54353d87e0b147baec83bfc8398b87ea329a3834c2d5e4178acd4d654069a268</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Core/Src/main.c" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/PHRSR_V4/Core/Src/main.c</a>
+<br><small>SHA-256 <code>fb8305e5a1513035a0de48ef83736e0de2b627e8bf512dfc9dd3515016d1915f</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Core/Inc/pin_map.h" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/PHRSR_V4/Core/Inc/pin_map.h</a>
+<br><small>SHA-256 <code>d0c3d2ea8bcb9d8df48fabc50ada9a4371394bf540432dcf019f8dfbaee4edb7</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/PHRSR_V4.ioc" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/PHRSR_V4/PHRSR_V4.ioc</a>
+<br><small>SHA-256 <code>0b2c9d730c4dfb0713ac192b5d1012e7314e86a9c1c2fd111673cd001861cc3a</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Core/Inc/stm32F334_config.h" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/PHRSR_V4/Core/Inc/stm32F334_config.h</a>
+<br><small>SHA-256 <code>7027f7a5b9f437ff89db8e6d1253c90ba0d0cda82d9cbd52b00be66ef9fa313a</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Core/Inc/expo_lut.h" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/PHRSR_V4/Core/Inc/expo_lut.h</a>
+<br><small>SHA-256 <code>f7215a22cddebdc9423753d92755c17f600ed8818a9482342ad0f62c5d40098d</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Core/Src/system_stm32f30x.c" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/PHRSR_V4/Core/Src/system_stm32f30x.c</a>
+<br><small>SHA-256 <code>9f3ceb5a8ca1dd393402d383dbb21fd238778eeea0e37fe86509d12caabee475</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Core/Startup/startup_stm32.s" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/PHRSR_V4/Core/Startup/startup_stm32.s</a>
+<br><small>SHA-256 <code>a30e18493c41247587647df259f07c7376cb9dafd6328561996760787fe2416b</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/STM32F334K4TX_FLASH.ld" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/PHRSR_V4/STM32F334K4TX_FLASH.ld</a>
+<br><small>SHA-256 <code>00fa08481b091b3d24af17f7433799e2a3218305e6bf328ea3660707903971d1</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Debug/PHRSR_V4.elf" rel="noopener noreferrer" target="_blank">firmware_binary · Original firmware/PHRSR_V4/Debug/PHRSR_V4.elf (identity only; not executed)</a>
+<br><small>SHA-256 <code>791edc911dd05f689f91fe9dfa8ae9862963255dc9c05fd996c002a1fe25eb29</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Debug/PHRSR_V4.bin" rel="noopener noreferrer" target="_blank">firmware_binary · Original firmware/PHRSR_V4/Debug/PHRSR_V4.bin (identity only; not executed)</a>
+<br><small>SHA-256 <code>71b1de1300e74fddfacd88e541c735a965a56d83c251ea74e142b3a3fb37ac52</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/PHRSR/firmware/PHRSR_V4/Debug/makefile" rel="noopener noreferrer" target="_blank">firmware_source · Original firmware/PHRSR_V4/Debug/makefile</a>
+<br><small>SHA-256 <code>29a55b3a29f070a66f1d704e54a984c0b918d6286a116b547f6e6a440db9c35c</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/super-phrsr-r7-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/super-phrsr-r7-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-phrsr-intake-638.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-phrsr-intake-638.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/diptrace-schematic-xml-review.md" rel="noopener noreferrer" target="_blank">docs/evidence/diptrace-schematic-xml-review.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-phrsr-manufacturing-639.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-phrsr-manufacturing-639.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-phrsr-visual-firmware-640.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-phrsr-visual-firmware-640.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-phrsr-firmware-identity-641.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-phrsr-firmware-identity-641.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-phrsr-dac-output-642.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-phrsr-dac-output-642.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-phrsr-dac-output-tl072-643.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-phrsr-dac-output-tl072-643.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-phrsr-adc-panel-644.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-phrsr-adc-panel-644.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-phrsr-step-state-645.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-phrsr-step-state-645.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-phrsr-clock-events-646.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-phrsr-clock-events-646.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-phrsr-static-timer-669.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-phrsr-static-timer-669.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-phrsr-steady-clock-670.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-phrsr-steady-clock-670.json</a></li>
 </ul>
 </details>
 </section>
-<section aria-labelledby="planned"><h2 id="planned">Planned (2)</h2>
-<details id="case-cgs304-dc-mixer-v3" data-state="planned" data-source="catgirl-synth"><summary>CGS304 DC Mixer 3.0</summary>
-<p><strong>Registered source:</strong> CatGirl Synth (CGS)</p>
-<p><strong>Scope:</strong> Six-input audio/CV mixer plugin and panel model.</p>
-<p><strong>Observed evidence:</strong> Manufacturer documents verified; no native CAD or export qualified.</p>
-<p><strong>Remaining gate:</strong> Verify fitted optional capacitor, input roles and output load; compare first inverting and final noninverting stages separately against SPICE; missing junction must refuse.</p>
-<p><strong>Reuse:</strong> Manufacturer drawing reserves duplication and manufacturing rights; link and metadata only.</p>
-<h3>Original source references</h3><ul>
-<li><a href="https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/cgs304-schematics.pdf" rel="noopener noreferrer" target="_blank">pdf · 2021-07-27 revision 3.0</a>
-<br><small>SHA-256 <code>4f80be708cacd6ad79bf832a16f3458ab657fb58e28df767d381ca5d20c9e1c4</code></small>
-</li>
-<li><a href="https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/kc-2-cgs304.pdf" rel="noopener noreferrer" target="_blank">pdf · BOM</a>
-<br><small>SHA-256 <code>f6ba76f08b00e0914f743fe3694a7c5d659414a0435fccfaa349d6a23b9699cb</code></small>
-</li>
-<li><a href="https://www.elby-designs.com/webtek/cgs/cgs3xx/cgs304/cgs304-pcb.jpg" rel="noopener noreferrer" target="_blank">photo · Manufacturer board image; population/revision not verified</a>
-<br><small>SHA-256 <code>d6d9498b5a97cb58d00756e5837f5b8443eefca1294a829ab7176bcdd72c508b</code></small>
-</li>
-</ul>
-</details>
+<section aria-labelledby="planned"><h2 id="planned">Planned (1)</h2>
 <details id="case-eddy-subosc-69" data-state="planned" data-source="eddy-bergman"><summary>Feature Rich Sub-Oscillator #69</summary>
 <p><strong>Registered source:</strong> Eddy Bergman</p>
 <p><strong>Scope:</strong> Logic-based sub-oscillator with selectable mode and a bounded clock emulator.</p>

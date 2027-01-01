@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ideal Loaded Blend · numerical reference</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2}
+*,*::before,*::after{box-sizing:border-box}
+body{max-width:52rem;margin:0 auto;padding:1.2rem;line-height:1.5;overflow-wrap:anywhere}
+a{color:#8ed7df}h1{line-height:1.15}
+fieldset{border:1px solid #667a89;padding:1rem;margin:1rem 0;min-width:0}
+label{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}
+input,button{font:inherit;padding:.6rem;background:#243340;color:#fff;border:1px solid #8ba0ad;border-radius:.35rem;max-width:100%}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}input[type=number]{width:7rem}button{min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}
+#blend-output{min-height:2rem}
+</style>
+</head>
+<body>
+<p><a href="source-catalog.html">Source catalog</a> · <a href="circuit-studio.html">Studio</a></p>
+<h1>Ideal loaded blend</h1>
+<p><strong>Bounded numerical reference only.</strong> Four independent inputs, two electrical blend fractions and two independent outputs. This original generic ideal transfer is informed by the <a href="https://www.bartonmusicalcircuits.com/blend/index.html" rel="noopener noreferrer" target="_blank">BMC062 source review</a>; it is not the complete board, author drawing, plugin, actual TL074 or physical hardware.</p>
+<p>Fixed zero input-source resistance, 100 kΩ output load and nominal documented 220 kΩ second feedback. Ideal memoryless signal transfer, zero algorithmic latency. The separate translated-model refusals and physical control/part uncertainty remain.</p>
+<fieldset><legend>Electrical blend fractions</legend>
+<label>Channel 1 (0 = left muted, 1 = right muted) <input id="blend-f1" type="number" min="0" max="1" step="any" value="0.5" disabled></label>
+<label>Channel 2 (0 = left muted, 1 = right muted) <input id="blend-f2" type="number" min="0" max="1" step="any" value="0.5" disabled></label>
+<p>Electrical fractions, not physical knob direction. The four CSV input columns correspond to L1,R1,L2,R2.</p>
+</fieldset>
+<p><a href="ideal-loaded-blend-source.zip" download>Download original generic ideal source-only ZIP</a> · No executable, plugin or manufacturer drawing included.</p>
+<h2>Run a local numerical example</h2>
+<p>0.2-second, 48 kHz, four independent synthetic voltage probes. No recording, audio device or upload.</p>
+<p><button id="blend-test-csv" disabled>Download four-input CSV</button> <button id="blend-render" disabled>Run local example</button></p>
+<fieldset><legend>Use your own local four-input CSV</legend>
+<label>Local CSV <input id="blend-file" type="file" accept=".csv,text/csv"></label>
+<label><input id="blend-rate" type="checkbox"> I confirm 48,000 samples/s, four independent voltage columns.</label>
+<p>Exact plain ASCII header <code>in1,in2,in3,in4</code>, 1–65,536 rows, bounded ±0.1 V and at most 8 MiB. No normalization or resampling.</p>
+<button id="blend-file-render" disabled>Run selected local CSV</button>
+</fieldset>
+<p id="blend-output" role="status">Reading exact ideal reference…</p>
+<p><button id="blend-output-csv" disabled>Download two-output CSV</button></p>
+<h2>Run locally from the complete repository package</h2>
+<p>Requires the repository toolchain (Vult and C++). The native runner accepts the same confirmed four-column CSV and writes only a new output file.</p>
+<pre><code>python scripts/run_ideal_loaded_blend.py --input input.csv --out output.csv --rate 48000 --positions 0.5 0.5</code></pre>
+<noscript>No runtime or output is loaded without JavaScript.</noscript>
+<script src="ideal-loaded-blend-kernel.js"></script>
+<script src="ideal-loaded-blend-runtime.js"></script>
+<script src="scoped-signal-csv.js"></script>
+<script src="ideal-loaded-blend-csv.js"></script>
+<script src="ideal-loaded-blend.js"></script>
+</body></html>

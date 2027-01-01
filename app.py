@@ -168,6 +168,18 @@ class ConverterHandler(BaseHTTPRequestHandler):
             self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
             return
         scoped_assets = {
+            "/ideal-balanced-coupling-source.zip": ("a4251f9b59acaeda7073b5971a323ff648dabf356fa5f965c36b3be9e96ba963", "application/zip", "ideal-balanced-coupling-source.zip"),
+            "/ideal-balanced-coupling.html": ("11c91e570a1e849082155710aa39aef6990f73105bdfcc78f22a34b72af488bb", "text/html; charset=utf-8", None),
+            "/ideal-balanced-coupling.js": ("f24c7680b000d10c30b4a16da8b5973e2ebf438dafd9c5badf976880e102a5f1", "text/javascript; charset=utf-8", None),
+            "/ideal-balanced-coupling-kernels.js": ("da1f6fe50dffafd918fa1717a50fcd0b922e5ecc032b2244f01169ca58a56f4e", "text/javascript; charset=utf-8", None),
+            "/ideal-balanced-coupling-runtime.js": ("876f36c810ee88550e383ee29646aa2f96057ce9b730dad1a5cdcba5578ae6be", "text/javascript; charset=utf-8", None),
+            "/ideal-balanced-coupling-csv.js": ("dd0144bbcb90f3ca28f999d9ef5069bd56308c3677c140a11141bbe1e5961eb2", "text/javascript; charset=utf-8", None),
+            "/ideal-loaded-blend-source.zip": ("e50cd26d30f6b0db39652181d7c34b7309e41936ba86c5501a0ddb5aecb173fc", "application/zip", "ideal-loaded-blend-source.zip"),
+            "/ideal-loaded-blend.html": ("77eb1e3a654f16b45d9006ff8c6e4f0ee10116242e6b2a638636a438a8bbfcd3", "text/html; charset=utf-8", None),
+            "/ideal-loaded-blend.js": ("b4b51f4c7639fe94056adebf69f24f3faa5edc1826214c106ded6388289b03b2", "text/javascript; charset=utf-8", None),
+            "/ideal-loaded-blend-kernel.js": ("0f71c11cdd957dd561d49d3170bab04056bb6bffcfe4b1bbfc25f3567d2b85d4", "text/javascript; charset=utf-8", None),
+            "/ideal-loaded-blend-runtime.js": ("f4af6602e04ebc27221281e76282b0a30deb8a40599d3be9138748ced456b812", "text/javascript; charset=utf-8", None),
+            "/ideal-loaded-blend-csv.js": ("a7756eb4d5485a760282f1a0a215b6c54e61893736a829d698de6511c68d3e98", "text/javascript; charset=utf-8", None),
             "/scoped-bus-driver-kernels.js": ("a34c1ca7c193999b0f1c8fce2775bb9f833d7ea724448f9b0565077e31b942af", "text/javascript; charset=utf-8", None),
             "/scoped-bus-driver-runtime.js": ("f73638cdc9469f0b9cbdf67a40543c1b167f6d047ed200895f945f64a3b8cd88", "text/javascript; charset=utf-8", None),
             "/scoped-bus-driver-runtime-evidence.js": ("ccb7644d932f66f55433d91326291b99c85a3ec7d285ecf29dc3adc4e73cc05d", "text/javascript; charset=utf-8", None),
@@ -177,7 +189,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
             "/scoped-attenuverter-sources.zip": ("0f06435386b2880e1865f6bfdbf314234209fac83fa25893edef4beabd3346f4", "application/zip", "scoped-attenuverter-sources.zip"),
             "/scoped-attenuverter-kernels.js": ("312445ca08392f1402db133e0db6a6947b7c4b0a795aa895f709597e0fb87768", "text/javascript; charset=utf-8", None),
             "/scoped-attenuverter-runtime.js": ("53e57b261749de8b583b49a3fb8624e11f337074ce07776ffcf06de32137da51", "text/javascript; charset=utf-8", None),
-            "/scoped-signal-csv.js": ("79ad123a0e9dc8c141408ea67388f458f30595e47a44877c489c8ddfc65b945d", "text/javascript; charset=utf-8", None),
+            "/scoped-signal-csv.js": ("390ebc58783da0302f1e550cbf7f277c7b0451d7ab8f707b5604dd1f84582c26", "text/javascript; charset=utf-8", None),
             "/scoped-attenuverter-runtime-evidence.js": ("c5e379029db00ce9792dc7d6e4c104a979b309e4f3da4fbd22cee5b9f6c379ba", "text/javascript; charset=utf-8", None),
         }
         if asset in scoped_assets:

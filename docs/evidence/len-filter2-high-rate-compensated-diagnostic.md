@@ -64,3 +64,125 @@ Key receipts:
 [compensated repeat](../../database/source-revision-audits/len-filter2-high-rate-compensated-435.json),
 [fresh compensated holdout](../../database/source-revision-audits/len-filter2-compensated-holdout-436.json),
 [performance](../../database/source-revision-audits/len-filter2-compensated-performance-437.json).
+
+## Further diagnostic: exact phase-major FIR interpolation
+
+The separate candidate transposes interpolation coefficients by
+phase into contiguous memory and precomputes multiplication by
+the power-of-two factor, preserving the exact ordered accumulation,
+original decimator taps, filter core, rates, settling and guards.
+Actual native CP436 compensated spectral output, CP436 wire
+spectral output and CP429 wire impulse trace match byte-for-byte
+at all 32x/64x/128x factors; repeated candidate output also
+matches. No performance or deadline claim from a concurrent
+test run. This establishes exact replay for these historical
+observations, not general signal equivalence, measured hardware
+or realtime plugin qualification.
+
+## Further diagnostic: disjoint raw phase-major sample-bit replay
+
+Two fresh 4,096-frame passes per host exercise impulses, separate
+lane PRBS, dual-lane PRBS, fixed/alternating small steps, silence
+and resets without musical material. At all selected 32x/64x/128x
+rates, raw double output words of original and phase-major
+native hosts are exactly identical in both filter and wire
+mode: 98,304 scalar bit comparisons. Reset bytes repeat
+exactly, absent lane is exactly zero in the first interval,
+and generated Vult core identities are unchanged. This is
+stronger than spectral equality on these particular inputs,
+not a proof for all inputs/controls/hardware or a callback
+deadline qualification.
+
+## Checkpoint 608: controlled paired phase-major throughput
+
+[Diagnostic](../../scripts/check_len_filter2_phase_major_benchmark.py)
+and [receipt](../../database/source-revision-audits/len-filter2-phase-major-benchmark-608.json)
+compare original and phase-major hosts on the same 3.1 s
+full synthetic workload with identical exact historical
+spectral bytes checked on every run. Compile time excluded;
+five paired runs alternate order on one Linux x86-64 machine.
+Median wall seconds original→candidate: LP 0.60668→0.59394,
+BP 1.28962→1.18185, HP 2.55470→2.41869. Speedups 1.0214×,
+1.0912×, 1.0562× respectively. **All three refuse the
+preregistered 1.10× improvement target**, despite modest
+observed gains. HP observed 1.2817× audio-duration throughput,
+not an audio callback or multi-instance guarantee. Preserve
+the exact-bit verified diagnostic; do not promote it to a
+realtime/default implementation.
+
+## Checkpoint 611: contiguous two-lane histories, exact sample replay
+
+[Diagnostic](../../scripts/check_len_filter2_interleaved_host.py)
+and [receipt](../../database/source-revision-audits/len-filter2-interleaved-host-611.json)
+transpose the duplicated circular input/output history buffers
+to contiguous lane pairs, keeping the phase-major coefficients,
+all accumulation order, exact generated filter core, decimator,
+rates and latency. The original historical raw signal/wire
+hashes from CP607 (98,304 scalar comparisons) and CP606
+compensated signal/wire spectral hashes match exactly at all
+32x/64x/128x modes. No timing or callback qualification yet;
+the previous 1.10× performance target remains unchanged.
+
+## Checkpoint 612: counterbalanced three-layout throughput
+
+[Diagnostic](../../scripts/check_len_filter2_interleaved_benchmark.py)
+and [receipt](../../database/source-revision-audits/len-filter2-interleaved-benchmark-612.json)
+execute original, phase-major and interleaved layouts with all
+six permutations of host order per selected mode. Each timed
+output matches the frozen historical compensated spectral bytes.
+Original/phase-major/interleaved median wall seconds:
+LP 0.62239/0.60952/0.60970; BP 1.32144/1.24950/1.21100;
+HP 2.67262/2.33135/2.35971. Against the same-run original,
+HP meets 1.10× for both phase-major (1.1464×) and interleaved
+(1.1326×), LP/BP do not. The prior CP608 three target refusals
+remain unchanged; results are workload- and machine-specific.
+The interleaved layout is not universally faster than phase-major.
+No callback, multi-instance or physical equivalence qualification.
+
+## Checkpoint 613: offline single-instance block deadlines
+
+[Diagnostic](../../scripts/check_len_filter2_phase_major_block_timing.py)
+and [receipt](../../database/source-revision-audits/len-filter2-phase-major-block-timing-613.json)
+compare historical and phase-major hosts with preallocated
+input/output buffers, 3 s warm-up and 49,152 fresh frames.
+For each mode the 64/128/256/512-frame block partitions and
+both layouts produce identical raw output hashes. Only the
+processing loop is timed; no scheduling, DAW, device, or
+paced callback is present. Of 4,320 blocks per layout,
+79 historical and 60 phase-major exceed their nominal
+48 kHz block duration. LP had zero missed durations in this
+one run; BP and HP retain observed misses. This is positive
+evidence of the exact partition-independent output for this
+input, and negative evidence against claiming deadline-safe
+execution. No default/realtime promotion.
+
+## Checkpoint 614: separate x86 SSE2 lane-pair kernel
+
+[Diagnostic](../../scripts/check_len_filter2_sse2_host.py)
+and [receipt](../../database/source-revision-audits/len-filter2-sse2-host-614.json)
+explicitly vectorize the two independent double lanes of the
+interleaved FIR history. Each lane keeps the same coefficient,
+ascending accumulation order, non-fused arithmetic and original
+filter core. Actual native signal/wire raw hashes (98,304 scalar
+comparisons) and historical spectral hashes match CP611 exactly
+at 32x/64x/128x. This is an x86 SSE2-specific candidate
+with an explicit compile-time refusal on unsupported targets.
+No timing, cross-architecture, callback, default or physical
+equivalence qualification yet.
+
+## Checkpoint 615: counterbalanced SSE2 performance result
+
+[Diagnostic](../../scripts/check_len_filter2_sse2_benchmark.py)
+and [receipt](../../database/source-revision-audits/len-filter2-sse2-benchmark-615.json)
+compare original, interleaved scalar and SSE2 with all six
+order permutations and exact verified historical output bytes
+on every timed run. Median wall seconds for original /
+interleaved / SSE2: LP 0.64438/0.62963/0.61077;
+BP 1.26471/1.20550/1.19504; HP 2.56411/2.38705/2.41185.
+SSE2 speedups against the same-run historical host are
+1.0550×, 1.0583×, 1.0631×. The target of 1.10× is refused
+for every candidate in this run, including interleaved.
+No previous result is overwritten; the earlier CP612 HP
+success and CP613 missed-duration observations remain.
+No portable or real-time candidate promotion; further
+layout work alone has not established sufficient margin.

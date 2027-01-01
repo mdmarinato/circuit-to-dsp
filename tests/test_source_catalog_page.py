@@ -39,3 +39,13 @@ class SourceCatalogPageTests(TestCase):
         changed=deepcopy(c)
         next(v for v in changed["cases"] if v["id"]=="len-popp-bus-driver")["state"]="observed_blocked"
         with self.assertRaises(ValueError):render(r,changed)
+
+    def test_balanced_card_links_generic_reference_without_promotion(self):
+        catalog=json.loads((ROOT/"database/schematic-test-cases.json").read_text())
+        row=next(x for x in catalog["cases"] if x["id"]=="bmc047-balanced-outs")
+        self.assertEqual(row["state"],"observed_review")
+        self.assertIn("no complete/playable module",row["observed"])
+        self.assertIn("database/source-revision-audits/ideal-balanced-coupling-holdout-679.json",row["repo_evidence"])
+        card=TARGET.read_text().split('id="case-bmc047-balanced-outs"',1)[1].split("</details>",1)[0]
+        self.assertIn('href="ideal-balanced-coupling.html"',card)
+        self.assertIn("not complete hardware",card)

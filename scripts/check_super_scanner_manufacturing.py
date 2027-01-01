@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from scripts.check_super_scanner_intake import pinned,HASHES
 
-def compare(bom,xy,archive):
+def compare(bom,xy,archive,outline_name="BoardOutline.gbr"):
     b=list(csv.DictReader(io.StringIO(bom.decode("utf-8-sig"))));p=list(csv.DictReader(io.StringIO(xy.decode("utf-8-sig"))))
     bm={};pl={}
     for row in b:
@@ -24,7 +24,7 @@ def compare(bom,xy,archive):
     with zipfile.ZipFile(io.BytesIO(archive))as z:
         names=z.namelist()
         if len(names)!=len(set(names))or any(Path(n).name!=n for n in names) or z.testzip()is not None:raise ValueError("Unsafe or corrupt archive")
-        raw=z.read("BoardOutline.gbr").decode("ascii")
+        raw=z.read(outline_name).decode("ascii")
         if "%MOIN*%"not in raw or "%FSLAX26Y26*%"not in raw:raise ValueError("Unreviewed coordinate units")
         # Exact source has one rectangular path, modal coordinate omission.
         m=re.findall(r"^(X\d+)?(Y\d+)?D([12])\*\r?$",raw,re.M);points=[];x=y=None

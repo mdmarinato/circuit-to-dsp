@@ -3,7 +3,7 @@
   'use strict';
   const maxFrames=65536,maxBytes=8*1024*1024,maxVolts=.1,rate=48000;
   function header(channels){
-    if(![2,6].includes(channels))throw Error('Unsupported fixed channel count.');
+    if(![1,2,4,6].includes(channels))throw Error('Unsupported fixed channel count.');
     return Array.from({length:channels},(_,i)=>'in'+(i+1)).join(',');
   }
   function parse(text,channels,confirmedRate){
@@ -24,8 +24,8 @@
   }
   function fixture(kind="attenuverter"){
     // Independent coherent synthetic excitation of two channels, not a recording.
-    if(!["attenuverter","bus-driver"].includes(kind))throw Error("Unknown synthetic fixture.");
-    const tones=kind==="bus-driver"?[[1130,17930],[2570,15170]]:[[570,19130],[1930,16870]],amps=[.025,.015],rows=[];
+    if(!["attenuverter","bus-driver","loaded-blend"].includes(kind))throw Error("Unknown synthetic fixture.");
+    const tones=kind==="loaded-blend"?[[230,7130],[710,10310],[1370,13270],[2390,16430]]:kind==="bus-driver"?[[1130,17930],[2570,15170]]:[[570,19130],[1930,16870]],amps=[.025,.015],rows=[];
     for(let i=0;i<9600;i++)rows.push(tones.map(fs=>Number(fs.reduce((sum,h,j)=>sum+amps[j]*Math.sin(2*Math.PI*h*i/rate),0).toFixed(9))));
     return rows;
   }

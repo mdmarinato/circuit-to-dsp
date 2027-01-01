@@ -106,3 +106,57 @@ Doubling R19 changes the comparison by 3.3315 V.
 D6 output rectifier, LED feedback, physical J4 normal
 contact and actual 1N4148WS model are not qualified;
 this is not a full scanner or playable DSP.
+
+## Checkpoint 599: exact archived part manufacturer documentation
+
+[Diagnostic](../../scripts/check_super_scanner_parts.py) and
+[receipt](../../database/source-revision-audits/super-scanner-parts-599.json)
+bind original author-archived part PDFs by SHA-256 and Git blob
+identity and all 12 corresponding BOM references. TT Electronics
+P0915N-EC15BR100K is the B linear taper, nominal 100 kΩ,
+standard ±20%, 20 Ω maximum residual and 300±10° mechanical
+travel; it is not an actual measured knob response. The VCC
+VAOL-3LAE2 document specifies typical 1.8 V, maximum 2.0 V
+at 20 mA only, not a drop prediction at the circuit's LED current.
+
+Crucially, the original archived WQP518MA drawing shows the
+switch contact pair numbered 2/3, while the original SCANNER
+PDF symbol labels the switch pair 1/2 and ground 3. Same-number
+physical mapping is therefore not assumed. Actual DipTrace
+library/footprint remapping and installed jack continuity are
+unresolved; no schematic repair or physical switch statement.
+The different audio-taper orderable control is refused.
+Third-party documents are not redistributed.
+
+## Checkpoint 600: archived pot tolerance boundary
+
+[Diagnostic](../../scripts/check_super_scanner_pot_bounds.py) and
+[receipt](../../database/source-revision-audits/super-scanner-pot-bounds-600.json)
+retain the original R1/R5 topology and the author-archived
+P0915N document's nominal 100 kΩ, ±20% total tolerance and
+20 Ω residual upper bound. Three totals (80/100/120 kΩ),
+ideal electrical endpoints, explicit 20 Ω endpoint segments
+and electrical midpoint are diagnostic conditions rather
+than actual shaft positions. For forced CV1=3 V, CV3=−1 V
+and reference=5 V, all 33 translated TL072 family DC cases
+agree within 0.248 mV. The R5 midpoint total tolerance
+changes the independent root output by 0.20113 V.
+The actual installed pot and residual/contact behavior remain
+unmeasured; no hardware or whole-circuit DSP claim.
+
+## Checkpoint 601: conditional output jack return and D6 boundary
+
+[Diagnostic](../../scripts/check_super_scanner_jack_boundary.py)
+and [receipt](../../database/source-revision-audits/super-scanner-jack-601.json)
+retain the source's 220 Ω series resistor and R24 100 kΩ on
+the **normal** contact, not directly on the tip. The raw
+amplifier output is imposed; D6 is explicitly open or
+clamped at a diagnostic 0.65 V drop without a device model.
+The two switch states are hypothetical, not a physical
+same-number claim. Of 40 cases, 35 anchored native passive
+DC cases match independent KCL; five cases with disconnected
+normal and no external return are refused before simulation.
+An always-connected R24 mutation differs by 9.507 mV.
+The actual diode leakage, LED driver input bias, native
+footprint and inserted/empty physical contact state could
+alter the real result and are not qualified.

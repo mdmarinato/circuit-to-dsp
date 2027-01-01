@@ -7,7 +7,16 @@ from tempfile import TemporaryDirectory
 ROOT=Path(__file__).resolve().parents[1]
 BASE_REQUIRED=("web/source-catalog.html","web/source-catalog-filter.js","web/circuit-studio.html",
           "scripts/build_source_catalog_page.py","scripts/check_schematic_test_cases.py","database/schematic-test-cases.json","database/schematic-sources.json")
-REQUIRED=BASE_REQUIRED+("web/scoped-adder.html","web/scoped-attenuverter.html","web/scoped-bus-driver.html")
+SCOPED_398_REQUIRED=BASE_REQUIRED+("web/scoped-adder.html","web/scoped-attenuverter.html","web/scoped-bus-driver.html")
+LOADED_BLEND_664_REQUIRED=SCOPED_398_REQUIRED+("web/ideal-loaded-blend.html","web/ideal-loaded-blend.js",
+        "web/ideal-loaded-blend-kernel.js","web/ideal-loaded-blend-runtime.js","web/ideal-loaded-blend-csv.js",
+        "web/scoped-signal-csv.js","circuit2dsp/loaded_blend_profile.py","scripts/build_ideal_loaded_blend_kernel.py","web/ideal-loaded-blend-source.zip","scripts/build_ideal_loaded_blend_source.py","scripts/run_ideal_loaded_blend.py","scripts/check_loaded_blend_profile_runtime.py")
+REQUIRED=LOADED_BLEND_664_REQUIRED+("web/ideal-balanced-coupling.html","web/ideal-balanced-coupling.js",
+        "web/ideal-balanced-coupling-kernels.js","web/ideal-balanced-coupling-runtime.js",
+        "web/ideal-balanced-coupling-csv.js","scripts/build_ideal_balanced_coupling_kernels.py",
+        "scripts/check_ideal_balanced_coupling_runtime.py","scripts/check_ideal_balanced_coupling_browser.cjs",
+        "web/ideal-balanced-coupling-source.zip","scripts/build_ideal_balanced_coupling_source.py",
+        "scripts/run_ideal_balanced_coupling.py")
 def digest(x):return sha256(x).hexdigest()
 def check(package,version,root:Path=ROOT):
     name=f"circuit2dsp-{version}"
