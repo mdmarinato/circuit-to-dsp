@@ -618,7 +618,7 @@
 <details id="case-bmc094-trimmed-balanced-outs" data-state="observed_review" data-source="barton"><summary>BMC094 Trimmed Balanced Outs</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Eight-channel balanced outputs with individual trim rheostats; wirepad and DB25 assembly variants.</p>
-<p><strong>Observed evidence:</strong> Exact original source shows one of eight repeated channels, four TL084 DIP packages; 68 kΩ input series with 50 kΩ trim rheostat wiper tied to ground end; separate optional 10 kΩ microphone configuration. Equal 10 kΩ inverter, per-leg 100 Ω and parallel 10 µF nonpolarized/10 nF coupling. Wirepad and DB25 variants have different board sizes; DB25 Tascam designation is not native numbered mapping. Calibration text BMC84 vs BMC094 cover; power filtering described but not drawn. Graph/convert 422 and schematic needs_review. No full pin/net or physical qualification. Conditional trim internal DC108/108; original parallel coupling AC288/288 and loaded PWL12/12. Exact TL084 family PSpice original engine refused POLY; separate translated model1248/1440 at 0.1 dB / 2° with192 refusals at40/60k,480/480 null. Pure differential-only DC absolute reference is unqualified. Actual native PCB and physical circuit not qualified.</p>
+<p><strong>Observed evidence:</strong> Exact original source shows one of eight repeated channels, four TL084 DIP packages; 68 kΩ input series with 50 kΩ trim rheostat wiper tied to ground end; separate optional 10 kΩ microphone configuration. Equal 10 kΩ inverter, per-leg 100 Ω and parallel 10 µF nonpolarized/10 nF coupling. Wirepad and DB25 variants have different board sizes; DB25 Tascam designation is not native numbered mapping. Calibration text BMC84 vs BMC094 cover; power filtering described but not drawn. Graph/convert 422 and schematic needs_review. No full pin/net or physical qualification. Conditional trim internal DC108/108; original parallel coupling AC288/288 and loaded PWL12/12. Exact TL084 family PSpice original engine refused POLY; separate translated model1248/1440 at 0.1 dB / 2° with192 refusals at40/60k,480/480 null. Pure differential-only DC absolute reference is unqualified. Actual native PCB and physical circuit not qualified. Official Tascam candidate reference identifies 24 unique signal contacts (13 unassigned in the drawing); BOM-linked PJ-323M candidate drawing identifies 3 sleeve,4 tip,5 normal. Source visible input normal and sleeve tied to ground; neither candidate document certifies native BMC094 connector footprint or board continuity.</p>
 <p><strong>Remaining gate:</strong> Verify source revision, complete eight-channel numbered pin/net and power topology, both PCB variants and DB25 mapping, actual trim and output load; independently compare conditional signal path before considering full DSP.</p>
 <p><strong>Reuse:</strong> Original author links only, no source drawings or board artifacts redistributed.</p>
 <h3>Original source references</h3><ul>
@@ -634,6 +634,12 @@
 <li><a href="https://www.ti.com/lit/ds/symlink/tl084.pdf" rel="noopener noreferrer" target="_blank">pdf · TI TL084 datasheet page 7, numbered device pin table</a>
 <br><small>SHA-256 <code>f01c5b77693f2dfa67518adcb7d7afda77d37199571b54db089c031511fad3f6</code></small>
 </li>
+<li><a href="https://cf.tascam.com/wp-content/uploads/downloads/products/tascam/studio_bridge/studio_bridge_e-spec_om_rev.pdf" rel="noopener noreferrer" target="_blank">pdf · Tascam standard candidate analog pinout p2, not BMC094 native PCB</a>
+<br><small>SHA-256 <code>447ce0f5ebf15653d6d38d09ec8b2f4ff109cbab5dd066227ee1b16720728fef</code></small>
+</li>
+<li><a href="https://www.taydaelectronics.com/datasheets/files/A-2557.pdf" rel="noopener noreferrer" target="_blank">pdf · Author-linked PJ-323M candidate input jack drawing</a>
+<br><small>SHA-256 <code>36cf86e977cce728195c58af98d6f2f7cd8f542cb3a3a49172592c467fd98fed</code></small>
+</li>
 </ul>
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc094-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc094-intake.md</a></li>
@@ -644,6 +650,8 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc094-tl084-boundary-713.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc094-tl084-boundary-713.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc094-tl084-boundary-713.json.gz" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc094-tl084-boundary-713.json.gz</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc094-coupling-transient-714.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc094-coupling-transient-714.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc094-db25-reference-716.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc094-db25-reference-716.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc094-input-jack-reference-717.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc094-input-jack-reference-717.json</a></li>
 </ul>
 </details>
 </section>

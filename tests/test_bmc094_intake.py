@@ -41,6 +41,10 @@ class BMC094IntakeTest(TestCase):
         self.assertIn("DB25", row["observed"])
         self.assertIn("192 refusals",row["observed"])
         self.assertIn("original engine refused POLY",row["observed"])
+        self.assertIn("24 unique signal contacts",row["observed"])
+        self.assertIn("neither candidate document certifies native BMC094",row["observed"])
+        self.assertIn("database/source-revision-audits/bmc094-db25-reference-716.json",row["repo_evidence"])
+        self.assertIn("database/source-revision-audits/bmc094-input-jack-reference-717.json",row["repo_evidence"])
         self.assertIn("database/source-revision-audits/bmc094-tl084-boundary-713.json.gz",row["repo_evidence"])
         for path in row["repo_evidence"]:
             if path.endswith(".json"):
