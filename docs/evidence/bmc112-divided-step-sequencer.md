@@ -26,3 +26,17 @@ labels; label numbers 9 and 11 are not shown, not inferred
 as physical open contacts. The crowded power drawing and
 actual header row order remain separate unknowns.
 [Receipt](../../database/source-revision-audits/bmc112-signal-roles-1032.json).
+
+### CP1033 — manufacturer candidate settled semantics
+
+Exact TI [CD4024B](https://www.ti.com/lit/ds/symlink/cd4024b.pdf)
+page 1 and [CD4051B](https://www.ti.com/lit/ds/symlink/cd4051b.pdf)
+tables 4-1 and 7-1 are pinned by hashes, not redistributed.
+All 61 visible signal-pin roles correspond to the candidate
+counter and four mux packages. The counter advances on a
+negative clock transition and high RESET clears the bits;
+the mux settled address is C:B:A and high INH disables all
+channels. This supplies a candidate truth table, not fitted
+part identity, ripple timing, simultaneous transitions or
+analog switch behavior.
+[Receipt](../../database/source-revision-audits/bmc112-cmos-candidates-1033.json).
