@@ -179,3 +179,14 @@ frames reach the documented clamp. These are code
 domain comparisons; no actual DAC register timing,
 analog interface, physical tolerance or original
 installed binary identity is qualified.
+
+CP812: an independently generated portable C++20
+archived-operation diagnostic uses explicit binary32
+and `std::fma`, not unmodified current source firmware.
+All 1,464,000 held-out observations and six full binary
+traces match actual isolated archived Cortex-M4 DSP
+execution. Exact coefficient literals are generated
+from pinned table/source and ELF evidence. Repeated
+host traces are identical and invalid input refused.
+A native plugin/ABI, real-time callback and fitted
+analog chain remain unqualified.
