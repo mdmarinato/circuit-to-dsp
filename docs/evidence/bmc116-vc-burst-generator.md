@@ -30,3 +30,19 @@ alternative is a source suggestion, not an installed
 value. No firmware configuration, ADC timing, native
 board connectivity or fitted part is inferred.
 [Receipt](../../database/source-revision-audits/bmc116-visible-roles-1081.json).
+
+### CP1082 — Microchip candidate GPIO versus MCLR threshold
+
+The [PIC12F683 data sheet](https://ww1.microchip.com/downloads/en/DeviceDoc/41211D.pdf)
+DS41211D identifies all eight source pin roles. Pin 4 is
+GP3/MCLR/VPP: GPIO uses TTL thresholds (high ≥2 V at
+VDD 5 V), whereas MCLR is a Schmitt-trigger input
+(high ≥0.8 VDD = 4 V). MCLRE must be zero to use pin 4
+as digital GPIO. The no-drop 11 V source divider bound
+3.4375 V is below the candidate MCLR threshold; it does
+not by itself qualify GPIO under load. Actual firmware
+configuration, timers, clock, ADC sampling and RNG
+remain unknown. The candidate ADC source impedance
+recommendation is 10 kΩ, not an actual acquisition-time
+measurement.
+[Receipt](../../database/source-revision-audits/bmc116-pic-candidate-1082.json).
