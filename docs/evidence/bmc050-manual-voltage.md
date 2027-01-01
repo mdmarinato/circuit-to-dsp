@@ -33,3 +33,19 @@ potentiometers, numbered X1 and visible MOTM contacts are
 kept distinct. The MOTM contact numbers, unused CD4066
 pins and actual PCB sample tap remain unqualified. Count
 agreement is not continuity or complete-graph approval.
+
+## Two source tap alternatives under DC loading (CP941)
+
+[Receipt](../../database/source-revision-audits/bmc050-sample-tap-dc-941.json)
+and [replay](../../scripts/check_bmc050_sample_tap_dc.py) distinguish
+the visible pre-resistor sample tap from the written
+post-resistor alternative. Five voltage-track electrical
+fractions, three direct output load states and three
+hypothetical resistive tap load states yield 90/90 finite
+ideal comparisons at 100 nV (maximum 8.89e-16 V).
+At maximum knob and 10 kΩ direct load with high-impedance
+tap, the two possible sampled voltages differ by
+0.454545 V. The finite gain follower has ideal output
+drive; a resistive tap load is a diagnostic, not the
+actual switched storage capacitor. Neither alternative
+is certified as the physical board connection.
