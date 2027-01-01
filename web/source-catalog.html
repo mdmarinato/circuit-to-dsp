@@ -2513,8 +2513,8 @@
 <details id="case-bmc066-2x3-buffer" data-state="observed_blocked" data-source="barton"><summary>BMC066 4HP 2X3 Buffer</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Two input followers, three outputs each, raw first input normalized to second.</p>
-<p><strong>Observed evidence:</strong> Original TL072 with 100 kΩ input shunts, six 1 kΩ series outputs and raw IN1 tip wired to IN2 normal contact. Drawing/prose show 0.01 µF bypass, BOM 0.1 µF; fitted unknown. BOM one TL072 but two DIP sockets. Author PCB trace image omits ground connections and specifies PJ-323M jacks; physical numbered contacts and continuity unknown. Original PDF graph/convert HTTP 422.</p>
-<p><strong>Remaining gate:</strong> Reconcile visible numbered/logical pins and jack contact roles, both normal configurations and six simultaneous loaded outputs; retain supply bypass discrepancy and physical-board refusal.</p>
+<p><strong>Observed evidence:</strong> Original TL072 with 100 kΩ input shunts, six 1 kΩ series outputs and raw IN1 tip wired to IN2 normal contact. Drawing/prose show 0.01 µF bypass, BOM 0.1 µF; fitted unknown. BOM one TL072 but two DIP sockets. Author PCB trace image omits ground connections and specifies PJ-323M jacks; physical numbered contacts and continuity unknown. Original PDF graph/convert HTTP 422. Visible 70 logical incidences incl seven unwired normal contacts; candidate vendor jack roles 3 sleeve, 4 tip, 5 normally closed, installation unknown. Conditional six-output DC108/108; compiled Vult JS/native12/12 each (294,912 comparisons per host), new holdout8/8 each (196,608 comparisons per host against SPICE DC basis). Translated TL072 family AC336/336, DC48/58 at 10 mV with ten numeric and six necessary rail refusals; isolated follower replay10/10 locates candidate compression, not physical headroom. Unloaded ideal rail RC72/72 for both conflicting bypass alternatives; actual populated value remains unknown.</p>
+<p><strong>Remaining gate:</strong> Reconcile fitted bypass/socket population and numbered jack/board contacts, omitted ground traces, actual TL072 common-mode and output headroom, package and supply coupling; native POLY model and physical measurement remain unqualified. Do not promote conditional fixed ideal Vult to full DSP or hardware equivalence.</p>
 <p><strong>Reuse:</strong> Original source links, hashes and factual review only; no redistribution of source artwork.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://www.bartonmusicalcircuits.com/4hp/2x3buffer/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
@@ -2523,10 +2523,24 @@
 <li><a href="https://www.bartonmusicalcircuits.com/4hp/2x3buffer/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original p2 schematic p3 BOM p4 PCB images</a>
 <br><small>SHA-256 <code>d3035847b55acb6aaf9ccc078229639e6293837de5495b2ef3e3be9517b34135</code></small>
 </li>
+<li><a href="https://www.taydaelectronics.com/datasheets/files/A-2557.pdf" rel="noopener noreferrer" target="_blank">pdf · Author-linked PJ-323M candidate numbered contact drawing</a>
+<br><small>SHA-256 <code>36cf86e977cce728195c58af98d6f2f7cd8f542cb3a3a49172592c467fd98fed</code></small>
+</li>
+<li><a href="https://www.ti.com/lit/zip/SLOJ067" rel="noopener noreferrer" target="_blank">spice_model · TI TL072 model archive; translated candidate only</a>
+<br><small>SHA-256 <code>db3af55a18021e1a8d30ef4ca324c388e734fa3d9c3cf20a631fead224440d8e</code></small>
+</li>
 </ul>
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc066-2x3-buffer.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc066-2x3-buffer.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc066-intake-879.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc066-intake-879.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc066-candidate-ac-883.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc066-candidate-ac-883.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc066-candidate-dc-884.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc066-candidate-dc-884.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc066-candidate-headroom-885.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc066-candidate-headroom-885.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc066-power-alternatives-886.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc066-power-alternatives-886.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc066-six-outputs-881.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc066-six-outputs-881.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc066-six-vult-882.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc066-six-vult-882.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc066-visible-connectivity-880.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc066-visible-connectivity-880.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc066-vult-holdouts-887.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc066-vult-holdouts-887.json</a></li>
 </ul>
 </details>
 </section>
