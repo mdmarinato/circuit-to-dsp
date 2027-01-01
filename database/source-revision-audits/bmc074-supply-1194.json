@@ -1,0 +1,55 @@
+{
+  "source": {
+    "tips": {
+      "IN1": "input_1",
+      "-1": "negative_1",
+      "+1": "positive_1",
+      "IN2": "input_2",
+      "-2": "negative_2",
+      "+2": "positive_2"
+    },
+    "sleeve_pad": "0V",
+    "assembled_wiring_verified": false,
+    "fitted_power_connector": null,
+    "visible_pins": {
+      "1": "channel_1_negative_before_1k",
+      "2": "channel_1_input_offset_sum",
+      "3": "ground",
+      "4": "positive_rail_after_feed",
+      "5": "ground",
+      "6": "channel_1_second_inverting_sum",
+      "7": "channel_1_positive_before_1k",
+      "8": "channel_2_positive_before_1k",
+      "9": "channel_2_second_inverting_sum",
+      "10": "ground",
+      "11": "negative_rail_after_feed",
+      "12": "ground",
+      "13": "channel_2_input_offset_sum",
+      "14": "channel_2_negative_before_1k"
+    }
+  },
+  "sweep": {
+    "compared": 200,
+    "peak_error_v": 5.329070518200751e-15,
+    "limit_v": 1e-08,
+    "max_shift_from_other_control_v": 0.0002659674969667236,
+    "amplifier_supply_current_known": false
+  },
+  "channel_1_demand": [
+    {
+      "rail_magnitude_v": 12,
+      "signed_demands": 162,
+      "peak_abs_v": 15.198445073892092,
+      "outside_filtered_rails": 12,
+      "inside_rails_verified_as_linear": false
+    },
+    {
+      "rail_magnitude_v": 15,
+      "signed_demands": 162,
+      "peak_abs_v": 16.338481874280006,
+      "outside_filtered_rails": 12,
+      "inside_rails_verified_as_linear": false
+    }
+  ],
+  "physical_qualified": false
+}

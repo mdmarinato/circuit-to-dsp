@@ -50,9 +50,12 @@ async function check(browser,target,width){
   await page.getByRole('link',{name:'Return to Studio'}).click();
   const link=page.getByRole('link',{name:'Source case catalog',exact:true});
   await link.waitFor({state:'visible'});
-  await link.click();
+  // A committed URL can precede the last chunk of the static catalog.
+  await Promise.all([page.waitForURL(target,{waitUntil:'load'}),link.click()]);
   assert.equal(page.url(),target);
-  assert.equal(await page.locator('details[data-state]').count(),catalog.length);
+  const returned=page.locator('details[data-state]');
+  assert.equal(await returned.count(),catalog.length);
+  assert.deepEqual((await returned.evaluateAll(ds=>ds.map(d=>[d.id,d.dataset.state]))).sort(),cards);
   console.log('Registered source catalog browser:',target,width,'PASS');
  }finally{await page.close();}
 }

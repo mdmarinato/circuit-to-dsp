@@ -1,0 +1,78 @@
+{
+  "source_sha256": {
+    "index.html": "c528be63d186972096e831f46e4d6922f33e0c61a7fbb4ae605ded5ed22e2e53",
+    "Documentation.pdf": "4d915e38e5c633e916e64700f818e1c0de137e71312a87cf6cc5daa1837e6c9c"
+  },
+  "routes": {
+    "/circuit-graph": {
+      "http": 422,
+      "message": "Image-based schematic content needs review. Upload a supported vector PDF or provide a verified text netlist.",
+      "pages": [
+        {
+          "kind": "raster",
+          "vector_objects": 0,
+          "image_objects": 1
+        },
+        {
+          "kind": "raster",
+          "vector_objects": 0,
+          "image_objects": 1
+        },
+        {
+          "kind": "vector",
+          "vector_objects": 192,
+          "image_objects": 0
+        },
+        {
+          "kind": "raster",
+          "vector_objects": 0,
+          "image_objects": 3
+        }
+      ]
+    },
+    "/schematic-review?page=2": {
+      "http": 200,
+      "status": "needs_review"
+    },
+    "/convert": {
+      "http": 422,
+      "message": "Image-based schematic content needs review. Upload a supported vector PDF or provide a verified text netlist.",
+      "pages": [
+        {
+          "kind": "raster",
+          "vector_objects": 0,
+          "image_objects": 1
+        },
+        {
+          "kind": "raster",
+          "vector_objects": 0,
+          "image_objects": 1
+        },
+        {
+          "kind": "vector",
+          "vector_objects": 192,
+          "image_objects": 0
+        },
+        {
+          "kind": "raster",
+          "vector_objects": 0,
+          "image_objects": 3
+        }
+      ]
+    }
+  },
+  "alternatives": {
+    "AND": "CD4081",
+    "OR": "CD4071",
+    "XOR": "CD4030",
+    "NAND": "CD4011",
+    "NOR": "CD4001",
+    "XNOR": "CD4077"
+  },
+  "threshold_prose_v": 0.012,
+  "ideal_drawn_v": 0.1188118811881188,
+  "output_prose_v": 5,
+  "ideal_open_at_forced_12_v": 5.387755102040816,
+  "whole_circuit_DSP_qualified": false,
+  "measured": false
+}

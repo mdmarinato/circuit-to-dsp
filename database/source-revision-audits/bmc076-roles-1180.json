@@ -1,0 +1,267 @@
+{
+  "TL074": [
+    "cmp0",
+    "ref",
+    "CIN",
+    "vp",
+    "IN1",
+    "ref",
+    "cmp1",
+    "cmp2",
+    "ref",
+    "IN2",
+    "vn",
+    "IN3",
+    "ref",
+    "cmp3"
+  ],
+  "4081N": [
+    "logic0",
+    "logic1",
+    "q1",
+    "q3",
+    "logic0",
+    "logic3",
+    "gnd",
+    "logic0",
+    "logic2",
+    "q2",
+    "visible_stub",
+    "gnd",
+    "gnd",
+    "vp"
+  ],
+  "X1": [
+    "raw_vn",
+    "raw_vn",
+    "gnd",
+    "gnd",
+    "gnd",
+    "gnd",
+    "gnd",
+    "gnd",
+    "raw_vp",
+    "raw_vp"
+  ],
+  "resistors": [
+    [
+      10,
+      "raw_vp",
+      "vp"
+    ],
+    [
+      10,
+      "raw_vn",
+      "vn"
+    ],
+    [
+      100000,
+      "vp",
+      "ref"
+    ],
+    [
+      1000,
+      "ref",
+      "gnd"
+    ],
+    [
+      100000,
+      "CIN",
+      "gnd"
+    ],
+    [
+      100000,
+      "logic0",
+      "gnd"
+    ],
+    [
+      100000,
+      "IN1",
+      "gnd"
+    ],
+    [
+      100000,
+      "logic1",
+      "gnd"
+    ],
+    [
+      100000,
+      "IN2",
+      "gnd"
+    ],
+    [
+      100000,
+      "logic2",
+      "gnd"
+    ],
+    [
+      100000,
+      "IN3",
+      "gnd"
+    ],
+    [
+      100000,
+      "logic3",
+      "gnd"
+    ],
+    [
+      1000,
+      "q1",
+      "led1"
+    ],
+    [
+      2700,
+      "q1",
+      "OU1"
+    ],
+    [
+      2200,
+      "OU1",
+      "gnd"
+    ],
+    [
+      1000,
+      "q2",
+      "led2"
+    ],
+    [
+      2700,
+      "q2",
+      "OU2"
+    ],
+    [
+      2200,
+      "OU2",
+      "gnd"
+    ],
+    [
+      1000,
+      "q3",
+      "led3"
+    ],
+    [
+      2700,
+      "q3",
+      "OU3"
+    ],
+    [
+      2200,
+      "OU3",
+      "gnd"
+    ]
+  ],
+  "capacitors": [
+    [
+      1e-05,
+      "vp",
+      "gnd"
+    ],
+    [
+      1e-05,
+      "gnd",
+      "vn"
+    ],
+    [
+      1e-08,
+      "vn",
+      "gnd"
+    ],
+    [
+      1e-08,
+      "vp",
+      "gnd"
+    ],
+    [
+      1e-08,
+      "vp",
+      "gnd"
+    ]
+  ],
+  "anode_to_cathode": [
+    [
+      "1N4148",
+      "cmp0",
+      "logic0"
+    ],
+    [
+      "1N4148",
+      "cmp1",
+      "logic1"
+    ],
+    [
+      "1N4148",
+      "cmp2",
+      "logic2"
+    ],
+    [
+      "1N4148",
+      "cmp3",
+      "logic3"
+    ],
+    [
+      "LED",
+      "led1",
+      "gnd"
+    ],
+    [
+      "LED",
+      "led2",
+      "gnd"
+    ],
+    [
+      "LED",
+      "led3",
+      "gnd"
+    ]
+  ],
+  "jacks": {
+    "CIN": {
+      "T": "CIN",
+      "S": "gnd",
+      "W": "visible_stub"
+    },
+    "IN1": {
+      "T": "IN1",
+      "S": "gnd",
+      "W": "visible_stub"
+    },
+    "IN2": {
+      "T": "IN2",
+      "S": "gnd",
+      "W": "visible_stub"
+    },
+    "IN3": {
+      "T": "IN3",
+      "S": "gnd",
+      "W": "visible_stub"
+    },
+    "OU1": {
+      "T": "OU1",
+      "S": "gnd",
+      "W": "overlaps_shunt_symbol_unresolved"
+    },
+    "OU2": {
+      "T": "OU2",
+      "S": "gnd",
+      "W": "overlaps_shunt_symbol_unresolved"
+    },
+    "OU3": {
+      "T": "OU3",
+      "S": "gnd",
+      "W": "overlaps_shunt_symbol_unresolved"
+    }
+  },
+  "unplaced_BOM_1k": 1,
+  "native_graph_verified": false,
+  "ground_fill_shown": false,
+  "quad_candidate_sha256": "e884f5ddb351d5652c811182d05e696dc57f101c3c7a40b63f23d072e3b9136a",
+  "logic_candidates": {
+    "AND": "239c48fa7c2851eea234e39e603ceecf02d9af8db50e33a1ff0cc07a7866a509",
+    "OR": "e6108f3d67797b70a86cefb73ddab280a0c8fdd803982ff99d7b31b9d0d077cf",
+    "XOR": "1c2cdf6e324b3529613dd4c97966dcd0034ba9b7c323f02930f9cc33f9f22812",
+    "NAND": "2e4e33b047893f8a5d6ded16967b6e5f80d0782a867e677eacd09f391908bf35",
+    "NOR": "efd87c8547128c4a4f88dc363a56e60da71533f9844c66d553b10cbfa3f1b475",
+    "XNOR": "2c6477df1a6cc4c1418346099d389479030f76cfaf70e3274a830f96eb059cec"
+  },
+  "fitted_part_known": false
+}

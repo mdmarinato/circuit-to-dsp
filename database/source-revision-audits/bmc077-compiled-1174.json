@@ -1,0 +1,125 @@
+{
+  "source_sha256": "0ef1019a84158ded73c315e61acefe94fad5f2e012d19602ccdbda6e8eb64d99",
+  "scope": "settled binary words, no timing or device model",
+  "limit_v": 1e-07,
+  "hosts": {
+    "js": [
+      {
+        "lsb_v": 0.078125,
+        "peak_v": 0.0,
+        "refused": []
+      },
+      {
+        "lsb_v": 0.08333333333333333,
+        "peak_v": 2.100541962590796e-12,
+        "refused": []
+      },
+      {
+        "lsb_v": 0.0834,
+        "peak_v": 0.0,
+        "refused": []
+      }
+    ],
+    "native": [
+      {
+        "lsb_v": 0.078125,
+        "peak_v": 0.0,
+        "refused": [],
+        "nearest_float32_also_refused": []
+      },
+      {
+        "lsb_v": 0.08333333333333333,
+        "peak_v": 3.178914393942023e-07,
+        "refused": [
+          25,
+          28,
+          31,
+          34,
+          37,
+          40,
+          43,
+          46,
+          49,
+          50,
+          52,
+          53,
+          55,
+          56,
+          58,
+          59,
+          61,
+          62
+        ],
+        "nearest_float32_also_refused": [
+          49,
+          50,
+          52,
+          53,
+          55,
+          56,
+          58,
+          59,
+          61,
+          62
+        ]
+      },
+      {
+        "lsb_v": 0.0834,
+        "peak_v": 4.585266113465991e-07,
+        "refused": [
+          20,
+          21,
+          22,
+          23,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          49,
+          51,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63
+        ],
+        "nearest_float32_also_refused": [
+          31,
+          32,
+          33,
+          34,
+          49,
+          51,
+          53,
+          54,
+          55,
+          56,
+          58,
+          60,
+          62
+        ]
+      }
+    ]
+  },
+  "plugin_verified": false,
+  "whole_circuit_DSP_qualified": false
+}

@@ -12,6 +12,21 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
+The [cycle record](evidence/checkpoints-1099-1198.md) links the latest tests and remaining gaps.
+The [BMC077 DAC](evidence/bmc077-parallel-dac.md) and
+[BMC076 common-input gates](evidence/bmc076-common-input.md) keep their
+source conflicts and blocked status. Next, obtain installed-part evidence,
+input and output levels under load, and simultaneous transition captures.
+For [BMC074](../database/source-revision-audits/bmc074-supply-1194.json),
+measure both channels together. The two offset tracks alone shift the
+other channel by up to 266 µV from its centered-neighbor reference on the
+tested grid. Twelve of 162 signed channel-one demands exceed the filtered
+rails for each supply option. Repeat with
+`python -m scripts.check_bmc074_supply Documentation.pdf` using the
+[pinned build document](https://www.bartonmusicalcircuits.com/attoffinv/Documentation.pdf).
+Both wirepad polarities and common sleeve instructions are known.
+The assembled contacts, TL074 clipping and actual rail currents remain open.
+
 The [consolidation and prioritized qualification gates](evidence/consolidation-2026-12-30.md)
 summarize the current evidence across graph recognition, explicit exports,
 software fidelity, Studio, host and release boundaries. The next product

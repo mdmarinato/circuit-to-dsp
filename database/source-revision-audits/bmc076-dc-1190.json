@@ -1,0 +1,54 @@
+{
+  "threshold": {
+    "compared": 144,
+    "peak_error_v": 8.881784197001252e-16,
+    "limit_v": 1e-08,
+    "rows": 72,
+    "ties": 4,
+    "opposite": 19
+  },
+  "choices": {
+    "cases": 3750,
+    "ambiguous": 3172,
+    "independent_threshold_inflations": 2134
+  },
+  "receivers": {
+    "compared": 40,
+    "peak_error_v": 0.0,
+    "limit_v": 1e-08,
+    "unknown_CD4001B": 21,
+    "12V_classified": false
+  },
+  "fanout": {
+    "compared": 18,
+    "peak_error_v": 1.1102230246251565e-16,
+    "limit_v": 1e-08,
+    "peak_missing_fanout_v": 0.20000000000000004
+  },
+  "terminal": {
+    "compared": 80,
+    "peak_error_v": 5.329070518200751e-15,
+    "limit_v": 1e-08,
+    "rows": 40,
+    "above_CD4001B_25C_minimum": 24,
+    "forced_12V_above_5V": 4,
+    "measured_output_known": false
+  },
+  "supply": {
+    "compared": 27,
+    "peak_error_v": 3.552713678800501e-15,
+    "limit_v": 1e-08,
+    "rail_pairs": 9,
+    "dynamic_rejection_known": false
+  },
+  "coupled": {
+    "compared": 480,
+    "peak_error_v": 3.552713678800501e-15,
+    "limit_v": 1e-08,
+    "words": 96,
+    "max_filtered_rail_drop_v": 0.36824120306895125,
+    "actual_chip_currents_included": false
+  },
+  "whole_circuit_DSP_qualified": false,
+  "physical_qualified": false
+}
