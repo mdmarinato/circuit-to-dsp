@@ -34,3 +34,35 @@ def visible():
                            (1e-8, "vp", "gnd"), (1e-8, "vp", "gnd")],
             "anode_to_cathode": diodes, "jacks": jacks, "unplaced_BOM_1k": difference[1000],
             "native_graph_verified": False, "ground_fill_shown": False}
+
+
+def candidates(ports=CMOS, quad=TL):
+    from scripts.check_bmc069_tl074_pins import PINS, SHA
+    from scripts.check_bmc072_cmos_pin_candidates import ROOT, SOURCES
+    prior = json.loads((ROOT/"database/source-revision-audits/bmc072-cmos-pin-candidates-1149.json").read_text())
+    for pin, function in PINS.items():
+        if function.startswith("VCC"):
+            expected = "vp" if pin == 4 else "vn"
+        else:
+            i = int(function[0])-1
+            expected = {"IN–": "ref", "IN+": f"IN{i}" if i else "CIN", "OUT": f"cmp{i}"}[function[1:]]
+        if quad[pin-1] != expected:
+            raise ValueError("Comparator polarity or pin mismatch")
+    sheets = {}
+    for row in prior["rows"]:
+        key = row["population"]
+        if (row["candidate_orderable"] != CHIPS[key]+"BE" or row["candidate_pdf_sha256"] != SOURCES[key][1]
+                or ports[6] != "gnd" or ports[13] != "vp"):
+            raise ValueError("Candidate identity or power changed")
+        roles = [tuple(ports[i-1] for i in [*g["input_pins"], g["output_pin"]]) for g in row["gate_roles"]]
+        if roles != [("logic0", "logic1", "q1"), ("logic0", "logic3", "q3"),
+                     ("logic0", "logic2", "q2"), ("gnd", "gnd", "visible_stub")]:
+            raise ValueError("Shared input or output mapping changed")
+        sheets[key] = row["candidate_pdf_sha256"]
+    if sheets.keys() != CHIPS.keys():
+        raise ValueError("Missing alternative")
+    return {"quad_candidate_sha256": SHA, "logic_candidates": sheets, "fitted_part_known": False}
+
+
+if __name__ == "__main__":
+    print(json.dumps({**visible(), **candidates()}, indent=2))
