@@ -67,3 +67,15 @@ common-mode leak at 1 Hz. Actual source impedance, collector
 DC voltage, electrolytic bias, transistor balance and TL074
 frequency response are not established.
 [Receipt](../../database/source-revision-audits/bmc109-differential-ac-1007.json).
+
+### CP1008 — explicit opposing LED branch conditions
+
+The 22 kΩ/220 kΩ divider gives 10/11 of the forced driver voltage
+when both LEDs are open. Fixed-drop branches at 1.6, 2 and 2.2 V
+are imposed conditional states rather than an actual red LED model.
+All 54 SPICE comparisons match the independent divider, diode
+current and literal finite output gain (worst 19.71 pV; 10 nV
+preset limit). Exact state selection at six transition controls is
+refused. Thirty calculated loaded outputs exceed the prose nominal
+5 V; this remains conditional, not measured clipping headroom.
+[Receipt](../../database/source-revision-audits/bmc109-forced-clipping-1008.json).
