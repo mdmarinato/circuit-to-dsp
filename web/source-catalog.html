@@ -812,7 +812,7 @@
 <details id="case-bmc086-diode-high-pass-vcf" data-state="observed_review" data-source="barton"><summary>BMC086 Diode High Pass VCF</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Four-pole voltage-controlled diode high-pass filter with positive resonance feedback.</p>
-<p><strong>Observed evidence:</strong> Original p2 shows 32 diodes in four eight-diode columns, four 0.047 µF series capacitors, four unity buffers, 470 kΩ input and resonance paths with 100 kΩ/100 pF feedback, final 10 µF-coupled inverter and two TL074 packages. Project page claims ±15 V compatible but BOM note says untested with optional 120 kΩ/150 kΩ FREQ-wiper resistors. Prose says two CV inputs yet single CVIN wirepad and three-jack BOM; prose says entry AC coupled yet no entry coupling capacitor before first amplifier. Graph/convert 422; p2 review needs_review. Native package-unit and fitted variant, actual diode control and resonance unqualified.</p>
+<p><strong>Observed evidence:</strong> Original p2 shows 32 diodes in four eight-diode columns, four 0.047 µF series capacitors, four unity buffers, 470 kΩ input and resonance paths with 100 kΩ/100 pF feedback, final 10 µF-coupled inverter and two TL074 packages. Project page claims ±15 V compatible but BOM note says untested with optional 120 kΩ/150 kΩ FREQ-wiper resistors. Prose says two CV inputs yet single CVIN wirepad and three-jack BOM; prose says entry AC coupled yet no entry coupling capacitor before first amplifier. Graph/convert 422; p2 review needs_review. Native package-unit and fitted variant, actual diode control and resonance unqualified. Conditional direct-entry DC12/12 and input/return AC384/384 (1 V DC gives −0.2128 V before first series capacitor). Loaded cutoff variants72/72; no undocumented second CV. Forward graph22/22 supported,15 nonforward/11 below/24 above refused. Four ideal buffered stage AC352/352 and closed linearized resonance704/704, all50 prior bias refusals retained. Actual loop stability and full hardware remain unqualified.</p>
 <p><strong>Remaining gate:</strong> Verify visible population and conditional input sum, cutoff, stage and closed-loop boundaries; preserve CV input, entry coupling and rail-variant ambiguities, native pin and physical blockers.</p>
 <p><strong>Reuse:</strong> Original author links and hashes only; no source artwork or demo audio redistributed.</p>
 <h3>Original source references</h3><ul>
@@ -822,10 +822,20 @@
 <li><a href="https://www.bartonmusicalcircuits.com/diodehp/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original p2 schematic and p3/p4 BOM</a>
 <br><small>SHA-256 <code>e5e74d3036125f6e4c117a10f01f84307a929753fee05baf955b157114f0c2ee</code></small>
 </li>
+<li><a href="https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf" rel="noopener noreferrer" target="_blank">pdf · Bounded 25 C family-typical forward graph, not actual fitted diode</a>
+<br><small>SHA-256 <code>6d11482db69bc6a7f3fb7418f35c5eee4d14aed0d75c472f7f944cb5fa7902a7</code></small>
+</li>
 </ul>
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc086-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc086-intake.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-intake-772.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-intake-772.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-input-sum-773.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-input-sum-773.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-cutoff-control-774.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-cutoff-control-774.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-diode-columns-775.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-diode-columns-775.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-linearized-stages-776.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-linearized-stages-776.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-linearized-stages-776.json.gz" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-linearized-stages-776.json.gz</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-closed-linear-loop-777.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-closed-linear-loop-777.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-closed-linear-loop-777.json.gz" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-closed-linear-loop-777.json.gz</a></li>
 </ul>
 </details>
 </section>

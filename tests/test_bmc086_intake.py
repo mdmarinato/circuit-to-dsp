@@ -33,8 +33,10 @@ class BMC086IntakeTests(TestCase):
         d=json.loads((ROOT/"database/schematic-test-cases.json").read_text())
         r=next(c for c in d["cases"]if c["id"]=="bmc086-diode-high-pass-vcf")
         self.assertEqual(r["state"],"observed_review")
-        self.assertEqual({a["sha256"]for a in r["assets"]},set(HASHES.values()))
+        self.assertEqual({a["sha256"]for a in r["assets"]},set(HASHES.values()) | {"6d11482db69bc6a7f3fb7418f35c5eee4d14aed0d75c472f7f944cb5fa7902a7"})
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc086-diode-high-pass-vcf"',1)[1].split("</details>",1)[0]
-        for text in ("single CVIN wirepad","no entry coupling capacitor","BOM note says untested"):
+        for text in ("single CVIN wirepad","no entry coupling capacitor","BOM note says untested","all50 prior bias refusals retained","Actual loop stability"):
             self.assertIn(text,card)
         self.assertNotIn('class="scoped-reference"',card)
+        for evidence in ("bmc086-input-sum-773.json","bmc086-cutoff-control-774.json","bmc086-diode-columns-775.json","bmc086-linearized-stages-776.json","bmc086-linearized-stages-776.json.gz","bmc086-closed-linear-loop-777.json","bmc086-closed-linear-loop-777.json.gz"):
+            self.assertIn(evidence,card)
