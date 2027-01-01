@@ -35,3 +35,19 @@ drawing. The BOM specifies one selected power connector, not both.
 Review-key labels are not inferred native designators. The alternate
 board's documented silkscreen warning stays explicit; this review
 does not determine the installed revision or actual pad continuity.
+
+## Conditional input AC summing stage (CP841)
+
+[Receipt](../../database/source-revision-audits/bmc021-input-ac-841.json)
+and [replay](../../scripts/check_bmc021_input_ac.py) compare the original
+visible input shunt, 0.1 µF AC coupling, 100 kΩ input/feedback,
+external linear bias pot and its 200 kΩ summing branch using finite
+hypothetical amplifier gain and an independent Thevenin solution.
+The manual bias pot is held at an AC-grounded endpoint, and the
+following nonlinear rectifier is not loaded into this isolated test.
+Three source-resistance pairs, five external electrical fractions,
+three stimulus combinations and eight frequencies yield 360/360
+comparisons within 10 µV/V (maximum 3.0 µV/V). Omitting the coupling
+capacitor yields 0.788 V/V error in the mutation test. These are
+ideal conditional response comparisons, not physical TL074 or pot
+mechanical taper measurements.
