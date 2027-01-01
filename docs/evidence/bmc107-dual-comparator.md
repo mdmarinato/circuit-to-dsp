@@ -60,3 +60,14 @@ not an assumed 1.2 V. Worst comparison error was 1.78e-15 V.
 These are imposed states, not actual 1N4148 I–V, equal-current sharing,
 amplifier output headroom, hysteresis or timing.
 [Receipt](../../database/source-revision-audits/bmc107-forced-logic-992.json).
+
+### CP993 — six identical output divider roles, supply-specific changes
+
+The 12 V source uses 2.7 kΩ series and 2.2 kΩ shunt; p6 changes
+only the series resistors to 3.3 kΩ for 15 V. Across imposed raw
+swings, diode drops, output loads and both binary states, 144/144
+SPICE comparisons match the independent divider formula. Conditional
+high output spans 2.5628–6 V, not a universal exact 5 V; the source
+provides no numerical tolerance for its nominal gate level.
+This is not a measured output voltage or simultaneous actual device
+current limit. [Receipt](../../database/source-revision-audits/bmc107-gate-dividers-993.json).
