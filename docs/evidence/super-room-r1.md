@@ -193,3 +193,20 @@ Separate forced RAM test values totaling 468.75 ms return, while
 469 ms reaches the original non-returning guard, stopped at the
 500-instruction bound. These forced tests are not changes to the
 original source; no clocks, peripherals or physical board ran.
+
+## Archived bounded signal chain (CP833)
+
+[Receipt](../../database/source-revision-audits/super-room-arm-signal-833.json)
+and [replay](../../scripts/check_super_room_arm_signal.py) execute the
+archived sandbox initializer and actual sandbox signal function, including
+four LFOs, seven modulated allpass writes per sample, shared ring,
+two feedback SVFs, feedback state, noise smoother and output clamp.
+With three explicitly imposed fixed conditioned-control profiles,
+synthetic impulse/pulse/zero-size inputs and injected noise values,
+all 38,048 frames match the independent fused recurrence byte-for-byte:
+output, coefficients and filter states, LFO states, ring indexes and
+each of the seven ring writes. Each final 30,000-byte ring also matches
+exactly. Two traces extend beyond the full 15,000-sample ring cycle.
+No output clipped in these scoped probes. This is actual archived
+DSP function execution, not firmware boot, ADC knob mapping, physical
+I/O or real-time performance qualification.
