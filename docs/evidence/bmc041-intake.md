@@ -70,3 +70,15 @@ Omitted component, wrong spread-sum node, swapped
 differential input and reversed bulk polarity mutations
 are rejected. Actual native PCB continuity and physical
 fidelity remain unqualified.
+
+CP792: independent exact rational affine coefficients for
+all 14 finite-ideal probes and ten internal amplifier outputs.
+For a continuous rectangular input domain with each main/CV
+input in ±1 V, the exact absolute extremum is attained at a
+corner. Of 20 fixed rail/electrical-fraction/load profiles,
+16 have every ideal amplifier output strictly within the rails;
+four full-travel profiles are refused. The 500-point grid
+agrees with the earlier finite-ideal oracle to 14.3 fV.
+This is a necessary ideal envelope, not a TL07xx headroom
+guarantee; the 22 earlier rail refusals and numerical refusal
+remain unchanged.
