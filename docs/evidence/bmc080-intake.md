@@ -42,3 +42,17 @@ independent loaded Thevenin equations, worst 3.56e-15 V. The
 wrong 100 kΩ replacement for the 47 kΩ CCV branch differs by
 0.365 V. This does not model actual PNP base current, transistor
 collector behavior, real pot taper or ladder bias.
+
+CP760: conditional small-signal AC readout with both 10 µF
+coupling capacitors, 10 kΩ input resistors, two 470 kΩ
+differential feedback/reference resistors and 1 kΩ output
+series resistor. Four normalized source-drive patterns
+(including common and differential mode), four independent
+source impedance pairs, three receiver loads and eight
+frequencies give 384/384 ngspice comparisons against an
+independent finite ideal-gain equation, maximum 2.981e-8
+V/V. Wrong 47 kΩ feedback changes the response by 83.72 V/V.
+Normalized AC gain is not a large-signal voltage, and the
+imposed 1e8 open-loop gain does not represent measured
+TL071 bandwidth/saturation. The ladder and resonance return
+are isolated at their explicit boundaries.
