@@ -82,3 +82,17 @@ agrees with the earlier finite-ideal oracle to 14.3 fV.
 This is a necessary ideal envelope, not a TL07xx headroom
 guarantee; the 22 earlier rail refusals and numerical refusal
 remain unchanged.
+
+CP793: a separately generated generic four-output affine
+model compiles to actual Vult JavaScript and C++ at each of
+the 16 supported ±1 V input-box profiles. Each host checks
+262,144 output samples across two independently varying
+engineering inputs, including all four corners. All 16
+profiles meet predeclared 100 nV JS and 2 µV float32 native
+comparison limits (worst 32.2 pV and 1.370 µV respectively).
+JS repeat and partition replay and native repeat are exact;
+out-of-range input and the four refused envelopes are
+rejected. The float32 host guard is a distinct reported
+precision layer, not a relaxation of CP786's 100 nV
+simulator guard. No physical clipping, taper, bandwidth,
+plugin ABI or whole-device equivalence is established.
