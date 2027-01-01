@@ -49,3 +49,18 @@ tap, the two possible sampled voltages differ by
 drive; a resistive tap load is a diagnostic, not the
 actual switched storage capacitor. Neither alternative
 is certified as the physical board connection.
+
+## Conditional trigger RC transient (CP942)
+
+[Receipt](../../database/source-revision-audits/bmc050-trigger-rc-942.json)
+and [replay](../../scripts/check_bmc050_trigger_rc.py) compare the
+original 100 kΩ and 0.01 µF high-pass control path (1 ms
+time constant) against an analytic first-order finite-ramp
+response. Three edge durations, two hold durations and two
+imposed gate amplitudes yield 12/12 cases of 12,000 samples,
+maximum error 2.97e-8 V against 20 µV. Halving the capacitor
+is detected with 1.249 V error. The isolated passive node
+also goes negative on release. That is not an allowed
+CD4066 pin voltage or evidence of real trigger behavior:
+actual input clamps, gate drive, switch thresholds and
+trigger duration remain unqualified.
