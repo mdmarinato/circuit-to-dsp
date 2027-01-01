@@ -105,3 +105,13 @@ missing/duplicate contacts, swapped polarity and unexpected pin 13
 assignment. The reference does not prove the BMC094 board follows it:
 native PCB pad/net mapping, connector orientation and physical continuity
 are still unverified. No fabricated wiring or source promotion.
+
+CP717: the independent BMC094 BOM page 3 annotation references the
+same [PJ-323M candidate](https://www.taydaelectronics.com/pj-323m-3-5-mm-mono-phone-jack.html)
+as the previously reviewed BMC103, quantity eight. Rechecked exact
+[A-2557 vendor drawing](https://www.taydaelectronics.com/datasheets/files/A-2557.pdf)
+and the prior numbered-role receipt: 3 sleeve, 4 tip, 5 normal with
+closed pair 4/5. The visible channel symbol shows the input tip through
+68 kΩ and its normal and sleeve tied to ground. That is separate
+functional evidence, not a verified mapping of the author's unnumbered
+symbol to the populated PCB or physical switching continuity.
