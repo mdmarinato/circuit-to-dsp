@@ -124,3 +124,16 @@ transfer in the ideal controlled-source model; this is
 not real TL07xx PSRR. The ±12 V bias and full-travel
 linearized diagnostic are not proof of headroom or
 actual capacitor ESR and quiescent loading.
+
+CP796: separate actual DC test feeds the visible rail RC
+network from external ±12 V/±15 V supplies, instead of
+silently forcing the post-filter SPREAD rail to that
+voltage. Under two hypothetical rail loads (not measured
+device current), the 10 Ω series feed, exact loaded pot
+and finite-ideal stage equations give 48 eligible cases,
+all pass at the unchanged 100 nV limit (91.23 nV worst);
+12 necessary internal-rail bound violations are refused.
+Relative to an internally forced rail, loaded output
+bias changes by up to 119.03 mV; a near-shorted positive
+feed mutant differs by 119.93 mV. Prior refusals remain
+and no actual fitted TL07xx headroom/current is inferred.
