@@ -72,3 +72,19 @@ not every word is physically reachable with a single
 input and monotone threshold ladder. TL074 saturation,
 signal dynamics and load-dependent output remain
 unqualified.
+
+## Compiled Vult conditional output-group mix (CP953)
+
+[Receipt](../../database/source-revision-audits/bmc059-mix-vult-953.json)
+and [replay](../../scripts/check_bmc059_mix_vult.py)
+compile the separate author feedback/load profiles to
+actual Vult JavaScript and native C++. All 128 binary
+drive words are repeated 16 times per profile. There
+are 12,288 scalar comparisons per host against the
+independent exact CP952 SPICE observations, 2/2 profiles
+on each host. Worst JS deviation is 1.10e-11 V; native
+float deviation is 0.514 µV against the existing 2 µV
+limit. Replay is deterministic and the hosts refuse
+out-of-scope states. This only qualifies mixing imposed
+comparator outputs, not a claim of real comparator
+transfer or complete waveshaper equivalence.
