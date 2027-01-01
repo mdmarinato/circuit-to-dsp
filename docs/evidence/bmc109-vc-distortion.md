@@ -27,3 +27,17 @@ are recorded from the drawing without numbering physical contacts.
 Transistor package pins, fitted LED orderables, board continuity
 and jack contacts are not verified.
 [Receipt](../../database/source-revision-audits/bmc109-visible-connectivity-1004.json).
+
+### CP1005 — literal final amplifier gain versus prose
+
+The noninverting amplifier has 220 kΩ feedback and a 100 kΩ
+ground leg. Ideal closed-loop gain is `1+220k/100k=3.2`;
+with imposed clip-node voltages, infinite amplifier input impedance
+and memoryless gain 100,000, all 15 DC cases match independent
+SPICE (worst 13.09 pV, limit 10 nV). The output 1 kΩ series
+and three external loads are included. At an imposed +2.2 V
+clip node the unloaded amplifier output differs from the source
+prose 2.2× ratio by about 2.1998 V. The discrepancy remains
+unresolved physically; no actual LED drop, fitted gain, or
+TL072 swing has been inferred.
+[Receipt](../../database/source-revision-audits/bmc109-output-gain-1005.json).
