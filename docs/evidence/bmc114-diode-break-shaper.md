@@ -117,3 +117,16 @@ exceed the nominal final ±5.1 V boundary. These are separate
 conditional refusals. Neither generic device laws nor ideal
 followers eliminate missing original package/PCB/pot evidence.
 [Receipt](../../database/source-revision-audits/bmc114-joined-dc-1053.json).
+
+### CP1054 — joined conditional transient
+
+The four capacitor states now drive the same finite-gain mixer
+and generic final feedback law in one transient SPICE deck.
+Eight 1,536-frame piecewise-linear scenarios meet the declared
+1 mV bound at fifteen nodes (worst 74.32 µV), including 36.12 µV
+maximum output error. In these synthetic comparisons there are
+1,447 mixed-output samples outside the nominal ±12 V bound and
+3,506 final samples outside the nominal ±5.1 V bound.
+Centered controls cancel at the ideal differential stage.
+These are not actual saturation or installed-device claims.
+[Receipt](../../database/source-revision-audits/bmc114-joined-transient-1054.json).
