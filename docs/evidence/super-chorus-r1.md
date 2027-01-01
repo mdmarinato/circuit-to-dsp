@@ -58,3 +58,16 @@ zeros are present in the original ELF rather than being
 invented or silently completed. Byte mutations and a
 truncated ELF are rejected. Table identity is not proof
 of entire executable reproducibility or MCU execution.
+
+CP803: actual unmodified original C control functions are
+compiled in a HAL-free host with explicitly recorded
+minimal header and driver. For 1,024 control ticks
+at each of 1,024 possible indices, both LFO rate and
+amount exactly match an independent binary32 recurrence,
+including three zero outputs at indices 1021–1023 and
+the single downward transition 1020→1021. Index 1020
+reaches 74.5610657 rate and 14,911.2285 amount; the
+archived source ISR's right shift maps raw 12-bit ADC
+codes 4084–4095 to the three zero entries. Actual slider
+voltage/ADC span, timing and physical tracking are
+unqualified. No table entries are corrected.
