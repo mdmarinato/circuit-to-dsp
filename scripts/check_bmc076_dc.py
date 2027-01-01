@@ -12,13 +12,16 @@ def compare(cases):
     probes, expected = [], []
     for i, (components, nodes) in enumerate(cases):
         tag = f"s{i}_"
+        if any(line.startswith("R") and len(line.split()) != 4 for line in components):
+            raise ValueError("Resistor needs two nodes and a value")
         lines.extend(line.replace("@", tag) for line in components)
         probes.extend(tag+n for n in nodes)
         expected.extend(nodes.values())
     got = spice(lines+[".op", ".end"], tuple(probes))
     errors = [abs(x-y) for x, y in zip(got, expected, strict=True)]
     if not errors or not all(e <= 1e-8 for e in errors):
-        raise ValueError("DC mismatch")
+        j = errors.index(max(errors))
+        raise ValueError(f"DC mismatch at {probes[j]}: {got[j]} vs {expected[j]}")
     return {"compared": len(got), "peak_error_v": max(errors), "limit_v": 1e-8}
 
 
@@ -137,3 +140,38 @@ def rails():
                  f"I@p @p 0 {pos}", f"I@m 0 @m {neg}"]
         cases.append((lines, {"p": vp, "m": -12+10*neg, "ref": vp/101}))
     return {**compare(cases), "rail_pairs": len(cases), "dynamic_rejection_known": False}
+
+
+def joined():
+    """Only the counterfactual that every high gate reaches the filtered rail."""
+    from scripts.check_bmc076_logic import TABLE, BINARY, settled
+    from scripts.check_bmc071_output_demand import ref
+    cases, max_drop = [], 0.
+    loads = (1000, 10000, 100000)
+    for kind, word in product(TABLE, BINARY):
+        outputs = settled(kind, word)
+        conductance = 1/101000
+        lines = ["V@p @raw 0 12", "R@p @raw @p 10", "R@a @p @ref 100k", "R@b @ref 0 1k"]
+        for i, (high, load) in enumerate(zip(outputs, loads, strict=True)):
+            q = "@p" if high else "0"
+            lines.extend([f"R@series{i} {q} @out{i} 2700", f"R@shunt{i} @out{i} 0 2200",
+                          f"R@load{i} @out{i} 0 {load}"])
+            if high:
+                conductance += 1/1000 + 1/(2700+1/(1/2200+1/load))
+                lines.extend([f"R@led{i} @p @led{i} 1k", f"V@led{i} @led{i} 0 2.2"])
+        vp = (12+10*sum(outputs)*2.2/1000)/(1+10*conductance)
+        max_drop = max(max_drop, 12-vp)
+        nodes = {f"out{i}": ref(high*vp, 2.2, loads[i])[0] for i, high in enumerate(outputs)}
+        cases.append((lines, {**nodes, "p": vp, "ref": vp/101}))
+    return {**compare(cases), "words": len(cases), "max_filtered_rail_drop_v": max_drop,
+            "actual_chip_currents_included": False}
+
+
+def measure():
+    return {"threshold": threshold(), "choices": conflicts(), "receivers": conditioning(),
+            "fanout": fanout(), "terminal": output(), "supply": rails(), "coupled": joined(),
+            "whole_circuit_DSP_qualified": False, "physical_qualified": False}
+
+
+if __name__ == "__main__":
+    print(json.dumps(measure(), indent=2, allow_nan=False))

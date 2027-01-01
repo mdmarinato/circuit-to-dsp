@@ -36,3 +36,12 @@ class Conditional(TestCase):
 
     def test_dual_supply_and_reference(self):
         self.assertEqual(d.rails()["compared"], 27)
+
+    def test_coupled_demand_changes_threshold(self):
+        row = d.joined()
+        self.assertEqual((row["compared"], row["words"]), (480, 96))
+        self.assertGreater(row["max_filtered_rail_drop_v"], .3)
+
+    def test_missing_shunt_ground_refused_before_spice(self):
+        with self.assertRaisesRegex(ValueError, "two nodes"):
+            d.compare([(["R@shunt @out 2200"], {"out": 0.})])
