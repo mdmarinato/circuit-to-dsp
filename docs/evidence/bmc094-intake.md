@@ -95,3 +95,13 @@ All 12 cases pass; worst error 2.482 nV, wrong series capacitor error
 matrix is rank 1; no absolute output reference is inferred or silently
 added. Original actual capacitor/driver/device/package and whole-module
 behavior remain unqualified.
+
+CP716: because the author's DB25 variant explicitly names Tascam pinout,
+the exact [Tascam Studio Bridge specifications p2](https://cf.tascam.com/wp-content/uploads/downloads/products/tascam/studio_bridge/studio_bridge_e-spec_om_rev.pdf#page=2)
+were reviewed as a candidate reference. The drawing provides 24 distinct
+hot/cold/ground contacts across eight channels, and leaves pin 13 without
+a signal label. The recorded literal table is independently checked for
+missing/duplicate contacts, swapped polarity and unexpected pin 13
+assignment. The reference does not prove the BMC094 board follows it:
+native PCB pad/net mapping, connector orientation and physical continuity
+are still unverified. No fabricated wiring or source promotion.
