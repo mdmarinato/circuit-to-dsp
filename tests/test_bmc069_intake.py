@@ -24,4 +24,7 @@ class BMC069IntakeTests(TestCase):
         self.assertIn("3.73965 ms",card)
         self.assertIn("HTTP 422",card)
         self.assertNotIn('class="scoped-reference"',card)
+        self.assertEqual(len(r["repo_evidence"]),10)
+        for marker in ("24/24","144/144","432/432","98,304","72/72","106 sample-state mismatches","physical trigger-width"):
+            self.assertIn(marker,card)
         for path in r["repo_evidence"]:self.assertTrue((ROOT/path).is_file(),path)

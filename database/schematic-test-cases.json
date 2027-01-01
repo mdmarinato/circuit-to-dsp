@@ -4601,12 +4601,20 @@
         }
       ],
       "application": "Two gate-to-trigger channels with normalled IN2 and independent rising/falling outputs.",
-      "observed": "Source nominal trigger length ~1 ms and +5 V. Isolated ideal source RC time constant 1 ms; ideal 5 V step over threshold 12/101 V for 3.73965 ms, not measured output width. TL074 8 Pin DIP BOM note conflicts with 14-pin socket. Raster graph/convert HTTP 422; visual review HTTP 200 needs review. Native connectivity and comparator behavior unverified.",
-      "next_gate": "Audit all four output and two input routes, source jack normalization and native contacts, then compare conditional RC/threshold and real comparator behavior. Preserve package and width boundary.",
+      "observed": "Source nominal trigger length ~1 ms and +5 V. Isolated ideal source RC time constant 1 ms; ideal 5 V step over threshold 12/101 V for 3.73965 ms, not measured output width. TL074 8 Pin DIP BOM note conflicts with 14-pin socket. Raster graph/convert HTTP 422; visual review HTTP 200 needs review. Native connectivity and comparator behavior unverified. Visible roles: 20 fixed resistors, 6 capacitors, 8 diode/LED directions, 14 quad pins, 10 power header contacts and 6 functional jack labels with IN2 W normalled to IN1 T. Native PJ-323M numbered pin mapping and ground continuity unknown. Normalled/patched RC 24/24, conditional output branches 144/144 (8 above nominal 5 V), rail/threshold AC 432/432. Standalone compiled RC/ideal sign diagnostic 12/12, 98,304 decisions matched. Candidate TL074 14-pin PDIP roles reconciled; actual part unknown. Translated candidate static sign 72/72 but 36 forced terminal and nominal +5 V refusals; candidate dynamic terminal criteria refuse exact ideal sign timing in 8/8 with 106 sample-state mismatches. No native model-engine, physical trigger-width or whole DSP qualification.",
+      "next_gate": "Reconcile fitted TL074 variant, actual switching diode and LED I-V, physical jack contacts and ground-plane continuity. Test comparator recovery, supply loading and physical input/output timing. Keep static and transient candidate refusals until evidence resolves them.",
       "reuse": "Source links/hashes only; no author art or audio redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc069-gate-to-trigger.md",
-        "database/source-revision-audits/bmc069-intake-1109.json"
+        "database/source-revision-audits/bmc069-intake-1109.json",
+        "database/source-revision-audits/bmc069-normal-rc-1111.json",
+        "database/source-revision-audits/bmc069-output-load-1112.json",
+        "database/source-revision-audits/bmc069-rail-threshold-1113.json",
+        "database/source-revision-audits/bmc069-scoped-edge-kernel-1114.json",
+        "database/source-revision-audits/bmc069-tl074-pins-1115.json",
+        "database/source-revision-audits/bmc069-tl074-static-output-1116.json",
+        "database/source-revision-audits/bmc069-tl074-transient-1117.json",
+        "database/source-revision-audits/bmc069-visible-roles-1110.json"
       ]
     }
   ]
