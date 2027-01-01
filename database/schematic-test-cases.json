@@ -3054,6 +3054,34 @@
         "database/source-revision-audits/ideal-hp-loop-runtime-782.json",
         "database/source-revision-audits/ideal-hp-loop-holdout-783.json"
       ]
+    },
+    {
+      "id": "bmc041-cv-spreader",
+      "source_id": "barton",
+      "title": "BMC041 CV Spreader",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/cvspread/index.html",
+          "sha256": "e85cc710a9e12e657b44dadfeb5c868276a6824d648bd16c44f10b5523032570",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/cvspread/documentation.pdf",
+          "sha256": "d486d9e1220960041758b7c1ceffad332aca581de23b5d27b99ffbf2bb919e96",
+          "selector": "Original dated document, p3 schematic and p3/p4 BOM"
+        }
+      ],
+      "application": "Four independent spread CV outputs at main voltage plus/minus one or two times the spread.",
+      "observed": "Original p3 shows two A100K pots, unity spread sum/inversion, 2× gain, main input buffer, independent +1/+2 and −1/−2 paths, four 1 kΩ output resistors, 2 TL074 and 1 TL072. Author BOM recommends log taper while PCB marked linear; actual fitted taper unknown. Page claims 12/15 V compatible; drawing ±12 V. Graph/convert 422, p3 review needs_review; native package-unit assignments, jack contacts and hardware unqualified.",
+      "next_gate": "Check loaded control fractions and all four simultaneous outputs, rail variants and actual source limits before compiled DSP; retain fitted-taper and native pin blockers.",
+      "reuse": "Original author links and hashes only; no source artwork or demo audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc041-intake.md",
+        "database/source-revision-audits/bmc041-intake-785.json"
+      ]
     }
   ]
 }
