@@ -3679,6 +3679,34 @@
         "database/source-revision-audits/bmc021-output-ac-845.json",
         "database/source-revision-audits/bmc021-forced-limiter-846.json"
       ]
+    },
+    {
+      "id": "bmc030-guitar-input",
+      "source_id": "barton",
+      "title": "BMC030 Guitar Input",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/gtrin/index.html",
+          "sha256": "b09970506740f6070cc8b8a464fac66ac2b825faf3abf1fcf0f2d663a8a33af0",
+          "selector": "Original author project page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/gtrin/documentation.pdf",
+          "sha256": "b24b0772a4e74a1ec996d85bb60762545cae6c959f3b50b9dfa8f981fd41611f",
+          "selector": "Original dated 2015-02-23 PDF p3 drawing p4 description p5 BOM"
+        }
+      ],
+      "application": "Unbalanced instrument input and independent return, amplified audio, envelope, gate and square outputs.",
+      "observed": "Original two input/five output visible signal drawing, TL074 and TL072, gain switch and adjustable gain, envelope and gate controls, return pot. Prose calls the series element 470K capacitor once, while subsequent prose/drawing/BOM say resistor; physical fitted item unknown. Author specifies 1.2 kΩ gate/square divider series for ±12 V, 1.5 kΩ for ±15 V, distinct configurations. Return series 10 µF capacitors negative ends joined. Power connector and bypass wiring not shown, physical jack contacts unqualified; native graph/convert HTTP 422.",
+      "next_gate": "Audit visible numbered IC pins, input gain and loading, envelope/gate thresholds, square comparator and return. Resolve omitted power and jack topology and physical measurement before whole circuit qualification.",
+      "reuse": "Author links, hashes and factual scoped review only; source artwork not redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc030-guitar-input.md",
+        "database/source-revision-audits/bmc030-intake-849.json"
+      ]
     }
   ]
 }
