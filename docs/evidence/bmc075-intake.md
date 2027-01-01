@@ -37,3 +37,20 @@ the nominal ±12 V source and separately identified hypothetical
 rounded prose. Wrong 100 kΩ middle ladder resistor differs by 1.848 V.
 No actual comparator output saturation, switching threshold, pulse
 timing or CD4066 state qualification is inferred.
+
+CP737: input gain topology uses the input pot wiper directly at the
+inverting node, with an upper electrical resistance segment (not a
+fixed input resistor) and 470 kΩ parallel feedback capacitor. Test
+both original documentation values, 100 pF and 470 pF, separately.
+Actual ngspice finite ideal gain and an independent complex transfer
+oracle, 1 mV excitation, eight non-grounded electrical fractions,
+two hypothetical source resistances and eight frequencies,
+yield 235/256 cases within 10 µV comparison limit and the separate
+hypothetical 10 V magnitude guard. All 21 numerical refusals are
+at electrical fractions 0.99 or 1; the source magnitude guard
+remains satisfied, so these are finite-gain differences rather
+than measured clipping. Thirty-two exact grounded-wiper endpoints
+are explicitly refused as undetermined under the ideal-feedback
+hypothesis. The alternate documented capacitor changes the conditional
+20 kHz response by 2.374 mV. No fitted capacitor, actual A100K taper,
+finite TL074 behavior, or physical equivalence is inferred.
