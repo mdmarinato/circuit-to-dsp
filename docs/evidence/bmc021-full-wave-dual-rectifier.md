@@ -66,3 +66,17 @@ comparison). Replacing the 200 kΩ manual-bias sum resistor with
 100 kΩ produces 2.31 V error. This does not establish fitted pot
 travel, actual TL074 behavior, bias-rail loading or physical
 calibration.
+
+## Forced precision rectifier and recombiner (CP843)
+
+[Receipt](../../database/source-revision-audits/bmc021-forced-rectifier-843.json)
+and [replay](../../scripts/check_bmc021_forced_rectifier.py) isolate the
+visible precision rectifier and 200 kΩ/100 kΩ recombiner, using forced
+conducting branches with hypothetical 0.4/0.6/0.8 V drops, not actual
+1N4148 models. The ideal recombiner target is negative absolute value.
+The finite-gain ngspice implementation passed 15/18 tested
+comparisons under the original 30 µV limit; three exceed the limit
+(up to 43.2 µV), and three exact-zero branch selections remain
+explicitly refused. Reconnecting feedback to the pre-diode node
+produces a 1.20 V mutation error. No limits have been widened; real
+diode current/voltage and switching are unqualified.
