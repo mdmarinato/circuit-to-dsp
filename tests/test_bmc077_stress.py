@@ -57,3 +57,17 @@ class Stress(TestCase):
         self.assertGreater(row["max_amp_demand_A"], .004)
         with self.assertRaises(ValueError):
             s.loaded(5, 0, 1/12)
+
+    def test_retrim_does_not_correct_ratio_errors(self):
+        from pathlib import Path
+        import json
+        r = json.loads(Path("database/source-revision-audits/bmc077-stress-1171.json").read_text())
+        rows = r["nominal_calibration"]
+        self.assertEqual(sum(x["numeric_matches"] for x in rows), 1536)
+        self.assertEqual([x["load_ohm"] for x in rows if not x["feasible"]], [1000]*6)
+        for corner in r["corners"]:
+            self.assertAlmostEqual(corner["min_step_v"], corner["spice"]["carry_step_v"])
+            for row in corner["retrim_with_secants"]:
+                if row["feasible"]:
+                    self.assertLess(abs(row["lsb_v"]-1/12), 1e-7)
+                self.assertGreater(row["max_target_error_v"], 1e-7)

@@ -184,3 +184,25 @@ def calibration():
             raise ValueError("Trim decision changed")
         rows.append(row)
     return rows
+
+
+def measure():
+    from collections import Counter
+    from scripts.check_bmc077_calibration import LIMIT
+    stress = []
+    for f in (.001, .01, .05):
+        r = corners(f)
+        r["spice"] = verify_ladder(r["worst_ohm"])
+        r["retrim_with_secants"] = [loaded(5., load, 1/12, r["worst_ohm"], SECANTS)
+                                    for load in (None, 1000, 10000, 100000)]
+        stress.append(r)
+    return {"scope": "forced static levels, imposed drops, independent resistance endpoints",
+            "pin_class_counts": dict(Counter(str(row[-1]) for row in input_sweep())),
+            "corners": stress, "secants": impedance_stress(), "currents": drive_demand(),
+            "nominal_calibration": calibration(), "limit_v": LIMIT,
+            "fitted_values_or_device_model_verified": False, "whole_circuit_DSP_qualified": False}
+
+
+if __name__ == "__main__":
+    import json
+    print(json.dumps(measure(), indent=2, allow_nan=False))
