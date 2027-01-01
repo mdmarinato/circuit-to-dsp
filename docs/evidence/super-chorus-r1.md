@@ -83,3 +83,20 @@ labelled hypothetical wrap-condition change passes all
 original mismatches and both traces remain explicit in
 the lossless receipt. This is not a change to archived
 firmware or a physical-device reproduction.
+
+CP805: the unmodified source signal route (two input SVFs,
+buffer, LFO, smoothing, feedback and interpolation)
+is replayed in a HAL-free native host. Four extended
+engineering-signal/control fixtures span 16,200 frames
+each and one ring-buffer wrap per case. All eight
+observations per frame match an independent explicit
+binary32 source-operation reference exactly (518,400
+scalar comparisons). At top control index 1023 the
+phase remains zero; the other profiles advance. The
+reference intentionally preserves the original wrap
+condition and ten prior mathematical-cyclic refusals,
+not a hypothetical correction. Control ticks follow a
+synthetic nominal 961/6401 scheduling ratio, not an
+STM32 interrupt trace. Hardware ADC/DAC, fitted circuitry,
+real-time latency and whole-module fidelity are not
+qualified.
