@@ -37,3 +37,21 @@ comparators 0/6, 5MX is 0/2/4/6, 8MX all seven, ordered
 top-to-bottom. The capacitor value discrepancy, MOTM
 physical numbered contacts and board continuity remain
 unresolved.
+
+## Loaded threshold controls and visible ladder (CP951)
+
+[Receipt](../../database/source-revision-audits/bmc059-threshold-controls-951.json)
+and [replay](../../scripts/check_bmc059_threshold_controls.py)
+retain the two 68 kΩ manual feeds, four 100 kΩ tracks,
+the two inverting summing sections, six 100 kΩ ladder
+resistors and two 1 kΩ outer comparator input feeds.
+The electrical fraction is measured from each grounded
+track end; it is not a physical knob angle. Five independent
+fraction profiles, four signed CV pairs and two forced
+filtered rail magnitudes give 40/40 finite ideal DC
+comparisons, maximum 3.56e-15 V. Top-greater, bottom-greater
+and equal thresholds all occur. The drawing places the
+ladder endpoints at the amplifier outputs; comparator
+inputs are imposed unloaded. Physical input loading,
+threshold ambiguity, package identity and actual switching
+remain unqualified.
