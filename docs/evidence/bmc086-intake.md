@@ -111,3 +111,19 @@ bias refusals remain excluded and explicitly retained. The
 finite sampled frequency denominator is not a general stability
 proof, transient waveform, saturation, self-oscillation or
 limit-cycle validation of the real nonlinear circuit.
+
+CP779: reconcile all visible nominal components against the exact
+independently extracted BOM: 13 resistors, 12 capacitors,
+32 diode positions, three pots and two TL074 packages. Every
+eight-diode string, four center taps, feedback and capacitor
+polarity, pot terminals, repeated signal pin groups and both
+power-pin pairs are recorded. There are 161 logical terminal
+incidences for the visual Eurorack variant, excluding off-panel
+jack contacts. The package membership of individual repeated
+op-amp pin groups and the numbered ten-pin connector mapping
+are unavailable, so functional review does not create native
+designators or PCB contacts. Mutations detect missing diode,
+wrong follower feedback, post-output resonance pickoff,
+reversed output coupling capacitor and header return change.
+Actual native ground-fill continuity and physical fidelity
+remain unverified.
