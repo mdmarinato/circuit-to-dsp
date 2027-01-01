@@ -30,4 +30,6 @@ class BMC030IntakeTests(TestCase):
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc030-guitar-input"',1)[1].split("</details>",1)[0]
         self.assertIn("470K capacitor",card)
         self.assertIn("Power connector",card)
+        self.assertIn("480/480",card)
+        self.assertIn("96 refused",card)
         self.assertNotIn('class="scoped-reference"',card)

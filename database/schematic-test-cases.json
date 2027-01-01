@@ -3700,12 +3700,20 @@
         }
       ],
       "application": "Unbalanced instrument input and independent return, amplified audio, envelope, gate and square outputs.",
-      "observed": "Original two input/five output visible signal drawing, TL074 and TL072, gain switch and adjustable gain, envelope and gate controls, return pot. Prose calls the series element 470K capacitor once, while subsequent prose/drawing/BOM say resistor; physical fitted item unknown. Author specifies 1.2 kΩ gate/square divider series for ±12 V, 1.5 kΩ for ±15 V, distinct configurations. Return series 10 µF capacitors negative ends joined. Power connector and bypass wiring not shown, physical jack contacts unqualified; native graph/convert HTTP 422.",
-      "next_gate": "Audit visible numbered IC pins, input gain and loading, envelope/gate thresholds, square comparator and return. Resolve omitted power and jack topology and physical measurement before whole circuit qualification.",
+      "observed": "Original two input/five output visible signal drawing, TL074 and TL072, gain switch and adjustable gain, envelope and gate controls, return pot. Prose calls the series element 470K capacitor once, while subsequent prose/drawing/BOM say resistor; physical fitted item unknown. Author specifies 1.2 kΩ gate/square divider series for ±12 V, 1.5 kΩ for ±15 V, distinct configurations. Return series 10 µF capacitors negative ends joined. Power connector and bypass wiring not shown, physical jack contacts unqualified; native graph/convert HTTP 422. Visible signal review 76 terminal incidences, absent BOM population two 10 Ω, four 0.1 µF, two 10 µF; no invented supply wiring. Conditional preamp AC480/480, independent return AC360/360, threshold42/42 (unloaded square rail/101 not approximate rail/100), forced output dividers72/72 (5.455/6.000 V at forced rail peaks not measured ±5 V). Envelope release30/30 traces of4096 frames, ideal tau1 ms–5.001 s; family-typical detector22/22 plus38 domain refusals. Holdout preamp necessary rail bounds192/192 eligible,96 refused. Actual TL07xx saturation, LED, diode behavior, missing power and jack continuity unqualified.",
+      "next_gate": "Qualify source-backed amplifier and diode vendor model behavior, dynamic detection and comparator switching; obtain original missing power/bypass and numbered jack/PCB connectivity; physical measurements remain necessary.",
       "reuse": "Author links, hashes and factual scoped review only; source artwork not redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc030-guitar-input.md",
-        "database/source-revision-audits/bmc030-intake-849.json"
+        "database/source-revision-audits/bmc030-intake-849.json",
+        "database/source-revision-audits/bmc030-visible-connectivity-850.json",
+        "database/source-revision-audits/bmc030-preamp-ac-851.json",
+        "database/source-revision-audits/bmc030-return-ac-852.json",
+        "database/source-revision-audits/bmc030-thresholds-853.json",
+        "database/source-revision-audits/bmc030-output-dividers-854.json",
+        "database/source-revision-audits/bmc030-envelope-release-855.json",
+        "database/source-revision-audits/bmc030-envelope-diode-856.json",
+        "database/source-revision-audits/bmc030-preamp-bounds-857.json"
       ]
     }
   ]
