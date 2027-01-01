@@ -116,3 +116,19 @@ The post-resistor hypothesis retains transient loading
 at D, not just a reduced voltage scaling. The selected
 phase is imposed for the whole test, not a claim of
 the duration produced by the original gate or trigger.
+
+## Open-phase storage sensitivity (CP946)
+
+[Receipt](../../database/source-revision-audits/bmc050-open-hold-946.json)
+and [replay](../../scripts/check_bmc050_open_hold.py) compare
+the original 0.22 µF capacitor with initialized voltages
+1 V and 4 V, zero or 1 MΩ slew track and five imposed
+signed current values (−100 nA, −1 nA, zero, +1 nA,
++100 nA). The current is a diagnostic hypothesis, not
+a CD4066 leakage rating at 5 V. Twenty cases of 4,096
+frames each at 4,096 Hz agree at the three observed nodes
+within 7.43e-11 V (20 µV limit). At zero current the
+ideal hold is constant; ±100 nA gives approximately
+±0.4544 V drift over the observation. Actual leakage,
+charge injection, opamp input bias and storage capacitor
+dielectric behavior are unqualified.
