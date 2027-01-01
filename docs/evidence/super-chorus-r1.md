@@ -128,3 +128,16 @@ binary. The prior nonmatching BIN is not substituted.
 For the optional source-backed emulation workflow,
 install the pinned dependency in `requirements-emulation.txt`
 and provide the exact original author assets.
+
+CP808: actual archived Cortex-M4 control function uses
+a delay smoothing coefficient of 0.01 (ELF literal at
+0x080020c4); the current original C source declares
+0.5. Both separate independent binary32 references,
+fused for actual ELF and non-fused for source host,
+match all 216 respective observations. Only 155/216
+source-versus-ELF values agree bitwise; 42 of 54 delay
+observations differ, maximum 0.850611 normalized units.
+For full delay at the first tick, the actual ELF gives
+0.00999023 while source gives 0.49951172. This is
+an actual machine-code/source divergence, not a
+tolerance adjustment or physical knob tracking result.
