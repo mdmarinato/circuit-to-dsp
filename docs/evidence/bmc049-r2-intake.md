@@ -101,3 +101,45 @@ The catalog remains 53 cases, with no new known_profile and no playable
 or physical promotion. The explicit 204 AC and 16 DC refusals remain
 visible. Next gates require exact fitted revision, native connectivity,
 measured panel orientation and expansion and actual device response.
+
+CP704: the exact rev2 documentation p4 explicitly supports connecting the two
+MX wirepads, omitting only one marked mix section, and taking the loaded output
+from the other board. The p2 fifth attenuverter is the second TL072 half
+(6/5/7), so the conditional donor includes all five cells; it does not remove
+the whole TL072 package. No OUT-to-OUT connection is used. A finite-gain ideal
+ngspice diagnostic independently checks ten nominal cells, one retained
+summer, output loading and MX current against analytic grouped equations.
+216/224 cases meet the original 100 µV voltage limit, 1 nA MX-current
+limit and conservative hypothetical 10 V guard. Eight all-5 V, endpoint-control
+cases refuse both numerical and magnitude gates (no limit changes).
+Open MX and missing donor-five feed each introduce 0.9803 V output error;
+a second feedback path introduces 0.4902 V. This is a conditional
+documented expansion topology, not fitted board population, current handling,
+actual rail behavior, knob direction, or physical qualification. Earlier
+single-board AC/DC refusals remain intact. Replay:
+`python scripts/check_bmc049_mx_expansion.py --directory /path/to/exact/rev2`.
+
+CP705: original generic ten-cell static Vult route reuses the nominal
+attenuverter function with ten independent electrical fractions and signals
+bounded to ±0.1 V, fixed hypothetical 1 kΩ source resistance and 100 kΩ
+load. Twelve observations are ten cell voltages, loaded single-inversion
+mix voltage and donor MX current. Actual compiled JS and native C++
+compared to the separate CP704 equations over 1,067 input frames
+(12,804 scalar observations per host): worst native voltage 41.92 nV
+and current 0.288 pA, both within unchanged 2 µV/0.1 nA limits.
+Exact basis isolation, cross-board opposite-sign cancellation, centered
+signals, silence, partition and repeat checks pass. The route is an
+original scoped static numerical reference, not a device model, tested
+hardware expansion, DAW or whole original circuit. The 8 CP704 overload
+refusals and earlier single-board refusals remain unchanged.
+
+CP707: independent, separately seeded 140 held-out finite-gain ngspice
+conditions, including quantized electrical fractions, signed discrete
+stimuli, opposite-sign cross-board pairs, donor-only conditions, center
+and silence. Actual JS and native compiled hosts compare 1,680 scalars
+each, passing all 140 cases at 5 µV and 0.1 nA limits. Worst native
+voltage error 4.812 µV and MX current error 22.71 pA include the
+finite-gain ideal simulator and floating-point implementation; they
+are not physical device fitting. No actual expansion, DAW or whole
+circuit qualification follows. Existing overload and frequency refusals
+remain unchanged.

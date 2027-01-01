@@ -13,6 +13,17 @@ npm ci
 make verify
 ```
 
+The review dependency file additionally pins SciPy and mpmath for
+the independent pole/FOH and high-precision nodal verification scripts,
+and PyMuPDF for original PDF-linked jack evidence reviews.
+These are review dependencies, not dependencies of the deployed runtime
+(`requirements.txt` remains separate). The full suite exercises these
+checks without optional skips.
+Exact historic Filter2 high-factor FIR coefficients are stored with
+verified hashes against the original CP429 wire receipt. The independent
+Kaiser formula is still recomputed for numerical validation; the compiled
+harness never depends on platform-specific final-bit libm behavior.
+
 ## Verify and rebuild
 
 Run `CIRCUIT_PREFIX=1 python scripts/check_studio.py` to check the legacy Freeforge path. Use `python .github/check-references.py` in a Git checkout to verify local documentation links.

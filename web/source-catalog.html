@@ -3,11 +3,11 @@
 <title>Circuit2DSP · Source case catalog</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2;overflow-wrap:anywhere}*,*::before,*::after{box-sizing:border-box}body{width:100%;max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5;min-width:0}a{color:#8ed7df;overflow-wrap:anywhere;word-break:break-word}#catalog-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;min-width:0;max-width:100%;align-items:end}#catalog-filter p{grid-column:1/-1;margin:.25rem 0}label{display:flex;flex-direction:column;gap:.35rem;margin:0;min-width:0;max-width:100%}input,select,button{font:inherit;color:inherit;background:#243340;border:1px solid #8ba0ad;border-radius:.3rem;padding:.4rem;width:100%;min-width:0;max-width:100%}[hidden]{display:none!important}main,section,details,summary,nav,ul,li,p,h1,h2,h3{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}nav li{flex:0 1 auto;min-width:0;max-width:100%}code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}@media(max-width:600px){body{padding:.85rem}#catalog-filter{grid-template-columns:minmax(0,1fr)}nav ul{gap:.45rem .85rem}}</style></head><body>
 <a href="circuit-studio.html">Circuit library / Studio</a><h1>Registered source case catalog</h1>
-<p id="catalog-totals"><strong>53 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
+<p id="catalog-totals"><strong>61 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
 <p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>
 <nav aria-label="Case status"><ul>
 <li><a href="#known_profile">Known scoped profile: 8</a></li>
-<li><a href="#observed_review">Observed, review required: 13</a></li>
+<li><a href="#observed_review">Observed, review required: 21</a></li>
 <li><a href="#observed_blocked">Observed, blocked: 31</a></li>
 <li><a href="#planned">Planned: 1</a></li>
 </ul></nav>
@@ -199,7 +199,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="observed_review"><h2 id="observed_review">Observed, review required (13)</h2>
+<section aria-labelledby="observed_review"><h2 id="observed_review">Observed, review required (21)</h2>
 <details id="case-harald-vcoiv-401a" data-state="observed_review" data-source="haraldswerk"><summary>VCO IV 401 A</summary>
 <p><strong>Registered source:</strong> Haralds Werk</p>
 <p><strong>Scope:</strong> Raster review regression for oscillator schematics.</p>
@@ -560,7 +560,7 @@
 <details id="case-bmc049-attenuverting-mixer-r2" data-state="observed_review" data-source="barton"><summary>BMC049 Attenuverting Mixer rev 2</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Five-channel DC attenuverting mixer; conditional dual-board bus expansion.</p>
-<p><strong>Observed evidence:</strong> Current original HTML/PDF match archived exact hashes. Page 2 visible five cells (four TL074P plus one TL072P) with nominal B100K/200K/200K/100K and one TL072P inverting summer, 100K feedback, 1K series output. Revision and wiring describe five/ten channels but older text describes four/eight and two post-cell inversions, whereas visible page 2 has one. Raster schematic needs_review; graph/convert 422. Physical knob direction, expansion population, actual op-amp behavior, native netlist and complete DSP remain unqualified. Linked author rev 1 erratum explicitly identifies an extra inverter in its four-channel release; rev 2 five-cell schematic has one as drawn. Conditional independent ideal cell DC45/45; five-cell mixer152/168 meet numerical plus hypothetical 10V guard (158/168 numeric), extra unseen inversion mutant detected. Mixed TL074/TL072 AC468/672 with204 high-frequency refusals; guarded DC64/80 and16 refusals. Original generic ideal Vult JS/native6324 scalars per host and additional actual ngspice holdout960 per host pass; no complete circuit or physical equivalence.</p>
+<p><strong>Observed evidence:</strong> Current original HTML/PDF match archived exact hashes. Page 2 visible five cells (four TL074P plus one TL072P) with nominal B100K/200K/200K/100K and one TL072P inverting summer, 100K feedback, 1K series output. Revision and wiring describe five/ten channels but older text describes four/eight and two post-cell inversions, whereas visible page 2 has one. Raster schematic needs_review; graph/convert 422. Physical knob direction, expansion population, actual op-amp behavior, native netlist and complete DSP remain unqualified. Linked author rev 1 erratum explicitly identifies an extra inverter in its four-channel release; rev 2 five-cell schematic has one as drawn. Conditional independent ideal cell DC45/45; five-cell mixer152/168 meet numerical plus hypothetical 10V guard (158/168 numeric), extra unseen inversion mutant detected. Mixed TL074/TL072 AC468/672 with204 high-frequency refusals; guarded DC64/80 and16 refusals. Original generic ideal Vult JS/native6324 scalars per host and additional actual ngspice holdout960 per host pass; no complete circuit or physical equivalence. Author-documented conditional ten-cell MX expansion uses one receiver summer and retains donor fifth TL072 half: 216/224 guarded ideal DC cases pass, 8 overload refusals; open MX, missing donor fifth feed and second feedback path detected. Independent generic ten-cell compiled JS/native 12,804 scalar observations per host and 1,680 held-out ngspice observations per host pass. No fitted expansion population or hardware qualification.</p>
 <p><strong>Remaining gate:</strong> Match exact fitted revision, acquire native pin/net evidence and actual knob/electrical orientation; characterize MX expansion population, supply network, device frequency response and physical measurements. Preserve AC/DC candidate refusals, no default generic substitution.</p>
 <p><strong>Reuse:</strong> Original author-published source links; redistribution rights unreviewed, no drawing or production artifact copied.</p>
 <h3>Original source references</h3><ul>
@@ -584,6 +584,299 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc049-rev1-erratum-694.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc049-rev1-erratum-694.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-attenuverting-mixer-695.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-attenuverting-mixer-695.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-attenuverting-mixer-holdout-696.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-attenuverting-mixer-holdout-696.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc049-mx-expansion-704.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc049-mx-expansion-704.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-mx-mixer-705.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-mx-mixer-705.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-mx-mixer-holdout-707.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-mx-mixer-holdout-707.json</a></li>
+</ul>
+</details>
+<details id="case-bmc103-clipper-bank" data-state="observed_review" data-source="barton"><summary>BMC103 4HP Clipper Bank</summary>
+<p><strong>Registered source:</strong> Barton Musical Circuits</p>
+<p><strong>Scope:</strong> Four DC-coupled clipper cells with cascaded input normals.</p>
+<p><strong>Observed evidence:</strong> Exact original source hashes verified. Hard silicon and hard red LED ground clamps; soft silicon and soft red LED feedback clamps. Visible soft LED makeup feedback 330 kΩ absent from parts list; installed value unknown. Exact red LED part and physical jack mapping unknown. Mixed/raster schematic review needs_review; graph/convert 422. No complete DSP or physical qualification. Conditional open-diode input-normal loading: 32/32 ngspice cases across all 16 patch masks. Forced family-typical silicon graph load-line checks: 72/72; no nonlinear curve or LED substitution. Author-linked PJ-323M A-2557 vendor drawing identifies contacts 3 sleeve, 4 tip, 5 normal, closed pair 4/5; unnumbered author symbols and native footprint mapping remain unverified. Input-driven bounded typical-graph interpolation: 96/96 supported points pass, 24 below-domain and 20 above-domain refusals without output; no centered waveform or LED qualification.</p>
+<p><strong>Remaining gate:</strong> Reconcile fitted feedback resistance and exact LED orderable; match original numbered native footprint and pin/net/PCB contact continuity. Independently measure loaded nonlinear stages and supply. Preserve forced-open/forced-voltage scope, no 1:1 claim.</p>
+<p><strong>Reuse:</strong> Original author-published source links only; no drawings or production artifacts redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.bartonmusicalcircuits.com/4hpclip/index.html" rel="noopener noreferrer" target="_blank">project_page · Original project page</a>
+<br><small>SHA-256 <code>a4a31c8a133857f363616547b34a080f562af6760cd853c4af9c3c6c0a07dcb8</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/4hpclip/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · March 20, 2023 documentation; schematic page 2, BOM page 3</a>
+<br><small>SHA-256 <code>68c7cef2d5e145641aac558cad074239ee3770b6f3b7a2ebca15950e59dddc1e</code></small>
+</li>
+<li><a href="https://www.taydaelectronics.com/datasheets/files/A-2557.pdf" rel="noopener noreferrer" target="_blank">pdf · Author-linked PJ-323M vendor candidate drawing; not author PCB mapping</a>
+<br><small>SHA-256 <code>36cf86e977cce728195c58af98d6f2f7cd8f542cb3a3a49172592c467fd98fed</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc103-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc103-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc103-intake-699.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc103-intake-699.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc103-normal-chain-700.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc103-normal-chain-700.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc103-silicon-loadline-701.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc103-silicon-loadline-701.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc103-jack-document-702.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc103-jack-document-702.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc103-bounded-inverse-706.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc103-bounded-inverse-706.json</a></li>
+</ul>
+</details>
+<details id="case-bmc094-trimmed-balanced-outs" data-state="observed_review" data-source="barton"><summary>BMC094 Trimmed Balanced Outs</summary>
+<p><strong>Registered source:</strong> Barton Musical Circuits</p>
+<p><strong>Scope:</strong> Eight-channel balanced outputs with individual trim rheostats; wirepad and DB25 assembly variants.</p>
+<p><strong>Observed evidence:</strong> Exact original source shows one of eight repeated channels, four TL084 DIP packages; 68 kΩ input series with 50 kΩ trim rheostat wiper tied to ground end; separate optional 10 kΩ microphone configuration. Equal 10 kΩ inverter, per-leg 100 Ω and parallel 10 µF nonpolarized/10 nF coupling. Wirepad and DB25 variants have different board sizes; DB25 Tascam designation is not native numbered mapping. Calibration text BMC84 vs BMC094 cover; power filtering described but not drawn. Graph/convert 422 and schematic needs_review. No full pin/net or physical qualification. Conditional trim internal DC108/108; original parallel coupling AC288/288 and loaded PWL12/12. Exact TL084 family PSpice original engine refused POLY; separate translated model1248/1440 at 0.1 dB / 2° with192 refusals at40/60k,480/480 null. Pure differential-only DC absolute reference is unqualified. Actual native PCB and physical circuit not qualified. Official Tascam candidate reference identifies 24 unique signal contacts (13 unassigned in the drawing); BOM-linked PJ-323M candidate drawing identifies 3 sleeve,4 tip,5 normal. Source visible input normal and sleeve tied to ground; neither candidate document certifies native BMC094 connector footprint or board continuity. Original generic eight independent matched ideal lanes, separate 50 kΩ/10 kΩ fixed configurations: compiled JS/native262,144 scalars per host and independent ngspice holdout153,600 per host pass, no asymmetry, package/supply or whole hardware qualification.</p>
+<p><strong>Remaining gate:</strong> Verify source revision, complete eight-channel numbered pin/net and power topology, both PCB variants and DB25 mapping, actual trim and output load; independently compare conditional signal path before considering full DSP.</p>
+<p><strong>Reuse:</strong> Original author links only, no source drawings or board artifacts redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.bartonmusicalcircuits.com/trimbal/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author project page</a>
+<br><small>SHA-256 <code>0ee91ba9ade99f9cbaeca9fed8fa5e74ea931edafc4735830c5dab53916e14f5</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/trimbal/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original build documentation, one-channel schematic page 2, BOM page 3</a>
+<br><small>SHA-256 <code>83469e5af52f90fd5ad3194381c24ed072c63a620d5c64436097aec4de92e8e4</code></small>
+</li>
+<li><a href="https://www.ti.com/lit/zip/SLOJ071" rel="noopener noreferrer" target="_blank">spice_model · TI TL084 family PSpice model archive; original engine refusal retained</a>
+<br><small>SHA-256 <code>3659788c0faaa3f289260b55ad90e40e9fbd037a73fc7fc3cb4ebfad7ee1d4ac</code></small>
+</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/tl084.pdf" rel="noopener noreferrer" target="_blank">pdf · TI TL084 datasheet page 7, numbered device pin table</a>
+<br><small>SHA-256 <code>f01c5b77693f2dfa67518adcb7d7afda77d37199571b54db089c031511fad3f6</code></small>
+</li>
+<li><a href="https://cf.tascam.com/wp-content/uploads/downloads/products/tascam/studio_bridge/studio_bridge_e-spec_om_rev.pdf" rel="noopener noreferrer" target="_blank">pdf · Tascam standard candidate analog pinout p2, not BMC094 native PCB</a>
+<br><small>SHA-256 <code>447ce0f5ebf15653d6d38d09ec8b2f4ff109cbab5dd066227ee1b16720728fef</code></small>
+</li>
+<li><a href="https://www.taydaelectronics.com/datasheets/files/A-2557.pdf" rel="noopener noreferrer" target="_blank">pdf · Author-linked PJ-323M candidate input jack drawing</a>
+<br><small>SHA-256 <code>36cf86e977cce728195c58af98d6f2f7cd8f542cb3a3a49172592c467fd98fed</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc094-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc094-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc094-intake-709.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc094-intake-709.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc094-trim-rheostat-710.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc094-trim-rheostat-710.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc094-coupling-boundary-711.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc094-coupling-boundary-711.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc094-tl084-source-712.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc094-tl084-source-712.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc094-tl084-boundary-713.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc094-tl084-boundary-713.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc094-tl084-boundary-713.json.gz" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc094-tl084-boundary-713.json.gz</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc094-coupling-transient-714.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc094-coupling-transient-714.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc094-db25-reference-716.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc094-db25-reference-716.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc094-input-jack-reference-717.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc094-input-jack-reference-717.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-trimmed-balanced-runtime-719.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-trimmed-balanced-runtime-719.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-trimmed-balanced-holdout-720.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-trimmed-balanced-holdout-720.json</a></li>
+</ul>
+</details>
+<details id="case-bmc097-rectifier-recombiner" data-state="observed_review" data-source="barton"><summary>BMC097 Rectifier and Recombiner</summary>
+<p><strong>Registered source:</strong> Barton Musical Circuits</p>
+<p><strong>Scope:</strong> Two DC inputs, AC input, split positive/negative precision rectifiers, normalized returns and recombination.</p>
+<p><strong>Observed evidence:</strong> Exact original page 3 shows six amplifier sections, eight diodes, equal 100 kΩ summing/feedback resistors, 0.1 µF AC input and three 1 kΩ outputs. Drawing upper NEGOUT and lower POSOUT while prose describes opposite position; preserve actual fitted polarity as unknown. Visible NEGOUT-to-NEGRET and POSOUT-to-POSRET normalization, no numbered native mapping. Graph/convert 422, schematic review needs_review; no complete DSP or physical qualification. Conditional input-sum AC120/120; forced active/bypass precision rectifier96/96 with16 zero-state refusals; conditional mathematically ideal normal routing and sign recombiner120/120 across four masks. Generic independently compiled JS/native FOH/sign route73,728 scalars per host passes; no actual diode switching, native or physical qualification. Self-consistent bounded family typical graph branch60/60 supported,30 below/6 above/8 zero refused. Separate translated TL072/TL074 candidate208/240 with32 selected-segment refusals; adjacent recheck recovers24 interior cases,8 below the lower endpoint still refuse. Earlier refusal history preserved; no actual waveform crossover or native board claim. Independent generic ideal ngspice PWL held-out172,800 scalar comparisons per compiled host. Author-linked PJ-323M candidate numbered roles confirm part drawing only; original physical switch/PCB mapping not verified.</p>
+<p><strong>Remaining gate:</strong> Verify exact native numbered topology, jack mapping, actual polarity and finite rectifier behavior; separate ideal switched branch and actual diode/amp response, preserve source discrepancy.</p>
+<p><strong>Reuse:</strong> Original author links only; no source drawing or demo audio redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.bartonmusicalcircuits.com/4hprec/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author project page</a>
+<br><small>SHA-256 <code>b40816154c9e087f8782c66c0f634e6bc3ed2787e9eeb1a16eaf8a8fefa12e4c</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/4hprec/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original February 14, 2023 documentation; schematic page 3, BOM page 4</a>
+<br><small>SHA-256 <code>1f290aec6a858c86660dbc48999f1124a27530b63a7eb168ef4f66c6e00f15c5</code></small>
+</li>
+<li><a href="https://www.ti.com/lit/zip/SLOJ067" rel="noopener noreferrer" target="_blank">spice_model · TI TL072 family archive; separate translated single-section candidate</a>
+<br><small>SHA-256 <code>db3af55a18021e1a8d30ef4ca324c388e734fa3d9c3cf20a631fead224440d8e</code></small>
+</li>
+<li><a href="https://www.ti.com/lit/zip/SLOJ068" rel="noopener noreferrer" target="_blank">spice_model · TI TL074 family archive; separate translated single-section candidate</a>
+<br><small>SHA-256 <code>c20622bd9f4eb6e5fd2277ecab9810b7979574e194b10393807db964369960ef</code></small>
+</li>
+<li><a href="https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf" rel="noopener noreferrer" target="_blank">pdf · Family typical graph, bounded candidate not fitted part</a>
+<br><small>SHA-256 <code>6d11482db69bc6a7f3fb7418f35c5eee4d14aed0d75c472f7f944cb5fa7902a7</code></small>
+</li>
+<li><a href="https://www.taydaelectronics.com/datasheets/files/A-2557.pdf" rel="noopener noreferrer" target="_blank">pdf · Author-linked candidate return jack drawing</a>
+<br><small>SHA-256 <code>36cf86e977cce728195c58af98d6f2f7cd8f542cb3a3a49172592c467fd98fed</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc097-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc097-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-intake-723.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-intake-723.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-input-sum-724.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-input-sum-724.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-forced-rectifier-725.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-forced-rectifier-725.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-recombiner-ideal-726.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-recombiner-ideal-726.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-rectifier-recombiner-runtime-727.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-rectifier-recombiner-runtime-727.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-bounded-diode-729.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-bounded-diode-729.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-candidate-rectifier-dc-730.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-candidate-rectifier-dc-730.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-candidate-rectifier-adjacent-731.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-candidate-rectifier-adjacent-731.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-rectifier-recombiner-holdout-733.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-rectifier-recombiner-holdout-733.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-jack-reference-734.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-jack-reference-734.json</a></li>
+</ul>
+</details>
+<details id="case-bmc075-envelope-follower" data-state="observed_review" data-source="barton"><summary>BMC075 Envelope Follower</summary>
+<p><strong>Registered source:</strong> Barton Musical Circuits</p>
+<p><strong>Scope:</strong> Peak track/hold envelope, reset/transfer and anti-hang discharge switches, gate threshold.</p>
+<p><strong>Observed evidence:</strong> Exact page 3/BOM shows 100 pF feedback capacitor while explanatory prose says 470 pF; fitted value unknown. Visible CD4066N supply +12 V/0 V, separately bipolar op-amps. Four visible switches for transfer/reset/discharge; gate output GO after diode/2.7 kΩ/2.2 kΩ divider, wiring text says ground jack rather than gate. Actual native pin/net, fitted timing, switch and gate behavior unqualified. Graph/convert 422, full-page schematic review 422 (crop to fewer labels). Conditional passive thresholds81/81, input alternatives235/256 plus21 numerical and32 grounded-wiper refusals; reset pulse12/12. Candidate CD4066B numbered switch roles agree but 12 V Ron/control limits not guaranteed. Forced current budget120/120,92 within continuous reference with28 outside (not pulse safety). Isolated hold20/20 and forced combined phase32/32; gate threshold54/54 and divider24/24, no exact 5 V hardware. Separate translated TL074 input318/512,194 refused; comparator108/108 sign and18 equality refusals. No actual switch-state timing/physical waveform.</p>
+<p><strong>Remaining gate:</strong> Resolve fitted capacitor and native GO/power/switch pin routing; separately verify nominal comparator divider, loaded timing and gate thresholds, actual switch/hold and physical measurements. Do not infer threshold or taper from prose alone.</p>
+<p><strong>Reuse:</strong> Original author links only; no drawings or demo audio redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.bartonmusicalcircuits.com/envelope/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author project page</a>
+<br><small>SHA-256 <code>67c8c28bfa9f5b5440365edb5a6717541d25f2cf9563a67b9bda3d3772226824</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/envelope/Documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original author-linked case-sensitive build documentation; schematic page 3, BOM page 5</a>
+<br><small>SHA-256 <code>c9b83b87ff7e039e5f75731c854d1ef68e7df72aaa130461f5efcfbe30297c60</code></small>
+</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/cd4066b.pdf" rel="noopener noreferrer" target="_blank">pdf · TI CD4066B candidate pin and documented test bounds (not fitted part)</a>
+<br><small>SHA-256 <code>fa9d767c96a509b8d2a25086fcc93d5ddae3b4e90e6a3f889089c788776520bd</code></small>
+</li>
+<li><a href="https://www.ti.com/lit/zip/SLOJ068" rel="noopener noreferrer" target="_blank">spice_model · Previously pinned TI TL074 family single-section archive; translated diagnostic only</a>
+<br><small>SHA-256 <code>c20622bd9f4eb6e5fd2277ecab9810b7979574e194b10393807db964369960ef</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc075-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc075-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-intake-735.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-intake-735.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-thresholds-736.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-thresholds-736.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-input-branch-737.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-input-branch-737.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-reset-pulse-738.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-reset-pulse-738.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-cd4066-reference-739.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-cd4066-reference-739.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-switch-current-budget-740.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-switch-current-budget-740.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-hold-transient-741.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-hold-transient-741.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-gate-reference-742.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-gate-reference-742.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-gate-divider-743.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-gate-divider-743.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-tl074-input-744.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-tl074-input-744.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-tl074-input-744.json.gz" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-tl074-input-744.json.gz</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-hold-phase-matrix-745.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-hold-phase-matrix-745.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc075-tl074-comparator-746.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc075-tl074-comparator-746.json</a></li>
+</ul>
+</details>
+<details id="case-bmc079-rise-fall-detector" data-state="observed_review" data-source="barton"><summary>BMC079 Rise and Fall Detector</summary>
+<p><strong>Registered source:</strong> Barton Musical Circuits</p>
+<p><strong>Scope:</strong> Rise/Stay/Fall gate detection with delayed voltage and rail-offset comparator threshold.</p>
+<p><strong>Observed evidence:</strong> Original p2 buffer and three TL074 comparator sections, dual A100K threshold rheostats with 220 Ω and opposing 1 MΩ rail resistors, separate A1M time rheostat with 100 Ω and 0.1 µF. RISE/FALL diode OR drives STAY comparator. Three nominal 2.7 kΩ/2.2 kΩ gate dividers; separate ±15 V build uses 3.3 kΩ gate series and optionally 1.2/1.5 MΩ threshold rail resistors. Graph/convert 422 and review needs_review. Actual potentiometer tracking, outputs, native mapping and physical fidelity not qualified. Conditional threshold offsets84/84; passive time replay4/4 and98,299 ideal decisions with5 equality-margin refusals. Forced post-diode divider40/40. Separate translated STAY candidate164/168 node/sign,4 bias-related node refusals,28 equality refusals, all168 signs agree. Conditional translated RISE/FALL252/252 and72 equality refusals. None establishes actual diode switching or hardware gate timing. Visual BOM reconciliation: all 20 resistors, five capacitors, five switching diodes, three LEDs, two pots and 14 TL074 pins; 99 terminal incidences in the reviewed Eurorack variant, excluding off-panel jack numbered contacts. Both visible rail filter paths144/144 under explicitly imposed ideal loads. MOTM numbering and native PCB/ground continuity unverified.</p>
+<p><strong>Remaining gate:</strong> Verify native complete pin/net and fitted rail variant; independently compare threshold offsets, time state and diode-OR gate behavior while retaining comparator ambiguity and hardware boundary.</p>
+<p><strong>Reuse:</strong> Original author links only, no drawings or demo audio redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.bartonmusicalcircuits.com/risefall/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
+<br><small>SHA-256 <code>75ec3c1066555dc77d892a68fe76fd9f3b3e9ce96ec8a985a657a5bcb0302170</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/risefall/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original p2 schematic and p3/p4 BOM</a>
+<br><small>SHA-256 <code>908fd8650d055945fa386eb7d28bfedb7aeb14ac8b0472a2cdccb748862a13d5</code></small>
+</li>
+<li><a href="https://www.ti.com/lit/zip/SLOJ068" rel="noopener noreferrer" target="_blank">spice_model · Translated TL074 family candidate only; not native engine or fitted device</a>
+<br><small>SHA-256 <code>c20622bd9f4eb6e5fd2277ecab9810b7979574e194b10393807db964369960ef</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc079-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc079-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc079-intake-748.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc079-intake-748.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc079-threshold-offsets-749.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc079-threshold-offsets-749.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc079-time-response-750.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc079-time-response-750.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc079-gate-divider-751.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc079-gate-divider-751.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc079-stay-candidate-752.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc079-stay-candidate-752.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc079-direction-candidate-753.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc079-direction-candidate-753.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc079-visible-connectivity-755.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc079-visible-connectivity-755.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc079-rail-filters-756.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc079-rail-filters-756.json</a></li>
+</ul>
+</details>
+<details id="case-bmc080-diode-ladder-low-pass" data-state="observed_review" data-source="barton"><summary>BMC080 Diode Ladder Low Pass Filter</summary>
+<p><strong>Registered source:</strong> Barton Musical Circuits</p>
+<p><strong>Scope:</strong> Four-pole diode ladder low-pass with two cutoff CV inputs and AC-coupled resonance feedback.</p>
+<p><strong>Observed evidence:</strong> Page 3 shows two seven-diode columns, four 0.1 µF ladder capacitors, three 2N3904 and one 2N3906, TL071P differential output, 10 µF coupling and 10 kΩ/470 kΩ pairs. The two rail bypass capacitors are 0.1 µF on the schematic but 0.01 µF in prose and BOM; fitted values unknown. ±12 V specified, ±15 V author-untested. Graph/convert 422; p3 review needs_review. Native numbered mapping, fitted diode/BJT, nonlinear ladder and actual hardware unqualified. Visual population review 22 resistors,14 diodes,13 capacitors,4 pots,4 BJTs,8 opamp pins and 140 terminal incidences for the Eurorack variant; open pins1/5/8, native mapping and fitted bypass unknown. Forced cutoff mix90/90, finite ideal readout384/384, shared bias/resonance288/288; both bypass branches144/144. Eight-node imposed linear ladder320/320. Original TL071 macro engine refused; separate exact translated readout372/768,396 numeric refusals and12/96 null passes. Two seven-diode columns forced current36/36 supported and64 out-of-domain pairs refused. No actual nonlinear or closed-loop qualification. onsemi candidate pin1/2/3 E/B/C, gain table&#x27;s lowest current100 µA at |VCE|1 V; native/fitted parts unknown and smaller-current gain absent. Forced 10 kΩ feed/1 kΩ emitter link72/72, only36 within necessary two-column sum if tail equals sum,36 outside; that equality is not established.</p>
+<p><strong>Remaining gate:</strong> Reconcile original power bypass alternatives and verify visible/current-control, differential and resonance boundaries; preserve native pin and physical measurement blockers.</p>
+<p><strong>Reuse:</strong> Original author links and source hashes only; no source artwork or demo audio redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.bartonmusicalcircuits.com/diodelpf/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
+<br><small>SHA-256 <code>6a29c9119b9a093f35d242e95e0faf88d21b90555bbd88d5d341bd7cb5483d6e</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/diodelpf/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original p3 schematic, p4 prose, p5 BOM</a>
+<br><small>SHA-256 <code>7dffd64e311f2124b39483e061b54436ca529f4ec6363362a3fe9e67b2d92915</code></small>
+</li>
+<li><a href="https://www.ti.com/lit/ds/symlink/tl071.pdf" rel="noopener noreferrer" target="_blank">pdf · TI family PDIP candidate, not fitted part</a>
+<br><small>SHA-256 <code>e884f5ddb351d5652c811182d05e696dc57f101c3c7a40b63f23d072e3b9136a</code></small>
+</li>
+<li><a href="https://www.ti.com/lit/zip/SLOJ066" rel="noopener noreferrer" target="_blank">spice_model · TL071 family candidate archive; native POLY engine refused</a>
+<br><small>SHA-256 <code>cecc3ed493bfba28a612e60eb0398bf06438ef66f8760b700164783f7a345645</code></small>
+</li>
+<li><a href="https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf" rel="noopener noreferrer" target="_blank">pdf · 25 C typical forward graph, bounded conditional only</a>
+<br><small>SHA-256 <code>6d11482db69bc6a7f3fb7418f35c5eee4d14aed0d75c472f7f944cb5fa7902a7</code></small>
+</li>
+<li><a href="https://www.onsemi.com/pdf/datasheet/2n3904-d.pdf" rel="noopener noreferrer" target="_blank">pdf · Candidate NPN TO-92 numbering and conditioned gain table</a>
+<br><small>SHA-256 <code>3f2d1f4e520101033c9264d6022120e222a04443f08cf42b34566a25784ed245</code></small>
+</li>
+<li><a href="https://www.onsemi.com/pdf/datasheet/2n3906-d.pdf" rel="noopener noreferrer" target="_blank">pdf · Candidate PNP TO-92 numbering and conditioned gain table</a>
+<br><small>SHA-256 <code>b2c28458ac75fd90559aaa1ee0a78abe09fddf3b3f21c586257d8d171200cfa5</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc080-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc080-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc080-intake-758.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc080-intake-758.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc080-cutoff-mix-759.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc080-cutoff-mix-759.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc080-output-stage-760.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc080-output-stage-760.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc080-input-resonance-boundary-761.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc080-input-resonance-boundary-761.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc080-rail-discrepancy-762.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc080-rail-discrepancy-762.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc080-visible-connectivity-763.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc080-visible-connectivity-763.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc080-linearized-ladder-764.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc080-linearized-ladder-764.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc080-linearized-ladder-764.json.gz" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc080-linearized-ladder-764.json.gz</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc080-tl071-source-765.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc080-tl071-source-765.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc080-tl071-readout-766.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc080-tl071-readout-766.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc080-tl071-readout-766.json.gz" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc080-tl071-readout-766.json.gz</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc080-diode-columns-767.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc080-diode-columns-767.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc080-bjt-candidates-769.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc080-bjt-candidates-769.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc080-current-boundary-770.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc080-current-boundary-770.json</a></li>
+</ul>
+</details>
+<details id="case-bmc086-diode-high-pass-vcf" data-state="observed_review" data-source="barton"><summary>BMC086 Diode High Pass VCF</summary>
+<p><strong>Registered source:</strong> Barton Musical Circuits</p>
+<p><strong>Scope:</strong> Four-pole voltage-controlled diode high-pass filter with positive resonance feedback.</p>
+<p><strong>Observed evidence:</strong> Original p2 shows 32 diodes in four eight-diode columns, four 0.047 µF series capacitors, four unity buffers, 470 kΩ input and resonance paths with 100 kΩ/100 pF feedback, final 10 µF-coupled inverter and two TL074 packages. Project page claims ±15 V compatible but BOM note says untested with optional 120 kΩ/150 kΩ FREQ-wiper resistors. Prose says two CV inputs yet single CVIN wirepad and three-jack BOM; prose says entry AC coupled yet no entry coupling capacitor before first amplifier. Graph/convert 422; p2 review needs_review. Native package-unit and fitted variant, actual diode control and resonance unqualified. Conditional direct-entry DC12/12 and input/return AC384/384 (1 V DC gives −0.2128 V before first series capacitor). Loaded cutoff variants72/72; no undocumented second CV. Forward graph22/22 supported,15 nonforward/11 below/24 above refused. Four ideal buffered stage AC352/352 and closed linearized resonance704/704, all50 prior bias refusals retained. Actual loop stability and full hardware remain unqualified. Visual BOM reconciliation: 13R,12 capacitors,32 diodes,3 pots,2 TL074 packages,161 logical terminal incidences; actual IC unit membership and native header numbers unknown. Conditional ideal loop pole check66/88 raw comparisons;22 repeated-root refusals retained and22/22 separate factored checks. Offline PWL9/9; generic fixed Vult JS/native294,912 comparisons per host and new independent ngspice holdout192,000 per host, all5 new profiles pass; no physical nonlinear or plugin ABI claim. All14 previously measured fixed-profile coefficient arrays archived to reproduce exactly their compiled source identity; no new hardware qualification.</p>
+<p><strong>Remaining gate:</strong> Verify visible population and conditional input sum, cutoff, stage and closed-loop boundaries; preserve CV input, entry coupling and rail-variant ambiguities, native pin and physical blockers.</p>
+<p><strong>Reuse:</strong> Original author links and hashes only; no source artwork or demo audio redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.bartonmusicalcircuits.com/diodehp/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
+<br><small>SHA-256 <code>8c51b2e671085d0b4423f36485d1733748c778defa5dfa7d6268342a3b4c8668</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/diodehp/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original p2 schematic and p3/p4 BOM</a>
+<br><small>SHA-256 <code>e5e74d3036125f6e4c117a10f01f84307a929753fee05baf955b157114f0c2ee</code></small>
+</li>
+<li><a href="https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf" rel="noopener noreferrer" target="_blank">pdf · Bounded 25 C family-typical forward graph, not actual fitted diode</a>
+<br><small>SHA-256 <code>6d11482db69bc6a7f3fb7418f35c5eee4d14aed0d75c472f7f944cb5fa7902a7</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc086-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc086-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-intake-772.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-intake-772.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-input-sum-773.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-input-sum-773.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-cutoff-control-774.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-cutoff-control-774.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-diode-columns-775.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-diode-columns-775.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-linearized-stages-776.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-linearized-stages-776.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-linearized-stages-776.json.gz" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-linearized-stages-776.json.gz</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-closed-linear-loop-777.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-closed-linear-loop-777.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-closed-linear-loop-777.json.gz" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-closed-linear-loop-777.json.gz</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-visible-connectivity-779.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-visible-connectivity-779.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-linear-loop-poles-780.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-linear-loop-poles-780.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc086-linear-loop-transient-781.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc086-linear-loop-transient-781.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-hp-loop-runtime-782.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-hp-loop-runtime-782.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-hp-loop-holdout-783.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-hp-loop-holdout-783.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-hp-loop-coefficients-789.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-hp-loop-coefficients-789.json</a></li>
+</ul>
+</details>
+<details id="case-bmc041-cv-spreader" data-state="observed_review" data-source="barton"><summary>BMC041 CV Spreader</summary>
+<p><strong>Registered source:</strong> Barton Musical Circuits</p>
+<p><strong>Scope:</strong> Four independent spread CV outputs at main voltage plus/minus one or two times the spread.</p>
+<p><strong>Observed evidence:</strong> Original p3 shows two A100K pots, unity spread sum/inversion, 2× gain, main input buffer, independent +1/+2 and −1/−2 paths, four 1 kΩ output resistors, 2 TL074 and 1 TL072. Author BOM recommends log taper while PCB marked linear; actual fitted taper unknown. Page claims 12/15 V compatible; drawing ±12 V. Graph/convert 422, p3 review needs_review; native package-unit assignments, jack contacts and hardware unqualified. Simultaneous loaded four-output finite ideal DC80 configurations:22 necessary rail refusals,57/58 eligible pass, one 114.3 nV numeric refusal retained under tighter solver; separate 60-digit nodal oracle agrees with original. Actual headroom and fitted taper unknown. Visual BOM32R/8C/2 pots/3 ICs, 132 logical terminal incidences; native membership not inferred. Exact affine necessary input envelope16/20; generic compiled JS/native four-output reference16/16, 262,144 scalars per host, four refused boxes. Actual independent ngspice holdout124/128, four additional 100 nV refusals; native128/128 at distinct 2 µV float32 guard. Filtered supply ripple240/240; externally supplied DC48/48 eligible plus12 rail refusals, forced-bias delta up to119.03 mV. Separate translated candidate AC152/252 pass, 100 refused; all616 nulls pass, native POLY unqualified.</p>
+<p><strong>Remaining gate:</strong> Resolve physical taper, native package membership and numbered jack/PCB continuity; investigate candidate AC refusals and actual TL07xx headroom, supply loading and measurements. Generic fixed ideal host does not qualify whole module.</p>
+<p><strong>Reuse:</strong> Original author links and hashes only; no source artwork or demo audio redistributed.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.bartonmusicalcircuits.com/cvspread/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
+<br><small>SHA-256 <code>e85cc710a9e12e657b44dadfeb5c868276a6824d648bd16c44f10b5523032570</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/cvspread/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original dated document, p3 schematic and p3/p4 BOM</a>
+<br><small>SHA-256 <code>d486d9e1220960041758b7c1ceffad332aca581de23b5d27b99ffbf2bb919e96</code></small>
+</li>
+<li><a href="https://www.ti.com/lit/zip/SLOJ067" rel="noopener noreferrer" target="_blank">spice_model · TI TL072 family archive; separate translated single-section candidate; native POLY and fitted part unqualified</a>
+<br><small>SHA-256 <code>db3af55a18021e1a8d30ef4ca324c388e734fa3d9c3cf20a631fead224440d8e</code></small>
+</li>
+<li><a href="https://www.ti.com/lit/zip/SLOJ068" rel="noopener noreferrer" target="_blank">spice_model · TI TL074 family archive; separate translated single-section candidate; native POLY and fitted part unqualified</a>
+<br><small>SHA-256 <code>c20622bd9f4eb6e5fd2277ecab9810b7979574e194b10393807db964369960ef</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc041-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc041-intake.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc041-intake-785.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc041-intake-785.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc041-four-outputs-786.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc041-four-outputs-786.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc041-precision-recheck-787.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc041-precision-recheck-787.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc041-visible-connectivity-791.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc041-visible-connectivity-791.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc041-bounded-envelope-792.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc041-bounded-envelope-792.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-spreader-runtime-793.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-spreader-runtime-793.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-spreader-holdout-794.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-spreader-holdout-794.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc041-rail-spread-795.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc041-rail-spread-795.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc041-loaded-rail-dc-796.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc041-loaded-rail-dc-796.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc041-candidate-ac-797.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc041-candidate-ac-797.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc041-candidate-ac-797.json.gz" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc041-candidate-ac-797.json.gz</a></li>
 </ul>
 </details>
 </section>
