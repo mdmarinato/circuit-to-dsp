@@ -141,3 +141,25 @@ turn-on/off maxima of 300/200 ns. The ideal symmetric
 below the candidate maximum turn-on time. This is a
 conditional timing-budget concern, not the actual
 oscillator frequency or installed switch timing.
+
+## Imposed synchronous switching and held-input conductance (CP966)
+
+[Receipt](../../database/source-revision-audits/bmc034-clocked-conductance-966.json)
+and [replay](../../scripts/check_bmc034_clocked_conductance.py)
+compare a single visible filter under synchronized
+imposed switch pulses to an independent exact ideal
+state transition. With the input held during each
+period, both integrator equations scale with the same
+integrated conductance. At 25% duty with hypothetical
+100 Ω on-resistance the fixed equivalent is
+1/(1/470 kΩ + 0.25/1100 Ω) ≈ 4.359 kΩ,
+not an average resistance.
+
+Three duties, two resonance fractions, 32 periods
+at an imposed 100 µs period and 64 observations per
+period give 6/6 cases: after the first measured anchor,
+31 propagated two-state period ends agree within
+2.09 µV (20 µV limit). A midpoint input change
+invalidates the held-input assumption by 2.055 mV.
+No calibrated oscillator frequency, real switch
+transitions, leakage or second channel is inferred.
