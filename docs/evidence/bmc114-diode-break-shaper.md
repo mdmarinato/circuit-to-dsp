@@ -12,3 +12,15 @@ diode behavior or physical equivalence is certified. No source artwork or audio
 is redistributed.
 
 [Source intake receipt](../../database/source-revision-audits/bmc114-intake-1045.json).
+
+### CP1046 — visible component multiplicity and band routes
+
+Page 3 visibly accounts for all 28 BOM resistors in the original 12 V
+variant, eight potentiometers, twelve capacitors, ten clip diodes and ten
+op-amp sections. The five bands connect consecutive signed ladder
+boundaries. The five 100 kΩ level tracks share pin-1 (inverting input)
+and pin-3 (noninverting input) buses; each wiper has a 10 kΩ feed.
+Repeated op-amp pin triples are retained as visual roles rather than
+guessed package assignments. Multiplicity and role agreement do not
+certify the native pin netlist or PCB continuity.
+[Receipt](../../database/source-revision-audits/bmc114-visible-roles-1046.json).
