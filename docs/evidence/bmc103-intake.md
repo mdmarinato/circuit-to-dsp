@@ -64,3 +64,20 @@ component documentation, not a numbered author PCB mapping: the author's
 schematic has no visible contact numbers on its jack symbols. Native footprint
 mapping, installed part and measured continuity remain unresolved.
 Replay: `python scripts/check_bmc103_jack_document.py --directory /path/to/exact/source`.
+
+CP706: input-driven, closed-domain monotone interpolation of the same
+pinned family-typical silicon graph. Under the conditional ideal circuit,
+zero external source resistance, inactive opposite diode and 25 °C graph,
+absolute input domains are approximately 0.39585–10.54390 V (hard)
+and 1.34131–12.28209 V (soft). An independent piecewise resistor/offset
+ngspice circuit drives the input voltage, rather than forcing clip voltage;
+the soft branch uses an explicit hypothetical high-gain amplifier.
+96/96 interpolated cases pass both 0.1 µV voltage and 1 pA current
+comparison guards and selected current segment bounds, while 24 below-
+domain and 20 above-domain inputs are explicitly refused without output.
+At +5 V and hypothetical 100 kΩ load, nominal interpolated outputs
+are +5.936877 V and +5.251634 V; negative values reverse only in the
+matched ideal hypothesis. A 1 V input is supported hard but not soft.
+Four wrong-resistor/wrong-graph-sign controls fail. Any centered waveform
+traverses unsupported near-zero input, so this does not qualify playback,
+LEDs, full nonlinear diode behavior, actual rails or complete hardware.
