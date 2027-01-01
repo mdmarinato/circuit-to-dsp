@@ -589,8 +589,8 @@
 <details id="case-bmc103-clipper-bank" data-state="observed_review" data-source="barton"><summary>BMC103 4HP Clipper Bank</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Four DC-coupled clipper cells with cascaded input normals.</p>
-<p><strong>Observed evidence:</strong> Exact original source hashes verified. Hard silicon and hard red LED ground clamps; soft silicon and soft red LED feedback clamps. Visible soft LED makeup feedback 330 kΩ absent from parts list; installed value unknown. Exact red LED part and physical jack mapping unknown. Mixed/raster schematic review needs_review; graph/convert 422. No complete DSP or physical qualification.</p>
-<p><strong>Remaining gate:</strong> Reconcile fitted feedback resistance, exact LED orderable and numbered contacts; independently measure each loaded nonlinear stage, original supply and full board.</p>
+<p><strong>Observed evidence:</strong> Exact original source hashes verified. Hard silicon and hard red LED ground clamps; soft silicon and soft red LED feedback clamps. Visible soft LED makeup feedback 330 kΩ absent from parts list; installed value unknown. Exact red LED part and physical jack mapping unknown. Mixed/raster schematic review needs_review; graph/convert 422. No complete DSP or physical qualification. Conditional open-diode input-normal loading: 32/32 ngspice cases across all 16 patch masks. Forced family-typical silicon graph load-line checks: 72/72; no nonlinear curve or LED substitution. Author-linked PJ-323M A-2557 vendor drawing identifies contacts 3 sleeve, 4 tip, 5 normal, closed pair 4/5; unnumbered author symbols and native footprint mapping remain unverified.</p>
+<p><strong>Remaining gate:</strong> Reconcile fitted feedback resistance and exact LED orderable; match original numbered native footprint and pin/net/PCB contact continuity. Independently measure loaded nonlinear stages and supply. Preserve forced-open/forced-voltage scope, no 1:1 claim.</p>
 <p><strong>Reuse:</strong> Original author-published source links only; no drawings or production artifacts redistributed.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://www.bartonmusicalcircuits.com/4hpclip/index.html" rel="noopener noreferrer" target="_blank">project_page · Original project page</a>
@@ -599,10 +599,16 @@
 <li><a href="https://www.bartonmusicalcircuits.com/4hpclip/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · March 20, 2023 documentation; schematic page 2, BOM page 3</a>
 <br><small>SHA-256 <code>68c7cef2d5e145641aac558cad074239ee3770b6f3b7a2ebca15950e59dddc1e</code></small>
 </li>
+<li><a href="https://www.taydaelectronics.com/datasheets/files/A-2557.pdf" rel="noopener noreferrer" target="_blank">pdf · Author-linked PJ-323M vendor candidate drawing; not author PCB mapping</a>
+<br><small>SHA-256 <code>36cf86e977cce728195c58af98d6f2f7cd8f542cb3a3a49172592c467fd98fed</code></small>
+</li>
 </ul>
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc103-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc103-intake.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc103-intake-699.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc103-intake-699.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc103-normal-chain-700.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc103-normal-chain-700.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc103-silicon-loadline-701.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc103-silicon-loadline-701.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc103-jack-document-702.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc103-jack-document-702.json</a></li>
 </ul>
 </details>
 </section>

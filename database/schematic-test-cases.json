@@ -2698,15 +2698,24 @@
           "url": "https://www.bartonmusicalcircuits.com/4hpclip/documentation.pdf",
           "sha256": "68c7cef2d5e145641aac558cad074239ee3770b6f3b7a2ebca15950e59dddc1e",
           "selector": "March 20, 2023 documentation; schematic page 2, BOM page 3"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.taydaelectronics.com/datasheets/files/A-2557.pdf",
+          "sha256": "36cf86e977cce728195c58af98d6f2f7cd8f542cb3a3a49172592c467fd98fed",
+          "selector": "Author-linked PJ-323M vendor candidate drawing; not author PCB mapping"
         }
       ],
       "application": "Four DC-coupled clipper cells with cascaded input normals.",
-      "observed": "Exact original source hashes verified. Hard silicon and hard red LED ground clamps; soft silicon and soft red LED feedback clamps. Visible soft LED makeup feedback 330 kΩ absent from parts list; installed value unknown. Exact red LED part and physical jack mapping unknown. Mixed/raster schematic review needs_review; graph/convert 422. No complete DSP or physical qualification.",
-      "next_gate": "Reconcile fitted feedback resistance, exact LED orderable and numbered contacts; independently measure each loaded nonlinear stage, original supply and full board.",
+      "observed": "Exact original source hashes verified. Hard silicon and hard red LED ground clamps; soft silicon and soft red LED feedback clamps. Visible soft LED makeup feedback 330 kΩ absent from parts list; installed value unknown. Exact red LED part and physical jack mapping unknown. Mixed/raster schematic review needs_review; graph/convert 422. No complete DSP or physical qualification. Conditional open-diode input-normal loading: 32/32 ngspice cases across all 16 patch masks. Forced family-typical silicon graph load-line checks: 72/72; no nonlinear curve or LED substitution. Author-linked PJ-323M A-2557 vendor drawing identifies contacts 3 sleeve, 4 tip, 5 normal, closed pair 4/5; unnumbered author symbols and native footprint mapping remain unverified.",
+      "next_gate": "Reconcile fitted feedback resistance and exact LED orderable; match original numbered native footprint and pin/net/PCB contact continuity. Independently measure loaded nonlinear stages and supply. Preserve forced-open/forced-voltage scope, no 1:1 claim.",
       "reuse": "Original author-published source links only; no drawings or production artifacts redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc103-intake.md",
-        "database/source-revision-audits/bmc103-intake-699.json"
+        "database/source-revision-audits/bmc103-intake-699.json",
+        "database/source-revision-audits/bmc103-normal-chain-700.json",
+        "database/source-revision-audits/bmc103-silicon-loadline-701.json",
+        "database/source-revision-audits/bmc103-jack-document-702.json"
       ]
     }
   ]

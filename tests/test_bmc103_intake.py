@@ -38,8 +38,18 @@ class BMC103IntakeTest(TestCase):
         data = json.loads((ROOT / "database/schematic-test-cases.json").read_text())
         row = next(c for c in data["cases"] if c["id"] == "bmc103-clipper-bank")
         self.assertEqual(row["state"], "observed_review")
-        self.assertEqual({a["sha256"] for a in row["assets"]}, set(HASHES.values()))
+        self.assertEqual({a["sha256"] for a in row["assets"][:2]}, set(HASHES.values()))
         self.assertIn("330 kΩ", row["observed"])
+        self.assertIn("32/32", row["observed"])
+        self.assertIn("72/72", row["observed"])
+        self.assertIn("closed pair 4/5", row["observed"])
+        self.assertEqual(row["assets"][2]["sha256"],
+                         "36cf86e977cce728195c58af98d6f2f7cd8f542cb3a3a49172592c467fd98fed")
+        for path in row["repo_evidence"]:
+            if path.endswith(".json"):
+                receipt = json.loads((ROOT / path).read_text())
+                self.assertFalse(receipt["whole_circuit_DSP_qualified"])
+                self.assertEqual(receipt["physical_fidelity"], "not_run")
         self.assertIn("database/source-revision-audits/bmc103-intake-699.json",
                       row["repo_evidence"])
         card = (ROOT / "web/source-catalog.html").read_text().split(
