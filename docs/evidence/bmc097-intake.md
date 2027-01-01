@@ -93,3 +93,19 @@ output. A pre-diode feedback mutation is detected for both signs.
 The original 16 CP725 zero-state refusals are preserved. No actual
 reverse leakage, diode switching waveform, fitted manufacturer model,
 physical board or complete hardware qualification follows.
+
+CP730: re-obtained the exact TI [TL072](https://www.ti.com/lit/zip/SLOJ067)
+and [TL074](https://www.ti.com/lit/zip/SLOJ068) single-section family
+macros, keeping their original POLY engine refusal separate. Translate
+only the two exact linear POLY statements as in previous diagnostics.
+Under CP729's selected nominal graph segments and forced inactive
+opposite diode, two models and two rails (±15 V nominal, ±12 V separate
+extrapolated diagnostic), 208/240 cases meet 1 mV output, 0.1 µA current
+and strict 10 pA selected-segment membership guards. The remaining 32
+all refuse the selected segment on positive bypass inputs at 0.1, 0.5,
+1 and 5 V. All remain explicit even though voltage and current
+comparison limits pass (worst 73.93 µV and 3.814 nA).
+The 44 prior unsupported-domain/zero cases are not attempted.
+A current crossing a graph knot is not by itself a physical failure;
+separate adjacent-segment verification is needed without relaxing bounds.
+No actual fitted diode, switching, package, power, or hardware qualification.
