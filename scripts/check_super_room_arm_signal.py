@@ -77,10 +77,15 @@ class Reference:
                 b"".join(struct.pack("<H2xfII",*v[:4])for v in self.lfos)+
                 b"".join(struct.pack("<HH",*w)for w in self.writes))
 
-def evaluate(elf,table,profile):
+def evaluate(elf,table,profile,control_events=None,expo=None):
     import unicorn as u
     from unicorn import arm_const as a
     kind,size,fb,hp,lp,frames=profile;uc=machine(elf)
+    control_events=control_events or {}
+    dynamic=bool(control_events)
+    if dynamic and (expo is None or len(expo)!=1024):raise ValueError("Missing exact exponential lookup")
+    pots=[0.,0.,f(fb),f(size)]
+    param=0x20009000
     times=struct.unpack("<7f",uc.mem_read(TIMES,28))
     uc.reg_write(a.UC_ARM_REG_SP,STACK);uc.reg_write(a.UC_ARM_REG_LR,RETURN|1);uc.reg_write(a.UC_ARM_REG_FPSCR,0)
     uc.emu_start(INIT|1,RETURN,count=500)
@@ -89,6 +94,8 @@ def evaluate(elf,table,profile):
     ref=Reference(table,times,size,fb,hp,lp)
     ranges=((TICK,END),(0x080002b4,0x08000306),(0x08000310,0x0800032a),
             (0x08003020,0x080030fa),(0x08000264,0x0800029a),(0x080002a4,0x080002aa),(0x080002ac,0x080002b2))
+    if dynamic:ranges+=((0x08000970,0x08000a58),(0x0800029c,0x080002a2))
+    control_count=0;control_matches=0;control_active=False
     count=0;maximum=0;ringwrites=[];hist=sha256();expected_hist=sha256();matches=0;clip=0;peak=0.;diffs=[]
     def code(uc,addr,n,_):
         nonlocal count
@@ -99,6 +106,7 @@ def evaluate(elf,table,profile):
             if n!=2 or (addr-RING)%2:raise ValueError("Unaligned ring write")
             ringwrites.append(((addr-RING)//2,val&0xffff))
         elif STACK-128<=addr<STACK:pass
+        elif control_active and n==4 and addr in (0x20000258,0x20000210,FBP,SIZE,HP+24,LP+24):pass
         elif n==4 and addr in {FB,MAX,SMOOTH}:pass
         elif n==2 and addr in {MGR+6,MGR+8}:pass
         elif any((n==2 and addr==LFO+16*k) or (n==4 and addr in {LFO+16*k+j for j in (4,8,12)})for k in range(4)):pass
@@ -106,6 +114,28 @@ def evaluate(elf,table,profile):
         else:raise ValueError(f"Unexpected sandbox write {addr:x} {n}")
     uc.hook_add(u.UC_HOOK_CODE,code);uc.hook_add(u.UC_HOOK_MEM_WRITE,write)
     for i in range(frames):
+        if i in control_events:
+            raw=control_events[i]
+            if len(raw)!=4 or any(not 0<=q<=1023 for q in raw):raise ValueError("Invalid original ADC domain")
+            uc.mem_write(param,struct.pack("<4H",*raw))
+            uc.reg_write(a.UC_ARM_REG_SP,STACK);uc.reg_write(a.UC_ARM_REG_LR,RETURN|1);uc.reg_write(a.UC_ARM_REG_FPSCR,0)
+            uc.reg_write(a.UC_ARM_REG_R0,param)
+            control_active=True;ringwrites.clear();count=0
+            uc.emu_start(0x08000971,RETURN,count=200)
+            control_active=False
+            if uc.reg_read(a.UC_ARM_REG_PC)!=RETURN or uc.reg_read(a.UC_ARM_REG_SP)!=STACK or ringwrites:raise ValueError("Control did not return cleanly")
+            hp_raw,lp_raw,fb_raw,size_raw=raw
+            a0,b0,c0,d0=pots
+            a0=f(f(expo[hp_raw]-a0)*f(.03)+a0)
+            b0=min(f(.9999),f(f(expo[lp_raw]*f(1.05)-b0)*f(.03)+b0))
+            c0=f(f(fb_raw*f(-1/1024)-c0)*f(.03)+c0)
+            d0=f(f(expo[int(f(size_raw*f(.9)))+102]-d0)*f(.001)+d0)
+            pots=[a0,b0,c0,d0];ref.size=d0;ref.feedback_pot=c0
+            ref.hp=ref.hp[:6]+(f(a0*f(.7)),ref.hp[7]);ref.lp=ref.lp[:6]+(b0,ref.lp[7])
+            control_count+=1
+            current=b"".join(bytes(uc.mem_read(addr,4))for addr in (0x20000258,0x20000210,FBP,SIZE,HP+24,LP+24))
+            expected=struct.pack("<6f",*pots,ref.hp[6],ref.lp[6])
+            control_matches+=current==expected
         x=input_sample(kind,i);noise=f(((i*53)%101-50)/64)
         uc.mem_write(NOISE,bits(noise));ringwrites.clear();count=0
         uc.reg_write(a.UC_ARM_REG_SP,STACK);uc.reg_write(a.UC_ARM_REG_LR,RETURN|1);uc.reg_write(a.UC_ARM_REG_FPSCR,0)
@@ -118,15 +148,20 @@ def evaluate(elf,table,profile):
         vals=[struct.unpack("<f",uc.mem_read(addr,4))[0]for addr in (FB,MAX,SMOOTH)]
         arr=struct.pack("<4f",out,*vals)+bytes(uc.mem_read(MGR+6,4))+bytes(uc.mem_read(HP,32))+bytes(uc.mem_read(LP,32))+bytes(uc.mem_read(LFO,64))+b"".join(struct.pack("<HH",*w)for w in ringwrites)
         want=ref.tick(x,noise);record=ref.record(want)
+        if dynamic:
+            arr+=b"".join(bytes(uc.mem_read(addr,4))for addr in (0x20000258,0x20000210,FBP,SIZE))
+            record+=struct.pack("<4f",*pots)
         hist.update(arr);expected_hist.update(record);matches+=arr==record
         clip+=abs(out)==2047.;peak=max(peak,abs(out))
         if arr!=record and len(diffs)<5:
             diffs.append({"frame":i,"output":out,"reference_output":want,"different_byte_offsets":[j for j,(a,b)in enumerate(zip(arr,record))if a!=b][:40],"actual_ring_writes":ringwrites.copy(),"reference_ring_writes":ref.writes.copy()})
         if not math.isfinite(out):raise ValueError("Non-finite scoped output")
     ring_actual=bytes(uc.mem_read(RING,N*2));ring_expected=struct.pack("<15000h",*ref.ring)
-    return {"profile":profile,"frames":frames,"exact_frames":matches,"trace_sha256":hist.hexdigest(),"reference_trace_sha256":expected_hist.hexdigest(),
+    result={"profile":profile,"frames":frames,"exact_frames":matches,"trace_sha256":hist.hexdigest(),"reference_trace_sha256":expected_hist.hexdigest(),
             "ring_exact":ring_actual==ring_expected,"ring_sha256":sha256(ring_actual).hexdigest(),"reference_ring_sha256":sha256(ring_expected).hexdigest(),
             "clip_samples":clip,"peak_output_counts":peak,"max_instructions":maximum,"first_differences":diffs}
+    if dynamic:result.update(control_updates=control_count,exact_control_updates=control_matches)
+    return result
 
 def measure(directory):
     d=pinned(directory);elf=d["ROOM_2024.elf"]

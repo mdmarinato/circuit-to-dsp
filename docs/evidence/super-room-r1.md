@@ -210,3 +210,17 @@ exactly. Two traces extend beyond the full 15,000-sample ring cycle.
 No output clipped in these scoped probes. This is actual archived
 DSP function execution, not firmware boot, ADC knob mapping, physical
 I/O or real-time performance qualification.
+
+## Archived signal with changing raw controls (CP834)
+
+[Receipt](../../database/source-revision-audits/super-room-arm-dynamic-834.json)
+and [replay](../../scripts/check_super_room_arm_dynamic.py) extend CP833
+with the actual archived control function and two changing raw ten-bit
+profiles. The synthetic schedule calls the control function every five
+audio samples and changes raw profiles every 3,000 samples, including
+the original tail-table zero codes. All 5,239 control/feedback
+coefficient updates and all 26,192 signal frames match the independent
+binary32 fused reference, with bit-identical final rings. The fixed
+CP833 receipt remains byte-identical with this extension. No timer
+interrupt phase, physical ADC values or real-time behavior is qualified;
+the imposed schedule is not the original hardware timing.
