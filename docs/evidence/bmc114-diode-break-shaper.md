@@ -104,3 +104,16 @@ boundary under these assumptions. This is not physical proof
 of a limiting-voltage discrepancy; actual diode curves and
 amplifier headroom remain unknown.
 [Receipt](../../database/source-revision-audits/bmc114-zener-feedback-1052.json).
+
+### CP1053 — joined conditional DC path
+
+Join the five generic loaded clip nodes through imposed ideal
+followers to the finite-gain common-bus mixer and generic
+anti-series zener feedback. The independent algebraic reference
+and single joined SPICE deck agree at all 15 probe nodes in
+60/60 cases (worst 1.883 pV). Of these, 48 violate unloaded
+threshold ordering, eight exceed nominal mixer rails, and 18
+exceed the nominal final ±5.1 V boundary. These are separate
+conditional refusals. Neither generic device laws nor ideal
+followers eliminate missing original package/PCB/pot evidence.
+[Receipt](../../database/source-revision-audits/bmc114-joined-dc-1053.json).
