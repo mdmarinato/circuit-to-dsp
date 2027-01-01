@@ -90,3 +90,18 @@ unloaded threshold is 2.5 V at 5 V. Disconnecting a commanded
 Time switch gives a 5 V diagnostic error. The switch voltage
 results are not executed firmware or observed ADC/comparator
 thresholds.
+
+## Conditional series diode and upper clamp (CP875)
+
+[Receipt](../../database/source-revision-audits/bmc042-clamp-875.json)
+and [replay](../../scripts/check_bmc042_clamp.py) isolate the
+visible comparator-output series diode, 100 kΩ series and bus
+pull-down, and upper diode clamp to the regulated rail. Forced
+comparator levels, three regulator voltages and hypothetical
+series/clamp drops give 84/84 open/conducting branch comparisons
+at 10 nV. In 24 imposed cases the conditioned node is above
+the nominal regulator rail, as a forward clamp drop is not
+zero. Removing that branch yields 1.86 V error. The forced
+diode drops and PIC input load are not fitted device models;
+the author's nominal 0–5 V description cannot certify actual
+PIC input limits or regulator behavior from these tests.
