@@ -2955,15 +2955,44 @@
           "url": "https://www.bartonmusicalcircuits.com/diodelpf/documentation.pdf",
           "sha256": "7dffd64e311f2124b39483e061b54436ca529f4ec6363362a3fe9e67b2d92915",
           "selector": "Original p3 schematic, p4 prose, p5 BOM"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.ti.com/lit/ds/symlink/tl071.pdf",
+          "sha256": "e884f5ddb351d5652c811182d05e696dc57f101c3c7a40b63f23d072e3b9136a",
+          "selector": "TI family PDIP candidate, not fitted part"
+        },
+        {
+          "format": "spice_model",
+          "url": "https://www.ti.com/lit/zip/SLOJ066",
+          "sha256": "cecc3ed493bfba28a612e60eb0398bf06438ef66f8760b700164783f7a345645",
+          "selector": "TL071 family candidate archive; native POLY engine refused"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf",
+          "sha256": "6d11482db69bc6a7f3fb7418f35c5eee4d14aed0d75c472f7f944cb5fa7902a7",
+          "selector": "25 C typical forward graph, bounded conditional only"
         }
       ],
       "application": "Four-pole diode ladder low-pass with two cutoff CV inputs and AC-coupled resonance feedback.",
-      "observed": "Page 3 shows two seven-diode columns, four 0.1 µF ladder capacitors, three 2N3904 and one 2N3906, TL071P differential output, 10 µF coupling and 10 kΩ/470 kΩ pairs. The two rail bypass capacitors are 0.1 µF on the schematic but 0.01 µF in prose and BOM; fitted values unknown. ±12 V specified, ±15 V author-untested. Graph/convert 422; p3 review needs_review. Native numbered mapping, fitted diode/BJT, nonlinear ladder and actual hardware unqualified.",
+      "observed": "Page 3 shows two seven-diode columns, four 0.1 µF ladder capacitors, three 2N3904 and one 2N3906, TL071P differential output, 10 µF coupling and 10 kΩ/470 kΩ pairs. The two rail bypass capacitors are 0.1 µF on the schematic but 0.01 µF in prose and BOM; fitted values unknown. ±12 V specified, ±15 V author-untested. Graph/convert 422; p3 review needs_review. Native numbered mapping, fitted diode/BJT, nonlinear ladder and actual hardware unqualified. Visual population review 22 resistors,14 diodes,13 capacitors,4 pots,4 BJTs,8 opamp pins and 140 terminal incidences for the Eurorack variant; open pins1/5/8, native mapping and fitted bypass unknown. Forced cutoff mix90/90, finite ideal readout384/384, shared bias/resonance288/288; both bypass branches144/144. Eight-node imposed linear ladder320/320. Original TL071 macro engine refused; separate exact translated readout372/768,396 numeric refusals and12/96 null passes. Two seven-diode columns forced current36/36 supported and64 out-of-domain pairs refused. No actual nonlinear or closed-loop qualification.",
       "next_gate": "Reconcile original power bypass alternatives and verify visible/current-control, differential and resonance boundaries; preserve native pin and physical measurement blockers.",
       "reuse": "Original author links and source hashes only; no source artwork or demo audio redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc080-intake.md",
-        "database/source-revision-audits/bmc080-intake-758.json"
+        "database/source-revision-audits/bmc080-intake-758.json",
+        "database/source-revision-audits/bmc080-cutoff-mix-759.json",
+        "database/source-revision-audits/bmc080-output-stage-760.json",
+        "database/source-revision-audits/bmc080-input-resonance-boundary-761.json",
+        "database/source-revision-audits/bmc080-rail-discrepancy-762.json",
+        "database/source-revision-audits/bmc080-visible-connectivity-763.json",
+        "database/source-revision-audits/bmc080-linearized-ladder-764.json",
+        "database/source-revision-audits/bmc080-linearized-ladder-764.json.gz",
+        "database/source-revision-audits/bmc080-tl071-source-765.json",
+        "database/source-revision-audits/bmc080-tl071-readout-766.json",
+        "database/source-revision-audits/bmc080-tl071-readout-766.json.gz",
+        "database/source-revision-audits/bmc080-diode-columns-767.json"
       ]
     }
   ]

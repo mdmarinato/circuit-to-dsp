@@ -29,8 +29,12 @@ class BMC080IntakeTests(TestCase):
         d=json.loads((ROOT/"database/schematic-test-cases.json").read_text())
         r=next(c for c in d["cases"]if c["id"]=="bmc080-diode-ladder-low-pass")
         self.assertEqual(r["state"],"observed_review")
-        self.assertEqual({a["sha256"]for a in r["assets"]},set(HASHES.values()))
+        self.assertEqual({a["sha256"]for a in r["assets"]},set(HASHES.values()) | {"e884f5ddb351d5652c811182d05e696dc57f101c3c7a40b63f23d072e3b9136a","cecc3ed493bfba28a612e60eb0398bf06438ef66f8760b700164783f7a345645","6d11482db69bc6a7f3fb7418f35c5eee4d14aed0d75c472f7f944cb5fa7902a7"})
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc080-diode-ladder-low-pass"',1)[1].split("</details>",1)[0]
         self.assertIn("0.01 µF",card)
         self.assertIn("fitted values unknown",card)
         self.assertNotIn('class="scoped-reference"',card)
+        for receipt in ("bmc080-linearized-ladder-764.json","bmc080-linearized-ladder-764.json.gz","bmc080-tl071-readout-766.json","bmc080-tl071-readout-766.json.gz","bmc080-diode-columns-767.json","bmc080-visible-connectivity-763.json"):
+            self.assertIn(receipt,card)
+        for boundary in ("140 terminal incidences","396 numeric refusals","64 out-of-domain pairs refused"):
+            self.assertIn(boundary,card)
