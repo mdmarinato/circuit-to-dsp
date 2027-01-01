@@ -51,3 +51,18 @@ comparisons within 10 µV/V (maximum 3.0 µV/V). Omitting the coupling
 capacitor yields 0.788 V/V error in the mutation test. These are
 ideal conditional response comparisons, not physical TL074 or pot
 mechanical taper measurements.
+
+## Conditional DC bias loads (CP842)
+
+[Receipt](../../database/source-revision-audits/bmc021-bias-dc-842.json)
+and [replay](../../scripts/check_bmc021_bias_dc.py) include the drawn
+two 100 kΩ linear pots with both 200 kΩ summing resistors, forced ±12 V
+rails, the original DC-blocking input capacitor and finite
+hypothetical amplifier gain. Five manual and five external electrical
+fractions, three external biases and two source impedances yield
+150/150 operating points matching an independent loaded Thevenin
+solution at the 100 nV limit (maximum 1.78 femtovolts in this solver
+comparison). Replacing the 200 kΩ manual-bias sum resistor with
+100 kΩ produces 2.31 V error. This does not establish fitted pot
+travel, actual TL074 behavior, bias-rail loading or physical
+calibration.
