@@ -22,3 +22,8 @@ class Conditional(TestCase):
         self.assertIsNone(d.receiver(11.5, 12))
         self.assertIsNone(d.receiver(4, 10))
         self.assertEqual(d.receiver(7, 10), 1)
+
+    def test_one_common_pulldown_three_loads(self):
+        row = d.fanout()
+        self.assertEqual(row["compared"], 18)
+        self.assertAlmostEqual(row["peak_missing_fanout_v"], .2)

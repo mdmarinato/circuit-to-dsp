@@ -90,3 +90,17 @@ def conditioning():
         cases.append((lines, {"n": node}))
         unknown += receiver(node, rail) is None
     return {**compare(cases), "unknown_CD4001B": unknown, "12V_classified": False}
+
+
+def fanout():
+    cases, split_errors = [], []
+    for count, source, current in product((1, 3), (0., 1., 5.), (-1e-6, 0., 1e-6)):
+        # Imposed current at the cathode, diode open. A signed result outside
+        # the rail is a demand only, never an admitted input condition.
+        lines = ["R@down @n 0 100k", f"I@source 0 @n {source*1e-6}"]
+        lines.extend(f"I@load{i} @n 0 {current}" for i in range(count))
+        v = (source*1e-6-count*current)*100000
+        cases.append((lines, {"n": v}))
+        if count == 3:
+            split_errors.append(abs(v-(source*1e-6-current)*100000))
+    return {**compare(cases), "peak_missing_fanout_v": max(split_errors)}
