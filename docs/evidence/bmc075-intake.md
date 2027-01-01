@@ -96,3 +96,16 @@ transient or a conclusion that the original hardware is unsafe;
 the continuous rating does not determine allowed pulse current.
 The actual 12 V on-resistance, switching waveform, part variation,
 and measured hardware current remain unqualified.
+
+CP741: actual isolated initialized-capacitor RC phases under fixed
+hypothetical on-resistances of 125/400 Ω. Separate reset, anti-hang
+discharge and two-capacitor transfer (three smooth-resistance values)
+are tested with explicit initial voltages and 4,096 frames at 1 MHz.
+The transfer reference is differential charge sharing through the
+series switch and smooth resistance; reset/discharge use separate
+RC decay. A clearly identified 1 TΩ diagnostic reference keeps the
+otherwise isolated other capacitor observable. All 20 cases pass
+(3.002 µV largest error); transfer charge-sum voltage is conserved
+within 0.191 nV. This does not imply the original diode continues
+or ceases charging during transfer, actual comparator/switch phase
+timing, 12 V on-resistance, or physical fidelity.
