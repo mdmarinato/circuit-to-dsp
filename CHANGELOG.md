@@ -2,7 +2,18 @@
 
 [Studio](https://circuit2dsp.mdmarinato.dpdns.org/) · [Install and verify](docs/install.md) · [Roadmap](docs/roadmap.md)
 
-## Unreleased · consolidation
+## 0.11.0
+
+- Explore the [source catalog](web/source-catalog.html) and focused numerical
+  reference pages. Keep Mic/AUX opt-in and retain the Studio examples.
+- Preserve source provenance across 90 registered cases. Keep the
+  [parallel DAC](docs/evidence/bmc077-parallel-dac.md) and
+  [common-input gates](docs/evidence/bmc076-common-input.md) blocked.
+  Record failed calibration, precision, timing and connectivity checks
+  alongside successful conditional comparisons.
+- Extend standalone and hosted review, generated JavaScript and native
+  comparisons, plugin diagnostics and the local deployment preflight.
+  Update the optional PDF review dependency to PyMuPDF 1.26.7.
 
 - Add bounded opt-in MNA cross-audits, explicit series-RLC candidate
   and Sallen-Key precision correction profiles, with independent
@@ -16,7 +27,7 @@
 - Add an authored browser refusal/recovery check to the Studio CI runner.
 
 See the [consolidation and next qualification gates](docs/evidence/consolidation-2026-12-30.md)
-for the evidence matrix and release limits. The package version is unchanged.
+for earlier evidence and the [release notes](downloads/v0.11.0/README.md) for download links and limits.
 
 ## 0.10.1
 
