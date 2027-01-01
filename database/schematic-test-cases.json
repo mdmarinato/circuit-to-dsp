@@ -3910,6 +3910,34 @@
         "database/source-revision-audits/bmc101-joined-transient-902.json",
         "database/source-revision-audits/bmc101-joined-vult-903.json"
       ]
+    },
+    {
+      "id": "bmc054-stereo-output",
+      "source_id": "barton",
+      "title": "BMC054 Stereo Output",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/stereoouts/index.html",
+          "sha256": "63a523c26cc5ba9c5ad0acdef85f07842e6a6a29ddbe0d1d72f7c45a52cb7503",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/stereoouts/documentation.pdf",
+          "sha256": "bf2cb66b2f4cc761d96182e2a171ca311020f438acbae4b93e6aa04aa48a1a33",
+          "selector": "Original 2018-07-25 p2 schematic p3 BOM p4 PCB and p6 modification"
+        }
+      ],
+      "application": "Four-input stereo panning mixer with independent DC line and AC headphone outputs.",
+      "observed": "Original two TL074 or other quad opamps, four level tracks and four reversed dual pan tracks, LBUSS/RBUSS, line LO/RO via 1 kΩ, headphone HL/HR via 10 Ω plus two opposing 47 µF capacitors per side. Right HVOL/2 drawing has signal line near GND at 2-3 and 2-1 stub without clear connection; prose describes both gangs as dividers. Actual contact assignment unknown; stock and eight-input modification kept separate. Native graph/convert HTTP 422.",
+      "next_gate": "Inventory visible roles and resistor/pot/capacitor population; qualify loaded four-channel dual line mixer independently of unresolved right headphone controls, original PCB remap and physical measurements.",
+      "reuse": "Links and hashes only; original source art not redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc054-stereo-output.md",
+        "database/source-revision-audits/bmc054-intake-909.json"
+      ]
     }
   ]
 }
