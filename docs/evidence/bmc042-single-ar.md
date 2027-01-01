@@ -17,3 +17,19 @@ unverified. The image PDF graph and conversion refuse (HTTP
 422). Physical pin continuity, firmware execution and complete
 DSP are unqualified. Only original links and factual review are
 stored, not the author PDF or media.
+
+## Visible numbered pin and bus roles (CP870)
+
+[Receipt](../../database/source-revision-audits/bmc042-visible-connectivity-870.json)
+and [replay](../../scripts/check_bmc042_visible_connectivity.py) retain
+the visible numbered PIC, TL072, regulator, bussed 100 kΩ
+array and Eurorack drawing contacts. The bussed five-pin
+array's common terminal is ground, and its four branches
+go to input, Loop, Time and conditioned PIC input respectively.
+There are 68 logical visible incidences excluding the power
+connector in the array configuration (three more incidences if
+the author's permitted four discrete resistors are used).
+The drawing's five 0.01 µF capacitors versus BOM three are
+preserved as a discrepancy. The visible plain/Schottky-symbol
+diode roles do not establish fitted part identity. No actual
+PCB continuity or firmware execution is inferred.
