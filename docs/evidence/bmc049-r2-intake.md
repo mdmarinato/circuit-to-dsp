@@ -74,3 +74,14 @@ physical PCB rework or knob orientation. The rev1 PDF also refuses
 graph/convert 422 and page 2 review needs_review. Keep the earlier
 conflict and actual boards unqualified; do not count rev1 as an extra
 successful circuit. No PDF/image redistribution.
+
+CP695: independent original generic ideal transfer, with five input
+voltages limited to ±0.1 V, five separate electrical fractions and six
+observations (five cell voltages plus one loaded inverted mix).
+Hypothetical 1k source resistance and 100k load fixed. Actual Vult JS
+and C++ compilation and host execution against the independent DC
+oracle: 1,054 frames, 6,324 scalar comparisons per host, exact isolated
+cell zeroes, repeats and JS partition equality; worst C++ error
+28.78 nV. This is deliberately not the real mixed-family frequency
+transfer, actual panel, expansion, DAW or complete BMC049. All earlier
+refusals stand.
