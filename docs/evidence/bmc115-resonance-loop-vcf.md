@@ -71,3 +71,18 @@ the test point. This is normalized gain, not physical output
 swing. The imposed ideal amplifier and receiver are not fitted
 TL084 impedance, bandwidth or actual loop behavior.
 [Receipt](../../database/source-revision-audits/bmc115-readout-1067.json).
+
+### CP1068 — source switch and drawn 100 pF feedback capacitor
+
+With forced open-loop internal/external drives, the loaded
+IRES/XRES tracks, −1 first stage and −2.2 second stage are
+verified with the drawn 100 pF feedback capacitor and
+39 kΩ/10 µF return path under two imposed base loads.
+All 768 complex small-signal comparisons pass (worst
+0.282 µV/V). External SA/SC routes invert relative to each
+other; internal remains unchanged. The disconnected test
+is not an asserted physical center-off toggle state.
+Omission of the 100 pF capacitor changes the result by
+2.16488 V/V at 40 kHz, so the BOM omission is material.
+LED conduction and closed-loop stability are not established.
+[Receipt](../../database/source-revision-audits/bmc115-resonance-switch-1068.json).
