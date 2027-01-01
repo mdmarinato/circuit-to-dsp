@@ -240,3 +240,19 @@ The dual drawing shows six placement holes but no numbered
 physical gang pad mapping to the original board. The current
 seller listing is not proof of the installed 2018 orderable,
 and the right HVOL contact uncertainty remains.
+
+## Conditional candidate midpoint/track corners (CP926)
+
+[Receipt](../../database/source-revision-audits/bmc054-taper-corners-926.json)
+and [replay](../../scripts/check_bmc054_taper_corners.py) apply
+the pinned candidate midpoint intervals and nominal 100 kΩ ±20%
+track corners to the original loaded level and pan topology.
+18/18 level cases and 81/81 independent dual-pan corner cases
+agree with ngspice within 100 nV for 1 V imposed inputs.
+The conditional loaded level midpoint ranges 0.5422–0.8396 V/V
+over the selected corners, while independently selecting the
+pan track midpoint ratios and tolerances gives a sum range
+0.6211–1.0068 V/V. These are independent diagnostic combinations,
+not a measured or guaranteed joint distribution, real mechanical
+tracking or fitted component data. No taper curve is interpolated
+from one specified midpoint test.
