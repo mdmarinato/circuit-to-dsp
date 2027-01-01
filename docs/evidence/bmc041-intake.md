@@ -28,3 +28,18 @@ membership and numbered external jack contacts are absent.
 Actual original PDF graph/convert refusals are HTTP 422;
 page 3 review returns `needs_review`. No complete DSP
 or physical claim is made.
+
+CP786: actual finite-ideal DC bench retains both loaded pot
+dividers, the 100 kΩ main shunt, all ten amplifier sections,
+both single/double spread paths, four distinct 1 kΩ outputs
+and simultaneous receiver loads. Of 80 configurations across
+two rail variants and five electrical fraction pairs, 22
+require an ideal internal output at or beyond a supply rail
+and are refused, not simulated as physically clipped values.
+Of the 58 feasible-by-necessary-rail-bound tests, 57 meet the
+fixed 100 nV numerical guard. One ±15 V case at main/CV +5 V,
+quarter controls and asymmetric output loading differs by
+114.3 nV; this refusal is retained. Changing only the −2
+feedback resistor to 47 kΩ differs by 0.8833 V. Being inside
+the supply boundary does not establish actual TL07xx output
+headroom, physical clipping, control taper or fitted device.
