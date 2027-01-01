@@ -116,3 +116,15 @@ null, within 1e-10 V/V of the analytic transfer. No bypass value is
 selected as actually fitted. ESR, source impedance, shared package
 load, ground continuity and signal-rail coupling are outside this
 boundary.
+
+## Independent fixed finite ideal holdouts (CP887)
+
+[Receipt](../../database/source-revision-audits/bmc066-vult-holdouts-887.json)
+and [replay](../../scripts/check_bmc066_vult_holdouts.py) compare both
+actual compiled Vult hosts against independent ngspice DC basis solves
+of the six-output linear topology. Four masks and two new impedance
+and six-load profiles yield 8/8 profiles per host, 196,608 scalar
+comparisons per host with bounded synthetic input frames. Native
+maximum difference is 68.3 nV; the prior JS and native limits are
+unchanged. The SPICE reference is a linear basis replay, not measured
+time-domain TL072 response, supply or hardware qualification.
