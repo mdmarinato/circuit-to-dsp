@@ -47,3 +47,17 @@ fractions, three source resistances and three voltages at the
 midpoint the loaded wiper is 2 V, not the unloaded 2.5 V.
 This is a conditional electrical fraction, not the physical
 audio taper angle or actual TL074 response.
+
+## Loaded opposing pan tracks (CP912)
+
+[Receipt](../../database/source-revision-audits/bmc054-pan-dc-912.json)
+and [replay](../../scripts/check_bmc054_pan_dc.py) impose the channel
+buffer voltage and both summing nodes at virtual ground. The
+100 kΩ tracks each drive an original 100 kΩ summing resistor.
+Nine complementary pairs, three unequal holdout pairs and
+three voltages give 36/36 DC comparisons at the 100 nV/100 nA
+absolute guard. At the electrical center each loaded gain is
+0.4 rather than 0.5; total gain is 0.8, not an assumed linear or
+equal-power pan. A same-direction mutation produces a 3.67 V
+discrepancy. Actual coupled mechanical tracking, taper and
+finite summing-amplifier behavior have not been established.
