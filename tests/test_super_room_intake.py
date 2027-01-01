@@ -27,4 +27,6 @@ class SuperRoomIntakeTests(TestCase):
         self.assertIn("HTTP 415",card)
         self.assertIn("324/324",card)
         self.assertIn("96 legal ADC1",card)
+        self.assertIn("64,240",card)
+        self.assertIn("4,096/4,096",card)
         self.assertNotIn('class="scoped-reference"',card)

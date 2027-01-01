@@ -3617,8 +3617,8 @@
         }
       ],
       "application": "Original digital shared-delay reverb/allpass processing with analog signal and panel control interface.",
-      "observed": "Pinned CC0 original Rev1 DipTrace schematic and board, BOM, XY, Gerber and selected STM32 firmware with 43 exact Git and SHA-256 source identities. BOM STM32G431KBU3, Cube target STM32G431KBUx. Native graph/convert HTTP 415; no native numbered pin/net or complete source-to-binary proof. BOM/XY52/52; original outer ROOM ZIP internal plate_REV1 label discrepancy retained. Duplicate archived ELF byte-identical; separate BIN differs in17,130 overlapping bytes. 194 archived listing rows match. Isolated archived allpass424/424 fused cases including four guarded no-write refusals; source nonfused423/423, 417/423 match archive (six last-bit differences). Nominal timer clocks differ from authored sample rate constants; all 2,048 original table entries match archive, including three implicit zeros. Archived isolated control/coefficients324/324; 96 legal ADC1 mux callbacks retained four-state array bounds and synthetic GPIO writes. No actual ADC, hardware continuity, complete signal chain or physical fidelity claim.",
-      "next_gate": "Replay exact archived signal chain, retain independent source and ELF differences; secure complete native numbered-pin export, analog device models, measured electrical behavior and whole-circuit qualification.",
+      "observed": "Pinned CC0 original Rev1 DipTrace schematic and board, BOM, XY, Gerber and selected STM32 firmware with 43 exact Git and SHA-256 source identities. BOM STM32G431KBU3, Cube target STM32G431KBUx. Native graph/convert HTTP 415; no native numbered pin/net or complete source-to-binary proof. BOM/XY52/52; original outer ROOM ZIP internal plate_REV1 label discrepancy retained. Duplicate archived ELF byte-identical; separate BIN differs in17,130 overlapping bytes. 194 archived listing rows match. Isolated archived allpass424/424 fused cases including four guarded no-write refusals; source nonfused423/423, 417/423 match archive (six last-bit differences). Nominal timer clocks differ from authored sample rate constants; all 2,048 original table entries match archive, including three implicit zeros. Archived isolated control/coefficients324/324; 96 legal ADC1 mux callbacks retained four-state array bounds and synthetic GPIO writes. No actual ADC, hardware continuity, complete signal chain or physical fidelity claim. Archived LFO16,384/16,384, ring60,000/60,000, SVF1,728/1,728, source nonfused SVF1,728/1,728 but only1,132 exact archive matches; forced near-clamp growth retained. Original sandbox init and total-delay guard verified. Archived signal/control combined64,240 exact frames, portable C++ and JS each reproduce all five archived trace and ring hashes. Actual archived TIM2 handler4,096/4,096 including1,024 synthetic DAC codes; no real clock/timer/hardware behavior certified.",
+      "next_gate": "Verify source and archived provenance differences, full native numbered-pin export and analog device models; qualify held-out signal cases and measured physical I/O before any entire-module 1:1 claim.",
       "reuse": "Original author CC0 project references and hashes; third-party STM32 dependencies retain separate rights.",
       "repo_evidence": [
         "docs/evidence/super-room-r1.md",
@@ -3632,7 +3632,17 @@
         "database/source-revision-audits/super-room-clock-823.json",
         "database/source-revision-audits/super-room-elf-tables-824.json",
         "database/source-revision-audits/super-room-arm-controls-825.json",
-        "database/source-revision-audits/super-room-arm-mux-826.json"
+        "database/source-revision-audits/super-room-arm-mux-826.json",
+        "database/source-revision-audits/super-room-arm-lfo-828.json",
+        "database/source-revision-audits/super-room-arm-ring-829.json",
+        "database/source-revision-audits/super-room-arm-svf-830.json",
+        "database/source-revision-audits/super-room-source-svf-831.json",
+        "database/source-revision-audits/super-room-arm-init-832.json",
+        "database/source-revision-audits/super-room-arm-signal-833.json",
+        "database/source-revision-audits/super-room-arm-dynamic-834.json",
+        "database/source-revision-audits/super-room-portable-cpp-835.json",
+        "database/source-revision-audits/super-room-portable-js-836.json",
+        "database/source-revision-audits/super-room-arm-tim2-837.json"
       ]
     }
   ]
