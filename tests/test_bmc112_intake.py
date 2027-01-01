@@ -29,3 +29,7 @@ class BMC112IntakeTests(TestCase):
             self.assertIn(phrase,card)
         for cp in range(1031,1038):
             self.assertTrue(any(s.endswith(f"-{cp}.json")for s in r["repo_evidence"]))
+        for phrase in ("1,268 exact","72/72","42/42","14 common"):
+            self.assertIn(phrase,card)
+        for cp in range(1039,1044):
+            self.assertTrue(any(s.endswith(f"-{cp}.json")for s in r["repo_evidence"]))
