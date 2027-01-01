@@ -71,3 +71,21 @@ deviation without removing the six original numerical
 refusals or six necessary rail refusals. It does
 not establish a physical TL074 gain, diode state
 or complete rectifier transfer.
+
+## Output coupling and conditional drawn-polarity bias (CP974)
+
+[Receipt](../../database/source-revision-audits/bmc082-output-coupling-974.json)
+and [replay](../../scripts/check_bmc082_output_coupling.py)
+use an imposed negative full-wave voltage at the
+rectifier output and the visible 10 µF capacitor
+and 1 kΩ series output resistor. Two synthetic
+triangle amplitudes, two frequencies and two loads
+give 8/8 finite-ramp cases of 9,600 frames at 48 kHz,
+maximum 1.41e-9 V versus an independent analytic
+first-order response. All eight show negative
+tail mean voltage from the drawn positive capacitor
+terminal to its negative terminal (minimum
+−0.695 V across the test). This warns that the
+source-polarity assumption needs actual DC bias
+and installed component evidence; no assertion
+about the real capacitor or hardware safety is made.
