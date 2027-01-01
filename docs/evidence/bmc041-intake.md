@@ -109,3 +109,18 @@ meet their separate 2 µV guard (worst 1.096 µV).
 No averaging, rounding or threshold changes hide those
 four additional refusals. Earlier rail and numerical
 refusals remain preserved.
+
+CP795: conditional AC transfer from the original positive
+rail filter through the loaded SPREAD divider and all
+four ideal output paths (three 10 nF bypasses and one
+10 µF bulk capacitor per rail, two 10 Ω feed resistors).
+An independent complex reference incorporates the
+divider's source conductance, not merely the hypothetical
+rail load. Actual ngspice passes all 240 frequency/drive/
+control/load combinations at 100 nV/V (worst 8.552 nV/V).
+Dropping one positive bypass creates 0.0004982 V/V
+error. Negative-rail-only excitation has no signal
+transfer in the ideal controlled-source model; this is
+not real TL07xx PSRR. The ±12 V bias and full-travel
+linearized diagnostic are not proof of headroom or
+actual capacitor ESR and quiescent loading.
