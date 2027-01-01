@@ -141,3 +141,19 @@ For full delay at the first tick, the actual ELF gives
 0.00999023 while source gives 0.49951172. This is
 an actual machine-code/source divergence, not a
 tolerance adjustment or physical knob tracking result.
+
+CP809: the archived ELF's isolated original init, control
+and DSP tick functions are executed under bounded
+Cortex-M4 CPU emulation, with no main boot or peripheral
+execution. Across identical four engineering fixtures,
+16,200 frames and eight observations each, the archived
+ELF and independently compiled original source host
+agree in 309,779/518,400 exact scalars; 208,621 differ
+and no complete profile is bitwise identical. Worst
+output difference is 526.573 sample counts. Index
+progress equals across all cases and the top-index
+LFO phase remains zero in both. Exact independent
+repeat within each archived run was verified. The
+source-versus-archive delay-coefficient divergence and
+fused arithmetic are retained as independent constraints.
+No physical ADC/DAC or whole module fidelity is claimed.
