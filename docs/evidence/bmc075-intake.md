@@ -119,3 +119,13 @@ independent DC equations. Nominal open-loaded wiper spans 0 to
 resistor mutant changes the threshold at the upper endpoint by
 1.091 V. Actual fitted taper, gate comparator high/low voltage,
 and native board behavior remain unverified.
+
+CP743: original 2.7 kΩ/2.2 kΩ gate divider with six imposed post-diode
+source voltages and four hypothetical receiver loads. Actual ngspice
+matches all 24 independent resistive-divider voltage/current references.
+At a forced 12 V *after* the diode, the open-load output is 5.3878 V;
+exactly 5 V would require 11.1364 V after the diode under that load.
+An equal-resistor substitution gives a 0.612 V discrepancy. This
+does not treat the raw comparator output as 12 V after the diode,
+does not infer LED loading or diode drop, and does not establish
+a hardware logic-high amplitude or exact 5 V gate.
