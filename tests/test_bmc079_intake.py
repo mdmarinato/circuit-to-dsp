@@ -33,7 +33,7 @@ class BMC079IntakeTest(TestCase):
         self.assertIn("3.3 kΩ",r["observed"])
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc079-rise-fall-detector"',1)[1].split("</details>",1)[0]
         self.assertNotIn('class="scoped-reference"',card)
-        for evidence in ("bmc079-threshold-offsets-749.json","bmc079-time-response-750.json","bmc079-gate-divider-751.json","bmc079-stay-candidate-752.json","bmc079-direction-candidate-753.json"):
+        for evidence in ("bmc079-threshold-offsets-749.json","bmc079-time-response-750.json","bmc079-gate-divider-751.json","bmc079-stay-candidate-752.json","bmc079-direction-candidate-753.json","bmc079-visible-connectivity-755.json","bmc079-rail-filters-756.json"):
             self.assertIn(evidence,card)
-        for boundary in ("4 bias-related node refusals","72 equality refusals","None establishes actual diode switching"):
+        for boundary in ("4 bias-related node refusals","72 equality refusals","None establishes actual diode switching","99 terminal incidences","MOTM numbering and native PCB/ground continuity unverified"):
             self.assertIn(boundary,card)
