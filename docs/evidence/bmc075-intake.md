@@ -54,3 +54,14 @@ are explicitly refused as undetermined under the ideal-feedback
 hypothesis. The alternate documented capacitor changes the conditional
 20 kHz response by 2.374 mV. No fitted capacitor, actual A100K taper,
 finite TL074 behavior, or physical equivalence is inferred.
+
+CP738: passive 0.1 µF series/10 kΩ shunt reset pulse after an explicitly
+forced post-diode voltage source. At 192 kHz, three hypothetical pulse
+amplitudes, four finite ramp lengths and 4,096 frames per case,
+actual ngspice agrees with independent exact first-order-hold
+calculation in all 12 cases (worst 0.235 µV). Above-threshold sample
+frame endpoints match the nominal CP736 positive reference
+0.1188119 V; changing 10 kΩ to 100 kΩ introduces 3.484 V error.
+This is an imposed pulse and mathematical threshold sample count,
+not real comparator saturation, diode conduction, pulse timing or
+CD4066 switch behavior.
