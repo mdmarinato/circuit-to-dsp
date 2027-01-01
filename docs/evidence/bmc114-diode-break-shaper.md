@@ -164,3 +164,17 @@ AC comparisons pass the 10^-10 V/V bound. The idealized
 common ground does not qualify actual dual/quad device current,
 ESR, supply coupling or board continuity.
 [Receipt](../../database/source-revision-audits/bmc114-rail-rc-1058.json).
+
+### CP1059 — two distinct TI manufacturer candidates
+
+[TI TL062](https://www.ti.com/lit/ds/symlink/tl062.pdf), SLOS078N,
+and [TI TL072](https://www.ti.com/lit/ds/symlink/tl072.pdf),
+SLOS080W, specify the same eight dual PDIP pin roles. Both have
+separate CP/IP orderables; the source does not name the fitted
+suffix. At the documented ±15 V, 25 °C, zero-output/no-load
+condition, typical per-amplifier current is 200 µA versus 1.4 mA.
+For two amplifiers alone, an ideal 10 Ω series rail drop would
+be 4 mV versus 28 mV (not the whole board current). No
+extrapolation to ±12 V or equivalence of device dynamics is
+made, and the original discrepancy remains unresolved.
+[Receipt](../../database/source-revision-audits/bmc114-dual-candidates-1059.json).
