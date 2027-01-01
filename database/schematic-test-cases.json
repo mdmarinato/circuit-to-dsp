@@ -4750,12 +4750,20 @@
         }
       ],
       "application": "Six-bit parallel CD4050 buffer/R-2R DAC and noninverting calibrated output gain.",
-      "observed": "Source ladder 100 kΩ/200 kΩ, code range 0–63, ideal forced 5 V unamplified LSB 0.078125 V and code 63 = 4.921875 V. Author calibration approximately 1/12 V (0.0834 V). Ground-feedback prose references TL072 pin 7 versus drawn pin 2; pin 7 visible unused output stub. Raster graph/convert HTTP 422, visual review HTTP 200 needs review. Native contacts and actual accuracy unqualified.",
-      "next_gate": "Audit 16-pin buffer and 8-pin op-amp roles, full six-bit ladder and termination, trim position, independent code sweeps including resistor and source output tolerance. Resolve actual logic threshold and measured voltage, ground fill and native contacts.",
+      "observed": "Source ladder 100 kΩ/200 kΩ, code range 0–63, ideal forced 5 V unamplified LSB 0.078125 V and code 63 = 4.921875 V. Author calibration approximately 1/12 V (0.0834 V). Ground-feedback prose references TL072 pin 7 versus drawn pin 2; pin 7 visible unused output stub. Raster graph/convert HTTP 422, visual review HTTP 200 needs review. Native contacts and actual accuracy unqualified. All 384 forced ladder and 1,536 conditioned terminal comparisons pass. Six 1 kΩ trim targets remain infeasible. At imposed ±5% resistor endpoints 1,914/4,096 sets reverse a step. Vult native single outputs miss 18 and 34 codes at 100 nV. Separate split reconstruction requires binary64.",
+      "next_gate": "Resolve TI polarity wording, actual 5 V bypass and regulation, buffer impedance, resistor matching, TL072 swing, contact continuity, skew and measured load response. Single-float and whole-device export remain blocked.",
       "reuse": "Source links/hashes only; no author art or audio redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc077-parallel-dac.md",
-        "database/source-revision-audits/bmc077-intake-1154.json"
+        "database/source-revision-audits/bmc077-calibration-1157.json",
+        "database/source-revision-audits/bmc077-calibration-conditioning-1158.json",
+        "database/source-revision-audits/bmc077-compiled-1174.json",
+        "database/source-revision-audits/bmc077-devices-1162.json",
+        "database/source-revision-audits/bmc077-intake-1154.json",
+        "database/source-revision-audits/bmc077-ladder-codes-1156.json",
+        "database/source-revision-audits/bmc077-split-1176.json",
+        "database/source-revision-audits/bmc077-stress-1171.json",
+        "database/source-revision-audits/bmc077-visible-roles-1155.json"
       ]
     }
   ]

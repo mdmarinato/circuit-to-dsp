@@ -19,3 +19,48 @@ The original 100 kΩ feedback trim and 100 kΩ ground resistor imply a condition
 ## Equivalent numerical representation
 
 The initial 46 numerical refusals are independently investigated by replacing the single high-gain dependent voltage source with a mathematically equivalent transconductance/internal-resistance/buffer representation (same gain 1e9, all original passive components and imposed parameters unchanged). At the unchanged 100 nV comparison limit all 120/120 observations now match; all 46 prior numerical refusals recover and no new failures arise (worst 10.34 nV). This isolates a numerical representation/conditioning effect rather than changing the circuit or tolerance. The original six target trim feasibility refusals remain, and the model is still not a real TL072 or physical DAC. See `database/source-revision-audits/bmc077-calibration-conditioning-1158.json`.
+
+## Device candidates and imposed load tests
+
+Run `python -m scripts.check_bmc077_devices DIRECTORY` with the pinned TI
+[CD4050B](https://www.ti.com/lit/ds/symlink/cd4050b.pdf),
+[TL072](https://www.ti.com/lit/ds/symlink/tl072.pdf) and
+[LM78L](https://www.ti.com/lit/ds/symlink/lm78l.pdf) sheets under their original filenames.
+The [candidate record](../../database/source-revision-audits/bmc077-devices-1162.json)
+preserves the SCHS046L page 4 polarity discrepancy. Table 7-2 and the
+device description agree on noninverting behavior. Only the 5 V pin
+test uses the 1.5/3.5 V bounds. The author warns that inputs above 5 V
+can raise the output despite the description of fixed output levels.
+Leave those inputs unclassified. The drawing shows only 10 nF across
+the regulated rail against the candidate's recommended 100 nF minimum.
+TL072CP output swing at ±15 V cannot qualify the filtered ±12 V circuit.
+
+Run `python -m scripts.check_bmc077_stress` for the [DC results](../../database/source-revision-audits/bmc077-stress-1171.json).
+The 125 Ω and 615.38 Ω stresses use slopes from the rail to a single
+25 °C sink or source test point. Actual output impedance remains unknown.
+Forced 0.4/4.6 V branch demand peaks at 12.80 µA sinking and 14.66 µA
+sourcing. Neither those voltages nor a constant diode drop are guaranteed.
+All 1,536 terminal comparisons meet 100 nV, including the six infeasible
+targets evaluated at the stop. The largest error is 10.34 nV.
+
+| Independent resistor endpoints | Nonmonotone sets of 4,096 | Worst 31 to 32 step | Open output peak error after IN6 trim with both impedance stresses |
+| --- | ---: | ---: | ---: |
+| ±0.1% | 0 | 73.05 mV | 5.03 mV |
+| ±1% | 0 | 27.36 mV | 36.36 mV |
+| ±5% | 1,914 | −175.72 mV | 166.65 mV |
+
+These are imposed endpoints. The BOM does not specify a distribution.
+The [transition check](../../scripts/check_bmc077_transition.py) enumerates
+720 single-toggle orders per direction at the major carry, spanning
+all 64 subwords. Actual skew, glitch amplitude and duration remain open.
+
+## Compiled diagnostics
+
+Run `python -m scripts.check_bmc077_compiled` and `python -m scripts.check_bmc077_split`.
+Settled six-bit words have no sample clock. At 100 nV, both hosts reproduce
+5/64 V steps. For 1/12 V and 0.0834 V, JavaScript passes all codes but
+[native single outputs](../../database/source-revision-audits/bmc077-compiled-1174.json)
+miss 18 and 34 codes respectively. Nearest binary32 alone misses 10 and 13.
+The separate [two-word experiment](../../database/source-revision-audits/bmc077-split-1176.json)
+passes 133 words per target and host only with binary64 reconstruction.
+No single-output waiver, ABI, plugin, calibrated hardware or physical equivalence follows.
