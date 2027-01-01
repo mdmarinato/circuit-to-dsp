@@ -3,12 +3,12 @@
 <title>Circuit2DSP · Source case catalog</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2;overflow-wrap:anywhere}*,*::before,*::after{box-sizing:border-box}body{width:100%;max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5;min-width:0}a{color:#8ed7df;overflow-wrap:anywhere;word-break:break-word}#catalog-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;min-width:0;max-width:100%;align-items:end}#catalog-filter p{grid-column:1/-1;margin:.25rem 0}label{display:flex;flex-direction:column;gap:.35rem;margin:0;min-width:0;max-width:100%}input,select,button{font:inherit;color:inherit;background:#243340;border:1px solid #8ba0ad;border-radius:.3rem;padding:.4rem;width:100%;min-width:0;max-width:100%}[hidden]{display:none!important}main,section,details,summary,nav,ul,li,p,h1,h2,h3{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}nav li{flex:0 1 auto;min-width:0;max-width:100%}code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}@media(max-width:600px){body{padding:.85rem}#catalog-filter{grid-template-columns:minmax(0,1fr)}nav ul{gap:.45rem .85rem}}</style></head><body>
 <a href="circuit-studio.html">Circuit library / Studio</a><h1>Registered source case catalog</h1>
-<p id="catalog-totals"><strong>70 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
+<p id="catalog-totals"><strong>71 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
 <p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>
 <nav aria-label="Case status"><ul>
 <li><a href="#known_profile">Known scoped profile: 8</a></li>
 <li><a href="#observed_review">Observed, review required: 21</a></li>
-<li><a href="#observed_blocked">Observed, blocked: 40</a></li>
+<li><a href="#observed_blocked">Observed, blocked: 41</a></li>
 <li><a href="#planned">Planned: 1</a></li>
 </ul></nav>
 <div id="catalog-filter" hidden role="group" aria-label="Filter registered cases">
@@ -880,7 +880,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (40)</h2>
+<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (41)</h2>
 <details id="case-bmc055-vcf" data-state="observed_blocked" data-source="barton"><summary>BMC055 Sallen-Key VCF</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Filter VCF candidate, not the authored ideal Sallen-Key.</p>
@@ -2634,6 +2634,28 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc054-pot-documents-925.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc054-pot-documents-925.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc054-power-rc-927.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc054-power-rc-927.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc054-taper-corners-926.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc054-taper-corners-926.json</a></li>
+</ul>
+</details>
+<details id="case-bmc053-four-quadrant-multiplier-panner" data-state="observed_blocked" data-source="barton"><summary>BMC053 Four-Quadrant Multiplier and Panner</summary>
+<p><strong>Registered source:</strong> Barton Musical Circuits</p>
+<p><strong>Scope:</strong> Dual controlled VCA paths, panning outputs and balanced four-quadrant difference output.</p>
+<p><strong>Observed evidence:</strong> Rev1 DIP 13700, 4.7 kΩ audio input feeds and 10 Ω shunts; rev2 SMT 13700 BOM with 100 kΩ feeds and 470 Ω shunts. Drawing symbol NJM13700N, actual manufacturer/orderable unknown. Both drawings show eight 0.01 µF bypass symbols vs six BOM. Input AC bypass pads, offset switching jack normalization to 5 V, separate +O/-O/4O; calibration trimmers. Both original image PDFs graph/convert HTTP 422. Actual OTA response, installed parts and PCB unqualified.</p>
+<p><strong>Remaining gate:</strong> Inventory separate revision terminal roles and changed input networks; bound switch/attenuator, CV and output paths, verify exact OTA/candidate regulation and real board pin mapping rather than inventing a complete circuit.</p>
+<p><strong>Reuse:</strong> Original source links/hashes only; no source artwork redistribution or author sound sample fetch.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.bartonmusicalcircuits.com/4qmp/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
+<br><small>SHA-256 <code>38823ad10370dfc055c88fba9022b2294f7e7ead4f743025f6296ebc2adbc1d1</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/4qmp/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original revision 1 2017-08-27 DIP schematic/BOM</a>
+<br><small>SHA-256 <code>456ebed43ffb74211bf8ffa02c0e6f97fa3b166b56ca06dd6e66e9f270b9e5d3</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/4qmp/documentation2.pdf" rel="noopener noreferrer" target="_blank">pdf · Original revision 2 2022-02-26 SMT schematic/BOM, links earlier revision</a>
+<br><small>SHA-256 <code>5498e9e989ef2c20588f74b43efb39aae41dd4d5db4396012a34b6c5baa16807</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc053-four-quadrant-multiplier-panner.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc053-four-quadrant-multiplier-panner.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc053-intake-929.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc053-intake-929.json</a></li>
 </ul>
 </details>
 </section>

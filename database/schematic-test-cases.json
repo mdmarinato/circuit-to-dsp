@@ -3973,6 +3973,40 @@
         "database/source-revision-audits/bmc054-power-rc-927.json",
         "database/source-revision-audits/bmc054-taper-corners-926.json"
       ]
+    },
+    {
+      "id": "bmc053-four-quadrant-multiplier-panner",
+      "source_id": "barton",
+      "title": "BMC053 Four-Quadrant Multiplier and Panner",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/4qmp/index.html",
+          "sha256": "38823ad10370dfc055c88fba9022b2294f7e7ead4f743025f6296ebc2adbc1d1",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4qmp/documentation.pdf",
+          "sha256": "456ebed43ffb74211bf8ffa02c0e6f97fa3b166b56ca06dd6e66e9f270b9e5d3",
+          "selector": "Original revision 1 2017-08-27 DIP schematic/BOM"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4qmp/documentation2.pdf",
+          "sha256": "5498e9e989ef2c20588f74b43efb39aae41dd4d5db4396012a34b6c5baa16807",
+          "selector": "Original revision 2 2022-02-26 SMT schematic/BOM, links earlier revision"
+        }
+      ],
+      "application": "Dual controlled VCA paths, panning outputs and balanced four-quadrant difference output.",
+      "observed": "Rev1 DIP 13700, 4.7 kΩ audio input feeds and 10 Ω shunts; rev2 SMT 13700 BOM with 100 kΩ feeds and 470 Ω shunts. Drawing symbol NJM13700N, actual manufacturer/orderable unknown. Both drawings show eight 0.01 µF bypass symbols vs six BOM. Input AC bypass pads, offset switching jack normalization to 5 V, separate +O/-O/4O; calibration trimmers. Both original image PDFs graph/convert HTTP 422. Actual OTA response, installed parts and PCB unqualified.",
+      "next_gate": "Inventory separate revision terminal roles and changed input networks; bound switch/attenuator, CV and output paths, verify exact OTA/candidate regulation and real board pin mapping rather than inventing a complete circuit.",
+      "reuse": "Original source links/hashes only; no source artwork redistribution or author sound sample fetch.",
+      "repo_evidence": [
+        "docs/evidence/bmc053-four-quadrant-multiplier-panner.md",
+        "database/source-revision-audits/bmc053-intake-929.json"
+      ]
     }
   ]
 }
