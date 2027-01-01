@@ -2,6 +2,7 @@
 from hashlib import sha256
 from itertools import product
 from pathlib import Path
+import argparse
 import json
 import subprocess
 
@@ -80,3 +81,28 @@ def sweep():
         cases.append((deck, dict(zip(("p", "m", "w0", "w1"), values, strict=True))))
     return {**compare(cases), "max_shift_from_other_control_v": max(shifts),
             "amplifier_supply_current_known": False}
+
+
+def headroom():
+    rows = []
+    for rail in (12, 15):
+        unavailable = 0
+        peak = 0.
+        count = 0
+        for p, q1, q2, x in product((0., .5, 1.), (0., .5, 1.), (0., .5, 1.), (-5, 0, 5)):
+            vp, vn, offset, _ = offsets(rail, q1, q2)
+            negative = -100000*p*x/(47000+100000*p*(1-p))-offset
+            for output in (negative, -negative):
+                count += 1
+                peak = max(peak, abs(output))
+                unavailable += not vn <= output <= vp
+        rows.append({"rail_magnitude_v": rail, "signed_demands": count, "peak_abs_v": peak,
+                     "outside_filtered_rails": unavailable, "inside_rails_verified_as_linear": False})
+    return rows
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("pdf", type=Path)
+    print(json.dumps({"source": review(parser.parse_args().pdf), "sweep": sweep(),
+                      "channel_1_demand": headroom(), "physical_qualified": False}, indent=2))
