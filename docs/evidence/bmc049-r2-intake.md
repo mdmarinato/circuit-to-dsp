@@ -118,3 +118,17 @@ documented expansion topology, not fitted board population, current handling,
 actual rail behavior, knob direction, or physical qualification. Earlier
 single-board AC/DC refusals remain intact. Replay:
 `python scripts/check_bmc049_mx_expansion.py --directory /path/to/exact/rev2`.
+
+CP705: original generic ten-cell static Vult route reuses the nominal
+attenuverter function with ten independent electrical fractions and signals
+bounded to ±0.1 V, fixed hypothetical 1 kΩ source resistance and 100 kΩ
+load. Twelve observations are ten cell voltages, loaded single-inversion
+mix voltage and donor MX current. Actual compiled JS and native C++
+compared to the separate CP704 equations over 1,067 input frames
+(12,804 scalar observations per host): worst native voltage 41.92 nV
+and current 0.288 pA, both within unchanged 2 µV/0.1 nA limits.
+Exact basis isolation, cross-board opposite-sign cancellation, centered
+signals, silence, partition and repeat checks pass. The route is an
+original scoped static numerical reference, not a device model, tested
+hardware expansion, DAW or whole original circuit. The 8 CP704 overload
+refusals and earlier single-board refusals remain unchanged.
