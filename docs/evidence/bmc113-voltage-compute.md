@@ -11,3 +11,17 @@ must be tested independently, not silently normalized.
 The raster source is refused for graph and conversion (HTTP 422);
 fitted devices, jack numbers, physical headroom and timing
 are not verified. Source artwork and audio are not redistributed.
+
+### CP1020 — literal six-output and spare roles
+
+The original p2 drawing contains 150 logical terminal incidences:
+24 resistors, eight capacitors, six diode symbols, ten amplifier
+sections including the grounded spare follower, eight three-contact
+jack symbols, six supply pin roles and 14 drawn power connector
+positions. BOM resistor and capacitor quantities agree. The input
+jack symbols show grounded normal and sleeve roles; output normal
+contacts are open in the drawing. HIGH and LOW diode polarities
+are opposite. The package-role groups derive from visible
+section numbers, not actual PCB assignment; numbered physical
+jack pins remain unknown.
+[Receipt](../../database/source-revision-audits/bmc113-visible-connectivity-1020.json).
