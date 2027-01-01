@@ -48,3 +48,35 @@ def contacts(pins):
             raise ValueError("TL074 role differs")
     return {"tips": PADS, "sleeve_pad": "0V", "assembled_wiring_verified": False,
             "fitted_power_connector": None, "visible_pins": pins}
+
+
+def offsets(rail, q1, q2):
+    """Nodal reference for two loaded 100k offset tracks and two 10 ohm feeds."""
+    import numpy as np
+    if rail not in (12, 15) or not all(0 <= q <= 1 for q in (q1, q2)):
+        raise ValueError("Unsupported rails or pot")
+    matrix = np.diag([.1, .1, 1e-5, 1e-5])
+    for i, q in enumerate((q1, q2), 2):
+        for j, ohms in enumerate((147000-100000*q, 47000+100000*q)):
+            matrix[i, i] += 1/ohms
+            matrix[j, j] += 1/ohms
+            matrix[i, j] = matrix[j, i] = -1/ohms
+    return np.linalg.solve(matrix, [rail/10, -rail/10, 0, 0]).tolist()
+
+
+def sweep():
+    cases, shifts = [], []
+    positions = (0, .25, .5, .75, 1)
+    for rail, q1, q2 in product((12, 15), positions, positions):
+        values = offsets(rail, q1, q2)
+        shifts.append(abs(values[2]-offsets(rail, q1, .5)[2]))
+        deck = [f"V@p @rp 0 {rail}", f"V@m @rm 0 -{rail}", "R@p @rp @p 10", "R@m @rm @m 10"]
+        for i, q in enumerate((q1, q2)):
+            deck.extend([f"R@p{i} @p @top{i} 47k", f"R@m{i} @m @bot{i} 47k",
+                         f"R@sum{i} @w{i} 0 100k"])
+            for name, fraction in (("top", 1-q), ("bot", q)):
+                component = "R" if fraction else "V"
+                deck.append(f"{component}@{name}{i} @{name}{i} @w{i} {fraction*100000}")
+        cases.append((deck, dict(zip(("p", "m", "w0", "w1"), values, strict=True))))
+    return {**compare(cases), "max_shift_from_other_control_v": max(shifts),
+            "amplifier_supply_current_known": False}

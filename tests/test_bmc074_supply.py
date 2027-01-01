@@ -12,3 +12,11 @@ class Supply(TestCase):
             s.contacts({**pins, "8": pins["14"]})
         with self.assertRaises(ValueError):
             s.review(s.AUDIT)
+
+    def test_rail_coupling(self):
+        r = s.sweep()
+        self.assertEqual(r["compared"], 200)
+        self.assertGreater(r["max_shift_from_other_control_v"], 1e-5)
+        self.assertAlmostEqual(s.offsets(15, 0, 1)[2], -s.offsets(15, 0, 1)[3])
+        with self.assertRaises(ValueError):
+            s.offsets(15, 1.1, 0)
