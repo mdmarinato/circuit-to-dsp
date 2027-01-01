@@ -150,3 +150,14 @@ The remaining 45 are refused rather than extrapolated.
 This does not qualify the actual BJT bias states, reverse
 current or diode capacitance.
 [Receipt](../../database/source-revision-audits/bmc115-diode-columns-1074.json).
+
+### CP1075 — source rail filter values
+
+The BMC115 source shows a 10 Ω series resistor, 10 µF bulk
+capacitor and one 10 nF bypass per rail. All 108 independent
+complex AC comparisons under two imposed rail magnitudes,
+three load conditions and independent rail ripple pass.
+No parent bypass variant is substituted. Device load current,
+ESR, common-ground coupling and PCB continuity remain
+unqualified.
+[Receipt](../../database/source-revision-audits/bmc115-rail-rc-1075.json).
