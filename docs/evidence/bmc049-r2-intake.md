@@ -40,3 +40,14 @@ numerical misses (up to 200.004 µV). The extra unseen inversion
 described in legacy prose is detected by a 1.980 V output difference.
 No saturation model, physical polarity, panel direction or MX expansion
 is certified.
+
+CP692: actual independent ngspice sweeps use exact previously pinned
+manufacturer TL074/TL072 family models (local, not redistributed),
+translated for the mixed-device visible five-cell topology. Four
+electrical fraction sets, both ±12/±15 V ideal rail magnitudes, two
+loads, six independent excitation vectors, hypothetical 1k source
+resistance and seven frequencies. At 0.1 dB / 2° and 1 mV/V null
+limits, 468/672 complete cases pass; 4,248/4,704 individual observations
+pass and 2,968/2,968 null observations pass. The 204 complete-case
+refusals are at 20, 40 and 60 kHz (68 each). No fitted-grade, actual
+supply-network or full-module claim follows.
