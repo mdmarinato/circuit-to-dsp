@@ -25,3 +25,7 @@ class BMC113IntakeTests(TestCase):
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc113-voltage-compute"',1)[1].split("</details>",1)[0]
         self.assertIn("ABS_DIF",card);self.assertIn("200 kΩ",card);self.assertIn("HTTP 422",card)
         self.assertNotIn('class="scoped-reference"',card)
+        for phrase in ("150 visible","half-magnitude","12 reverse-current","24/24","48 source-loading"):
+            self.assertIn(phrase,card)
+        for cp in range(1019,1028):
+            self.assertTrue(any(s.endswith(f"-{cp}.json")for s in r["repo_evidence"]))

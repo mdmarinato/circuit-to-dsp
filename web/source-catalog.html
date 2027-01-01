@@ -2897,8 +2897,8 @@
 <details id="case-bmc113-voltage-compute" data-state="observed_blocked" data-source="barton"><summary>BMC113 Voltage Compute</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Two CV inputs with six simultaneous arithmetic and selector outputs.</p>
-<p><strong>Observed evidence:</strong> LOW/HIGH/+SUM/-SUM/A-B/ABS_DIF, six 1N4148 and two TL074 plus one TL072. The absolute-output mixer has a drawn 200 kΩ direct feed and 100 kΩ rectifier feed and feedback; independent literal gain check required rather than assuming unity from prose. Original raster graph/convert HTTP 422. Physical jack normals/pins, fitted devices, headroom and diode transitions remain unqualified.</p>
-<p><strong>Remaining gate:</strong> Audit all visible roles and independently verify the arithmetic and max/min routes including output loading, ties and finite gain; retain any source discrepancies.</p>
+<p><strong>Observed evidence:</strong> 150 visible terminal incidences across six output paths and spare amplifier. 50/50 finite arithmetic cases with 8 necessary rail refusals. ABS_DIF drawn 200 kΩ direct feed; literal ideal half-magnitude vs prose unity confirmed in 36/36 isolated and 36/36 joined cases, six exact transitions refused. HIGH/LOW 72/72 numerical, 12 reverse-current branch refusals and 12 tie refusals; independent both-open passive 12/12 and load-boundary brackets 24/24 with 12 below-boundary refusals. 48 source-loading/ground normal comparisons pass. Original graph/convert HTTP 422; actual numbered jack contacts, fitted amplifier/diodes, overload and physical behavior not qualified.</p>
+<p><strong>Remaining gate:</strong> Resolve literal ABS_DIF gain against actual PCB and measurements. Measure both selector raw amplifier outputs and output loads, ties and saturation recovery. Qualify actual devices and native graph before full export.</p>
 <p><strong>Reuse:</strong> Original links and hashes only; no source art or author audio redistributed.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://www.bartonmusicalcircuits.com/4hp/voltcompute/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
@@ -2911,6 +2911,14 @@
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc113-voltage-compute.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc113-voltage-compute.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc113-intake-1019.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc113-intake-1019.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc113-abs-difference-1022.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc113-abs-difference-1022.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc113-arithmetic-dc-1021.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc113-arithmetic-dc-1021.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc113-input-loading-1026.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc113-input-loading-1026.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc113-joined-arithmetic-1027.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc113-joined-arithmetic-1027.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc113-selector-load-boundary-1025.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc113-selector-load-boundary-1025.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc113-selector-open-1024.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc113-selector-open-1024.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc113-selector-states-1023.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc113-selector-states-1023.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc113-visible-connectivity-1020.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc113-visible-connectivity-1020.json</a></li>
 </ul>
 </details>
 </section>
