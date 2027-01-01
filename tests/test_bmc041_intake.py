@@ -32,3 +32,5 @@ class BMC041IntakeTests(TestCase):
         self.assertIn("PCB marked linear",card)
         self.assertIn("actual fitted taper unknown",card)
         self.assertNotIn('class="scoped-reference"',card)
+        for token in ("22 necessary rail refusals","57/58 eligible pass","114.3 nV numeric refusal","bmc041-four-outputs-786.json","bmc041-precision-recheck-787.json"):
+            self.assertIn(token,card)

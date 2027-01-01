@@ -38,5 +38,5 @@ class BMC086IntakeTests(TestCase):
         for text in ("single CVIN wirepad","no entry coupling capacitor","BOM note says untested","all50 prior bias refusals retained","Actual loop stability","161 logical terminal incidences","22 repeated-root refusals retained","192,000 per host"):
             self.assertIn(text,card)
         self.assertNotIn('class="scoped-reference"',card)
-        for evidence in ("bmc086-input-sum-773.json","bmc086-cutoff-control-774.json","bmc086-diode-columns-775.json","bmc086-linearized-stages-776.json","bmc086-linearized-stages-776.json.gz","bmc086-closed-linear-loop-777.json","bmc086-closed-linear-loop-777.json.gz","bmc086-visible-connectivity-779.json","bmc086-linear-loop-poles-780.json","bmc086-linear-loop-transient-781.json","ideal-hp-loop-runtime-782.json","ideal-hp-loop-holdout-783.json"):
+        for evidence in ("bmc086-input-sum-773.json","bmc086-cutoff-control-774.json","bmc086-diode-columns-775.json","bmc086-linearized-stages-776.json","bmc086-linearized-stages-776.json.gz","bmc086-closed-linear-loop-777.json","bmc086-closed-linear-loop-777.json.gz","bmc086-visible-connectivity-779.json","bmc086-linear-loop-poles-780.json","bmc086-linear-loop-transient-781.json","ideal-hp-loop-runtime-782.json","ideal-hp-loop-holdout-783.json","ideal-hp-loop-coefficients-789.json"):
             self.assertIn(evidence,card)
