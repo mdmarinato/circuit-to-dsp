@@ -21,3 +21,20 @@ author describes PJ-323M jacks and explicitly states
 that the traced board image omits ground connections.
 No physical jack pin, package identity, diode dynamics,
 installed capacitance or whole-circuit DSP is qualified.
+
+## Visible four-channel inventory (CP971)
+
+[Receipt](../../database/source-revision-audits/bmc082-visible-connectivity-971.json)
+and [replay](../../scripts/check_bmc082_visible_connectivity.py)
+record 158 visible logical incidences, all four channel
+paths, eight diode symbol roles, eight opamp sections,
+four supply contacts and eight jack symbols. All 26
+fixed resistor and 14 capacitor counts match the BOM,
+but the four bypass values disagree. Positive ends of
+the drawn input and output coupling capacitors are
+retained toward each rectifier stage; no actual DC
+bias or installed capacitor direction is assumed.
+The three input normals are separate from the five
+explicitly unconnected normals. Repeated opamp section
+numbers and jack symbol functions do not prove physical
+package assignment or numbered jack pin mappings.
