@@ -37,3 +37,17 @@ returns HTTP 200 with `needs_review`. The recorded case is not
 a complete native netlist, playable hardware clone, or
 physical measurement. The RF/analog source limits and optional
 construction alternatives remain separate.
+
+CP773: actual isolated entry sum using the original direct 470 kΩ
+input resistor, 470 kΩ forced resonance return, 100 kΩ/100 pF
+parallel feedback and loaded C100K divider connected to an
+independently imposed **pre-series-resistor** output. Four
+normalized input/return drives, four electrical fractions, three
+source impedances and eight frequencies give 384/384 ideal finite-
+gain ngspice AC comparisons. Twelve separate DC conditions match,
+including a +1 V direct entry yielding −0.21276595 V at the first
+amplifier. This supports the visible DC entry connectivity, not
+a claim of DC transmission through the downstream series caps.
+Omitting the feedback capacitor changes the response by
+0.1665 V/V at 20 kHz. Actual C-pot taper, TL074 physical behavior
+and the real closed resonance loop remain unresolved.
