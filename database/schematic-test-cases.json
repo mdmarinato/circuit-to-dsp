@@ -4690,6 +4690,34 @@
         "database/source-revision-audits/bmc071-saw-holdout-1139.json",
         "database/source-revision-audits/bmc071-board-population-1140.json"
       ]
+    },
+    {
+      "id": "bmc072-four-input-logic",
+      "source_id": "barton",
+      "title": "BMC072 4In-3Out Logic Gates",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/4i3o/index.html",
+          "sha256": "b350e6745cc6b969dd706b469c0958b1eb6e2e470c18e31f12cd118fd4a0220b",
+          "selector": "Original author BMC72 project page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/4i3o/documentation.pdf",
+          "sha256": "64cb38e9c2fde23f7fe3dd2eafe3b1e30681cd62f2460a4553377388295dee9d",
+          "selector": "Original five-page PDF; p2 truth tables, p3 schematic, p4 BOM, p5 board"
+        }
+      ],
+      "application": "Four LM339-conditioned inputs and three gate outputs, six alternative CD4000 populations.",
+      "observed": "Original AND/OR/XOR/NAND/NOR/XNOR alternatives. Prose 0.12 V threshold versus drawn +5 V 100 kΩ/1 kΩ reference 0.04950495 V; external diode/divider conditioning prevents direct equivalence. Four LM339 sections drawn in use; unused logic gate grounded versus prose unused comparator. Drawn 0.01 µF versus BOM 0.1 µF. Raster graph/convert HTTP 422; visual review HTTP 200 needs review. No native topology or actual parts qualified.",
+      "next_gate": "Validate all six author truth tables and source pin roles, conditional input threshold/logic loading, candidate device pinout compatibility and supply/ceramic discrepancies. Do not infer installed population.",
+      "reuse": "Source links/hashes only; no author art or audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc072-four-input-logic.md",
+        "database/source-revision-audits/bmc072-intake-1141.json"
+      ]
     }
   ]
 }

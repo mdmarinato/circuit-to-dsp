@@ -1,0 +1,5 @@
+# BMC072 4In-3Out Logic Gates — source boundary
+
+The original author BMC72 page and five-page BMC072 PDF are pinned. The source lists six alternative CD4000 logic populations (AND, OR, XOR, NAND, NOR and XNOR), not six concurrently installed devices. Two two-input gates feed a third master gate. The threshold prose is 0.12 V, but the drawn 100 kΩ/1 kΩ reference is connected to +5 V, giving an ideal 5/101 V = 0.04950495 V before actual loading. The external jack is further conditioned by a diode and 100 kΩ/100 kΩ divider; these statements are not assumed to describe the same physical switching level. The drawing has all four LM339 comparator sections used and the unused logic gate grounded, unlike the prose referring to an unused comparator. The drawn ceramic label 0.01 µF and BOM 0.1 µF remain separate.
+
+Raster graph/convert requests return HTTP 422 and page-3 visual review HTTP 200 needs review. Neither installed alternative gate pinout nor analog/physical operation is certified. See `database/source-revision-audits/bmc072-intake-1141.json`.
