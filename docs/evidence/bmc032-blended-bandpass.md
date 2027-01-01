@@ -50,3 +50,20 @@ magnitude; inversion cancels at equal midpoint. Forcing 200 kΩ
 instead of the drawn 220 kΩ yields 90.9 mV mutation error. The
 actual switch, mechanical taper, filter response and physical
 behavior remain unqualified.
+
+## Conditional two-integrator core (CP862)
+
+[Receipt](../../database/source-revision-audits/bmc032-core-ac-862.json)
+and [replay](../../scripts/check_bmc032_core_ac.py) use the visible
+10 kΩ differential connections, resonance path, two original
+470 Ω plus ganged resistance integrator inputs and 20 nF feedback
+capacitors. For the conditional virtual-ground model with equal
+electrical gang positions, let `k = 1/(R C)` and `alpha,beta`
+be the independently derived input and bandpass feedback factors.
+The bandpass transfer is `-alpha*k*s/(s²+beta*k*s+k²)`; lowpass
+is `-k/s` times bandpass. Twenty control pairs and nine
+frequencies give 180/180 ngspice comparisons at 10 µV/V against
+this ideal formula (maximum 0.319 µV/V). The modeled poles have
+negative real part; this is not actual amplifier loop stability or
+ganged control tracking. Driving the lowpass integrator from
+the wrong node yields 0.163 V/V error.
