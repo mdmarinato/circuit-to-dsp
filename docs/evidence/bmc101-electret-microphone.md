@@ -1,0 +1,128 @@
+# BMC101 Electret Microphone
+
+- [Author project](https://www.bartonmusicalcircuits.com/microphone/index.html).
+- [Original PDF](https://www.bartonmusicalcircuits.com/microphone/documentation.pdf),
+  dated 2023-03-20, drawing on page 2, BOM on pages 3–4 and board images on page 4.
+- [Receipt](../../database/source-revision-audits/bmc101-intake-889.json) and [replay](../../scripts/check_bmc101_intake.py).
+
+The visible circuit biases an electret capsule through 33 kΩ, applies
+a noninverting variable first gain and an inverting second gain with
+back-to-back zeners, and provides audio, envelope and gate outputs.
+The author links a [candidate microphone capsule](https://www.taydaelectronics.com/microphones/condenser-microphone-1-5k-ohm-1-5v.html).
+The schematic contains two fixed 100 kΩ resistors absent from the BOM
+and two fixed 10 kΩ resistors where the BOM lists one. The author
+describes an approximate 5 V capsule supply from the 33 kΩ/100 kΩ
+divider and a second stage gain of approximately −5; the actual loaded
+bias and the literal 47 kΩ/10 kΩ ratio need distinct verification.
+The BOM permits 1N4732, 1N4733 or similar zeners, so the fitted type
+is not established. Offboard jack tip and sleeve roles are described,
+but numbered physical contacts and trace continuity are not qualified.
+Original graph and conversion refuse the image PDF (HTTP 422).
+The source artwork and author sound samples are not redistributed;
+no samples were fetched. No full DSP, electroacoustic capsule model
+or physical fidelity is claimed.
+
+## Literal visible contact review (CP890)
+
+[Receipt](../../database/source-revision-audits/bmc101-visible-connectivity-890.json)
+and [replay](../../scripts/check_bmc101_visible_connectivity.py) retain
+103 logical terminal incidences: 16 resistors, nine capacitors, three
+potentiometers, five diode/LED symbols, two capsule terminals, 14
+numbered TL074 contacts, 10 Eurorack contacts, four alternate power
+connector contacts and four wirepads. Gain contact 3 is explicitly
+unconnected in the drawing; release contacts 1 and 2 are tied.
+The visible zeners have their anodes joined; actual zener type and
+capsule terminal behavior are not determined. The actual board
+remap, offboard numbered jack contacts, and continuity are unqualified.
+
+## Conditional loaded capsule bias (CP891)
+
+[Receipt](../../database/source-revision-audits/bmc101-bias-891.json)
+and [replay](../../scripts/check_bmc101_bias.py) impose a nonnegative
+capsule current sink, not an electret model, at two forced local
+rail voltages and eleven current settings. Seventeen eligible DC
+cases pass against ngspice within 100 nV; five are refused because
+the ideal capsule terminal would be negative. Unloaded divider
+voltages are 9.0226 V and 11.2782 V at 12 V and 15 V respectively.
+In this ideal boundary an exactly 5 V bias node would require a
+negative capsule terminal; the author's approximate voltage is not
+a calibrated model. Actual capsule current, acoustic response,
+local supply voltage and fitted resistor population remain unknown.
+
+## Conditional first gain and input coupling (CP892)
+
+[Receipt](../../database/source-revision-audits/bmc101-gain-ac-892.json)
+and [replay](../../scripts/check_bmc101_gain_ac.py) impose a source
+at the microphone terminal with three source impedances, five
+electrical gain-resistance fractions and nine AC frequencies.
+94 of 135 finite ideal comparisons pass the 100 nV/V limit;
+41 numeric refusals remain, maximum 258.2 nV/V. Maximum ideal
+closed-loop gain is 455.545 V/V; this is not a large-signal
+opamp result. Omitting the drawn 100 kΩ input return is rejected
+rather than permitting an unconstrained DC input, despite its
+absence in the BOM. No physical taper or capsule impedance is
+inferred from the imposed fractions/impedances.
+
+## Conditional second gain (CP893)
+
+[Receipt](../../database/source-revision-audits/bmc101-second-ac-893.json)
+and [replay](../../scripts/check_bmc101_second_ac.py) preserve the
+0.1 µF coupling capacitor, 10 kΩ input, 47 kΩ feedback and 1 kΩ
+audio output resistor. With the zener and envelope diode branches
+explicitly imposed open, three source impedances, three output loads
+and nine frequencies yield 81/81 finite ideal responses against
+ngspice at 100 nV/V. The literal unloaded resistor ratio is −4.7,
+not an exact −5. The open condition is not a qualification of
+actual diode conduction, clipping, or TL074 response.
+
+## Conditional envelope release (CP894)
+
+[Receipt](../../database/source-revision-audits/bmc101-envelope-release-894.json)
+and [replay](../../scripts/check_bmc101_envelope_release.py) initialize
+the 4.7 µF envelope capacitor with the input diode imposed open.
+Five electrical release-resistance fractions, three initialized
+voltages and two output loads give 30/30 ngspice transient
+comparisons (4,096 frames each, 20 µV limit). Ideal decay constants
+span 4.7 ms to 4.7047 s; the wrong 100 Ω rather than 1 kΩ minimum
+resistor changes the diagnostic by 0.697 V. This is not a diode
+tracking, actual tapered pot, tantalum leakage, or hardware result.
+
+## Conditional gate threshold (CP895)
+
+[Receipt](../../database/source-revision-audits/bmc101-gate-threshold-895.json)
+and [replay](../../scripts/check_bmc101_gate_threshold.py) retain
+the 1 MΩ feed and 100 kΩ threshold track, with two forced local
+rails, six electrical fractions and three explicitly imposed wiper
+load states. All 36 DC comparisons pass 100 nV against ngspice.
+The unloaded maximum threshold is one eleventh of the local rail;
+actual comparator input loading, offset, transition behavior,
+pot tolerance and physical gate thresholds remain unqualified.
+
+## Conditional gate divider and indicator (CP896)
+
+[Receipt](../../database/source-revision-audits/bmc101-gate-output-896.json)
+and [replay](../../scripts/check_bmc101_gate_output.py) impose
+comparator output voltage, gate and LED diode states, and output
+loads. The visible 2.7 kΩ/2.2 kΩ gate divider and 10 kΩ LED current
+resistor agree for 36/36 DC cases (100 nV or 100 nA absolute guard).
+Six cases exceed a nominal 5 V gate output under the imposed
+comparator output and drop assumptions; these are not assertions
+about actual gate voltage. Physical TL074 output swing, diode
+conduction, LED current and comparator switching remain unknown.
+
+## Candidate zener test-current domain (CP897)
+
+[Receipt](../../database/source-revision-audits/bmc101-zener-domain-897.json)
+and [replay](../../scripts/check_bmc101_zener_domain.py) pin a
+[Vishay candidate-family data sheet](https://www.vishay.com/docs/85816/1n4728a.pdf).
+Its suffixed 1N4732A and 1N4733A nominal 4.7 V and 5.1 V values
+are specified at 53 mA and 49 mA respectively. The original BOM
+does not identify a fitted manufacturer or suffix.
+With the post-coupling input explicitly bounded at ±15 V and
+an imposed virtual summing node, the 10 kΩ input provides at
+most 1.5 mA (10/10 independent ngspice current checks).
+In the intended opposite-sign feedback state the parallel
+feedback resistor consumes some of that budget. Neither
+typical nominal test point establishes the actual low-current
+reverse/forward pair voltage. No physical clipping voltage,
+opamp swing, capacitor transient, or fitted diode is inferred.
