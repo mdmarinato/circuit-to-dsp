@@ -3,7 +3,7 @@
   'use strict';
   const maxFrames=65536,maxBytes=8*1024*1024,maxVolts=.1,rate=48000;
   function header(channels){
-    if(![2,4,6].includes(channels))throw Error('Unsupported fixed channel count.');
+    if(![1,2,4,6].includes(channels))throw Error('Unsupported fixed channel count.');
     return Array.from({length:channels},(_,i)=>'in'+(i+1)).join(',');
   }
   function parse(text,channels,confirmedRate){

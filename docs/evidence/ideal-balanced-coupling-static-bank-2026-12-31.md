@@ -19,3 +19,12 @@ for 2,048 frames each, with exact repeated and partitioned output. Accessor,
 sparse, out-of-range, nonnumeric and incomplete inputs fail before state
 construction. This is a bounded generic calculation, not a circuit or driver
 qualification.
+
+CP682 adds a strict one-column `in1` ASCII CSV adapter and original 19,200-frame
+engineering example (31, 1,103 and 17,011 Hz; tapered probe followed by zero
+input). Every fixed load returns separate signed `positive_V,negative_V`
+columns, with equal peak and RMS magnitudes. The CSV rejects unspecified
+load/rate and nonzero initial input, and never labels a settling output tail as
+zero. Shared CSV parser now explicitly supports one channel while preserving
+2/4/6-channel tests and pinned HTTP assets at both paths. No audio file,
+hardware source, streaming, or input-device permission is used.

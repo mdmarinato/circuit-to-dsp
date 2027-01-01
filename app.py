@@ -183,7 +183,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
             "/scoped-attenuverter-sources.zip": ("0f06435386b2880e1865f6bfdbf314234209fac83fa25893edef4beabd3346f4", "application/zip", "scoped-attenuverter-sources.zip"),
             "/scoped-attenuverter-kernels.js": ("312445ca08392f1402db133e0db6a6947b7c4b0a795aa895f709597e0fb87768", "text/javascript; charset=utf-8", None),
             "/scoped-attenuverter-runtime.js": ("53e57b261749de8b583b49a3fb8624e11f337074ce07776ffcf06de32137da51", "text/javascript; charset=utf-8", None),
-            "/scoped-signal-csv.js": ("a480e1e4337c61ece6238ec5e5628adbb8b27a908b06412b5039cedc24bc3f1c", "text/javascript; charset=utf-8", None),
+            "/scoped-signal-csv.js": ("390ebc58783da0302f1e550cbf7f277c7b0451d7ab8f707b5604dd1f84582c26", "text/javascript; charset=utf-8", None),
             "/scoped-attenuverter-runtime-evidence.js": ("c5e379029db00ce9792dc7d6e4c104a979b309e4f3da4fbd22cee5b9f6c379ba", "text/javascript; charset=utf-8", None),
         }
         if asset in scoped_assets:

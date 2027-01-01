@@ -50,3 +50,8 @@ console.log(JSON.stringify(bank.map(x=>[x.loadOhm,x.sourceSha256])));
     def test_bounded_actual_static_runtime(self):
         subprocess.run(["node", "--test", "tests/test_ideal_balanced_coupling_runtime.cjs"],
                        cwd=ROOT, check=True, capture_output=True, timeout=30)
+
+    def test_bounded_csv_adapter(self):
+        subprocess.run(["node", "--test", "tests/test_ideal_balanced_coupling_csv.cjs",
+                        "tests/test_scoped_signal_csv.cjs", "tests/test_ideal_loaded_blend_csv.cjs"],
+                       cwd=ROOT, check=True, capture_output=True, timeout=30)
