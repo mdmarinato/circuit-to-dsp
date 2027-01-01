@@ -1,0 +1,15 @@
+from pathlib import Path
+from unittest import TestCase
+from scripts import check_bmc077_devices as d
+
+
+class Devices(TestCase):
+    def test_pin_direction_and_missing_contacts(self):
+        pins = d.buffer_pins()["pins_1_to_16"]
+        self.assertEqual([pins[i-1] for i in (1, 8, 14, 15)], ["v5", "gnd", "bit6_in", "bit6_out"])
+        self.assertEqual([i for i, p in enumerate(pins, 1) if "NC" in p], [13, 16])
+        for altered in ({2: "bit1_in", 3: "bit1_out"}, {13: "gnd"}, {1: "vp"}):
+            with self.assertRaises(ValueError):
+                d.buffer_pins({**d.BUF, **altered})
+        with self.assertRaises(ValueError):
+            d.review_buffer(Path("missing"))
