@@ -32,3 +32,21 @@ section. Unnumbered connector, switch and jack contacts are kept
 unknown rather than invented. Replacing the drawn 220 kΩ feedback
 with 200 kΩ or swapping inversion drawing contacts is explicitly
 rejected.
+
+## Conditional loaded blend and inversion (CP861)
+
+[Receipt](../../database/source-revision-audits/bmc032-blend-dc-861.json)
+and [replay](../../scripts/check_bmc032_blend_dc.py) force independent
+dry and filter-output ports while retaining the shown inversion
+stage, the grounded A100K wiper, both 100 kΩ source and summing
+resistors, 220 kΩ feedback and output series/load. Two inversion
+states, five electrical fractions, four drive combinations and
+two loads yield 80/80 comparisons within 100 nV (maximum 5.83 nV).
+The unloaded ideal summing-stage endpoint gain magnitude is
+2.2/3, because the full pot segment is in parallel with the 100 kΩ
+summing input; the author describes approximate half attenuation
+and gain two. Equal same-sign inputs at midpoint produce 1.1
+magnitude; inversion cancels at equal midpoint. Forcing 200 kΩ
+instead of the drawn 220 kΩ yields 90.9 mV mutation error. The
+actual switch, mechanical taper, filter response and physical
+behavior remain unqualified.
