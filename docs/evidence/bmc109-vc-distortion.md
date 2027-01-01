@@ -12,3 +12,18 @@ optional modifications are distinct. The original mixed image PDF
 requires review; graph/convert reject with HTTP 422. The actual
 transistor/LED identity, trim settings and physical transfer are
 not qualified. Author audio and artwork are not redistributed.
+
+### CP1004 — literal dual signal and supply roles
+
+The p2 drawing contains 173 logical terminal incidences: 36 resistors,
+10 capacitors, four NPN symbols, four LED symbols, six potentiometer
+tracks, six amplifier sections, four supply roles, seven wirepads,
+and 14 connector positions. Resistor and capacitor populations agree
+with the BOM; the four 2N3904 symbols do not have a BOM entry.
+Both collector capacitors have positive sides toward the collectors,
+followed by the differential stages. The opposing LEDs and output
+feedback are distinct per channel. The balance trimpot end roles
+are recorded from the drawing without numbering physical contacts.
+Transistor package pins, fitted LED orderables, board continuity
+and jack contacts are not verified.
+[Receipt](../../database/source-revision-audits/bmc109-visible-connectivity-1004.json).
