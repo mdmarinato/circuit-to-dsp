@@ -133,3 +133,15 @@ comparator decision depends on the actual passive input
 margin rather than an assumed external voltage crossing.
 No TL062 output level or propagation/CMOS timing is inferred.
 [Receipt](../../database/source-revision-audits/bmc112-clock-threshold-1041.json).
+
+### CP1042 — passive fine-feed capacitor response
+
+The original fine feed's 10 kΩ and 10 nF are exercised
+with a forced regulator-voltage pulse and the two explicitly
+imposed equivalent track/load resistances (12.5 kΩ and
+8.333 kΩ). The expected time constants are 55.56 µs
+and 45.45 µs. Independent exact PWL propagation agrees
+in all eight 2048-sample comparisons (192 kHz, worst
+1.424 µV against 20 µV). No actual 78L05 transient,
+mechanical range switch or mux timing was inferred.
+[Receipt](../../database/source-revision-audits/bmc112-range-rc-1042.json).
