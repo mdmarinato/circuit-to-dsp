@@ -89,3 +89,22 @@ terminal to its negative terminal (minimum
 source-polarity assumption needs actual DC bias
 and installed component evidence; no assertion
 about the real capacitor or hardware safety is made.
+
+## Conditional four-channel cascade with all normal states (CP975)
+
+[Receipt](../../database/source-revision-audits/bmc082-ideal-cascade-975.json)
+and [replay](../../scripts/check_bmc082_ideal_cascade.py)
+retain the four independent 10 µF input/output
+couplings, two virtual input loads (100 kΩ and
+200 kΩ), imposed ideal −1.65 absolute core transfer,
+four output series resistors and distinct loads.
+All eight possible normal-contact masks are imposed,
+with independent synthetic inputs on disconnected
+channels. An independent eight-state RK4 integration
+and direct SPICE behavioral fixtures agree for 8/8
+cases of 2,048 frames, four outputs each, maximum
+12.22 nV at 20 µV limit. The next stage loads the
+preceding output when normalled; it is not an
+unloaded chain. This is a conditional ideal cascade,
+not a model of actual diode transitions, physical
+jack contacts, component bias or complete hardware.
