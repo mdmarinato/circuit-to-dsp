@@ -167,3 +167,16 @@ near-clamp profiles exhibit state growth above 10^15 counts in this
 finite probe. This result is intentionally not a stability
 qualification, not a measurement of an analog filter, and not a
 full reverb-chain test.
+
+## Original C SVF host (CP831)
+
+[Receipt](../../database/source-revision-audits/super-room-source-svf-831.json)
+and [replay](../../scripts/check_super_room_source_svf.py) compile the
+original C filter and interpolation files unchanged, using a limited
+host header with the authored 32 kHz constant and floating-point
+contraction disabled. All 27 initializations and 1,728 eight-field
+frames match the independent source recurrence exactly. Only 1,132
+frames match the separately validated archived fused recurrence
+(CP830); the two numerical paths remain distinct. The finite forced
+growth probes do not qualify either path for stability, full module
+behavior or physical fidelity.
