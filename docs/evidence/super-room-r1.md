@@ -32,3 +32,16 @@ including plate_REV1.GKO; this difference is retained
 and actual manufacturing batch identity is not inferred.
 Three renamed, duplicated and out-of-outline controls
 are detected. This is not a PCB pin/net match.
+
+CP820: exact archived ROOM_2024.elf and its debug
+counterpart are duplicate byte-for-byte (1,374,328 bytes).
+The 19,184-byte load payload differs from the separate
+19,548-byte Reverb.bin with 17,130 differing overlapping
+positions. The fitted binary is unknown. A bounded
+original listing comparison verifies 194 original
+instruction/literal rows in shared_modulated_allpass
+and sandbox_tick. Mutation of an original opcode is
+detected. The selected functions are in a section named
+.ccmram but the archived virtual addresses here are in
+flash; do not infer a measured RAM execution cadence
+or hardware timing. No MCU execution yet.
