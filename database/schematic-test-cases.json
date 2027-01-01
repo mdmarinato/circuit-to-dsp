@@ -4435,12 +4435,22 @@
         }
       ],
       "application": "Five diode-clipped voltage bands with shared adjustable break voltage, CV and five parallel attenuverters.",
-      "observed": "Original schematic and BOM specify ten clipping diodes (1N60P or compatible), two 5.1 V zeners (1N4733 or compatible) and ten op-amp sections. Separate 12 V 200 kΩ and 15 V 270 kΩ break feed variants. Raster graph/convert HTTP 422. Exact installed diode, op amp, taper, numbered physical contacts and measured behavior unavailable.",
-      "next_gate": "Audit the visible five band routes, shared threshold ladder and common mixer buses; test conditional source-literal passive and ideal op amp blocks before independently qualifying nonlinear diodes.",
+      "observed": "Original schematic and BOM reconcile 28 resistors, eight pots, twelve capacitors, ten clip diodes and ten op-amp sections; page-5 artwork dual label TL062P differs from BOM TL072. Four offboard wirepad roles match source wiring. Separate 12 V 200 kΩ and 15 V 270 kΩ break feed variants. Raster graph/convert HTTP 422. Conditional break control 72/72, mixer 38/40 ideal and 40/40 finite-gain, loaded generic ladder 44/44 with 40 unordered cases, joined DC 60/60 and transient 8/8. Original numeric and overload/ordering/±5.1 V boundary refusals remain. Exact 1N60P/1N4733, installed dual amplifier, taper, native pin and board continuity, and measured behavior unavailable.",
+      "next_gate": "Resolve original dual-part and physical-contact evidence; inspect measured or independently verified fitted diode and op-amp behavior, actual supply and input impedance, and source-native PCB. Conditional generic laws do not certify 1:1.",
       "reuse": "Source links/hashes only; no author art or audio redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc114-diode-break-shaper.md",
-        "database/source-revision-audits/bmc114-intake-1045.json"
+        "database/source-revision-audits/bmc114-intake-1045.json",
+        "database/source-revision-audits/bmc114-visible-roles-1046.json",
+        "database/source-revision-audits/bmc114-break-control-1047.json",
+        "database/source-revision-audits/bmc114-mixer-dc-1048.json",
+        "database/source-revision-audits/bmc114-mixer-finite-1049.json",
+        "database/source-revision-audits/bmc114-loaded-ladder-1050.json",
+        "database/source-revision-audits/bmc114-ladder-transient-1051.json",
+        "database/source-revision-audits/bmc114-zener-feedback-1052.json",
+        "database/source-revision-audits/bmc114-joined-dc-1053.json",
+        "database/source-revision-audits/bmc114-joined-transient-1054.json",
+        "database/source-revision-audits/bmc114-board-roles-1055.json"
       ]
     }
   ]

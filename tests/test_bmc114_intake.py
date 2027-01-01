@@ -27,3 +27,11 @@ class BMC114IntakeTests(TestCase):
         self.assertIn("HTTP 422",card)
         self.assertIn("270 kΩ",card)
         self.assertNotIn('class="scoped-reference"',card)
+        self.assertIn("TL062P",card)
+        self.assertIn("TL072",card)
+        self.assertIn("38/40",card)
+        self.assertIn("40 unordered cases",card)
+        self.assertIn("60/60",card)
+        self.assertEqual(len(r["repo_evidence"]),12)
+        for path in r["repo_evidence"]:
+            self.assertTrue((ROOT/path).is_file(),path)
