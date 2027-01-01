@@ -157,3 +157,17 @@ capacitors remain; neither transistor charge storage nor real
 TL074 bandwidth is modeled. The comparison is a small-signal
 diagnostic, not a physical distortion transfer or dynamic model.
 [Receipt](../../database/source-revision-audits/bmc109-generic-pair-ac-1014.json).
+
+### CP1015 — authored-pair FOH linearization transient refusals
+
+An independent two-capacitor perturbation state derived from
+the static BJT Jacobian is advanced at exact PWL sample
+intervals and compared with nonlinear static ngspice. Three
+profiles and two small synthetic amplitudes at 48 kHz give
+4/6 comparisons within 20 µV across nine nodes, with two
+0.001 V cases refused (worst 24.55 µV at the differential output).
+The 0.01 V cases pass, so no monotonic physical amplitude
+conclusion is inferred. Retain the two original refusals and
+investigate conditioning/operating-point initialization separately.
+No transistor charge storage or actual amplifier behavior was included.
+[Receipt](../../database/source-revision-audits/bmc109-generic-pair-pulse-1015.json).
