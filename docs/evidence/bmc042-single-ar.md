@@ -76,3 +76,17 @@ diagnostic by 0.346 V/V. This uses the visible schematic values
 and does not resolve the board/BOM capacitor discrepancy or
 establish the PIC sampling aperture, source impedance, firmware
 control mapping or actual installed hardware.
+
+## Conditional threshold and switch pull-downs (CP874)
+
+[Receipt](../../database/source-revision-audits/bmc042-threshold-controls-874.json)
+and [replay](../../scripts/check_bmc042_threshold_controls.py) use
+the visible input/threshold 100 kΩ resistors and two independent
+Loop/Time 100 kΩ bus pull-downs. Three forced regulator voltages,
+three external inputs, three source resistances and four switch
+combinations yield 108/108 four-node DC comparisons at 10 nV
+under the explicitly imposed 10 MΩ input loading; the ideal
+unloaded threshold is 2.5 V at 5 V. Disconnecting a commanded
+Time switch gives a 5 V diagnostic error. The switch voltage
+results are not executed firmware or observed ADC/comparator
+thresholds.
