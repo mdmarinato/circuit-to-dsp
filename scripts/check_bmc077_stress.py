@@ -26,3 +26,25 @@ def input_sweep():
         v = pin(jack, drop, source)
         rows.append((jack, drop, source, v, classify(v, 5)))
     return rows
+
+
+# Branches MSB first, then five horizontal links, then the shunt at bit six.
+NOMINAL = (200000.,)*6 + (100000.,)*5 + (200000.,)
+
+
+def ladder(code, resistors=NOMINAL, drive=(0., 0.), rail=5.):
+    """Reduce from the LSB to the MSB. Drive is extra series ohms (low, high)."""
+    if (type(code) is not int or len(resistors) != 12 or len(drive) != 2
+            or any(not math.isfinite(v) or v <= 0 for v in (*resistors, rail))
+            or any(not math.isfinite(v) or v < 0 for v in drive)):
+        raise ValueError("Invalid ladder")
+    word = bits(code)
+    voltage, resistance = 0., resistors[-1]
+    for i in reversed(range(6)):
+        b = word[i]
+        branch = resistors[i] + drive[b]
+        voltage += (rail*b - voltage) * resistance / (resistance + branch)
+        resistance *= branch / (resistance + branch)
+        if i:
+            resistance += resistors[5+i]
+    return voltage, resistance
