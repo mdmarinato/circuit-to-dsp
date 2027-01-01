@@ -124,3 +124,18 @@ callback argument produced no writes. Unlike the distinct CHORUS
 archive, no out-of-bounds store occurred within this tested ROOM
 domain. The actual analog mux, acquisition settling and electrical
 pin mapping remain unqualified.
+
+## Archived LFO state and return boundary (CP828)
+
+[Receipt](../../database/source-revision-audits/super-room-arm-lfo-828.json)
+and [replay](../../scripts/check_super_room_arm_lfo.py) exercise the
+actual archived Cortex-M4 LFO function using the four authored
+frequency arguments plus forced wrap, modulation and zero-rate cases.
+All 16,384 frames match the independent raw lookup, output, increment,
+phase and unsigned return reference bit-for-bit (two observed wraps).
+The archived unsigned floating-point conversion returns zero at
+exactly -1, which occurred in 2,149 frames of the scoped probes;
+the corresponding C source conversion is outside the unsigned
+representable range and was not executed as C. Neither synthetic
+modulation boundary cases nor instruction counts establish actual
+clock timing, analog LFO behavior, or a complete reverb implementation.
