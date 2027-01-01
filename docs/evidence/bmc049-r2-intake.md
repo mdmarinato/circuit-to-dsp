@@ -17,3 +17,14 @@ needs_review. The receipt records the visible pin roles, not numbered
 manufacturing connectivity. Actual knob direction, dual-board population,
 parts installed, electrical response and physical fidelity are unknown.
 No author PDF or derivative drawing is redistributed.
+
+CP690: one visible cell was independently tested with actual ngspice and
+a hypothetical finite-gain ideal amplifier (10^6, no device model).
+45/45 DC conditions: electrical fractions 0, .25, .5, .75, 1, three
+hypothetical source resistances 0/1k/10k and three forced voltages.
+The independent ideal input terminal is
+Vsrc/[1+Rs(1/100k+(1-f)/200k)], wiper f*Vterm, cell (2f-1)*Vterm,
+and forced virtual-bus current Vcell/100k. Worst difference 10.002 µV;
+mutating 200k feedback to 100k causes 2.463 V error. Electrical fraction
+is not physical knob rotation; virtual-ground bus and actual device
+remain unqualified.
