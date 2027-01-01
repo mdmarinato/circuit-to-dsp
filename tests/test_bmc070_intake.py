@@ -26,4 +26,7 @@ class BMC070IntakeTests(TestCase):
         for marker in ("0.012 V","0.118811881 V","HTTP 422","3.3 kΩ"):
             self.assertIn(marker,card)
         self.assertNotIn('class="scoped-reference"',card)
+        self.assertEqual(len(r["repo_evidence"]),10)
+        for marker in ("949 prose/divider","270/270","86/90","9/12","6 active-end censored"):
+            self.assertIn(marker,card)
         for path in r["repo_evidence"]:self.assertTrue((ROOT/path).is_file(),path)

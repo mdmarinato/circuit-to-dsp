@@ -4637,12 +4637,20 @@
         }
       ],
       "application": "Trigger/gate length conversion with direct T input, AC-coupled G input, Length and CV controls.",
-      "observed": "Author nominal gate duration approximately 5 ms–5 s. Source prose threshold 0.012 V conflicts with the 100 kΩ/1 kΩ divider at forced +12 V (0.118811881 V); forced +15 V gives 0.148514851 V. Timing RC 1 s ideal time constant. Output series resistor alternative 2.7 kΩ at ±12 V vs 3.3 kΩ at ±15 V. TL074 8 Pin DIP BOM conflicts with 14-pin socket. Raster graph/convert HTTP 422; visual review HTTP 200 needs review. Native connectivity and physical timing unqualified.",
-      "next_gate": "Audit visible source component and pin roles, separate direct T and coupled G source behavior and conditional threshold alternatives, test timing capacitor charging/discharging, control/load and candidate comparator boundaries without inventing fitted components.",
+      "observed": "Author nominal gate duration approximately 5 ms–5 s. Source prose threshold 0.012 V conflicts with the 100 kΩ/1 kΩ divider at forced +12 V (0.118811881 V); forced +15 V gives 0.148514851 V. Timing RC 1 s ideal time constant. Output series resistor alternative 2.7 kΩ at ±12 V vs 3.3 kΩ at ±15 V. TL074 8 Pin DIP BOM conflicts with 14-pin socket. Raster graph/convert HTTP 422; visual review HTTP 200 needs review. Native connectivity and physical timing unqualified. Visible roles: 16 fixed R, 6 C, 2 pots, 14 quad pins, 10 numbered header roles; four MOTM roles and shared G-coupled/T-direct node. Loaded Length/CV 90/90 (8 nonpositive, 2 ≥ rail), G/T RC 30/30 with 949 prose/divider threshold disagreements. Conditional charge 12/12 with 42 over-10 mA diagnostic samples; ideal bleed classifications 270/270 (168 finite, 24 nonpositive, 78 initial below/equal). Supply-specific output variants 96/96, 12 nominal-ranged-population >5 V flags. Translated TL074 controls 86/90 with 4 headroom refusals; timing sign 9/12 with 3 refusals, 6 active-end censored cases. Ground plane omitted, native graph, actual device current and physical trigger duration unqualified.",
+      "next_gate": "Resolve original threshold prose/drawing divergence, fitted quad and diode current/voltage characteristics, native connector numbering and ground continuity. Measure both G and T inputs, timing cap charging, actual control-dependent gate length and 12/15 V output population. Preserve translated candidate refusals and censored observations.",
       "reuse": "Source links/hashes only; no author art or audio redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc070-trigger-to-gate.md",
-        "database/source-revision-audits/bmc070-intake-1119.json"
+        "database/source-revision-audits/bmc070-intake-1119.json",
+        "database/source-revision-audits/bmc070-decay-duration-1124.json",
+        "database/source-revision-audits/bmc070-length-cv-1121.json",
+        "database/source-revision-audits/bmc070-output-variants-1125.json",
+        "database/source-revision-audits/bmc070-timing-charge-1123.json",
+        "database/source-revision-audits/bmc070-tl074-controls-1126.json",
+        "database/source-revision-audits/bmc070-tl074-timing-1127.json",
+        "database/source-revision-audits/bmc070-trigger-inputs-1122.json",
+        "database/source-revision-audits/bmc070-visible-roles-1120.json"
       ]
     }
   ]
