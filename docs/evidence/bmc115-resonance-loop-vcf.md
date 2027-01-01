@@ -14,3 +14,20 @@ closed-loop stability remain unqualified. No author art/audio is
 redistributed.
 
 [Source intake receipt](../../database/source-revision-audits/bmc115-intake-1063.json).
+
+### CP1064 — visual connectivity roles and parent differences
+
+The original BMC115 drawing has 29 resistors, 14 capacitors,
+14 ladder diodes, four LED feedback junctions, 14 numbered
+quad amplifier pins, five three-contact pot tracks and one
+trim role. The p4–5 BOM omits the 2.2 kΩ bias return and
+100 pF feedback capacitor; the drawing names three A100K
+and two B100K tracks, while the BOM gives two and three.
+The prose places a 1 kΩ shunt at the control sum; the drawing
+instead shows 1 kΩ at the PNP collector to ground. Keep the
+two locations distinct. The BMC080 parent uses four 100 nF
+cross capacitors and differential gain 47, versus BMC115
+10 nF and gain 100. The parent DSP is therefore not a drop-in
+substitute. SA/SB/SC are visible switch roles, not measured
+physical contacts.
+[Receipt](../../database/source-revision-audits/bmc115-visible-roles-1064.json).
