@@ -77,3 +77,16 @@ These are not certified 1N60P characteristics or a measured
 module failure. Dynamic capacitors, fitted diode behavior,
 op-amp drive/headroom and physical topology remain unqualified.
 [Receipt](../../database/source-revision-audits/bmc114-loaded-ladder-1050.json).
+
+### CP1051 — four ladder capacitors and conditional dynamic paths
+
+The four visible 100 nF tap capacitors are added to the generic
+loaded ladder. Independent continuous-time integration with adaptive
+DOP853 solves the four tap states and all five algebraic band nodes
+under eight piecewise-linear input scenarios (1,536 frames each).
+All 8/8 match ngspice within 100 µV (worst 12.43 µV).
+Every tested scenario contains samples that violate the unloaded
+signed ordering; these refusals are preserved. The original fitted
+junction dynamics, actual op-amp loading and complete circuit remain
+unqualified.
+[Receipt](../../database/source-revision-audits/bmc114-ladder-transient-1051.json).
