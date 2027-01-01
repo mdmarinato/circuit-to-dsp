@@ -42,3 +42,23 @@ class StepBoundsTests(TestCase):
             with self.assertRaises(ValueError):
                 bounds.weights(r)
         self.assertNotEqual(bounds.steps([2]*6+[1]*5+[2]), bounds.steps([2]*6+[1]*6))
+
+    def test_one_ppm_boundary_and_128_independent_voltages(self):
+        low, high = bounds.bracket()
+        self.assertEqual((low["ppm"], high["ppm"]), (15389, 15390))
+        for row, count, direction in ((low, 0, 1), (high, 1, -1)):
+            self.assertEqual(row["nonincreasing_corners"], count)
+            self.assertEqual(row["start_code"], 31)
+            self.assertGreater(direction * Fraction(row["minimum_v"]), 0)
+            result = bounds.witness_check(row)
+            self.assertEqual(result["passed"], 64)
+            self.assertGreater(direction * result["carry_step_v"], 0)
+
+    def test_incomplete_or_invalid_reference_and_wrong_direction_fail(self):
+        from unittest.mock import patch
+        row = bounds.minimum(15390)
+        for readings in ([0.]*63, [0.]*65, [float("nan")]*64):
+            with patch.object(stress, "spice_bank", return_value=readings), self.assertRaises(ValueError):
+                bounds.witness_check(row)
+        with self.assertRaisesRegex(ValueError, "direction"):
+            bounds.witness_check(row | {"minimum_v": str(-Fraction(row["minimum_v"]))})

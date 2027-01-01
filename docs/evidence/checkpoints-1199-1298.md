@@ -38,3 +38,17 @@ python scripts/check_release_preflight.py mdmarinato/circuit-to-dsp v0.11.0 9698
 
 The result must be `identical`. [Deployment](../deployment.md) is a separate
 operator action. No server or physical measurement is implied.
+
+## CP1200–1201 — bound the BMC077 unloaded carry
+
+The exact integer reduction and independent nodal matrix agree on
+the three original endpoint populations. The [step analysis](bmc077-parallel-dac.md#independent-resistance-bounds-for-the-unloaded-ladder)
+brackets the first possible nonpositive step to one ppm of imposed
+resistor tolerance. All 128 ngspice comparisons passed at 10 nV.
+Run `python -m unittest discover -s tests -p 'test_bmc077*.py'` for
+the source, stress, witness and compiled checks.
+
+Next, obtain the twelve fitted resistances and simultaneous pin levels
+for codes 31 and 32 under a documented load. The fixed-drive proof
+cannot qualify varying output levels. Preserve all calibration refusals,
+native precision misses and source conflicts.
