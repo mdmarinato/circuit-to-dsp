@@ -76,3 +76,16 @@ by 4.75 V. External bus pads are explicitly unconnected; the
 headphone network is outside this zero-output-impedance ideal
 line scope. This is the stock four-input path, not the eight-input
 modification or real TL074 headroom/drive.
+
+## Fixed four-input stereo line host (CP914)
+
+[Receipt](../../database/source-revision-audits/bmc054-line-vult-914.json)
+and [replay](../../scripts/check_bmc054_line_vult.py) compile actual
+Vult JS and native C++ with four separate input samples and both
+line outputs. Five fixed profiles, 4,096 frames each, yield
+5/5 profiles per host and 40,960 scalar observations per host
+against independent ngspice DC basis solves. Native maximum
+difference is 82.3 nV (2 µV guard); JS uses 100 nV. Partition,
+reset, repeat, and native out-of-bound input refusal are checked.
+This is stock finite ideal linear line mix only, not actual
+TL074 drive, headphone output, plugin or hardware verification.
