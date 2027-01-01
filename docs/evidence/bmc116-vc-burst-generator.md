@@ -198,3 +198,15 @@ changes with actual loaded input and reference;
 the original TL064/TL074 recovery and timing remain
 unqualified.
 [Receipt](../../database/source-revision-audits/bmc116-gate-threshold-1094.json).
+
+### CP1095 — source rails with asymmetric imposed loading
+
+Each source rail uses 10 Ω, 10 µF and 10 nF. The
+positive rail feeds the regulator as well as the
+quad supply, so the two loads must not be assumed
+identical. Across two imposed supply magnitudes,
+independent positive/negative ripple and nine
+load pairings, all 324 complex AC comparisons
+pass. Actual PIC/regulator current, quad load,
+ESR and common ground coupling remain unqualified.
+[Receipt](../../database/source-revision-audits/bmc116-rail-rc-1095.json).
