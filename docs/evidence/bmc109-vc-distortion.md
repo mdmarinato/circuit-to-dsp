@@ -54,3 +54,16 @@ retained as necessary rail refusals. Twenty-one outputs are
 positive; this is not proof of transistor cutoff or a valid tail
 current. Actual transistor and amplifier loading remain absent.
 [Receipt](../../database/source-revision-audits/bmc109-loaded-control-1006.json).
+
+### CP1007 — independent collector AC coupling and differential block
+
+The two imposed collector AC sources drive original 10 µF
+capacitors and equal 10 kΩ feed resistors. Independent finite-gain
+complex equations match all 48 SPICE cases (four drive pairs,
+12 frequencies from 0.1 to 40 kHz, five nodes; worst 19.8 pV/V).
+The equal common-mode drive null is below 14.6 pV/V; deliberately
+changing only one coupling capacitor to 1 µF produces a 0.808 V/V
+common-mode leak at 1 Hz. Actual source impedance, collector
+DC voltage, electrolytic bias, transistor balance and TL074
+frequency response are not established.
+[Receipt](../../database/source-revision-audits/bmc109-differential-ac-1007.json).
