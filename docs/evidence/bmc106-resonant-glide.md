@@ -102,3 +102,16 @@ so manufacturer, grade, actual package assignment and electrical
 behavior remain unresolved. A pin-compatible role match does not
 authorize substituting a TL074 model or claiming a physical TL064
 transfer. [Receipt](../../database/source-revision-audits/bmc106-tl064-pin-roles-985.json).
+
+### CP986 — compiled fixed conditional state
+
+Actual Vult-generated JS and native C++ process the six stable profiles
+with the synthetic CP984 voltage halved to the bounded host input
+domain. Each host passes 230,400 scalar observations over four probes
+at 48 kHz, with worst JS error 0.620 nV and worst native error 7.306 µV
+against a 20 µV limit. JS replay is identical under partition and reset,
+native replay is identical, the out-of-domain native input is refused,
+and ideal marginal and unstable controls cannot generate a fixed profile.
+This is a fixed offline conditional two-capacitor state, not a plugin
+callback or a model of the actual LED/TL064/power and jack wiring.
+[Receipt](../../database/source-revision-audits/bmc106-fixed-vult-986.json).
