@@ -27,10 +27,11 @@ class BMC041IntakeTests(TestCase):
         d=json.loads((ROOT/"database/schematic-test-cases.json").read_text())
         r=next(c for c in d["cases"]if c["id"]=="bmc041-cv-spreader")
         self.assertEqual(r["state"],"observed_review")
-        self.assertEqual({a["sha256"]for a in r["assets"]},set(HASHES.values()))
+        self.assertEqual({a["sha256"]for a in r["assets"]if a["format"]!="spice_model"},set(HASHES.values()))
+        self.assertEqual(len([a for a in r["assets"]if a["format"]=="spice_model"]),2)
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc041-cv-spreader"',1)[1].split("</details>",1)[0]
         self.assertIn("PCB marked linear",card)
         self.assertIn("actual fitted taper unknown",card)
         self.assertNotIn('class="scoped-reference"',card)
-        for token in ("22 necessary rail refusals","57/58 eligible pass","114.3 nV numeric refusal","bmc041-four-outputs-786.json","bmc041-precision-recheck-787.json"):
+        for token in ("22 necessary rail refusals","57/58 eligible pass","114.3 nV numeric refusal","bmc041-four-outputs-786.json","bmc041-precision-recheck-787.json","132 logical terminal incidences","262,144 scalars per host","124/128","100 refused","bmc041-candidate-ac-797.json.gz","ideal-spreader-holdout-794.json","bmc041-loaded-rail-dc-796.json"):
             self.assertIn(token,card)

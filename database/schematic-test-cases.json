@@ -3073,17 +3073,37 @@
           "url": "https://www.bartonmusicalcircuits.com/cvspread/documentation.pdf",
           "sha256": "d486d9e1220960041758b7c1ceffad332aca581de23b5d27b99ffbf2bb919e96",
           "selector": "Original dated document, p3 schematic and p3/p4 BOM"
+        },
+        {
+          "format": "spice_model",
+          "url": "https://www.ti.com/lit/zip/SLOJ067",
+          "sha256": "db3af55a18021e1a8d30ef4ca324c388e734fa3d9c3cf20a631fead224440d8e",
+          "selector": "TI TL072 family archive; separate translated single-section candidate; native POLY and fitted part unqualified"
+        },
+        {
+          "format": "spice_model",
+          "url": "https://www.ti.com/lit/zip/SLOJ068",
+          "sha256": "c20622bd9f4eb6e5fd2277ecab9810b7979574e194b10393807db964369960ef",
+          "selector": "TI TL074 family archive; separate translated single-section candidate; native POLY and fitted part unqualified"
         }
       ],
       "application": "Four independent spread CV outputs at main voltage plus/minus one or two times the spread.",
-      "observed": "Original p3 shows two A100K pots, unity spread sum/inversion, 2× gain, main input buffer, independent +1/+2 and −1/−2 paths, four 1 kΩ output resistors, 2 TL074 and 1 TL072. Author BOM recommends log taper while PCB marked linear; actual fitted taper unknown. Page claims 12/15 V compatible; drawing ±12 V. Graph/convert 422, p3 review needs_review; native package-unit assignments, jack contacts and hardware unqualified. Simultaneous loaded four-output finite ideal DC80 configurations:22 necessary rail refusals,57/58 eligible pass, one 114.3 nV numeric refusal retained under tighter solver; separate 60-digit nodal oracle agrees with original. Actual headroom and fitted taper unknown.",
-      "next_gate": "Check loaded control fractions and all four simultaneous outputs, rail variants and actual source limits before compiled DSP; retain fitted-taper and native pin blockers.",
+      "observed": "Original p3 shows two A100K pots, unity spread sum/inversion, 2× gain, main input buffer, independent +1/+2 and −1/−2 paths, four 1 kΩ output resistors, 2 TL074 and 1 TL072. Author BOM recommends log taper while PCB marked linear; actual fitted taper unknown. Page claims 12/15 V compatible; drawing ±12 V. Graph/convert 422, p3 review needs_review; native package-unit assignments, jack contacts and hardware unqualified. Simultaneous loaded four-output finite ideal DC80 configurations:22 necessary rail refusals,57/58 eligible pass, one 114.3 nV numeric refusal retained under tighter solver; separate 60-digit nodal oracle agrees with original. Actual headroom and fitted taper unknown. Visual BOM32R/8C/2 pots/3 ICs, 132 logical terminal incidences; native membership not inferred. Exact affine necessary input envelope16/20; generic compiled JS/native four-output reference16/16, 262,144 scalars per host, four refused boxes. Actual independent ngspice holdout124/128, four additional 100 nV refusals; native128/128 at distinct 2 µV float32 guard. Filtered supply ripple240/240; externally supplied DC48/48 eligible plus12 rail refusals, forced-bias delta up to119.03 mV. Separate translated candidate AC152/252 pass, 100 refused; all616 nulls pass, native POLY unqualified.",
+      "next_gate": "Resolve physical taper, native package membership and numbered jack/PCB continuity; investigate candidate AC refusals and actual TL07xx headroom, supply loading and measurements. Generic fixed ideal host does not qualify whole module.",
       "reuse": "Original author links and hashes only; no source artwork or demo audio redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc041-intake.md",
         "database/source-revision-audits/bmc041-intake-785.json",
         "database/source-revision-audits/bmc041-four-outputs-786.json",
-        "database/source-revision-audits/bmc041-precision-recheck-787.json"
+        "database/source-revision-audits/bmc041-precision-recheck-787.json",
+        "database/source-revision-audits/bmc041-visible-connectivity-791.json",
+        "database/source-revision-audits/bmc041-bounded-envelope-792.json",
+        "database/source-revision-audits/ideal-spreader-runtime-793.json",
+        "database/source-revision-audits/ideal-spreader-holdout-794.json",
+        "database/source-revision-audits/bmc041-rail-spread-795.json",
+        "database/source-revision-audits/bmc041-loaded-rail-dc-796.json",
+        "database/source-revision-audits/bmc041-candidate-ac-797.json",
+        "database/source-revision-audits/bmc041-candidate-ac-797.json.gz"
       ]
     }
   ]
