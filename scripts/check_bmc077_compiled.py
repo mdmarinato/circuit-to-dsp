@@ -96,3 +96,25 @@ def compare(words):
             rows[host].append({"lsb_v": lsb, "peak_v": max(errors),
                                "refused": [i for i, e in enumerate(errors) if not e <= LIMIT]})
     return rows
+
+
+def measure():
+    import struct
+    from fractions import Fraction
+    result = compare(range(64))
+    for row, target in zip(result["native"], (Fraction(5, 64), Fraction(1, 12), Fraction(417, 5000)), strict=True):
+        floor = []
+        for i in range(64):
+            nearest, = struct.unpack("f", struct.pack("f", float(target*i)))
+            if abs(nearest-target*i) > LIMIT:
+                floor.append(i)
+        if not set(floor) <= set(row["refused"]):
+            raise ValueError("Inconsistent native precision")
+        row["nearest_float32_also_refused"] = floor
+    return {"source_sha256": sha256(SOURCE.encode()).hexdigest(),
+            "scope": "settled binary words, no timing or device model", "limit_v": LIMIT,
+            "hosts": result, "plugin_verified": False, "whole_circuit_DSP_qualified": False}
+
+
+if __name__ == "__main__":
+    print(json.dumps(measure(), indent=2, allow_nan=False))
