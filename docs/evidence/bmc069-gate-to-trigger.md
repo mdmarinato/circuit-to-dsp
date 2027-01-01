@@ -11,3 +11,7 @@ Raster graph and convert requests return HTTP 422, while page-2 visual review re
 ## Normalled and patched input RC boundaries
 
 The two original 10 nF / 100 kΩ input paths were independently evaluated with exact PWL exponential recurrence and ngspice under normalled shared-source and separately imposed patched inputs. All 24/24 comparisons pass (2048 frames, worst 0.378 µV). A 5 V imposed gate held for 480 samples at 48 kHz yields 180, 182 or 205 samples above and below the forced nominal thresholds on both normalled lanes for 0, 1 kΩ and 10 kΩ source resistance. These are sample counts at the RC node, not measured trigger duration or actual comparator response. Physical jack switching, contact resistance and real source loading remain unqualified. See `database/source-revision-audits/bmc069-normal-rc-1111.json`.
+
+## Conditional comparator output and load boundary
+
+Each of the four original outputs uses a switching diode, 2.7 kΩ series resistance, 2.2 kΩ shunt and separate 1 kΩ LED branch. With imposed comparator levels, fixed diode drops and resistive output loads, 144/144 independent ngspice DC cases agree within 1e-8 V/A. Eight conditional cases exceed the nominal +5 V stated by the author, retained explicitly. The forced diode states and drops are not original part I-V curves and the forced voltage source is not a TL074 output model; swing under LED load, transition behavior and physical trigger width remain unqualified. See `database/source-revision-audits/bmc069-output-load-1112.json`.
