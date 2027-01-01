@@ -149,3 +149,16 @@ positions refer to the separate headphone-level modification.
 The image contains pad placement, but no numbered HVOL contacts
 or visible copper paths to resolve the right-side ambiguity.
 No PCB connectivity or eight-input netlist is inferred.
+
+## Translated candidate stock line AC (CP920)
+
+[Receipt](../../database/source-revision-audits/bmc054-line-candidate-920.json)
+and [replay](../../scripts/check_bmc054_line_candidate.py) use six
+independent translated TL074 family sections in the stock line path,
+forced ±12 V/±15 V rails, three four-input level/pan profiles,
+three imposed signed AC vectors, two line loads and seven frequencies.
+204/252 cases (1,852/2,016 gain/output observations) pass the established
+0.1 dB/2° and null guard; 48 cases remain refused. The original
+headphone network is outside this test, the sections do not establish
+shared-package coupling, ±12 V remains extrapolative, and native POLY
+is not qualified. No physical line or headphone claim.
