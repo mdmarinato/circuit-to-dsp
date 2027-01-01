@@ -79,3 +79,26 @@ does not load the disconnected internal branch.
 The contact states and voltages are imposed, not
 evidence of actual physical jack mapping, transition
 behavior or LF347 input and oscillator dynamics.
+
+## Forced Schmitt boundary and ideal slope budget (CP963)
+
+[Receipt](../../database/source-revision-audits/bmc034-schmitt-boundary-963.json)
+and [replay](../../scripts/check_bmc034_schmitt_boundary.py)
+retain the 1 kΩ triangle feed, 2.2 kΩ feedback and the
+author's 3.3 kΩ alternative for nominal ±15 V, with
+the integrator's 470 Ω and 1 nF. Six imposed square
+levels and three offsets around the analytic crossing
+give 36/36 passive Schmitt-node comparisons at 100 nV.
+The ideal integrator slope for a 10 V square level is
+21.28 V/µs; the hypothetical symmetric oscillation period
+is 0.855 µs or 0.570 µs, not an actual measured period.
+
+The pinned [TI LF347 candidate document](https://www.ti.com/lit/ds/symlink/lf347.pdf)
+is the **December 2026** edition SLOS013D: 8 V/µs
+minimum and 20 V/µs typical in its specific unity-gain
+±15 V fixture. Twelve forced cases exceed that typical
+value. This is a candidate inquiry, not a hard maximum,
+an oscillator simulation, or a claim that the older
+2015/2022 installed part has the same specifications.
+Actual saturation, recovery, switching and frequency
+remain unqualified.
