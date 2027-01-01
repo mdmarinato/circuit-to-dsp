@@ -216,3 +216,18 @@ per host. Native worst SPICE difference is 46.7 nV, maximum
 internal/output magnitude 80.8 mV. Input and peak guards and
 20 µV limit are unchanged. Both diode branches remain imposed
 open, and actual parts, hardware, and plugin ABI remain unqualified.
+
+## Conditional envelope forward-graph DC load lines (CP905)
+
+[Receipt](../../database/source-revision-audits/bmc101-envelope-diode-905.json)
+and [replay](../../scripts/check_bmc101_envelope_diode.py) reuse the
+pinned [onsemi family data sheet](https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf)
+and previously reviewed 1N4148 candidate typical low-current graph.
+With imposed audio-buffer voltages and source resistances, the
+literal 1 kΩ plus 1 MΩ release track, 4.7 µF hold capacitor,
+and finite ideal output follower are exercised over 60 DC cases.
+20 have unique bounded forward graph segments and all 20 agree
+with ngspice at 10 nV/1 pA limits. 40 have no unique segment
+and remain refused; no diode forward curve is extrapolated.
+The candidate graph does not establish actual diode type, dynamic
+charging, leakage, or real TL074 output impedance.
