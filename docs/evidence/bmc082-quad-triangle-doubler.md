@@ -56,3 +56,18 @@ cases exceed the numerical limit (maximum
 necessarily exceed the supply magnitude. Both
 refusals are retained separately. This is not
 a physical diode or coupling-capacitor model.
+
+## Finite-gain replay of original core refusals (CP973)
+
+[Receipt](../../database/source-revision-audits/bmc082-finite-core-replay-973.json)
+and [replay](../../scripts/check_bmc082_finite_core_replay.py)
+solve the six independent nodal unknowns with the same
+finite ideal gain of 10⁹ used in the CP972 SPICE
+fixture. The separate finite solution matches all
+60/60 original observations at the unchanged 100
+nV/A limit, maximum 1.07e-14 in volts/amperes.
+This explains the earlier ideal-infinite comparison
+deviation without removing the six original numerical
+refusals or six necessary rail refusals. It does
+not establish a physical TL074 gain, diode state
+or complete rectifier transfer.
