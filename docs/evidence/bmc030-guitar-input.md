@@ -105,3 +105,18 @@ for diagnostic coverage, not a real-time audio rate. A wrong 10 Ω
 minimum produces 0.697 V error. Detector charging, actual diode
 leakage, capacitor tolerance and amplifier behavior are not
 qualified.
+
+## Bounded typical envelope-diode DC load line (CP856)
+
+[Receipt](../../database/source-revision-audits/bmc030-envelope-diode-856.json)
+and [replay](../../scripts/check_bmc030_envelope_diode.py) reuse the
+previously reviewed [onsemi family typical graph](https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf)
+and exact data-sheet hash. With explicitly forced audio buffer
+voltages and two hypothetical source impedances, the visible diode
+and adjustable envelope release resistor yield 22/22 unique
+in-domain load-line matches at 10 nV and 1 pA. The other 38 inputs
+have no unique valid graph segment and are refused rather than
+extrapolated. The BMC030 BOM allows generic 1N4148 or other small
+signal switching diodes; this conditional candidate is not fitted
+part identification, capacitor charging, reverse leakage, actual
+amplifier output impedance or physical equivalence.
