@@ -92,3 +92,18 @@ comparisons at 100 nV (maximum 1.78e-15 V). Both buffered
 lane voltages are imposed. OTA transfer, physical trim
 calibration, TL074 behavior and output drive are not
 qualified by these comparisons.
+
+## Supply filter and unresolved bypass population (CP935)
+
+[Receipt](../../database/source-revision-audits/bmc053-power-rc-935.json)
+and [replay](../../scripts/check_bmc053_power_rc.py) retain 10 Ω
+and 10 µF on each rail, plus the four visible 0.01 µF symbols
+per rail. That drawing gives 108/108 conditional AC checks.
+The six bypass capacitors in the BOM cannot establish their
+installed positions. Three explicitly hypothetical subsets
+of the eight drawn locations (2/4, 3/3, 4/2) add 324/324
+checks, not a chosen correction. With separate rail drives,
+two forced supply magnitudes, three imposed load states and
+nine frequencies the maximum error is 2.49e-16 V/V. Actual
+ground coupling, package current and installed population
+remain unresolved.
