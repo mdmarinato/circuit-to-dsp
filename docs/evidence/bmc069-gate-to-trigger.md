@@ -7,3 +7,7 @@ Raster graph and convert requests return HTTP 422, while page-2 visual review re
 ## Visible source routes
 
 20 fixed resistors, six capacitors, eight diode/LED directions, 14 numbered quad pins, ten numbered power-header roles and six functional three-contact jack roles are reconciled against the original drawing and BOM. IN2's normally closed switch node routes to IN1 tip; the five other W roles are visibly open in the drawing. These W/T/S labels describe functions, not the native numbered contacts of a fitted PJ-323M. Board ground connections are omitted by the source and real continuity is not qualified. See `database/source-revision-audits/bmc069-visible-roles-1110.json`.
+
+## Normalled and patched input RC boundaries
+
+The two original 10 nF / 100 kΩ input paths were independently evaluated with exact PWL exponential recurrence and ngspice under normalled shared-source and separately imposed patched inputs. All 24/24 comparisons pass (2048 frames, worst 0.378 µV). A 5 V imposed gate held for 480 samples at 48 kHz yields 180, 182 or 205 samples above and below the forced nominal thresholds on both normalled lanes for 0, 1 kΩ and 10 kΩ source resistance. These are sample counts at the RC node, not measured trigger duration or actual comparator response. Physical jack switching, contact resistance and real source loading remain unqualified. See `database/source-revision-audits/bmc069-normal-rc-1111.json`.
