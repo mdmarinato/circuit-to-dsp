@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 from urllib.error import HTTPError
 
 from scripts.check_release_preflight import github_reader, local_digests, preflight
@@ -35,7 +35,7 @@ class ReleasePreflightTests(unittest.TestCase):
         reader = Mock(side_effect=[{"sha": source}, metadata])
         result = preflight(REPO, TAG, COMMIT, self.directory, reader)
         self.assertEqual(reader.call_args_list[0].args[0],
-                         f"repos/{REPO}/commits/tags%2F{TAG}")
+                         f"repos/{REPO}/commits/tags%2F{TAG}?per_page=1")
         self.assertEqual(reader.call_args_list[1].kwargs, {"allow_missing": True})
         return result
 
@@ -78,6 +78,26 @@ class ReleasePreflightTests(unittest.TestCase):
         poc.symlink_to(self.directory / "SHA256SUMS.txt")
         with self.assertRaisesRegex(ValueError, "ordinary local"):
             self.check(None)
+
+    def test_large_merge_uses_first_file_page_and_retains_metadata_limit(self):
+        opener = MagicMock()
+        with patch("scripts.check_release_preflight.build_opener", return_value=opener):
+            read = github_reader("")
+        page = opener.open.return_value.__enter__.return_value
+        large = b"x" * 1_048_577
+
+        def response(limit):
+            url = opener.open.call_args.args[0].full_url
+            if url.endswith(f"/commits/tags%2F{TAG}?per_page=1"):
+                return json.dumps({"sha": COMMIT, "files": [{"patch": "first"}]}).encode()
+            if url.endswith(f"/releases/tags/{TAG}"):
+                return json.dumps(self.existing).encode()
+            return large[:limit]
+
+        page.read.side_effect = response
+        self.assertEqual(preflight(REPO, TAG, COMMIT, self.directory, read), "identical")
+        with self.assertRaisesRegex(ValueError, "metadata exceeded"):
+            read("oversized")
 
     def test_only_404_on_release_lookup_counts_as_absence(self):
         opener = Mock()
