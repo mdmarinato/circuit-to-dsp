@@ -32,6 +32,8 @@ class BMC114IntakeTests(TestCase):
         self.assertIn("38/40",card)
         self.assertIn("40 unordered cases",card)
         self.assertIn("60/60",card)
-        self.assertEqual(len(r["repo_evidence"]),12)
+        self.assertEqual(len(r["repo_evidence"]),17)
+        self.assertIn("52.48",card)
+        self.assertIn("80 independent mute mutant",card)
         for path in r["repo_evidence"]:
             self.assertTrue((ROOT/path).is_file(),path)
