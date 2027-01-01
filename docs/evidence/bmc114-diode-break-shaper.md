@@ -90,3 +90,17 @@ signed ordering; these refusals are preserved. The original fitted
 junction dynamics, actual op-amp loading and complete circuit remain
 unqualified.
 [Receipt](../../database/source-revision-audits/bmc114-ladder-transient-1051.json).
+
+### CP1052 — conditional final anti-series zener feedback
+
+The drawing has a 100 kΩ input, 120 kΩ feedback resistor, an
+anti-series nominal 5.1 V zener pair, and 1 kΩ output resistor.
+A symmetric, explicitly generic terminal law includes one reverse
+and one forward drop, not a claimed 1N4733 fit. Under two generic
+forward/slope assumptions, eleven imposed mixer voltages and two
+loads, all 44 independent DC comparisons pass the 2 µV limit.
+Twenty-four loaded outputs exceed the prose's nominal ±5.1 V
+boundary under these assumptions. This is not physical proof
+of a limiting-voltage discrepancy; actual diode curves and
+amplifier headroom remain unknown.
+[Receipt](../../database/source-revision-audits/bmc114-zener-feedback-1052.json).
