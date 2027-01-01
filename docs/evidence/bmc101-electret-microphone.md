@@ -126,3 +126,19 @@ feedback resistor consumes some of that budget. Neither
 typical nominal test point establishes the actual low-current
 reverse/forward pair voltage. No physical clipping voltage,
 opamp swing, capacitor transient, or fitted diode is inferred.
+
+## Equivalent finite ideal gain-stamp conditioning (CP899)
+
+[Receipt](../../database/source-revision-audits/bmc101-gain-conditioning-899.json)
+and [replay](../../scripts/check_bmc101_gain_conditioning.py) retain the
+CP892 finite ideal transfer, feedback network, imposed source and
+all 135 observations. The original single gain-1e9 dependent
+source repeats 94/135, retaining 41 numeric refusals. Two
+algebraically equivalent zero-output-impedance representations
+(unit transconductance into 1 GΩ plus unity buffer, or unity
+voltage source followed by gain 1e9) each pass 135/135 at the
+unchanged 100 nV/V guard, worst 3.55 pV/V. A third cascade
+(1e4 then 1e5) passes only 101/135. This isolates stamp-dependent
+numerical behavior rather than changing the original finite gain,
+tolerance, source population or physical circuit. Neither alternate
+representation qualifies TL074 dynamics or hardware fidelity.
