@@ -146,3 +146,17 @@ resonance produces a positive real pole and fails agreement.
 This analytical result does not qualify the real TL074
 macro, nonlinear diode loop stability, startup, saturation,
 physical oscillation or any of the 50 excluded bias states.
+
+CP781: actual offline ngspice PWL transient of the finite-ideal
+closed loop, independent six-state matrix exponentiation with
+exact first-order-hold input. Three segment-derived resistance
+values spanning the supported set, three resonance fractions,
+8,192 samples at 192 kHz and four probes: all nine tests
+pass (294,912 scalar comparisons), worst 0.732 µV under the
+explicit 20 µV guard. Changing the feedback pickoff to the
+post-series output alters the actual transient by 14.57 mV.
+Exact trace hashes are recorded; the stimulus is engineering
+ramps and holds, not a physical or musical demonstration.
+Actual diode saturation, native TL074 dynamics, real loop
+stability and all 50 excluded graph bias conditions remain
+unqualified.
