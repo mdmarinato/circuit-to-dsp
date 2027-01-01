@@ -4494,6 +4494,34 @@
         "database/source-revision-audits/bmc115-board-roles-1071.json",
         "database/source-revision-audits/bmc115-joined-readout-1072.json"
       ]
+    },
+    {
+      "id": "bmc116-vc-burst-generator",
+      "source_id": "barton",
+      "title": "BMC116 VC Burst Generator",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/vcburst/index.html",
+          "sha256": "1bb11e3ac680c99cbee382327ac4ee8690aff98dd8798ae336b3adf14e7770a2",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/vcburst/documentation.pdf",
+          "sha256": "ad7c557cb132b2592ebfdc40edf8a40423855519c15faaa37f8ed6669484bbcb",
+          "selector": "Original five-page documentation; p3 schematic, p4 BOM, p5 board/wiring"
+        }
+      ],
+      "application": "PIC12F683 burst generator with count/time and random modes, 50% duty-cycle author description.",
+      "observed": "Source describes 2.5–25 Hz, counts 1–16 and 65 ms–1 s. No original firmware linked in the provided source; timing, RNG and control sampling unverified. Gate comparator prose ~11 V to ~5 V conflicts with drawn 220 kΩ/100 kΩ divider (3.4375 V before diode drop under forced 11 V). Raster graph/convert HTTP 422. Full-page schematic review also requests a crop (HTTP 422).",
+      "next_gate": "Audit analog control, clamp and comparator nodes and PIC candidate input specifications. Obtain exact original firmware before any assertion of digital equivalence.",
+      "reuse": "Source links/hashes only; no author art or audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc116-vc-burst-generator.md",
+        "database/source-revision-audits/bmc116-intake-1080.json"
+      ]
     }
   ]
 }
