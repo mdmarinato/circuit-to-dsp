@@ -188,3 +188,18 @@ diode graph starts at 1 µA. Do not extend the candidate
 gain below that condition or claim the actual fitted
 footprint matches the candidate numbering.
 [Receipt](../../database/source-revision-audits/bmc115-bjt-candidates-1077.json).
+
+### CP1078 — exact manufacturer quad candidate and GBW revisions
+
+[TI TL084 family](https://www.ti.com/lit/ds/symlink/tl084.pdf),
+SLOS081O, provides all fourteen numbered quad roles and
+current CN/IN PDIP-N orderables. The source artwork says
+TL084P, not a verified installed TI orderable. Current
+PDIP typical GBW is 5.25 MHz; revision history explicitly
+records the former 3 MHz figure for that class. Under an
+ideal single-pole assumption and noise gain 101, these
+would suggest 29.70 kHz versus 51.98 kHz bandwidth, not
+guaranteed original-device performance. The documented
+no-load current condition is ±15 V, not source ±12 V.
+Keep the candidate histories separate.
+[Receipt](../../database/source-revision-audits/bmc115-tl084-candidate-1078.json).
