@@ -102,3 +102,21 @@ an oscillator simulation, or a claim that the older
 2015/2022 installed part has the same specifications.
 Actual saturation, recovery, switching and frequency
 remain unqualified.
+
+## Fixed joint switch-state filter AC (CP964)
+
+[Receipt](../../database/source-revision-audits/bmc034-fixed-filter-ac-964.json)
+and [replay](../../scripts/check_bmc034_fixed_filter_ac.py)
+preserve the single visible filter's differential
+high-pass section, two integrators, resonance track and
+three output series resistors. Both 20 nF BOM and
+22 nF drawing alternatives are retained. The permanent
+470 kΩ path remains present with the switched 1 kΩ
+parallel path; the imposed joint state is open or
+closed with hypothetical constant 0, 100 and 400 Ω
+switch resistance. Three electrical resonance fractions,
+two independent output-load triples and nine frequencies
+give 432/432 finite ideal complex comparisons of all
+six internal/loaded outputs at 100 nV/V (maximum
+2.80e-14 V/V). This is not a modulated clocked filter
+or a DG202 model; no unshown second channel is inferred.
