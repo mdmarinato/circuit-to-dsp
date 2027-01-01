@@ -44,3 +44,11 @@ is mandatory in both static and Studio checks at root, prefixed and offline
 file mounts, 390/1000 px, with download bytes, refusal/recovery, and no capture
 or outbound HTTP. Local Chromium binary is missing, so actual browser
 execution remains pending on CI; the Node suite and syntax checks pass.
+
+CP685 links the generic numerical reference from BMC047's observed_review
+card, retaining all earlier source/physical blockers and actual 24 translated
+model refusals. The holdout and static-bank evidence are linked; the case
+does not move to known_profile or acquire playback. Package inventory now
+requires all new page assets, builder and diagnostics while preserving
+historical member sets. Twelve catalog and eight BMC047 tests plus the Node
+catalog filter pass. Browser CI remains mandatory at integration.

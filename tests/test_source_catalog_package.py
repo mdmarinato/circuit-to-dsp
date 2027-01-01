@@ -46,3 +46,13 @@ class SourceCatalogPackageTests(TestCase):
             self.assertEqual(v["case_count"],51)
             self.assertEqual(v["evidence_paths"],426)
             self.assertTrue(v["offline_regeneration_check"])
+
+    def test_current_package_requires_balanced_reference_dependencies(self):
+        from scripts.check_source_catalog_package import LOADED_BLEND_664_REQUIRED
+        self.assertTrue(set(LOADED_BLEND_664_REQUIRED).issubset(REQUIRED))
+        for n in ("web/ideal-balanced-coupling.html","web/ideal-balanced-coupling.js",
+                  "web/ideal-balanced-coupling-kernels.js","web/ideal-balanced-coupling-runtime.js",
+                  "web/ideal-balanced-coupling-csv.js","scripts/build_ideal_balanced_coupling_kernels.py",
+                  "scripts/check_ideal_balanced_coupling_runtime.py","scripts/check_ideal_balanced_coupling_browser.cjs"):
+            self.assertIn(n,REQUIRED)
+            self.assertTrue((ROOT/n).is_file())

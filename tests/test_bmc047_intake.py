@@ -24,9 +24,11 @@ class BMC047IntakeTest(TestCase):
         self.assertEqual(r["state"],"observed_review")
         self.assertEqual({a["sha256"]for a in r["assets"]},set(HASHES.values()))
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc047-balanced-outs"',1)[1].split("</details>",1)[0]
-        self.assertNotIn('class="scoped-reference"',card)
+        self.assertIn('href="ideal-balanced-coupling.html"',card)
+        self.assertIn("not complete hardware",card)
+        self.assertNotIn("<audio",card)
         for name in ("bmc047-differential-boundary-673","bmc047-cap-mismatch-674","bmc047-tl074-boundary-675",
-                     "bmc047-differential-transient-676","ideal-balanced-coupling-runtime-677"):
+                     "bmc047-differential-transient-676","ideal-balanced-coupling-runtime-677","ideal-balanced-coupling-holdout-679"):
             path="database/source-revision-audits/"+name+".json"
             self.assertIn(path,r["repo_evidence"])
             self.assertIn(path,card)

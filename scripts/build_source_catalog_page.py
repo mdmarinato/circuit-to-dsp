@@ -19,6 +19,7 @@ SCOPED_PAGES={
     "len-popp-dual-attenuverter":("scoped-attenuverter.html","Open fixed Attenuverter signal reference"),
     "len-popp-bus-driver":("scoped-bus-driver.html","Open fixed Bus Driver signal reference"),
     "bmc062-simple-blend":("ideal-loaded-blend.html","Open generic ideal loaded-blend numerical reference"),
+    "bmc047-balanced-outs":("ideal-balanced-coupling.html","Open generic ideal matched differential numerical reference"),
 }
 def render(registry,catalog,root=ROOT):
     src={v["id"]:v for v in registry["sources"]}

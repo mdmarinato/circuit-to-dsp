@@ -2625,7 +2625,7 @@
         }
       ],
       "application": "Four-channel capacitor-coupled differential output stage and load balance.",
-      "observed": "Exact current author page/PDF match archived hashes. Documented one-channel repeated template, raster schematic page 2 needs_review, graph/convert 422. Visible A100K attenuator, buffered positive leg, 10 kΩ unity inverting negative leg, each leg two 10 µF back-to-back capacitors, 10 kΩ reference and 1 kΩ series output. Author documents reversed MOTM supply silkscreen; actual connector/pin mapping and fitted board not verified. No phantom-power, component or complete DSP qualification. Conditional matched passive differential/common-mode AC384/384, hypothetical capacitor mismatch128/128; unequal side loads or capacitances create differential leakage under common drive. Translated TL074 one-template AC552/576 with24 refusals at20kHz; 192/192 null cases pass. Matched passive PWL transient4/4 with finite residual tail retained, generic ideal FOH Vult JS/native4/4 across153,600 scalars per host; standalone diagnostic only, no complete/playable module, actual polarity or phantom certification.",
+      "observed": "Exact current author page/PDF match archived hashes. Documented one-channel repeated template, raster schematic page 2 needs_review, graph/convert 422. Visible A100K attenuator, buffered positive leg, 10 kΩ unity inverting negative leg, each leg two 10 µF back-to-back capacitors, 10 kΩ reference and 1 kΩ series output. Author documents reversed MOTM supply silkscreen; actual connector/pin mapping and fitted board not verified. No phantom-power, component or complete DSP qualification. Conditional matched passive differential/common-mode AC384/384, hypothetical capacitor mismatch128/128; unequal side loads or capacitances create differential leakage under common drive. Translated TL074 one-template AC552/576 with24 refusals at20kHz; 192/192 null cases pass. Matched passive PWL transient4/4 with finite residual tail retained, generic ideal FOH Vult JS/native4/4 across153,600 scalars per host; standalone diagnostic only, no complete/playable module, actual polarity or phantom certification. Independent multitone holdout for two hypothetical loads (2k/100k), both pass; four-load static generic ideal local numerical reference, not whole-circuit qualification.",
       "next_gate": "Measure conditional differential and common-mode response with explicit balanced and unequal loads, capacitor alternatives and finite device behavior; preserve native channel mapping, connector/power safety and actual measured hardware blockers.",
       "reuse": "Original author-published source links; redistribution rights unreviewed, no drawing or production artifact copied.",
       "repo_evidence": [
@@ -2635,7 +2635,9 @@
         "database/source-revision-audits/bmc047-cap-mismatch-674.json",
         "database/source-revision-audits/bmc047-tl074-boundary-675.json",
         "database/source-revision-audits/bmc047-differential-transient-676.json",
-        "database/source-revision-audits/ideal-balanced-coupling-runtime-677.json"
+        "database/source-revision-audits/ideal-balanced-coupling-runtime-677.json",
+        "database/source-revision-audits/ideal-balanced-coupling-holdout-679.json",
+        "docs/evidence/ideal-balanced-coupling-static-bank-2026-12-31.md"
       ]
     }
   ]
