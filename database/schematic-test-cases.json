@@ -3644,6 +3644,34 @@
         "database/source-revision-audits/super-room-portable-js-836.json",
         "database/source-revision-audits/super-room-arm-tim2-837.json"
       ]
+    },
+    {
+      "id": "bmc021-full-wave-dual-rectifier",
+      "source_id": "barton",
+      "title": "BMC021 Full Wave Dual Rectifier",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/fwd/index.html",
+          "sha256": "3355db847f914c371654c66bccaa4e4ddd2ed8b0d58e8d4af5e9f5e3e96257fb",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/fwd/documentation.pdf",
+          "sha256": "f3cf74c12e2cd349b584c8d1dee70b2f3d68f501ab563d75b22fb12056291e4f",
+          "selector": "Original 2016-11-05 PDF, p4 schematic, p5 BOM, p6 power silkscreen erratum"
+        }
+      ],
+      "application": "Dual full-wave audio rectification with manual/external bias, optional limiter, and suggested serial normalization.",
+      "observed": "Author p4 describes two repeated TL074 channels; first visible numbered amplifier sections, 100 kΩ and 200 kΩ resistors, two 100 kΩ linear bias pots, two 0.1 µF coupling capacitors, two 1N4148 and two 1N4733 per channel. Optional zener branch and suggested channel 1 output to channel 2 normal. Author p6 warns of reversed positive/negative MOTM silkscreen labels on the pictured PCB; actual installed board revision/continuity unknown. PDF graph/convert HTTP 422; native package, jack and PCB connectivity unqualified.",
+      "next_gate": "Reconcile actual numbered pins and BOM, optional branch, jack normalization and source board polarity warning; verify isolated signal stages before full native graph and physical qualification.",
+      "reuse": "Original author links and hashes only; no redistribution of source PDF or artwork.",
+      "repo_evidence": [
+        "docs/evidence/bmc021-full-wave-dual-rectifier.md",
+        "database/source-revision-audits/bmc021-intake-839.json"
+      ]
     }
   ]
 }

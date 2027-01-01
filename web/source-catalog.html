@@ -3,12 +3,12 @@
 <title>Circuit2DSP · Source case catalog</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2;overflow-wrap:anywhere}*,*::before,*::after{box-sizing:border-box}body{width:100%;max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5;min-width:0}a{color:#8ed7df;overflow-wrap:anywhere;word-break:break-word}#catalog-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;min-width:0;max-width:100%;align-items:end}#catalog-filter p{grid-column:1/-1;margin:.25rem 0}label{display:flex;flex-direction:column;gap:.35rem;margin:0;min-width:0;max-width:100%}input,select,button{font:inherit;color:inherit;background:#243340;border:1px solid #8ba0ad;border-radius:.3rem;padding:.4rem;width:100%;min-width:0;max-width:100%}[hidden]{display:none!important}main,section,details,summary,nav,ul,li,p,h1,h2,h3{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}nav li{flex:0 1 auto;min-width:0;max-width:100%}code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}@media(max-width:600px){body{padding:.85rem}#catalog-filter{grid-template-columns:minmax(0,1fr)}nav ul{gap:.45rem .85rem}}</style></head><body>
 <a href="circuit-studio.html">Circuit library / Studio</a><h1>Registered source case catalog</h1>
-<p id="catalog-totals"><strong>63 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
+<p id="catalog-totals"><strong>64 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
 <p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>
 <nav aria-label="Case status"><ul>
 <li><a href="#known_profile">Known scoped profile: 8</a></li>
 <li><a href="#observed_review">Observed, review required: 21</a></li>
-<li><a href="#observed_blocked">Observed, blocked: 33</a></li>
+<li><a href="#observed_blocked">Observed, blocked: 34</a></li>
 <li><a href="#planned">Planned: 1</a></li>
 </ul></nav>
 <div id="catalog-filter" hidden role="group" aria-label="Filter registered cases">
@@ -880,7 +880,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (33)</h2>
+<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (34)</h2>
 <details id="case-bmc055-vcf" data-state="observed_blocked" data-source="barton"><summary>BMC055 Sallen-Key VCF</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Filter VCF candidate, not the authored ideal Sallen-Key.</p>
@@ -2398,6 +2398,25 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-room-portable-cpp-835.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-room-portable-cpp-835.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-room-portable-js-836.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-room-portable-js-836.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-room-arm-tim2-837.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-room-arm-tim2-837.json</a></li>
+</ul>
+</details>
+<details id="case-bmc021-full-wave-dual-rectifier" data-state="observed_blocked" data-source="barton"><summary>BMC021 Full Wave Dual Rectifier</summary>
+<p><strong>Registered source:</strong> Barton Musical Circuits</p>
+<p><strong>Scope:</strong> Dual full-wave audio rectification with manual/external bias, optional limiter, and suggested serial normalization.</p>
+<p><strong>Observed evidence:</strong> Author p4 describes two repeated TL074 channels; first visible numbered amplifier sections, 100 kΩ and 200 kΩ resistors, two 100 kΩ linear bias pots, two 0.1 µF coupling capacitors, two 1N4148 and two 1N4733 per channel. Optional zener branch and suggested channel 1 output to channel 2 normal. Author p6 warns of reversed positive/negative MOTM silkscreen labels on the pictured PCB; actual installed board revision/continuity unknown. PDF graph/convert HTTP 422; native package, jack and PCB connectivity unqualified.</p>
+<p><strong>Remaining gate:</strong> Reconcile actual numbered pins and BOM, optional branch, jack normalization and source board polarity warning; verify isolated signal stages before full native graph and physical qualification.</p>
+<p><strong>Reuse:</strong> Original author links and hashes only; no redistribution of source PDF or artwork.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.bartonmusicalcircuits.com/fwd/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
+<br><small>SHA-256 <code>3355db847f914c371654c66bccaa4e4ddd2ed8b0d58e8d4af5e9f5e3e96257fb</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/fwd/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original 2016-11-05 PDF, p4 schematic, p5 BOM, p6 power silkscreen erratum</a>
+<br><small>SHA-256 <code>f3cf74c12e2cd349b584c8d1dee70b2f3d68f501ab563d75b22fb12056291e4f</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc021-full-wave-dual-rectifier.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc021-full-wave-dual-rectifier.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc021-intake-839.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc021-intake-839.json</a></li>
 </ul>
 </details>
 </section>
