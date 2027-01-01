@@ -4172,6 +4172,34 @@
         "database/source-revision-audits/bmc034-clocked-conductance-966.json",
         "database/source-revision-audits/bmc034-board-renderings-967.json"
       ]
+    },
+    {
+      "id": "bmc082-quad-triangle-doubler",
+      "source_id": "barton",
+      "title": "BMC082 Quad Triangle Frequency Doubler",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/freqdoubler/index.html",
+          "sha256": "c0233b392403cf11ca6312d529919ae74917bbba6bc7fef3feeea92b7206fcf5",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/freqdoubler/documentation.pdf",
+          "sha256": "f5a10429c970c3a5475f5c7fc37b302198d54e34cd62c68ad27458afd435bce3",
+          "selector": "Original p3 schematic p3–4 BOM and PCB"
+        }
+      ],
+      "application": "Four AC-coupled full-wave rectifiers with three cascading normals and distinct outputs.",
+      "observed": "Each stage input/output 10 µF coupling, original 1N4148 or other diode, PJ-323M jack candidate and 3 normals. Rail bypass .01 µF drawing/prose vs .1 µF BOM; PCB rendering explicitly omits ground. Original image PDF graph/convert HTTP 422. Actual package, diode, jack wiring and physical behavior unqualified.",
+      "next_gate": "Inventory all visible section roles and normals; test conditional rectifier polarity and coupling before assigning any exact graph. Acquire exact installed devices and hardware measurements.",
+      "reuse": "Original source links/hashes only; no source artwork redistribution or sound samples.",
+      "repo_evidence": [
+        "docs/evidence/bmc082-quad-triangle-doubler.md",
+        "database/source-revision-audits/bmc082-intake-970.json"
+      ]
     }
   ]
 }
