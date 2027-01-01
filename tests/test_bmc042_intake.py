@@ -24,8 +24,10 @@ class BMC042IntakeTests(TestCase):
         d=json.loads((ROOT/"database/schematic-test-cases.json").read_text())
         r=next(c for c in d["cases"]if c["id"]=="bmc042-single-ar")
         self.assertEqual(r["state"],"observed_blocked")
-        self.assertEqual({a["sha256"]for a in r["assets"]},set(HASHES.values()))
+        self.assertEqual({a["sha256"]for a in r["assets"] if "bartonmusicalcircuits.com" in a["url"]},set(HASHES.values()))
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc042-single-ar"',1)[1].split("</details>",1)[0]
         self.assertIn("firmware",card)
         self.assertIn("HTTP 422",card)
+        self.assertIn("525/525",card)
+        self.assertIn("24 above nominal",card)
         self.assertNotIn('class="scoped-reference"',card)

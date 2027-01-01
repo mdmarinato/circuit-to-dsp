@@ -3769,15 +3769,29 @@
           "url": "https://www.bartonmusicalcircuits.com/simplear/documentation.pdf",
           "sha256": "d09d71c9c25d41cca7c2133a1837edbe9c59d406cb21004d6ed39ba1047f5627",
           "selector": "Original 2016-03-07 document p3 schematic and p3/p4 BOM"
+        },
+        {
+          "format": "pdf",
+          "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/41211D_.pdf",
+          "sha256": "8c33bd836b4623099d32059c436984918218d3788e8b3034df322cab1cffc1fb",
+          "selector": "Microchip PIC12F683 DS41211D candidate pin function and acquisition limits"
         }
       ],
       "application": "PIC PWM attack/release or attack/decay generator with loop/time controls.",
-      "observed": "Original PIC12F683P and TL072, numbered MCU roles incl PWM output pin5, 33 kΩ/0.1 µF filter, nominal 2.5 V threshold and 0–5 V envelope, author describes16× slow time. No firmware source/binary linked in registered assets; actual timing/PWM not reconstructed. Schematic displays five 0.01 µF capacitors, BOM three, actual fitted unknown. Native graph/convert HTTP 422; actual diode, jack and board pin continuity unverified.",
-      "next_gate": "Reconcile visible numbering and capacitor population; test conditional PWM output, comparator threshold and ADC controls without inventing MCU behavior. Seek original firmware provenance before digital state-machine qualification.",
+      "observed": "Original PIC12F683P and TL072, numbered MCU roles incl PWM output pin5, 33 kΩ/0.1 µF filter, nominal 2.5 V threshold and 0–5 V envelope, author describes16× slow time. No firmware source/binary linked in registered assets; actual timing/PWM not reconstructed. Schematic displays five 0.01 µF capacitors, BOM three, actual fitted unknown. Native graph/convert HTTP 422; actual diode, jack and board pin continuity unverified. Visible numbered inventory68 logical incidences plus connector; bussed array may be four resistors. Conditional PWM AC81/81, synthetic PWM transient18/18 (147,456 frames per node), ADC pot AC525/525, threshold and Loop/Time controls108/108, forced diode clamp84/84 including24 above nominal regulator rail, LED plus output current budget45/45. Official candidate PIC functions8 roles; GP3 digital input configuration and GP4/GP5 oscillator config unverified; actual PWM and firmware missing. ADC manufacturer recommended source10 kΩ versus ideal pot midpoint25 kΩ, actual sampling unknown.",
+      "next_gate": "Seek original firmware and configuration, PWM frequency and actual source/control timing; reconcile fitted capacitor count and numbered board contacts. Qualify actual regulator, input clamp, ADC acquisition and TL072/LED dynamics from source and hardware before claiming full equivalence.",
       "reuse": "Author page/PDF links and hashes only, source artwork not redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc042-single-ar.md",
-        "database/source-revision-audits/bmc042-intake-869.json"
+        "database/source-revision-audits/bmc042-intake-869.json",
+        "database/source-revision-audits/bmc042-visible-connectivity-870.json",
+        "database/source-revision-audits/bmc042-pwm-ac-871.json",
+        "database/source-revision-audits/bmc042-pwm-transient-872.json",
+        "database/source-revision-audits/bmc042-adc-pots-873.json",
+        "database/source-revision-audits/bmc042-threshold-controls-874.json",
+        "database/source-revision-audits/bmc042-clamp-875.json",
+        "database/source-revision-audits/bmc042-led-load-876.json",
+        "database/source-revision-audits/bmc042-pic-datasheet-877.json"
       ]
     }
   ]
