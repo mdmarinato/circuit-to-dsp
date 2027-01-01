@@ -4580,6 +4580,34 @@
         "database/source-revision-audits/bmc117-pitch-filter-1102.json",
         "database/source-revision-audits/bmc117-visible-roles-1100.json"
       ]
+    },
+    {
+      "id": "bmc069-gate-to-trigger",
+      "source_id": "barton",
+      "title": "BMC069 Gate to Trigger Converter",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/g2t/index.html",
+          "sha256": "40db74084afdee04a93e78dbfc68cf5e371bad19b4e25f474a585ae3715851ed",
+          "selector": "Original author page BMC69"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/g2t/documentation.pdf",
+          "sha256": "ff47e1ff8cbba51c55360fe73e1410efb6dd1fb92049809751f182b8a3bc485b",
+          "selector": "Original four-page PDF; p2 schematic, p3 BOM, p4 board"
+        }
+      ],
+      "application": "Two gate-to-trigger channels with normalled IN2 and independent rising/falling outputs.",
+      "observed": "Source nominal trigger length ~1 ms and +5 V. Isolated ideal source RC time constant 1 ms; ideal 5 V step over threshold 12/101 V for 3.73965 ms, not measured output width. TL074 8 Pin DIP BOM note conflicts with 14-pin socket. Raster graph/convert HTTP 422; visual review HTTP 200 needs review. Native connectivity and comparator behavior unverified.",
+      "next_gate": "Audit all four output and two input routes, source jack normalization and native contacts, then compare conditional RC/threshold and real comparator behavior. Preserve package and width boundary.",
+      "reuse": "Source links/hashes only; no author art or audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc069-gate-to-trigger.md",
+        "database/source-revision-audits/bmc069-intake-1109.json"
+      ]
     }
   ]
 }
