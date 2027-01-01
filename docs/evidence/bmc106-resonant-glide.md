@@ -23,3 +23,15 @@ switch wiring and LED behavior remain unresolved.
 The author's observation of oscillation does not
 certify the exact marginal stability or physical
 saturation dynamics.
+
+### CP980 — visible connectivity inventory
+
+The exact pinned p3 drawing contains 125 logical terminal incidences: 18 resistors,
+10 capacitors, six potentiometer tracks, two LEDs, eight amplifier sections, four
+visible supply pin roles, five wirepads and 14 drawn power connector positions.
+Both first-pole capacitors terminate at their own resonance-amplifier outputs;
+both second-pole capacitors terminate at ground. The SLEW wipers and contact 3
+are shorted in each gang. The connector rows are recorded in drawing order,
+not promoted to physical numbered contacts. The drawing has no jack wiring
+diagram; actual switched jack routing, package assignment, fitted LED and
+pot tracking remain unknown. See [receipt](../../database/source-revision-audits/bmc106-visible-connectivity-980.json).
