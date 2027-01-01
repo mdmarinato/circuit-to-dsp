@@ -83,3 +83,15 @@ that the intended digital state is obtained. Worst complex-free
 DC voltage error 0.184 µV against the preset 20 µV limit.
 Actual diode dynamic behavior and device swing are not established.
 [Receipt](../../database/source-revision-audits/bmc107-shockley-logic-994.json).
+
+### CP995 — weak swing boundary holdouts
+
+For the generic static junction from CP994, equal-magnitude imposed
+raw signs yield zero-margin boundaries of approximately 0.4632 V
+(equal signs) and 2.6010 V (opposite signs) at 12 V; 0.4690 V
+and 3.1522 V at 15 V. These are conditional model roots only.
+Independent SPICE at 99% and 101% of each root matches the
+reference in all 16 cases and classifies all eight below-root
+holdouts as logic refusals. The 12 CP994 refusals remain.
+No threshold or tolerance of the actual module was inferred.
+[Receipt](../../database/source-revision-audits/bmc107-logic-boundary-995.json).
