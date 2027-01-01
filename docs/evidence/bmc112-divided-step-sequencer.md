@@ -53,3 +53,18 @@ eight identical-address pairs. This is a settled truth-table
 exercise, not propagation delay, pulse width or physical
 simultaneous address stability.
 [Receipt](../../database/source-revision-audits/bmc112-settled-counter-1034.json).
+
+### CP1035 — paired synthetic settled-address holdout with BMC113
+
+The author's BMC113 companion is exercised only with synthetic
+held jack voltages: the first 64 settled /1 and /8 address pairs
+select imposed levels 0.25, 0.75, …, 3.75 V. With two BMC113 loads,
+all 128 arithmetic comparisons and 224 non-tie selector numerical
+comparisons agree with independent SPICE. Sixteen equal-address
+cases are kept separate from branch selection. The literal
+ABS_DIF half-magnitude is preserved. LOW requires reverse diode
+current for 30 non-tie pairs at 10 kΩ and none at 100 kΩ;
+these are conditional functional refusals, not hardware failures.
+No physical coupled output, source impedance, clock or reset
+timing was measured.
+[Receipt](../../database/source-revision-audits/bmc112-bmc113-paired-holdout-1035.json).
