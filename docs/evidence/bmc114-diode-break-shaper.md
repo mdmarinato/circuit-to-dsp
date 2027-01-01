@@ -178,3 +178,20 @@ be 4 mV versus 28 mV (not the whole board current). No
 extrapolation to ±12 V or equivalence of device dynamics is
 made, and the original discrepancy remains unresolved.
 [Receipt](../../database/source-revision-audits/bmc114-dual-candidates-1059.json).
+
+### CP1060 — centered-track holdout and shared-bus mutant
+
+One centered track can contribute a nonzero final output when a
+different common-bus track is off center. A closed-form basis
+holdout drives only a centered track, with the off-center track
+held at either electrical endpoint. Across 80 distinct signed
+basis cases plus ten all-centered nulls, all 90 independent DC
+measurements agree within 1 µV (worst 66.72 nV); the hypothetical
+independent-per-band mute approximation is rejected in all 80
+off-center cases. For fractions (1, .5, .5, .5, .5) and imposed
+drives (0, 1, 0, 0, 0) V, the ideal shared bus is +0.085470 V,
+mixer −0.854701 V and final +1.015486 V into 100 kΩ with inactive
+generic zeners. These are deliberately imposed band drives,
+not a claim that the original connected ladder produces that
+basis waveform. All-centered remains a valid ideal null.
+[Receipt](../../database/source-revision-audits/bmc114-centered-leakage-1060.json).
