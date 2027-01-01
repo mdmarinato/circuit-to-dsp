@@ -18,3 +18,17 @@ jack connectivity. Original graph and conversion endpoints refuse the
 image PDF (HTTP 422). No physical fidelity or complete DSP export is
 claimed. Author sources are referenced through links and hashes, not
 redistributed.
+
+## Visible signal terminal inventory (CP850)
+
+[Receipt](../../database/source-revision-audits/bmc030-visible-connectivity-850.json)
+and [replay](../../scripts/check_bmc030_visible_connectivity.py) retain
+76 visible component terminal incidences across the two named IC
+packages' signal sections, resistors, capacitors, diode polarities
+and controls. Gain-pot terminal 3 is visibly disconnected, and the
+two return electrolytics have their negative terminals joined.
+The original BOM contains two 10 Ω resistors, four 0.1 µF and two
+10 µF capacitors not in the signal drawing; their power/bypass
+wiring is not reconstructed. The numbered power and actual jack
+contacts remain unqualified. A missing component and an invented
+gain-pot contact are refused by the source review guard.
