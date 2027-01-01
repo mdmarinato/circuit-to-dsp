@@ -60,3 +60,17 @@ Those 64's worst candidate/ideal difference is 0.751 mV; all 16
 outside-guard cases refuse numerically as well, with a worst 14.276 V
 difference. This demonstrates candidate-model limiting rather than a
 physical saturation measurement. No guard is relaxed.
+
+CP694: the original rev2 cover points to the author's [rev1 PDF](https://bartonmusicalcircuits.com/atnmix/documentation1.pdf).
+The linked 2023-01-17 revision was obtained over HTTPS from the same
+official path and pinned (SHA-256
+d04ab72ab116a4d3704ebbef96f3ce8e4e00cf753da9d65a418d0b192f392ac6).
+The cover explicitly acknowledges a surplus output inverter and depicts
+crossed-out resistor population with a 1k output change. Rev1 schematic
+page 2 visibly shows four cells and two post-cell inversions as drawn;
+rev2 visibly shows five cells and one. This directly corroborates the
+documentary reason for the legacy prose, without assuming any particular
+physical PCB rework or knob orientation. The rev1 PDF also refuses
+graph/convert 422 and page 2 review needs_review. Keep the earlier
+conflict and actual boards unqualified; do not count rev1 as an extra
+successful circuit. No PDF/image redistribution.
