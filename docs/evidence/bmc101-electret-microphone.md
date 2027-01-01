@@ -247,3 +247,19 @@ inside its segment to the current guard. The earlier 40 DC
 domain refusals remain; this is not evidence for cross-segment
 attack, reverse leakage, junction capacitance or actual diode
 switching.
+
+## Translated TL074 candidate joined AC (CP907)
+
+[Receipt](../../database/source-revision-audits/bmc101-candidate-ac-907.json)
+and [replay](../../scripts/check_bmc101_candidate_ac.py) reuse the
+pinned [TI TL074 model archive](https://www.ti.com/lit/zip/SLOJ068)
+with the previously reviewed linear POLY translation. Two
+independent amplifier sections at forced ±12 V/±15 V, five gain
+fractions, two source impedances, two output loads and seven
+frequencies yield 176/280 all-node comparisons against the
+finite ideal path (824/1,120 individual observations).
+104 row refusals remain at the established 0.1 dB/2° guard.
+Both diode branches are explicitly forced open, ±12 V is a
+model extrapolation diagnostic, and native POLY is not qualified.
+Actual package dynamics, headroom, noise, clipping and hardware
+are unqualified.
