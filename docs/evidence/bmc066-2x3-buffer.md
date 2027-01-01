@@ -103,3 +103,16 @@ This localizes the large error to the candidate follower/output model,
 rather than the original source-resistance or jack-normal routing.
 It does not establish an actual fitted TL072's output swing,
 common-mode behavior, or physical circuit fidelity.
+
+## Conditional original rail RC alternatives (CP886)
+
+[Receipt](../../database/source-revision-audits/bmc066-power-alternatives-886.json)
+and [replay](../../scripts/check_bmc066_power_alternatives.py) compare the
+visible 10 Ω series resistor and 10 µF bulk capacitor per rail with
+both documented bypass values (0.01 µF schematic/prose, 0.1 µF BOM).
+Two imposed supply levels, each driven rail and nine frequencies
+yield 72/72 unloaded ideal RC responses, including the other rail's
+null, within 1e-10 V/V of the analytic transfer. No bypass value is
+selected as actually fitted. ESR, source impedance, shared package
+load, ground continuity and signal-rail coupling are outside this
+boundary.
