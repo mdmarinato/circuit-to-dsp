@@ -108,3 +108,16 @@ an imposed nonbinary input. The model concerns settled
 counter events only, not analogue clock conditioning, ripple
 propagation or switch transitions.
 [Receipt](../../database/source-revision-audits/bmc112-settled-vult-1039.json).
+
+### CP1040 — conditional candidate switch resistance and buffer
+
+The pinned TI CD4051B table specifies 180/400 Ω typical/max
+at 10 V and 125/240 Ω at 15 V at 25 °C. These values
+are used as separate imposed fixed resistances, not interpolated
+to the module's nominal 12 V supply. Across three imposed
+wiper voltages, three buffer-input load conditions and two
+output loads, all 72 independent SPICE comparisons agree.
+The finite memoryless follower and 1 kΩ output series are
+explicit; voltage dependence, actual Ron, charge injection,
+buffer input current and measured switch timing remain unqualified.
+[Receipt](../../database/source-revision-audits/bmc112-mux-loaded-buffer-1040.json).
