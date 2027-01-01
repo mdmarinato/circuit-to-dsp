@@ -85,3 +85,15 @@ ratio is 0.6172878 at the declared timer configuration. ADC1 is ten-bit,
 ADC2 twelve-bit, and the authored signal centering is 2047 counts.
 These are source/IOC/ELF observations, not measurements of actual clocks,
 interrupt latency, analog input range or board behavior.
+
+## Exact archived lookup tables (CP824)
+
+[Receipt](../../database/source-revision-audits/super-room-elf-tables-824.json)
+and [replay](../../scripts/check_super_room_elf_tables.py) compare all
+2,048 entries of the original sine and exponential lookup objects with
+the archived ELF. Every entry matches, including three implicitly zero
+exponential entries (indices 1021–1023). The original ten-bit size
+mapping spans indices 102–1022 and raw codes 1022–1023 map to zero;
+the HP/LP raw codes 1021–1023 map to zero. This is the original authored
+mapping, not a corrected table or a measured knob range. Mutation of
+the final table bytes was detected.
