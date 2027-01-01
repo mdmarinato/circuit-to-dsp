@@ -61,3 +61,18 @@ The wrong 3.3 kΩ filter mutation changes a trace by 3.18 V.
 These rates, duties and finite transition edges are test stimuli,
 not inferred PIC firmware, bit depth, update schedule, measured
 driver behavior or actual analog envelope timing.
+
+## Conditional attack/decay ADC filters (CP873)
+
+[Receipt](../../database/source-revision-audits/bmc042-adc-pots-873.json)
+and [replay](../../scripts/check_bmc042_adc_pots.py) evaluate both
+drawn B100K pots and their individual 0.01 µF wiper filters
+under a forced regulator-rail AC stimulus. Five electrical
+positions per control, three hypothetical ADC input-load pairs
+and seven frequencies give 525/525 two-node comparisons at
+10 nV/V. The maximum unloaded position-dependent time constant
+is 250 µs; substituting 0.1 µF in the attack path changes a
+diagnostic by 0.346 V/V. This uses the visible schematic values
+and does not resolve the board/BOM capacitor discrepancy or
+establish the PIC sampling aperture, source impedance, firmware
+control mapping or actual installed hardware.
