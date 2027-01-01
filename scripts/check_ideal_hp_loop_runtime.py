@@ -18,6 +18,8 @@ from scripts.check_bmc086_closed_linear_loop import A,LOAD
 
 PRIOR="b08ea6321d97aba4e90978591cbbaf660c62b5505c4b865758c0b051960240f9"
 LIMIT=2e-5
+COEFFICIENT_PATH=ROOT/"database/source-revision-audits/ideal-hp-loop-coefficients-789.json"
+COEFFICIENT_SHA="de94f0e1f0bb556ad67a23e6126b59453512694e95703036953228ae38373820"
 
 
 def coefficients(r,f):
@@ -41,8 +43,24 @@ def expression(coeff,names):
     return "+".join(f"({c:.17e})*{name}"for c,name in zip(coeff,names))
 
 
+def source_coefficients(r,f):
+    """Replay the archived exact profiles; independent matrix math remains separate."""
+    raw=COEFFICIENT_PATH.read_bytes()
+    if sha256(raw).hexdigest()!=COEFFICIENT_SHA:
+        raise ValueError("Compiled coefficient ledger differs")
+    matches=[x for x in json.loads(raw)["profiles"]if x["r_ohm"]==r and x["resonance_fraction"]==f]
+    if len(matches)>1:raise ValueError("Duplicate fixed coefficient profile")
+    if not matches:
+        return coefficients(r,f)
+    row=matches[0]
+    parts=tuple(np.array(row[k],dtype=float)for k in ("matrix","previous","current","output"))
+    if tuple(x.shape for x in parts)!=((6,6),(6,),(6,),(4,6))or not all(np.isfinite(x).all()for x in parts):
+        raise ValueError("Fixed coefficient shape or value differs")
+    return parts
+
+
 def source(r,f):
-    m,p,c,out=coefficients(r,f)
+    m,p,c,out=source_coefficients(r,f)
     states=[f"s{i}"for i in range(6)];nn=[f"n{i}"for i in range(6)]
     lines=["// Generic fixed ideal state-space FOH reference, not hardware.",
            "fun route(input:real) {"]

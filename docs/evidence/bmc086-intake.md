@@ -186,3 +186,15 @@ fixed ideal numerical population without asserting arbitrary
 control interpolation, realtime device timing, fitted diode
 behavior or physical equivalence. All 50 prior graph
 refusals are explicitly retained.
+
+CP789: preserve the actual fixed-profile Vult source generation
+for all 14 previously compiled and measured cases by archiving
+their exact FOH coefficient arrays, profile identities, original
+receipt hashes and source SHA-256. All archived profiles
+recreate the exact previously compiled source bytes; an
+independent matrix exponential recomputation separately checks
+the coefficients with a numerical guard, without demanding
+bit-identical BLAS arithmetic across platforms. Unknown
+profiles still follow the mathematical generation path and
+are not assigned a verified receipt. This preserves previous
+evidence and avoids a machine-dependent source hash check.
