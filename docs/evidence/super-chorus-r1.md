@@ -212,3 +212,18 @@ PA8 pin 18. The reviewed source initializes DAC2 to
 1; the actual physical DAC2 function and all native
 board connectivity remain unknown. This is not inferred
 PCB net numbering.
+
+CP816: actual archived ADC1 completion callback and
+GPIO-write function execute in a bounded Cortex-M4
+emulator with synthetic memory-mapped GPIO registers.
+The source declares five channel-array elements, then
+increments an index and checks `>5`, not `>=5`.
+The actual archive cycles through six address states.
+Across 24 callbacks four stores are outside the
+declared 10-byte array: index 5 targets adjacent
+ADC1_raw_data at 0x20000086, which happens to contain
+the same raw value in these archived traces. The
+non-ADC1 test has no writes. Original source undefined
+array access and synthetic address selection are
+recorded, not altered or interpreted as a measured
+analog mux settling behavior.

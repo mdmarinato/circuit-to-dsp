@@ -29,8 +29,10 @@ class SuperChorusIntakeTests(TestCase):
         from scripts.check_super_chorus_archive import EXTRA
         expected={a["sha256"]for a in ASSETS.values()}|{a["sha256"]for k,a in EXTRA.items()if not k.endswith(".map")}
         expected.add("c2e903e3de4b05c0b5d77e5bfda037ce65e8652c41f7a4fe092f6893c870f6e9")
+        from scripts.check_super_chorus_arm_mux import EXTRA as MUX_EXTRA
+        expected.update(a["sha256"]for a in MUX_EXTRA.values())
         self.assertEqual({a["sha256"]for a in r["assets"]},expected)
-        self.assertEqual(len(r["assets"]),34)
+        self.assertEqual(len(r["assets"]),36)
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-ss-chorus-r1"',1)[1].split("</details>",1)[0]
         self.assertNotIn('class="scoped-reference"',card)
         for token in ("HTTP 415","STM32G431KBU3","not executed","super-chorus-intake-799.json","26,602","0.5","0.01","208,621 refused","1,982,400/1,982,400","1,464,000/1,464,000","super-chorus-arm-lerp-807.json.gz","super-chorus-portable-js-813.json"):
