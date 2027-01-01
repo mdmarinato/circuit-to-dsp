@@ -2836,6 +2836,34 @@
         "database/source-revision-audits/bmc097-candidate-rectifier-dc-730.json",
         "database/source-revision-audits/bmc097-candidate-rectifier-adjacent-731.json"
       ]
+    },
+    {
+      "id": "bmc075-envelope-follower",
+      "source_id": "barton",
+      "title": "BMC075 Envelope Follower",
+      "state": "observed_review",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/envelope/index.html",
+          "sha256": "67c8c28bfa9f5b5440365edb5a6717541d25f2cf9563a67b9bda3d3772226824",
+          "selector": "Original author project page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/envelope/Documentation.pdf",
+          "sha256": "c9b83b87ff7e039e5f75731c854d1ef68e7df72aaa130461f5efcfbe30297c60",
+          "selector": "Original author-linked case-sensitive build documentation; schematic page 3, BOM page 5"
+        }
+      ],
+      "application": "Peak track/hold envelope, reset/transfer and anti-hang discharge switches, gate threshold.",
+      "observed": "Exact page 3/BOM shows 100 pF feedback capacitor while explanatory prose says 470 pF; fitted value unknown. Visible CD4066N supply +12 V/0 V, separately bipolar op-amps. Four visible switches for transfer/reset/discharge; gate output GO after diode/2.7 kΩ/2.2 kΩ divider, wiring text says ground jack rather than gate. Actual native pin/net, fitted timing, switch and gate behavior unqualified. Graph/convert 422, full-page schematic review 422 (crop to fewer labels).",
+      "next_gate": "Resolve fitted capacitor and native GO/power/switch pin routing; separately verify nominal comparator divider, loaded timing and gate thresholds, actual switch/hold and physical measurements. Do not infer threshold or taper from prose alone.",
+      "reuse": "Original author links only; no drawings or demo audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc075-intake.md",
+        "database/source-revision-audits/bmc075-intake-735.json"
+      ]
     }
   ]
 }
