@@ -81,3 +81,18 @@ The source datasheet's recommended supply table 3–18 V and footnote
 the 12 V circuit falls within the narrower stated table.
 No broadening of allowed supply, no fitted device or physical
 switch behavior is inferred.
+
+CP740: force capacitor-node voltages within 0–12 V and evaluate reset
+(one switch), transfer (one switch plus smooth series resistance), and
+anti-hang discharge (10 kΩ plus two series switches) separately.
+Constant 125/180/240/400 Ω are independent hypothetical values from
+the candidate's 10/15 V test table, not a 12 V switch model. Actual
+ngspice verifies 120/120 static current budgets. Ninety-two conditions
+are within the separate 10 mA continuous-current reference; 12 reset
+and 16 unfiltered/hypothetical transfer cases exceed it (largest
+forced current 96 mA), while all discharge cases remain within it.
+This is a forced-node DC comparison, not the real capacitive
+transient or a conclusion that the original hardware is unsafe;
+the continuous rating does not determine allowed pulse current.
+The actual 12 V on-resistance, switching waveform, part variation,
+and measured hardware current remain unqualified.
