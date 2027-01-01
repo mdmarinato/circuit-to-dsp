@@ -31,3 +31,19 @@ diameters are recorded. Renamed, duplicate and outside-board
 placement controls are detected. The same Rev1 filename
 is not proof of an actual manufactured batch, copper
 connectivity or native schematic-to-board pin correspondence.
+
+CP801: original C and Cube IOC agree on the nominal
+48 MHz timer clock (16 MHz HSI, PLL M=1/N=12/R=4).
+TIM2 PSC=0/ARR=960 gives 48,000,000/961 nominal update
+events/s (~49,947.97); TIM3 PSC=0/ARR=6400 gives
+48,000,000/6401 (~7,498.83). The handlers call the audio
+and control ticks respectively; ADC2 and ADC1 use their
+respective timer triggers. In contrast the original filter
+and smoothing declarations are 53,333 and 53,000 Hz;
+the fixed LFO phase coefficient 42,949.6710 implies a
+conditional phase-rate scale of about 0.49948 times the
+parameter at the nominal TIM2 rate. The 15,000-sample
+buffer spans 0.3003125 s under that conditional rate.
+A changed ARR is refused against the IOC. These are
+source-derived timing relationships, not measured
+oscillator/interrupt rates or MCU execution.
