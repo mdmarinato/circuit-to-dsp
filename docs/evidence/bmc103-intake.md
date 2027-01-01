@@ -50,3 +50,17 @@ The graph interval represents reading uncertainty, not part variation.
 No diode curve is fitted or extrapolated; reverse leakage/capacitance,
 finite amplifier behavior, red LED parts and actual board behavior remain
 unqualified. Replay: `python scripts/check_bmc103_silicon_loadline.py --diode /path/to/exact/1n914-d.pdf`.
+
+## Candidate numbered jack documentation
+
+The author's BOM page 3 PDF annotation directly links the Tayda PJ-323M orderable.
+The original product path and current [vendor product listing](https://www.taydaelectronics.com/pj-323m-3-5-mm-mono-phone-jack.html)
+identify PJ-323M (A-2557). The current listing links the exact
+[vendor one-page drawing](https://www.taydaelectronics.com/datasheets/files/A-2557.pdf).
+Page 1 visually identifies terminal 3 as sleeve, 4 as tip and 5 as the normally
+closed tip contact, with the closed pair 4/5. The top-view drawing shows 3/4/5
+in order from front to back, 5.3 mm then 5.8 mm pitch. This is useful candidate
+component documentation, not a numbered author PCB mapping: the author's
+schematic has no visible contact numbers on its jack symbols. Native footprint
+mapping, installed part and measured continuity remain unresolved.
+Replay: `python scripts/check_bmc103_jack_document.py --directory /path/to/exact/source`.
