@@ -88,3 +88,19 @@ limit. Replay is deterministic and the hosts refuse
 out-of-scope states. This only qualifies mixing imposed
 comparator outputs, not a claim of real comparator
 transfer or complete waveshaper equivalence.
+
+## Endpoint ladder and input-current sensitivity (CP954)
+
+[Receipt](../../database/source-revision-audits/bmc059-threshold-loading-954.json)
+and [replay](../../scripts/check_bmc059_threshold_loading.py)
+retain the visible pre-feed ladder endpoints and separately
+test a hypothetical reading with endpoints after the
+two outer 1 kΩ feeds. Three forced endpoint pairs,
+five independent signed current profiles and two
+topologies give 30/30 comparisons between nodal equations
+and SPICE, maximum 1.56e-15 V. The current profiles are
+hypothetical sensitivities, not TL074 bias specifications;
+they include zero, signed nA and imposed 1 µA cases.
+The possibility of different loaded thresholds does not
+establish the actual board topology or comparator input
+current.
