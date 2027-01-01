@@ -113,3 +113,18 @@ instruction rows match the ELF load bytes; the fused
 multiply-add instruction is witnessed and an opcode
 mutation rejected. The native archive discrepancy is
 retained, not resolved by choosing a binary arbitrarily.
+
+CP807: actual isolated archived ELF lerp_int16 machine
+instructions are executed in Unicorn 2.1.4 (Cortex-M4
+Thumb hard-float) with bounded executable page, read-only
+buffer and separate writable stack. All 2,080 positions
+match the separately compiled unmodified source host,
+including the same ten cyclic-interpolation refusals
+(1,404.375 sample counts worst). Exact repeat and
+strict return/instruction guard verified (35 maximum
+instructions observed). This does not boot the firmware,
+execute peripherals or identify a physical installed
+binary. The prior nonmatching BIN is not substituted.
+For the optional source-backed emulation workflow,
+install the pinned dependency in `requirements-emulation.txt`
+and provide the exact original author assets.
