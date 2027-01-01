@@ -109,3 +109,14 @@ misrouting and reversed negative-rail electrolytic. These are
 review keys, not original PCB reference designators or an
 independently extracted native netlist. Native PCB routing, ground
 fill and physical continuity remain unverified.
+
+CP756: separately measured visible rail filters with 10 Ω series
+and 10 µF + 10 nF ideal shunt capacitors on each rail, including
+the non-driven rail. Three forced ripple patterns, three explicit
+hypothetical loads, both rail variants and eight test frequencies
+give 144/144 matched independent complex AC comparisons (maximum
+3.47e-16 V/V). Removing the negative-rail bulk capacitor changes
+the response by 0.696 V/V at 1.59 kHz; removing only the bypass
+changes it by 0.000495 V/V. This measures neither actual TL074
+current consumption nor real supply impedance, ESR, package
+coupling or PCB ground continuity.
