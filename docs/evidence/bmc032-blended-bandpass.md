@@ -17,3 +17,18 @@ and conversion endpoints refuse the original image PDF (HTTP
 422). No complete source graph, compiled DSP or physical
 equivalence is certified; only original links, hashes and
 factual review are stored.
+
+## Visible logical terminal inventory (CP860)
+
+[Receipt](../../database/source-revision-audits/bmc032-visible-connectivity-860.json)
+and [replay](../../scripts/check_bmc032_visible_connectivity.py) retain
+all visible resistor/capacitor values, dual-gang frequency controls,
+resonance and blend terminal roles, six amplifier signal sections,
+supply pin roles and the S1/S2/S3 drawing contacts. The visible
+population agrees with the original BOM and gives 88 logical
+component incidences excluding alternative connectors. Repeated
+amplifier numbers do not establish which actual package has each
+section. Unnumbered connector, switch and jack contacts are kept
+unknown rather than invented. Replacing the drawn 220 kΩ feedback
+with 200 kΩ or swapping inversion drawing contacts is explicitly
+rejected.
