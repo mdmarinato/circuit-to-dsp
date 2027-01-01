@@ -4336,6 +4336,34 @@
         "database/source-revision-audits/bmc109-trim-budget-1010.json",
         "database/source-revision-audits/bmc109-visible-connectivity-1004.json"
       ]
+    },
+    {
+      "id": "bmc113-voltage-compute",
+      "source_id": "barton",
+      "title": "BMC113 Voltage Compute",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/voltcompute/index.html",
+          "sha256": "37560824e74da5dbc057c3566cccd8eb2c3576884d6bc65bbaf0e51751147e9a",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/voltcompute/documentation.pdf",
+          "sha256": "88d72adc42daee1225867775c836d626fc4f864b7812b4d542be535d11632b3b",
+          "selector": "Original four-page documentation p2 schematic p3 BOM p4 board"
+        }
+      ],
+      "application": "Two CV inputs with six simultaneous arithmetic and selector outputs.",
+      "observed": "LOW/HIGH/+SUM/-SUM/A-B/ABS_DIF, six 1N4148 and two TL074 plus one TL072. The absolute-output mixer has a drawn 200 kΩ direct feed and 100 kΩ rectifier feed and feedback; independent literal gain check required rather than assuming unity from prose. Original raster graph/convert HTTP 422. Physical jack normals/pins, fitted devices, headroom and diode transitions remain unqualified.",
+      "next_gate": "Audit all visible roles and independently verify the arithmetic and max/min routes including output loading, ties and finite gain; retain any source discrepancies.",
+      "reuse": "Original links and hashes only; no source art or author audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc113-voltage-compute.md",
+        "database/source-revision-audits/bmc113-intake-1019.json"
+      ]
     }
   ]
 }
