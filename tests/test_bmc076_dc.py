@@ -11,3 +11,8 @@ class Conditional(TestCase):
         self.assertIsNone(d.decision(.012, .012))
         with self.assertRaises(ValueError):
             d.decision(float("nan"), 0)
+
+    def test_threshold_source_selected_once(self):
+        self.assertEqual(d.joint("XOR", (.05,)*4), {(0, 0, 0)})
+        self.assertEqual(d.joint("AND", (.05,)*4), {(0, 0, 0), (1, 1, 1)})
+        self.assertEqual(d.conflicts()["cases"], 3750)

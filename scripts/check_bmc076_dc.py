@@ -42,3 +42,26 @@ def threshold():
         ties += None in (a, b)
         conflicts += None not in (a, b) and a != b
     return {**compare(cases), "rows": len(cases), "ties": ties, "opposite": conflicts}
+
+
+def joint(kind, pins):
+    """Apply each interpretation to all four channels before taking the union."""
+    return set().union(*(possible(kind, tuple(decision(x, ref) for x in pins))
+                         for ref in (.012, 12/101)))
+
+
+def conflicts():
+    from scripts.check_bmc076_logic import TABLE
+    cases = ambiguous = inflated = 0
+    for kind in TABLE:
+        for pins in product((0., .012, .05, 12/101, 5.), repeat=4):
+            actual = joint(kind, pins)
+            merged = tuple(decision(v, .012) if decision(v, .012) == decision(v, 12/101)
+                           else None for v in pins)
+            naive = possible(kind, merged)
+            if not actual <= naive:
+                raise ValueError("Lost an admissible interpretation")
+            cases += 1
+            ambiguous += len(actual) > 1
+            inflated += actual != naive
+    return {"cases": cases, "ambiguous": ambiguous, "independent_threshold_inflations": inflated}
