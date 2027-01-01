@@ -65,3 +65,21 @@ definition unavailable, circuit not parsed, output vector absent even
 though API calls return zero. This is an engine-specific refusal, not
 evidence that the vendor model or hardware is invalid. No silently
 substituted TL074, TL084H or other grade.
+
+CP713: as a distinct diagnostic, translate only the two exact linear
+POLY statements in the pinned TL084 family model, using the existing
+verified translation (no fitted constants or different op-amp model).
+The visible single input/follower/inverter and original parallel coupling
+legs are evaluated with explicit receiver side loads. Nominal ±15 V
+and extrapolated ±12 V are separately recorded, two trim totals, three
+electrical fractions, two source resistances, two differential loads,
+three side-load combinations and ten frequencies. At the pre-existing
+0.1 dB, 2° and 1 mV/V null limits, 1,248/1,440 cases and all 480 null
+conditions pass. The 192 refusals are at 40 and 60 kHz (48 per frequency
+per rail). The unmodified model POLY refusal, actual TL084 package,
+all-eight-channel supply interaction and physical circuit qualification
+remain unresolved.
+The full 1,440-row receipt is retained losslessly as deterministic gzip,
+with hash and row count in the compact JSON summary, to avoid oversized
+connector transfers. The checker emits the original JSON bytes; compare
+them against the uncompressed SHA-256 in the summary.
