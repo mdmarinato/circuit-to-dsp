@@ -237,3 +237,15 @@ the actual archived hashes, covering 64,240 complete signal frames
 and five final 30,000-byte rings. Candidate replay was byte-identical
 in two host process executions. The isolated candidate is not a
 compiled Vult, hosted plugin, hardware or real-time qualification.
+
+## Portable JavaScript candidate (CP836)
+
+[Receipt](../../database/source-revision-audits/super-room-portable-js-836.json)
+and [replay](../../scripts/check_super_room_portable_js.py) execute a
+separate Node.js candidate with explicit binary32 rounding. It matches
+all five archived CP833/CP834 complete trace hashes (64,240 frames) and
+all five final ring hashes, including the dynamic raw-control schedule.
+Two independent host executions returned identical data for each
+profile. The observed equivalence is limited to these synthetic
+profiles and archived DSP paths: no Vult, browser audio callback,
+plugin ABI, hardware timing or physical qualification is claimed.
