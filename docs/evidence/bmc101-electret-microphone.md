@@ -74,3 +74,15 @@ and nine frequencies yield 81/81 finite ideal responses against
 ngspice at 100 nV/V. The literal unloaded resistor ratio is −4.7,
 not an exact −5. The open condition is not a qualification of
 actual diode conduction, clipping, or TL074 response.
+
+## Conditional envelope release (CP894)
+
+[Receipt](../../database/source-revision-audits/bmc101-envelope-release-894.json)
+and [replay](../../scripts/check_bmc101_envelope_release.py) initialize
+the 4.7 µF envelope capacitor with the input diode imposed open.
+Five electrical release-resistance fractions, three initialized
+voltages and two output loads give 30/30 ngspice transient
+comparisons (4,096 frames each, 20 µV limit). Ideal decay constants
+span 4.7 ms to 4.7047 s; the wrong 100 Ω rather than 1 kΩ minimum
+resistor changes the diagnostic by 0.697 V. This is not a diode
+tracking, actual tapered pot, tantalum leakage, or hardware result.
