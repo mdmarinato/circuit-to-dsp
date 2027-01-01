@@ -158,3 +158,17 @@ unseen concurrent discharge changes the trace by 4.750 V.
 These masks are a test matrix, not physically reachable switch states:
 comparator timing, rectifier charging current and actual CD4066
 tolerances remain unresolved.
+
+CP746: a separate translated TL074 single-section macro comparator
+diagnostic with forced passive references and sense voltages around
+the three documented input thresholds, nominal ±15 V model rails
+and separately identified ±12 V extrapolation, plus three
+hypothetical raw output loads. All 108 non-equal forced input
+conditions give the predicted sign; 18 equal-input cases are
+explicitly refused. The 12 V candidate raw high output spans
+10.310–10.431 V in this exercise (before any diode), whereas
+the 15 V candidate raw high spans 13.309–13.435 V. Do not infer
+that the actual CD4066 at 12 V meets a high threshold, nor use
+these raw candidate values as diode-delivered gate amplitude or
+timing. Original POLY execution refusal, actual diode, control
+pulse and hardware qualification remain false.
