@@ -130,3 +130,17 @@ nonnegative collector/base currents the individual collector cannot
 exceed that budget. No hFE is assigned below the documented test
 or at a different VCE; this is not a measured operating point.
 [Receipt](../../database/source-revision-audits/bmc109-candidate-bjt-1012.json).
+
+### CP1013 — static authored NPN pair diagnostic
+
+The existing repository's explicitly authored generic NPN reference
+(IS=8e-15 A, BF=160, BR=3, no Early term) is exercised in
+the source resistor topology, not assigned to the omitted BOM
+devices. Independent nonlinear nodal equations include both B-E
+and B-C currents and the loaded base, collector and emitter nodes.
+All 72 SPICE comparisons agree across two rails, four imposed
+control voltages, three trim positions and three input voltages
+(worst 0.334 µV against 100 µV). No forward base-collector
+bias was observed in this chosen domain; no actual device,
+temperature, matching, calibration or dynamic claim follows.
+[Receipt](../../database/source-revision-audits/bmc109-generic-pair-dc-1013.json).
