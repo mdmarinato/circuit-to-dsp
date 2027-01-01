@@ -24,3 +24,15 @@ convert return 422; schematic review returns needs_review. No author
 drawing or vendor data is redistributed.
 
 Replay: `python scripts/check_bmc094_intake.py --directory /path/to/exact/source`.
+
+CP710: the visible wiper-to-ground-end connection implements a rheostat,
+not a conventional three-terminal divider after the 68 kΩ series
+resistor. Actual ngspice nominal 50 kΩ and separately documented optional
+10 kΩ configurations, six electrical fractions, three hypothetical source
+resistances and three signed input voltages pass all 108 before-coupling
+DC comparisons against independently calculated load currents/voltages.
+Ideal finite amplifier gain is explicitly hypothetical. Worst voltage
+error 6.36 µV, wrong conventional divider changes the half-trim node
+by 0.279 V. This is internal DC only; the real outputs are capacitor
+coupled, so it is not a claim of DC output, fitted trim tolerance, actual
+TL084 behavior or calibration.
