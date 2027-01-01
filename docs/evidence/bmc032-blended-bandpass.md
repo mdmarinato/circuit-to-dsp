@@ -67,3 +67,18 @@ this ideal formula (maximum 0.319 µV/V). The modeled poles have
 negative real part; this is not actual amplifier loop stability or
 ganged control tracking. Driving the lowpass integrator from
 the wrong node yields 0.163 V/V error.
+
+## Conditional unequal electrical gang positions (CP863)
+
+[Receipt](../../database/source-revision-audits/bmc032-dual-gang-863.json)
+and [replay](../../scripts/check_bmc032_dual_gang.py) use six forced
+unequal frequency-gang pairs, three resonance positions and eight
+new bounded diagnostic frequencies. The ideal denominator becomes
+`s² + beta*k_bp*s + k_bp*k_lp`, preserving separate time constants
+rather than silently equating the two sections. All 144 ngspice
+comparisons pass at 10 µV/V (maximum 0.756 µV/V), and the modeled
+poles have negative real part. Incorrectly forcing both sections to
+the same electrical fraction changes one holdout by 35.9 mV/V.
+The selected unequal fractions are diagnostic, not a manufacturer
+tolerance or measured tracking range; actual loop stability remains
+unqualified.
