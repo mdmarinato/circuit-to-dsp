@@ -34,3 +34,16 @@ gang is explicitly refused. The four pan controls have oppositely
 wired track-end assignments, while the right headphone volume
 contacts are not inferred from that symmetry. Physical jack mapping,
 board continuity and full circuit qualification are absent.
+
+## Loaded level track and ideal first inverter (CP911)
+
+[Receipt](../../database/source-revision-audits/bmc054-level-dc-911.json)
+and [replay](../../scripts/check_bmc054_level_dc.py) preserve the
+drawn 100 kΩ level track loaded through the 100 kΩ inverter input
+and 100 kΩ feedback. A conditioned equivalent finite ideal
+gain stamp gives 45/45 DC observations for five electrical track
+fractions, three source resistances and three voltages at the
+100 nV limit. At 5 V, zero source resistance and electrical
+midpoint the loaded wiper is 2 V, not the unloaded 2.5 V.
+This is a conditional electrical fraction, not the physical
+audio taper angle or actual TL074 response.
