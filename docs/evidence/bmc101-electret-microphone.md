@@ -203,3 +203,16 @@ checked. The input guard is ±30 µV, with out-of-bound native input
 refused. This is an imposed-source, fixed, forced-open diode
 ideal digital path, not TL074, microphone, plugin ABI or hardware
 qualification.
+
+## Compiled ideal joined path, direct ngspice holdouts (CP904)
+
+[Receipt](../../database/source-revision-audits/bmc101-joined-host-holdouts-904.json)
+and [replay](../../scripts/check_bmc101_joined_host_holdouts.py)
+compile both Vult hosts for three additional fixed electrical
+gain/source/output-load profiles and two novel bounded synthetic
+stimuli. Independently simulated ngspice transients, exact FOH,
+JS and native agree for 6/6 cases, 98,304 scalar observations
+per host. Native worst SPICE difference is 46.7 nV, maximum
+internal/output magnitude 80.8 mV. Input and peak guards and
+20 µV limit are unchanged. Both diode branches remain imposed
+open, and actual parts, hardware, and plugin ABI remain unqualified.
