@@ -18,3 +18,19 @@ Actual right volume contact assignment, potentiometer orientation,
 and board continuity are unqualified. Original PDF graph/convert
 is refused (HTTP 422); the page review is accepted only for review.
 No original art or recordings are redistributed.
+
+## Literal visible roles (CP910)
+
+[Receipt](../../database/source-revision-audits/bmc054-visible-connectivity-910.json)
+and [replay](../../scripts/check_bmc054_visible_connectivity.py)
+inventory 167 visible logical terminal incidences: 26 fixed
+resistors, 10 capacitors, 14 potentiometer tracks, both 14-pin
+TL074 symbols, two alternative power connectors, and 11 wirepads.
+The fixed component counts match the listed BOM. 165 roles can be
+assigned at the visible logical boundary; both outer contacts of
+HVOL/2 remain unresolved, with its resistor feed independently
+labeled at the boundary. A mutation that mirrors the left volume
+gang is explicitly refused. The four pan controls have oppositely
+wired track-end assignments, while the right headphone volume
+contacts are not inferred from that symmetry. Physical jack mapping,
+board continuity and full circuit qualification are absent.
