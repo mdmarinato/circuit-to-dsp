@@ -103,3 +103,17 @@ series capacitance is 23.5 µF, not 47 µF. Neither the floating
 center DC bias, capacitor leakage/polarity behavior, actual TL074
 headphone drive nor the unresolved right volume network is
 qualified.
+
+## Left headphone translated TL074 candidate AC (CP916)
+
+[Receipt](../../database/source-revision-audits/bmc054-left-headphone-candidate-916.json)
+and [replay](../../scripts/check_bmc054_left_headphone_candidate.py)
+reuse the pinned [TI TL074 candidate model](https://www.ti.com/lit/zip/SLOJ068)
+with the previously reviewed linear POLY translation under
+forced ±12 V/±15 V rails. 342/350 cases and 1,034/1,050
+individual observations pass the established 0.1 dB/2° guard.
+The eight refusals are all 16 Ω imposed loads at 20 kHz
+with nonzero volume, output phase difference about 2.251°;
+wiper checks pass. The AC model is not large-signal drive,
+thermal or headphone safety evidence, native POLY engine
+qualification, or actual right headphone contact assignment.
