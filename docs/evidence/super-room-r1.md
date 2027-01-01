@@ -224,3 +224,16 @@ binary32 fused reference, with bit-identical final rings. The fixed
 CP833 receipt remains byte-identical with this extension. No timer
 interrupt phase, physical ADC values or real-time behavior is qualified;
 the imposed schedule is not the original hardware timing.
+
+## Portable C++ candidate (CP835)
+
+[Receipt](../../database/source-revision-audits/super-room-portable-cpp-835.json)
+and [replay](../../scripts/check_super_room_portable_cpp.py) compile a
+portable C++20 candidate using explicit binary32 operations and
+`std::fma`, with contraction disabled for other expressions. Lookup
+tables and initialized delay values are taken from the pinned source
+and archived ELF. All five fixed and dynamic CP833/CP834 traces match
+the actual archived hashes, covering 64,240 complete signal frames
+and five final 30,000-byte rings. Candidate replay was byte-identical
+in two host process executions. The isolated candidate is not a
+compiled Vult, hosted plugin, hardware or real-time qualification.
