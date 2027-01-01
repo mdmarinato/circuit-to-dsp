@@ -167,3 +167,15 @@ original wrap condition and actual table zeros. This
 does not erase the earlier 208,621 source-versus-ELF
 refusals or ten mathematical-cyclic refusals, and it
 does not model the fitted analog signal chain.
+
+CP811: six novel held-out control configurations and
+30,500 engineering frames each independently exercise
+full signed ADC count range, two buffer wraps, a
+pseudo-random electrical stimulus, alternating levels
+and silence. All 1,464,000 archived-operation observations
+and 183,000 separately derived ISR numeric DAC codes
+match bit-for-bit/count-for-count. 6,343 archived output
+frames reach the documented clamp. These are code
+domain comparisons; no actual DAC register timing,
+analog interface, physical tolerance or original
+installed binary identity is qualified.
