@@ -52,3 +52,16 @@ half-magnitude is 0.276 mV; six exact transition branch
 choices are refused. The actual fitted diode, output voltage
 and any undocumented PCB correction are not inferred.
 [Receipt](../../database/source-revision-audits/bmc113-abs-difference-1022.json).
+
+### CP1023 — forced selector branch current refusals
+
+In each HIGH/LOW circuit a conditional single winning amplifier
+and forced diode drop can reproduce the nominal selector node.
+Independent SPICE matches all 72 cases numerically, but
+12 require current opposite to the selected diode orientation
+under the imposed output load and source pull resistor.
+They are kept as functional refusals, not clipped or treated as
+correct selectors. Twelve equal-input branch choices are also
+refused in this single-branch model. Actual losing-amplifier
+overload, current sharing, diode I–V and switching are not included.
+[Receipt](../../database/source-revision-audits/bmc113-selector-states-1023.json).
