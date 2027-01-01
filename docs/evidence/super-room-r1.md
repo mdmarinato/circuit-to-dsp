@@ -249,3 +249,18 @@ Two independent host executions returned identical data for each
 profile. The observed equivalence is limited to these synthetic
 profiles and archived DSP paths: no Vult, browser audio callback,
 plugin ABI, hardware timing or physical qualification is claimed.
+
+## Archived TIM2 handler and DAC holding-register writes (CP837)
+
+[Receipt](../../database/source-revision-audits/super-room-arm-tim2-837.json)
+and [replay](../../scripts/check_super_room_arm_tim2.py) execute the
+original archived TIM2 handler, actual sandbox function and DAC
+writer with synthetic timer, DWT and DAC pages. All 4,096 calls match
+the independently expected flag/enable gating and fixed synthetic
+counter values; 1,024 active callbacks produce the expected integer
+DAC holding-register code and observed sandbox state, while 3,072
+inactive callbacks produce no DAC or ring stores. The final ring
+matches and observed DAC codes span 2012–2078. Synthetic DWT reads
+are held at the imposed count during each callback, not measured
+hardware cycle or audio latency. No peripheral or physical electrical
+behavior is qualified.
