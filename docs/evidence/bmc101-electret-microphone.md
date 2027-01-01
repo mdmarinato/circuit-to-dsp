@@ -97,3 +97,15 @@ load states. All 36 DC comparisons pass 100 nV against ngspice.
 The unloaded maximum threshold is one eleventh of the local rail;
 actual comparator input loading, offset, transition behavior,
 pot tolerance and physical gate thresholds remain unqualified.
+
+## Conditional gate divider and indicator (CP896)
+
+[Receipt](../../database/source-revision-audits/bmc101-gate-output-896.json)
+and [replay](../../scripts/check_bmc101_gate_output.py) impose
+comparator output voltage, gate and LED diode states, and output
+loads. The visible 2.7 kΩ/2.2 kΩ gate divider and 10 kΩ LED current
+resistor agree for 36/36 DC cases (100 nV or 100 nA absolute guard).
+Six cases exceed a nominal 5 V gate output under the imposed
+comparator output and drop assumptions; these are not assertions
+about actual gate voltage. Physical TL074 output swing, diode
+conduction, LED current and comparator switching remain unknown.
