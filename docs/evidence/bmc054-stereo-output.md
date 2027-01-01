@@ -256,3 +256,16 @@ pan track midpoint ratios and tolerances gives a sum range
 not a measured or guaranteed joint distribution, real mechanical
 tracking or fitted component data. No taper curve is interpolated
 from one specified midpoint test.
+
+## Original stock power RC conditional boundary (CP927)
+
+[Receipt](../../database/source-revision-audits/bmc054-power-rc-927.json)
+and [replay](../../scripts/check_bmc054_power_rc.py) preserve the
+drawn 10 Ω feed, 10 µF bulk and two 0.01 µF decoupling capacitors
+per rail. Two forced rail magnitudes, each driven rail, three
+imposed resistive load states and nine frequencies yield 108/108
+independent ngspice RC responses and opposite-rail nulls at the
+1e-10 V/V guard. The ideal capacitance per rail totals 10.02 µF.
+The resistive loads are imposed, not measured TL074 package
+current, power cable, ground continuity, ESR or coupling between
+shared supply pins. No physical power qualification is claimed.
