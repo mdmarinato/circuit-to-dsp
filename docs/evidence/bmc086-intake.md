@@ -80,3 +80,19 @@ above-domain conditions are refused without numerical output.
 Bypassing one of the 32 diodes changes a center-tap voltage
 by 0.184 V. This is not the actual TL074 drive current,
 reverse leakage, fitted diode behavior or a nonlinear response.
+
+CP776: isolate the four buffered 0.047 µF high-pass sections and
+10 µF-coupled readout with finite ideal gain. For each of the
+22 supported CP775 biases, impose the explicitly selected
+incremental resistance at all 32 diode positions, with
+both control endpoints AC grounded. The independent reference
+reduces each center tap to two four-resistor strings in
+parallel (2r), while ngspice retains all 32 resistors.
+Eight frequencies and two hypothetical output loads yield
+352/352 complex comparisons across ten probe nodes, with worst
+8.90e-15 V/V. Altering the fourth coupling capacitor from
+0.047 to 0.47 µF changes a response by 0.3503 V/V.
+All 50 previous graph refusals are retained, not linearized
+outside the selected domain. Lossless full data is paired with
+a hash-bound compact receipt. This is normalized small-signal
+AC, not a fitted physical diode law or actual closed resonance.
