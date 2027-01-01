@@ -88,3 +88,16 @@ an installed 1N60P curve or PIC internal protection.
 Absolute maximum ratings are stress limits, not
 functional operation guarantees.
 [Receipt](../../database/source-revision-audits/bmc116-adc-clamps-1085.json).
+
+### CP1086 — source RC and generic clamp transient
+
+Add the original 10 nF ADC node capacitor to the
+1 kΩ series feed and generic external clamps. Independent
+continuous-time integration and ngspice agree in eight
+512-frame imposed pulse scenarios (worst 47.57 µV).
+Across the more resistive generic clamp scenarios,
+474 samples exceed the candidate absolute voltage
+boundary. This does not model fitted junction behavior,
+PIC internal protection, conversion settling or the
+actual firmware sampling schedule.
+[Receipt](../../database/source-revision-audits/bmc116-adc-transient-1086.json).
