@@ -89,3 +89,17 @@ difference is 82.3 nV (2 µV guard); JS uses 100 nV. Partition,
 reset, repeat, and native out-of-bound input refusal are checked.
 This is stock finite ideal linear line mix only, not actual
 TL074 drive, headphone output, plugin or hardware verification.
+
+## Visible left headphone ideal AC only (CP915)
+
+[Receipt](../../database/source-revision-audits/bmc054-left-headphone-ac-915.json)
+and [replay](../../scripts/check_bmc054_left_headphone_ac.py) retain
+the left 1 kΩ volume feed, 100 kΩ track, finite ideal follower,
+10 Ω series resistor and the two opposing-polarity 47 µF
+capacitors as two ideal capacitors. Five electrical volume
+fractions, five imposed resistive loads and seven frequencies
+yield 175/175 three-node AC comparisons at 100 nV/V. The ideal
+series capacitance is 23.5 µF, not 47 µF. Neither the floating
+center DC bias, capacitor leakage/polarity behavior, actual TL074
+headphone drive nor the unresolved right volume network is
+qualified.
