@@ -130,3 +130,16 @@ maximum output error. In these synthetic comparisons there are
 Centered controls cancel at the ideal differential stage.
 These are not actual saturation or installed-device claims.
 [Receipt](../../database/source-revision-audits/bmc114-joined-transient-1054.json).
+
+### CP1055 — artwork dual-device label discrepancy
+
+The original page-5 board overview visibly identifies two TL074P
+quad footprints and a **TL062P** dual footprint. The page-4 BOM
+instead specifies **TL072**. The source allows alternatives;
+neither marking proves the installed device. The 200 kΩ artwork
+resistor is compatible with the 12 V drawing and does not establish
+the 270 kΩ 15 V BOM variant. All four visible off-board pad labels
+(IN, 0V, PCV, OUT) agree with the page-5 wiring text; the four-pin
+power connector markings are +V/GND/GND/−V. Actual numbered jack
+contacts, fitted op amps and continuity remain unqualified.
+[Receipt](../../database/source-revision-audits/bmc114-board-roles-1055.json).
