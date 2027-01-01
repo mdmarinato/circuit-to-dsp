@@ -171,3 +171,15 @@ conclusion is inferred. Retain the two original refusals and
 investigate conditioning/operating-point initialization separately.
 No transistor charge storage or actual amplifier behavior was included.
 [Receipt](../../database/source-revision-audits/bmc109-generic-pair-pulse-1015.json).
+
+### CP1016 — independent exact perturbation deck replay
+
+The same operating-point derivatives are now stamped as separate
+controlled-current sources in ngspice with both original coupling
+capacitors, rather than a nonlinear transistor deck. The
+small-signal perturbation FOH model agrees for all six prior
+4096-sample profiles (worst 6.73 pV). This isolates the exact
+linearized state from the previous nonlinear simulation, whose
+two original refusals remain. It does not establish the cause
+of the nonlinear transient differences or actual device behavior.
+[Receipt](../../database/source-revision-audits/bmc109-linearized-pair-replay-1016.json).
