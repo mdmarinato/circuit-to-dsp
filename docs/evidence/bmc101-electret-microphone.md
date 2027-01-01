@@ -34,3 +34,17 @@ unconnected in the drawing; release contacts 1 and 2 are tied.
 The visible zeners have their anodes joined; actual zener type and
 capsule terminal behavior are not determined. The actual board
 remap, offboard numbered jack contacts, and continuity are unqualified.
+
+## Conditional loaded capsule bias (CP891)
+
+[Receipt](../../database/source-revision-audits/bmc101-bias-891.json)
+and [replay](../../scripts/check_bmc101_bias.py) impose a nonnegative
+capsule current sink, not an electret model, at two forced local
+rail voltages and eleven current settings. Seventeen eligible DC
+cases pass against ngspice within 100 nV; five are refused because
+the ideal capsule terminal would be negative. Unloaded divider
+voltages are 9.0226 V and 11.2782 V at 12 V and 15 V respectively.
+In this ideal boundary an exactly 5 V bias node would require a
+negative capsule terminal; the author's approximate voltage is not
+a calibrated model. Actual capsule current, acoustic response,
+local supply voltage and fitted resistor population remain unknown.
