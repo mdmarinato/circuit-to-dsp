@@ -33,3 +33,6 @@ class Conditional(TestCase):
         self.assertEqual((row["rows"], row["compared"]), (40, 80))
         self.assertEqual(row["above_CD4001B_25C_minimum"], 24)
         self.assertEqual(row["forced_12V_above_5V"], 4)
+
+    def test_dual_supply_and_reference(self):
+        self.assertEqual(d.rails()["compared"], 27)

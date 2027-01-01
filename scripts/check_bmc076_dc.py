@@ -125,3 +125,15 @@ def output():
         above += q == 12 and v > 5
     return {**compare(cases), "rows": len(cases), "above_CD4001B_25C_minimum": excess,
             "forced_12V_above_5V": above, "measured_output_known": False}
+
+
+def rails():
+    cases = []
+    for pos, neg in product((0., .001, .01), repeat=2):
+        vp = (12-10*pos)/(1+10/101000)
+        lines = ["V@p @rawp 0 12", "V@m @rawm 0 -12", "R@p @rawp @p 10", "R@m @rawm @m 10",
+                 "R@top @p @ref 100k", "R@bot @ref 0 1k", "C@bp @p 0 10u", "C@bm 0 @m 10u",
+                 "C@logic @p 0 10n", "C@pos @p 0 10n", "C@neg @m 0 10n",
+                 f"I@p @p 0 {pos}", f"I@m 0 @m {neg}"]
+        cases.append((lines, {"p": vp, "m": -12+10*neg, "ref": vp/101}))
+    return {**compare(cases), "rail_pairs": len(cases), "dynamic_rejection_known": False}
