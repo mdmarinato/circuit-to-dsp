@@ -2657,15 +2657,28 @@
           "url": "https://www.bartonmusicalcircuits.com/atnmix/documentation.pdf",
           "sha256": "83b58b01a1e060207a470a5862354875cc023da87c340ef60bb77058fcf88e4d",
           "selector": "Original rev 2 documentation 2023-04-17, schematic page 2"
+        },
+        {
+          "format": "pdf",
+          "url": "https://bartonmusicalcircuits.com/atnmix/documentation1.pdf",
+          "sha256": "d04ab72ab116a4d3704ebbef96f3ce8e4e00cf753da9d65a418d0b192f392ac6",
+          "selector": "Historical linked rev 1 documentation 2023-01-17, explicit output inverter erratum; not rev 2 hardware"
         }
       ],
       "application": "Five-channel DC attenuverting mixer; conditional dual-board bus expansion.",
-      "observed": "Current original HTML/PDF match archived exact hashes. Page 2 visible five cells (four TL074P plus one TL072P) with nominal B100K/200K/200K/100K and one TL072P inverting summer, 100K feedback, 1K series output. Revision and wiring describe five/ten channels but older text describes four/eight and two post-cell inversions, whereas visible page 2 has one. Raster schematic needs_review; graph/convert 422. Physical knob direction, expansion population, actual op-amp behavior, native netlist and complete DSP remain unqualified.",
-      "next_gate": "Separate the visually supported single-board ideal signal law from prose polarity; independently test loaded cell and mixer with explicit electrical fractions and no assumed dual-board behavior; preserve native export and physical measurement gates.",
+      "observed": "Current original HTML/PDF match archived exact hashes. Page 2 visible five cells (four TL074P plus one TL072P) with nominal B100K/200K/200K/100K and one TL072P inverting summer, 100K feedback, 1K series output. Revision and wiring describe five/ten channels but older text describes four/eight and two post-cell inversions, whereas visible page 2 has one. Raster schematic needs_review; graph/convert 422. Physical knob direction, expansion population, actual op-amp behavior, native netlist and complete DSP remain unqualified. Linked author rev 1 erratum explicitly identifies an extra inverter in its four-channel release; rev 2 five-cell schematic has one as drawn. Conditional independent ideal cell DC45/45; five-cell mixer152/168 meet numerical plus hypothetical 10V guard (158/168 numeric), extra unseen inversion mutant detected. Mixed TL074/TL072 AC468/672 with204 high-frequency refusals; guarded DC64/80 and16 refusals. Original generic ideal Vult JS/native6324 scalars per host and additional actual ngspice holdout960 per host pass; no complete circuit or physical equivalence.",
+      "next_gate": "Match exact fitted revision, acquire native pin/net evidence and actual knob/electrical orientation; characterize MX expansion population, supply network, device frequency response and physical measurements. Preserve AC/DC candidate refusals, no default generic substitution.",
       "reuse": "Original author-published source links; redistribution rights unreviewed, no drawing or production artifact copied.",
       "repo_evidence": [
         "docs/evidence/bmc049-r2-intake.md",
-        "database/source-revision-audits/bmc049-intake-689.json"
+        "database/source-revision-audits/bmc049-intake-689.json",
+        "database/source-revision-audits/bmc049-cell-dc-690.json",
+        "database/source-revision-audits/bmc049-mixer-dc-691.json",
+        "database/source-revision-audits/bmc049-mixer-candidate-ac-692.json",
+        "database/source-revision-audits/bmc049-mixer-candidate-dc-693.json",
+        "database/source-revision-audits/bmc049-rev1-erratum-694.json",
+        "database/source-revision-audits/ideal-attenuverting-mixer-695.json",
+        "database/source-revision-audits/ideal-attenuverting-mixer-holdout-696.json"
       ]
     }
   ]

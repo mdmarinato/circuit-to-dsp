@@ -560,8 +560,8 @@
 <details id="case-bmc049-attenuverting-mixer-r2" data-state="observed_review" data-source="barton"><summary>BMC049 Attenuverting Mixer rev 2</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Five-channel DC attenuverting mixer; conditional dual-board bus expansion.</p>
-<p><strong>Observed evidence:</strong> Current original HTML/PDF match archived exact hashes. Page 2 visible five cells (four TL074P plus one TL072P) with nominal B100K/200K/200K/100K and one TL072P inverting summer, 100K feedback, 1K series output. Revision and wiring describe five/ten channels but older text describes four/eight and two post-cell inversions, whereas visible page 2 has one. Raster schematic needs_review; graph/convert 422. Physical knob direction, expansion population, actual op-amp behavior, native netlist and complete DSP remain unqualified.</p>
-<p><strong>Remaining gate:</strong> Separate the visually supported single-board ideal signal law from prose polarity; independently test loaded cell and mixer with explicit electrical fractions and no assumed dual-board behavior; preserve native export and physical measurement gates.</p>
+<p><strong>Observed evidence:</strong> Current original HTML/PDF match archived exact hashes. Page 2 visible five cells (four TL074P plus one TL072P) with nominal B100K/200K/200K/100K and one TL072P inverting summer, 100K feedback, 1K series output. Revision and wiring describe five/ten channels but older text describes four/eight and two post-cell inversions, whereas visible page 2 has one. Raster schematic needs_review; graph/convert 422. Physical knob direction, expansion population, actual op-amp behavior, native netlist and complete DSP remain unqualified. Linked author rev 1 erratum explicitly identifies an extra inverter in its four-channel release; rev 2 five-cell schematic has one as drawn. Conditional independent ideal cell DC45/45; five-cell mixer152/168 meet numerical plus hypothetical 10V guard (158/168 numeric), extra unseen inversion mutant detected. Mixed TL074/TL072 AC468/672 with204 high-frequency refusals; guarded DC64/80 and16 refusals. Original generic ideal Vult JS/native6324 scalars per host and additional actual ngspice holdout960 per host pass; no complete circuit or physical equivalence.</p>
+<p><strong>Remaining gate:</strong> Match exact fitted revision, acquire native pin/net evidence and actual knob/electrical orientation; characterize MX expansion population, supply network, device frequency response and physical measurements. Preserve AC/DC candidate refusals, no default generic substitution.</p>
 <p><strong>Reuse:</strong> Original author-published source links; redistribution rights unreviewed, no drawing or production artifact copied.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://www.bartonmusicalcircuits.com/atnmix/index.html" rel="noopener noreferrer" target="_blank">project_page · Original current project page</a>
@@ -570,10 +570,20 @@
 <li><a href="https://www.bartonmusicalcircuits.com/atnmix/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original rev 2 documentation 2023-04-17, schematic page 2</a>
 <br><small>SHA-256 <code>83b58b01a1e060207a470a5862354875cc023da87c340ef60bb77058fcf88e4d</code></small>
 </li>
+<li><a href="https://bartonmusicalcircuits.com/atnmix/documentation1.pdf" rel="noopener noreferrer" target="_blank">pdf · Historical linked rev 1 documentation 2023-01-17, explicit output inverter erratum; not rev 2 hardware</a>
+<br><small>SHA-256 <code>d04ab72ab116a4d3704ebbef96f3ce8e4e00cf753da9d65a418d0b192f392ac6</code></small>
+</li>
 </ul>
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc049-r2-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc049-r2-intake.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc049-intake-689.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc049-intake-689.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc049-cell-dc-690.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc049-cell-dc-690.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc049-mixer-dc-691.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc049-mixer-dc-691.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc049-mixer-candidate-ac-692.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc049-mixer-candidate-ac-692.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc049-mixer-candidate-dc-693.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc049-mixer-candidate-dc-693.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc049-rev1-erratum-694.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc049-rev1-erratum-694.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-attenuverting-mixer-695.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-attenuverting-mixer-695.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-attenuverting-mixer-holdout-696.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-attenuverting-mixer-holdout-696.json</a></li>
 </ul>
 </details>
 </section>

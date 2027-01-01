@@ -27,7 +27,21 @@ class BMC049IntakeTest(TestCase):
         catalog=json.loads((ROOT/"database/schematic-test-cases.json").read_text())
         r=next(c for c in catalog["cases"] if c["id"]=="bmc049-attenuverting-mixer-r2")
         self.assertEqual(r["state"],"observed_review")
-        self.assertEqual({a["sha256"] for a in r["assets"]},set(HASHES.values()))
+        self.assertEqual({a["sha256"] for a in r["assets"][:2]},set(HASHES.values()))
+        self.assertEqual(r["assets"][2]["sha256"],"d04ab72ab116a4d3704ebbef96f3ce8e4e00cf753da9d65a418d0b192f392ac6")
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc049-attenuverting-mixer-r2"',1)[1].split("</details>",1)[0]
         self.assertNotIn('class="scoped-reference"',card)
         self.assertIn("two post-cell inversions",card)
+
+    def test_catalog_links_all_bounded_receipts_without_scope_elevation(self):
+        catalog=json.loads((ROOT/"database/schematic-test-cases.json").read_text())
+        row=next(c for c in catalog["cases"] if c["id"]=="bmc049-attenuverting-mixer-r2")
+        self.assertEqual(row["state"],"observed_review")
+        for path in row["repo_evidence"]:
+            if path.endswith(".json"):
+                receipt=json.loads((ROOT/path).read_text())
+                self.assertFalse(receipt["whole_circuit_DSP_qualified"])
+                self.assertEqual(receipt["physical_fidelity"],"not_run")
+        self.assertIn("204 high-frequency refusals",row["observed"])
+        self.assertIn("16 refusals",row["observed"])
+        self.assertIn("Linked author rev 1 erratum",row["observed"])

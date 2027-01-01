@@ -94,3 +94,10 @@ host. Both pass the 5 µV gate, worst JS 1.471 µV and native 1.484 µV;
 the residual includes the finite-gain ideal simulator, not device
 fitting. The exact independent fixture and earlier source receipt
 identities are preserved. No complete circuit or physical equivalence.
+
+CP697: all eight source/numerical receipts are linked in the observed_review
+record, including the historical rev1 PDF explicitly distinguished from rev2.
+The catalog remains 53 cases, with no new known_profile and no playable
+or physical promotion. The explicit 204 AC and 16 DC refusals remain
+visible. Next gates require exact fitted revision, native connectivity,
+measured panel orientation and expansion and actual device response.
