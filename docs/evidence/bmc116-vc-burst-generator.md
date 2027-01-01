@@ -210,3 +210,17 @@ load pairings, all 324 complex AC comparisons
 pass. Actual PIC/regulator current, quad load,
 ESR and common ground coupling remain unqualified.
 [Receipt](../../database/source-revision-audits/bmc116-rail-rc-1095.json).
+
+### CP1096 — both source CV controls and external clamps joined
+
+Both drawn CV conditioners are now connected to their
+respective 1 kΩ/10 nF external generic-clamp nodes in a
+single fixed-supply DC experiment. All 24 paired cases
+agree at ten nodes (worst 19.58 nV). Across 48
+conditional ADC-node voltages there are 24 nominal
+range refusals, 18 candidate absolute voltage boundary
+refusals and two raw amplifier rail refusals. The
+independent conditioner outputs remain distinct; actual
+supply coupling, fitted clamp and firmware acquisition
+are not established.
+[Receipt](../../database/source-revision-audits/bmc116-joined-cv-1096.json).
