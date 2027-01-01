@@ -108,3 +108,21 @@ preceding output when normalled; it is not an
 unloaded chain. This is a conditional ideal cascade,
 not a model of actual diode transitions, physical
 jack contacts, component bias or complete hardware.
+
+## Bounded diode curve and translated candidate TL074 (CP976)
+
+[Receipt](../../database/source-revision-audits/bmc082-candidate-diode-976.json)
+and [replay](../../scripts/check_bmc082_candidate_diode.py)
+use the previously pinned [onsemi typical 1N914/1N4148-family
+forward graph](https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf)
+in its reviewed 1–100 µA interval. Each conducting
+branch is imposed in a bounded affine segment and
+compared with a finite ideal diode-segment solution,
+using translated [TI TL074 candidate](https://www.ti.com/lit/zip/SLOJ068)
+amplifier sections. Of 20 drive/rail cases, six lie
+outside the reviewed graph, one further case has a
+necessary rail refusal, and 9/13 remaining cases
+meet the existing 1 mV/0.1 µA and segment checks.
+Four selected-segment refusals are retained without
+extrapolation. The actual diode orderable, physical
+switching and native model engine remain unqualified.
