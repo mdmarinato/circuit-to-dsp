@@ -26,4 +26,11 @@ class BMC059IntakeTests(TestCase):
         self.assertEqual({a["sha256"]for a in r["assets"]if "bartonmusicalcircuits.com"in a["url"]},set(HASHES.values()))
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc059-multipwm"',1)[1].split("</details>",1)[0]
         self.assertIn("47 kΩ",card);self.assertIn("62 kΩ",card);self.assertIn("HTTP 422",card)
+        self.assertIn('167 visible',card)
+        self.assertIn('12,288 scalar comparisons',card)
+        self.assertIn('30 tie refusals',card)
+        self.assertIn('108 refusals',card)
+        self.assertIn('supply216/216',card)
+        self.assertEqual(len(r['repo_evidence']),10)
+        self.assertEqual(len(r['assets']),3)
         self.assertNotIn('class="scoped-reference"',card)

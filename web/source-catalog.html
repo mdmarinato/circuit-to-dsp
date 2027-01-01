@@ -2705,8 +2705,8 @@
 <details id="case-bmc059-multipwm" data-state="observed_blocked" data-source="barton"><summary>BMC059 MultiPWM</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Parallel seven-comparator waveshaper with separate 3MX, 5MX and 8MX summed outputs.</p>
-<p><strong>Observed evidence:</strong> 47 kΩ feedback in schematic; author 62 kΩ alternative for ±15 V. Bypass capacitors 0.01 µF described vs 0.1 µF BOM, six visible; actual fitted unknown. Ladder endpoint taps visible before 1 kΩ feed resistors; prose ambiguous. Original image PDF graph/convert HTTP 422. Actual TL074 comparator switching and PCB contacts unqualified.</p>
-<p><strong>Remaining gate:</strong> Inventory visible roles, verify manual/CV threshold and distinguishing output group paths, compare conditional comparator states without guessing switching or physical mapping.</p>
+<p><strong>Observed evidence:</strong> 47 kΩ feedback in schematic; author 62 kΩ alternative for ±15 V. Bypass capacitors 0.01 µF described vs 0.1 µF BOM, six visible; actual fitted unknown. Ladder endpoint taps visible before 1 kΩ feed resistors; prose ambiguous. Original image PDF graph/convert HTTP 422. Actual TL074 comparator switching and PCB contacts unqualified. 167 visible incidences, resistor BOM counts match. Conditional threshold DC40/40, 256/256 imposed comparator words, compiled Vult JS/native 12,288 scalar comparisons per host, ladder30/30, ideal decision60/60 with 30 tie refusals, supply216/216. Translated TL074 candidate 108/108 static signs; 0/108 imposed-level matches (108 refusals) at 10 mV, worst 1.478 V. Actual comparator recovery and PCB unqualified.</p>
+<p><strong>Remaining gate:</strong> Acquire authoritative PCB package/pin mapping and fitted bypass values, then characterize actual TL074 open-loop saturation, common mode, recovery, dynamic transfer and measured hardware. Preserve imposed-level and tie refusals until evidence resolves them.</p>
 <p><strong>Reuse:</strong> Original source links/hashes only; no source artwork redistribution or author sound samples.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://www.bartonmusicalcircuits.com/multipwm/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
@@ -2715,10 +2715,21 @@
 <li><a href="https://www.bartonmusicalcircuits.com/multipwm/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original p3 schematic p4 BOM p5–6 PCB</a>
 <br><small>SHA-256 <code>9b72698448b45d55158cb16d1f81562c49e402799751053077061bff5e5db49a</code></small>
 </li>
+<li><a href="https://www.ti.com/lit/zip/SLOJ068" rel="noopener noreferrer" target="_blank">spice_model · TI TL074 candidate archive; translated linear POLY only, actual device unknown</a>
+<br><small>SHA-256 <code>c20622bd9f4eb6e5fd2277ecab9810b7979574e194b10393807db964369960ef</code></small>
+</li>
 </ul>
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc059-multipwm.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc059-multipwm.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc059-intake-949.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc059-intake-949.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc059-visible-connectivity-950.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc059-visible-connectivity-950.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc059-threshold-controls-951.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc059-threshold-controls-951.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc059-mix-states-952.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc059-mix-states-952.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc059-mix-vult-953.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc059-mix-vult-953.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc059-threshold-loading-954.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc059-threshold-loading-954.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc059-ideal-decisions-955.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc059-ideal-decisions-955.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc059-tl074-comparator-candidate-956.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc059-tl074-comparator-candidate-956.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc059-power-alternatives-957.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc059-power-alternatives-957.json</a></li>
 </ul>
 </details>
 </section>
