@@ -111,3 +111,19 @@ and synthetic pulse/multitone inputs at 192 kHz. All 18 traces of
 the mutation by 0.138 V. These are scoped ideal core transients,
 not actual parts, analog loop stability, hardware or a compiled
 plugin qualification.
+
+## Compiled fixed conditional core (CP866)
+
+[Receipt](../../database/source-revision-audits/bmc032-core-vult-866.json)
+and [replay](../../scripts/check_bmc032_core_vult.py) generate fixed
+FOH state updates from the independent two-state equations and
+compile actual Vult-generated JavaScript and native C++ hosts.
+All 18 synthetic pulse/multitone profiles of 8,192 frames pass each
+host against the independent state-space trace; maximum JS error
+10.5 pV and native error 1.18 µV at the 20 µV guard. JS partition
+and reset replay and native repeated traces are exact; the native
+host rejects an out-of-scope amplitude. Generated coefficients
+and trace hashes identify these runs, not an asserted portable
+bit-identical coefficient generation across every platform.
+This is a fixed ideal core, not full circuit, a plugin callback
+or hardware qualification.
