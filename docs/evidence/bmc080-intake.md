@@ -184,3 +184,17 @@ emits a bounding-box warning, retained in the receipt; the
 pin marking drawing and numeric evidence were reviewed.
 Actual fitted part, current sink behavior, PCB continuity
 and hardware remain unqualified.
+
+CP770: isolate the visible 10 kΩ feed to the sink-base node
+and the 1 kΩ link between the common differential emitters
+and sink collector. Three imposed base voltages, three
+collector voltages and eight imposed voltage differences
+produce 72/72 DC current comparisons; replacing the 1 kΩ
+resistor with 10 kΩ changes the conditional link current by
+90 µA. The sum of two forward currents within the existing
+1–100 µA typical diode graph must lie in 2–200 µA. **Only if**
+the externally imposed tail current equaled that sum, 36
+cases meet this necessary bound and 36 cannot. Meeting it
+does not establish either individual column current;
+actual transistor base currents and the relation between
+tail and collector-current sum remain unqualified.
