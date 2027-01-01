@@ -65,3 +65,19 @@ frame endpoints match the nominal CP736 positive reference
 This is an imposed pulse and mathematical threshold sample count,
 not real comparator saturation, diode conduction, pulse timing or
 CD4066 switch behavior.
+
+CP739: the exact official [TI CD4066B datasheet](https://www.ti.com/lit/ds/symlink/cd4066b.pdf)
+(SCHS051J) is a candidate manufacturer reference, not the verified
+fitted CD4066N orderable. Numbered signal/control pins independently
+match all four visible schematic roles (transfer C, reset A,
+discharge B/D) and VDD14/VSS7. At the source's 0/+12 V supply,
+the documented recommended analog path is 0–12 V, continuous
+signal current magnitude at most 10 mA; actual control levels
+and on-resistance at 12 V remain unqualified. The table provides
+high control thresholds 3.5/7/11 V at 5/10/15 V and on-resistance
+test values at 10 and 15 V, not a guaranteed interpolation at 12 V.
+The source datasheet's recommended supply table 3–18 V and footnote
+3–24 V disagree with one another and the absolute 20 V maximum;
+the 12 V circuit falls within the narrower stated table.
+No broadening of allowed supply, no fitted device or physical
+switch behavior is inferred.
