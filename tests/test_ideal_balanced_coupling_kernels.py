@@ -46,3 +46,7 @@ console.log(JSON.stringify(bank.map(x=>[x.loadOhm,x.sourceSha256])));
         actual = json.loads(subprocess.check_output(["node", "-e", script, str(TARGET)], text=True))
         rows = json.loads((ROOT / "database/source-revision-audits/ideal-balanced-coupling-runtime-677.json").read_bytes())["rows"]
         self.assertEqual(actual, [[r["fixed_hypothetical_differential_load_ohm"], r["source_sha256"]] for r in rows])
+
+    def test_bounded_actual_static_runtime(self):
+        subprocess.run(["node", "--test", "tests/test_ideal_balanced_coupling_runtime.cjs"],
+                       cwd=ROOT, check=True, capture_output=True, timeout=30)

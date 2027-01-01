@@ -9,3 +9,13 @@ distinction. Actual Node factory tests confirm independent initialization,
 finite antiphase results and deterministic reproduction. This does not
 qualify the complete BMC047, real fitted capacitance, TL074, phantom power,
 hardware, plugin, or physical fidelity. This is not yet a UI or live input.
+
+CP681 adds a numerical runtime, requiring an explicit fixed hypothetical load,
+exactly 48 kHz, a dense finite input array bounded to ±0.1 V, and a zero first
+sample. The entire partition and signal are validated before creating the
+compiled state; no resampling or assumed default load. Four load cases were
+checked against an independent continuous piecewise-linear capacitor update
+for 2,048 frames each, with exact repeated and partitioned output. Accessor,
+sparse, out-of-range, nonnumeric and incomplete inputs fail before state
+construction. This is a bounded generic calculation, not a circuit or driver
+qualification.
