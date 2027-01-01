@@ -32,3 +32,17 @@ identifies candidate numbered contacts 3 sleeve, 4 tip and
 physical contact numbers; the drawing cannot establish installed
 PCB remap or omitted ground traces. The bypass and socket
 population discrepancies remain unresolved.
+
+## Six simultaneous loaded output DC cases (CP881)
+
+[Receipt](../../database/source-revision-audits/bmc066-six-outputs-881.json)
+and [replay](../../scripts/check_bmc066_six_outputs.py) use the original
+raw IN1-to-IN2 switch contact and separate 100 kΩ input shunts
+with all six 1 kΩ output series resistors. Four patched/unpatched
+input masks, three drive pairs, three source impedance pairs and
+three six-output load sets yield 108/108 conditional ngspice
+comparisons at the 100 nV guard. With the normal closed, the
+input shunts are 50 kΩ combined, not 100 kΩ. Incorrectly
+normalizing from the buffered output changes a diagnostic
+by 0.379 V. This is a finite ideal follower and imposed jack
+condition, not actual TL072 drive or PCB/jack qualification.
