@@ -25,4 +25,7 @@ class BMC117IntakeTests(TestCase):
         self.assertIn("BMC116",card)
         self.assertIn("HTTP 422",card)
         self.assertNotIn('class="scoped-reference"',card)
+        self.assertEqual(len(r["repo_evidence"]),10)
+        for marker in ("144/144","60/60","42/42","490 candidate","63/63","ground plane omitted","No recovered firmware"):
+            self.assertIn(marker,card)
         for path in r["repo_evidence"]:self.assertTrue((ROOT/path).is_file(),path)

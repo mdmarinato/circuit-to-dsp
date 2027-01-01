@@ -4565,12 +4565,20 @@
         }
       ],
       "application": "PIC12F683 square-wave oscillator with 1 V/octave and attenuated external CV inputs.",
-      "observed": "Author page BMC117; PDF cover says BMC116, retained as an identity conflict. Original 20 MHz crystal and nominal 18–3770 Hz range; firmware not linked. Forced 12 V through 120 kΩ/100 kΩ divider yields 5.4545 V unloaded, not the actual terminal voltage. Raster PDF graph/convert HTTP 422; visual review HTTP 200 needs review. No native electrical graph or physical equivalence.",
-      "next_gate": "Verify visible component and pin roles, exact original firmware and configuration, measured pitch/timing and terminal voltages. Retain missing evidence.",
+      "observed": "Author page BMC117; PDF cover says BMC116, retained as an identity conflict. Original 20 MHz crystal and nominal 18–3770 Hz range; firmware not linked. Forced 12 V through 120 kΩ/100 kΩ divider yields 5.4545 V unloaded, not the actual terminal voltage. Raster PDF graph/convert HTTP 422; visual review HTTP 200 needs review. No native electrical graph or physical equivalence. Visible source roles: 15 fixed resistors, 9 capacitors, 4 pots, 14 quad pins and 8 PIC pin appearances; PIC4/5 visibly unwired stubs, not verified native no-connects. Loaded pitch DC 144/144 (33 raw above 5 V, 31 below 0 V), dual filter AC 60/60, output load 42/42 (4 conditional beyond ±5 V). Candidate 20 MHz clock supply 4.5–5.5 V, ADC FOSC/32 or /64 if VREF ≥3 V. Joined RC/clamp transient 8/8, 490 candidate absolute-voltage refusal samples with generic clamp. Comparator divider 63/63, one equal-input tie and 3 above-VDD imposed signals. Board 62 × 40 mm, TL074P/7805L labels, four named pads, ground plane omitted. No recovered firmware or complete native graph.",
+      "next_gate": "Obtain exact original PIC program/configuration with authorized access, resolve fitted regulator and diode, complete native numbered contact map and physical ground continuity. Measure oscillator pitch/control, comparator and terminal behavior against the original hardware. Do not infer missing source information or physical 1:1.",
       "reuse": "Source links/hashes only; no author art or audio redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc117-simple-square-vco.md",
-        "database/source-revision-audits/bmc117-intake-1099.json"
+        "database/source-revision-audits/bmc117-intake-1099.json",
+        "database/source-revision-audits/bmc117-board-roles-1107.json",
+        "database/source-revision-audits/bmc117-joined-filter-transient-1105.json",
+        "database/source-revision-audits/bmc117-output-boundary-1103.json",
+        "database/source-revision-audits/bmc117-output-threshold-1106.json",
+        "database/source-revision-audits/bmc117-pic-clock-1104.json",
+        "database/source-revision-audits/bmc117-pitch-control-1101.json",
+        "database/source-revision-audits/bmc117-pitch-filter-1102.json",
+        "database/source-revision-audits/bmc117-visible-roles-1100.json"
       ]
     }
   ]
