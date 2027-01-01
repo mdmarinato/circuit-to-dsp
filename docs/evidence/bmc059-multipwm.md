@@ -20,3 +20,20 @@ outer comparator feed resistors; the written description
 can be read differently. Actual board connectivity, fitted
 values, comparator switching and complete DSP remain
 unqualified.
+
+## Visible schematic inventory (CP950)
+
+[Receipt](../../database/source-revision-audits/bmc059-visible-connectivity-950.json)
+and [replay](../../scripts/check_bmc059_visible_connectivity.py)
+retain 167 logical terminal incidences. All 38 fixed
+resistors agree with BOM counts, as do two bulk and
+six unmarked bypass capacitor symbols. The 12 TL074
+section roles and six supply contacts are recorded;
+repeated numbered section identifiers do not establish
+physical package assignment. The manual voltage tracks
+have opposite physical drawn end assignments (PWMHI 1
+to the rail-feed resistor, PWMLO 3). The 3MX group is
+comparators 0/6, 5MX is 0/2/4/6, 8MX all seven, ordered
+top-to-bottom. The capacitor value discrepancy, MOTM
+physical numbered contacts and board continuity remain
+unresolved.
