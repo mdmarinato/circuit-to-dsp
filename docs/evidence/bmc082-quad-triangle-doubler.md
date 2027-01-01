@@ -38,3 +38,21 @@ The three input normals are separate from the five
 explicitly unconnected normals. Repeated opamp section
 numbers and jack symbol functions do not prove physical
 package assignment or numbered jack pin mappings.
+
+## Forced diode-state core polarity (CP972)
+
+[Receipt](../../database/source-revision-audits/bmc082-rectifier-core-972.json)
+and [replay](../../scripts/check_bmc082_rectifier_core.py)
+impose the voltage after the input capacitor, with
+separate conducting clamp/half-wave branches and
+three imposed forward voltage drops. The source
+resistor ratio predicts a negative full-wave core
+output, −1.65 × absolute input voltage, before the
+output capacitor. Ten signed drive levels and two
+nominal rail magnitudes give 54/60 comparisons
+at 100 nV/A against infinite ideal gain. Six −8 V
+cases exceed the numerical limit (maximum
+136.62 nV); six ±8 V cases on nominal ±12 V
+necessarily exceed the supply magnitude. Both
+refusals are retained separately. This is not
+a physical diode or coupling-capacitor model.
