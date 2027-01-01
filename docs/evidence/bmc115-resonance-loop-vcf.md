@@ -58,3 +58,16 @@ much as 7.95013 V. This is a conditional source difference,
 not proof of the actual PNP state. Neither alternative is
 promoted as the installed circuit.
 [Receipt](../../database/source-revision-audits/bmc115-cutoff-boundary-1066.json).
+
+### CP1067 — source-specific coupled readout and two output loads
+
+The 10 kΩ / 1 MΩ differential amplifier is tested separately
+from the ladder: both 10 µF input couplings, independent
+1 kΩ OUT and RS terminal resistors, and loaded IRES track with
+the drawn 220 Ω fixed floor. All 864 independent complex
+small-signal comparisons pass (worst 26.53 nV/V). Substitution
+of the parent 470 kΩ gain pair gives a 105.9997 V/V error at
+the test point. This is normalized gain, not physical output
+swing. The imposed ideal amplifier and receiver are not fitted
+TL084 impedance, bandwidth or actual loop behavior.
+[Receipt](../../database/source-revision-audits/bmc115-readout-1067.json).
