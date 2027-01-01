@@ -108,3 +108,17 @@ in split-rail operation. The separate ten-pin TL022U is not used.
 Matching pins cannot resolve the actual BOM/schematic discrepancy
 or establish interchangeable input, slew or overload behavior.
 [Receipt](../../database/source-revision-audits/bmc107-candidate-pin-roles-996.json).
+
+### CP997 — compiled admitted raw-state decisions
+
+The sixteen strong raw-level cases from CP994 (both rails,
+four signs and the two normalized magnitude pairs 0.6/0.65
+and 0.9/0.9) qualify only this isolated ideal truth-table
+exercise. Actual Vult-generated JS and native C++ match all
+49,152 scalar decisions per host exactly across six binary
+outputs. Reset/partition replay is exact; the native host
+refuses four invalid controls including a tie, weak levels,
+out-of-range and unqualified magnitude pairs. All earlier
+weak-swing refusals stay in the evidence. This is not a
+model of comparator switching, analog gate voltage or the
+actual module. [Receipt](../../database/source-revision-audits/bmc107-logic-vult-997.json).
