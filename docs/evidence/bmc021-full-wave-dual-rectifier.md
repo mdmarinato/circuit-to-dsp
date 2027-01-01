@@ -20,3 +20,18 @@ image PDF (HTTP 422); schematic review is separate. No physical
 fidelity, complete topology, or DSP export is qualified. Only source
 links, hashes and factual scoped inventory are stored, not the author
 PDF or artwork.
+
+## Visible terminal roles (CP840)
+
+[Receipt](../../database/source-revision-audits/bmc021-visible-connectivity-840.json)
+and [replay](../../scripts/check_bmc021_visible_connectivity.py) preserve
+the first visible channel's numbered signal sections, diode directions,
+bias potentiometer roles and component values. The author's statement
+that the channel is repeated reconciles the BOM population with the
+separately drawn supply circuit. The resulting logical inventory has
+136 terminal incidences excluding the optional connector, 146 with
+the ten-contact Eurorack drawing, or 140 with the four-contact MOTM
+drawing. The BOM specifies one selected power connector, not both.
+Review-key labels are not inferred native designators. The alternate
+board's documented silkscreen warning stays explicit; this review
+does not determine the installed revision or actual pad continuity.
