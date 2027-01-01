@@ -4111,6 +4111,46 @@
         "database/source-revision-audits/bmc059-tl074-comparator-candidate-956.json",
         "database/source-revision-audits/bmc059-power-alternatives-957.json"
       ]
+    },
+    {
+      "id": "bmc034-switched-resistor-vcf",
+      "source_id": "barton",
+      "title": "BMC034 Switched Resistor VCF",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/srv/index.html",
+          "sha256": "daad32944dfc6d284f3a1d2edd771cbb8bb3060ab8f50bf9d2d89875d6031525",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/srv/documentation.pdf",
+          "sha256": "e79fa70b48115e68a752968a9a8988ff200ae7dffce3d8ef1f30cd6399abf3b0",
+          "selector": "Earlier version 1 dated 2015-06-12"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/srv/documentation1.pdf",
+          "sha256": "d12fc27f43536193fa203a6293c7277313b44f081f90bb899f72bdd06e5cf56c",
+          "selector": "Linked updated version 1 including PCB ground warning"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/srv/documentation2.pdf",
+          "sha256": "64e12fcf5d5c329497fb05711da13295f3146d96b6f0d6fc6d400fed3733fd82",
+          "selector": "Version 1.1 dated 2022-08-17"
+        }
+      ],
+      "application": "Dual state-variable switched-resistor filters with shared clock and independent HP/BP/LP outputs.",
+      "observed": "Version 1 linked later document explicitly warns missing negative supply-filter ground connection, physical installation unknown. Version 1.1 adds 47 kΩ clock normal and changes manual summing feed; source capacitor/taper discrepancies and one detailed filter drawing for two channels. Three image PDFs graph/convert HTTP 422. DG202 timing and complete physical graph unqualified.",
+      "next_gate": "Inventory both source revisions, isolate clock normal and frequency controls, bound common switched-resistor paths; preserve board warning and missing second numbered channel rather than infer.",
+      "reuse": "Original source links/hashes only; no source artwork redistribution or author sound samples.",
+      "repo_evidence": [
+        "docs/evidence/bmc034-switched-resistor-vcf.md",
+        "database/source-revision-audits/bmc034-intake-959.json"
+      ]
     }
   ]
 }

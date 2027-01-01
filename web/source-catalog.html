@@ -3,12 +3,12 @@
 <title>Circuit2DSP · Source case catalog</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2;overflow-wrap:anywhere}*,*::before,*::after{box-sizing:border-box}body{width:100%;max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5;min-width:0}a{color:#8ed7df;overflow-wrap:anywhere;word-break:break-word}#catalog-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;min-width:0;max-width:100%;align-items:end}#catalog-filter p{grid-column:1/-1;margin:.25rem 0}label{display:flex;flex-direction:column;gap:.35rem;margin:0;min-width:0;max-width:100%}input,select,button{font:inherit;color:inherit;background:#243340;border:1px solid #8ba0ad;border-radius:.3rem;padding:.4rem;width:100%;min-width:0;max-width:100%}[hidden]{display:none!important}main,section,details,summary,nav,ul,li,p,h1,h2,h3{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}nav li{flex:0 1 auto;min-width:0;max-width:100%}code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}@media(max-width:600px){body{padding:.85rem}#catalog-filter{grid-template-columns:minmax(0,1fr)}nav ul{gap:.45rem .85rem}}</style></head><body>
 <a href="circuit-studio.html">Circuit library / Studio</a><h1>Registered source case catalog</h1>
-<p id="catalog-totals"><strong>73 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
+<p id="catalog-totals"><strong>74 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
 <p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>
 <nav aria-label="Case status"><ul>
 <li><a href="#known_profile">Known scoped profile: 8</a></li>
 <li><a href="#observed_review">Observed, review required: 21</a></li>
-<li><a href="#observed_blocked">Observed, blocked: 43</a></li>
+<li><a href="#observed_blocked">Observed, blocked: 44</a></li>
 <li><a href="#planned">Planned: 1</a></li>
 </ul></nav>
 <div id="catalog-filter" hidden role="group" aria-label="Filter registered cases">
@@ -880,7 +880,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (43)</h2>
+<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (44)</h2>
 <details id="case-bmc055-vcf" data-state="observed_blocked" data-source="barton"><summary>BMC055 Sallen-Key VCF</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Filter VCF candidate, not the authored ideal Sallen-Key.</p>
@@ -2730,6 +2730,31 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc059-ideal-decisions-955.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc059-ideal-decisions-955.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc059-tl074-comparator-candidate-956.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc059-tl074-comparator-candidate-956.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc059-power-alternatives-957.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc059-power-alternatives-957.json</a></li>
+</ul>
+</details>
+<details id="case-bmc034-switched-resistor-vcf" data-state="observed_blocked" data-source="barton"><summary>BMC034 Switched Resistor VCF</summary>
+<p><strong>Registered source:</strong> Barton Musical Circuits</p>
+<p><strong>Scope:</strong> Dual state-variable switched-resistor filters with shared clock and independent HP/BP/LP outputs.</p>
+<p><strong>Observed evidence:</strong> Version 1 linked later document explicitly warns missing negative supply-filter ground connection, physical installation unknown. Version 1.1 adds 47 kΩ clock normal and changes manual summing feed; source capacitor/taper discrepancies and one detailed filter drawing for two channels. Three image PDFs graph/convert HTTP 422. DG202 timing and complete physical graph unqualified.</p>
+<p><strong>Remaining gate:</strong> Inventory both source revisions, isolate clock normal and frequency controls, bound common switched-resistor paths; preserve board warning and missing second numbered channel rather than infer.</p>
+<p><strong>Reuse:</strong> Original source links/hashes only; no source artwork redistribution or author sound samples.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://www.bartonmusicalcircuits.com/srv/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
+<br><small>SHA-256 <code>daad32944dfc6d284f3a1d2edd771cbb8bb3060ab8f50bf9d2d89875d6031525</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/srv/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Earlier version 1 dated 2015-06-12</a>
+<br><small>SHA-256 <code>e79fa70b48115e68a752968a9a8988ff200ae7dffce3d8ef1f30cd6399abf3b0</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/srv/documentation1.pdf" rel="noopener noreferrer" target="_blank">pdf · Linked updated version 1 including PCB ground warning</a>
+<br><small>SHA-256 <code>d12fc27f43536193fa203a6293c7277313b44f081f90bb899f72bdd06e5cf56c</code></small>
+</li>
+<li><a href="https://www.bartonmusicalcircuits.com/srv/documentation2.pdf" rel="noopener noreferrer" target="_blank">pdf · Version 1.1 dated 2022-08-17</a>
+<br><small>SHA-256 <code>64e12fcf5d5c329497fb05711da13295f3146d96b6f0d6fc6d400fed3733fd82</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc034-switched-resistor-vcf.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc034-switched-resistor-vcf.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc034-intake-959.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc034-intake-959.json</a></li>
 </ul>
 </details>
 </section>
