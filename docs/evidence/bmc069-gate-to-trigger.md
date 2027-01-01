@@ -15,3 +15,7 @@ The two original 10 nF / 100 kΩ input paths were independently evaluated with e
 ## Conditional comparator output and load boundary
 
 Each of the four original outputs uses a switching diode, 2.7 kΩ series resistance, 2.2 kΩ shunt and separate 1 kΩ LED branch. With imposed comparator levels, fixed diode drops and resistive output loads, 144/144 independent ngspice DC cases agree within 1e-8 V/A. Eight conditional cases exceed the nominal +5 V stated by the author, retained explicitly. The forced diode states and drops are not original part I-V curves and the forced voltage source is not a TL074 output model; swing under LED load, transition behavior and physical trigger width remain unqualified. See `database/source-revision-audits/bmc069-output-load-1112.json`.
+
+## Two source rail filters and threshold coupling
+
+Both filtered supply rails feed the shared 100 kΩ / 1 kΩ rise and fall dividers separately. With imposed asymmetric rail loads and threshold receiver resistances, 432/432 ngspice AC observations of the driven rail and divider and isolated opposite rail agree with independent complex transfer expressions within 1e-10 V/V. These forced resistances are diagnostic boundaries, not TL074 input impedance or actual supply current. Ground-plane continuity, component ESR and physical threshold remain unresolved. See `database/source-revision-audits/bmc069-rail-threshold-1113.json`.
