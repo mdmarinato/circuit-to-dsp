@@ -19,3 +19,17 @@ six switch contacts are unshown, not invented. The voltage
 track, sample/track and slew controls, gate and trigger, and
 four D/S/G/T outputs remain distinct. No physical switch,
 threshold, regulator, timing or whole-circuit DSP is qualified.
+
+## Visible schematic inventory (CP940)
+
+[Receipt](../../database/source-revision-audits/bmc050-visible-connectivity-940.json)
+and [replay](../../scripts/check_bmc050_visible_connectivity.py) record
+87 visible logical terminal incidences. The resistor counts
+(6 × 1 kΩ, 2 × 100 kΩ, 2 × 10 Ω) and capacitor counts
+(4 × 0.01 µF, 1 × 0.22 µF, 2 × 10 µF) match the BOM.
+All eight TL072 numbered roles, both CD4066 visible sections
+and supply, regulator symbol, LEDs, button, selector,
+potentiometers, numbered X1 and visible MOTM contacts are
+kept distinct. The MOTM contact numbers, unused CD4066
+pins and actual PCB sample tap remain unqualified. Count
+agreement is not continuity or complete-graph approval.
