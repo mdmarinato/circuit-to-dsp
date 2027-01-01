@@ -144,3 +144,16 @@ control voltages, three trim positions and three input voltages
 bias was observed in this chosen domain; no actual device,
 temperature, matching, calibration or dynamic claim follows.
 [Receipt](../../database/source-revision-audits/bmc109-generic-pair-dc-1013.json).
+
+### CP1014 — authored static-pair small-signal Jacobian
+
+Using only the CP1013 authored static transistor parameters,
+the independent nine-node complex nodal Jacobian includes both
+junctions of each NPN, both collector loads, original capacitors,
+differential stage and input divider. Across 12 fixed conditions
+and six frequencies, all 72 cases match independent ngspice
+(worst 0.374 µV/V against preset 200 µV/V). The original two
+capacitors remain; neither transistor charge storage nor real
+TL074 bandwidth is modeled. The comparison is a small-signal
+diagnostic, not a physical distortion transfer or dynamic model.
+[Receipt](../../database/source-revision-audits/bmc109-generic-pair-ac-1014.json).
