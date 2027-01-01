@@ -2991,8 +2991,8 @@
 <details id="case-bmc115-resonance-loop-vcf" data-state="observed_blocked" data-source="barton"><summary>BMC115 Resonance Loop VCF</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Four-pole diode ladder derived from BMC080, internal resonance and switchable external send/return path.</p>
-<p><strong>Observed evidence:</strong> Original p3 drawing has 120 kΩ input coupling feed; prose also mentions 100 kΩ. Drawing includes 2.2 kΩ bias return and 100 pF feedback capacitor absent from BOM. Raster graph/convert HTTP 422. Physical topology, pot taper, fitted LEDs and loop stability not qualified.</p>
-<p><strong>Remaining gate:</strong> Audit all visible source roles, reconcile input/feedback/bias components and switch roles. Preserve missing values from BOM, qualify conditional stages separately from actual feedback stability.</p>
+<p><strong>Observed evidence:</strong> Drawing and original PCB artwork corroborate 120 kΩ input feed, 2.2 kΩ shared bias return, 100 pF feedback capacitor and fixed 220 Ω floor. Prose also mentions 100 kΩ input feed; 2.2 kΩ and 100 pF omitted from BOM. Drawing/artwork label three A100K and two B100K controls versus BOM two/three. Drawing 1 kΩ PNP collector return differs from prose control-sum shunt. Raster graph/convert HTTP 422. Conditional ladder 320/320, cutoff alternatives 108/108, readout 864/864, resonance routes 768/768, generic LED 90/90, input coupling 128/128, joined ladder/readout 320/320. Actual fitted parts, physical contacts and closed-loop stability remain blocked.</p>
+<p><strong>Remaining gate:</strong> Verify native board connections, installed capacitor/pot/diode/LED/BJT identities and cutoff-current behavior; only measured or independently qualified active device/loop behavior can establish feedback stability.</p>
 <p><strong>Reuse:</strong> Source links/hashes only; no author artwork/audio redistributed.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://www.bartonmusicalcircuits.com/resloop/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
@@ -3005,6 +3005,15 @@
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc115-resonance-loop-vcf.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc115-resonance-loop-vcf.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc115-intake-1063.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc115-intake-1063.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc115-visible-roles-1064.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc115-visible-roles-1064.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc115-linearized-ladder-1065.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc115-linearized-ladder-1065.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc115-cutoff-boundary-1066.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc115-cutoff-boundary-1066.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc115-readout-1067.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc115-readout-1067.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc115-resonance-switch-1068.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc115-resonance-switch-1068.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc115-led-feedback-1069.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc115-led-feedback-1069.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc115-input-boundary-1070.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc115-input-boundary-1070.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc115-board-roles-1071.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc115-board-roles-1071.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc115-joined-readout-1072.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc115-joined-readout-1072.json</a></li>
 </ul>
 </details>
 </section>

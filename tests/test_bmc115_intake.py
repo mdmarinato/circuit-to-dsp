@@ -27,3 +27,9 @@ class BMC115IntakeTests(TestCase):
         self.assertIn("100 pF",card)
         self.assertIn("2.2 kΩ",card)
         self.assertNotIn('class="scoped-reference"',card)
+        self.assertIn("three A100K",card)
+        self.assertIn("864/864",card)
+        self.assertIn("768/768",card)
+        self.assertEqual(len(r["repo_evidence"]),11)
+        for path in r["repo_evidence"]:
+            self.assertTrue((ROOT/path).is_file(),path)
