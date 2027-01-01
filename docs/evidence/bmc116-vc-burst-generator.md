@@ -46,3 +46,18 @@ remain unknown. The candidate ADC source impedance
 recommendation is 10 kΩ, not an actual acquisition-time
 measurement.
 [Receipt](../../database/source-revision-audits/bmc116-pic-candidate-1082.json).
+
+### CP1083 — forced comparator divider with bounded diode graph
+
+The literal 220 kΩ series resistor and source 270 kΩ
+15 V suggestion are evaluated with the 100 kΩ bus return,
+the prior pinned family-typical forward graph, and ±1 µA
+imposed PIC pin sink/source. Of 60 conditions, 48 match
+independent DC calculations and 12 fall outside the
+forward graph domain. Under a forced 11 V comparator
+output and 220 kΩ, the candidate gate is 3.229–3.367 V,
+above the candidate GPIO-high minimum but below MCLR-high
+at 5 V. Across accepted scenarios, 26 meet the GPIO-high
+and four the MCLR-high bound. Actual comparator recovery,
+reverse leakage and firmware configuration stay unqualified.
+[Receipt](../../database/source-revision-audits/bmc116-gate-divider-1083.json).
