@@ -3865,11 +3865,29 @@
           "url": "https://www.vishay.com/docs/85816/1n4728a.pdf",
           "sha256": "eb8913e493841b5d9e32c25ee452764810d6a2acb8f800203f8953df28203f79",
           "selector": "Candidate 1N4732A/1N4733A nominal voltage at manufacturer test currents; fitted suffix unknown"
+        },
+        {
+          "format": "project_page",
+          "url": "https://www.obopro2.com/products/microphone/microphone/",
+          "sha256": "77fe308eff50a7661d65e7819d78ea2ee025fe7d9d228ed2b880192046918757",
+          "selector": "Candidate OBO-04FP-0A-1F0 manufacturer test fixture table; fitted capsule unknown"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf",
+          "sha256": "6d11482db69bc6a7f3fb7418f35c5eee4d14aed0d75c472f7f944cb5fa7902a7",
+          "selector": "Prior candidate 1N4148 family typical low-current graph, not fitted part"
+        },
+        {
+          "format": "spice_model",
+          "url": "https://www.ti.com/lit/zip/SLOJ068",
+          "sha256": "c20622bd9f4eb6e5fd2277ecab9810b7979574e194b10393807db964369960ef",
+          "selector": "TI TL074 candidate archive translated linear POLY only"
         }
       ],
       "application": "Electret capsule preamplifier, clipped audio, adjustable envelope and gate outputs.",
-      "observed": "Original TL074, electret capsule bias 33 kΩ/100 kΩ divider and 33 kΩ series feed, variable gain, second-stage 47 kΩ/10 kΩ and back-to-back zeners, 4.7 µF envelope, gate pot and comparator. Drawing has two fixed 100 kΩ absent from BOM, two fixed 10 kΩ vs BOM one; actual fitted unknown. BOM permits 1N4732, 1N4733 or similar. Author capsule link exists but actual electroacoustic model is not qualified. Native PDF graph/convert HTTP 422; offboard jack numbered contacts and PCB continuity unverified. Literal 103 logical terminal incidences, gain contact 3 explicitly open and release 1/2 tied. Imposed bias sink DC17/17 and five polarity refusals; exactly 5 V bias would require negative capsule voltage in the imposed ideal boundary. First finite ideal gain AC94/135 with 41 numeric refusals, missing input shunt refused. Second fixed open-diode AC81/81, literal ratio −4.7. Forced-open envelope release30/30 with 4.7 ms–4.7047 s time constants; passive threshold36/36 (local rail/11 unloaded); forced gate/LED36/36 with six above nominal 5 V. Candidate Vishay A suffix test-current domain (53/49 mA) cannot be used as clipping voltage within imposed ≤1.5 mA summing-current budget (10/10).",
-      "next_gate": "Resolve drawn/BOM fixed resistor counts and capsule/zener part identities; qualify the first-stage numeric refusals, actual capsule current and acoustic response, low-current zener pair, envelope attack, TL074 swing/comparator, PCB continuity and physical measurements. Keep conditional source boundaries separate from complete DSP.",
+      "observed": "Original TL074, electret capsule bias 33 kΩ/100 kΩ divider and 33 kΩ series feed, variable gain, second-stage 47 kΩ/10 kΩ and back-to-back zeners, 4.7 µF envelope, gate pot and comparator. Drawing has two fixed 100 kΩ absent from BOM, two fixed 10 kΩ vs BOM one; actual fitted unknown. BOM permits 1N4732, 1N4733 or similar. Author capsule link exists but actual electroacoustic model is not qualified. Native PDF graph/convert HTTP 422; offboard jack numbered contacts and PCB continuity unverified. Literal 103 logical terminal incidences, gain contact 3 explicitly open and release 1/2 tied. Imposed bias sink DC17/17 and five polarity refusals; exactly 5 V bias would require negative capsule voltage in the imposed ideal boundary. First finite ideal gain AC94/135 with 41 numeric refusals, missing input shunt refused. Second fixed open-diode AC81/81, literal ratio −4.7. Forced-open envelope release30/30 with 4.7 ms–4.7047 s time constants; passive threshold36/36 (local rail/11 unloaded); forced gate/LED36/36 with six above nominal 5 V. Candidate Vishay A suffix test-current domain (53/49 mA) cannot be used as clipping voltage within imposed ≤1.5 mA summing-current budget (10/10). Equivalent conditioned finite ideal stamps135/135 each with original 41 numeric refusals retained; joined forced-open AC486/486, transient8/8, compiled JS/native8/8 each and direct SPICE holdout6/6 (98,304 observations per host). Candidate OBO manufacturer listing pins 1.5 V/1.5 kΩ test fixture, not actual capsule DC resistance; original ideal bias source 57.812 kΩ, fixture differs. Family typical diode DC20/20 plus 40 domain refusals; one-segment charge/decay40/40, no transition or leakage qualification. Translated TL074 family forced-open AC176/280 with 104 row refusals, native POLY and real package unqualified.",
+      "next_gate": "Resolve drawn/BOM resistor counts and fitted capsule/zener/diode identities, actual capsule current/acoustic response, low-current zener and envelope transition, candidate TL074 gain-dependent AC/swing/comparator, PCB continuity and physical measurements. Original numeric and domain refusals remain; conditional ideal compiled path is not full DSP.",
       "reuse": "Original source links, hashes and factual review only; source artwork not redistributed and author samples not fetched.",
       "repo_evidence": [
         "docs/evidence/bmc101-electret-microphone.md",
@@ -3881,7 +3899,16 @@
         "database/source-revision-audits/bmc101-gate-threshold-895.json",
         "database/source-revision-audits/bmc101-second-ac-893.json",
         "database/source-revision-audits/bmc101-visible-connectivity-890.json",
-        "database/source-revision-audits/bmc101-zener-domain-897.json"
+        "database/source-revision-audits/bmc101-zener-domain-897.json",
+        "database/source-revision-audits/bmc101-candidate-ac-907.json",
+        "database/source-revision-audits/bmc101-capsule-listing-901.json",
+        "database/source-revision-audits/bmc101-envelope-diode-905.json",
+        "database/source-revision-audits/bmc101-envelope-segment-transient-906.json",
+        "database/source-revision-audits/bmc101-gain-conditioning-899.json",
+        "database/source-revision-audits/bmc101-joined-ac-900.json",
+        "database/source-revision-audits/bmc101-joined-host-holdouts-904.json",
+        "database/source-revision-audits/bmc101-joined-transient-902.json",
+        "database/source-revision-audits/bmc101-joined-vult-903.json"
       ]
     }
   ]
