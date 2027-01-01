@@ -161,3 +161,17 @@ No parent bypass variant is substituted. Device load current,
 ESR, common-ground coupling and PCB continuity remain
 unqualified.
 [Receipt](../../database/source-revision-audits/bmc115-rail-rc-1075.json).
+
+### CP1076 — necessary source current budgets
+
+The literal 22 kΩ sink-base feed, 1 kΩ tail link and 1 kΩ
+PNP collector return are compared under imposed node voltages.
+All 162/162 independent resistor-current tests pass. Eighty-one
+are outside the two-column forward graph sum interval if the
+tail equals that sum; 54 have feed current below forced PNP
+collector current, a necessary forward-current refusal under
+the assumed junction current directions. The source-specific
+22 kΩ feed is not the parent's 10 kΩ. Neither condition
+establishes actual base currents, tail equality or installed
+transistor bias.
+[Receipt](../../database/source-revision-audits/bmc115-current-budget-1076.json).
