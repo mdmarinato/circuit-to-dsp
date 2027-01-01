@@ -227,3 +227,16 @@ non-ADC1 test has no writes. Original source undefined
 array access and synthetic address selection are
 recorded, not altered or interpreted as a measured
 analog mux settling behavior.
+
+CP817: isolated archived TIM3 handler runs with a
+synthetic timer-register page, raw ADC snapshots and
+forced previous LFO values. All 80 cases match the
+independent control calculation: 20 active only
+when both update flag and enable are set, 60 inactive.
+The captured call parameters confirm the actual index
+ordering and four right-shifted 10-bit values, while
+delay CV remains unshifted. Five synthetic CCR1 writes
+exceed authored TIM1 ARR=4096, including forced
+14911.2285 previous LFO output. No physical timer
+flag-clearing semantics, PWM duty, mux settling,
+actual interrupt sequence or hardware are certified.
