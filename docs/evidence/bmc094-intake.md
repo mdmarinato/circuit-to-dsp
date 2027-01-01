@@ -36,3 +36,16 @@ error 6.36 µV, wrong conventional divider changes the half-trim node
 by 0.279 V. This is internal DC only; the real outputs are capacitor
 coupled, so it is not a claim of DC output, fitted trim tolerance, actual
 TL084 behavior or calibration.
+
+CP711: actual independently forced ideal positive/negative driver pairs
+into each original 100 Ω resistor and parallel 10 µF/10 nF coupling
+network (combined nominal 10.01 µF). Across three drive orientations,
+four differential loads, three explicitly grounded side-load pairs and
+eight frequencies, all 288 complex two-leg measurements agree with
+independent two-node admittance equations; worst error 1.07e-14 V/V.
+A series-capacitor substitution differs by 0.733 V/V.
+The original BMC094 differs from BMC047's series capacitor arrangement
+and internal ground reference. No shunt is silently added to the source:
+all side loads are hypothetical receiver loads. Pure differential-only
+DC return, actual capacitor ESR/leakage, connector mapping, phantom
+tolerance and full installed channel remain unqualified.
