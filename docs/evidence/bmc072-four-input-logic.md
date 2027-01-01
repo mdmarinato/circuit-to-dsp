@@ -7,3 +7,7 @@ Raster graph/convert requests return HTTP 422 and page-3 visual review HTTP 200 
 ## Original author tables
 
 All 96 rows of the six explicitly documented logic populations are extracted from the pinned PDF page-2 tables. Each has 16 unique input combinations and three distinct outputs. Independent two-level Boolean composition matches 96/96 rows and all 288 output bits, including NAND/NOR where the master output is the same gate applied to the two intermediate outputs, not a flattened four-input gate. This certifies the documented Boolean table only; installed chip pinout, analog logic thresholds and finite propagation are not inferred. See `database/source-revision-audits/bmc072-truth-tables-1142.json`.
+
+## Compiled three-output logic diagnostic
+
+A standalone C++ implementation composes the two original intermediate gates and master gate and enumerates possible joint output tuples when any external logic input is unknown. All 486/486 cases (six populations × 81 ternary input combinations) match the independent oracle derived from the 96 original author table rows. All six trace hashes match; 310 cases retain more than one possible joint output tuple rather than coercing unknown inputs or independently inventing impossible master-output combinations. This is Boolean compilation only, not Vult/plugin, analog threshold or physical chip verification. See `database/source-revision-audits/bmc072-compiled-logic-1143.json`.
