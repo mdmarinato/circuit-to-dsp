@@ -152,3 +152,19 @@ feed. The artwork TL064P and BOM TL074 are not proof of
 a fitted vendor/grade. No extrapolation to the ±12 V
 circuit or the comparator timing/recovery is made.
 [Receipt](../../database/source-revision-audits/bmc116-quad-candidates-1090.json).
+
+### CP1092 — original firmware acquisition and timing discriminator
+
+The [author ordering page](https://www.bartonmusicalcircuits.com/howtoorder.html)
+describes supplying PIC code by email in an international
+PCB-only arrangement; the source project identifies the
+same author. This is a possible authorized acquisition
+route, not confirmation of standalone availability or
+permission to redistribute. No order or contact was
+made and the original VC Burst program remains absent.
+One important future replay case is the published 2.5 Hz
+and 50% duty endpoint: its nominal high interval is
+200 ms, longer than the stated 65 ms timed window.
+Whether the program truncates, completes or suppresses
+the final pulse is unknown; do not invent that behavior.
+[Receipt](../../database/source-revision-audits/bmc116-firmware-boundary-1092.json).
