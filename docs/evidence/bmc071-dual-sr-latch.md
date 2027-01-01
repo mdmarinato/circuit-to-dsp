@@ -19,3 +19,7 @@ The two original cross-coupled NOR pairs are represented as possible settled sta
 ## Compiled settled-state diagnostic
 
 A standalone C++ implementation independently enumerates the NOR fixed points and compares the full byte traces against the Python possible-state receipts. All four trace groups and 598,016 decisions are byte-identical, including known, unknown and forbidden masks. This is a compiled bounded-state diagnostic of the source Boolean feedback roles only; it does not simulate actual CD4001 propagation, initial state or release races and is not Vult, plugin or whole-circuit certification. See `database/source-revision-audits/bmc071-compiled-latch-1133.json`.
+
+## Candidate CD4001B numbered roles and electrical table boundary
+
+The pinned [TI CD4001B data sheet SCHS015C](https://www.ti.com/lit/ds/symlink/cd4001b.pdf), scanned functional diagram and electrical tables, reconciles all four candidate NOR pin groups and VSS/VDD pins with the source 4001N drawing. CD4001BE is a candidate 14-pin PDIP orderable, not installed-device identification. The recommended 3–18 V supply range includes the nominal source 12 V logic rail, but the candidate table gives low/high input and sourcing-current conditions at 5, 10 and 15 V only; no 12 V guaranteed threshold or drive row is interpolated. Propagation figures apply at 25 °C, 20 ns input edges, 50 pF and 200 kΩ loads; they are not the original loaded latch's delay or simultaneous-release timing. See `database/source-revision-audits/bmc071-cd4001-candidate-1134.json`.
