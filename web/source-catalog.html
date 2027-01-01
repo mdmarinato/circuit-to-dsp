@@ -2735,8 +2735,8 @@
 <details id="case-bmc034-switched-resistor-vcf" data-state="observed_blocked" data-source="barton"><summary>BMC034 Switched Resistor VCF</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Dual state-variable switched-resistor filters with shared clock and independent HP/BP/LP outputs.</p>
-<p><strong>Observed evidence:</strong> Version 1 linked later document explicitly warns missing negative supply-filter ground connection, physical installation unknown. Version 1.1 adds 47 kΩ clock normal and changes manual summing feed; source capacitor/taper discrepancies and one detailed filter drawing for two channels. Three image PDFs graph/convert HTTP 422. DG202 timing and complete physical graph unqualified.</p>
-<p><strong>Remaining gate:</strong> Inventory both source revisions, isolate clock normal and frequency controls, bound common switched-resistor paths; preserve board warning and missing second numbered channel rather than infer.</p>
+<p><strong>Observed evidence:</strong> Version 1 linked later document explicitly warns missing negative supply-filter ground connection, physical installation unknown. Version 1.1 adds 47 kΩ clock normal and changes manual summing feed; source capacitor/taper discrepancies and one detailed filter drawing for two channels. Three image PDFs graph/convert HTTP 422. DG202 timing and complete physical graph unqualified. 139 visible incidences per clock revision and one detailed filter; 36 version 1.1 rendering resistor values match BOM. Conditional frequency DC80/80 (four rail refusals), clock normal54/54, Schmitt36/36, fixed filter AC432/432, synchronous held-input conductance6/6 (31 propagated boundaries per case, midcycle negative control refused). New candidate LF347 slew and improved DG202B timing budgets do not qualify installed parts. Board renders FREQ/FMOD A100K vs BOM one A; actual fitted unknown.</p>
+<p><strong>Remaining gate:</strong> Acquire exact installed source revision, ground-jumper continuity and complete second channel board net mapping, confirmed LF347/DG202CJN orderables, actual clock and switch measurements. Never infer unshown components or physical 1:1.</p>
 <p><strong>Reuse:</strong> Original source links/hashes only; no source artwork redistribution or author sound samples.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://www.bartonmusicalcircuits.com/srv/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
@@ -2751,10 +2751,24 @@
 <li><a href="https://www.bartonmusicalcircuits.com/srv/documentation2.pdf" rel="noopener noreferrer" target="_blank">pdf · Version 1.1 dated 2022-08-17</a>
 <br><small>SHA-256 <code>64e12fcf5d5c329497fb05711da13295f3146d96b6f0d6fc6d400fed3733fd82</code></small>
 </li>
+<li><a href="https://www.ti.com/lit/ds/symlink/lf347.pdf" rel="noopener noreferrer" target="_blank">pdf · TI LF347 December 2026 candidate only</a>
+<br><small>SHA-256 <code>4808d38a43002299d420713630dd1c0f8ad2d148fa467005c17aff997a55d0f4</code></small>
+</li>
+<li><a href="https://www.vishay.com/docs/61554/dg201b.pdf" rel="noopener noreferrer" target="_blank">pdf · Vishay DG202B improved-family candidate only; not original DG202CJN</a>
+<br><small>SHA-256 <code>5f90ed3fbc6dd9b12fc8d051b83460d2fadc06b18629406e07c69dc581d8e27b</code></small>
+</li>
 </ul>
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc034-switched-resistor-vcf.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc034-switched-resistor-vcf.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc034-intake-959.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc034-intake-959.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc034-visible-connectivity-960.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc034-visible-connectivity-960.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc034-frequency-controls-961.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc034-frequency-controls-961.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc034-clock-normal-962.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc034-clock-normal-962.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc034-schmitt-boundary-963.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc034-schmitt-boundary-963.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc034-fixed-filter-ac-964.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc034-fixed-filter-ac-964.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc034-switch-candidate-965.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc034-switch-candidate-965.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc034-clocked-conductance-966.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc034-clocked-conductance-966.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc034-board-renderings-967.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc034-board-renderings-967.json</a></li>
 </ul>
 </details>
 </section>

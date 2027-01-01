@@ -29,4 +29,11 @@ class BMC034IntakeTests(TestCase):
         self.assertEqual({a["sha256"]for a in r["assets"]if "bartonmusicalcircuits.com"in a["url"]},set(HASHES.values()))
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc034-switched-resistor-vcf"',1)[1].split("</details>",1)[0]
         self.assertIn("ground",card);self.assertIn("47 kΩ",card);self.assertIn("HTTP 422",card)
+        self.assertIn('139 visible',card)
+        self.assertIn('four rail refusals',card)
+        self.assertIn('AC432/432',card)
+        self.assertIn('midcycle negative control refused',card)
+        self.assertIn('DG202B',card)
+        self.assertEqual(len(r['repo_evidence']),10)
+        self.assertEqual(len(r['assets']),6)
         self.assertNotIn('class="scoped-reference"',card)
