@@ -3665,12 +3665,19 @@
         }
       ],
       "application": "Dual full-wave audio rectification with manual/external bias, optional limiter, and suggested serial normalization.",
-      "observed": "Author p4 describes two repeated TL074 channels; first visible numbered amplifier sections, 100 kΩ and 200 kΩ resistors, two 100 kΩ linear bias pots, two 0.1 µF coupling capacitors, two 1N4148 and two 1N4733 per channel. Optional zener branch and suggested channel 1 output to channel 2 normal. Author p6 warns of reversed positive/negative MOTM silkscreen labels on the pictured PCB; actual installed board revision/continuity unknown. PDF graph/convert HTTP 422; native package, jack and PCB connectivity unqualified.",
-      "next_gate": "Reconcile actual numbered pins and BOM, optional branch, jack normalization and source board polarity warning; verify isolated signal stages before full native graph and physical qualification.",
+      "observed": "Author p4 describes two repeated TL074 channels; first visible numbered amplifier sections, 100 kΩ and 200 kΩ resistors, two 100 kΩ linear bias pots, two 0.1 µF coupling capacitors, two 1N4148 and two 1N4733 per channel. Optional zener branch and suggested channel 1 output to channel 2 normal. Author p6 warns of reversed positive/negative MOTM silkscreen labels on the pictured PCB; actual installed board revision/continuity unknown. PDF graph/convert HTTP 422; native package, jack and PCB connectivity unqualified. Logical first-channel roles and author repeated BOM reconcile 136 terminal incidences without connector, 146 Eurorack or 140 MOTM. Conditional AC input360/360, loaded DC bias150/150, forced recombiner15/18 ideal pass plus3 numeric and3 zero-branch refusals retained. Separate finite gain36/36 with three additional ideal holdout refusals. Output AC72/72 for author-optional limiter omitted. Separate forced limiter54/54 with12 exact transition refusals. Actual diode I/V, physical controls, native graph and continuity remain unqualified.",
+      "next_gate": "Obtain exact diode model provenance and test actual finite switching, optional fitted limiter, grounding and both channel routes; preserve ideal/transition refusals, resolve native pin/PCB evidence and actual board-revision warning.",
       "reuse": "Original author links and hashes only; no redistribution of source PDF or artwork.",
       "repo_evidence": [
         "docs/evidence/bmc021-full-wave-dual-rectifier.md",
-        "database/source-revision-audits/bmc021-intake-839.json"
+        "database/source-revision-audits/bmc021-intake-839.json",
+        "database/source-revision-audits/bmc021-visible-connectivity-840.json",
+        "database/source-revision-audits/bmc021-input-ac-841.json",
+        "database/source-revision-audits/bmc021-bias-dc-842.json",
+        "database/source-revision-audits/bmc021-forced-rectifier-843.json",
+        "database/source-revision-audits/bmc021-finite-rectifier-844.json",
+        "database/source-revision-audits/bmc021-output-ac-845.json",
+        "database/source-revision-audits/bmc021-forced-limiter-846.json"
       ]
     }
   ]

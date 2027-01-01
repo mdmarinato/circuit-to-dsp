@@ -29,4 +29,6 @@ class BMC021IntakeTests(TestCase):
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc021-full-wave-dual-rectifier"',1)[1].split("</details>",1)[0]
         self.assertIn("MOTM silkscreen",card)
         self.assertIn("HTTP 422",card)
+        self.assertIn("54/54",card)
+        self.assertIn("12 exact transition refusals",card)
         self.assertNotIn('class="scoped-reference"',card)
