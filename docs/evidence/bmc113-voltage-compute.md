@@ -91,3 +91,15 @@ refused. Conditional zero-current load spans about 19 kΩ to
 199 kΩ; this is not a physical required load specification
 or diode switching guarantee. Previous refusals remain.
 [Receipt](../../database/source-revision-audits/bmc113-selector-load-boundary-1025.json).
+
+### CP1026 — grounded inputs and external source loading
+
+The two drawn grounded input normals and simultaneous arithmetic
+paths give a finite coupled input admittance. All 48 independent
+SPICE cases (four input connection masks, four source pairs and
+three source resistances) agree with the two-node admittance
+solution; maximum error 47.53 pV. Disconnected inputs are
+explicitly tied to the drawn ground normal, not assumed floating.
+Actual numbered jack contacts, finite input impedance of the
+other amplifiers and complete six-output behavior remain unverified.
+[Receipt](../../database/source-revision-audits/bmc113-input-loading-1026.json).
