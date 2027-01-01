@@ -4616,6 +4616,34 @@
         "database/source-revision-audits/bmc069-tl074-transient-1117.json",
         "database/source-revision-audits/bmc069-visible-roles-1110.json"
       ]
+    },
+    {
+      "id": "bmc070-trigger-to-gate",
+      "source_id": "barton",
+      "title": "BMC070 Trigger to Gate Converter",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/t2g/index.html",
+          "sha256": "5eb06ed6236cdf5d28c15c6b1b6d0c5126ccccdca68da322ccf7717cc54e9a55",
+          "selector": "Original author page BMC 70"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/t2g/documentation.pdf",
+          "sha256": "bb6c85108f5c5f794975cc59a5a894ad0774193510e5f9ebd4503d1603fbe8dc",
+          "selector": "Original five-page PDF; p3 schematic, p4 BOM, p5 board"
+        }
+      ],
+      "application": "Trigger/gate length conversion with direct T input, AC-coupled G input, Length and CV controls.",
+      "observed": "Author nominal gate duration approximately 5 ms–5 s. Source prose threshold 0.012 V conflicts with the 100 kΩ/1 kΩ divider at forced +12 V (0.118811881 V); forced +15 V gives 0.148514851 V. Timing RC 1 s ideal time constant. Output series resistor alternative 2.7 kΩ at ±12 V vs 3.3 kΩ at ±15 V. TL074 8 Pin DIP BOM conflicts with 14-pin socket. Raster graph/convert HTTP 422; visual review HTTP 200 needs review. Native connectivity and physical timing unqualified.",
+      "next_gate": "Audit visible source component and pin roles, separate direct T and coupled G source behavior and conditional threshold alternatives, test timing capacitor charging/discharging, control/load and candidate comparator boundaries without inventing fitted components.",
+      "reuse": "Source links/hashes only; no author art or audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc070-trigger-to-gate.md",
+        "database/source-revision-audits/bmc070-intake-1119.json"
+      ]
     }
   ]
 }
