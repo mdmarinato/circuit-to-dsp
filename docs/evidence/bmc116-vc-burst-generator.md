@@ -168,3 +168,20 @@ and 50% duty endpoint: its nominal high interval is
 Whether the program truncates, completes or suppresses
 the final pulse is unknown; do not invent that behavior.
 [Receipt](../../database/source-revision-audits/bmc116-firmware-boundary-1092.json).
+
+### CP1093 — candidate 78L05 pin roles and test conditions
+
+The [TI LM78L05 family data sheet](https://www.ti.com/lit/ds/symlink/lm78l.pdf)
+SNVS754O identifies the legacy TO-92 candidate roles:
+1 output, 2 ground, 3 input, matching the drawing.
+The legacy 4.75–5.25 V full-range specification is
+conditional on input/load and the documented 0.33 µF
+input and 0.1 µF output test capacitors. The original
+shows a 10 nF local PIC bypass; the candidate output
+capacitor recommendation concerns noise and is not
+a claim of instability. Under the candidate voltage
+bounds alone the comparator divider would be
+0.4318–0.4773 V. Actual regulator identity, capacitor
+placement, transient regulation and rail voltage remain
+unqualified.
+[Receipt](../../database/source-revision-audits/bmc116-regulator-candidate-1093.json).
