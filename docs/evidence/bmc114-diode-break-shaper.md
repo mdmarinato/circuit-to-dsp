@@ -195,3 +195,19 @@ generic zeners. These are deliberately imposed band drives,
 not a claim that the original connected ladder produces that
 basis waveform. All-centered remains a valid ideal null.
 [Receipt](../../database/source-revision-audits/bmc114-centered-leakage-1060.json).
+
+### CP1061 — exact candidate diode test conditions
+
+[TIP Semiconductor 1N60P](https://www.tipsemi.com/images/upload/Product/DiodeRectifier/Small%20Signal%20Schottky%20Diode/1N60P.pdf)
+is a silicon Schottky candidate, with a minimum forward current
+of 4 mA at 1 V and maximum reverse current of 50 µA at 10 V.
+The prior generic ladder's largest conditional branch current
+was 1.857 mA. Neither a single forward bound nor the source
+allowing other Schottky parts fixes the actual low-current law.
+[Vishay 1N4733A](https://www.vishay.com/docs/85816/1n4728a.pdf)
+specifies its nominal 5.1 V at 49 mA, and the knee impedance
+at 1 mA. The prior generic final-stage peak current was only
+52.48 µA, below even that knee test condition. The source
+does not name the vendor or A suffix. Neither fitted current
+law nor dynamic behavior is qualified.
+[Receipt](../../database/source-revision-audits/bmc114-diode-candidates-1061.json).
