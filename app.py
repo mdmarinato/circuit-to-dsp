@@ -168,6 +168,11 @@ class ConverterHandler(BaseHTTPRequestHandler):
             self.reply(200, mime + "; charset=utf-8", (ROOT / "web" / asset[1:]).read_bytes())
             return
         scoped_assets = {
+            "/ideal-balanced-coupling.html": ("1b6da07e15cdb686ee846bc84c3d6dd3645b09a9e6f40e5672075c8f6ce9011a", "text/html; charset=utf-8", None),
+            "/ideal-balanced-coupling.js": ("f24c7680b000d10c30b4a16da8b5973e2ebf438dafd9c5badf976880e102a5f1", "text/javascript; charset=utf-8", None),
+            "/ideal-balanced-coupling-kernels.js": ("da1f6fe50dffafd918fa1717a50fcd0b922e5ecc032b2244f01169ca58a56f4e", "text/javascript; charset=utf-8", None),
+            "/ideal-balanced-coupling-runtime.js": ("876f36c810ee88550e383ee29646aa2f96057ce9b730dad1a5cdcba5578ae6be", "text/javascript; charset=utf-8", None),
+            "/ideal-balanced-coupling-csv.js": ("dd0144bbcb90f3ca28f999d9ef5069bd56308c3677c140a11141bbe1e5961eb2", "text/javascript; charset=utf-8", None),
             "/ideal-loaded-blend-source.zip": ("e50cd26d30f6b0db39652181d7c34b7309e41936ba86c5501a0ddb5aecb173fc", "application/zip", "ideal-loaded-blend-source.zip"),
             "/ideal-loaded-blend.html": ("77eb1e3a654f16b45d9006ff8c6e4f0ee10116242e6b2a638636a438a8bbfcd3", "text/html; charset=utf-8", None),
             "/ideal-loaded-blend.js": ("b4b51f4c7639fe94056adebf69f24f3faa5edc1826214c106ded6388289b03b2", "text/javascript; charset=utf-8", None),

@@ -28,3 +28,11 @@ load/rate and nonzero initial input, and never labels a settling output tail as
 zero. Shared CSV parser now explicitly supports one channel while preserving
 2/4/6-channel tests and pinned HTTP assets at both paths. No audio file,
 hardware source, streaming, or input-device permission is used.
+
+CP683 adds a standalone local numerical page with explicit load choice, no
+default, local example, confirmed-rate user CSV and separate signed CSV
+download. Changing any selection invalidates earlier results and pending
+reads. All five new assets and the shared CSV utility are exact SHA-256-pinned
+and tested at both HTTP mounts, including six tamper refusals. No live audio
+or microphone permission is used by this limited reference. Browser UI
+qualification is still pending; no catalog promotion yet.
