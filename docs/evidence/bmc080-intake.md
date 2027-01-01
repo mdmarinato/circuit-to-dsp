@@ -114,3 +114,18 @@ SHA-256 in the compact JSON. The imposed resistances are not
 computed from a fitted diode's actual bias, so this does not
 qualify a nonlinear ladder, cutoff calibration, transistor
 behavior, closed resonance loop or full physical module.
+
+CP765: TI's own [TL071 product page](https://www.ti.com/product/TL071)
+links the [SLOJ066 model archive](https://www.ti.com/lit/zip/SLOJ066)
+and [TL07xx datasheet](https://www.ti.com/lit/ds/symlink/tl071.pdf).
+The exact single archived TL071.301 member and both source hashes
+are pinned. Its nominal model rails are ±15 V; this does not qualify
+the original module's ±12 V or authorize the author's untested
+±15 V variant. The datasheet page-3 P-package numbered input,
+output, supply and open pins correspond to the visible drawing
+(TI's present P-package table lists 1, 5 and 8 as NC).
+The unmodified model's actual ngspice nominal-supply probe
+produces no output vector: the POLY code model is unavailable,
+even though the API calls return zero. This refusal is retained.
+No TL074, TL071H or fitted-package substitution is made. The
+vendor model/datasheet bytes are not redistributed.
