@@ -4069,6 +4069,34 @@
         "database/source-revision-audits/bmc050-open-hold-946.json",
         "database/source-revision-audits/bmc050-gate-trigger-loads-947.json"
       ]
+    },
+    {
+      "id": "bmc059-multipwm",
+      "source_id": "barton",
+      "title": "BMC059 MultiPWM",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/multipwm/index.html",
+          "sha256": "1fe230694e168e760d9aad392056bf258d42e64806509b29f16248abb74daf78",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/multipwm/documentation.pdf",
+          "sha256": "9b72698448b45d55158cb16d1f81562c49e402799751053077061bff5e5db49a",
+          "selector": "Original p3 schematic p4 BOM p5–6 PCB"
+        }
+      ],
+      "application": "Parallel seven-comparator waveshaper with separate 3MX, 5MX and 8MX summed outputs.",
+      "observed": "47 kΩ feedback in schematic; author 62 kΩ alternative for ±15 V. Bypass capacitors 0.01 µF described vs 0.1 µF BOM, six visible; actual fitted unknown. Ladder endpoint taps visible before 1 kΩ feed resistors; prose ambiguous. Original image PDF graph/convert HTTP 422. Actual TL074 comparator switching and PCB contacts unqualified.",
+      "next_gate": "Inventory visible roles, verify manual/CV threshold and distinguishing output group paths, compare conditional comparator states without guessing switching or physical mapping.",
+      "reuse": "Original source links/hashes only; no source artwork redistribution or author sound samples.",
+      "repo_evidence": [
+        "docs/evidence/bmc059-multipwm.md",
+        "database/source-revision-audits/bmc059-intake-949.json"
+      ]
     }
   ]
 }
