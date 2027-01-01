@@ -51,3 +51,12 @@ limits, 468/672 complete cases pass; 4,248/4,704 individual observations
 pass and 2,968/2,968 null observations pass. The 204 complete-case
 refusals are at 20, 40 and 60 kHz (68 each). No fitted-grade, actual
 supply-network or full-module claim follows.
+
+CP693: actual mixed-family ngspice DC stress across the same conditional
+single-board topology, two rails, two loads, four electrical fractions
+and five signed/zero/simultaneous input vectors. The conservative 10 V
+internal ideal guard and 20 mV comparison threshold both pass in 64/80.
+Those 64's worst candidate/ideal difference is 0.751 mV; all 16
+outside-guard cases refuse numerically as well, with a worst 14.276 V
+difference. This demonstrates candidate-model limiting rather than a
+physical saturation measurement. No guard is relaxed.
