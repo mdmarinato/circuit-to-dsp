@@ -117,3 +117,19 @@ with nonzero volume, output phase difference about 2.251°;
 wiper checks pass. The AC model is not large-signal drive,
 thermal or headphone safety evidence, native POLY engine
 qualification, or actual right headphone contact assignment.
+
+## Left headphone candidate phase holdout (CP917)
+
+[Receipt](../../database/source-revision-audits/bmc054-left-headphone-phase-917.json)
+and [replay](../../scripts/check_bmc054_left_headphone_phase.py)
+retain the eight original phase refusals and measure two new
+volume fractions, five imposed load resistances, two forced rail
+magnitudes and eight high-frequency holdouts. 116/160 pass at
+the unchanged guard; 44 remain refused. The 24 Ω and 32 Ω
+imposed resistive loads pass all these holdouts within the
+candidate model only. For every row, the ratio of output to
+candidate buffer agrees with the ideal passive capacitor/series
+resistor transfer within 6.74e-15 V/V, separating the loaded
+candidate follower deviation from the passive transfer.
+No physical impedance recommendation, large-signal safety,
+or actual right volume wiring follows.
