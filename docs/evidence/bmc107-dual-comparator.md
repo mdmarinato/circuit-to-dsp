@@ -122,3 +122,17 @@ out-of-range and unqualified magnitude pairs. All earlier
 weak-swing refusals stay in the evidence. This is not a
 model of comparator switching, analog gate voltage or the
 actual module. [Receipt](../../database/source-revision-audits/bmc107-logic-vult-997.json).
+
+### CP999 — asymmetric held-input overlap refusal
+
+The conditional static generic diode model agrees with SPICE in all
+16 unequal/swapped, equal and strong-word control cases across both
+rails. However, only 12/16 intended logic words pass: with raw
+(+9,+2) V at 12 V rails, BOTH input margin is +2.47519 V and 1ONLY
+input margin is +2.73108 V simultaneously. Swapping the raw voltages
+swaps the ONLY request; the 15 V case has the same overlap. All four
+functional refusals are kept distinct from numeric agreement and the
+earlier 12 weak-level/eight below-boundary refusals. These are
+comparator-input voltage requests, not jack output voltages, physical
+gate overlap, duration, actual overload recovery, or a fitted device.
+[Receipt](../../database/source-revision-audits/bmc107-asymmetric-logic-999.json).
