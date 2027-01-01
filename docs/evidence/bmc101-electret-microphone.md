@@ -231,3 +231,19 @@ with ngspice at 10 nV/1 pA limits. 40 have no unique segment
 and remain refused; no diode forward curve is extrapolated.
 The candidate graph does not establish actual diode type, dynamic
 charging, leakage, or real TL074 output impedance.
+
+## Bounded envelope one-segment transient (CP906)
+
+[Receipt](../../database/source-revision-audits/bmc101-envelope-segment-transient-906.json)
+and [replay](../../scripts/check_bmc101_envelope_segment_transient.py)
+initialize the hold capacitor inside each of the 20 previously
+eligible candidate DC graph segments, once on either side of
+its steady-state current. The constant imposed source gives
+monotonic exponential motion toward equilibrium in the same
+segment. All 40 transients (512 frames) agree with independent
+ngspice at the 20 µV/10 nA transient guards; maximum voltage
+difference is 0.225 nV. Every sampled diode current remains
+inside its segment to the current guard. The earlier 40 DC
+domain refusals remain; this is not evidence for cross-segment
+attack, reverse leakage, junction capacitance or actual diode
+switching.
