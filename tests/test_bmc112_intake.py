@@ -25,3 +25,7 @@ class BMC112IntakeTests(TestCase):
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc112-divided-step-sequencer"',1)[1].split("</details>",1)[0]
         self.assertIn("CD4024",card);self.assertIn("2.77778",card);self.assertIn("HTTP 422",card)
         self.assertNotIn('class="scoped-reference"',card)
+        for phrase in ("61 candidate","1,268/1,268","30 LOW load refusals","72/72","-4.948"):
+            self.assertIn(phrase,card)
+        for cp in range(1031,1038):
+            self.assertTrue(any(s.endswith(f"-{cp}.json")for s in r["repo_evidence"]))

@@ -2897,7 +2897,7 @@
 <details id="case-bmc113-voltage-compute" data-state="observed_blocked" data-source="barton"><summary>BMC113 Voltage Compute</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Two CV inputs with six simultaneous arithmetic and selector outputs.</p>
-<p><strong>Observed evidence:</strong> 150 visible terminal incidences across six output paths and spare amplifier. 50/50 finite arithmetic cases with 8 necessary rail refusals. ABS_DIF drawn 200 kΩ direct feed; literal ideal half-magnitude vs prose unity confirmed in 36/36 isolated and 36/36 joined cases, six exact transitions refused. HIGH/LOW 72/72 numerical, 12 reverse-current branch refusals and 12 tie refusals; independent both-open passive 12/12 and load-boundary brackets 24/24 with 12 below-boundary refusals. 48 source-loading/ground normal comparisons pass. Original graph/convert HTTP 422; actual numbered jack contacts, fitted amplifier/diodes, overload and physical behavior not qualified.</p>
+<p><strong>Observed evidence:</strong> 150 visible terminal incidences across six output paths and spare amplifier. 50/50 finite arithmetic cases with 8 necessary rail refusals. ABS_DIF drawn 200 kΩ direct feed; literal ideal half-magnitude vs prose unity confirmed in 36/36 isolated and 36/36 joined cases, six exact transitions refused. HIGH/LOW 72/72 numerical, 12 reverse-current branch refusals and 12 tie refusals; independent both-open passive 12/12 and load-boundary brackets 24/24 with 12 below-boundary refusals. 48 source-loading/ground normal comparisons pass. Original graph/convert HTTP 422; actual numbered jack contacts, fitted amplifier/diodes, overload and physical behavior not qualified. Separate generic two-branch selector 60/66 original DC points, alternate equivalent stamp 66/66 with six original refusals retained. BMC112 synthetic /1-/8 paired holdouts cover 64 address pairs, 30 LOW reverse-current refusals at 10 kΩ.</p>
 <p><strong>Remaining gate:</strong> Resolve literal ABS_DIF gain against actual PCB and measurements. Measure both selector raw amplifier outputs and output loads, ties and saturation recovery. Qualify actual devices and native graph before full export.</p>
 <p><strong>Reuse:</strong> Original links and hashes only; no source art or author audio redistributed.</p>
 <h3>Original source references</h3><ul>
@@ -2919,13 +2919,16 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc113-selector-open-1024.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc113-selector-open-1024.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc113-selector-states-1023.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc113-selector-states-1023.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc113-visible-connectivity-1020.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc113-visible-connectivity-1020.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc113-generic-selector-1029.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc113-generic-selector-1029.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc113-selector-stamp-1030.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc113-selector-stamp-1030.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc112-bmc113-paired-holdout-1035.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc112-bmc113-paired-holdout-1035.json</a></li>
 </ul>
 </details>
 <details id="case-bmc112-divided-step-sequencer" data-state="observed_blocked" data-source="barton"><summary>BMC112 Divided Step Sequencer</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Eight shared CV step knobs with four divided addressing rates, /1, /2, /4 and /8.</p>
-<p><strong>Observed evidence:</strong> Original CD4024 and four CD4051 muxes, range switch and reset/clock comparator. Fine mode prose 2.6 V on p2 and 2.7 V on p3; literal unloaded nominal eight 100 kΩ tracks and 10 kΩ feed gives 2.77778 V at forced 5 V. Raster graph/convert HTTP 422. Physical timing, analogue switching/load, interboard and actual jack contacts remain unqualified.</p>
-<p><strong>Remaining gate:</strong> Audit all numbered source contacts and shared wipers; verify settled counter-address sequences, range loading and reset/clock conditional stages. BMC113 pairing only as synthetic held addresses until hardware measured.</p>
+<p><strong>Observed evidence:</strong> Original CD4024 and four CD4051, 16 visible interboard labels and 61 candidate signal role correspondences. Settled four addresses 1,268/1,268, all 64 ordered /1-/8 address pairs. BMC113 synthetic held levels yielded 128 arithmetic and 224 selector numeric passes, 16 ties and 30 LOW load refusals at 10 kΩ. Fine mode p2 2.6 V, p3 2.7 V; literal forced-5 V unloaded 2.77778 V, 72/72 loaded bank cases. Reset coupling 8/8, conditional negative release -4.948 V. Raster graph/convert HTTP 422; actual clock/ripple/reset timing, mux and regulator and physical wiring remain unqualified.</p>
+<p><strong>Remaining gate:</strong> Verify actual comparator levels, switch loading and regulator; test bounded settled digital host separately from propagation and hardware. Preserve source range discrepancy and BMC113 paired conditional refusals.</p>
 <p><strong>Reuse:</strong> Original links/hashes only; no source art or author audio redistributed.</p>
 <h3>Original source references</h3><ul>
 <li><a href="https://www.bartonmusicalcircuits.com/divseq/index.html" rel="noopener noreferrer" target="_blank">project_page · Original author page</a>
@@ -2938,6 +2941,12 @@
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc112-divided-step-sequencer.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc112-divided-step-sequencer.md</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc112-intake-1031.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc112-intake-1031.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc112-bmc113-paired-holdout-1035.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc112-bmc113-paired-holdout-1035.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc112-cmos-candidates-1033.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc112-cmos-candidates-1033.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc112-range-loading-1036.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc112-range-loading-1036.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc112-reset-coupling-1037.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc112-reset-coupling-1037.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc112-settled-counter-1034.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc112-settled-counter-1034.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc112-signal-roles-1032.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc112-signal-roles-1032.json</a></li>
 </ul>
 </details>
 </section>
