@@ -51,3 +51,16 @@ refusals, not fitted TL074 behavior. All-centered residual is below
 4 fV in the numerical experiment. This forced algebraic mixer is not
 the connected clipping ladder or the final zener-limited stage.
 [Receipt](../../database/source-revision-audits/bmc114-mixer-dc-1048.json).
+
+### CP1049 — independent finite-gain explanation
+
+The two ideal-reference refusals arise from the stipulated finite
+open-loop gain, 10^9, interacting with the shared bus loading. A
+separate nodal reference retains both bus voltages and solves directly
+for output instead of subtracting nearly equal input voltages.
+All 40 cases now agree with the same SPICE deck within 28.5 fV
+without changing the 10 µV threshold. The original two ideal
+refusals and ten nominal rail refusals remain in the prior receipt
+and are carried forward. No actual TL074 gain, swing or accuracy
+is established.
+[Receipt](../../database/source-revision-audits/bmc114-mixer-finite-1049.json).
