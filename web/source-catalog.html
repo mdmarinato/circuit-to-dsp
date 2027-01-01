@@ -3,12 +3,12 @@
 <title>Circuit2DSP · Source case catalog</title>
 <style>:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141b22;color:#e8eff2;overflow-wrap:anywhere}*,*::before,*::after{box-sizing:border-box}body{width:100%;max-width:74rem;margin:0 auto;padding:1.2rem;line-height:1.5;min-width:0}a{color:#8ed7df;overflow-wrap:anywhere;word-break:break-word}#catalog-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:.65rem;min-width:0;max-width:100%;align-items:end}#catalog-filter p{grid-column:1/-1;margin:.25rem 0}label{display:flex;flex-direction:column;gap:.35rem;margin:0;min-width:0;max-width:100%}input,select,button{font:inherit;color:inherit;background:#243340;border:1px solid #8ba0ad;border-radius:.3rem;padding:.4rem;width:100%;min-width:0;max-width:100%}[hidden]{display:none!important}main,section,details,summary,nav,ul,li,p,h1,h2,h3{min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:break-word}details{background:#202b35;border:1px solid #526271;border-radius:.4rem;padding:.8rem;margin:.6rem 0}summary{cursor:pointer;font-weight:600}h1{line-height:1.15}h2{margin-top:2rem}strong{color:#fff}ul{padding-left:1.4rem}nav ul{display:flex;flex-wrap:wrap;gap:1rem;list-style:none;padding:0}nav li{flex:0 1 auto;min-width:0;max-width:100%}code{white-space:normal;overflow-wrap:anywhere;word-break:break-word}:focus-visible{outline:3px solid #8ed7df;outline-offset:3px}@media(max-width:600px){body{padding:.85rem}#catalog-filter{grid-template-columns:minmax(0,1fr)}nav ul{gap:.45rem .85rem}}</style></head><body>
 <a href="circuit-studio.html">Circuit library / Studio</a><h1>Registered source case catalog</h1>
-<p id="catalog-totals"><strong>61 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
+<p id="catalog-totals"><strong>62 registered cases across 9 sources.</strong> Each case is one source-backed record, not a count of playable profiles or hardware-certified circuits.</p>
 <p>Known scoped profiles are bounded references, not guarantees of a complete circuit. Review and blocked cases have unresolved gates. This catalog never activates playback, runs a model or exports DSP. Physical equivalence is not implied by any registry status.</p>
 <nav aria-label="Case status"><ul>
 <li><a href="#known_profile">Known scoped profile: 8</a></li>
 <li><a href="#observed_review">Observed, review required: 21</a></li>
-<li><a href="#observed_blocked">Observed, blocked: 31</a></li>
+<li><a href="#observed_blocked">Observed, blocked: 32</a></li>
 <li><a href="#planned">Planned: 1</a></li>
 </ul></nav>
 <div id="catalog-filter" hidden role="group" aria-label="Filter registered cases">
@@ -880,7 +880,7 @@
 </ul>
 </details>
 </section>
-<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (31)</h2>
+<section aria-labelledby="observed_blocked"><h2 id="observed_blocked">Observed, blocked (32)</h2>
 <details id="case-bmc055-vcf" data-state="observed_blocked" data-source="barton"><summary>BMC055 Sallen-Key VCF</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Filter VCF candidate, not the authored ideal Sallen-Key.</p>
@@ -2099,6 +2099,106 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-phrsr-clock-events-646.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-phrsr-clock-events-646.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-phrsr-static-timer-669.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-phrsr-static-timer-669.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-phrsr-steady-clock-670.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-phrsr-steady-clock-670.json</a></li>
+</ul>
+</details>
+<details id="case-ss-chorus-r1" data-state="observed_blocked" data-source="super-synthesis"><summary>Super Synthesis CHORUS Rev1</summary>
+<p><strong>Registered source:</strong> Super Synthesis Eurorack</p>
+<p><strong>Scope:</strong> Original digital modulated delay/chorus signal module with analog input, output and panel controls.</p>
+<p><strong>Observed evidence:</strong> Pinned CC0 original Rev1 DipTrace schematic/board, BOM, placement and Gerber; selected original STM32 source and CHORUS_2024.elf. 29 exact Git blob plus SHA-256 identities. BOM STM32G431KBU3, Cube target STM32G431KBUx; ELF32 ARM EABI5 hard-float, not executed. Native graph/convert HTTP 415; no original PDF in selected revision, no native pin/net or complete firmware equivalence.</p>
+<p><strong>Remaining gate:</strong> Reconcile original manufacturing membership and source/ELF timing and lookup evidence; preserve native pin/net, independent host and physical qualification boundaries.</p>
+<p><strong>Reuse:</strong> Original author project CC0 at pinned revision; third-party STM32 dependencies retain separate rights. Source references and hashes only.</p>
+<h3>Original source references</h3><ul>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/CHORUS_2024.elf" rel="noopener noreferrer" target="_blank">firmware_binary · Original CHORUS_2024.elf (identity only; not executed)</a>
+<br><small>SHA-256 <code>b54fbf09b5ce7fe0001ba79f34114f11e2f81a7738ecd92e869bba0f20477ef2</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/README.md" rel="noopener noreferrer" target="_blank">project_page · Original PRODUCTION-README.md</a>
+<br><small>SHA-256 <code>b73b49967df23d9fa4b02aa2ef76d7831ee2740d893edc7149ab190437d20f7a</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/README.md" rel="noopener noreferrer" target="_blank">project_page · Original ROOT-README.md</a>
+<br><small>SHA-256 <code>dbf939f3ab56530f294809c5b8628ff82728e0cd8f7bb26f9e06b449c5464927</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/adc.c" rel="noopener noreferrer" target="_blank">firmware_source · Original adc.c</a>
+<br><small>SHA-256 <code>a5882f8045b0d309bcd7351cc9b62b779c4496e0182ff47f8d2d0ded3b37c552</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/big_sine_wave.h" rel="noopener noreferrer" target="_blank">firmware_source · Original big_sine_wave.h</a>
+<br><small>SHA-256 <code>854c9134e246844e2edc7810c082da69f46ef5bf4eb3cf6b1df77a03b9974366</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/c_filters.c" rel="noopener noreferrer" target="_blank">firmware_source · Original c_filters.c</a>
+<br><small>SHA-256 <code>08a1829d2db6c54231412c9c0bba17c4f0c94c7acffdc1914f49311b0ca7dc5a</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/c_filters.h" rel="noopener noreferrer" target="_blank">firmware_source · Original c_filters.h</a>
+<br><small>SHA-256 <code>a89fe3a2f96595e63255ab456498f2bea32ff180f15f72e9c3e63f9198090c8d</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/chorus.c" rel="noopener noreferrer" target="_blank">firmware_source · Original chorus.c</a>
+<br><small>SHA-256 <code>88e658c4e7ec8ad12c1da31473349da58b4b5ef866ae711bd66defdd0dbf6562</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/chorus.h" rel="noopener noreferrer" target="_blank">firmware_source · Original chorus.h</a>
+<br><small>SHA-256 <code>4baf150ec2fa8be6462a44ab991c56e2291931d75111785ab006d65d48608ec8</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/chorus_G431.ioc" rel="noopener noreferrer" target="_blank">firmware_source · Original chorus_G431.ioc</a>
+<br><small>SHA-256 <code>044dc44dbc9b12e0adc4796581fe8013e73026a431a4bc0feda28342d20984c1</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/diptrace/chorus_REV1.dch" rel="noopener noreferrer" target="_blank">diptrace_schematic · Original chorus_REV1.dch</a>
+<br><small>SHA-256 <code>f0289c04c5a6b6cdec057f5a02152321544a06796cd3cc4e053d495780f018f1</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/diptrace/chorus_REV1.dip" rel="noopener noreferrer" target="_blank">cad_project · Original chorus_REV1.dip</a>
+<br><small>SHA-256 <code>a26b8788eb7f0bfed74bc24c1ce1f112164e6bf1a088e33044c4ea75e19cb39f</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/jlcpcb/chorus_REV1_JLCBOM.csv" rel="noopener noreferrer" target="_blank">cad_project · Original chorus_REV1_JLCBOM.csv</a>
+<br><small>SHA-256 <code>2d0cb98f81250fe2b50b9bf907e35c2e1cd6c283a6ba47fb9e72d2c1efb3bd6b</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/jlcpcb/chorus_REV1_JLCXY.csv" rel="noopener noreferrer" target="_blank">cad_project · Original chorus_REV1_JLCXY.csv</a>
+<br><small>SHA-256 <code>0f9e39b608cd567e0d2e601661f781e15a9e8524600a4f43fb8575ba497bb484</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/jlcpcb/chorus_REV1_gerber.zip" rel="noopener noreferrer" target="_blank">archive · Original chorus_REV1_gerber.zip</a>
+<br><small>SHA-256 <code>6d0f138f54811537c7a03a1d572acf002319ba26fc75e00b4b959fd3dca4a1f4</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/dac.c" rel="noopener noreferrer" target="_blank">firmware_source · Original dac.c</a>
+<br><small>SHA-256 <code>538814ce7ba206cf3f3a5af696f14e2d0ab045a29daa0571117a831c4fbf8897</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/dynamic_smooth.c" rel="noopener noreferrer" target="_blank">firmware_source · Original dynamic_smooth.c</a>
+<br><small>SHA-256 <code>0a95c9881d397b78996bc7f67655a08dc10ce5ca29fad1f250d1b0f31ba136ad</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/dynamic_smooth.h" rel="noopener noreferrer" target="_blank">firmware_source · Original dynamic_smooth.h</a>
+<br><small>SHA-256 <code>80a4f6ac0805d7151d9af25468366c7bfa89974a62e86fb68b29819b6ef4c5b1</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/float_expo_table.c" rel="noopener noreferrer" target="_blank">firmware_source · Original float_expo_table.c</a>
+<br><small>SHA-256 <code>d12b2b96d6778482c7f36345bf68002c27fdcd8898be94dd7be7ed67a183b343</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/float_expo_table.h" rel="noopener noreferrer" target="_blank">firmware_source · Original float_expo_table.h</a>
+<br><small>SHA-256 <code>cbcb5121056a99a842a82c9e4fe8e90d464485540a96ac498ac624e86b29d7dd</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/lerp.c" rel="noopener noreferrer" target="_blank">firmware_source · Original lerp.c</a>
+<br><small>SHA-256 <code>43c0c42bcd6597620718abc1947b7821f1384f3cbcf7cbf5cff6c667d4757717</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/lerp.h" rel="noopener noreferrer" target="_blank">firmware_source · Original lerp.h</a>
+<br><small>SHA-256 <code>a52f1ef82da5bacc22c4569decdc55129f07215e8ecfc0495ae7c71a19b35c6b</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/main.c" rel="noopener noreferrer" target="_blank">firmware_source · Original main.c</a>
+<br><small>SHA-256 <code>82d80be56232135fcd56d26ad94ff02155aeecea755440543f66d84a39a0b843</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/main.h" rel="noopener noreferrer" target="_blank">firmware_source · Original main.h</a>
+<br><small>SHA-256 <code>5a98fc74ed023530f845ebf6aa52880a43b7420fb484a66b78da3304da26905e</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/stm32g4xx_hal_conf.h" rel="noopener noreferrer" target="_blank">firmware_source · Original stm32g4xx_hal_conf.h</a>
+<br><small>SHA-256 <code>a8ef02e4ea8fc26df80f7db1b6beac008bc6b8b35f3a811d3158585238b8bb60</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/stm32g4xx_it.c" rel="noopener noreferrer" target="_blank">firmware_source · Original stm32g4xx_it.c</a>
+<br><small>SHA-256 <code>8424f70b9a951ee798a715c3e0de91a6f722a8f074da4bd7e1ca6d3222b9456a</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/super_filters.cpp" rel="noopener noreferrer" target="_blank">firmware_source · Original super_filters.cpp</a>
+<br><small>SHA-256 <code>8c1f962e695408a2394c269567f8f0d541186da0341f1e135f303aee46b2ca8a</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/super_filters.h" rel="noopener noreferrer" target="_blank">firmware_source · Original super_filters.h</a>
+<br><small>SHA-256 <code>dbfcb73ac019c72c3fb5ab569cf118cf726c14c6f7e014af4406b51d2dc20071</code></small>
+</li>
+<li><a href="https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/tim.c" rel="noopener noreferrer" target="_blank">firmware_source · Original tim.c</a>
+<br><small>SHA-256 <code>08df0c6a0a3d1c7cab3c5acf40eb85440ed64db131e5325877d454fa7032d1be</code></small>
+</li>
+</ul>
+<h3>Repository evidence (main after integration)</h3><ul>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/super-chorus-r1.md" rel="noopener noreferrer" target="_blank">docs/evidence/super-chorus-r1.md</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/super-chorus-intake-799.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/super-chorus-intake-799.json</a></li>
 </ul>
 </details>
 </section>

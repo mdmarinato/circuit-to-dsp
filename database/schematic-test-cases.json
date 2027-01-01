@@ -3105,6 +3105,196 @@
         "database/source-revision-audits/bmc041-candidate-ac-797.json",
         "database/source-revision-audits/bmc041-candidate-ac-797.json.gz"
       ]
+    },
+    {
+      "id": "ss-chorus-r1",
+      "source_id": "super-synthesis",
+      "title": "Super Synthesis CHORUS Rev1",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "firmware_binary",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/CHORUS_2024.elf",
+          "sha256": "b54fbf09b5ce7fe0001ba79f34114f11e2f81a7738ecd92e869bba0f20477ef2",
+          "selector": "Original CHORUS_2024.elf (identity only; not executed)"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/README.md",
+          "sha256": "b73b49967df23d9fa4b02aa2ef76d7831ee2740d893edc7149ab190437d20f7a",
+          "selector": "Original PRODUCTION-README.md"
+        },
+        {
+          "format": "project_page",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/README.md",
+          "sha256": "dbf939f3ab56530f294809c5b8628ff82728e0cd8f7bb26f9e06b449c5464927",
+          "selector": "Original ROOT-README.md"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/adc.c",
+          "sha256": "a5882f8045b0d309bcd7351cc9b62b779c4496e0182ff47f8d2d0ded3b37c552",
+          "selector": "Original adc.c"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/big_sine_wave.h",
+          "sha256": "854c9134e246844e2edc7810c082da69f46ef5bf4eb3cf6b1df77a03b9974366",
+          "selector": "Original big_sine_wave.h"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/c_filters.c",
+          "sha256": "08a1829d2db6c54231412c9c0bba17c4f0c94c7acffdc1914f49311b0ca7dc5a",
+          "selector": "Original c_filters.c"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/c_filters.h",
+          "sha256": "a89fe3a2f96595e63255ab456498f2bea32ff180f15f72e9c3e63f9198090c8d",
+          "selector": "Original c_filters.h"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/chorus.c",
+          "sha256": "88e658c4e7ec8ad12c1da31473349da58b4b5ef866ae711bd66defdd0dbf6562",
+          "selector": "Original chorus.c"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/chorus.h",
+          "sha256": "4baf150ec2fa8be6462a44ab991c56e2291931d75111785ab006d65d48608ec8",
+          "selector": "Original chorus.h"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/chorus_G431.ioc",
+          "sha256": "044dc44dbc9b12e0adc4796581fe8013e73026a431a4bc0feda28342d20984c1",
+          "selector": "Original chorus_G431.ioc"
+        },
+        {
+          "format": "diptrace_schematic",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/diptrace/chorus_REV1.dch",
+          "sha256": "f0289c04c5a6b6cdec057f5a02152321544a06796cd3cc4e053d495780f018f1",
+          "selector": "Original chorus_REV1.dch"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/diptrace/chorus_REV1.dip",
+          "sha256": "a26b8788eb7f0bfed74bc24c1ce1f112164e6bf1a088e33044c4ea75e19cb39f",
+          "selector": "Original chorus_REV1.dip"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/jlcpcb/chorus_REV1_JLCBOM.csv",
+          "sha256": "2d0cb98f81250fe2b50b9bf907e35c2e1cd6c283a6ba47fb9e72d2c1efb3bd6b",
+          "selector": "Original chorus_REV1_JLCBOM.csv"
+        },
+        {
+          "format": "cad_project",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/jlcpcb/chorus_REV1_JLCXY.csv",
+          "sha256": "0f9e39b608cd567e0d2e601661f781e15a9e8524600a4f43fb8575ba497bb484",
+          "selector": "Original chorus_REV1_JLCXY.csv"
+        },
+        {
+          "format": "archive",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/jlcpcb/chorus_REV1_gerber.zip",
+          "sha256": "6d0f138f54811537c7a03a1d572acf002319ba26fc75e00b4b959fd3dca4a1f4",
+          "selector": "Original chorus_REV1_gerber.zip"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/dac.c",
+          "sha256": "538814ce7ba206cf3f3a5af696f14e2d0ab045a29daa0571117a831c4fbf8897",
+          "selector": "Original dac.c"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/dynamic_smooth.c",
+          "sha256": "0a95c9881d397b78996bc7f67655a08dc10ce5ca29fad1f250d1b0f31ba136ad",
+          "selector": "Original dynamic_smooth.c"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/dynamic_smooth.h",
+          "sha256": "80a4f6ac0805d7151d9af25468366c7bfa89974a62e86fb68b29819b6ef4c5b1",
+          "selector": "Original dynamic_smooth.h"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/float_expo_table.c",
+          "sha256": "d12b2b96d6778482c7f36345bf68002c27fdcd8898be94dd7be7ed67a183b343",
+          "selector": "Original float_expo_table.c"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/float_expo_table.h",
+          "sha256": "cbcb5121056a99a842a82c9e4fe8e90d464485540a96ac498ac624e86b29d7dd",
+          "selector": "Original float_expo_table.h"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/lerp.c",
+          "sha256": "43c0c42bcd6597620718abc1947b7821f1384f3cbcf7cbf5cff6c667d4757717",
+          "selector": "Original lerp.c"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/lerp.h",
+          "sha256": "a52f1ef82da5bacc22c4569decdc55129f07215e8ecfc0495ae7c71a19b35c6b",
+          "selector": "Original lerp.h"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/main.c",
+          "sha256": "82d80be56232135fcd56d26ad94ff02155aeecea755440543f66d84a39a0b843",
+          "selector": "Original main.c"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/main.h",
+          "sha256": "5a98fc74ed023530f845ebf6aa52880a43b7420fb484a66b78da3304da26905e",
+          "selector": "Original main.h"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/stm32g4xx_hal_conf.h",
+          "sha256": "a8ef02e4ea8fc26df80f7db1b6beac008bc6b8b35f3a811d3158585238b8bb60",
+          "selector": "Original stm32g4xx_hal_conf.h"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/stm32g4xx_it.c",
+          "sha256": "8424f70b9a951ee798a715c3e0de91a6f722a8f074da4bd7e1ca6d3222b9456a",
+          "selector": "Original stm32g4xx_it.c"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/super_filters.cpp",
+          "sha256": "8c1f962e695408a2394c269567f8f0d541186da0341f1e135f303aee46b2ca8a",
+          "selector": "Original super_filters.cpp"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Inc/super_filters.h",
+          "sha256": "dbfcb73ac019c72c3fb5ab569cf118cf726c14c6f7e014af4406b51d2dc20071",
+          "selector": "Original super_filters.h"
+        },
+        {
+          "format": "firmware_source",
+          "url": "https://github.com/supersynthesis/eurorack/blob/95bfdeef4712208439dd99124231f5c0bdf0751f/Production%20Modules/CHORUS/firmware/chorus_G431/Core/Src/tim.c",
+          "sha256": "08df0c6a0a3d1c7cab3c5acf40eb85440ed64db131e5325877d454fa7032d1be",
+          "selector": "Original tim.c"
+        }
+      ],
+      "application": "Original digital modulated delay/chorus signal module with analog input, output and panel controls.",
+      "observed": "Pinned CC0 original Rev1 DipTrace schematic/board, BOM, placement and Gerber; selected original STM32 source and CHORUS_2024.elf. 29 exact Git blob plus SHA-256 identities. BOM STM32G431KBU3, Cube target STM32G431KBUx; ELF32 ARM EABI5 hard-float, not executed. Native graph/convert HTTP 415; no original PDF in selected revision, no native pin/net or complete firmware equivalence.",
+      "next_gate": "Reconcile original manufacturing membership and source/ELF timing and lookup evidence; preserve native pin/net, independent host and physical qualification boundaries.",
+      "reuse": "Original author project CC0 at pinned revision; third-party STM32 dependencies retain separate rights. Source references and hashes only.",
+      "repo_evidence": [
+        "docs/evidence/super-chorus-r1.md",
+        "database/source-revision-audits/super-chorus-intake-799.json"
+      ]
     }
   ]
 }
