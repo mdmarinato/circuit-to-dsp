@@ -190,3 +190,13 @@ from pinned table/source and ELF evidence. Repeated
 host traces are identical and invalid input refused.
 A native plugin/ABI, real-time callback and fitted
 analog chain remain unqualified.
+
+CP813: a separate portable JavaScript diagnostic runs
+the archived operation order with explicit binary32
+rounding at the tested operation boundaries. All
+1,464,000 held-out observations and all six binary
+traces are identical to both actual archived ELF
+CPU execution and the native portable candidate.
+Input scope and replay guards are exercised. This is
+a Node host diagnostic, not a browser callback,
+Vult compiler, or physical module qualification.
