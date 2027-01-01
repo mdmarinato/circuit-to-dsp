@@ -142,3 +142,18 @@ unchanged 100 nV/V guard, worst 3.55 pV/V. A third cascade
 numerical behavior rather than changing the original finite gain,
 tolerance, source population or physical circuit. Neither alternate
 representation qualifies TL074 dynamics or hardware fidelity.
+
+## Conditional joined gain-path AC holdouts (CP900)
+
+[Receipt](../../database/source-revision-audits/bmc101-joined-ac-900.json)
+and [replay](../../scripts/check_bmc101_joined_ac.py) connect the
+two finite ideal gain stages using the literal second coupling
+capacitor and feedback/input resistances. Both zener and envelope
+diode branches are explicitly imposed open. Six electrical
+gain positions, three new source impedances, three output loads
+and nine holdout frequencies yield 486/486 ngspice comparisons
+(1,944 node observations) against the independently composed
+transfer, worst 46.7 pV/V at the unchanged 100 nV/V guard.
+The conditioned equivalent ideal stamps do not erase the original
+CP892 refusals or qualify the real capsule, TL074 bandwidth/headroom,
+clipping, envelope, gate, or physical circuit.
