@@ -157,3 +157,21 @@ transfer, worst 46.7 pV/V at the unchanged 100 nV/V guard.
 The conditioned equivalent ideal stamps do not erase the original
 CP892 refusals or qualify the real capsule, TL074 bandwidth/headroom,
 clipping, envelope, gate, or physical circuit.
+
+## Candidate capsule manufacturer fixture (CP901)
+
+[Receipt](../../database/source-revision-audits/bmc101-capsule-listing-901.json)
+and [replay](../../scripts/check_bmc101_capsule_listing.py) pin the
+[manufacturer's current condenser microphone listing](https://www.obopro2.com/products/microphone/microphone/).
+The original author-linked seller's current [listing](https://www.taydaelectronics.com/condenser-microphone-1-5k-ohm-1-5v.html)
+identifies SKU A-5010, candidate OBO-04FP-0A-1F0; the seller page bytes
+were unavailable (HTTP 403), so this relationship is observed, not a
+pinned fitted identity. The pinned manufacturer's table identifies
+1.5 V test supply and 1.5 kΩ load, sensitivity −40±3 dB and dimensions
+9.7 × 6.7 mm. The drawn ideal bias network instead has a 57.812 kΩ
+Thevenin DC source and open voltage 9.023 V/11.278 V at imposed
+12 V/15 V rails. The test fixture is not interchangeable with
+this network. The load resistor is not a capsule DC resistance.
+The full candidate PDF bytes were unavailable (manufacturer link
+HTTP 404 and seller PDF HTTP 403). Actual fitted capsule current,
+transfer, and acoustic sensitivity are not established.
