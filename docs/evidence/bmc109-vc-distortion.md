@@ -79,3 +79,15 @@ preset limit). Exact state selection at six transition controls is
 refused. Thirty calculated loaded outputs exceed the prose nominal
 5 V; this remains conditional, not measured clipping headroom.
 [Receipt](../../database/source-revision-audits/bmc109-forced-clipping-1008.json).
+
+### CP1009 — forced base loading of original input divider
+
+The 100 kΩ/470 Ω input divider does not establish the base
+voltage when transistor current is significant. With explicit
+forced base currents 0–20 µA, three external source resistances
+and five source voltages, all 75 DC cases agree with the
+Thevenin calculation (worst 6.94e-18 V). The largest forced
+shift from an unloaded input is 9.360 mV. Neither this current
+range nor the resulting base voltage is a fitted 2N3904
+operating point.
+[Receipt](../../database/source-revision-audits/bmc109-base-loading-1009.json).
