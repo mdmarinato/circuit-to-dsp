@@ -28,3 +28,13 @@ converter graph and conversion return 422; schematic review needs_review.
 No complete circuit or physical 1:1 claim is made.
 
 Replay: `python scripts/check_bmc097_intake.py --directory /path/to/exact/source`.
+
+CP724: the original three-input summing stage is evaluated separately
+from the two nonlinear rectifiers. Equal 100 kΩ branches and feedback,
+explicit 0.1 µF only on the AC input, five independent/mixed signed
+drive conditions including cancellation, three hypothetical source-resistance
+tuples, eight frequencies and an explicitly hypothetical ideal finite
+amplifier. Actual ngspice matches the independent complex KCL oracle
+for 120/120 cases, worst 4.000 µV/V. Omitting the AC capacitor changes
+the 5 Hz response by 0.954 V/V. Actual TL074 loading, diode behavior,
+native contact/routing and full module remain unqualified.
