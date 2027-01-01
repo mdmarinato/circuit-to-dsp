@@ -145,3 +145,16 @@ in all eight 2048-sample comparisons (192 kHz, worst
 1.424 µV against 20 µV). No actual 78L05 transient,
 mechanical range switch or mux timing was inferred.
 [Receipt](../../database/source-revision-audits/bmc112-range-rc-1042.json).
+
+### CP1043 — visual inter-board header numbering discrepancy
+
+Both original p5 untraced board renderings show two eight-pad
+rows labeled 1–8 and 9–16, in their respective drawing
+orientations. The p3 schematic shows sixteen numbered signal
+labels but omits 9 and 11 and includes 17 and 18.
+Only 14 label identities are common; equal counts do not
+prove equal pin mappings. Preserve this source discrepancy.
+No remapping by numerical sequence or by an assumed board
+orientation is authorized, and neither artwork is a verified
+native netlist or measured inter-board continuity.
+[Receipt](../../database/source-revision-audits/bmc112-header-artwork-1043.json).
