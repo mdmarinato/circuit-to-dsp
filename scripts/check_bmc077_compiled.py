@@ -34,6 +34,41 @@ process.stdout.write(a);
 """
 
 
+HOST = r"""
+#include "circuit.h"
+#include <iostream>
+#include <iomanip>
+int main() {
+    Circuit_route_type c;
+    Circuit_route_init(c);
+    float x[WIDTH];
+    while (std::cin >> x[0]) {
+        for (int i=1; i<WIDTH; ++i) if (!(std::cin >> x[i])) return 2;
+        for (float b:x) if (b != 0 && b != 1) return 2;
+        Circuit_route(c, ARGS);
+        std::cout << std::setprecision(17) << Circuit_route_ret_0(c) << ' '
+                  << Circuit_route_ret_1(c) << ' ' << Circuit_route_ret_2(c) << '\n';
+    }
+    return std::cin.eof() ? 0 : 2;
+}
+"""
+
+
+def run_native(compiler, path, frames, width):
+    args = ", ".join(f"x[{i}]" for i in range(width))
+    (path/"host.cpp").write_text(HOST.replace("WIDTH", str(width)).replace("ARGS", args))
+    subprocess.run([compiler, "-ccode", "-o", "circuit", "Circuit.vult"], cwd=path, check=True, timeout=30)
+    subprocess.run(["c++", "-O2", "-std=c++17", "-ffp-contract=off", "-I", ROOT/"plugins",
+                    "circuit.cpp", "host.cpp", "-o", "host"], cwd=path, check=True, timeout=30)
+    payload = "".join(" ".join(map(str, row))+"\n" for row in frames)
+    def trace():
+        return subprocess.check_output([path/"host"], input=payload, text=True, timeout=30)
+    result = trace()
+    if result != trace():
+        raise ValueError("Native reset differs")
+    return [list(map(float, line.split())) for line in result.splitlines()]
+
+
 def render(source, frames, width):
     if not frames or any(len(row) != width or any(type(b) is not int or b not in (0, 1)
                                                  for b in row) for row in frames):
@@ -45,7 +80,7 @@ def render(source, frames, width):
         js = subprocess.check_output([compiler, "-jscode", "Circuit.vult"], cwd=td, text=True, timeout=30)
         trace = subprocess.check_output(["node", "-e", JS], cwd=td, text=True, timeout=30,
                                         input=json.dumps({"code": js, "frames": frames}))
-        hosts = {"js": json.loads(trace)}
+        hosts = {"js": json.loads(trace), "native": run_native(compiler, path, frames, width)}
         if any(len(rows) != len(frames) or any(len(r) != 3 for r in rows) for rows in hosts.values()):
             raise ValueError("Truncated host output")
         return hosts
