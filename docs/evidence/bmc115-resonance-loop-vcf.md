@@ -86,3 +86,15 @@ Omission of the 100 pF capacitor changes the result by
 2.16488 V/V at 40 kHz, so the BOM omission is material.
 LED conduction and closed-loop stability are not established.
 [Receipt](../../database/source-revision-audits/bmc115-resonance-switch-1068.json).
+
+### CP1069 — conditional LED feedback direction and ceiling
+
+The open-loop two-stage return has two opposed series pairs
+of LEDs across the drawn 220 kΩ second-stage feedback.
+The author permits different LED colors. Two explicitly
+generic threshold/slope laws are compared with independent
+finite-gain SPICE DC measurements. All 90/90 pass (worst
+0.300 µV); 36 cases conduct under the imposed laws. Neither
+generic clamp is a fitted red-LED current law or a measured
+oscillation-limiting ceiling.
+[Receipt](../../database/source-revision-audits/bmc115-led-feedback-1069.json).
