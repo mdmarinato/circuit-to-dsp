@@ -36,5 +36,12 @@ class BMC097IntakeTest(TestCase):
         self.assertEqual({a["sha256"]for a in row["assets"]},set(HASHES.values()))
         self.assertIn("NEGOUT",row["observed"])
         self.assertIn("prose",row["observed"])
+        self.assertIn("16 zero-state refusals",row["observed"])
+        self.assertIn("database/source-revision-audits/ideal-rectifier-recombiner-runtime-727.json",row["repo_evidence"])
+        for path in row["repo_evidence"]:
+            if path.endswith(".json"):
+                receipt=json.loads((ROOT/path).read_text())
+                self.assertFalse(receipt["whole_circuit_DSP_qualified"])
+                self.assertEqual(receipt["physical_fidelity"],"not_run")
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc097-rectifier-recombiner"',1)[1].split("</details>",1)[0]
         self.assertNotIn('class="scoped-reference"',card)

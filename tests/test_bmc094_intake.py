@@ -42,6 +42,8 @@ class BMC094IntakeTest(TestCase):
         self.assertIn("192 refusals",row["observed"])
         self.assertIn("original engine refused POLY",row["observed"])
         self.assertIn("24 unique signal contacts",row["observed"])
+        self.assertIn("262,144",row["observed"])
+        self.assertIn("database/source-revision-audits/ideal-trimmed-balanced-holdout-720.json",row["repo_evidence"])
         self.assertIn("neither candidate document certifies native BMC094",row["observed"])
         self.assertIn("database/source-revision-audits/bmc094-db25-reference-716.json",row["repo_evidence"])
         self.assertIn("database/source-revision-audits/bmc094-input-jack-reference-717.json",row["repo_evidence"])
