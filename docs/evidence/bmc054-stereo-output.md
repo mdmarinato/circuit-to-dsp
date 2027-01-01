@@ -192,3 +192,19 @@ predeclared 1 µV exact-replay guard. This localizes the dominant
 deviation without claiming exact replay or changing the two
 original numeric and four necessary rail refusals. Actual
 physical output swing remains unknown.
+
+## Author-described eight-input alternate line route (CP923)
+
+[Receipt](../../database/source-revision-audits/bmc054-eight-input-line-923.json)
+and [replay](../../scripts/check_bmc054_eight_input_line.py) exercise
+a separate conditional variant of the documented two-board
+modification. The second set of four input stages and eight
+pan tracks shares only LBUSS/RBUSS electrical signal nodes
+with the stock output pair; its output circuits are omitted
+as described by the author. Three profile pairs, four signed
+simultaneous drive pairs and three load pairs yield 36/36 DC
+cases, 504 node observations against an independent eight-input
+KCL reference at 100 nV. Misrouting the second right bus to
+left changes a selected measurement by 0.276 V. This is a
+conditional ideal line variant, not stock certification or
+actual two-board pin/copper/power/ground/headphone qualification.
