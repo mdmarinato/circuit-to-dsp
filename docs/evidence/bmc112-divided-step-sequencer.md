@@ -40,3 +40,16 @@ channels. This supplies a candidate truth table, not fitted
 part identity, ripple timing, simultaneous transitions or
 analog switch behavior.
 [Receipt](../../database/source-revision-audits/bmc112-cmos-candidates-1033.json).
+
+### CP1034 — settled counter/address sequence
+
+Starting with imposed CMOS reset/clock words, the source's
+four bit windows are independently decoded and compared with
+arithmetic floor/modulo addressing over an entire 7-bit
+wrap and held/midcycle reset sequence. All 1,268 settled
+address observations agree. The first 64 settled counts
+cover all 64 ordered /1 and /8 address pairs, including
+eight identical-address pairs. This is a settled truth-table
+exercise, not propagation delay, pulse width or physical
+simultaneous address stability.
+[Receipt](../../database/source-revision-audits/bmc112-settled-counter-1034.json).
