@@ -152,3 +152,18 @@ but preserves the incoming write/index fields; it does not clear
 the ring. The seeded synthetic ring remained byte-identical.
 This does not establish full firmware startup, audio timing or
 physical continuity.
+
+## Archived SVF finite recurrence (CP830)
+
+[Receipt](../../database/source-revision-audits/super-room-arm-svf-830.json)
+and [replay](../../scripts/check_super_room_arm_svf.py) isolate the
+archived SVF initialization and tick functions across nine frequency/Q
+profiles (authored values plus forced boundaries), three finite input
+sequences and 64 frames per sequence. All 1,728 frames (eight state
+fields) match the independent fused, reordered archived recurrence;
+only 1,132 match the separately evaluated non-fused source formula.
+No source host was executed for this comparison. The forced Q=0.5
+near-clamp profiles exhibit state growth above 10^15 counts in this
+finite probe. This result is intentionally not a stability
+qualification, not a measurement of an analog filter, and not a
+full reverb-chain test.
