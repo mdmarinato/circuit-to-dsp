@@ -66,3 +66,17 @@ identical in this diagnostic; actual fitted part, loading and
 source calibration are unresolved. Replacing the second
 100 kΩ feedback with 22 kΩ changes a boundary voltage by
 2.9172 V. No undocumented second CV input is added.
+
+CP775: all four eight-diode columns retain their center taps and
+DC-open audio coupling capacitors. Apply the 72 previously
+measured ideal cutoff output pairs as independent forced boundaries.
+The exact onsemi low-current 25 °C family-typical graph is bounded
+to its 1–100 µA observations, using only a selected forward
+segment per diode. Twenty-two conditions are supported and all
+22 match the 28 internal node voltages and four column currents
+within unchanged segment/numerical guards (worst 7.8e-16 V).
+Fifteen nonforward, eleven below-domain and twenty-four
+above-domain conditions are refused without numerical output.
+Bypassing one of the 32 diodes changes a center-tap voltage
+by 0.184 V. This is not the actual TL074 drive current,
+reverse leakage, fitted diode behavior or a nonlinear response.
