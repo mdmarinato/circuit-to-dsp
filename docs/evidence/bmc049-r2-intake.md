@@ -132,3 +132,14 @@ signals, silence, partition and repeat checks pass. The route is an
 original scoped static numerical reference, not a device model, tested
 hardware expansion, DAW or whole original circuit. The 8 CP704 overload
 refusals and earlier single-board refusals remain unchanged.
+
+CP707: independent, separately seeded 140 held-out finite-gain ngspice
+conditions, including quantized electrical fractions, signed discrete
+stimuli, opposite-sign cross-board pairs, donor-only conditions, center
+and silence. Actual JS and native compiled hosts compare 1,680 scalars
+each, passing all 140 cases at 5 µV and 0.1 nA limits. Worst native
+voltage error 4.812 µV and MX current error 22.71 pA include the
+finite-gain ideal simulator and floating-point implementation; they
+are not physical device fitting. No actual expansion, DAW or whole
+circuit qualification follows. Existing overload and frequency refusals
+remain unchanged.
