@@ -89,3 +89,17 @@ finite ideal reference. Ten numeric refusals remain (maximum
 small-signal AC result with large-signal performance. Native
 POLY, actual fitted common-mode headroom and PCB continuity
 are not qualified.
+
+## Conditional output compression isolation (CP885)
+
+[Receipt](../../database/source-revision-audits/bmc066-candidate-headroom-885.json)
+and [replay](../../scripts/check_bmc066_candidate_headroom.py) retain all
+ten numeric and six necessary rail refusals from CP884. The ten failing
+rows have at most 27.76 µV input-node error but at least 0.7497 V buffer
+error. Independently imposing both previously measured input nodes,
+with the same forced rails and output loads, reproduces all ten
+translated-model output results within 12.1 pV (1 µV replay limit).
+This localizes the large error to the candidate follower/output model,
+rather than the original source-resistance or jack-normal routing.
+It does not establish an actual fitted TL072's output swing,
+common-mode behavior, or physical circuit fidelity.
