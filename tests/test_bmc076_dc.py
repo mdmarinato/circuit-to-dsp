@@ -16,3 +16,9 @@ class Conditional(TestCase):
         self.assertEqual(d.joint("XOR", (.05,)*4), {(0, 0, 0)})
         self.assertEqual(d.joint("AND", (.05,)*4), {(0, 0, 0), (1, 1, 1)})
         self.assertEqual(d.conflicts()["cases"], 3750)
+
+    def test_no_12v_interpolation(self):
+        self.assertEqual(d.conditioning()["compared"], 40)
+        self.assertIsNone(d.receiver(11.5, 12))
+        self.assertIsNone(d.receiver(4, 10))
+        self.assertEqual(d.receiver(7, 10), 1)

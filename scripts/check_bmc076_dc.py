@@ -65,3 +65,28 @@ def conflicts():
             ambiguous += len(actual) > 1
             inflated += actual != naive
     return {"cases": cases, "ambiguous": ambiguous, "independent_threshold_inflations": inflated}
+
+
+def receiver(node, rail):
+    from scripts.check_bmc071_cd4001_candidate import TABLE
+    row = next((r for r in TABLE if r["vdd_v"] == rail), None)
+    if not row or not 0 <= node <= rail:
+        return None
+    if node <= row["VIL_max_v"]:
+        return 0
+    if node >= row["VIH_min_v"]:
+        return 1
+    return None
+
+
+def conditioning():
+    cases, unknown = [], 0
+    for rail, fraction, drop in product((5., 10., 12., 15.), (-1., 0., .5, .75, 1.), (.5, .8)):
+        raw = rail*fraction
+        node = max(0., raw-drop)
+        lines = [f"V@cmp @raw 0 {raw}", "R@down @n 0 100k"]
+        if raw > drop:
+            lines.append(f"V@drop @raw @n {drop}")
+        cases.append((lines, {"n": node}))
+        unknown += receiver(node, rail) is None
+    return {**compare(cases), "unknown_CD4001B": unknown, "12V_classified": False}
