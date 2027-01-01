@@ -85,3 +85,12 @@ cell zeroes, repeats and JS partition equality; worst C++ error
 28.78 nV. This is deliberately not the real mixed-family frequency
 transfer, actual panel, expansion, DAW or complete BMC049. All earlier
 refusals stand.
+
+CP696: separately seeded 160 held-out conditions with independent
+electrical fraction grids, signed input voltages, all-centered controls
+and all-zero stimuli. Actual ngspice finite-gain ideal decks and compiled
+Vult JS/native observed six outputs per condition, 960 comparisons per
+host. Both pass the 5 µV gate, worst JS 1.471 µV and native 1.484 µV;
+the residual includes the finite-gain ideal simulator, not device
+fitting. The exact independent fixture and earlier source receipt
+identities are preserved. No complete circuit or physical equivalence.
