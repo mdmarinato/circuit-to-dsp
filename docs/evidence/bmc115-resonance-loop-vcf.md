@@ -98,3 +98,16 @@ finite-gain SPICE DC measurements. All 90/90 pass (worst
 generic clamp is a fitted red-LED current law or a measured
 oscillation-limiting ceiling.
 [Receipt](../../database/source-revision-audits/bmc115-led-feedback-1069.json).
+
+### CP1070 — both coupling branches and shared bias boundary
+
+The drawn 120 kΩ signal feed and prose 100 kΩ alternative,
+39 kΩ return, two 10 µF coupling capacitors, 10 kΩ/470 Ω
+bias arms and shared 2.2 kΩ/10 µF return are evaluated with
+imposed base loads. Independent complex AC solutions agree
+in 128/128 cases. The input-feed alternatives differ by
+up to 0.002947 V/V, and omitting the 2.2 kΩ drawing-only
+return yields 0.020743 V/V error at the test point.
+Actual transistor input impedance and DC bias are not
+certified.
+[Receipt](../../database/source-revision-audits/bmc115-input-boundary-1070.json).
