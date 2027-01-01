@@ -68,3 +68,14 @@ against an independent three-node complex admittance matrix
 changes the response by 0.06323 V/V. The forced resonance source
 does not close the actual loop, and the hypothetical base
 loads do not represent an identified or biased transistor.
+
+CP762: both conflicting rail-bypass branches are measured separately
+at the documented ±12 V with the visible 10 Ω and 10 µF parts,
+three forced ripple patterns, three hypothetical load pairs and
+eight frequencies. All 144 complex AC comparisons satisfy the
+independent ideal RC reference (maximum 3.52e-16 V/V).
+The 72 paired comparisons show a measurable maximum 0.004471 V/V
+difference between the 0.1 µF schematic and 0.01 µF prose/BOM
+branches. This does not choose the fitted capacitance or
+qualify a ±15 V build. Physical capacitor ESR, supply impedance,
+actual load and package coupling remain outside this bench.
