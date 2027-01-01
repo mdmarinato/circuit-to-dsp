@@ -6,7 +6,7 @@ import subprocess
 import sys
 from hashlib import sha256
 from pathlib import Path
-import numpy as np
+from fractions import Fraction
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from scripts import check_len_lfo_analog_threshold as worker
@@ -19,12 +19,16 @@ LIMIT=1e-10
 
 
 def reference(rail,high_load,low_load,pos_load):
-    g1,g2,g3=1/470000,1/10000,1/1000
-    sh=[0 if v is None else 1/v for v in(high_load,low_load,pos_load)]
-    a=np.array([[g1+g2+sh[0],-g2],[-g2,g2+g3+sh[1]]])
-    result=np.linalg.solve(a,np.array([-rail*g1,0.]))
-    pos=(rail/100000)/(1/100000+1/1000+sh[2])
-    return [*result.tolist(),pos]
+    # Exact rational two-node MNA; convert only final values to binary64.
+    # Avoid platform-dependent LAPACK last-bit differences in the oracle.
+    q=lambda v:Fraction(str(v))
+    g1,g2,g3=Fraction(1,470000),Fraction(1,10000),Fraction(1,1000)
+    sh=[0 if v is None else 1/q(v) for v in (high_load,low_load,pos_load)]
+    a=g1+g2+sh[0];b=g2+g3+sh[1]
+    det=a*b-g2*g2
+    rhs=-q(rail)*g1
+    pos=(q(rail)/100000)/(Fraction(1,100000)+g3+sh[2])
+    return list(map(float,(rhs*b/det,rhs*g2/det,pos)))
 
 
 def deck(rail,high_load,low_load,pos_load,*,mutant=False):

@@ -6,6 +6,7 @@ impulse control compares actual compiled sequential FIR to independent direct
 convolution. This module's diagnostic is not real-time/product qualification.
 """
 from hashlib import sha256
+import gzip
 import json
 from pathlib import Path
 import subprocess
@@ -22,11 +23,47 @@ FACTORS=(32,64,128)
 WIRE_FRAMES=160
 
 
-def taps(factor):
+TAP_ARCHIVE=ROOT/"database/source-revision-audits/len-filter2-high-rate-taps-archive-798.json"
+TAP_ARCHIVE_SHA="2d87a355c09277e9e696efa24264e847628323b4df0d50473fd8f9403b18b96e"
+WIRE_RECEIPT_SHA="50606d69d556cf0c41d8f4b96918c4142777d98d2af49b4805b4bf3417d749de"
+
+
+def design_taps(factor):
     if factor not in FACTORS:raise ValueError("Unreviewed experimental factor.")
     n=np.arange(-32*factor,32*factor+1)
     h=np.sinc(n/factor)*np.kaiser(len(n),BETA)/factor
     return h/np.sum(h)
+
+
+def taps(factor):
+    """Use the exact historical compiled coefficients, not platform libm output."""
+    if factor not in FACTORS:raise ValueError("Unreviewed experimental factor.")
+    raw=TAP_ARCHIVE.read_bytes()
+    if sha256(raw).hexdigest()!=TAP_ARCHIVE_SHA:raise ValueError("Frozen FIR ledger differs.")
+    ledger=json.loads(raw)
+    prior=(ROOT/"database/source-revision-audits/len-filter2-high-rate-resampler-429.json").read_bytes()
+    if sha256(prior).hexdigest()!=WIRE_RECEIPT_SHA or ledger["prior_wire_receipt_sha256"]!=WIRE_RECEIPT_SHA:
+        raise ValueError("Original compiled wire receipt differs.")
+    path=ROOT/ledger["full_receipt_path"];packed=path.read_bytes()
+    if sha256(packed).hexdigest()!=ledger["full_receipt_gzip_sha256"]:
+        raise ValueError("Frozen FIR compressed bytes differ.")
+    data=gzip.decompress(packed)
+    if sha256(data).hexdigest()!=ledger["full_receipt_uncompressed_sha256"]:
+        raise ValueError("Frozen FIR raw bytes differ.")
+    previous={v["factor"]:v for v in json.loads(prior)["rows"]}
+    offset=0;selected=None
+    if [v["factor"]for v in ledger["rows"]]!=list(FACTORS):raise ValueError("Frozen FIR profile population differs.")
+    for v in ledger["rows"]:
+        n=v["count"]
+        if n!=64*v["factor"]+1 or v["byte_offset"]!=offset:raise ValueError("Frozen FIR layout differs.")
+        b=data[offset:offset+8*n];offset+=8*n
+        if sha256(b).hexdigest()!=v["tap_sha256"] or v["tap_sha256"]!=previous[v["factor"]]["tap_sha256"]:
+            raise ValueError("Frozen FIR profile identity differs.")
+        h=np.frombuffer(b,dtype="<f8").copy()
+        if not np.isfinite(h).all():raise ValueError("Invalid frozen FIR taps.")
+        if v["factor"]==factor:selected=h
+    if selected is None or offset!=len(data):raise ValueError("Frozen FIR archive is incomplete.")
+    return selected
 
 
 def host_header(factor):

@@ -10,7 +10,7 @@ class ReviewNumericDependencyTests(TestCase):
     def test_pinned_review_dependencies(self):
         review=(ROOT/"requirements-review.txt").read_text().splitlines()
         base=(ROOT/"requirements.txt").read_text().splitlines()
-        for name,version in (("scipy","1.17.0"),("mpmath","1.3.0")):
+        for name,version in (("scipy","1.17.0"),("mpmath","1.3.0"),("PyMuPDF","1.26.6")):
             self.assertIn(f"{name}=={version}",review)
             self.assertNotIn(f"{name}=={version}",base)
             self.assertEqual(importlib.metadata.version(name),version)
