@@ -2666,7 +2666,7 @@
         }
       ],
       "application": "Five-channel DC attenuverting mixer; conditional dual-board bus expansion.",
-      "observed": "Current original HTML/PDF match archived exact hashes. Page 2 visible five cells (four TL074P plus one TL072P) with nominal B100K/200K/200K/100K and one TL072P inverting summer, 100K feedback, 1K series output. Revision and wiring describe five/ten channels but older text describes four/eight and two post-cell inversions, whereas visible page 2 has one. Raster schematic needs_review; graph/convert 422. Physical knob direction, expansion population, actual op-amp behavior, native netlist and complete DSP remain unqualified. Linked author rev 1 erratum explicitly identifies an extra inverter in its four-channel release; rev 2 five-cell schematic has one as drawn. Conditional independent ideal cell DC45/45; five-cell mixer152/168 meet numerical plus hypothetical 10V guard (158/168 numeric), extra unseen inversion mutant detected. Mixed TL074/TL072 AC468/672 with204 high-frequency refusals; guarded DC64/80 and16 refusals. Original generic ideal Vult JS/native6324 scalars per host and additional actual ngspice holdout960 per host pass; no complete circuit or physical equivalence.",
+      "observed": "Current original HTML/PDF match archived exact hashes. Page 2 visible five cells (four TL074P plus one TL072P) with nominal B100K/200K/200K/100K and one TL072P inverting summer, 100K feedback, 1K series output. Revision and wiring describe five/ten channels but older text describes four/eight and two post-cell inversions, whereas visible page 2 has one. Raster schematic needs_review; graph/convert 422. Physical knob direction, expansion population, actual op-amp behavior, native netlist and complete DSP remain unqualified. Linked author rev 1 erratum explicitly identifies an extra inverter in its four-channel release; rev 2 five-cell schematic has one as drawn. Conditional independent ideal cell DC45/45; five-cell mixer152/168 meet numerical plus hypothetical 10V guard (158/168 numeric), extra unseen inversion mutant detected. Mixed TL074/TL072 AC468/672 with204 high-frequency refusals; guarded DC64/80 and16 refusals. Original generic ideal Vult JS/native6324 scalars per host and additional actual ngspice holdout960 per host pass; no complete circuit or physical equivalence. Author-documented conditional ten-cell MX expansion uses one receiver summer and retains donor fifth TL072 half: 216/224 guarded ideal DC cases pass, 8 overload refusals; open MX, missing donor fifth feed and second feedback path detected. Independent generic ten-cell compiled JS/native 12,804 scalar observations per host and 1,680 held-out ngspice observations per host pass. No fitted expansion population or hardware qualification.",
       "next_gate": "Match exact fitted revision, acquire native pin/net evidence and actual knob/electrical orientation; characterize MX expansion population, supply network, device frequency response and physical measurements. Preserve AC/DC candidate refusals, no default generic substitution.",
       "reuse": "Original author-published source links; redistribution rights unreviewed, no drawing or production artifact copied.",
       "repo_evidence": [
@@ -2678,7 +2678,10 @@
         "database/source-revision-audits/bmc049-mixer-candidate-dc-693.json",
         "database/source-revision-audits/bmc049-rev1-erratum-694.json",
         "database/source-revision-audits/ideal-attenuverting-mixer-695.json",
-        "database/source-revision-audits/ideal-attenuverting-mixer-holdout-696.json"
+        "database/source-revision-audits/ideal-attenuverting-mixer-holdout-696.json",
+        "database/source-revision-audits/bmc049-mx-expansion-704.json",
+        "database/source-revision-audits/ideal-mx-mixer-705.json",
+        "database/source-revision-audits/ideal-mx-mixer-holdout-707.json"
       ]
     },
     {
@@ -2707,7 +2710,7 @@
         }
       ],
       "application": "Four DC-coupled clipper cells with cascaded input normals.",
-      "observed": "Exact original source hashes verified. Hard silicon and hard red LED ground clamps; soft silicon and soft red LED feedback clamps. Visible soft LED makeup feedback 330 kΩ absent from parts list; installed value unknown. Exact red LED part and physical jack mapping unknown. Mixed/raster schematic review needs_review; graph/convert 422. No complete DSP or physical qualification. Conditional open-diode input-normal loading: 32/32 ngspice cases across all 16 patch masks. Forced family-typical silicon graph load-line checks: 72/72; no nonlinear curve or LED substitution. Author-linked PJ-323M A-2557 vendor drawing identifies contacts 3 sleeve, 4 tip, 5 normal, closed pair 4/5; unnumbered author symbols and native footprint mapping remain unverified.",
+      "observed": "Exact original source hashes verified. Hard silicon and hard red LED ground clamps; soft silicon and soft red LED feedback clamps. Visible soft LED makeup feedback 330 kΩ absent from parts list; installed value unknown. Exact red LED part and physical jack mapping unknown. Mixed/raster schematic review needs_review; graph/convert 422. No complete DSP or physical qualification. Conditional open-diode input-normal loading: 32/32 ngspice cases across all 16 patch masks. Forced family-typical silicon graph load-line checks: 72/72; no nonlinear curve or LED substitution. Author-linked PJ-323M A-2557 vendor drawing identifies contacts 3 sleeve, 4 tip, 5 normal, closed pair 4/5; unnumbered author symbols and native footprint mapping remain unverified. Input-driven bounded typical-graph interpolation: 96/96 supported points pass, 24 below-domain and 20 above-domain refusals without output; no centered waveform or LED qualification.",
       "next_gate": "Reconcile fitted feedback resistance and exact LED orderable; match original numbered native footprint and pin/net/PCB contact continuity. Independently measure loaded nonlinear stages and supply. Preserve forced-open/forced-voltage scope, no 1:1 claim.",
       "reuse": "Original author-published source links only; no drawings or production artifacts redistributed.",
       "repo_evidence": [
@@ -2715,7 +2718,8 @@
         "database/source-revision-audits/bmc103-intake-699.json",
         "database/source-revision-audits/bmc103-normal-chain-700.json",
         "database/source-revision-audits/bmc103-silicon-loadline-701.json",
-        "database/source-revision-audits/bmc103-jack-document-702.json"
+        "database/source-revision-audits/bmc103-jack-document-702.json",
+        "database/source-revision-audits/bmc103-bounded-inverse-706.json"
       ]
     }
   ]

@@ -43,6 +43,8 @@ class BMC103IntakeTest(TestCase):
         self.assertIn("32/32", row["observed"])
         self.assertIn("72/72", row["observed"])
         self.assertIn("closed pair 4/5", row["observed"])
+        self.assertIn("24 below-domain and 20 above-domain refusals", row["observed"])
+        self.assertIn("database/source-revision-audits/bmc103-bounded-inverse-706.json", row["repo_evidence"])
         self.assertEqual(row["assets"][2]["sha256"],
                          "36cf86e977cce728195c58af98d6f2f7cd8f542cb3a3a49172592c467fd98fed")
         for path in row["repo_evidence"]:

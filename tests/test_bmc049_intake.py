@@ -45,3 +45,7 @@ class BMC049IntakeTest(TestCase):
         self.assertIn("204 high-frequency refusals",row["observed"])
         self.assertIn("16 refusals",row["observed"])
         self.assertIn("Linked author rev 1 erratum",row["observed"])
+        self.assertIn("216/224", row["observed"])
+        self.assertIn("8 overload refusals", row["observed"])
+        self.assertIn("database/source-revision-audits/bmc049-mx-expansion-704.json", row["repo_evidence"])
+        self.assertIn("database/source-revision-audits/ideal-mx-mixer-holdout-707.json", row["repo_evidence"])
