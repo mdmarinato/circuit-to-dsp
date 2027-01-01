@@ -41,3 +41,16 @@ prose 2.2× ratio by about 2.1998 V. The discrepancy remains
 unresolved physically; no actual LED drop, fitted gain, or
 TL072 swing has been inferred.
 [Receipt](../../database/source-revision-audits/bmc109-output-gain-1005.json).
+
+### CP1006 — loaded manual gain and gain-CV tracks
+
+Each 100 kΩ track contributes its electrical-fraction Thevenin
+resistance; its wiper feeds the summing node through 220 kΩ or
+82 kΩ with 120 kΩ feedback. The isolated memoryless finite-gain
+model and SPICE agree in all 150 cases across five fractions per
+track, three imposed CVs and two rails (worst 1.78e-15 V).
+Two computed outputs are outside the nominal rail and are
+retained as necessary rail refusals. Twenty-one outputs are
+positive; this is not proof of transistor cutoff or a valid tail
+current. Actual transistor and amplifier loading remain absent.
+[Receipt](../../database/source-revision-audits/bmc109-loaded-control-1006.json).
