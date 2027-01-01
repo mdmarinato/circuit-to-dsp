@@ -200,3 +200,15 @@ CPU execution and the native portable candidate.
 Input scope and replay guards are exercised. This is
 a Node host diagnostic, not a browser callback,
 Vult compiler, or physical module qualification.
+
+CP815: the exact ST STM32G431KB datasheet (DS12589
+Rev 6, figure 5 and pin table) corroborates eight
+firmware-configured UFQFPN32 candidate GPIO/analog
+package locations. ADC2 input PA0 is candidate pin 5,
+ADC1 PA2 pin 7, DAC1 channels PA4/PA5 pins 9/10,
+MUX C/B/A PA6/PA7/PB0 pins 11/12/13 and TIM1 CH1
+PA8 pin 18. The reviewed source initializes DAC2 to
+2047, while the audio TIM2 handler updates DAC1 channel
+1; the actual physical DAC2 function and all native
+board connectivity remain unknown. This is not inferred
+PCB net numbering.
