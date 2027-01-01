@@ -173,3 +173,16 @@ runner rejects an out-of-range sample. Fixed coefficients
 are not arbitrary real-time knob interpolation, an actual
 plugin ABI or device callback qualification. No source music,
 physical diode or whole-module equivalence is implied.
+
+CP783: use **all five** previously unused supported incremental
+resistance values for independent held-out PWL comparisons.
+The engineering input combines unrelated low-amplitude
+sines and ramps, with 9,600 samples at 192 kHz per fixed
+profile. Actual ngspice transient and separately compiled
+Vult JS/native hosts agree in 5/5 cases, 192,000 scalar
+comparisons per host. Worst JS error 0.477 µV and native
+0.473 µV under unchanged 20 µV guard. This extends the
+fixed ideal numerical population without asserting arbitrary
+control interpolation, realtime device timing, fitted diode
+behavior or physical equivalence. All 50 prior graph
+refusals are explicitly retained.
