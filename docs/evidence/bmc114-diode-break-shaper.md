@@ -153,3 +153,14 @@ DC cases pass the 10 nV limit. The A marking does not supply a
 measured shaft-to-resistance law, and the hypothetical receiver
 does not qualify actual amplifier input impedance.
 [Receipt](../../database/source-revision-audits/bmc114-input-loading-1057.json).
+
+### CP1058 — both visible supply filters
+
+Each original supply path contains a 10 Ω series resistor,
+10 µF bulk capacitor and three 10 nF bypass capacitors.
+Under independent imposed rail ripple, two nominal rail
+magnitudes and three imposed load conditions, all 108 complex
+AC comparisons pass the 10^-10 V/V bound. The idealized
+common ground does not qualify actual dual/quad device current,
+ESR, supply coupling or board continuity.
+[Receipt](../../database/source-revision-audits/bmc114-rail-rc-1058.json).
