@@ -64,3 +64,16 @@ refusals and ten nominal rail refusals remain in the prior receipt
 and are carried forward. No actual TL074 gain, swing or accuracy
 is established.
 [Receipt](../../database/source-revision-audits/bmc114-mixer-finite-1049.json).
+
+### CP1050 — coupled loaded ladder under two generic diode laws
+
+Each band has a 10 kΩ feed and two visible diode directions. A
+separate active-set nodal solution includes the shared 100 kΩ ladder
+resistors rather than imposing unloaded tap voltages. All 44 DC
+comparisons using two explicitly generic piecewise-linear diode laws
+meet the 1 µV limit (worst 0.410 pV). Only four retain the unloaded
+signed threshold ordering; 40 conditional loaded cases do not.
+These are not certified 1N60P characteristics or a measured
+module failure. Dynamic capacitors, fitted diode behavior,
+op-amp drive/headroom and physical topology remain unqualified.
+[Receipt](../../database/source-revision-audits/bmc114-loaded-ladder-1050.json).
