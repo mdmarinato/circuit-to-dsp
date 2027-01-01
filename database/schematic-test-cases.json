@@ -3793,6 +3793,34 @@
         "database/source-revision-audits/bmc042-led-load-876.json",
         "database/source-revision-audits/bmc042-pic-datasheet-877.json"
       ]
+    },
+    {
+      "id": "bmc066-2x3-buffer",
+      "source_id": "barton",
+      "title": "BMC066 4HP 2X3 Buffer",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/2x3buffer/index.html",
+          "sha256": "f5602a207849399df71fa50e1bd909bd480b2c30a9cbda328392aba214ff230a",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/2x3buffer/documentation.pdf",
+          "sha256": "d3035847b55acb6aaf9ccc078229639e6293837de5495b2ef3e3be9517b34135",
+          "selector": "Original p2 schematic p3 BOM p4 PCB images"
+        }
+      ],
+      "application": "Two input followers, three outputs each, raw first input normalized to second.",
+      "observed": "Original TL072 with 100 kΩ input shunts, six 1 kΩ series outputs and raw IN1 tip wired to IN2 normal contact. Drawing/prose show 0.01 µF bypass, BOM 0.1 µF; fitted unknown. BOM one TL072 but two DIP sockets. Author PCB trace image omits ground connections and specifies PJ-323M jacks; physical numbered contacts and continuity unknown. Original PDF graph/convert HTTP 422.",
+      "next_gate": "Reconcile visible numbered/logical pins and jack contact roles, both normal configurations and six simultaneous loaded outputs; retain supply bypass discrepancy and physical-board refusal.",
+      "reuse": "Original source links, hashes and factual review only; no redistribution of source artwork.",
+      "repo_evidence": [
+        "docs/evidence/bmc066-2x3-buffer.md",
+        "database/source-revision-audits/bmc066-intake-879.json"
+      ]
     }
   ]
 }
