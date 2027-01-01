@@ -129,3 +129,23 @@ produces no output vector: the POLY code model is unavailable,
 even though the API calls return zero. This refusal is retained.
 No TL074, TL071H or fitted-package substitution is made. The
 vendor model/datasheet bytes are not redistributed.
+
+CP766: separate translated TL071 readout, changing only the two
+exact linear POLY statements and using explicit DC rail source
+syntax. An initial authored harness used a bare Vrail name which
+the workbench wrapper treated as a rheostat; those invalid
+attempts are not attributed to the manufacturer model. Explicit
+DC source tokens and unique rail/input nodes fix the harness
+without changing source topology or coefficients, and a
+regression checks that the wrapper retains both voltage sources.
+All 96 valid decks completed their eight frequency observations,
+giving 372/768 passes and 396 numerical refusals under the
+existing 0.1 dB, 2° and 0.001 V/V null guards. Each rail variant
+contributes exactly 186 passes and 198 refusals; all 288 cases at
+10/20/40 kHz refuse, and 12/96 ideal null conditions pass
+(maximum null residual 0.001290 V/V). The 15 V macro nominal
+rail and 12 V extrapolation diagnostic are separate from the
+author's original circuit qualification. The full lossless
+receipt is linked by compressed and original hashes. Native
+POLY refusal, actual differential ladder loading, active
+resonance, and physical fidelity remain unqualified.
