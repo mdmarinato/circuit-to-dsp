@@ -64,3 +64,43 @@ miss 18 and 34 codes respectively. Nearest binary32 alone misses 10 and 13.
 The separate [two-word experiment](../../database/source-revision-audits/bmc077-split-1176.json)
 passes 133 words per target and host only with binary64 reconstruction.
 No single-output waiver, ABI, plugin, calibrated hardware or physical equivalence follows.
+
+## Independent resistance bounds for the unloaded ladder
+
+Run `python -m scripts.check_bmc077_step_bounds` to regenerate both
+witnesses and their 128 DC comparisons. This calculation keeps the six
+sources at exactly 0 or 5 V, the receiver open, and the **same** twelve
+resistances for both codes of each step. All twelve vary independently
+about their 100 kΩ or 200 kΩ nominal values by up to a common fraction.
+
+A single increment raises one bit and clears all lower bits. That leaves
+only six distinct step expressions for the 63 adjacent transitions. Each
+step is the output of the same linear network driven by the change of
+source voltages. For any one conductance, its contribution to the
+augmented nodal matrix has rank one. The determinant of the nodal matrix
+and the determinant with the output column replaced by the excitation
+are each affine in that conductance. Terms using it in two columns
+vanish because those columns would be proportional. The denominator
+stays positive for these positive resistances connected to fixed sources.
+The ratio is therefore constant or monotone in each conductance with
+the others held fixed. Moving each resistance to an endpoint can attain
+the minimum. This is why testing all 4,096 corners bounds the interior
+for these six steps.
+
+The independent integer reduction matches the earlier matrix extrema
+at 0.1%, 1% and 5%. Increasing the allowed deviation enlarges the set
+of resistances. Bisection on that nested set gives adjacent limits
+to one part per million.
+
+| Allowed deviation | Corners with a nonpositive step | Smallest step (31 → 32) |
+| --- | ---: | ---: |
+| ±1.5389% | 0 | +3.625599 µV |
+| ±1.5390% | 1 | −1.451059 µV |
+
+Each minimizing resistor set was replayed for all 64 codes in ngspice.
+The peak voltage difference was below 2 fV on the local run, within the
+original 10 nV ladder limit. The ±1.5390% case supplies one
+counterexample. Corner counts carry no probability interpretation.
+The bound excludes code-dependent buffer impedance, real diode drops,
+loading, switching transients and fitted parts. Keep whole-circuit export
+blocked pending measurements of the assembled circuit.

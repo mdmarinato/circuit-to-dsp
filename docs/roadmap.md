@@ -12,7 +12,9 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
-The [cycle record](evidence/checkpoints-1099-1198.md) links the latest tests and remaining gaps.
+The [current cycle](evidence/checkpoints-1199-1298.md) records the verified
+release and the unloaded DAC tolerance bound. The [previous cycle](evidence/checkpoints-1099-1198.md)
+lists unresolved hardware questions across the source catalog.
 The [BMC077 DAC](evidence/bmc077-parallel-dac.md) and
 [BMC076 common-input gates](evidence/bmc076-common-input.md) keep their
 source conflicts and blocked status. Next, obtain installed-part evidence,
