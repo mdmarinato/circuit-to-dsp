@@ -100,3 +100,16 @@ synthetic nominal 961/6401 scheduling ratio, not an
 STM32 interrupt trace. Hardware ADC/DAC, fitted circuitry,
 real-time latency and whole-module fidelity are not
 qualified.
+
+CP806: five additional exact debug-archive identities are
+reviewed. CHORUS_2024.elf and the project's Debug
+chorus_G431.elf are byte-identical (1,528,356 bytes).
+Their 32,888-byte contiguous ELF flash load image is
+**not** the same as the separately archived 32,660-byte
+chorus_G431.bin, with 26,602 overlapping differing
+byte positions. Which binary was installed remains
+unknown. The archived disassembly's 39 lerp_int16
+instruction rows match the ELF load bytes; the fused
+multiply-add instruction is witnessed and an opcode
+mutation rejected. The native archive discrepancy is
+retained, not resolved by choosing a binary arbitrarily.
