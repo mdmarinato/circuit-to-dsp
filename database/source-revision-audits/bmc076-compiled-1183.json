@@ -1,0 +1,26 @@
+{
+  "source_sha256": "d19f27deea9f24148a151d74c3c730d14c38f79587c7cbe791dd64114599d330",
+  "hosts": {
+    "js": {
+      "AND": "e1c8b902b3a245c238674b062c6ebd1063f641c2c692c8e8125d2d9f89b54fcc",
+      "OR": "41a27720c4788376e8832a7d096ae95b411c5c58e720b56b05929e757fd42f42",
+      "XOR": "d6df8ece7ff1345fb323f612493ed8622becf8fb0db3c7daa954a80842cf8a44",
+      "NAND": "3f94bb66cc0981312da433588cece57351d10bb0eee99cf25668b43e1e8e1490",
+      "NOR": "4aa6a9a2c4e09bd5a03675817cbd82fd7014c4fd6dc7343b5e659a8215d98947",
+      "XNOR": "3183d216f4ed65a79a1e84add448f65ba1911c1278772d15c1e3ac328d620820"
+    },
+    "native": {
+      "AND": "e1c8b902b3a245c238674b062c6ebd1063f641c2c692c8e8125d2d9f89b54fcc",
+      "OR": "41a27720c4788376e8832a7d096ae95b411c5c58e720b56b05929e757fd42f42",
+      "XOR": "d6df8ece7ff1345fb323f612493ed8622becf8fb0db3c7daa954a80842cf8a44",
+      "NAND": "3f94bb66cc0981312da433588cece57351d10bb0eee99cf25668b43e1e8e1490",
+      "NOR": "4aa6a9a2c4e09bd5a03675817cbd82fd7014c4fd6dc7343b5e659a8215d98947",
+      "XNOR": "3183d216f4ed65a79a1e84add448f65ba1911c1278772d15c1e3ac328d620820"
+    }
+  },
+  "settled_words_per_host": 96,
+  "joint_masks_per_host": 486,
+  "ambiguous": 310,
+  "analog_and_timing_verified": false,
+  "plugin_verified": false
+}
