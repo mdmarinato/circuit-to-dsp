@@ -132,3 +132,22 @@ ideal hold is constant; ±100 nA gives approximately
 ±0.4544 V drift over the observation. Actual leakage,
 charge injection, opamp input bias and storage capacitor
 dielectric behavior are unqualified.
+
+## Conditional loaded gate and trigger high phase (CP947)
+
+[Receipt](../../database/source-revision-audits/bmc050-gate-trigger-loads-947.json)
+and [replay](../../scripts/check_bmc050_gate_trigger_loads.py) retain
+the separate 1 kΩ output and LED branches and the 100 kΩ
+selector load. With an imposed gate high, three constant
+candidate on-resistances, two hypothetical forward LED
+voltage pairs, three output-load pairs and both selector
+states, 36/36 DC comparisons agree (maximum 8.89e-16
+in volts/amperes). But none of the 36 imposed trigger cases
+meet the TI CD4066B application condition for avoiding
+additional supply current through a signal input pin
+(0.8 V maximum switch drop, datasheet p. 16, pin 4 to
+pin 3 direction). The simplified constant-resistance
+and fixed-LED models cannot establish actual supply
+current, threshold, trigger output or installed behavior.
+Both numerical agreement and 36/36 domain refusals are
+preserved independently.
