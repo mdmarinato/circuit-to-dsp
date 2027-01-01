@@ -97,3 +97,16 @@ mapping spans indices 102–1022 and raw codes 1022–1023 map to zero;
 the HP/LP raw codes 1021–1023 map to zero. This is the original authored
 mapping, not a corrected table or a measured knob range. Mutation of
 the final table bytes was detected.
+
+## Archived control function (CP825)
+
+[Receipt](../../database/source-revision-audits/super-room-arm-controls-825.json)
+and [replay](../../scripts/check_super_room_arm_controls.py) exercise
+the exact archived control function and its two filter-coefficient
+setters in bounded Cortex-M4 emulation. Nine ten-bit profiles, 1,024
+iterations per profile, six observation instants and six state fields
+yield 324/324 bit-exact comparisons to the independent fused reference.
+Eight observed LP values reached the original clamp. At most 69
+instructions executed per invocation, with writes restricted to the
+six observed fields and stack frame. No ADC peripheral, physical
+filter, full firmware boot or real-time callback is qualified.
