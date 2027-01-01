@@ -4414,6 +4414,34 @@
         "database/source-revision-audits/bmc112-range-rc-1042.json",
         "database/source-revision-audits/bmc112-settled-vult-1039.json"
       ]
+    },
+    {
+      "id": "bmc114-diode-break-shaper",
+      "source_id": "barton",
+      "title": "BMC114 Diode Break Shaper",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/dbreak/index.html",
+          "sha256": "6908b60e7a37f574592431d5125db62dc2a03422ed498f4b8f4d879073c9f6c6",
+          "selector": "Original author page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/dbreak/documentation.pdf",
+          "sha256": "db23d4e4febaada610380aca18397775eb202f6effc76242a692f990c0c0e0b2",
+          "selector": "Original five-page documentation; p3 schematic, p4 BOM, p5 board and wiring"
+        }
+      ],
+      "application": "Five diode-clipped voltage bands with shared adjustable break voltage, CV and five parallel attenuverters.",
+      "observed": "Original schematic and BOM specify ten clipping diodes (1N60P or compatible), two 5.1 V zeners (1N4733 or compatible) and ten op-amp sections. Separate 12 V 200 kΩ and 15 V 270 kΩ break feed variants. Raster graph/convert HTTP 422. Exact installed diode, op amp, taper, numbered physical contacts and measured behavior unavailable.",
+      "next_gate": "Audit the visible five band routes, shared threshold ladder and common mixer buses; test conditional source-literal passive and ideal op amp blocks before independently qualifying nonlinear diodes.",
+      "reuse": "Source links/hashes only; no author art or audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc114-diode-break-shaper.md",
+        "database/source-revision-audits/bmc114-intake-1045.json"
+      ]
     }
   ]
 }
