@@ -30,3 +30,19 @@ cathodes at the common negative input. Each ONLY negative branch
 takes the other comparator's raw output. Physical jack pin numbers
 and actual fitted dual amplifier remain unknown.
 [Receipt](../../database/source-revision-audits/bmc107-visible-connectivity-990.json).
+
+### CP991 — loaded threshold and grounded-normal consequence
+
+Both original 100 kΩ tracks have finite Thevenin resistances
+`100k*f*(1-f)`. The two wiper feeds form a loaded passive mix,
+rather than an unloaded arithmetic average. All 180 combinations
+of original ±12 V and the three author ±15 V feed alternatives,
+five threshold positions, three CV positions and three applied
+voltages agree with independent SPICE (worst 2.67e-15 V).
+At the original positive threshold endpoint with grounded CV,
+the modeled threshold moves from 6 V at either CV endpoint to
+6.6667 V at its midpoint. This is a conditional contradiction of
+CV-knob independence in the source description; test the physical
+ground normal, track and amplifier before any claim of exact
+threshold behavior. No alternate circuit was presumed.
+[Receipt](../../database/source-revision-audits/bmc107-loaded-threshold-991.json).
