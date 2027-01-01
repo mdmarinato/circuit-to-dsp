@@ -101,3 +101,18 @@ resistors and both ideal followers are preserved. The
 closed-phase model does not determine gate/trigger
 selection, charge injection, hold leakage or the actual
 board tap.
+
+## Closed-phase finite-ramp acquisition (CP945)
+
+[Receipt](../../database/source-revision-audits/bmc050-sample-closed-transient-945.json)
+and [replay](../../scripts/check_bmc050_sample_closed_transient.py)
+compare the two sample tap alternatives in an explicitly
+closed constant-resistance phase. Three switch/slew corner
+pairs and two output-load pairs give 12/12 independent
+first-order finite-ramp comparisons, 19,200 frames each,
+at 48 kHz across D, tap, storage and S. The maximum
+difference is 9.17 µV against the fixed 20 µV limit.
+The post-resistor hypothesis retains transient loading
+at D, not just a reduced voltage scaling. The selected
+phase is imposed for the whole test, not a claim of
+the duration produced by the original gate or trigger.
