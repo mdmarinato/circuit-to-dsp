@@ -106,3 +106,17 @@ resistances, three loads and eight frequencies give 72/72
 comparisons at the 10 µV/V guard (maximum 6.0 µV/V). Omitting the
 coupling capacitor produces 1.716 V/V error. Actual amplifier,
 limiter device dynamics and electrical I/O remain unqualified.
+
+## Forced optional limiter branch (CP846)
+
+[Receipt](../../database/source-revision-audits/bmc021-forced-limiter-846.json)
+and [replay](../../scripts/check_bmc021_forced_limiter.py) isolate the
+original parallel 200 kΩ feedback and back-to-back Zener/200 kΩ
+branch. Post-capacitor voltage is explicitly forced; hypothetical
+total branch drops of 5.5, 5.8 and 6.1 V are not 1N4733 I/V models.
+Both open and conducting configurations match the independent
+finite-gain KCL solution in 54/54 tested combinations (1 nV guard);
+12 exact-transition cases remain refused. Replacing the series
+200 kΩ limiter resistor by 100 kΩ yields 0.636 V error. The author
+permits omission (CP845) and the actual fitted configuration,
+diode dynamics and module fidelity remain unknown.
