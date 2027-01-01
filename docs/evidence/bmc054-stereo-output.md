@@ -176,3 +176,19 @@ remain, worst 1.542 V. This excludes the headphone branch and
 cannot establish actual TL074 package swing, current, shared rails,
 or board behavior. Neither the rail nor numerical refusal is
 reclassified as passed.
+
+## Candidate stock line sum-stage isolation (CP922)
+
+[Receipt](../../database/source-revision-audits/bmc054-candidate-dc-isolation-922.json)
+and [replay](../../scripts/check_bmc054_candidate_dc_isolation.py)
+isolate the two prior DC numeric refusals by imposing the
+previously measured four channel voltages on all sixteen
+original pan track pieces and eight summing resistors. The
+preceding channel errors in the original are below 80 µV,
+while the summing outputs are compressed by more than 1.5 V.
+The isolated translated candidate reproduces the bus/mix/line
+values within 6.12 µV, but both cases fail the separately
+predeclared 1 µV exact-replay guard. This localizes the dominant
+deviation without claiming exact replay or changing the two
+original numeric and four necessary rail refusals. Actual
+physical output swing remains unknown.
