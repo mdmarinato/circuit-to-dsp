@@ -183,3 +183,15 @@ linearized state from the previous nonlinear simulation, whose
 two original refusals remain. It does not establish the cause
 of the nonlinear transient differences or actual device behavior.
 [Receipt](../../database/source-revision-audits/bmc109-linearized-pair-replay-1016.json).
+
+### CP1017 — compiled fixed perturbation state
+
+The isolated authored pair linearized capacitor state is compiled
+through actual Vult JS and native C++ for three admitted fixed
+profiles, 4096 frames each, on four perturbation probes. All 49,152
+scalar comparisons per host pass the unchanged 20 µV limit;
+worst native error 24.63 nV and JS 17.86 fV. Replay/reset
+and partition are exact for their respective hosts; the native
+host refuses an outside-domain 20 mV input. This is not a
+compiled nonlinear VCA/clipping module; both CP1015 refusals remain.
+[Receipt](../../database/source-revision-audits/bmc109-linearized-vult-1017.json).
