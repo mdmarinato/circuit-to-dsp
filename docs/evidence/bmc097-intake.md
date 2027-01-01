@@ -52,3 +52,17 @@ refused rather than claiming exact zero or physical switching. Moving
 feedback before the output diode changes the observed output by 0.352 V
 for either direction. Actual diode I–V, crossover, saturation, board
 polarity and physical qualification remain unknown.
+
+CP726: under an explicitly mathematical ideal half-wave hypothesis,
+exercise original schematic-labeled positive and negative outputs,
+their 1 kΩ series resistors, all four independent return-jack normal
+masks, sign-valid and wrong-polarity patched returns, three returned
+voltage pairs and two receiver loads. The normalized path adds the
+return's 100 kΩ loading, while an independently patched path uses the
+explicit 1 kΩ hypothetical external source. The ideal B-source sign
+filters and finite-gain sum in ngspice match independent loaded
+equations in all 120 cases (worst 14.71 µV). Swapped normal, always-normal
+and bypassed sign filter mutants each materially differ.
+The ideal mathematical zero does not fill the 16 refused zero-state
+physical diode branches from CP725, nor resolve the source position
+conflict, actual jack switching, installed device or physical behavior.
