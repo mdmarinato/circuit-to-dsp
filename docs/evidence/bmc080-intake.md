@@ -56,3 +56,15 @@ Normalized AC gain is not a large-signal voltage, and the
 imposed 1e8 open-loop gain does not represent measured
 TL071 bandwidth/saturation. The ladder and resonance return
 are isolated at their explicit boundaries.
+
+CP761: retain both the 100 kΩ + 10 µF input path and the separate
+6.8 kΩ + A50K rheostat + 10 µF forced resonance path. Each
+base receives its visible 10 kΩ pull-up and 1 kΩ link to the
+**shared** 2.2 kΩ / 10 µF bias node. Three hypothetical base
+load pairs, three electrical resonance fractions, four drives
+and eight frequencies give 288/288 actual ngspice AC comparisons
+against an independent three-node complex admittance matrix
+(maximum 2.548e-14 V/V). Omitting the shared bias capacitor
+changes the response by 0.06323 V/V. The forced resonance source
+does not close the actual loop, and the hypothetical base
+loads do not represent an identified or biased transistor.
