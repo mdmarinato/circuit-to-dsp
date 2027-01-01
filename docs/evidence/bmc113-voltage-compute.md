@@ -130,3 +130,16 @@ a single-winner tie assumption. Original reverse-current
 and transition refusals remain. No actual TL074 saturation,
 headroom, diode charge or physical timing is implied.
 [Receipt](../../database/source-revision-audits/bmc113-generic-selector-1029.json).
+
+### CP1030 — equivalent numerical selector stamp
+
+The same explicitly bounded memoryless amplifier is represented by
+a unity transconductance, an internal gain resistance (100,000 Ω),
+and a clamp controlled by the resulting voltage, instead of a
+direct high-gain behavioral expression. All 66 identical conditions
+now provide exact real DC points and match the independent scalar
+KCL (worst 0.182 µV, unchanged 20 µV limit). The six missing
+points are recovered only under this alternate numerical stamp;
+the original CP1029 refusals remain. This does not qualify
+actual amplifier dynamics, diode charge or physical max/min.
+[Receipt](../../database/source-revision-audits/bmc113-selector-stamp-1030.json).
