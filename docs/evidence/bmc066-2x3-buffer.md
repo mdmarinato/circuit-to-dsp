@@ -17,3 +17,18 @@ graph and conversion refuse the image PDF (HTTP 422), so
 actual jack pins and native PCB continuity are unqualified.
 No original schematic art is redistributed and no physical
 or complete DSP equivalence is declared.
+
+## Visible terminal roles and candidate jack drawing (CP880)
+
+[Receipt](../../database/source-revision-audits/bmc066-visible-connectivity-880.json)
+and [replay](../../scripts/check_bmc066_visible_connectivity.py) retain
+70 logical visible incidences, including seven explicitly unwired
+jack-normal contacts. IN2 uniquely has its normal wired to the
+raw IN1 tip, not the buffered output. The author's PDF links
+the PJ-323M orderable, and the previously pinned
+[vendor drawing](https://www.taydaelectronics.com/datasheets/files/A-2557.pdf)
+identifies candidate numbered contacts 3 sleeve, 4 tip and
+5 normally closed. The original symbols do not expose their
+physical contact numbers; the drawing cannot establish installed
+PCB remap or omitted ground traces. The bypass and socket
+population discrepancies remain unresolved.
