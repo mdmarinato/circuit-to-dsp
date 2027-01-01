@@ -16,3 +16,12 @@ class Intake(TestCase):
             Path(directory, "index.html").write_text("wrong")
             with self.assertRaises(ValueError):
                 source.pinned(Path(directory))
+
+    def test_catalog_does_not_offer_export(self):
+        cases = json.loads(Path("database/schematic-test-cases.json").read_text())["cases"]
+        case = next(r for r in cases if r["id"] == "bmc076-common-input")
+        self.assertEqual(case["state"], "observed_blocked")
+        self.assertEqual({a["sha256"] for a in case["assets"]}, set(source.HASHES.values()))
+        card = Path("web/source-catalog.html").read_text().split('id="case-bmc076-common-input"', 1)[1].split("</details>", 1)[0]
+        self.assertIn("310 ambiguous", card)
+        self.assertNotIn('class="scoped-reference"', card)

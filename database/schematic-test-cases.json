@@ -4765,6 +4765,37 @@
         "database/source-revision-audits/bmc077-stress-1171.json",
         "database/source-revision-audits/bmc077-visible-roles-1155.json"
       ]
+    },
+    {
+      "id": "bmc076-common-input",
+      "source_id": "barton",
+      "title": "BMC076 Common Input Logic Gates",
+      "state": "observed_blocked",
+      "assets": [
+        {
+          "format": "project_page",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/cand/index.html",
+          "sha256": "c528be63d186972096e831f46e4d6922f33e0c61a7fbb4ae605ded5ed22e2e53",
+          "selector": "Author project page"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.bartonmusicalcircuits.com/4hp/cand/Documentation.pdf",
+          "sha256": "4d915e38e5c633e916e64700f818e1c0de137e71312a87cf6cc5daa1837e6c9c",
+          "selector": "Drawing p2, parts p3, board p4"
+        }
+      ],
+      "application": "Three gates sharing CIN and six alternative chip populations.",
+      "observed": "HTTP 422 for graph and conversion. Four visible 1 kΩ resistors versus five listed. Prose 0.012 V versus 12/101 V ideal reference. Forced 12 V gives 5.388 V open. Vult JS and native agree on 486 conditional joint masks per host, including 310 ambiguous outcomes.",
+      "next_gate": "Resolve the unplaced resistor and switch contacts, omitted ground plane, fitted logic, TL074 recovery, actual 12 V drive, threshold and loaded timing.",
+      "reuse": "External links and hashes only. No artwork or audio redistributed.",
+      "repo_evidence": [
+        "docs/evidence/bmc076-common-input.md",
+        "database/source-revision-audits/bmc076-compiled-1183.json",
+        "database/source-revision-audits/bmc076-dc-1190.json",
+        "database/source-revision-audits/bmc076-intake-1178.json",
+        "database/source-revision-audits/bmc076-roles-1180.json"
+      ]
     }
   ]
 }
