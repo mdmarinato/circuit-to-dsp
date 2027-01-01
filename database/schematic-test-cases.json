@@ -3934,11 +3934,23 @@
           "url": "https://www.ti.com/lit/zip/SLOJ068",
           "sha256": "c20622bd9f4eb6e5fd2277ecab9810b7979574e194b10393807db964369960ef",
           "selector": "TI TL074 candidate archive, reviewed translated linear POLY only"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.taydaelectronics.com/datasheets/files/A-1937.pdf",
+          "sha256": "11e6c1b2221c831a199058680ddee668cc7215406391d67983197e425c9021b7",
+          "selector": "Current seller-linked Alpha dual family candidate electrical/placement data"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.taydaelectronics.com/datasheets/files/RV16AF-10-17K.pdf",
+          "sha256": "32fcb9a370171f41681c00e44bdee922bc1f122fafb9828b487ff883941070de",
+          "selector": "Current seller-linked Alpha single family candidate electrical/placement data"
         }
       ],
       "application": "Four-input stereo panning mixer with independent DC line and AC headphone outputs.",
-      "observed": "Original two TL074 or other quad opamps, four level tracks and four reversed dual pan tracks, LBUSS/RBUSS, line LO/RO via 1 kΩ, headphone HL/HR via 10 Ω plus two opposing 47 µF capacitors per side. Right HVOL/2 drawing has signal line near GND at 2-3 and 2-1 stub without clear connection; prose describes both gangs as dividers. Actual contact assignment unknown; stock and eight-input modification kept separate. Native graph/convert HTTP 422. Literal 167 logical incidences, 165 assigned and right HVOL/2 contacts 1/3 unresolved. Fixed counts match BOM. Loaded input level45/45, opposed pan36/36 (loaded electrical center 0.4 per side), stock simultaneous DC line mix60/60 (600 observations); fixed four-input two-line Vult JS/native5/5 each, 40,960 comparisons per host with SPICE basis. Left headphone ideal AC175/175 including two series capacitors. Translated TL074 left headphone AC342/350 with eight 16 Ω/20 kHz phase refusals; load/frequency holdout116/160 with 44 refusals, passive output transfer isolated within 6.74e-15 V/V. Right volume contact assignment, actual headphone drive and physical PCB remain unresolved.",
-      "next_gate": "Reconcile right HVOL/2 actual original board wiring and potentiometer ordering without choosing by symmetry. Qualify translated line mixer, left headphone candidate large-signal current/drive and actual device measurements, capacitor polarity/leakage and physical PCB. Stock four-input line scope distinct from eight-input modification and headphone circuitry.",
+      "observed": "Original two TL074 or other quad opamps, four level tracks and four reversed dual pan tracks, LBUSS/RBUSS, line LO/RO via 1 kΩ, headphone HL/HR via 10 Ω plus two opposing 47 µF capacitors per side. Right HVOL/2 drawing has signal line near GND at 2-3 and 2-1 stub without clear connection; prose describes both gangs as dividers. Actual contact assignment unknown; stock and eight-input modification kept separate. Native graph/convert HTTP 422. Literal 167 logical incidences, 165 assigned and right HVOL/2 contacts 1/3 unresolved. Fixed counts match BOM. Loaded input level45/45, opposed pan36/36 (loaded electrical center 0.4 per side), stock simultaneous DC line mix60/60 (600 observations); fixed four-input two-line Vult JS/native5/5 each, 40,960 comparisons per host with SPICE basis. Left headphone ideal AC175/175 including two series capacitors. Translated TL074 left headphone AC342/350 with eight 16 Ω/20 kHz phase refusals; load/frequency holdout116/160 with 44 refusals, passive output transfer isolated within 6.74e-15 V/V. Right volume contact assignment, actual headphone drive and physical PCB remain unresolved. Original placement and offboard jack role review still lacks HVOL numbered contacts/copper. Six-section translated stock line AC204/252 with 48 row refusals; DC94/96 and 4 necessary rail refusals, 2 numeric refusals localized to dominant sum compression but strict isolation 0/2 retained. Separate author-described eight-input ideal line variant DC36/36 and compiled Vult JS/native3/3 each (24,576 comparisons per host); no stock or PCB equivalence. Candidate Alpha documents bound A/B midpoint ratios and tolerance; 18/18 level and 81/81 independent pan corner checks, no fitted taper curve. Stock supply RC108/108 with imposed rail loads.",
+      "next_gate": "Reconcile right HVOL contact net assignment and physical board wiring, exact fitted pot and opamp identities, candidate line AC/DC refusals, actual headphone load/power coupling and physical measurements. Stock/alternate ideal line and left headphone scopes are not whole circuit.",
       "reuse": "Links and hashes only; original source art not redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc054-stereo-output.md",
@@ -3950,7 +3962,16 @@
         "database/source-revision-audits/bmc054-line-mix-913.json",
         "database/source-revision-audits/bmc054-line-vult-914.json",
         "database/source-revision-audits/bmc054-pan-dc-912.json",
-        "database/source-revision-audits/bmc054-visible-connectivity-910.json"
+        "database/source-revision-audits/bmc054-visible-connectivity-910.json",
+        "database/source-revision-audits/bmc054-candidate-dc-921.json",
+        "database/source-revision-audits/bmc054-candidate-dc-isolation-922.json",
+        "database/source-revision-audits/bmc054-eight-input-line-923.json",
+        "database/source-revision-audits/bmc054-eight-input-vult-924.json",
+        "database/source-revision-audits/bmc054-line-candidate-920.json",
+        "database/source-revision-audits/bmc054-pcb-layout-919.json",
+        "database/source-revision-audits/bmc054-pot-documents-925.json",
+        "database/source-revision-audits/bmc054-power-rc-927.json",
+        "database/source-revision-audits/bmc054-taper-corners-926.json"
       ]
     }
   ]
