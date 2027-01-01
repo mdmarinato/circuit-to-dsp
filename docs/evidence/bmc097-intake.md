@@ -66,3 +66,15 @@ and bypassed sign filter mutants each materially differ.
 The ideal mathematical zero does not fill the 16 refused zero-state
 physical diode branches from CP725, nor resolve the source position
 conflict, actual jack switching, installed device or physical behavior.
+
+CP727: original generic mathematical ideal route with two DC inputs,
+one FOH AC coupling state, two independent return inputs and exact
+binary patch-mask controls. Fixed hypothetical 1 kΩ sources, 100 kΩ
+receivers, original nominal input/series values, 48 kHz and ±0.1 V
+signal bounds. Actual compiled Vult JS and native execute 8,192 frames
+with all four patch masks and nine independent observations (73,728
+scalar comparisons per host). Worst native error 15.22 nV versus
+separate equations; sign guards, reset/repeat/partition and invalid-mask
+refusal pass. Mathematical half-wave routing is not the actual diode
+crossover or TL074/TL072 finite behavior and does not establish complete
+original schematic, fitted board polarity or physical fidelity.
