@@ -175,3 +175,17 @@ this network. The load resistor is not a capsule DC resistance.
 The full candidate PDF bytes were unavailable (manufacturer link
 HTTP 404 and seller PDF HTTP 403). Actual fitted capsule current,
 transfer, and acoustic sensitivity are not established.
+
+## Bounded joined gain-path transient (CP902)
+
+[Receipt](../../database/source-revision-audits/bmc101-joined-transient-902.json)
+and [replay](../../scripts/check_bmc101_joined_transient.py) compare
+an independently derived two-state exact first-order-hold (FOH)
+solution to ngspice with the equivalent finite ideal gain stamps.
+Four gain/source/load profiles and two bounded, synthetic input
+stimuli yield 8/8 transient cases, 4,096 frames per case at 48 kHz,
+four nodes, worst 3.51 nV against a 20 µV limit. Maximum internal
+or output magnitude is 64.1 mV, below the imposed 250 mV diagnostic
+guard. Both diode branches are explicitly forced open; this is not
+evidence that real diodes remain nonconductive, or that the capsule,
+TL074 dynamics, supply, or hardware behave identically.
