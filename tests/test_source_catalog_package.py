@@ -58,3 +58,23 @@ class SourceCatalogPackageTests(TestCase):
                   "scripts/run_ideal_balanced_coupling.py"):
             self.assertIn(n,REQUIRED)
             self.assertTrue((ROOT/n).is_file())
+
+    def test_balanced_exact_package_receipt(self):
+        from hashlib import sha256
+        raw=(ROOT/"database/source-revision-audits/ideal-balanced-coupling-package-688.json").read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(),"c293025c37ff4b216847da7e359079d389175f68e5e22ff382d970e57e1079d6")
+        r=json.loads(raw)
+        self.assertEqual(r["packaged_commit"],"9c2ca5f7b6ed9753ef72a5dd75b3ce2bfa4e2c85")
+        self.assertEqual(r["packaged_tree"],"dda3412cc3fb36eb459829c8cf7c93d42e6e2260")
+        self.assertEqual(r["regular_files_equal_across_zip_tar"],2744)
+        self.assertTrue(r["two_independent_builds_byte_identical"])
+        self.assertEqual(r["extracted_targeted_python_tests_passed"],13)
+        self.assertTrue(r["extracted_source_archive_verified"])
+        self.assertFalse(r["published_release_or_deployment"])
+        a,b=r["rows"]
+        self.assertEqual(a["required_sha256"],b["required_sha256"])
+        for row in r["rows"]:
+            self.assertEqual(row["case_count"],52)
+            self.assertEqual(row["evidence_paths"],437)
+            self.assertEqual(len(row["required_sha256"]),33)
+            self.assertTrue(row["offline_regeneration_check"])

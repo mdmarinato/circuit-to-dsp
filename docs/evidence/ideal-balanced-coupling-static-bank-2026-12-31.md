@@ -69,3 +69,11 @@ scalar outputs per host, exact signed antiphase and worst JS/native
 difference 40.28 nV (2 kΩ). Invalid samples, rate, load and existing output
 are refused before compilation. This is digital numerical parity only,
 not a hardware, DAW or device qualification.
+
+CP688 verifies two independently generated local v0.10.1 archive sets of
+the exact CP687 Git commit/tree. All 2,744 regular ZIP/TAR files match
+SHA-256 byte-for-byte across formats, 33 required members, 437 registry
+evidence paths, and 52 cases regenerate offline. Thirteen targeted Python
+tests on the extracted TAR pass, including actual native/static CSV parity,
+and the source-only ZIP regenerates exactly. No GitHub release, tag or
+deployment was published. Browser execution is still pending macro CI.
