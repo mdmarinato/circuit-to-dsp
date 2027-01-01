@@ -62,3 +62,15 @@ opamp result. Omitting the drawn 100 kΩ input return is rejected
 rather than permitting an unconstrained DC input, despite its
 absence in the BOM. No physical taper or capsule impedance is
 inferred from the imposed fractions/impedances.
+
+## Conditional second gain (CP893)
+
+[Receipt](../../database/source-revision-audits/bmc101-second-ac-893.json)
+and [replay](../../scripts/check_bmc101_second_ac.py) preserve the
+0.1 µF coupling capacitor, 10 kΩ input, 47 kΩ feedback and 1 kΩ
+audio output resistor. With the zener and envelope diode branches
+explicitly imposed open, three source impedances, three output loads
+and nine frequencies yield 81/81 finite ideal responses against
+ngspice at 100 nV/V. The literal unloaded resistor ratio is −4.7,
+not an exact −5. The open condition is not a qualification of
+actual diode conduction, clipping, or TL074 response.
