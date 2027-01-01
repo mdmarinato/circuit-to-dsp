@@ -91,3 +91,21 @@ the candidate output sign. The ±15 V nominal macro and extrapolated
 ±12 V results remain separate. This does not establish a dynamic
 comparator transition, actual diode loading, gate timing, fitted
 gang tracking, or complete hardware equivalence.
+
+CP755: source-pinned visual review of each nominal schematic
+component and terminal. The original BOM text independently agrees
+with 20 discrete resistors, five capacitors, five switching diodes,
+three LEDs, one TL074 package and two pots (three electrical
+sections). The visible schematic review retains every TL074 pin
+1–14, each wiper-to-endpoint tie, both polarized bulk capacitor
+orientations and all ten numbered X1 Eurorack contacts. There are
+99 terminal incidences for that reviewed connector variant,
+excluding the off-panel jacks. The four functional MOTM contacts
+are recorded separately without invented numbering; jack tip
+wirepads and the shared named GND are preserved without native
+jack contact IDs. Counts and explicit endpoint contracts detect
+omission, swapped comparator pins, wiper misrouting, X1 return
+misrouting and reversed negative-rail electrolytic. These are
+review keys, not original PCB reference designators or an
+independently extracted native netlist. Native PCB routing, ground
+fill and physical continuity remain unverified.
