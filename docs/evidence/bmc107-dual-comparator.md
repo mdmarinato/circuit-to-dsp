@@ -150,3 +150,15 @@ requests. The span is an input-voltage range, not a time duration
 or an assertion about actual comparator recovery or gate jacks.
 CP999's four functional refusals remain.
 [Receipt](../../database/source-revision-audits/bmc107-overlap-brackets-1000.json).
+
+### CP1001 — original board artwork corroboration
+
+The pinned author p5 rendering without traces visibly labels the
+dual as TL062P and quad as TL064P, corroborating p3 rather than
+resolving the TL022 BOM. All 11 visible wirepad names correspond
+to the schematic; the 10 signal wirepads map by author instructions
+to jack tips, 0V to the CV2 sleeve and the CV1/CV2 switches to
+ground. The assembled dual marking is not reliably readable.
+The artwork is not a native PCB netlist or measured copper
+continuity, and numbered physical jack pins remain unknown.
+[Receipt](../../database/source-revision-audits/bmc107-board-artwork-1001.json).
