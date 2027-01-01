@@ -2914,15 +2914,26 @@
           "url": "https://www.bartonmusicalcircuits.com/risefall/documentation.pdf",
           "sha256": "908fd8650d055945fa386eb7d28bfedb7aeb14ac8b0472a2cdccb748862a13d5",
           "selector": "Original p2 schematic and p3/p4 BOM"
+        },
+        {
+          "format": "spice_model",
+          "url": "https://www.ti.com/lit/zip/SLOJ068",
+          "sha256": "c20622bd9f4eb6e5fd2277ecab9810b7979574e194b10393807db964369960ef",
+          "selector": "Translated TL074 family candidate only; not native engine or fitted device"
         }
       ],
       "application": "Rise/Stay/Fall gate detection with delayed voltage and rail-offset comparator threshold.",
-      "observed": "Original p2 buffer and three TL074 comparator sections, dual A100K threshold rheostats with 220 Ω and opposing 1 MΩ rail resistors, separate A1M time rheostat with 100 Ω and 0.1 µF. RISE/FALL diode OR drives STAY comparator. Three nominal 2.7 kΩ/2.2 kΩ gate dividers; separate ±15 V build uses 3.3 kΩ gate series and optionally 1.2/1.5 MΩ threshold rail resistors. Graph/convert 422 and review needs_review. Actual potentiometer tracking, outputs, native mapping and physical fidelity not qualified.",
+      "observed": "Original p2 buffer and three TL074 comparator sections, dual A100K threshold rheostats with 220 Ω and opposing 1 MΩ rail resistors, separate A1M time rheostat with 100 Ω and 0.1 µF. RISE/FALL diode OR drives STAY comparator. Three nominal 2.7 kΩ/2.2 kΩ gate dividers; separate ±15 V build uses 3.3 kΩ gate series and optionally 1.2/1.5 MΩ threshold rail resistors. Graph/convert 422 and review needs_review. Actual potentiometer tracking, outputs, native mapping and physical fidelity not qualified. Conditional threshold offsets84/84; passive time replay4/4 and98,299 ideal decisions with5 equality-margin refusals. Forced post-diode divider40/40. Separate translated STAY candidate164/168 node/sign,4 bias-related node refusals,28 equality refusals, all168 signs agree. Conditional translated RISE/FALL252/252 and72 equality refusals. None establishes actual diode switching or hardware gate timing.",
       "next_gate": "Verify native complete pin/net and fitted rail variant; independently compare threshold offsets, time state and diode-OR gate behavior while retaining comparator ambiguity and hardware boundary.",
       "reuse": "Original author links only, no drawings or demo audio redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc079-intake.md",
-        "database/source-revision-audits/bmc079-intake-748.json"
+        "database/source-revision-audits/bmc079-intake-748.json",
+        "database/source-revision-audits/bmc079-threshold-offsets-749.json",
+        "database/source-revision-audits/bmc079-time-response-750.json",
+        "database/source-revision-audits/bmc079-gate-divider-751.json",
+        "database/source-revision-audits/bmc079-stay-candidate-752.json",
+        "database/source-revision-audits/bmc079-direction-candidate-753.json"
       ]
     }
   ]

@@ -29,7 +29,11 @@ class BMC079IntakeTest(TestCase):
         d=json.loads((ROOT/"database/schematic-test-cases.json").read_text())
         r=next(c for c in d["cases"]if c["id"]=="bmc079-rise-fall-detector")
         self.assertEqual(r["state"],"observed_review")
-        self.assertEqual({a["sha256"]for a in r["assets"]},set(HASHES.values()))
+        self.assertEqual({a["sha256"]for a in r["assets"]},set(HASHES.values()) | {"c20622bd9f4eb6e5fd2277ecab9810b7979574e194b10393807db964369960ef"})
         self.assertIn("3.3 kΩ",r["observed"])
         card=(ROOT/"web/source-catalog.html").read_text().split('id="case-bmc079-rise-fall-detector"',1)[1].split("</details>",1)[0]
         self.assertNotIn('class="scoped-reference"',card)
+        for evidence in ("bmc079-threshold-offsets-749.json","bmc079-time-response-750.json","bmc079-gate-divider-751.json","bmc079-stay-candidate-752.json","bmc079-direction-candidate-753.json"):
+            self.assertIn(evidence,card)
+        for boundary in ("4 bias-related node refusals","72 equality refusals","None establishes actual diode switching"):
+            self.assertIn(boundary,card)
