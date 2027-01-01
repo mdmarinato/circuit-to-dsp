@@ -95,3 +95,16 @@ reference in all 16 cases and classifies all eight below-root
 holdouts as logic refusals. The 12 CP994 refusals remain.
 No threshold or tolerance of the actual module was inferred.
 [Receipt](../../database/source-revision-audits/bmc107-logic-boundary-995.json).
+
+### CP996 — distinguish two pin-compatible dual candidates
+
+Original TI [TL06xx table 5-1](https://www.ti.com/lit/ds/symlink/tl062.pdf)
+and [TL022 SLOS076 page 1](https://www.ti.com/lit/ds/symlink/tl022.pdf)
+are pinned by exact hashes, not redistributed. The eight-pin TL062
+and TL022 candidates both match the eight dual signal/supply roles;
+the TL064 column matches the 14 quad roles (30 comparisons total).
+The TL022 drawing labels pin 4 GND, used as negative supply
+in split-rail operation. The separate ten-pin TL022U is not used.
+Matching pins cannot resolve the actual BOM/schematic discrepancy
+or establish interchangeable input, slew or overload behavior.
+[Receipt](../../database/source-revision-audits/bmc107-candidate-pin-roles-996.json).
