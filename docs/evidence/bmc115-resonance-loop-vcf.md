@@ -124,3 +124,16 @@ not proof of a fitted manufacturer or grade. The artwork is
 not a native connectivity file, and no physical installed
 values or continuity are inferred.
 [Receipt](../../database/source-revision-audits/bmc115-board-roles-1071.json).
+
+### CP1072 — joined incremental ladder and readout load
+
+The two ladder top taps now connect directly to the source
+coupling capacitors and finite-gain differential readout
+rather than hypothetical resistive loads. Independent nodal
+stamping includes both active input currents; OUT, RS and
+the loaded IRES wiper remain distinct. All 320 complex
+comparisons at thirteen nodes pass (worst 8.87 nV/V).
+The collector drives and diode resistances are imposed;
+the return feedback path stays open, so actual bias,
+nonlinear behavior and stability remain unqualified.
+[Receipt](../../database/source-revision-audits/bmc115-joined-readout-1072.json).
