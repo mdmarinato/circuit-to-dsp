@@ -47,3 +47,17 @@ corner 48.229 Hz; substituting 3.3 kΩ produces 0.722 V/V error.
 The PWM frequency, driver impedance, LED loading, actual
 buffer swing and firmware are not supplied by this small-signal
 test.
+
+## Forced PWM reconstruction transient (CP872)
+
+[Receipt](../../database/source-revision-audits/bmc042-pwm-transient-872.json)
+and [replay](../../scripts/check_bmc042_pwm_transient.py) compare
+the drawn reconstruction RC and buffered output under independently
+imposed synthetic 0–5 V PWL pulses. Three hypothetical PWM rates
+(250, 1,000, 8,000 Hz), three duties and two source resistances
+produce 18/18 8,192-frame traces against the independent first-order
+hold RC recurrence (147,456 frames per node; maximum 45.1 nV).
+The wrong 3.3 kΩ filter mutation changes a trace by 3.18 V.
+These rates, duties and finite transition edges are test stimuli,
+not inferred PIC firmware, bit depth, update schedule, measured
+driver behavior or actual analog envelope timing.
