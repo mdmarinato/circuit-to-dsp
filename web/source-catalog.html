@@ -659,7 +659,7 @@
 <details id="case-bmc097-rectifier-recombiner" data-state="observed_review" data-source="barton"><summary>BMC097 Rectifier and Recombiner</summary>
 <p><strong>Registered source:</strong> Barton Musical Circuits</p>
 <p><strong>Scope:</strong> Two DC inputs, AC input, split positive/negative precision rectifiers, normalized returns and recombination.</p>
-<p><strong>Observed evidence:</strong> Exact original page 3 shows six amplifier sections, eight diodes, equal 100 kΩ summing/feedback resistors, 0.1 µF AC input and three 1 kΩ outputs. Drawing upper NEGOUT and lower POSOUT while prose describes opposite position; preserve actual fitted polarity as unknown. Visible NEGOUT-to-NEGRET and POSOUT-to-POSRET normalization, no numbered native mapping. Graph/convert 422, schematic review needs_review; no complete DSP or physical qualification. Conditional input-sum AC120/120; forced active/bypass precision rectifier96/96 with16 zero-state refusals; conditional mathematically ideal normal routing and sign recombiner120/120 across four masks. Generic independently compiled JS/native FOH/sign route73,728 scalars per host passes; no actual diode switching, native or physical qualification.</p>
+<p><strong>Observed evidence:</strong> Exact original page 3 shows six amplifier sections, eight diodes, equal 100 kΩ summing/feedback resistors, 0.1 µF AC input and three 1 kΩ outputs. Drawing upper NEGOUT and lower POSOUT while prose describes opposite position; preserve actual fitted polarity as unknown. Visible NEGOUT-to-NEGRET and POSOUT-to-POSRET normalization, no numbered native mapping. Graph/convert 422, schematic review needs_review; no complete DSP or physical qualification. Conditional input-sum AC120/120; forced active/bypass precision rectifier96/96 with16 zero-state refusals; conditional mathematically ideal normal routing and sign recombiner120/120 across four masks. Generic independently compiled JS/native FOH/sign route73,728 scalars per host passes; no actual diode switching, native or physical qualification. Self-consistent bounded family typical graph branch60/60 supported,30 below/6 above/8 zero refused. Separate translated TL072/TL074 candidate208/240 with32 selected-segment refusals; adjacent recheck recovers24 interior cases,8 below the lower endpoint still refuse. Earlier refusal history preserved; no actual waveform crossover or native board claim.</p>
 <p><strong>Remaining gate:</strong> Verify exact native numbered topology, jack mapping, actual polarity and finite rectifier behavior; separate ideal switched branch and actual diode/amp response, preserve source discrepancy.</p>
 <p><strong>Reuse:</strong> Original author links only; no source drawing or demo audio redistributed.</p>
 <h3>Original source references</h3><ul>
@@ -669,6 +669,15 @@
 <li><a href="https://www.bartonmusicalcircuits.com/4hprec/documentation.pdf" rel="noopener noreferrer" target="_blank">pdf · Original February 14, 2023 documentation; schematic page 3, BOM page 4</a>
 <br><small>SHA-256 <code>1f290aec6a858c86660dbc48999f1124a27530b63a7eb168ef4f66c6e00f15c5</code></small>
 </li>
+<li><a href="https://www.ti.com/lit/zip/SLOJ067" rel="noopener noreferrer" target="_blank">spice_model · TI TL072 family archive; separate translated single-section candidate</a>
+<br><small>SHA-256 <code>db3af55a18021e1a8d30ef4ca324c388e734fa3d9c3cf20a631fead224440d8e</code></small>
+</li>
+<li><a href="https://www.ti.com/lit/zip/SLOJ068" rel="noopener noreferrer" target="_blank">spice_model · TI TL074 family archive; separate translated single-section candidate</a>
+<br><small>SHA-256 <code>c20622bd9f4eb6e5fd2277ecab9810b7979574e194b10393807db964369960ef</code></small>
+</li>
+<li><a href="https://www.onsemi.com/download/data-sheet/pdf/1n914-d.pdf" rel="noopener noreferrer" target="_blank">pdf · Family typical graph, bounded candidate not fitted part</a>
+<br><small>SHA-256 <code>6d11482db69bc6a7f3fb7418f35c5eee4d14aed0d75c472f7f944cb5fa7902a7</code></small>
+</li>
 </ul>
 <h3>Repository evidence (main after integration)</h3><ul>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/docs/evidence/bmc097-intake.md" rel="noopener noreferrer" target="_blank">docs/evidence/bmc097-intake.md</a></li>
@@ -677,6 +686,9 @@
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-forced-rectifier-725.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-forced-rectifier-725.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-recombiner-ideal-726.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-recombiner-ideal-726.json</a></li>
 <li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/ideal-rectifier-recombiner-runtime-727.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/ideal-rectifier-recombiner-runtime-727.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-bounded-diode-729.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-bounded-diode-729.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-candidate-rectifier-dc-730.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-candidate-rectifier-dc-730.json</a></li>
+<li><a href="https://github.com/mdmarinato/circuit-to-dsp/blob/main/database/source-revision-audits/bmc097-candidate-rectifier-adjacent-731.json" rel="noopener noreferrer" target="_blank">database/source-revision-audits/bmc097-candidate-rectifier-adjacent-731.json</a></li>
 </ul>
 </details>
 </section>
