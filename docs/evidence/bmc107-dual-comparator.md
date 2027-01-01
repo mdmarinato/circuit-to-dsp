@@ -71,3 +71,15 @@ high output spans 2.5628–6 V, not a universal exact 5 V; the source
 provides no numerical tolerance for its nominal gate level.
 This is not a measured output voltage or simultaneous actual device
 current limit. [Receipt](../../database/source-revision-audits/bmc107-gate-dividers-993.json).
+
+### CP994 — weak raw-level logic refusals with a generic static junction
+
+An explicit generic silicon Shockley model (not a fitted 1N4148)
+and independent monotone nodal roots agree numerically in 32/32
+cases including weak forced raw levels and equal high/low magnitudes.
+Only 20/32 cases meet the intended logic word. Twelve weak-level
+logic refusals remain; the correct voltage solution is not evidence
+that the intended digital state is obtained. Worst complex-free
+DC voltage error 0.184 µV against the preset 20 µV limit.
+Actual diode dynamic behavior and device swing are not established.
+[Receipt](../../database/source-revision-audits/bmc107-shockley-logic-994.json).
