@@ -221,3 +221,22 @@ independent ngspice DC basis solves. Native maximum difference is
 48.0 nV at the unchanged 2 µV guard, JS 100 nV; partition, reset,
 replay and input limits are retained. This is not stock hardware,
 physical two-board interconnection, or plugin ABI qualification.
+
+## Candidate source-linked potentiometer documents (CP925)
+
+[Receipt](../../database/source-revision-audits/bmc054-pot-documents-925.json)
+and [replay](../../scripts/check_bmc054_pot_documents.py) preserve
+the two author BOM links and pin current seller-linked Taiwan
+Alpha [dual](https://www.taydaelectronics.com/datasheets/files/A-1937.pdf)
+and [single](https://www.taydaelectronics.com/datasheets/files/RV16AF-10-17K.pdf)
+candidate family documents. Their taper table defines the
+unloaded V1-2/V1-3 midpoint at 150° as 10–25% (A) and 40–60%
+(B), track tolerance ±20%, and nominal 100 kΩ residual ≤20 Ω.
+The drawn LEV input is on contact 1 and ground on 3: under
+the candidate ratio convention the unloaded midpoint wiper
+relative to ground is 75–90%, not 10–25%. This is conditional
+on fitted identity, contact mapping, orientation and test angle.
+The dual drawing shows six placement holes but no numbered
+physical gang pad mapping to the original board. The current
+seller listing is not proof of the installed 2018 orderable,
+and the right HVOL contact uncertainty remains.
