@@ -19,3 +19,7 @@ The original 100 kΩ/1 nF active feedback and 1 kΩ/10 nF passive path give idea
 ## Conditional comparator output boundary
 
 Forced comparator levels from -12 V to +12 V were propagated through the original 120 kΩ/100 kΩ divider, finite ideal follower and 1 kΩ output resistor under three imposed output loads and two buffer input boundaries. All 42/42 ngspice observations agree with the independent DC expression within 1e-8 V. Four terminal cases exceed the author's nominal ±5 V under these imposed levels; they are retained, not interpreted as actual TL074 swing. No oscillator timing, real output drive or PIC program is qualified. See `database/source-revision-audits/bmc117-output-boundary-1103.json`.
+
+## Candidate PIC clock and ADC timing
+
+The [Microchip PIC12F683 data sheet DS41211D](https://ww1.microchip.com/downloads/en/DeviceDoc/41211D.pdf) is pinned to its exact SHA-256. The original 20 MHz crystal is consistent with a candidate HS crystal configuration and a 4.5–5.5 V operating supply; the nominal instruction period would be 0.2 µs. For VREF at least 3 V, FOSC/32 and /64 meet the candidate minimum 1.6 µs TAD; over the full VREF range only /64 meets the 3.0 µs minimum among the six oscillator-divided options. A conversion requires 11 TAD plus acquisition and other overhead. The internal RC alternative is only recommended above 1 MHz during sleep. This establishes conditional clock choices, not actual fuse bits, ADC timing, oscillator period or frequency law. See `database/source-revision-audits/bmc117-pic-clock-1104.json`.
