@@ -51,3 +51,18 @@ a claim of DC transmission through the downstream series caps.
 Omitting the feedback capacitor changes the response by
 0.1665 V/V at 20 kHz. Actual C-pot taper, TL074 physical behavior
 and the real closed resonance loop remain unresolved.
+
+CP774: actual DC comparison of the loaded B100K FREQ and B100K
+CCV pots, the one visible CVIN wirepad, 22 kΩ feedback mixer,
+and the separate unity inverter. Six independently imposed
+electrical fraction pairs and three CV voltages are tested for
+each of the four documented rail/resistor choices: nominal
+12 V / 100 kΩ, and untested 15 V / 100, 120 or 150 kΩ.
+All 72 finite-ideal DC cases agree with independent loaded
+equations. At maximum FREQ alone the lower output is about
+−2.64 V for the 12 V drawing, versus −3.30, −2.75 and
+−2.20 V for the three 15 V branches. No one option is exactly
+identical in this diagnostic; actual fitted part, loading and
+source calibration are unresolved. Replacing the second
+100 kΩ feedback with 22 kΩ changes a boundary voltage by
+2.9172 V. No undocumented second CV input is added.
