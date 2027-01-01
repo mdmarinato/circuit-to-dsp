@@ -45,3 +45,16 @@ frequency response only under the same imposed resistance
 and loads: the actual bias current, transistors, active
 readout and closed-loop stability remain unqualified.
 [Receipt](../../database/source-revision-audits/bmc115-linearized-ladder-1065.json).
+
+### CP1066 — cutoff-sum topology discrepancy
+
+The source prose describes a 1 kΩ control-sum return but the
+literal drawing places the 1 kΩ resistor at the PNP collector.
+A passive isolated sum with three loaded pot wipers and imposed
+signed base injection is compared under both topologies.
+All 108/108 independent DC cases agree with their separate
+equations (worst 3.56 fV). The two sum voltages differ by as
+much as 7.95013 V. This is a conditional source difference,
+not proof of the actual PNP state. Neither alternative is
+promoted as the installed circuit.
+[Receipt](../../database/source-revision-audits/bmc115-cutoff-boundary-1066.json).
