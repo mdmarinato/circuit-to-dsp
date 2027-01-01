@@ -101,3 +101,20 @@ The catalog remains 53 cases, with no new known_profile and no playable
 or physical promotion. The explicit 204 AC and 16 DC refusals remain
 visible. Next gates require exact fitted revision, native connectivity,
 measured panel orientation and expansion and actual device response.
+
+CP704: the exact rev2 documentation p4 explicitly supports connecting the two
+MX wirepads, omitting only one marked mix section, and taking the loaded output
+from the other board. The p2 fifth attenuverter is the second TL072 half
+(6/5/7), so the conditional donor includes all five cells; it does not remove
+the whole TL072 package. No OUT-to-OUT connection is used. A finite-gain ideal
+ngspice diagnostic independently checks ten nominal cells, one retained
+summer, output loading and MX current against analytic grouped equations.
+216/224 cases meet the original 100 µV voltage limit, 1 nA MX-current
+limit and conservative hypothetical 10 V guard. Eight all-5 V, endpoint-control
+cases refuse both numerical and magnitude gates (no limit changes).
+Open MX and missing donor-five feed each introduce 0.9803 V output error;
+a second feedback path introduces 0.4902 V. This is a conditional
+documented expansion topology, not fitted board population, current handling,
+actual rail behavior, knob direction, or physical qualification. Earlier
+single-board AC/DC refusals remain intact. Replay:
+`python scripts/check_bmc049_mx_expansion.py --directory /path/to/exact/rev2`.
