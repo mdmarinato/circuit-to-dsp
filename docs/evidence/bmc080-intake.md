@@ -98,3 +98,19 @@ numbered pin assignment, external jack numbering and remaining
 MOTM contact numbering are unknown. This is source-bound visual
 review, not proof of native PCB reference designators, netlist,
 ground fill, continuity or complete DSP/hardware fidelity.
+
+CP764: actual isolated small-signal ladder replay retains all
+14 serial diode positions as explicitly imposed positive
+incremental resistances and all four 0.1 µF cross-capacitors.
+Five matched/asymmetric resistance pairs, four independent
+collector drives, two hypothetical top loads and eight
+frequencies yield 320/320 ngspice comparisons at eight internal
+nodes. The independent eight-node complex matrix eliminates
+the three top series devices analytically; maximum difference
+is 1.325e-14 V/V. Omitting the fourth cross capacitor changes
+the result by 0.322 V/V. Full receipt is retained losslessly in
+a deterministic gzip and linked by both compressed and original
+SHA-256 in the compact JSON. The imposed resistances are not
+computed from a fitted diode's actual bias, so this does not
+qualify a nonlinear ladder, cutoff calibration, transistor
+behavior, closed resonance loop or full physical module.
