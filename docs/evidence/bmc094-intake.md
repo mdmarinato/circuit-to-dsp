@@ -115,3 +115,14 @@ closed pair 4/5. The visible channel symbol shows the input tip through
 68 kΩ and its normal and sleeve tied to ground. That is separate
 functional evidence, not a verified mapping of the author's unnumbered
 symbol to the populated PCB or physical switching continuity.
+
+CP719: original generic eight-independent-lane matched ideal FOH route,
+with eight fixed electrical resistance fractions, distinct nominal 50 kΩ
+and optional 10 kΩ configurations and explicit hypothetical 1 kΩ source,
+2 kΩ differential and matched 100 kΩ receiver shunts. Actual Vult JS/native
+compiled outputs compare against independent two-state CP714 equations
+over 8,192 frames, 16 voltages, both profiles (262,144 scalar comparisons
+per host). Worst native error 4.391 nV; exact antiphase, isolated single
+lane, reset/repeat/partition checks. This is a generic ideal signal route,
+not the fitted TL084 family response, all-channel supply interaction,
+asymmetric receiver, native connector mapping or hardware qualification.
