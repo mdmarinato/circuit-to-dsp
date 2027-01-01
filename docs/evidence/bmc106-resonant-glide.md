@@ -89,3 +89,16 @@ was 5.179 µV at the near-marginal profile (20 µV preset limit).
 This is an offline finite memoryless amplifier comparison, not a
 physical TL064 slew, overload, LED, or whole-circuit certification.
 [Receipt](../../database/source-revision-audits/bmc106-pulse-transient-984.json).
+
+### CP985 — TL064 candidate pin correspondence
+
+TI's [SLOS078N datasheet](https://www.ti.com/lit/ds/symlink/tl064.pdf),
+revision August 2023, table 5-1, supplies the fourteen-pin D/J/N/NS/PW/W
+role column. The exact downloaded SHA-256 is pinned; the source PDF is
+not redistributed. All 28 drawn amplifier and supply roles across the
+two diagram channels correspond to that column. The FK package column
+is not used. The module BOM permits another pin-compatible quad,
+so manufacturer, grade, actual package assignment and electrical
+behavior remain unresolved. A pin-compatible role match does not
+authorize substituting a TL074 model or claiming a physical TL064
+transfer. [Receipt](../../database/source-revision-audits/bmc106-tl064-pin-roles-985.json).
