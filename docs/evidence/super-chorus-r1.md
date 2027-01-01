@@ -21,3 +21,13 @@ Actual native schematic graph and conversion attempts return
 HTTP 415, preserving the unsupported source boundary. Without a
 verified native pin/net export and complete original topology,
 no whole circuit DSP or physical qualification is claimed.
+
+CP800: the original Rev1 BOM and placement each contain
+66 distinct matching designators, 55 bottom and 11 top.
+All placement centers lie within the original, independently
+parsed closed Gerber outline (approximately 10–39 mm by
+10–110 mm). The archive's ten exact members and drill tool
+diameters are recorded. Renamed, duplicate and outside-board
+placement controls are detected. The same Rev1 filename
+is not proof of an actual manufactured batch, copper
+connectivity or native schematic-to-board pin correspondence.
