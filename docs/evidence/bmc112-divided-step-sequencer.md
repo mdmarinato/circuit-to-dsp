@@ -96,3 +96,15 @@ varies with drive and duration. These are passive voltages and
 sample counts, not actual comparator overdrive, pulse output,
 CMOS recognition or reset/clock timing.
 [Receipt](../../database/source-revision-audits/bmc112-reset-coupling-1037.json).
+
+### CP1039 — compiled settled address event model
+
+Actual generated Vult JS and native C++ process the CP1034
+reset/wrap input event sequences and return four settled
+addresses. All 1,268 observations per host are exact and
+the two host trace hashes match. Reset/partition replay
+is identical for JS; native replay is identical and rejects
+an imposed nonbinary input. The model concerns settled
+counter events only, not analogue clock conditioning, ripple
+propagation or switch transitions.
+[Receipt](../../database/source-revision-audits/bmc112-settled-vult-1039.json).
