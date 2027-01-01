@@ -84,3 +84,20 @@ candidate high specification, and all twelve passive
 release minima fall outside the recommended interval.
 These are conditional domain checks, not a threshold,
 pulse timing, clamp model or installed-device proof.
+
+## Closed sample path AC with constant candidate resistances (CP944)
+
+[Receipt](../../database/source-revision-audits/bmc050-sample-closed-ac-944.json)
+and [replay](../../scripts/check_bmc050_sample_closed_ac.py) keep
+the two tap hypotheses separate. The switch is imposed
+as a constant resistor at 470, 1050 and 1300 Ω from the
+candidate 5 V peak-resistance specifications, not modeled
+as an actual nonlinear switch. Three slew resistances
+(0, 100 kΩ, 1 MΩ), three paired output load states and
+nine frequencies give 486/486 comparisons of D, tap,
+storage and S at 100 nV/V. Maximum error 7.86e-16 V/V.
+The 0.22 µF storage capacitor, two 1 kΩ output series
+resistors and both ideal followers are preserved. The
+closed-phase model does not determine gate/trigger
+selection, charge injection, hold leakage or the actual
+board tap.
