@@ -45,3 +45,16 @@ detected. The selected functions are in a section named
 .ccmram but the archived virtual addresses here are in
 flash; do not infer a measured RAM execution cadence
 or hardware timing. No MCU execution yet.
+
+CP821: actual isolated archived shared_modulated_allpass
+runs inside bounded Cortex-M4 CPU emulation. Seven
+original delay constants, four ring positions, five
+hypothetical modulation fractions, three engineering
+inputs and four refused-domain controls yield 424/424
+matches versus the independent fused-operation
+reference. All four refused cases return without a
+ring/state write; supported cases agree on output,
+new write position and stored sample. Maximum 61
+instructions observed under the bounded function
+execution. This is an isolated allpass operation, not
+a complete reverb, boot or physical analog claim.

@@ -3605,12 +3605,16 @@
         }
       ],
       "application": "Original digital shared-delay reverb/allpass processing with analog signal and panel control interface.",
-      "observed": "Pinned CC0 original Rev1 DipTrace schematic and board, BOM, XY, Gerber and selected original STM32 firmware with 41 exact Git and SHA-256 source identities. BOM STM32G431KBU3, Cube target STM32G431KBUx, ELF32 ARM hard-float identity only, not executed. Actual native graph and convert HTTP 415; no native pin/net or complete source-to-binary proof.",
+      "observed": "Pinned CC0 original Rev1 DipTrace schematic and board, BOM, XY, Gerber and selected original STM32 firmware with 41 exact Git and SHA-256 source identities. BOM STM32G431KBU3, Cube target STM32G431KBUx, ELF32 ARM hard-float identity only, not executed. Actual native graph and convert HTTP 415; no native pin/net or complete source-to-binary proof. Original BOM/XY52/52, all placement centers inside native Gerber; outer ROOM Rev1 ZIP internal plate_REV1 label discrepancy retained. Duplicate archived ELF byte-identical; separate BIN differs in17,130 overlapping byte positions. 194 selected archived listing instruction/literal rows match the ELF load payload. Actual isolated archived shared allpass424/424 independent fused-operation cases including four guarded no-write refusals; no complete signal chain, analog or physical fidelity claim.",
       "next_gate": "Reconcile original manufacturing membership/outline and distinguish duplicate ELF from separate BIN; inspect exact isolated shared-delay and callback behavior before digital/analog qualification.",
       "reuse": "Original author CC0 project references and hashes; third-party STM32 dependencies retain separate rights.",
       "repo_evidence": [
         "docs/evidence/super-room-r1.md",
-        "database/source-revision-audits/super-room-intake-818.json"
+        "database/source-revision-audits/super-room-intake-818.json",
+        "database/source-revision-audits/super-room-manufacturing-819.json",
+        "database/source-revision-audits/super-room-archive-820.json",
+        "database/source-revision-audits/super-room-arm-allpass-821.json",
+        "database/source-revision-audits/super-room-arm-allpass-821.json.gz"
       ]
     }
   ]
