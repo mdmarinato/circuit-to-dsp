@@ -24,3 +24,16 @@ Repeated op-amp pin triples are retained as visual roles rather than
 guessed package assignments. Multiplicity and role agreement do not
 certify the native pin netlist or PCB continuity.
 [Receipt](../../database/source-revision-audits/bmc114-visible-roles-1046.json).
+
+### CP1047 — loaded break controls and unloaded ladders
+
+The literal source control circuit uses a 200 kΩ break feed for ±12 V
+or the source-specified 270 kΩ variant for ±15 V, a 100 kΩ CV feed
+and a pair of unity inverter stages. With imposed ideal devices and
+unloaded ladder boundaries, 72/72 independent DC comparisons pass
+(maximum error 49.5 nV). Ten reversed and ten zero break conditions
+are retained rather than treated as ordered bands. The unloaded
+positive full-scale break is 6 V or 5.55556 V respectively at the
+electrical endpoint with zero CV. This is not actual TL074 output
+headroom or loaded diode-ladder behavior.
+[Receipt](../../database/source-revision-audits/bmc114-break-control-1047.json).
