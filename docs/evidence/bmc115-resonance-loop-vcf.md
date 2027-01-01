@@ -31,3 +31,17 @@ cross capacitors and differential gain 47, versus BMC115
 substitute. SA/SB/SC are visible switch roles, not measured
 physical contacts.
 [Receipt](../../database/source-revision-audits/bmc115-visible-roles-1064.json).
+
+### CP1065 — source-specific four-capacitor linearized ladder
+
+The four 10 nF cross capacitors are modeled with all fourteen
+separate, imposed positive incremental diode resistances.
+The independent nodal solution matches all 320 complex AC
+comparisons (worst 3e-15 V/V). The 100 nF BMC080 parent
+substitution differs by 0.56452 V/V at the test point, and
+omitting the fourth capacitor differs by 0.080969 V/V.
+The source-specific response matches the parent's one-tenth
+frequency response only under the same imposed resistance
+and loads: the actual bias current, transistors, active
+readout and closed-loop stability remain unqualified.
+[Receipt](../../database/source-revision-audits/bmc115-linearized-ladder-1065.json).
