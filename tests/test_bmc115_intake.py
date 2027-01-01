@@ -30,6 +30,8 @@ class BMC115IntakeTests(TestCase):
         self.assertIn("three A100K",card)
         self.assertIn("864/864",card)
         self.assertIn("768/768",card)
-        self.assertEqual(len(r["repo_evidence"]),11)
+        self.assertEqual(len(r["repo_evidence"]),17)
+        self.assertIn("45 domain refusals",card)
+        self.assertIn("44.65 V/V",card)
         for path in r["repo_evidence"]:
             self.assertTrue((ROOT/path).is_file(),path)

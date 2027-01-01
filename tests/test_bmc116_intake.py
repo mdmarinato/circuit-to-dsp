@@ -31,6 +31,8 @@ class BMC116IntakeTests(TestCase):
         self.assertIn("TL064P",card)
         self.assertIn("TL074",card)
         self.assertIn("24 absolute-voltage",card)
-        self.assertEqual(len(r["repo_evidence"]),12)
+        self.assertEqual(len(r["repo_evidence"]),18)
+        self.assertIn("200 ms",card)
+        self.assertIn("11/12",card)
         for path in r["repo_evidence"]:
             self.assertTrue((ROOT/path).is_file(),path)
