@@ -35,3 +35,17 @@ are shorted in each gang. The connector rows are recorded in drawing order,
 not promoted to physical numbered contacts. The drawing has no jack wiring
 diagram; actual switched jack routing, package assignment, fitted LED and
 pot tracking remain unknown. See [receipt](../../database/source-revision-audits/bmc106-visible-connectivity-980.json).
+
+### CP981 — finite-gain resonance divider
+
+With the output-buffer voltage imposed, infinite amplifier input impedance,
+and a memoryless open-loop gain of 100,000, the 100 kΩ RES track and 33 kΩ
+lower resistor produce a divider ratio of (33 + 100f)/133, where f is the
+electrical fraction measured from contact 1. The 10 kΩ feedback pair gives
+finite closed-loop gain A/(1+A/2). SPICE and independent arithmetic agree
+in all 45 combinations of five fractions, three forced voltages and three
+loads at five nodes (worst 21.52 pV, limit 10 nV). The 0 and 1 endpoints
+alias nodes exactly. The ideal resonance coefficient ranges from 66/133
+to 2, not from zero to 2. The fitted LED, amplifier output impedance,
+actual taper and full feedback stability are not qualified by this
+experiment. [Receipt](../../database/source-revision-audits/bmc106-resonance-dc-981.json).
