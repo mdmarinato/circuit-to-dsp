@@ -103,3 +103,16 @@ explicitly tied to the drawn ground normal, not assumed floating.
 Actual numbered jack contacts, finite input impedance of the
 other amplifiers and complete six-output behavior remain unverified.
 [Receipt](../../database/source-revision-audits/bmc113-input-loading-1026.json).
+
+### CP1027 — joined arithmetic and absolute difference
+
+The rectifier is now connected to the raw A-B amplifier node,
+not its series-resistor output jack. With explicit forced
+nonzero rectifier states, six input pairs, three diode drops
+and two external loads, all 36 independent SPICE comparisons
+at thirteen nodes/current observations agree against the joined
+finite-gain equations (worst 24.28 pV or A).
+The drawn half-magnitude ABS_DIF remains, with no unity
+correction applied. Earlier rail and exact-transition refusals,
+selector limitations and actual device loads remain distinct.
+[Receipt](../../database/source-revision-audits/bmc113-joined-arithmetic-1027.json).
