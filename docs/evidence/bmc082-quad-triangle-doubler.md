@@ -126,3 +126,19 @@ meet the existing 1 mV/0.1 µA and segment checks.
 Four selected-segment refusals are retained without
 extrapolation. The actual diode orderable, physical
 switching and native model engine remain unqualified.
+
+## Adjacent diode segment recheck (CP977)
+
+[Receipt](../../database/source-revision-audits/bmc082-adjacent-segment-977.json)
+and [replay](../../scripts/check_bmc082_adjacent_segment.py)
+re-solve only the four CP976 selected-segment failures
+that fall in an immediately adjacent segment of the
+same pinned typical graph. Four recover within the
+unchanged segment, 1 mV and 0.1 µA criteria, compared
+with the original ideal expected values (maximum
+output error 72.08 µV). No new curve, extrapolation
+or tolerance adjustment is used. The four original
+single-segment refusals, six graph-domain refusals and
+one necessary rail refusal are retained. The candidate
+is still a static forced segment, not actual diode
+switching or hardware.
