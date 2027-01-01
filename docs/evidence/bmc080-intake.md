@@ -166,3 +166,21 @@ one diode changes the corresponding final node by 0.455 V.
 This conditional graph is not a measured fitted diode,
 current-control transfer, reverse leakage, reverse recovery,
 or real nonlinear ladder waveform.
+
+CP769: exact onsemi manufacturer candidate documents for
+[2N3904](https://www.onsemi.com/pdf/datasheet/2n3904-d.pdf)
+and [2N3906](https://www.onsemi.com/pdf/datasheet/2n3906-d.pdf)
+are pinned and reviewed visually and by text. Both specified
+TO-92 candidate package drawings identify pin 1 emitter,
+2 base and 3 collector. All four source logical transistor
+contacts can be listed against this candidate map, not the
+unknown native footprint or actual manufacturer's pinout.
+Both page-2 gain tables specify 0.1 mA as the lowest listed
+collector-current test at |VCE|=1 V, 25 °C, and do not supply
+an upper gain limit there. Minimum gain is 40 (NPN) and 60
+(PNP) at that condition; no gain below 100 µA or at another
+collector voltage is invented. The NPN PDF's text extraction
+emits a bounding-box warning, retained in the receipt; the
+pin marking drawing and numeric evidence were reviewed.
+Actual fitted part, current sink behavior, PCB continuity
+and hardware remain unqualified.
