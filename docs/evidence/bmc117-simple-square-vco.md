@@ -11,3 +11,7 @@ The source drawing and parts list reconcile 15 fixed resistors, nine capacitors,
 ## Conditional pitch-control DC boundary
 
 Original 100 kΩ panel tracks and 100 kΩ/1 MΩ/100 kΩ summing resistors, the 150 kΩ plus 0–25 kΩ trim path and two 100 kΩ feedback paths were independently evaluated through loaded-track Thevenin expressions and numerical nodal current balance. All 144/144 ideal DC comparisons pass; 33 raw values exceed +5 V and 31 fall below 0 V before clamp effects, preserved as raw boundary observations. The 1 V/O analog path gain spans 0.571429–0.666667 V/V. The loaded half-position coarse control differs by 0.5 V from an unloaded approximation. These are electrical wiper fractions, not knob taper or ADC codes; the actual firmware pitch law, real clamp state and headroom remain unknown. See `database/source-revision-audits/bmc117-pitch-control-1101.json`.
+
+## Pitch filter AC boundary
+
+The original 100 kΩ/1 nF active feedback and 1 kΩ/10 nF passive path give ideal unloaded pole frequencies of approximately 1.592 kHz and 15.915 kHz. Using an imposed small-signal source, inactive clamp branches, finite ideal gain and independent closed-form transfers, 60/60 ngspice comparisons pass within 1e-8 V/V across three source loading cases and two mutations. Omitting the active capacitor changes the ADC-node response by up to 0.868 V/V; omitting the passive capacitor by 0.0868 V/V. Actual TL074 dynamics, clamp capacitance, ADC acquisition and firmware remain outside this test. See `database/source-revision-audits/bmc117-pitch-filter-1102.json`.
