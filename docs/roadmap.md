@@ -12,6 +12,7 @@ Use the same graph and review workflow for user uploads and reference cases. Add
 
 ## Status and next work
 
+The [cycle record](evidence/checkpoints-1099-1198.md) links the latest tests and remaining gaps.
 The [BMC077 DAC](evidence/bmc077-parallel-dac.md) and
 [BMC076 common-input gates](evidence/bmc076-common-input.md) keep their
 source conflicts and blocked status. Next, obtain installed-part evidence,
