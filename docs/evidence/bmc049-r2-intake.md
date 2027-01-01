@@ -28,3 +28,15 @@ and forced virtual-bus current Vcell/100k. Worst difference 10.002 µV;
 mutating 200k feedback to 100k causes 2.463 V error. Electrical fraction
 is not physical knob rotation; virtual-ground bus and actual device
 remain unqualified.
+
+CP691: actual ngspice five-cell ideal visible mixer, including each
+input separately, independent mixed signs, and five simultaneous 5 V
+inputs. For the visually supported single post-cell inversion the
+ideal output is -sum(cell_i) times the explicit load divider.
+158/168 numeric conditions meet 100 µV; all 152 within a separately
+declared hypothetical 10 V absolute internal guard also pass. Sixteen
+outside-guard conditions stay refused, including ten finite-gain
+numerical misses (up to 200.004 µV). The extra unseen inversion
+described in legacy prose is detected by a 1.980 V output difference.
+No saturation model, physical polarity, panel direction or MX expansion
+is certified.
