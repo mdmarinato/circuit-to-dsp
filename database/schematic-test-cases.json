@@ -2739,15 +2739,33 @@
           "url": "https://www.bartonmusicalcircuits.com/trimbal/documentation.pdf",
           "sha256": "83469e5af52f90fd5ad3194381c24ed072c63a620d5c64436097aec4de92e8e4",
           "selector": "Original build documentation, one-channel schematic page 2, BOM page 3"
+        },
+        {
+          "format": "spice_model",
+          "url": "https://www.ti.com/lit/zip/SLOJ071",
+          "sha256": "3659788c0faaa3f289260b55ad90e40e9fbd037a73fc7fc3cb4ebfad7ee1d4ac",
+          "selector": "TI TL084 family PSpice model archive; original engine refusal retained"
+        },
+        {
+          "format": "pdf",
+          "url": "https://www.ti.com/lit/ds/symlink/tl084.pdf",
+          "sha256": "f01c5b77693f2dfa67518adcb7d7afda77d37199571b54db089c031511fad3f6",
+          "selector": "TI TL084 datasheet page 7, numbered device pin table"
         }
       ],
       "application": "Eight-channel balanced outputs with individual trim rheostats; wirepad and DB25 assembly variants.",
-      "observed": "Exact original source shows one of eight repeated channels, four TL084 DIP packages; 68 kΩ input series with 50 kΩ trim rheostat wiper tied to ground end; separate optional 10 kΩ microphone configuration. Equal 10 kΩ inverter, per-leg 100 Ω and parallel 10 µF nonpolarized/10 nF coupling. Wirepad and DB25 variants have different board sizes; DB25 Tascam designation is not native numbered mapping. Calibration text BMC84 vs BMC094 cover; power filtering described but not drawn. Graph/convert 422 and schematic needs_review. No full pin/net or physical qualification.",
+      "observed": "Exact original source shows one of eight repeated channels, four TL084 DIP packages; 68 kΩ input series with 50 kΩ trim rheostat wiper tied to ground end; separate optional 10 kΩ microphone configuration. Equal 10 kΩ inverter, per-leg 100 Ω and parallel 10 µF nonpolarized/10 nF coupling. Wirepad and DB25 variants have different board sizes; DB25 Tascam designation is not native numbered mapping. Calibration text BMC84 vs BMC094 cover; power filtering described but not drawn. Graph/convert 422 and schematic needs_review. No full pin/net or physical qualification. Conditional trim internal DC108/108; original parallel coupling AC288/288 and loaded PWL12/12. Exact TL084 family PSpice original engine refused POLY; separate translated model1248/1440 at 0.1 dB / 2° with192 refusals at40/60k,480/480 null. Pure differential-only DC absolute reference is unqualified. Actual native PCB and physical circuit not qualified.",
       "next_gate": "Verify source revision, complete eight-channel numbered pin/net and power topology, both PCB variants and DB25 mapping, actual trim and output load; independently compare conditional signal path before considering full DSP.",
       "reuse": "Original author links only, no source drawings or board artifacts redistributed.",
       "repo_evidence": [
         "docs/evidence/bmc094-intake.md",
-        "database/source-revision-audits/bmc094-intake-709.json"
+        "database/source-revision-audits/bmc094-intake-709.json",
+        "database/source-revision-audits/bmc094-trim-rheostat-710.json",
+        "database/source-revision-audits/bmc094-coupling-boundary-711.json",
+        "database/source-revision-audits/bmc094-tl084-source-712.json",
+        "database/source-revision-audits/bmc094-tl084-boundary-713.json",
+        "database/source-revision-audits/bmc094-tl084-boundary-713.json.gz",
+        "database/source-revision-audits/bmc094-coupling-transient-714.json"
       ]
     }
   ]
