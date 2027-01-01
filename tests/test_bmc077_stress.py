@@ -34,3 +34,10 @@ class Stress(TestCase):
         sample = s.verify_ladder(s.corners(.05)["worst_ohm"])
         self.assertEqual(sample["passed"], 64)
         self.assertLess(sample["carry_step_v"], -.175)
+
+    def test_asymmetric_drive(self):
+        rows = s.impedance_stress()
+        self.assertEqual(sum(r["passed"] for r in rows), 256)
+        self.assertEqual(rows[0]["max_untrimmed_change_v"], 0)
+        self.assertGreater(rows[-1]["max_rth"], rows[-1]["min_rth"])
+        self.assertLess(rows[-1]["full_code_v"], 4.921875)

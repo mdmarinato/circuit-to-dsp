@@ -119,3 +119,19 @@ def verify_ladder(resistors=NOMINAL, drive=(0., 0.)):
         raise ValueError("Ladder voltage disagreement")
     return {"passed": len(actual), "limit_v": LIMIT, "peak_error_v": max(errors),
             "carry_step_v": actual[32]-actual[31], "full_code_v": actual[-1]}
+
+
+# Diagnostic secants at the TI drive test points. Neither small-signal
+# output resistance nor a guaranteed Thevenin model between those points.
+SECANTS = (.4/.0032, (5-4.6)/.00065)
+
+
+def impedance_stress():
+    rows = []
+    for rlo, rhi in itertools.product((0., SECANTS[0]), (0., SECANTS[1])):
+        drive = (rlo, rhi)
+        values = [ladder(i, drive=drive) for i in range(64)]
+        rows.append({"imposed_low_high_ohm": drive, **verify_ladder(drive=drive),
+                     "min_rth": min(r for _, r in values), "max_rth": max(r for _, r in values),
+                     "max_untrimmed_change_v": max(abs(v-5*i/64) for i, (v, _) in enumerate(values))})
+    return rows
